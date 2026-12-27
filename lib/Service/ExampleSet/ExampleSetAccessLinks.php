@@ -31,8 +31,6 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -42,13 +40,6 @@ use Throwable;
  * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 class ExampleSetAccessLinks extends ExampleSetEngineRows {
-	/**
-	 * Mints one link as its declared account.
-	 *
-	 * @var ExampleSetLinkMint
-	 */
-	private readonly ExampleSetLinkMint $minter;
-
 	/**
 	 * The link fields a fragment may set.
 	 */
@@ -64,11 +55,6 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
-		$this->minter = new ExampleSetLinkMint(
-			guard: fn (): AccessLinkMintGuard => $this->guard(),
-			links: fn (): AccessLinkService => $this->links(),
-			subjectType: AccessLink::SUBJECT_OBJECT
-		);
 	}//end __construct()
 
 	/**
@@ -183,7 +169,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		$data   = $row->data;
 		$object = (string) $data['object'];
 		try {
-			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter->mint(data: $data));
+			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter()->mint(data: $data));
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
@@ -285,7 +271,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		return [
 			'id'   => (int) $link->getId(),
 			'uuid' => (string) $link->getUuid(),
-			'url'  => $this->links()->linkUrl(anchor: (string) $link->getAnchor()),
+			'url'  => $this->minter()->url(anchor: (string) $link->getAnchor()),
 		];
 	}//end minted()
 
@@ -351,22 +337,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end capabilitiesRefusal()
 
 	/**
-	 * The link service.
+	 * The minter of this set's links, over the same container.
 	 *
-	 * @return AccessLinkService
+	 * @return ExampleSetLinkMint
 	 */
-	private function links(): AccessLinkService {
-		return $this->container->get(AccessLinkService::class);
-	}//end links()
-
-	/**
-	 * The mint guard, which asks whether the acting account may read the object.
-	 *
-	 * @return AccessLinkMintGuard
-	 */
-	private function guard(): AccessLinkMintGuard {
-		return $this->container->get(AccessLinkMintGuard::class);
-	}//end guard()
+	private function minter(): ExampleSetLinkMint {
+		return new ExampleSetLinkMint(container: $this->container);
+	}//end minter()
 
 	/**
 	 * The link mapper.

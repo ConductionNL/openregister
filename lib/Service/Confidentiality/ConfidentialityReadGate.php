@@ -74,7 +74,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function declares(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null) !== null;
@@ -89,7 +89,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ConfidentialityRule is built by its named constructor.
 	 *
-	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function ruleFor(Schema $schema): ?ConfidentialityRule {
 		if (self::declares(schema: $schema) === false) {

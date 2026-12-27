@@ -25,17 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Notifications\Controller\Support\EmailLinkActions;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 
 /**
  * EmailsController handles email relation operations for objects in registers.
@@ -53,6 +49,13 @@ class EmailsController extends Controller {
 	private readonly EmailsControllerServices $services;
 
 	/**
+	 * Listing, linking and unlinking the emails of one object.
+	 *
+	 * @var EmailLinkActions
+	 */
+	private readonly EmailLinkActions $links;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request  HTTP request object
@@ -67,6 +70,7 @@ class EmailsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->services = $services;
+		$this->links = new EmailLinkActions(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -149,94 +153,8 @@ class EmailsController extends Controller {
 	 * @return JSONResponse JSON response with email links
 	 */
 	private function listFor(ObjectRef $ref): JSONResponse {
-		return ($this->mailUnavailable() ?? $this->listLinks(ref: $ref));
+		return ($this->mailUnavailable() ?? $this->links->list(ref: $ref));
 	}//end listFor()
-
-	/**
-	 * List the email links of the object a reference names, mail being available.
-	 *
-	 * @param ObjectRef $ref The register, schema and object id.
-	 *
-	 * @return JSONResponse JSON response with email links
-	 */
-	private function listLinks(ObjectRef $ref): JSONResponse {
-		try {
-			$object = $this->validateObject(ref: $ref);
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			return new JSONResponse($this->linksOf(object: $object));
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Object not found'], 404);
-		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
-		}//end try
-	}//end listLinks()
-
-	/**
-	 * The email links of an object, paged by the request's `limit` and `offset`.
-	 *
-	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object.
-	 *
-	 * @return array The email links.
-	 */
-	private function linksOf(\OCA\OpenRegister\Db\ObjectEntity $object): array {
-		$params = $this->request->getParams();
-		$limit = ListQuery::UNBOUNDED;
-		if (isset($params['limit']) === true) {
-			$limit = (int)$params['limit'];
-		}
-
-		$offset = null;
-		if (isset($params['offset']) === true) {
-			$offset = (int)$params['offset'];
-		}
-
-		return $this->services->domain->emailService->getEmailsForObject($object->getUuid(), new ListQuery(limit: $limit, offset: $offset));
-	}//end linksOf()
-
-	/**
-	 * The object a reference names when the caller may change it, else the refusal.
-	 *
-	 * A missing object is a 404 and the update right is asked before anything
-	 * is written; a DoesNotExistException propagates to the caller's 404.
-	 *
-	 * @param ObjectRef $ref The register, schema and object id.
-	 *
-	 * @return \OCA\OpenRegister\Db\ObjectEntity|JSONResponse The object, or the 404/403 refusal.
-	 */
-	private function writableObject(ObjectRef $ref): \OCA\OpenRegister\Db\ObjectEntity|JSONResponse {
-		$object = $this->validateObject(ref: $ref);
-		if ($object === null) {
-			return new JSONResponse(['error' => 'Object not found'], 404);
-		}
-
-		if ($this->mayUpdate(object: $object) === false) {
-			return new JSONResponse(['error' => 'You may not change this object, so you cannot change its emails.'], 403);
-		}
-
-		return $object;
-	}//end writableObject()
-
-	/**
-	 * Run an action on the object a reference names when the caller may change it, else answer the refusal.
-	 *
-	 * Exceptions from the lookup or the action propagate to the caller's error mapping.
-	 *
-	 * @param ObjectRef $ref    The register, schema and object id.
-	 * @param \Closure  $action The action on the writable object; answers the response.
-	 *
-	 * @return JSONResponse
-	 */
-	private function onWritable(ObjectRef $ref, \Closure $action): JSONResponse {
-		$object = $this->writableObject(ref: $ref);
-		if ($object instanceof JSONResponse) {
-			return $object;
-		}
-
-		return $action($object);
-	}//end onWritable()
 
 	/**
 	 * Link the requested email to the object a reference names.
@@ -246,81 +164,8 @@ class EmailsController extends Controller {
 	 * @return JSONResponse JSON response with the created email link
 	 */
 	private function linkTo(ObjectRef $ref): JSONResponse {
-		return ($this->mailUnavailable() ?? $this->linkWritable(ref: $ref));
+		return ($this->mailUnavailable() ?? $this->links->link(ref: $ref));
 	}//end linkTo()
-
-	/**
-	 * Link the requested email to the object a reference names, mail being available.
-	 *
-	 * @param ObjectRef $ref The register, schema and object id.
-	 *
-	 * @return JSONResponse JSON response with the created email link
-	 */
-	private function linkWritable(ObjectRef $ref): JSONResponse {
-		try {
-			return $this->onWritable(
-				ref: $ref,
-				action: fn (\OCA\OpenRegister\Db\ObjectEntity $object): JSONResponse => $this->linkRequested(object: $object)
-			);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Object not found'], 404);
-		} catch (Exception $e) {
-			return $this->linkFailure(exception: $e);
-		}//end try
-	}//end linkWritable()
-
-	/**
-	 * Link the email the request names to an object the caller may change.
-	 *
-	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object.
-	 *
-	 * @return JSONResponse The created link (201), or 400 when the request names no email.
-	 *
-	 * @throws Exception When the account is not the caller's or the link cannot be made.
-	 */
-	private function linkRequested(\OCA\OpenRegister\Db\ObjectEntity $object): JSONResponse {
-		$data = $this->request->getParams();
-
-		if (empty($data['mailAccountId']) === true || empty($data['mailMessageId']) === true) {
-			return new JSONResponse(
-				['error' => 'mailAccountId and mailMessageId are required'],
-				400
-			);
-		}
-
-		$this->services->domain->emailLinkService->assertAccountOwnership(accountId: (int)$data['mailAccountId']);
-
-		$link = $this->services->domain->emailService->linkEmail(
-			request: new EmailLinkRequest(
-				objectUuid: $object->getUuid(),
-				registerId: (int)$object->getRegister(),
-				mailAccountId: (int)$data['mailAccountId'],
-				mailMessageId: (int)$data['mailMessageId']
-			)
-		);
-
-		return new JSONResponse($link, 201);
-	}//end linkRequested()
-
-	/**
-	 * The answer to a failed link: 409, 403 and 404 keep their code, anything else is 400.
-	 *
-	 * @param Exception $exception The failure.
-	 *
-	 * @return JSONResponse The error response.
-	 */
-	private function linkFailure(Exception $exception): JSONResponse {
-		$code = $exception->getCode();
-		if ($code === 409) {
-			return new JSONResponse(['error' => $exception->getMessage()], 409);
-		}
-
-		if ($code === 403 || $code === 404) {
-			return new JSONResponse(['error' => $exception->getMessage()], $code);
-		}
-
-		return new JSONResponse(['error' => $exception->getMessage()], 400);
-	}//end linkFailure()
 
 	/**
 	 * Remove an email link from the object a reference names.
@@ -331,54 +176,8 @@ class EmailsController extends Controller {
 	 * @return JSONResponse JSON response confirming deletion
 	 */
 	private function unlinkFrom(ObjectRef $ref, string $emailId): JSONResponse {
-		return ($this->mailUnavailable() ?? $this->unlinkWritable(ref: $ref, emailId: $emailId));
+		return ($this->mailUnavailable() ?? $this->links->unlink(ref: $ref, emailId: $emailId));
 	}//end unlinkFrom()
-
-	/**
-	 * Remove an email link from the object a reference names, mail being available.
-	 *
-	 * @param ObjectRef $ref     The register, schema and object id.
-	 * @param string    $emailId The email link ID
-	 *
-	 * @return JSONResponse JSON response confirming deletion
-	 */
-	private function unlinkWritable(ObjectRef $ref, string $emailId): JSONResponse {
-		try {
-			return $this->onWritable(
-				ref: $ref,
-				action: fn (\OCA\OpenRegister\Db\ObjectEntity $object): JSONResponse => $this->unlinkOn(object: $object, emailId: $emailId)
-			);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Object not found'], 404);
-		} catch (Exception $e) {
-			if ($e->getCode() === 404) {
-				return new JSONResponse(['error' => $e->getMessage()], 404);
-			}
-
-			return new JSONResponse(['error' => $e->getMessage()], 400);
-		}//end try
-	}//end unlinkWritable()
-
-	/**
-	 * Remove one of an object's email links; an object without a uuid has none.
-	 *
-	 * @param \OCA\OpenRegister\Db\ObjectEntity $object  The object the caller may change.
-	 * @param string                           $emailId The email link ID
-	 *
-	 * @return JSONResponse The confirmation, or 404 when the object has no uuid.
-	 *
-	 * @throws Exception When the link is not this object's.
-	 */
-	private function unlinkOn(\OCA\OpenRegister\Db\ObjectEntity $object, string $emailId): JSONResponse {
-		$objectUuid = $object->getUuid();
-		if ($objectUuid === null || $objectUuid === '') {
-			return new JSONResponse(['error' => 'Email link not found'], 404);
-		}
-
-		$this->services->domain->emailLinkService->unlinkEmail(objectUuid: $objectUuid, linkId: (int)$emailId);
-
-		return new JSONResponse(['success' => true]);
-	}//end unlinkOn()
 
 	/**
 	 * Search email links by sender.
@@ -451,26 +250,6 @@ class EmailsController extends Controller {
 	}//end resolve()
 
 	/**
-	 * Validate that the object exists and return it.
-	 *
-	 * @param ObjectRef $ref The register, schema and object id.
-	 *
-	 * @return \OCA\OpenRegister\Db\ObjectEntity|null The object or null
-	 *
-	 * @throws DoesNotExistException When no such object exists. Deliberately propagated rather
-	 *                               than caught: every call site already wraps this helper and translates it to a 404.
-	 *                               Swallowing it here would collapse "no such object" into the same null this method
-	 *                               returns for other reasons, which the caller could no longer tell apart.
-	 */
-	private function validateObject(ObjectRef $ref): ?\OCA\OpenRegister\Db\ObjectEntity {
-		$this->services->objectAccess->objectService->setRegister($ref->register);
-		$this->services->objectAccess->objectService->setSchema($ref->schema);
-		$this->services->objectAccess->objectService->setObject($ref->id);
-
-		return $this->services->objectAccess->objectService->getObject();
-	}//end validateObject()
-
-	/**
 	 * Find objects linked to emails from a specific sender.
 	 *
 	 * @return JSONResponse
@@ -499,21 +278,4 @@ class EmailsController extends Controller {
 			return new JSONResponse(['error' => 'Internal server error'], 500);
 		}
 	}//end bySender()
-
-	/**
-	 * Whether the caller holds the `update` right editing the object requires.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return bool True when they do; false too when the schema cannot be read.
-	 */
-	private function mayUpdate(ObjectEntity $object): bool {
-		$schema = $this->services->objectAccess->objectService->getCurrentSchemaEntity();
-		if ($schema === null) {
-			return false;
-		}
-
-		$ask = (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: $object->getOwner());
-		return $this->services->objectAccess->permissions->hasPermission(ask: $ask->about(object: $object, register: null));
-	}//end mayUpdate()
 }//end class

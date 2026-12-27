@@ -33,15 +33,26 @@ use OCA\OpenRegister\Service\SchemaImport\ProviderImportRequest;
 use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
 use OCA\OpenRegister\Service\SchemaImport\ProviderPreview;
 use OCA\OpenRegister\Service\SchemaImport\ProviderSchemaImport;
+use OCA\OpenRegister\Service\SchemaImport\ReferencedSchemas;
 use OCA\OpenRegister\Service\SchemaImport\ReferencePlacement;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Import: the reference plan is checked before anything is written, bound references become
- * relations, references not in the batch are reported as skipped, a refused schema is dropped,
- * and the provenance block records the upstream URL as the schema's source.
+ * relations, imported references are created in the same batch (a reference back to the root
+ * binds to it), a refused schema is dropped, and the provenance block records the upstream URL
+ * as the schema's source.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
  */
@@ -53,6 +64,63 @@ class ProviderSchemaImportTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $written = [];
+
+	/**
+	 * The referenced documents the fake source serves, by URL.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $documents = [
+		'https://static.developer.overheid.nl/schemas/don/apilifecycle' => [
+			'title' => 'Lifecycle',
+			'properties' => ['status' => ['type' => 'string'], 'since' => ['type' => 'string', 'format' => 'date']],
+			'required' => ['status'],
+		],
+		'https://static.developer.overheid.nl/schemas/don/organisation' => [
+			'title' => 'Organisation',
+			'properties' => ['name' => ['type' => 'string']],
+		],
+	];
+
+	/**
+	 * The URLs the fake source was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $fetched = [];
+
+	/**
+	 * Serve a referenced document to the batch.
+	 *
+	 * @param string $url The resolved URL.
+	 *
+	 * @return RefDocument The document.
+	 */
+	public function serve(string $url): RefDocument {
+		$this->fetched[] = $url;
+		$this->assertArrayHasKey($url, $this->documents, 'unexpected fetch '.$url);
+		return new RefDocument($this->documents[$url], $url);
+	}//end serve()
+
+	/**
+	 * The reference batch over the fake source.
+	 *
+	 * @return ReferencedSchemas The batch.
+	 */
+	private function referenced(): ReferencedSchemas {
+		$guard  = new FetchUrlGuard(static function (string $url): void {
+		});
+		$source = new class($this) implements ReferenceSource {
+			public function __construct(private ProviderSchemaImportTest $test) {
+			}
+
+			public function document(SchemaProvider $provider, string $url): RefDocument {
+				return $this->test->serve($url);
+			}
+		};
+		$batch = new ReferenceBatch(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $source);
+		return new ReferencedSchemas(batch: $batch, bound: $this->createMock(BoundSchemaLookup::class));
+	}//end referenced()
 
 	/**
 	 * The DON api schema with its two references, as the importer reports it.
@@ -99,7 +167,7 @@ class ProviderSchemaImportTest extends TestCase {
 			}
 		);
 
-		return new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer);
+		return new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer, referenced: $this->referenced());
 	}//end subject()
 
 	/**
@@ -136,26 +204,84 @@ class ProviderSchemaImportTest extends TestCase {
 	}//end testAnUndecidedReferenceBlocksTheImport()
 
 	/**
-	 * Scenario "A reference to an already imported schema is bound": a relation property after import;
-	 * the imported reference is reported as skipped, so the batch answers 207.
+	 * Scenario "A reference to an already imported schema is bound": a relation property after import.
+	 * The imported reference is fetched and created in the same batch, before the root, and the root
+	 * refers to it by its prefixed slug; the batch answers 200.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
-	public function testBoundReferenceBecomesARelationAndAnImportedOneIsSkipped(): void {
+	public function testBoundReferenceBecomesARelationAndAnImportedOneIsCreatedInTheBatch(): void {
 		$plan   = ['organisation' => ['mode' => 'bound', 'schema' => 'don-organisation'], 'lifecycle' => ['mode' => 'imported']];
 		$result = $this->subject()->import(request: $this->request(plan: $plan), userId: 'sanne');
-		$schema = $this->written[0];
+
+		$this->assertSame(200, $result->httpStatus());
+		$this->assertSame(2, $result->requested);
+		$this->assertSame(['don-lifecycle', 'don-api'], array_column($result->created, 'slug'));
+		$this->assertSame([], $result->skipped);
+		$this->assertSame(['https://static.developer.overheid.nl/schemas/don/apilifecycle'], $this->fetched);
+
+		[$lifecycle, $api] = $this->written;
+		$this->assertSame('don-organisation', $api['properties']['organisation']['$ref']);
+		$this->assertSame('related-object', $api['properties']['organisation']['objectConfiguration']['handling']);
+		$this->assertSame('don-lifecycle', $api['properties']['lifecycle']['$ref']);
+		$this->assertSame('Lifecycle', $lifecycle['title']);
+		$this->assertSame(['status'], $lifecycle['required']);
+		$this->assertSame('https://static.developer.overheid.nl/schemas/don/apilifecycle', $lifecycle['source']);
+		$this->assertSame('don', $lifecycle['configuration']['importSource']['provider']);
+		$this->assertSame('sanne', $lifecycle['configuration']['importSource']['importedBy']);
+		$this->assertSame('9b2c4e1', $lifecycle['configuration']['importSource']['upstream']['commit']);
+	}//end testBoundReferenceBecomesARelationAndAnImportedOneIsCreatedInTheBatch()
+
+	/**
+	 * Scenario "A cycle imports each schema once": a referenced document that refers back to the root
+	 * binds to the root's slug instead of importing the root a second time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function testAReferenceBackToTheRootBindsToTheRoot(): void {
+		$this->documents['https://static.developer.overheid.nl/schemas/don/apilifecycle']['properties']['api'] = ['$ref' => 'api'];
+		$plan   = ['organisation' => ['mode' => 'bound', 'schema' => 'don-organisation'], 'lifecycle' => ['mode' => 'imported']];
+		$result = $this->subject()->import(request: $this->request(plan: $plan), userId: 'sanne');
+
+		$this->assertSame(['don-lifecycle', 'don-api'], array_column($result->created, 'slug'));
+		$this->assertSame('don-api', $this->written[0]['properties']['api']['$ref']);
+		$this->assertSame(['https://static.developer.overheid.nl/schemas/don/apilifecycle'], $this->fetched);
+	}//end testAReferenceBackToTheRootBindsToTheRoot()
+
+	/**
+	 * A reference the importer reported without a document URL cannot be fetched: it is listed as
+	 * skipped with the reason, and the batch answers 207.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function testAReferenceWithoutADocumentUrlIsSkipped(): void {
+		$imports = $this->createMock(ProviderImportService::class);
+		$record  = $this->donApi();
+		$imports->method('preview')->willReturn(new ImportedSchema([
+			'heading' => new ImportedSchemaHeading(title: 'Api', description: 'An API.'),
+			'definition' => new ImportedSchemaDefinition(properties: ['name' => ['type' => 'string']], jsonld: []),
+			'importSource' => $record->importSource,
+			'references' => [['property' => 'lifecycle', 'ref' => 'Lifecycle', 'title' => 'Lifecycle', 'suggested' => 'imported']],
+		]));
+		$writer = $this->createMock(ImportedSchemaWriter::class);
+		$writer->method('slugTaken')->willReturn(false);
+		$writer->method('write')->willReturnCallback(static fn (array $schema): array => ['id' => 1, 'uuid' => 'u', 'slug' => $schema['slug'], 'register' => null]);
+		$subject = new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer, referenced: $this->referenced());
+
+		$result = $subject->import(request: $this->request(plan: ['lifecycle' => ['mode' => 'imported']]), userId: 'sanne');
 
 		$this->assertSame(207, $result->httpStatus());
 		$this->assertSame(2, $result->requested);
-		$this->assertSame('don-api', $result->created[0]['slug']);
-		$this->assertSame('https://static.developer.overheid.nl/schemas/don/apilifecycle', $result->skipped[0]['reference']);
+		$this->assertSame('Lifecycle', $result->skipped[0]['reference']);
 		$this->assertSame(ReferencePlacement::NOT_IN_BATCH, $result->skipped[0]['reason']);
-		$this->assertSame('don-organisation', $schema['properties']['organisation']['$ref']);
-		$this->assertSame('related-object', $schema['properties']['organisation']['objectConfiguration']['handling']);
-	}//end testBoundReferenceBecomesARelationAndAnImportedOneIsSkipped()
+		$this->assertSame([], $this->fetched);
+	}//end testAReferenceWithoutADocumentUrlIsSkipped()
 
 	/**
 	 * Scenario "Provenance recorded on import": provider, upstream, importedBy, plan; source is upstream.url.
@@ -205,7 +331,7 @@ class ProviderSchemaImportTest extends TestCase {
 		$writer = $this->createMock(ImportedSchemaWriter::class);
 		$writer->method('slugTaken')->willReturn(true);
 		$writer->expects($this->never())->method('write');
-		$subject = new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer);
+		$subject = new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer, referenced: $this->referenced());
 
 		$this->expectException(SchemaFetchException::class);
 		$this->expectExceptionMessage('A schema with this slug exists.');
