@@ -519,3 +519,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T15:04:35Z rn-8 followup accepted dd-5 fix on openregister#18904; fixed three-parameter helpers on #18901 #18907 #18910 (unit rule now passes against origin/feature/refactoring), each needs a fresh review; lesson hydra#957
 2026-12-27T15:06:30Z rn-4 end reviews: openregister#18404 FIXED (conflict), hermiq#2808/#2810/#2811/#2812 and pipelinq#6195/#6196 APPROVE
 - 2026-12-27T15:06:30Z rn-4 run-end 40m reason:other: context and tool time spent on the review queue stories:none
+2026-12-27T15:16:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:20:47Z rn-2 end ConductionNL/shillinq#4222 slices sepa-direct-debit (#4621), titel-9-jaarrekening (#4623 merged, follow-up #4636), vat-btw-filing (#4625), btw-oss-eu (#4629); reviewed integriq#5414, #5407, portaliq#5590, hermiq#2811, #2812, learniq#3756; fixed shillinq#4624, openregister#18305, portaliq#5403
+- 2026-12-27T15:20:47Z rn-2 run-end 42m reason:other: time used, queue empty for rn-2 stories:ConductionNL/shillinq#4222
