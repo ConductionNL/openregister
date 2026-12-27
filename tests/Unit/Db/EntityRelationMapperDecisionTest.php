@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionRules;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IDBConnection;
@@ -44,14 +45,15 @@ class EntityRelationMapperDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionVocabularyRoundTrips(): void {
-		$skipOf     = new ReflectionMethod(EntityRelationMapper::class, 'skipOf');
-		$decisionOf = new ReflectionMethod(EntityRelationMapper::class, 'decisionOf');
+		$skipOf     = new ReflectionMethod(EntityRelationDecisionRules::class, 'skipOf');
+		$decisionOf = new ReflectionMethod(EntityRelationDecisionRules::class, 'decisionOf');
+		$rules      = new EntityRelationDecisionRules();
 
-		$this->assertTrue($skipOf->invoke(null, EntityRelation::DECISION_RELEASE));
-		$this->assertFalse($skipOf->invoke(null, EntityRelation::DECISION_REDACT));
-		$this->assertNull($skipOf->invoke(null, 'undecided'));
-		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke(null, true));
-		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke(null, false));
+		$this->assertTrue($skipOf->invoke($rules, EntityRelation::DECISION_RELEASE));
+		$this->assertFalse($skipOf->invoke($rules, EntityRelation::DECISION_REDACT));
+		$this->assertNull($skipOf->invoke($rules, 'undecided'));
+		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke($rules, true));
+		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke($rules, false));
 	}//end testTheDecisionVocabularyRoundTrips()
 
 	/**
