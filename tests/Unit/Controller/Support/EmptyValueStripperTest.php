@@ -73,7 +73,7 @@ final class EmptyValueStripperTest extends TestCase {
 	}
 
 	public function testArrayPropertyNamesListsOnlyArrayTypedProperties(): void {
-		$names = EmptyValueStripper::arrayPropertyNames(
+		$names = (new EmptyValueStripper())->arrayPropertyNames(
 			properties: ['rubrieken' => ['type' => 'array'], 'title' => ['type' => 'string'], 'odd' => 'x']
 		);
 
@@ -89,6 +89,14 @@ final class EmptyValueStripperTest extends TestCase {
 		);
 
 		$this->assertSame([['title' => 't', 'rubrieken' => []], ['title' => 'u', 'rubrieken' => ['a']]], $rows);
+	}
+
+	public function testKeepingArraysOfKeepsOnlyTheArrayTypedProperties(): void {
+		$stripped = (new EmptyValueStripper())->keepingArraysOf(
+			properties: ['rubrieken' => ['type' => 'array'], 'title' => ['type' => 'string']]
+		)->stripped(data: ['rubrieken' => [], 'title' => '', 'notes' => []]);
+
+		$this->assertSame(['rubrieken' => []], $stripped);
 	}
 
 	public function testRowsWithoutASchemaStillLoseEveryEmptyArray(): void {

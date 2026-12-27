@@ -2447,15 +2447,13 @@ class ObjectsController extends Controller implements
 	 * @return EmptyValueStripper
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) arrayPropertyNames() is a pure helper over the schema properties; nothing to inject.
 	 */
 	private function emptyValueStripper(mixed $schemaEntity): EmptyValueStripper {
 		if (is_object($schemaEntity) === false || method_exists($schemaEntity, 'getProperties') === false) {
 			return new EmptyValueStripper();
 		}
 
-		return new EmptyValueStripper(keepEmptyArrays: EmptyValueStripper::arrayPropertyNames(properties: (array) ($schemaEntity->getProperties() ?? [])));
+		return (new EmptyValueStripper())->keepingArraysOf(properties: (array) ($schemaEntity->getProperties() ?? []));
 	}//end emptyValueStripper()
 
 	/**

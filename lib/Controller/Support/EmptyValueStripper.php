@@ -57,7 +57,7 @@ final class EmptyValueStripper {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public static function arrayPropertyNames(array $properties): array {
+	public function arrayPropertyNames(array $properties): array {
 		$names = [];
 		foreach ($properties as $name => $definition) {
 			if (is_array($definition) === true && ($definition['type'] ?? null) === 'array') {
@@ -67,6 +67,19 @@ final class EmptyValueStripper {
 
 		return $names;
 	}//end arrayPropertyNames()
+
+	/**
+	 * A stripper that keeps an empty array of every property these schema properties declare as an array.
+	 *
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function keepingArraysOf(array $properties): self {
+		return new self(keepEmptyArrays: $this->arrayPropertyNames(properties: $properties));
+	}//end keepingArraysOf()
 
 	/**
 	 * An array without its empty values, at every depth.
