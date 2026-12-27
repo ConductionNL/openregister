@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
-use OCA\OpenRegister\Db\EmailLinkMapper;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
@@ -54,7 +54,7 @@ class ReplyThreadServiceTest extends TestCase {
 	 * @return ReplyThreadService The service.
 	 */
 	private function service(array $links, array $readable): ReplyThreadService {
-		$mapper = $this->createMock(EmailLinkMapper::class);
+		$mapper = $this->createMock(EmailLinkMessageIdMapper::class);
 		$mapper->method('objectUuidsByRfcMessageId')->willReturnCallback(
 			static fn (string $rfcMessageId): array => ($links[$rfcMessageId] ?? [])
 		);

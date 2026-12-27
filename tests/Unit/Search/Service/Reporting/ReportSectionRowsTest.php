@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows;
@@ -83,4 +85,39 @@ class ReportSectionRowsTest extends TestCase {
 			(new ReportSectionRows())->withListedRows(groups: $groups, rows: [2026, 2027])
 		);
 	}//end testRowsAreTextAndMalformedGroupsDropped()
+
+	/**
+	 * A metric block carries the value, its decimals and unit, the sorted thresholds and the level the value reaches.
+	 *
+	 * @return void
+	 */
+	public function testTheMetricBlockCarriesTheLevelTheValueReaches(): void {
+		$section = [
+			'unit' => '%',
+			'thresholds' => [['level' => 'red'], ['min' => 90, 'level' => 'green'], ['min' => 75, 'level' => 'amber']],
+		];
+
+		$block = (new ReportSectionRows())->metricBlock(section: $section, value: 80.5, decimals: 1);
+
+		$this->assertSame(80.5, $block['value']);
+		$this->assertSame(1, $block['decimals']);
+		$this->assertSame('%', $block['unit']);
+		$this->assertSame('amber', $block['level']);
+		$this->assertSame(['green', 'amber', 'red'], array_column($block['thresholds'], 'level'));
+	}//end testTheMetricBlockCarriesTheLevelTheValueReaches()
+
+	/**
+	 * Without a value or thresholds the block has no level, and no unit reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testAMetricBlockWithoutAValueHasNoLevel(): void {
+		$rows = new ReportSectionRows();
+
+		$this->assertSame(
+			['value' => null, 'decimals' => 0, 'unit' => '', 'level' => null, 'thresholds' => []],
+			$rows->metricBlock(section: [], value: null, decimals: 0)
+		);
+		$this->assertNull($rows->metricBlock(section: ['thresholds' => [['min' => 10, 'level' => 'ok']]], value: 3, decimals: 0)['level']);
+	}//end testAMetricBlockWithoutAValueHasNoLevel()
 }//end class
