@@ -885,6 +885,7 @@ components:
       - ".*/lib/Service/Authorization/MachineCredentialService[.]php"
       - ".*/lib/Service/Authorization/NextcloudAppPasswordIssuer[.]php"
       - ".*/lib/Service/Authorization/PermissionMatrixCsv[.]php"
+      - ".*/lib/Service/Authorization/PermissionMatrixDecider[.]php"
       - ".*/lib/Service/Authorization/PermissionMatrixExport[.]php"
       - ".*/lib/Service/Authorization/PermissionMatrixExporter[.]php"
       - ".*/lib/Service/Authorization/PermissionMatrixProvenance[.]php"
