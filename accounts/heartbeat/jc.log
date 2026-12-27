@@ -840,3 +840,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T07:36:42Z jc-1 run-end 10m reason:reviews-claimed-by-others stories:ConductionNL/openregister#18100,ConductionNL/openregister#18095
 2026-12-27T07:38:40Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:39:26Z jc-1 end ConductionNL/openregister#18100,#18095,#18109 approved three refactor PRs
+- 2026-12-27T07:39:26Z jc-1 run-end 15m reason:other-workers-claimed-remaining-reviews stories:ConductionNL/openregister#18100,ConductionNL/openregister#18095,ConductionNL/openregister#18109
+2026-12-27T07:36:42Z jc-1 end ConductionNL/openregister#18100,#18095 approved two refactor PRs
+- 2026-12-27T07:36:42Z jc-1 run-end 10m reason:reviews-claimed-by-others stories:ConductionNL/openregister#18100,ConductionNL/openregister#18095
+2026-12-27T07:38:40Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:46:04Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:50:34Z jc-7 end reviews: approved shillinq#4511 stackiq#3231 stackiq#3235 stackiq#3226 openregister#18272 openregister#18273 openregister#18400 openregister#18402; fixed stackiq#3225 stackiq#3229 stackiq#3233; new stories stackiq#3256 stackiq#3257; closed duplicate stackiq#3223
+- 2026-12-27T07:50:34Z jc-7 run-end 44m reason:other: review queue worked for the whole run, 45 minutes used stories:ConductionNL/stackiq#3256,ConductionNL/stackiq#3257
+- 2026-12-27T07:53:34Z jc-8 end reviews: openregister#16621 FIXED (ObjectActionElevator unit test ef585e77), dossiq#10241 FIXED (webdav 5.12.0 deprecated -> 5.12.1), filinq#3024 CHANGES (nextcloud-vue peer blocks l10n 4; story nextcloud-vue#3710), filinq#3026 CHANGES (PHPUnit 13 needs test migration; story filinq#3278), pipelinq#5513 APPROVE, openregister#18406 APPROVE, openregister#18402 APPROVE; red PRs 16887/16888 left to active jc siblings
+- 2026-12-27T07:53:34Z jc-8 run-end 40m reason:other: 45-minute budget nearly used, review queue worked stories:ConductionNL/nextcloud-vue#3710,ConductionNL/filinq#3278
