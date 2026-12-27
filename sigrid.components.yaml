@@ -2025,6 +2025,7 @@ components:
       - ".*/lib/Service/Search/SearchHitExcerpt[.]php"
       - ".*/lib/Service/Search/SearchHitLanguage[.]php"
       - ".*/lib/Service/Search/SearchHitLinks[.]php"
+      - ".*/lib/Service/Search/SearchResultRows[.]php"
       - ".*/lib/Service/Search/SearchResultDeclaration[.]php"
       - ".*/lib/Service/Search/SearchResultDeclarations[.]php"
       - ".*/lib/Service/Search/SearchSnippetAttacher[.]php"
