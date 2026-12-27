@@ -34,6 +34,19 @@ namespace OCA\OpenRegister\Db\Schema;
 final class SchemaJson {
 
 	/**
+	 * The behaviour fields that follow `required` and `properties` in the output, in order; null when unset.
+	 */
+	private const BEHAVIOUR_FIELDS = [
+		'archive',
+		'source',
+		'hardValidation',
+		'immutable',
+		'appendOnly',
+		'searchable',
+		'smartPickerEnabled',
+	];
+
+	/**
 	 * The linked Nextcloud items, serialised under an underscore prefix.
 	 *
 	 * @var string[]
@@ -91,20 +104,18 @@ final class SchemaJson {
 	private function content(array $fields): array {
 		$properties = ($fields['properties'] ?? []);
 
-		return [
+		$content = [
 			'required' => $this->requiredWithFlaggedProperties(
 				required: ($fields['required'] ?? []),
 				properties: $properties
 			),
 			'properties' => (new PropertySourceConfigShape())->forOutput(properties: $properties),
-			'archive' => ($fields['archive'] ?? null),
-			'source' => ($fields['source'] ?? null),
-			'hardValidation' => ($fields['hardValidation'] ?? null),
-			'immutable' => ($fields['immutable'] ?? null),
-			'appendOnly' => ($fields['appendOnly'] ?? null),
-			'searchable' => ($fields['searchable'] ?? null),
-			'smartPickerEnabled' => ($fields['smartPickerEnabled'] ?? null),
 		];
+		foreach (self::BEHAVIOUR_FIELDS as $name) {
+			$content[$name] = ($fields[$name] ?? null);
+		}
+
+		return $content;
 	}//end content()
 
 	/**
@@ -133,18 +144,23 @@ final class SchemaJson {
 	 * @return array<string, mixed>
 	 */
 	private function ownership(array $fields): array {
-		return [
-			'updated' => ($fields['updated'] ?? null)?->format('c'),
-			'created' => ($fields['created'] ?? null)?->format('c'),
-			'maxDepth' => ($fields['maxDepth'] ?? null),
-			'owner' => ($fields['owner'] ?? null),
-			'application' => ($fields['application'] ?? null),
-			'organisation' => ($fields['organisation'] ?? null),
-			'groups' => ($fields['groups'] ?? null),
-			'authorization' => ($fields['authorization'] ?? null),
-			'sharedWith' => ($fields['sharedWith'] ?? []),
-			'deleted' => ($fields['deleted'] ?? null)?->format('c'),
+		$ownership = [];
+		$names     = [
+			'updated', 'created', 'maxDepth', 'owner', 'application', 'organisation',
+			'groups', 'authorization', 'sharedWith', 'deleted',
 		];
+		foreach ($names as $name) {
+			$ownership[$name] = ($fields[$name] ?? null);
+		}
+
+		// The dates as ISO 8601; sharedWith is a list even when unset.
+		foreach (['updated', 'created', 'deleted'] as $date) {
+			$ownership[$date] = $ownership[$date]?->format('c');
+		}
+
+		$ownership['sharedWith'] = ($ownership['sharedWith'] ?? []);
+
+		return $ownership;
 	}//end ownership()
 
 	/**

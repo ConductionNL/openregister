@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
@@ -52,20 +53,18 @@ class ExportRunsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName      The app name.
 	 * @param IRequest          $request      The request.
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**

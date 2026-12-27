@@ -179,8 +179,8 @@ use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
-use OCA\OpenRegister\Support\OrderParameter;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -291,7 +291,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * A client asking for `_limit=1000000` is not making a considered request,
 	 * so it is reduced to this. A client asking for `_limit=false` IS making
 	 * one, and that path skips the clause entirely — see the LIMIT/OFFSET block
-	 * in the UNION query and {@see \OCA\OpenRegister\Support\QueryLimit}.
+	 * in the UNION query and {@see \OCA\OpenRegister\Db\MagicMapper\QueryLimit}.
 	 *
 	 * Previously spelled as the literal `1000` inside `min()`, which made it
 	 * invisible to anything that wanted to state or test the bound.
@@ -2232,6 +2232,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $registerSchemaPairs Register/schema pairs.
 	 *
 	 * @return array Merged facet results.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	#[\Override]
 	public function getSimpleFacetsUnion(
@@ -2246,6 +2248,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$tableConfigs = $this->facetTableConfigs(registerSchemaPairs: $registerSchemaPairs);
+
+		return $this->facetsOverTables(tableConfigs: $tableConfigs, query: $query);
+	}//end getSimpleFacetsUnion()
+
+	/**
+	 * The UNION ALL facets over the given tables; no tables, no facets.
+	 *
+	 * @param array $tableConfigs The table name, register and schema of each table to facet.
+	 * @param array $query        Search parameters including _facets configuration.
+	 *
+	 * @return array Merged facet results, empty when there is no table.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function facetsOverTables(array $tableConfigs, array $query): array {
 		if (empty($tableConfigs) === true) {
 			return [];
 		}
@@ -2257,7 +2274,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			tableConfigs: $tableConfigs,
 			query: $query
 		);
-	}//end getSimpleFacetsUnion()
+	}//end facetsOverTables()
 
 	/**
 	 * The register+schema pairs of one register's schemas.
@@ -3066,7 +3083,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+	private function unionBatchTotal(int|null $sum, int|null $batchTotal): int|null {
 		if ($sum === null || $batchTotal === null) {
 			return null;
 		}
@@ -8176,29 +8193,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix     = $this->getTablePrefix();
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
 		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
 
-		$branches = [];
-		foreach ($tables as $tableName) {
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) !== 1) {
-				continue;
-			}
-
-			$branches[] = sprintf(
+		return array_map(
+			fn (string $tableName): string => sprintf(
 				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
 				$tableName,
 				$idCol,
-				$quote($prefix . $tableName),
+				$quote($this->getTablePrefix() . $tableName),
 				$where
-			);
-		}
-
-		return $branches;
+			),
+			self::strictMagicTableNames(tables: $tables)
+		);
 	}//end identifierUnionBranches()
+
+	/**
+	 * The names that match the strict magic table pattern, in their order; every other name is dropped.
+	 *
+	 * @param string[] $tables Unprefixed table names.
+	 *
+	 * @return string[] The magic table names.
+	 */
+	private static function strictMagicTableNames(array $tables): array {
+		return array_values(
+			array_filter(
+				$tables,
+				static fn (string $tableName): bool => preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) === 1
+			)
+		);
+	}//end strictMagicTableNames()
 
 	/**
 	 * The quoted id column and the WHERE clause that matches an id, uuid, slug or uri.
@@ -13677,7 +13703,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string
 	 */
-	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+	private function timedTableName(RegisterSchema|null $table, ObjectEntity|null $entity=null): string {
 		if ($table === null && $entity !== null) {
 			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
 			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
@@ -13698,7 +13724,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return RegisterSchema|null The pair, or null.
 	 */
-	private function registerSchemaOrNull(?Register $register, ?Schema $schema): ?RegisterSchema {
+	private function registerSchemaOrNull(Register|null $register, Schema|null $schema): RegisterSchema|null {
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -14150,7 +14176,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception When neither the table nor the entity names a register and schema.
 	 */
-	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
+	private function insertTargetOf(MagicObjectInsert $insert, RegisterSchema|null $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -16361,7 +16387,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	#[\Override]
-	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
+	public function countAll(array|null $_filters = null, Schema|null $schema = null, Register|null $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
 			return $this->countObjectsInRegisterSchemaTable(

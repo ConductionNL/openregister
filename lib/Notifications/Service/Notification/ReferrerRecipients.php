@@ -26,6 +26,7 @@ use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,21 +69,37 @@ class ReferrerRecipients {
 	private const KIND = 'referrers';
 
 	/**
+	 * Resolves the named register.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Resolves the named schema and the triggering object's schema.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface      $registers Resolves the named register.
-	 * @param SchemaMapperInterface        $schemas   Resolves the named schema and the triggering object's schema.
-	 * @param ReferringObjectsInterface    $relations Reads the referring objects.
-	 * @param ReadableRecipients           $readable  The read check on the triggering object.
-	 * @param LoggerInterface              $logger    Records a lookup that failed.
+	 * @param RegisterSchemaCatalogInterface $catalog   The register mapper, which resolves the named register, and the
+	 *                                                  schema mapper, which resolves the named schema and the triggering
+	 *                                                  object's schema.
+	 * @param ReferringObjectsInterface      $relations Reads the referring objects.
+	 * @param ReadableRecipients             $readable  The read check on the triggering object.
+	 * @param LoggerInterface                $logger    Records a lookup that failed.
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly ReferringObjectsInterface $relations,
 		private readonly ReadableRecipients $readable,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
 	}//end __construct()
 
 	/**

@@ -18,8 +18,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportComputedSections;
+use OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -98,4 +102,63 @@ class ReportComputedSectionsTest extends TestCase {
 
 		$this->assertSame([['key' => 'open → closed', 'value' => 4]], $groups);
 	}//end testAStatusHistorySectionIsAnsweredByTheReaderOverThePeriodNarrowedFilter()
+	public function testWithinAndGroupsAreAnsweredFromTheRenderedSectionsNotTheMeasure(): void {
+		$scope = new ReportSectionScope(
+			source: self::source(),
+			filter: [],
+			sets: ['complete' => ['within' => 9, 'groups' => 3], 'recent' => ['within' => 4, 'groups' => 1]]
+		);
+		$data  = (new ReportComputedSections())->metricData(
+			section: ['type' => 'metric', 'key' => 'done', 'expression' => 'GROUPS(complete) / WITHIN(recent) * 100', 'decimals' => 0],
+			scope: $scope,
+			measure: function (array $measure): int {
+				$this->fail('WITHIN and GROUPS must not run an aggregation');
+			}
+		);
+
+		$this->assertSame(75.0, $data['metric']['value']);
+	}//end testWithinAndGroupsAreAnsweredFromTheRenderedSectionsNotTheMeasure()
+
+	public function testSumproductIsAnsweredByTheObjectReaderWithTheScopeFilter(): void {
+		$reader = $this->createMock(ReportObjectMetrics::class);
+		$reader->expects($this->once())->method('answer')
+			->with(
+				$this->isInstanceOf(ReportSectionSource::class),
+				$this->callback(
+					static fn (array $call): bool => $call['metric'] === 'sumproduct' && $call['filter'] === ['status' => 'open']
+				)
+			)
+			->willReturn(12.5);
+
+		$data = (new ReportComputedSections(objects: $reader))->metricData(
+			section: ['type' => 'metric', 'expression' => 'SUMPRODUCT(price, amount)'],
+			scope: new ReportSectionScope(source: self::source(), filter: ['status' => 'open']),
+			measure: function (array $measure): int {
+				$this->fail('SUMPRODUCT must not run an aggregation');
+			}
+		);
+
+		$this->assertSame(12.5, $data['metric']['value']);
+	}//end testSumproductIsAnsweredByTheObjectReaderWithTheScopeFilter()
+
+	public function testDatediffWithoutAnObjectReaderIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('DATEDIFF is not available here');
+
+		(new ReportComputedSections())->metricData(
+			section: ['type' => 'metric', 'expression' => 'DATEDIFF(@self.updated, @self.created)'],
+			scope: new ReportSectionScope(source: self::source(), filter: []),
+			measure: static fn (array $measure): int => 1
+		);
+	}//end testDatediffWithoutAnObjectReaderIsRefused()
+
+	public function testASectionWithoutAnExpressionIsRefusedAsAnEmptyExpression(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		(new ReportComputedSections())->metricData(
+			section: ['type' => 'metric'],
+			scope: new ReportSectionScope(source: self::source(), filter: []),
+			measure: static fn (array $measure): int => 1
+		);
+	}//end testASectionWithoutAnExpressionIsRefusedAsAnEmptyExpression()
 }//end class

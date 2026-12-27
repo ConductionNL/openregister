@@ -549,15 +549,7 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function editNote(int $noteId, NoteEdit $edit): array {
-		$userId = $this->sessionAuthor()->id;
-		$comment = $this->readableComment(noteId: $noteId);
-		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
-			comment: $comment,
-			edit: $edit,
-			userId: $userId,
-			noteId: $noteId,
-			audience: $this->readAudience(comment: $comment)
-		);
+		[$comment, $userId] = $this->admittedEdit(noteId: $noteId, edit: $edit);
 
 		if ($edit->message !== null) {
 			$this->versions->record(previous: $comment, editedBy: $userId);
@@ -574,6 +566,34 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
 	}//end editNote()
+
+	/**
+	 * The note an edit applies to, once the session user may make that edit.
+	 *
+	 * The session user is read first, so a request without a user fails as
+	 * such before the note is looked up.
+	 *
+	 * @param int      $noteId The note to edit.
+	 * @param NoteEdit $edit   The new text, the new visibility and the manage right.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the editor may not rewrite the text.
+	 *
+	 * @return array{0: IComment, 1: string} The note and the editing user's id.
+	 */
+	private function admittedEdit(int $noteId, NoteEdit $edit): array {
+		$userId = $this->sessionAuthor()->id;
+		$comment = $this->readableComment(noteId: $noteId);
+		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
+			comment: $comment,
+			edit: $edit,
+			userId: $userId,
+			audience: $this->readAudience(comment: $comment)
+		);
+
+		return [$comment, $userId];
+	}//end admittedEdit()
 
 	/**
 	 * A note the caller may read; one for groups the caller is not in reads as missing.
