@@ -766,6 +766,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface::class => \OCA\OpenRegister\Service\Rbac\ViewShareResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class => \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
