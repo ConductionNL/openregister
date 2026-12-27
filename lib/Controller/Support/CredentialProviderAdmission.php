@@ -75,6 +75,8 @@ final class CredentialProviderAdmission {
 	 * @param array $state The provider's resolved state.
 	 *
 	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private static function admittedOrigin(array $state): array|null {
 		if ($state['status'] !== DeclaredProviderResolver::STATUS_ADMITTED || $state['origin'] === '') {
