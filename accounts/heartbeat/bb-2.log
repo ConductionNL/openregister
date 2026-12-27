@@ -32,3 +32,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T08:11:23Z bb-2 end ConductionNL/keepiq#2512 approved promotion #2509 (promo-check green)
 - 2026-12-27T08:11:23Z bb-2 run-end 12m reason:other: every review claimed by siblings, stopped early without starting a story stories:ConductionNL/keepiq#2512
+2026-12-27T13:49:56Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
