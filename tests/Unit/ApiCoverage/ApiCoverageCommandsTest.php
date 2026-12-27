@@ -14,7 +14,7 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-test-coverage/tasks.md
+ * @spec openspec/specs/api-test-coverage/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\ApiCoverage;

@@ -128,6 +128,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses \OCA\OpenRegister\Controller\Support\MalformedJsonBody
  * @uses \OCA\OpenRegister\Controller\Support\RawRequestBody
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectLocking
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
  */
 class ObjectsControllerPatchGoldenTest extends TestCase {
 	use AdminFollowsGroups;

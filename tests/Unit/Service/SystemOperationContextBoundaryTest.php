@@ -63,7 +63,9 @@ class SystemOperationContextBoundaryTest extends TestCase {
 		'lib/Service/ConfigurationService.php',
 		'lib/Service/Configuration/ImportHandler.php',
 		'lib/Repair/SeedVocabularyRegister.php',
-		'lib/Service/ExampleSet/ExampleSetStore.php',
+		// Hands a declared example object to the owner the example set's cast names: seeding the app's
+		// own shipped example data, split out of ExampleSetStore (which no longer elevates).
+		'lib/Service/ExampleSet/ExampleSetOwnership.php',
 		'lib/Service/ExampleSet/ExampleSetRowReads.php',
 		'lib/Service/ExampleSet/ExampleSetRowWrites.php',
 		'lib/Service/Object/ValidateObject.php',

@@ -113,6 +113,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Controller\Support\MalformedJsonBody
  * @uses \OCA\OpenRegister\Controller\Support\RawRequestBody
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
  */
 class ObjectsControllerCreateGoldenTest extends TestCase {
 	use AdminFollowsGroups;

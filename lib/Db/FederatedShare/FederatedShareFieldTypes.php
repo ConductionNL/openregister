@@ -54,5 +54,6 @@ final class FederatedShareFieldTypes {
 		'updated' => 'datetime',
 		'expiresAt' => 'datetime',
 		'crosses' => 'json',
+		'fields' => 'json',
 	];
 }//end class

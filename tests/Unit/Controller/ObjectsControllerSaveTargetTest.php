@@ -90,6 +90,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  * @uses \OCA\OpenRegister\Controller\Support\MalformedJsonBody
  * @uses \OCA\OpenRegister\Controller\Support\RawRequestBody
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
  */
 class ObjectsControllerSaveTargetTest extends TestCase {
 
