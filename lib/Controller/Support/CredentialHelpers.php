@@ -33,6 +33,9 @@ use OCP\IRequest;
  * surface and this one collaborator.
  *
  * @spec openspec/specs/credential-broker/spec.md
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) One accessor per helper the controller's endpoints use; splitting
+ *                                               them would move the coupling back into the controller.
  */
 final class CredentialHelpers {
 	/**
