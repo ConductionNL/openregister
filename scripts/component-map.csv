@@ -1258,7 +1258,7 @@ Exception/SearchTermSyntaxException.php,22,Exception,Exception,Exception/SearchT
 Exception/SharedMasterDataWriteException.php,42,Exception,Exception,Exception/SharedMasterDataWriteException.php,0,,Core
 Exception/SlugBackfillWriteException.php,28,Exception,Exception,Exception/SlugBackfillWriteException.php,0,,Core
 Exception/SystemContextUnavailableException.php,9,Exception,Exception,Exception/SystemContextUnavailableException.php,0,,Kernel
-Exception/TaskAccessDeniedException.php,6,Exception,Exception,Exception/TaskAccessDeniedException.php,0,,Kernel
+Exception/TaskAccessDeniedException.php,6,Exception,Exception,Exception/TaskAccessDeniedException.php,0,,Processes
 Exception/TaskCompleteViaAppException.php,14,Exception,Exception,Exception/TaskCompleteViaAppException.php,0,,Processes
 Exception/TaskConflictException.php,6,Exception,Exception,Exception/TaskConflictException.php,0,,Processes
 Exception/TaskFormRefusedException.php,23,Exception,Exception,Exception/TaskFormRefusedException.php,0,,Processes
@@ -1498,7 +1498,7 @@ Lifecycle/LifecycleActionInvoker.php,27,Lifecycle,Lifecycle,Lifecycle/LifecycleA
 Lifecycle/LifecycleActionProviderInterface.php,7,Lifecycle,Lifecycle,Lifecycle/LifecycleActionProviderInterface.php,3,,Processes
 Lifecycle/LifecycleGuardContext.php,19,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardContext.php,0,,Processes
 Lifecycle/LifecycleGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardInterface.php,251,,Kernel
-Lifecycle/LifecycleInputsInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleInputsInterface.php,0,,Kernel
+Lifecycle/LifecycleInputsInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleInputsInterface.php,0,,Processes
 Lifecycle/LifecycleTransitionGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleTransitionGuardInterface.php,0,,Processes
 Listener/AdministeredValidationListener.php,36,Listener,Flows,Flows/Listener/AdministeredValidationListener.php,0,,Processes
 Listener/AggregationCacheInvalidationListener.php,51,Listener,Flows,Flows/Listener/AggregationCacheInvalidationListener.php,0,,Processes
@@ -2253,12 +2253,12 @@ Service/BulkJob/BulkJobSetupInterface.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobStall.php,,Service,,,,,Processes
 Service/BulkJob/BulkSelectionResolver.php,95,Service,Flows,Flows/Service/BulkJob/BulkSelectionResolver.php,0,,Processes
 Service/BulkJob/ReversibilityAnnotationValidator.php,137,Service,Service,Service/BulkJob/ReversibilityAnnotationValidator.php,0,,Processes
-Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Core
+Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Processes
 Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslationService.php,0,,Configuration
 Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
-Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Core
+Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Processes
 Service/Calculation/AbsentOperand.php,,Service,,,,,Processes
 Service/Calculation/CalculationEvaluator.php,909,Service,Flows,Flows/Service/Calculation/CalculationEvaluator.php,1,10,Processes
 Service/Calculation/CalculationEvaluatorInterface.php,8,Service,Flows,Flows/Service/Calculation/CalculationEvaluatorInterface.php,0,,Processes
@@ -2488,7 +2488,7 @@ Service/Decision/DecisionService.php,52,Service,Flows,Flows/Service/Decision/Dec
 Service/Decision/DecisionVisibility.php,88,Service,Flows,Flows/Service/Decision/DecisionVisibility.php,0,,Processes
 Service/Decision/RelationDecisionService.php,115,Service,Flows,Flows/Service/Decision/RelationDecisionService.php,0,,Processes
 Service/Decision/ReviewAnnotationValidator.php,56,Service,Flows,Flows/Service/Decision/ReviewAnnotationValidator.php,0,359,Processes
-Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/Decision/ReviewDeclarationException.php,0,478,Core
+Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/Decision/ReviewDeclarationException.php,0,478,Processes
 Service/Decision/ReviewPolicy.php,53,Service,Flows,Flows/Service/Decision/ReviewPolicy.php,13,381,Processes
 Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decision/ReviewPolicyResolver.php,0,,Processes
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
@@ -3643,8 +3643,8 @@ Service/Rbac/OrganisationSpecialRightNamesInterface.php,,Service,,,,,Core
 Service/Rbac/OrganisationSpecialRightSetsInterface.php,,Service,,,,,Core
 Service/Rbac/OrganisationSpecialRights.php,193,Service,Access,Access/Service/Rbac/OrganisationSpecialRights.php,1,,Core
 Service/Rbac/OrphanCleanupFlag.php,14,Service,Access,Access/Service/Rbac/OrphanCleanupFlag.php,0,483,Core
-Service/Rbac/OwnedRecord.php,17,Service,Access,Access/Service/Rbac/OwnedRecord.php,0,,Kernel
-Service/Rbac/OwnershipHandover.php,22,Service,Access,Access/Service/Rbac/OwnershipHandover.php,0,,Kernel
+Service/Rbac/OwnedRecord.php,17,Service,Access,Access/Service/Rbac/OwnedRecord.php,0,,Core
+Service/Rbac/OwnershipHandover.php,22,Service,Access,Access/Service/Rbac/OwnershipHandover.php,0,,Core
 Service/Rbac/PermissionCatalogue.php,174,Service,Access,Access/Service/Rbac/PermissionCatalogue.php,0,153,Core
 Service/Rbac/PermissionReportScope.php,36,Service,Access,Access/Service/Rbac/PermissionReportScope.php,0,,Core
 Service/Rbac/PrincipalReach.php,26,Service,Access,Access/Service/Rbac/PrincipalReach.php,0,,Core
@@ -3731,7 +3731,7 @@ Service/Rules/AdministeredValidations.php,155,Service,Flows,Flows/Service/Rules/
 Service/Rules/ConditionDialect.php,85,Service,Flows,Flows/Service/Rules/ConditionDialect.php,0,,Processes
 Service/Rules/ConditionRefusedException.php,24,Service,Flows,Flows/Service/Rules/ConditionRefusedException.php,0,,Processes
 Service/Rules/ConditionTracer.php,124,Service,Flows,Flows/Service/Rules/ConditionTracer.php,0,,Processes
-Service/Rules/DependentValueDeclarationException.php,16,Service,Flows,Flows/Service/Rules/DependentValueDeclarationException.php,0,474,Core
+Service/Rules/DependentValueDeclarationException.php,16,Service,Flows,Flows/Service/Rules/DependentValueDeclarationException.php,0,474,Processes
 Service/Rules/DependentValueTable.php,94,Service,Flows,Flows/Service/Rules/DependentValueTable.php,0,288,Processes
 Service/Rules/DependentValueValidator.php,174,Service,Service,Service/Rules/DependentValueValidator.php,0,,Processes
 Service/Rules/ExpressionDefaultException.php,22,Service,Flows,Flows/Service/Rules/ExpressionDefaultException.php,0,463,Processes
@@ -3799,7 +3799,7 @@ Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/S
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
 Service/Schemas/PropertyValidatorHandler.php,740,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
 Service/Schemas/PropertyVocabulary.php,136,Service,Service,Service/Schemas/PropertyVocabulary.php,0,,Core
-Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Kernel
+Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Core
 Service/Schemas/ReferenceFilterDeclaration.php,113,Service,Service,Service/Schemas/ReferenceFilterDeclaration.php,0,251,Core
 Service/Schemas/ReferenceFilterException.php,23,Service,Service,Service/Schemas/ReferenceFilterException.php,0,460,Core
 Service/Schemas/ReferenceFilterOperandGuard.php,55,Service,Work,Work/Service/Schemas/ReferenceFilterOperandGuard.php,0,,Core
@@ -4238,7 +4238,7 @@ Service/Oas/NlGovFindings.php,115,Service,Service,Service/Oas/NlGovFindings.php,
 Service/Oas/NlGovMarker.php,117,Service,Service,Service/Oas/NlGovMarker.php,0,,Core
 Service/Oas/NlGovRuleCatalogue.php,201,Service,Service,Service/Oas/NlGovRuleCatalogue.php,0,,Core
 Service/Object/,,Service,,,,,Core
-Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Kernel
+Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
 Service/ObjectSource/TablesCatalogueInterface.php,,Service,,,,,Kernel
@@ -4613,7 +4613,7 @@ Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
 Event/AbstractAgentEvent.php,,Event,,,,,Kernel
 Event/AbstractApplicationEvent.php,,Event,,,,,Kernel
 Event/AbstractConfigurationEvent.php,,Event,,,,,Kernel
-Event/AbstractConversationEvent.php,,Event,,,,,Kernel
+Event/AbstractConversationEvent.php,,Event,,,,,Integrations
 Event/AbstractDecisionRequestEvent.php,,Event,,,,,Processes
 Event/AbstractObjectEntityEvent.php,,Event,,,,,Kernel
 Event/AbstractOrganisationEvent.php,,Event,,,,,Kernel
@@ -4698,7 +4698,7 @@ Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
-Repair/RegisterDescriptorImport.php,,Repair,,,,,Integrations
+Repair/RegisterDescriptorImport.php,,Repair,,,,,Platform
 Repair/ReportUnpublishedSchedules.php,,Repair,,,,,Processes
 Repair/SchemaListing.php,,Repair,,,,,Core
 Repair/TaskSubjectLocationBackfill.php,,Repair,,,,,Processes
@@ -4867,7 +4867,7 @@ Service/ProtectedCarryForward.php,,Service,,,,,Core
 Service/ProtectedPropertyRead.php,,Service,,,,,Core
 Service/ReadCaptureRun.php,,Service,,,,,Compliance
 Service/RecordUpdate.php,,Service,,,,,Kernel
-Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Kernel
+Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Configuration
 Service/RegisterImportCall.php,,Service,,,,,Configuration
 Service/RegisterImportDocument.php,,Service,,,,,Configuration
 Service/RegisterImportRoute.php,,Service,,,,,Configuration
@@ -6153,8 +6153,8 @@ Db/Flow/FlowViewer.php,,Db,,,,,Processes
 Db/Flow/FlowSelection.php,,Db,,,,,Processes
 Controller/Trait/AnswersResourceWrites.php,,Controller,,,,,Kernel
 Service/Registers/RegisterCacheHandlerInterface.php,,Service,,,,,Kernel
-Search/Service/ViewAudience.php,,Search,,,,,Kernel
-Search/Service/ViewDefinition.php,,Search,,,,,Kernel
+Search/Service/ViewAudience.php,,Search,,,,,Search
+Search/Service/ViewDefinition.php,,Search,,,,,Search
 Search/Service/ViewEdit.php,,Search,,,,,Search
 Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
 Service/Object/DeletionOptions.php,,Service,,,,,Core
@@ -6428,7 +6428,7 @@ Search/Service/ViewSeeding.php,,Search,,,,,Search
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
 Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
-Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
+Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/FlowRedeclareController.php,,Controller,,,,,Processes
@@ -6856,3 +6856,5 @@ Service/File/FilePublicationGuard.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicFacetQueryInterface.php,,Db,,,,,Core
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
