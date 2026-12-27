@@ -997,3 +997,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T18:24:25Z jc-1 start
 2026-12-27T18:24:25Z jc-1 budget-stop n/a/99
 - 2026-12-27T18:24:25Z jc-1 run-end 1m reason:other: budget-stop (week 99%) stories:
+2026-12-27T18:31:32Z jc-2 start
+2026-12-27T18:31:32Z jc-2 budget-stop n/a/99
+- 2026-12-27T18:31:32Z jc-2 run-end 1m reason:other: budget-stop week 99% stories:none
