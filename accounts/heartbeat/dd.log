@@ -1331,3 +1331,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T06:06:39Z dd-2 end ConductionNL/openregister#17037 nine slice PRs into feature/test-coverage (#18454 #18457 #18460 #18463 #18465 #18468 #18471 #18474 #18478): every migration without a test now has one; Migration suite 1495 green together, full unit suite not finished within 9 min
 - 2026-12-27T06:06:39Z dd-2 run-end 45m reason:other: time used, all migration slices done stories:ConductionNL/openregister#17037
 2026-12-27T06:14:12Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:18:07Z dd-5 end ConductionNL/openregister#16984 two slices (#18481, #18507); #16482 promotion conflict resolved in #18505; #16511 and #16549 main merged in; no-new-red now ignores path-skipped main runs
+- 2026-12-27T06:18:07Z dd-5 run-end 36m reason:other: 45 minutes used stories:ConductionNL/openregister#16984,ConductionNL/openregister#16482,ConductionNL/openregister#16511,ConductionNL/openregister#16549
