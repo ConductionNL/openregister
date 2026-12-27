@@ -110,7 +110,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 			);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -141,7 +141,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findList()
@@ -152,7 +152,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * A `Source` is shared infrastructure config (a database connection), not
 	 * tenant-owned data. Its ONLY current caller,
-	 * `DbalObjectSourceProvider::resolveSource()`, resolves the `sourceId`
+	 * `DbalSourceResolver::resolveSource()`, resolves the `sourceId`
 	 * named in an already-authorized schema's `x-openregister-object-source`
 	 * config — `ObjectService::paginateObjectSource()` enforces the schema's
 	 * own read RBAC (`checkPermission()`) BEFORE the provider (and therefore
