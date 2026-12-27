@@ -934,3 +934,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T16:18:30Z jc-5 end ConductionNL/dossiq#10354 slice of three N to Z scenarios, PR dossiq#10616; claim not taken (shared slice story)
 2026-12-27T16:18:30Z jc-5 end own PRs: accepted stackiq#3299; fixed pipelinq#5693 (phpcs line length, spec tag on loadNewestObjects); reviews: queue held by other workers
 - 2026-12-27T16:18:30Z jc-5 run-end 32m reason:other: state-branch fetch hung 10 min, ladder worked until the clock allowed stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
+- 2026-12-27T16:20:54Z jc-5 run-end 38m reason:other: ended before 45m, remaining items were unverifiable tenant-* scenarios and held review claims; correction of the earlier run-end line stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
