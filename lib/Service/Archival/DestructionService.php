@@ -587,10 +587,22 @@ class DestructionService implements DestructionServiceInterface {
 			return 'Nominated for anonymising, not destruction: the record stays and is anonymised under its schema\'s profile.';
 		}
 
-		$reviewer = (string)($objectEntry['decidedBy'] ?? '');
 		$reason = $this->recordedReason(history: ($destructionList['decisions'] ?? []), objectEntry: $objectEntry);
 
-		$sentence = sprintf('Review decision "%s"', $decision);
+		return self::decisionSentence(objectEntry: $objectEntry, reason: $reason);
+	}//end withholdingReason()
+
+	/**
+	 * Say which review decision withholds a record, who took it and why.
+	 *
+	 * @param array<string, mixed> $objectEntry The entry, with its decision and reviewer.
+	 * @param string               $reason      The recorded reason, or empty.
+	 *
+	 * @return string The sentence.
+	 */
+	private static function decisionSentence(array $objectEntry, string $reason): string {
+		$sentence = sprintf('Review decision "%s"', (string)($objectEntry['decision'] ?? ''));
+		$reviewer = (string)($objectEntry['decidedBy'] ?? '');
 		if ($reviewer !== '') {
 			$sentence .= sprintf(' by %s', $reviewer);
 		}
@@ -600,7 +612,7 @@ class DestructionService implements DestructionServiceInterface {
 		}
 
 		return $sentence;
-	}//end withholdingReason()
+	}//end decisionSentence()
 
 	/**
 	 * The reason recorded with the LAST matching decision, so a corrected answer
