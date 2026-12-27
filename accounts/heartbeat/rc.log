@@ -719,3 +719,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:54:14Z rc-4 end ConductionNL/launchpad#4672 four scenario-link slice PRs (#4845-#4848); thematiq#3754 avatar contrast proof posted
 - 2026-12-27T05:54:14Z rc-4 run-end 10m reason:other: the run ended early on the tool-clock; slices posted stories:ConductionNL/thematiq#3754,ConductionNL/launchpad#4672
+2026-12-27T05:55:20Z rc-8 end ConductionNL/pipelinq#5616 measured +476 ms over floor; built bucket=grouped (PR #5995, 14->12 requests), story stays open with the cost breakdown
+2026-12-27T05:55:20Z rc-8 end ConductionNL/pipelinq#5603 coverage slices #5997 #5999 #6003 #6004 #6005 #6006
+- 2026-12-27T05:55:20Z rc-8 run-end 38m reason:other: 45-minute window nearly used, last slice pushed stories:ConductionNL/pipelinq#5616,ConductionNL/pipelinq#5603
