@@ -214,8 +214,6 @@ class FlowRunMapperSupport extends FlowRunConditions {
 		}
 	}//end narrowToStatus()
 
-	use StoredMomentTrait;
-
 	/**
 	 * The flow ids a query's rows carry, in order.
 	 *

@@ -98,11 +98,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$schemas = array_filter(
-				$this->selection->schemas(schemaRef: null),
-				fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
-			);
-			$tables = $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+			$tables = $this->revealTables();
 		} catch (Throwable $e) {
 			$output->warning('Could not list the object tables: ' . $e->getMessage());
 			return;
@@ -110,19 +106,48 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 
 		$rewritten = 0;
 		foreach ($tables as $target) {
-			try {
-				$rewritten += $this->rebuildTable(target: $target);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[WithholdRevealValuesFromRelations] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+			$rewritten += $this->rebuildOrSkip(target: $target, output: $output);
 		}
 
 		$output->info(sprintf('Rebuilt the relations index of %d stored object(s).', $rewritten));
 	}//end run()
+
+	/**
+	 * The object tables of every schema that declares an explicit-reveal property.
+	 *
+	 * @return MagicTableTarget[]
+	 *
+	 * @throws Throwable When the registers, schemas or tables cannot be listed.
+	 */
+	private function revealTables(): array {
+		$schemas = array_filter(
+			$this->selection->schemas(schemaRef: null),
+			fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
+		);
+
+		return $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+	}//end revealTables()
+
+	/**
+	 * Rebuild one table's relations index; a table that fails is logged, reported and skipped.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput          $output The repair output.
+	 *
+	 * @return int The number of objects rewritten, 0 for a skipped table.
+	 */
+	private function rebuildOrSkip(MagicTableTarget $target, IOutput $output): int {
+		try {
+			return $this->rebuildTable(target: $target);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[WithholdRevealValuesFromRelations] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
+			return 0;
+		}
+	}//end rebuildOrSkip()
 
 	/**
 	 * Rebuild the relations index of one table, page by page.

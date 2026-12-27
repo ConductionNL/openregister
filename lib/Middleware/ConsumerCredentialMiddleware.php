@@ -118,38 +118,60 @@ class ConsumerCredentialMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->refusedHere = false;
-		if ($this->isAnonymousApiRequest() === false) {
-			return;
-		}
-
-		$jwt    = $this->bearerJwt();
-		$apiKey = trim((string) $this->request->getHeader(self::API_KEY_HEADER));
-		if ($jwt === null && $apiKey === '') {
+		$credential        = $this->presentedCredential();
+		if ($credential === null) {
 			return;
 		}
 
 		$this->refusedHere = true;
 		$this->throttle->holdBack(address: $this->request->getRemoteAddress());
-
-		$this->authenticateCountingRefusals(jwt: $jwt, apiKey: $apiKey);
-
+		$this->authenticateCounted(credential: $credential);
 		$this->refusedHere = false;
 	}//end beforeController()
 
 	/**
-	 * Authenticate the credential, counting a refusal against the caller's address.
+	 * The consumer credential an API call without a user carries: its Bearer JWT and its API key.
 	 *
-	 * @param string|null $jwt    The bearer JWT, if any.
-	 * @param string      $apiKey The API key header, '' when absent.
+	 * @return array{jwt: string|null, apiKey: string}|null Null off the API, for a call with a user, or for one without either credential.
+	 */
+	private function presentedCredential(): ?array {
+		if ($this->isUserlessApiCall() === false) {
+			return null;
+		}
+
+		$jwt    = $this->bearerJwt();
+		$apiKey = trim((string) $this->request->getHeader(self::API_KEY_HEADER));
+		if ($jwt === null && $apiKey === '') {
+			return null;
+		}
+
+		return ['jwt' => $jwt, 'apiKey' => $apiKey];
+	}//end presentedCredential()
+
+	/**
+	 * Whether this is an API call that Nextcloud did not already authenticate a user for.
+	 *
+	 * @return bool
+	 */
+	private function isUserlessApiCall(): bool {
+		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
+
+		return ($onApi === true && $this->userSession->getUser() === null);
+	}//end isUserlessApiCall()
+
+	/**
+	 * Check the credential, counting a refusal against the caller's address.
+	 *
+	 * @param array{jwt: string|null, apiKey: string} $credential The credential presented.
 	 *
 	 * @return void
 	 *
 	 * @throws AuthenticationException When the credential is refused.
 	 * @throws TokenRateLimitExceededException When the consumer's grant is over its limit.
 	 */
-	private function authenticateCountingRefusals(?string $jwt, string $apiKey): void {
+	private function authenticateCounted(array $credential): void {
 		try {
-			$this->authenticate(jwt: $jwt, apiKey: $apiKey);
+			$this->authenticate(jwt: $credential['jwt'], apiKey: $credential['apiKey']);
 		} catch (TokenRateLimitExceededException $overLimit) {
 			// A good credential over its grant's limit is not a guess: not counted.
 			throw $overLimit;
@@ -157,21 +179,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 			$this->throttle->countRefusal(address: $this->request->getRemoteAddress());
 			throw $refused;
 		}
-	}//end authenticateCountingRefusals()
-
-	/**
-	 * Whether the request is an API call without a signed-in user.
-	 *
-	 * @return bool True on an `/api/` path with no session user.
-	 */
-	private function isAnonymousApiRequest(): bool {
-		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
-		if ($onApi === false) {
-			return false;
-		}
-
-		return $this->userSession->getUser() === null;
-	}//end isAnonymousApiRequest()
+	}//end authenticateCounted()
 
 	/**
 	 * Answer this middleware's own refusals; rethrow everything else.
@@ -195,14 +203,26 @@ class ConsumerCredentialMiddleware extends Middleware {
 		}
 
 		$this->refusedHere = false;
+		$response          = self::refusal(exception: $exception);
+		if ($response === null) {
+			throw $exception;
+		}
+
+		return $response;
+	}//end afterException()
+
+	/**
+	 * The answer to a refusal raised here: 429 with Retry-After over a grant's limit, 401 for a refused
+	 * credential, 429 for an address held back too long; null for anything else.
+	 *
+	 * @param Exception $exception The exception thrown.
+	 *
+	 * @return Response|null The answer.
+	 */
+	private static function refusal(Exception $exception): ?Response {
 		// Checked first: the rate-limit refusal is an AuthenticationException too.
 		if ($exception instanceof TokenRateLimitExceededException) {
-			$details = $exception->getDetails();
-			return new JSONResponse(
-				data: ['error' => $exception->getMessage(), 'details' => $details],
-				statusCode: $exception->getStatusCode(),
-				headers: ['Retry-After' => (string) ($details['retryAfter'] ?? 60)]
-			);
+			return self::overLimit(exception: $exception);
 		}
 
 		if ($exception instanceof AuthenticationException) {
@@ -215,8 +235,24 @@ class ConsumerCredentialMiddleware extends Middleware {
 			return new JSONResponse(data: ['error' => 'Too many requests'], statusCode: 429);
 		}
 
-		throw $exception;
-	}//end afterException()
+		return null;
+	}//end refusal()
+
+	/**
+	 * The answer to a consumer over its grant's limit: its status, details and a Retry-After (60 when unnamed).
+	 *
+	 * @param TokenRateLimitExceededException $exception The refusal.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private static function overLimit(TokenRateLimitExceededException $exception): JSONResponse {
+		$details = $exception->getDetails();
+		return new JSONResponse(
+			data: ['error' => $exception->getMessage(), 'details' => $details],
+			statusCode: $exception->getStatusCode(),
+			headers: ['Retry-After' => (string) ($details['retryAfter'] ?? 60)]
+		);
+	}//end overLimit()
 
 	/**
 	 * Check the JWT when the call carries one, else the API key.

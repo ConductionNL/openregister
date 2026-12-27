@@ -30,6 +30,9 @@ use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner;
+use OCA\OpenRegister\Files\Service\File\ObjectFileNameClash;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
@@ -187,7 +190,10 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		return new ObjectFileMigration(
 			new ObjectFileMigrationFiles($this->root, $users, $ownership, $this->reowner),
 			new ObjectFileMigrationSettings($this->appConfig, $encryption, $this->config, new DocumentStore($this->appConfig, $this->root)),
-			$this->logger
+			$this->logger,
+			new ObjectFileMovePlanner($this->root, $users, $ownership, $encryption),
+			new ObjectFileMoveAccountPreparer($this->config, $encryption, $this->logger),
+			new ObjectFileNameClash()
 		);
 	}//end migration()
 
