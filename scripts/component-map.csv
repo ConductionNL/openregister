@@ -6796,3 +6796,4 @@ Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Db/MagicMapper/MagicIdentifierFind.php,,Db,,,,,Kernel
 Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
+Search/Service/PersonalViewRestorer.php,,Search,,,,,Search
