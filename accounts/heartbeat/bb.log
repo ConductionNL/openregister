@@ -872,3 +872,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T14:15:22Z bb-1 end ConductionNL/keepiq#2458 PR #2646 guard, listener and setup controller tests
 - 2026-12-27T14:15:22Z bb-1 run-end 30m reason:other: coverage slices pushed, review queue empty, remaining uncovered lines need refactors or an openregister checkout stories:ConductionNL/pipelinq#5603,ConductionNL/dossiq#10354,ConductionNL/keepiq#2458
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:02:54Z bb-7 end ConductionNL/buildiq#2604 automations-rbac and business-rules fixed (PR #2705, 340197b6); opened openregister#18902 for SQLite bulk upsert; wizard specs hit the 10-apps-an-hour limit, next run restarts the server
+- 2026-12-27T15:02:54Z bb-7 run-end 37m reason:other: continuing story, claim kept stories:ConductionNL/buildiq#2604,ConductionNL/openregister#18902
