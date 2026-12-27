@@ -80,17 +80,8 @@ class ApiConformanceCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$register = (string) $input->getArgument('register');
-		try {
-			$report = match ($input->getOption('probe') === true) {
-				true => $this->conformance->probe(registerId: $register),
-				false => $this->conformance->report(registerId: $register),
-			};
-		} catch (DoesNotExistException $e) {
-			$output->writeln(messages: sprintf('<error>Register "%s" not found.</error>', $register));
-			return Command::FAILURE;
-		} catch (\Throwable $e) {
-			$output->writeln(messages: sprintf('<error>The report cannot be made: %s</error>', $e->getMessage()));
+		$report = $this->reportFor(input: $input, output: $output);
+		if ($report === null) {
 			return Command::FAILURE;
 		}
 
@@ -103,6 +94,33 @@ class ApiConformanceCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * The conformance report of the register the input names, probed when `--probe` is given;
+	 * null, after saying why, when the register is unknown or the report cannot be made.
+	 *
+	 * @param InputInterface  $input  Console input.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return array<string, mixed>|null The report.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	private function reportFor(InputInterface $input, OutputInterface $output): ?array {
+		$register = (string) $input->getArgument('register');
+		try {
+			return match ($input->getOption('probe') === true) {
+				true => $this->conformance->probe(registerId: $register),
+				false => $this->conformance->report(registerId: $register),
+			};
+		} catch (DoesNotExistException $e) {
+			$output->writeln(messages: sprintf('<error>Register "%s" not found.</error>', $register));
+		} catch (\Throwable $e) {
+			$output->writeln(messages: sprintf('<error>The report cannot be made: %s</error>', $e->getMessage()));
+		}
+
+		return null;
+	}//end reportFor()
 
 	/**
 	 * Print one row per rule and a line of counts.
