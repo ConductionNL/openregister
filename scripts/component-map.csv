@@ -6901,3 +6901,7 @@ Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
 Service/Import/MatchKey.php,,Service,,,,,Configuration
+Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
+Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
