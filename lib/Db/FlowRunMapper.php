@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use OCA\OpenRegister\Db\FlowRun\FlowRunFairShares;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTableParts;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Db\Entity;
@@ -962,7 +961,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function findQueued(int $limit = 25): array {
-		$shares = new FlowRunFairShares(
+		$shares = $this->table->fairShares(
 			waitingFlows: fn (int $flows): array => $this->flowsWithQueuedRuns(limit: $flows),
 			queuedRuns: fn (string $flowId, int $runs): array => $this->queuedForFlow(flowId: $flowId, limit: $runs)
 		);
