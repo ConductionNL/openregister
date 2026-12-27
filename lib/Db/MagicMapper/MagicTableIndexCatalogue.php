@@ -53,16 +53,42 @@ final class MagicTableIndexCatalogue {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
-		$sql = 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
+		$result = $this->db->executeQuery($this->indexSql(isPostgres: $isPostgres), ['tbl' => $fullTableName]);
+		$names  = self::namesOf(rows: $result->fetchAll());
+		$result->closeCursor();
+
+		return $names;
+	}//end names()
+
+	/**
+	 * The query that lists a table's index names on this platform, with a `:tbl` parameter.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string The SQL.
+	 */
+	private function indexSql(bool $isPostgres): string {
 		if ($isPostgres === true) {
-			$sql = 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
-		} else if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-			$sql = "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
+			return 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
 		}
 
-		$result = $this->db->executeQuery($sql, ['tbl' => $fullTableName]);
-		$names  = [];
-		foreach ($result->fetchAll() as $row) {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
+		}
+
+		return 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
+	}//end indexSql()
+
+	/**
+	 * The distinct, non-empty index names in the catalogue rows.
+	 *
+	 * @param array $rows The rows, each an array with the name first or the name itself.
+	 *
+	 * @return list<string> The names.
+	 */
+	private static function namesOf(array $rows): array {
+		$names = [];
+		foreach ($rows as $row) {
 			$name = $row;
 			if (is_array($row) === true) {
 				$name = reset($row);
@@ -73,8 +99,6 @@ final class MagicTableIndexCatalogue {
 			}
 		}
 
-		$result->closeCursor();
-
 		return array_values(array_unique($names));
-	}//end names()
+	}//end namesOf()
 }//end class

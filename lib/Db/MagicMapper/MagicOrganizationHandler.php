@@ -270,23 +270,46 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		}
 
 		$this->defaultOrgRead = true;
+		$this->defaultOrgUuid = $this->readDefaultOrganisation();
+
+		return $this->defaultOrgUuid;
+	}//end defaultOrganisation()
+
+	/**
+	 * Read the default organisation's UUID, logging and answering null when it cannot be read.
+	 *
+	 * @return string|null The UUID, or null when none is set or it is unreadable.
+	 */
+	private function readDefaultOrganisation(): ?string {
 		try {
-			$organisations = $this->container->get(OrganisationMapperInterface::class);
-			if (($organisations instanceof OrganisationMapperInterface) === true) {
-				$uuid = $organisations->getDefaultOrganisationFromConfig();
-				if (is_string($uuid) === true && $uuid !== '') {
-					$this->defaultOrgUuid = $uuid;
-				}
-			}
+			return $this->configuredDefaultOrganisation();
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
+			return null;
+		}
+	}//end readDefaultOrganisation()
+
+	/**
+	 * The default organisation's UUID from the app config, or null when none is set.
+	 *
+	 * @return string|null
+	 */
+	private function configuredDefaultOrganisation(): ?string {
+		$organisations = $this->container->get(OrganisationMapperInterface::class);
+		if (($organisations instanceof OrganisationMapperInterface) === false) {
+			return null;
 		}
 
-		return $this->defaultOrgUuid;
-	}//end defaultOrganisation()
+		$uuid = $organisations->getDefaultOrganisationFromConfig();
+		if (is_string($uuid) === true && $uuid !== '') {
+			return $uuid;
+		}
+
+		return null;
+	}//end configuredDefaultOrganisation()
 
 	/**
 	 * The organisation scope of a table: the active organisation context's, else the session caller's.
