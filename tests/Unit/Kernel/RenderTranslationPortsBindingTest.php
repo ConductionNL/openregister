@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-use OCA\OpenRegister\Db\ConfigurationMapperBindings;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
@@ -50,7 +49,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 	public function testTheTranslationStoreAnswersTheRowStatusPort(): void {
 		self::assertTrue(is_subclass_of(TranslationMapperInterface::class, TranslationRowStatusInterface::class));
 		self::assertTrue(is_subclass_of(TranslationMapper::class, TranslationRowStatusInterface::class));
-		self::assertSame(TranslationMapper::class, ConfigurationMapperBindings::BINDINGS[TranslationRowStatusInterface::class] ?? null);
+		self::assertSame(TranslationMapper::class, \OCA\OpenRegister\Db\DbRegistrar::BINDINGS[TranslationRowStatusInterface::class] ?? null);
 	}
 
 	public function testTheLanguageServiceAnswersTheRequestLanguagesPort(): void {
