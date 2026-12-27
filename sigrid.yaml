@@ -2937,6 +2937,7 @@ components:
       - ".*/lib/Service/Configuration/SeedImport[.]php"
       - ".*/lib/Service/Configuration/SeedReferenceIndex[.]php"
       - ".*/lib/Service/Configuration/SeedReferenceResolver[.]php"
+      - ".*/lib/Service/Configuration/SeedReferenceTargets[.]php"
       - ".*/lib/Service/Configuration/SeedRelatedItems[.]php"
       - ".*/lib/Service/Configuration/SeedRelatedTarget[.]php"
       - ".*/lib/Service/Configuration/SeedReport[.]php"
