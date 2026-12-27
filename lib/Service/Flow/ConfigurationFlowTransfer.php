@@ -205,7 +205,11 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 			return $existingFlow;
 		}
 
-		$flow = ($existingFlow === null) ? $request->newFlow(uuid: $uuid) : $this->ensureFlowIsDraft(flow: $existingFlow);
+		$flow = $request->newFlow(uuid: $uuid);
+		if ($existingFlow !== null) {
+			$flow = $this->ensureFlowIsDraft(flow: $existingFlow);
+		}
+
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
 		$flow->setUpdated(new DateTime());
 
