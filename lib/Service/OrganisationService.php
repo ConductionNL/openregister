@@ -145,13 +145,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	public const CONFIG_SYSTEM_READER_GROUPS = 'systemReaderGroups';
 
 	/**
-	 * Default system identifier persisted as `_owner` when no user session is
-	 * active. The double-underscore prefix is rejected by Nextcloud's user-ID
-	 * validator, guaranteeing this identifier cannot collide with a real user.
-	 */
-	public const SYSTEM_USER_ID_DEFAULT = '__system__';
-
-	/**
 	 * Static cache for default organisation (shared across all instances)
 	 *
 	 * @var Organisation|null

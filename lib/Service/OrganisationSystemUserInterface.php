@@ -30,11 +30,18 @@ namespace OCA\OpenRegister\Service;
 interface OrganisationSystemUserInterface {
 
 	/**
+	 * Default system identifier persisted as `_owner` when no user session is
+	 * active. The double-underscore prefix is rejected by Nextcloud's user-ID
+	 * validator, guaranteeing this identifier cannot collide with a real user.
+	 */
+	public const SYSTEM_USER_ID_DEFAULT = '__system__';
+
+	/**
 	 * Get the system identifier used as `_owner` for writes without an active
 	 * user session (cron jobs, background workers, internal service calls).
 	 *
 	 * Reads `openregister.systemUserId` from app-config; falls back to
-	 * {@see OrganisationService::SYSTEM_USER_ID_DEFAULT} when the key is unset or empty.
+	 * {@see self::SYSTEM_USER_ID_DEFAULT} when the key is unset or empty.
 	 *
 	 * The default identifier (`__system__`) cannot collide with a real user
 	 * because Nextcloud's user-ID validator rejects identifiers starting with

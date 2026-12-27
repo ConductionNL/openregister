@@ -1209,8 +1209,8 @@
   "lib/Service/Operations/JobRunStart.php",
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Service/OrganisationContext.php",
-  "lib/Service/OrganisationService.php",
   "lib/Service/OrganisationServiceInterface.php",
+  "lib/Service/OrganisationSystemUserInterface.php",
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
@@ -1324,10 +1324,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 16308,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14147,
+  "Kernel": 14151,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2134,7 +2134,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 16996,
+ "total_loc": 600131,
  "violation_degree": 0.0018
 }

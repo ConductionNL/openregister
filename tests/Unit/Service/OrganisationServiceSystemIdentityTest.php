@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\OrganisationSystemUserInterface;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -150,4 +151,23 @@ class OrganisationServiceSystemIdentityTest extends TestCase {
 			$this->service->getSystemReaderGroups()
 		);
 	}//end testGetSystemReaderGroupsTrimsAndDropsEmpties()
+
+	/**
+	 * The default system identifier is declared on the system-user role, so a
+	 * caller can read it without naming OrganisationService, and the service
+	 * still answers with the same value.
+	 *
+	 * @return void
+	 */
+	public function testSystemUserIdDefaultIsDeclaredOnTheSystemUserRole(): void {
+		$this->assertSame('__system__', OrganisationSystemUserInterface::SYSTEM_USER_ID_DEFAULT);
+		$this->assertSame(
+			OrganisationSystemUserInterface::SYSTEM_USER_ID_DEFAULT,
+			OrganisationService::SYSTEM_USER_ID_DEFAULT
+		);
+		$this->assertInstanceOf(OrganisationSystemUserInterface::class, $this->service);
+
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->assertSame('__system__', $this->service->getSystemUserId());
+	}//end testSystemUserIdDefaultIsDeclaredOnTheSystemUserRole()
 }//end class
