@@ -1956,21 +1956,16 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, string|null $runUuid = null, bool $break = false): bool {
-		if ($break === true) {
-			if ($this->isLocked() === true) {
-				$this->setLocked(null);
-			}
-
-			return true;
-		}
-
 		if ($this->isLocked() === false) {
 			return true;
 		}
 
-		$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
-		if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
-			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+		// Breaking a lock skips the holder check; a normal unlock is refused when someone else holds it.
+		if ($break === false) {
+			$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
+			if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
+				throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+			}
 		}
 
 		$this->setLocked(null);
