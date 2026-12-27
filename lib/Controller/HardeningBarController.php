@@ -97,19 +97,30 @@ class HardeningBarController extends Controller {
 				return new JSONResponse(data: ['error' => 'No such account.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
-			$bar = $this->bars->bar(
-				userId: $userId,
-				reason: (string) ($this->request->getParam('reason') ?? ''),
-				barredBy: ($this->userSession->getUser()?->getUID() ?? '')
-			);
-
-			return new JSONResponse(data: ['userId' => $userId] + $bar);
+			return new JSONResponse(data: ['userId' => $userId] + $this->barAccount(userId: $userId));
 		} catch (ElevationRequiredExceptionInterface $stale) {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 	}//end bar()
+
+	/**
+	 * Bar the account with the reason the caller gave, naming the caller as who barred it.
+	 *
+	 * @param string $userId The account.
+	 *
+	 * @return array<string, mixed> The bar.
+	 *
+	 * @throws InvalidArgumentException When the bar is refused, for example for a blank reason.
+	 */
+	private function barAccount(string $userId): array {
+		return $this->bars->bar(
+			userId: $userId,
+			reason: (string) ($this->request->getParam('reason') ?? ''),
+			barredBy: ($this->userSession->getUser()?->getUID() ?? '')
+		);
+	}//end barAccount()
 
 	/**
 	 * Lift the bar on an account.

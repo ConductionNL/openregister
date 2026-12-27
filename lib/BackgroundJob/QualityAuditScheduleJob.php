@@ -68,7 +68,7 @@ class QualityAuditScheduleJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$ran = $this->runDue();
+		$ran = $this->ranAudits();
 		if ($ran !== null && $ran > 0) {
 			$this->logger->info(
 				'[QualityAuditSchedule] Ran '.$ran.' scheduled quality audits.',
@@ -78,11 +78,11 @@ class QualityAuditScheduleJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Run the audits whose schedule is due; null, logged, when the pass fails.
+	 * Run the quality audits that are due; a failed pass is logged.
 	 *
-	 * @return integer|null How many audits ran, or null when the pass failed.
+	 * @return int|null How many audits ran; null when the pass failed.
 	 */
-	private function runDue(): ?int {
+	private function ranAudits(): ?int {
 		try {
 			return $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
 		} catch (Throwable $e) {
@@ -92,5 +92,5 @@ class QualityAuditScheduleJob extends TimedJob {
 			);
 			return null;
 		}
-	}//end runDue()
+	}//end ranAudits()
 }//end class

@@ -119,7 +119,7 @@ final class ObjectWritePayload {
 		$payload = [];
 		foreach ($fields as $key => $value) {
 			$path = $prefix.(string)$key;
-			if (is_array($value) === true && $value !== [] && array_is_list($value) === false) {
+			if (self::isNestedMap(value: $value) === true) {
 				$nested = $this->buildMap(plan: $plan, fields: $value, json: $json, prefix: $path.'.');
 				if ($nested !== []) {
 					$payload[(string)$key] = $nested;
@@ -138,6 +138,19 @@ final class ObjectWritePayload {
 
 		return $payload;
 	}//end buildMap()
+
+	/**
+	 * Whether a mapping value is a nested mapping: a non-empty keyed array.
+	 *
+	 * @param mixed $value The mapping value.
+	 *
+	 * @return bool True when the value is a keyed, non-empty array.
+	 *
+	 * @psalm-assert-if-true array<mixed, mixed> $value
+	 */
+	private static function isNestedMap(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
+	}//end isNestedMap()
 
 	/**
 	 * Fail an unresolved field when `onMissing` says so; otherwise it is omitted.

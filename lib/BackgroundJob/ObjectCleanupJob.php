@@ -116,6 +116,17 @@ class ObjectCleanupJob extends ActorForwardedJob {
 			return;
 		}
 
+		$this->cleanUp(uuid: $uuid);
+	}//end cleanUpEntry()
+
+	/**
+	 * Clean up after one deleted object, logging a failure so the other entries still run.
+	 *
+	 * @param string $uuid The deleted object's uuid.
+	 *
+	 * @return void
+	 */
+	private function cleanUp(string $uuid): void {
 		try {
 			$this->cleanup->cleanup(objectUuid: $uuid);
 		} catch (\Throwable $e) {
@@ -124,7 +135,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
-	}//end cleanUpEntry()
+	}//end cleanUp()
 
 	/**
 	 * Whether a live object holds this UUID again, logged when it does.
