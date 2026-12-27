@@ -85,12 +85,6 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->class->getProperty('schemaMapper')->setValue($this->handler, $this->schemas);
 		$this->class->getProperty('schemasMap')->setValue($this->handler, []);
 		$this->class->getProperty('objectEntityMapper')->setValue($this->handler, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
-		// The catalog hands out whichever mappers the test has set on the handler.
-		$catalog = $this->createMock(RegisterSchemaCatalogInterface::class);
-		$catalog->method('schemas')->willReturnCallback(fn () => $this->class->getProperty('schemaMapper')->getValue($this->handler));
-		$catalog->method('registers')->willReturnCallback(fn () => $this->class->getProperty('registerMapper')->getValue($this->handler));
-		$catalog->method('tables')->willReturnCallback(fn () => $this->class->getProperty('objectEntityMapper')->getValue($this->handler));
-		$this->class->getProperty('catalog')->setValue($this->handler, $catalog);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string|\Stringable $message) use ($level): void {
@@ -133,7 +127,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	}
 
 	/**
-	 * Give the handler a register mapper, and the catalog its seed helpers read from.
+	 * Give the handler a register mapper; the catalog set up in setUp() hands it to the seed helpers.
 	 *
 	 * @param RegisterMapperInterface $registers The register mapper.
 	 *
@@ -141,11 +135,6 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	 */
 	private function useRegisters(RegisterMapperInterface $registers): void {
 		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
-		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
-		$catalog->method('registers')->willReturn($registers);
-		$catalog->method('schemas')->willReturn($this->schemas);
-		$catalog->method('tables')->willReturn($this->class->getProperty('objectEntityMapper')->getValue($this->handler));
-		$this->class->getProperty('catalog')->setValue($this->handler, $catalog);
 	}
 
 	/**

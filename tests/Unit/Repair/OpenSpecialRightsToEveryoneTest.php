@@ -30,7 +30,10 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\IAppConfig;
@@ -94,8 +97,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 		$this->rights = new OrganisationSpecialRights(
 			$this->organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$groupManager
 		);
@@ -204,8 +206,7 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 		$organisations->method('findAll')->willThrowException(new RuntimeException('database away'));
 		$failing = new OrganisationSpecialRights(
 			$organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$this->createMock(IGroupManager::class)
 		);
@@ -217,4 +218,19 @@ class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 		(new OpenSpecialRightsToEveryone($failing, $appConfig, new NullLogger()))->run($output);
 	}//end testAFailureDoesNotAbortTheUpgradeAndIsFinishedNextTime()
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

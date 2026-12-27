@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ * @package  OCA\OpenRegister\Kernel\Contracts\Files
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,12 +17,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core;
+namespace OCA\OpenRegister\Kernel\Contracts\Files;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
- * What the object API (Core) asks of file storage for `GET .../{id}/files/download`.
+ * What the object files download asks of file storage for `GET .../{id}/files/download`.
  *
  * The object API finds the object (with the caller's access), serves the bytes
  * and removes the temporary file; file storage (Files) builds the archive and

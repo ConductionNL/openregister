@@ -34,15 +34,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * Fills a declared identifier on create, and freezes it afterwards.
@@ -61,13 +57,6 @@ class GeneratedIdentifierListener implements IEventListener {
 	public const ERROR_CODE = 'generated-identifier-frozen';
 
 	/**
-	 * Reads the declared properties of an object's schema.
-	 *
-	 * @var GeneratedIdentifierDeclarations
-	 */
-	private readonly GeneratedIdentifierDeclarations $declarations;
-
-	/**
 	 * Refuses a change to an issued identifier.
 	 *
 	 * @var GeneratedIdentifierFreeze
@@ -82,29 +71,17 @@ class GeneratedIdentifierListener implements IEventListener {
 	private readonly GeneratedIdentifierIssuer $issuer;
 
 	/**
-	 * Constructor.
+	 * Constructor. The freeze reads the same declarations the issuer reads.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Resolves the object's schema.
-	 * @param RunningNumbersInterface $sequences Reserves a number, atomically.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param ObjectEventGateInterface $gate Decides what a draft is held from.
-	 * @param IConfig|null $config The instance secret that keys a random sequence.
+	 * @param GeneratedIdentifierIssuer $issuer Issues the numbers on create.
+	 * @param ObjectEventGateInterface  $gate   Decides what a draft is held from.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly RunningNumbersInterface $sequences,
-		private readonly LoggerInterface $logger,
+		GeneratedIdentifierIssuer $issuer,
 		private readonly ObjectEventGateInterface $gate,
-		private readonly ?IConfig $config=null,
 	) {
-		$this->declarations = new GeneratedIdentifierDeclarations(schemaMapper: $schemaMapper, logger: $logger);
-		$this->freeze = new GeneratedIdentifierFreeze(declarations: $this->declarations);
-		$this->issuer = new GeneratedIdentifierIssuer(
-			declarations: $this->declarations,
-			sequences: $sequences,
-			logger: $logger,
-			config: $config
-		);
+		$this->issuer = $issuer;
+		$this->freeze = new GeneratedIdentifierFreeze(declarations: $issuer->declarations);
 	}//end __construct()
 
 	/**

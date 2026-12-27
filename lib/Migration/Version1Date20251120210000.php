@@ -45,22 +45,22 @@ class Version1Date20251120210000 extends SimpleMigrationStep {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
 
-		$this->ensureTable(
+		if ($this->ensureTable(
 			schema: $schema,
 			tableName: 'openregister_webhooks',
-			create: fn () => $this->createWebhooksTable(schema: $schema, output: $output),
-			existsLine: 'ℹ️  Webhooks table already exists',
-			output: $output
-		);
+			create: fn () => $this->createWebhooksTable(schema: $schema, output: $output)
+		) === true) {
+			$output->info('ℹ️  Webhooks table already exists');
+		}
 
 		// Create webhook_logs table if it doesn't exist.
-		$this->ensureTable(
+		if ($this->ensureTable(
 			schema: $schema,
 			tableName: 'openregister_webhook_logs',
-			create: fn () => $this->createWebhookLogsTable(schema: $schema, output: $output),
-			existsLine: 'ℹ️  Webhook_logs table already exists',
-			output: $output
-		);
+			create: fn () => $this->createWebhookLogsTable(schema: $schema, output: $output)
+		) === true) {
+			$output->info('ℹ️  Webhook_logs table already exists');
+		}
 
 		// NOTE: No foreign key constraint added due to Nextcloud/Doctrine prefix handling issues.
 		// Referential integrity is maintained by the application code instead.
@@ -69,26 +69,22 @@ class Version1Date20251120210000 extends SimpleMigrationStep {
 	}//end changeSchema()
 
 	/**
-	 * Create the table with the creator when it is absent, then say it exists when it does.
+	 * Create the table with the creator when it is absent, and say whether it exists afterwards.
 	 *
-	 * On a real schema the table exists once created, so both lines are written then, as they always were.
+	 * On a real schema the table exists once created, so the caller writes its line then, as it always did.
 	 *
-	 * @param ISchemaWrapper $schema     The schema being changed.
-	 * @param string         $tableName  The table.
-	 * @param Closure        $create     Creates the table.
-	 * @param string         $existsLine The line written when the table exists.
-	 * @param IOutput        $output     Migration output.
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table.
+	 * @param Closure        $create    Creates the table.
 	 *
-	 * @return void
+	 * @return bool Whether the table exists.
 	 */
-	private function ensureTable(ISchemaWrapper $schema, string $tableName, Closure $create, string $existsLine, IOutput $output): void {
+	private function ensureTable(ISchemaWrapper $schema, string $tableName, Closure $create): bool {
 		if ($schema->hasTable($tableName) === false) {
 			$create();
 		}
 
-		if ($schema->hasTable($tableName) === true) {
-			$output->info($existsLine);
-		}
+		return $schema->hasTable($tableName);
 	}//end ensureTable()
 
 	/**

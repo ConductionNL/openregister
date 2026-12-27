@@ -89,10 +89,7 @@ final class FlowWebhookQueueing {
 			trigger: $target['trigger'],
 			token: $received->token,
 			input: $received->input,
-			call: [
-				'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $received->path, body: $received->input),
-				'delivery' => $received->deliveryId(config: $config),
-			]
+			call: $this->boundCall(received: $received, config: $config)
 		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
@@ -100,6 +97,23 @@ final class FlowWebhookQueueing {
 
 		return $this->answers->respond(config: $config, run: $queued);
 	}//end accept()
+
+	/**
+	 * The bound request and the delivery id of a received call.
+	 *
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
+	 * @param array           $config   The webhook node's config, which names the delivery id header.
+	 *
+	 * @return array{request: array<string, mixed>, delivery: string} The bound request and the delivery id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function boundCall(FlowWebhookCall $received, array $config): array {
+		return [
+			'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $received->path, body: $received->input),
+			'delivery' => $received->deliveryId(config: $config),
+		];
+	}//end boundCall()
 
 	/**
 	 * Queue the run unless this delivery id was seen.

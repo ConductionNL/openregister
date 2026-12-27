@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface;
 
 /**
  * Answers the register import's historic-import request with the lifecycle's own scope,

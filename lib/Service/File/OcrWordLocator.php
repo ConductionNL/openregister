@@ -49,30 +49,62 @@ class OcrWordLocator {
 			return [];
 		}
 
+		return $this->occurrences(tokens: $tokens, words: $words);
+	}//end locate()
+
+	/**
+	 * Every run of consecutive words that matches the tokens, scanned left to right.
+	 *
+	 * @param list<string>                                                                                  $tokens The value's tokens, not empty.
+	 * @param list<array{text: string, page: int|null, box: array{x: float, y: float, w: float, h: float}}> $words  The OCR words.
+	 *
+	 * @return list<array{page: int|null, box: array{x: float, y: float, w: float, h: float}}> The occurrences.
+	 */
+	private function occurrences(array $tokens, array $words): array {
+		$normalised = $this->normalised(words: $words);
+		$found      = [];
+		$count      = count($words);
+		for ($index = 0; $index < $count; $index++) {
+			$end = $this->matchAt(tokens: $tokens, normalised: $normalised, words: $words, start: $index);
+			if ($end !== null) {
+				$found[] = $this->occurrence(words: array_slice($words, $index, ($end - $index + 1)));
+				// The scan resumes after the match's last word.
+				$index = $end;
+			}
+		}
+
+		return $found;
+	}//end occurrences()
+
+	/**
+	 * Each word's text, normalised to its tokens joined by single spaces.
+	 *
+	 * @param list<array{text: string}> $words The OCR words.
+	 *
+	 * @return list<string> The normalised words, in the same order.
+	 */
+	private function normalised(array $words): array {
 		$normalised = [];
 		foreach ($words as $word) {
 			$normalised[] = implode(' ', $this->tokens(text: $word['text']));
 		}
 
-		$found = [];
-		$count = count($words);
-		$index = 0;
-		while ($index < $count) {
-			$end = $this->matchAt(tokens: $tokens, normalised: $normalised, words: $words, start: $index);
-			if ($end === null) {
-				$index++;
-				continue;
-			}
+		return $normalised;
+	}//end normalised()
 
-			$found[] = [
-				'page' => $words[$index]['page'],
-				'box' => $this->union(words: array_slice($words, $index, ($end - $index + 1))),
-			];
-			$index = ($end + 1);
-		}
-
-		return $found;
-	}//end locate()
+	/**
+	 * One occurrence: the first matched word's page and the box covering all of them.
+	 *
+	 * @param non-empty-list<array{page: int|null, box: array{x: float, y: float, w: float, h: float}}> $words The matched words.
+	 *
+	 * @return array{page: int|null, box: array{x: float, y: float, w: float, h: float}} The occurrence.
+	 */
+	private function occurrence(array $words): array {
+		return [
+			'page' => $words[0]['page'],
+			'box'  => $this->union(words: $words),
+		];
+	}//end occurrence()
 
 	/**
 	 * The index of the last word of a match starting at $start, or null.

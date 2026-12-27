@@ -85,13 +85,12 @@ final class PdfImageRasterReader {
 	 * @return string The samples.
 	 */
 	private function rawSamples(PDFObject $image, array $filters, array $size): string {
-		[$width, $height, $components] = $size;
 		$samples = false;
 		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
 			$samples = $image->get_stream(false);
 		}
 
-		if (is_string($samples) === false || strlen($samples) !== ($width * $height * $components) || $width < 1 || $height < 1) {
+		if (self::fitsSize(samples: $samples, size: $size) === false) {
 			throw new PdfImageUnreadableException(
 				reason: sprintf('the image\'s encoding %s cannot be burned.', $this->named(filters: $filters))
 			);
@@ -99,6 +98,19 @@ final class PdfImageRasterReader {
 
 		return $samples;
 	}//end rawSamples()
+
+	/**
+	 * Whether raw samples are exactly as many as a non-empty image size declares.
+	 *
+	 * @param mixed                         $samples The stream read, or false when there is none.
+	 * @param array{0: int, 1: int, 2: int} $size    Width, height and colour components.
+	 *
+	 * @return bool True when the samples fill the image exactly.
+	 */
+	private static function fitsSize(mixed $samples, array $size): bool {
+		[$width, $height, $components] = $size;
+		return is_string($samples) === true && $width >= 1 && $height >= 1 && strlen($samples) === ($width * $height * $components);
+	}//end fitsSize()
 
 	/**
 	 * The JPEG bytes of an image, bare or wrapped in ASCII85 (reportlab's default output).

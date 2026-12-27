@@ -136,8 +136,9 @@ class ListenerRegistrarTest extends TestCase {
 	/**
 	 * Every OpenRegister event a listener is registered on exists.
 	 *
-	 * Events dispatch by class name, so a listener on a name no event carries
-	 * stays silent.
+	 * Events dispatch by class name, or (the schema declaration checks) by the
+	 * Kernel port's interface name, so a listener on a name no event or port
+	 * carries stays silent.
 	 *
 	 * @return void
 	 */
@@ -149,6 +150,7 @@ class ListenerRegistrarTest extends TestCase {
 		foreach ($context->listeners as $registration) {
 			if (str_starts_with($registration['event'], 'OCA\\OpenRegister\\') === true
 				&& class_exists($registration['event']) === false
+				&& interface_exists($registration['event']) === false
 			) {
 				$missing[] = $registration['event'];
 			}

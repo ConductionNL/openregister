@@ -133,8 +133,6 @@ class ContentSearchHandler {
 	 * @param ObjectFileRecordsInterface $fileMapper File records, used to resolve a file chunk's owning object.
 	 * @param MagicMapperInterface $objectMapper Unified object mapper, used to resolve chunk hits to ObjectEntity rows.
 	 * @param LoggerInterface $logger Logger for DEBUG-level unresolvable-chunk diagnostics.
-	 * @param ContentSearchProbes|null $probes Builds the metadata-arm probe, reads the scope of a query and tests owners against it.
-	 * @param ChunkOwnerResolver|null $owners Resolves a chunk hit to the object that owns it.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -143,11 +141,9 @@ class ContentSearchHandler {
 		private readonly ObjectFileRecordsInterface $fileMapper,
 		private readonly MagicMapperInterface $objectMapper,
 		private readonly LoggerInterface $logger,
-		?ContentSearchProbes $probes=null,
-		?ChunkOwnerResolver $owners=null,
 	) {
-		$this->owners = ($owners ?? new ChunkOwnerResolver(fileMapper: $fileMapper, objectMapper: $objectMapper, logger: $logger));
-		$this->probes = ($probes ?? new ContentSearchProbes());
+		$this->owners = new ChunkOwnerResolver(fileMapper: $fileMapper, objectMapper: $objectMapper, logger: $logger);
+		$this->probes = new ContentSearchProbes();
 	}//end __construct()
 
 	/**
