@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
-use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 
 /**
  * The sharing service's mint, resolve and record-use, narrowed to read links over one object.
@@ -100,31 +100,22 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 * A link or an object this service did not hand out is not recorded: there is
 	 * no audit entry to write for a link the sharing service does not know.
 	 *
-	 * @param AccessLinkInterface   $link      The link.
-	 * @param ObjectEntityInterface $object    The object.
-	 * @param string                $act       The audit action.
-	 * @param string|null           $ipAddress The address.
-	 * @param array<string, mixed>  $context   The audit context.
+	 * @param AccessLinkInterface $link The link.
+	 * @param ObjectLinkUse       $use  The object, the audit action, the address and the audit context.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	#[\Override]
-	public function recordObjectUse(
-		AccessLinkInterface $link,
-		ObjectEntityInterface $object,
-		string $act,
-		?string $ipAddress,
-		array $context = []
-	): void {
-		if ($link instanceof AccessLink === false || $object instanceof ObjectEntity === false) {
+	public function recordObjectUse(AccessLinkInterface $link, ObjectLinkUse $use): void {
+		if ($link instanceof AccessLink === false || $use->object instanceof ObjectEntity === false) {
 			return;
 		}
 
 		$this->links->recordUse(
 			link: $link,
-			use: new AccessLinkUse(act: $act, object: $object, ipAddress: $ipAddress, context: $context)
+			use: new AccessLinkUse(act: $use->act, object: $use->object, ipAddress: $use->ipAddress, context: $use->context)
 		);
 	}//end recordObjectUse()
 }//end class
