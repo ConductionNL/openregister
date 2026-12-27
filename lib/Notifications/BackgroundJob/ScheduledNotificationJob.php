@@ -36,14 +36,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\ICacheFactory;
 
-
 /**
  * Scheduled notification background job.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/notificatie-engine/spec.md
- */final class ScheduledNotificationJob extends TimedJob {
+ */
+final class ScheduledNotificationJob extends TimedJob {
 
 	/**
 	 * One scan pass over every schema's scheduled rules.
