@@ -147,6 +147,7 @@ final class FederationControllerShareManagementTest extends TestCase {
 					'sharedWith' => 'gemeente-b',
 					'remoteInstanceUrl' => 'https://b.example.org',
 					'crosses' => null,
+					'fields' => null,
 				]
 			)
 			->willReturn($share);

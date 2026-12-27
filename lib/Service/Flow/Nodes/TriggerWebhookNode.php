@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IUserManager;
 /**
  * The incoming-webhook trigger node.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeInterface, IFlowNodeConfigForm {
 
@@ -91,7 +91,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -103,7 +103,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -115,7 +115,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -130,7 +130,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -142,7 +142,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -163,7 +163,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -309,7 +309,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method, or a
 	 *                                  malformed response, verification profile, delivery-id rule or challenge.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {

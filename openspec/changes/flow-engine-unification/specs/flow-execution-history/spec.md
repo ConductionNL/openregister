@@ -44,6 +44,7 @@ scheduled sweep.
 #### Scenario: Retention is not personally configurable
 - **WHEN** a non-administrator opens their personal settings
 - **THEN** no flow-log retention control is offered.
+- @e2e exclude {the absence of a personal settings page; asserted by phpunit:Architecture\FlowRunRetentionIsNotPersonalTest::testTheAppDeclaresNoPersonalSettings, Architecture\FlowRunRetentionIsNotPersonalTest::testOnlyTheSettingsHandlerWritesTheRetentionKey and Architecture\FlowRunRetentionIsNotPersonalTest::testTheSettingsSaveIsAdminOnly}
 
 ### Requirement: Retention is overridable per flow, in both directions
 
