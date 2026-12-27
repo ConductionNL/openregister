@@ -1002,3 +1002,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T10:23:51Z cx-3 run-end 45m reason:other: budget of 45 minutes used stories:ConductionNL/openregister#16982
 2026-12-27T10:26:11Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:33:05Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:21:02Z cx-2 end ConductionNL/openregister#16986 three slices opened (#18670, #18676, #18702), about 437 exposed lines
+- 2026-12-27T11:21:02Z cx-2 run-end 48m reason:story-done-next-taken stories:ConductionNL/openregister#16986
