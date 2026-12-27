@@ -129,7 +129,19 @@ final class ObjectWriteMatcher {
 			return '';
 		}
 
-		$resolved = $this->template->resolve(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+		return $this->resolvedUuid(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+	}//end insertUuid()
+
+	/**
+	 * The valid uuid a pair's value resolves to against the item, or '' when it resolves to none.
+	 *
+	 * @param mixed $value The pair's value, possibly a template.
+	 * @param array $json  The item.
+	 *
+	 * @return string
+	 */
+	private function resolvedUuid(mixed $value, array $json): string {
+		$resolved = $this->template->resolve(value: $value, json: $json);
 		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
 			return '';
 		}
@@ -140,7 +152,7 @@ final class ObjectWriteMatcher {
 		}
 
 		return $uuid;
-	}//end insertUuid()
+	}//end resolvedUuid()
 
 	/**
 	 * Build the filter set of one item's match.

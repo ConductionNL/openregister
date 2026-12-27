@@ -163,14 +163,22 @@ class StoreActionAuthorizer {
 		}
 
 		$uid = $user->getUID();
-		if ($this->groupManager->isAdmin($uid) === true
-			|| in_array(GenericActionAuthService::EVERYONE, $groups, true) === true
-		) {
-			return true;
-		}
-
-		return $this->isInANamedPublishGroup(descriptor: $descriptor, uid: $uid);
+		return $this->isAdminOrOpenToEveryone(uid: $uid, groups: $groups)
+			|| $this->isInANamedPublishGroup(descriptor: $descriptor, uid: $uid);
 	}//end canPublish()
+
+	/**
+	 * Whether the user is an admin or the descriptor lets everyone publish.
+	 *
+	 * @param string $uid The user id.
+	 * @param array<int, string> $groups The descriptor's named publish groups.
+	 *
+	 * @return bool
+	 */
+	private function isAdminOrOpenToEveryone(string $uid, array $groups): bool {
+		return $this->groupManager->isAdmin($uid) === true
+			|| in_array(GenericActionAuthService::EVERYONE, $groups, true) === true;
+	}//end isAdminOrOpenToEveryone()
 
 	/**
 	 * Whether the user is in one of the descriptor's named publish groups.

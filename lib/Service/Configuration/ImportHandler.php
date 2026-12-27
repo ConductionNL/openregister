@@ -37,11 +37,12 @@ use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -54,8 +55,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
@@ -281,6 +280,13 @@ class ImportHandler {
 	private AppConfigurationRecord $appConfigurations;
 
 	/**
+	 * Creates or reconciles the register of an `application` configuration import.
+	 *
+	 * @var ApplicationRegisterImport
+	 */
+	private ApplicationRegisterImport $applicationRegister;
+
+	/**
 	 * Mapping mapper instance for handling mapping operations.
 	 *
 	 * @var MappingMapperInterface The mapping mapper instance.
@@ -339,9 +345,9 @@ class ImportHandler {
 	 * declares. Null on hosts where it could not be resolved — provisioning is
 	 * then skipped and the import proceeds unchanged.
 	 *
-	 * @var GroupProvisioner|null
+	 * @var DeclaredGroupProvisionerInterface|null
 	 */
-	private ?GroupProvisioner $groupProvisioner = null;
+	private ?DeclaredGroupProvisionerInterface $groupProvisioner = null;
 
 	/**
 	 * Optional reconciler run at the end of every import, so an upgrade
@@ -442,12 +448,11 @@ class ImportHandler {
 	private RejectedSchemaReport $rejectedSchemas;
 
 	/**
-	 * Collector for declared RBAC group ids. Dependency-free value object,
-	 * created lazily via {@see self::rbacGroupCollector()}.
+	 * Reads the group ids a configuration declares; null provisions no groups.
 	 *
-	 * @var RbacGroupCollector|null
+	 * @var DeclaredGroupCollectorInterface|null
 	 */
-	private ?RbacGroupCollector $rbacGroupCollector = null;
+	private ?DeclaredGroupCollectorInterface $groupCollector = null;
 
 	/**
 	 * Stamps each app import with an import job id; null imports untagged.
@@ -478,6 +483,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Gives every seed another seed references its stored or fresh UUID.
+	 *
+	 * @var SeedReferenceTargets|null
+	 */
+	private ?SeedReferenceTargets $seedReferenceTargets = null;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -506,6 +518,11 @@ class ImportHandler {
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
 		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
+		$this->applicationRegister = new ApplicationRegisterImport(
+			store: new ApplicationRegisterStore(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger),
+			configurationMapper: $this->configurationMapper,
+			logger: $logger
+		);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
@@ -519,6 +536,15 @@ class ImportHandler {
 	private function shippedMemory(): ShippedSeedMemory {
 		return $this->shippedMemory ??= new ShippedSeedMemory(appConfig: $this->appConfig, logger: $this->logger);
 	}//end shippedMemory()
+
+	/**
+	 * The SeedReferenceTargets, made on first use.
+	 *
+	 * @return SeedReferenceTargets
+	 */
+	private function seedReferenceTargets(): SeedReferenceTargets {
+		return $this->seedReferenceTargets ??= new SeedReferenceTargets(objectService: $this->objectService, logger: $this->logger);
+	}//end seedReferenceTargets()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -643,15 +669,30 @@ class ImportHandler {
 	 *
 	 * Optional: when null, imports run exactly as before and declare no groups.
 	 *
-	 * @param GroupProvisioner|null $groupProvisioner Optional group provisioner.
+	 * @param DeclaredGroupProvisionerInterface|null $groupProvisioner Optional group provisioner.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function setGroupProvisioner(?GroupProvisioner $groupProvisioner): void {
+	public function setGroupProvisioner(?DeclaredGroupProvisionerInterface $groupProvisioner): void {
 		$this->groupProvisioner = $groupProvisioner;
 	}//end setGroupProvisioner()
+
+	/**
+	 * Set the collector that reads the group ids a configuration declares.
+	 *
+	 * Optional: when null, imports run exactly as before and declare no groups.
+	 *
+	 * @param DeclaredGroupCollectorInterface|null $groupCollector Optional declared-group collector.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function setGroupCollector(?DeclaredGroupCollectorInterface $groupCollector): void {
+		$this->groupCollector = $groupCollector;
+	}//end setGroupCollector()
 
 	/**
 	 * Set the group reconciler run at the end of every import.
@@ -746,21 +787,6 @@ class ImportHandler {
 	}//end setProcessingCatalogueSeeder()
 
 	/**
-	 * Lazily resolve the dependency-free RBAC group collector.
-	 *
-	 * @return RbacGroupCollector The collector instance.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function rbacGroupCollector(): RbacGroupCollector {
-		if ($this->rbacGroupCollector === null) {
-			$this->rbacGroupCollector = new RbacGroupCollector();
-		}
-
-		return $this->rbacGroupCollector;
-	}//end rbacGroupCollector()
-
-	/**
 	 * Create every Nextcloud group this configuration declares.
 	 *
 	 * Runs BEFORE the content-hash skip check on purpose. Provisioning is a
@@ -785,7 +811,7 @@ class ImportHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function provisionDeclaredGroups(array $data, ?string $appId): void {
-		if ($this->groupProvisioner === null) {
+		if ($this->groupProvisioner === null || $this->groupCollector === null) {
 			return;
 		}
 
@@ -810,7 +836,7 @@ class ImportHandler {
 	 * @throws \Throwable When the group backend refuses a write.
 	 */
 	private function provisionGroupsOf(array $data, ?string $appId): void {
-		$declared = $this->rbacGroupCollector()->fromDocument(document: $data);
+		$declared = $this->groupCollector->fromDocument(document: $data);
 		if (empty($declared) === true) {
 			return;
 		}
@@ -4502,84 +4528,18 @@ class ImportHandler {
 	 * @return array The data with target `@self.id` populated and `@ref:` tokens resolved.
 	 */
 	private function resolveSeedReferenceTokens(array $data, ?string $appId = null): array {
-		$objects = ($data['components']['objects'] ?? null);
-		$index = $this->seedReferenceIndex(objects: $objects);
-		if ($index === null) {
-			return $data;
-		}
+		return $this->seedReferenceTargets()->resolve(
+			data: $data,
+			tableOf: function (array $seed) use ($appId): ?RegisterSchema {
+				[$register, $schema] = $this->resolveImportRegisterSchema(objectData: $seed, appId: $appId);
+				if ($register === null || $schema === null) {
+					return null;
+				}
 
-		$targetIds = $this->referenceTargetIds(targets: $this->referencedSeeds(objects: $objects, index: $index), appId: $appId);
-		foreach ($targetIds as $position => $uuid) {
-			$objects[$position]['@self']['id'] = $uuid;
-			$index->record(self: $objects[$position]['@self']);
-		}
-
-		$data['components']['objects'] = $index->replaceInObjects(objects: $objects);
-		return $data;
-	}//end resolveSeedReferenceTokens()
-
-	/**
-	 * The reference index of the listed seed objects, or null when there is nothing to resolve.
-	 *
-	 * Only genuine reference targets get a pre-resolved identity, and the
-	 * work is skipped entirely when no object references another.
-	 *
-	 * @param mixed $objects The raw `components.objects` list.
-	 *
-	 * @return SeedReferenceIndex|null The index, or null when the list is absent or references nothing.
-	 */
-	private function seedReferenceIndex(mixed $objects): ?SeedReferenceIndex {
-		if (is_array($objects) === false) {
-			return null;
-		}
-
-		$index = new SeedReferenceIndex(logger: $this->logger);
-		$index->collectFromObjects(objects: $objects);
-		if ($index->isEmpty() === true) {
-			return null;
-		}
-
-		return $index;
-	}//end seedReferenceIndex()
-
-	/**
-	 * The UUID each referenced seed target is stored under, by its position in the list.
-	 *
-	 * A target that resolves to no UUID is left out. The index is not read
-	 * here, so resolving every target before recording them gives the same
-	 * UUIDs, in the same order, as resolving and recording one by one.
-	 *
-	 * @param array       $targets The referenced seed objects, by position.
-	 * @param string|null $appId   The importing app, for the foreign-schema guard.
-	 *
-	 * @return array<int|string, mixed> The UUIDs, by position.
-	 */
-	private function referenceTargetIds(array $targets, ?string $appId): array {
-		$targetIds = [];
-		foreach ($targets as $position => $targetData) {
-			$uuid = $this->seedReferenceTargetUuid(targetData: $targetData, appId: $appId);
-			if ($uuid !== null) {
-				$targetIds[$position] = $uuid;
+				return new RegisterSchema(register: $register, schema: $schema);
 			}
-		}
-
-		return $targetIds;
-	}//end referenceTargetIds()
-
-	/**
-	 * The seed objects another seed refers to, under their list positions.
-	 *
-	 * @param array              $objects The seed objects.
-	 * @param SeedReferenceIndex $index   The references collected from them.
-	 *
-	 * @return array The referenced objects.
-	 */
-	private function referencedSeeds(array $objects, SeedReferenceIndex $index): array {
-		return array_filter(
-			$objects,
-			static fn (mixed $seed): bool => is_array($seed) === true && $index->isReferenced(self: $seed['@self'] ?? null) === true
 		);
-	}//end referencedSeeds()
+	}//end resolveSeedReferenceTokens()
 
 	/**
 	 * The check that keeps a seed out of another app's schema.
@@ -4591,56 +4551,6 @@ class ImportHandler {
 	private function seedSchemaCheck(?string $appId): ForeignSeedSchema {
 		return new ForeignSeedSchema(logger: $this->logger, appId: $appId);
 	}//end seedSchemaCheck()
-
-	/**
-	 * The UUID a referenced seed target is stored under.
-	 *
-	 * Prefers the UUID already persisted for its register+schema+slug, so
-	 * re-imports stay idempotent and references match the id the import loop
-	 * keeps on update; then an explicit seed id; then a freshly minted one.
-	 *
-	 * A target whose register or schema cannot be resolved is skipped by the
-	 * import loop and never stored, so it gets no UUID: a referrer would
-	 * otherwise point at an id that never exists, and the token is logged as
-	 * unresolved instead.
-	 *
-	 * @param array       $targetData The referenced seed object.
-	 * @param string|null $appId      The importing app, for the foreign-schema guard.
-	 *
-	 * @return mixed The UUID, or null when the target will not be stored.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function seedReferenceTargetUuid(array $targetData, ?string $appId): mixed {
-		[$registerObject, $schemaObject] = $this->resolveImportRegisterSchema(objectData: $targetData, appId: $appId);
-		if ($registerObject === null || $schemaObject === null) {
-			return null;
-		}
-
-		$table = new RegisterSchema(register: $registerObject, schema: $schemaObject);
-		$uuid = $this->findExistingSeedUuid(table: $table, slug: $targetData['@self']['slug']);
-		if (empty($uuid) === false) {
-			return $uuid;
-		}
-
-		return $this->declaredOrFreshSeedUuid(targetData: $targetData);
-	}//end seedReferenceTargetUuid()
-
-	/**
-	 * The id a seed declares, or a fresh one.
-	 *
-	 * @param array $targetData The seed object.
-	 *
-	 * @return mixed The UUID.
-	 */
-	private function declaredOrFreshSeedUuid(array $targetData): mixed {
-		$uuid = $targetData['@self']['id'] ?? null;
-		if (empty($uuid) === false) {
-			return $uuid;
-		}
-
-		return \Symfony\Component\Uid\Uuid::v4()->toRfc4122();
-	}//end declaredOrFreshSeedUuid()
 
 	/**
 	 * Resolve a seed object's `@self` register + schema slugs to their entities,
@@ -4746,82 +4656,6 @@ class ImportHandler {
 			return null;
 		}
 	}//end lookUpSeedSchema()
-
-	/**
-	 * Look up the UUID of an already-imported object with the given
-	 * register + schema + slug, so re-imports reuse the same identity.
-	 *
-	 * @param RegisterSchema $table The resolved register and schema.
-	 * @param string         $slug  The seed object slug.
-	 *
-	 * @return string|null The existing object UUID, or null when none exists.
-	 */
-	private function findExistingSeedUuid(RegisterSchema $table, string $slug): ?string {
-		try {
-			$results = $this->objectService->searchObjects(query: $this->seedSlugQuery(table: $table, slug: $slug), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if (is_array($results) === false || count($results) === 0) {
-			return null;
-		}
-
-		return $this->storedSeedUuid(existing: $results[0]);
-	}//end findExistingSeedUuid()
-
-	/**
-	 * The search for the one stored object with this register, schema and slug.
-	 *
-	 * @param RegisterSchema $table The resolved register and schema.
-	 * @param string         $slug  The seed object slug.
-	 *
-	 * @return array The search query.
-	 */
-	private function seedSlugQuery(RegisterSchema $table, string $slug): array {
-		return [
-			'@self' => [
-				'register' => (int)$table->register->getId(),
-				'schema' => (int)$table->schema->getId(),
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-	}//end seedSlugQuery()
-
-	/**
-	 * The uuid of a stored seed found by findExistingSeedUuid().
-	 *
-	 * @param mixed $existing The first search result: an object entity or its serialised array.
-	 *
-	 * @return string|null The non-empty uuid, or null when it carries none.
-	 */
-	private function storedSeedUuid(mixed $existing): ?string {
-		if ($existing instanceof ObjectEntity) {
-			$existing = $existing->jsonSerialize();
-		}
-
-		if (is_array($existing) === false) {
-			return null;
-		}
-
-		return $this->nonEmptyUuid(uuid: $existing['@self']['id'] ?? $existing['id'] ?? null);
-	}//end storedSeedUuid()
-
-	/**
-	 * The uuid when it is a non-empty string.
-	 *
-	 * @param mixed $uuid The candidate uuid.
-	 *
-	 * @return string|null The uuid, or null.
-	 */
-	private function nonEmptyUuid(mixed $uuid): ?string {
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
-		}
-
-		return null;
-	}//end nonEmptyUuid()
 
 
 
@@ -5103,7 +4937,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function finishAppImport(AppImport $import, ImportedConfigurationUpdate $update): void {
-		$this->autoCreateRegisterIfApplication(import: $import, update: $update);
+		$this->applicationRegister->apply(import: $import, update: $update, magicMapper: $this->magicMapper);
 
 		try {
 			$this->folderProvisioner?->ensureFolders(registers: ($update->result['registers'] ?? []));
@@ -5385,547 +5219,6 @@ class ImportHandler {
 			'register_id' => $registerId,
 		];
 	}//end magicTableContext()
-
-	/**
-	 * Auto-create or reconcile a Register entity for application-type imports
-	 *
-	 * Implements the runtime-schema-api spec contract: when an imported OAS
-	 * document carries `x-openregister.type=application`, derive a Register
-	 * from `x-openregister.app` (slug), `info.title` (title), and
-	 * `info.description` (description), then attach every imported schema's
-	 * numeric ID to the resulting Register's `schemas[]` field.
-	 *
-	 * Lookup is idempotent on `(slug, organisationId)` so a re-import of the
-	 * same OAS updates the existing row instead of inserting a duplicate. The
-	 * organisation tuple preserves the multi-tenant boundary that OR relies
-	 * on everywhere else — two organisations on the same Nextcloud must be
-	 * able to install the same app independently.
-	 *
-	 * Skipped silently when `x-openregister.type` is absent or set to
-	 * anything other than `application` (e.g. `library`, the default), and
-	 * when the configuration declares its own `components.registers`: those
-	 * registers already hold their schemas, and a second register listing
-	 * every schema would duplicate them and their magic tables.
-	 * The Configuration row is also updated to reference the resulting
-	 * Register ID so the (Configuration, Schemas, Register) triple stays
-	 * consistent.
-	 *
-	 * @param AppImport                   $import The app import: the full OAS document and the app identifier.
-	 * @param ImportedConfigurationUpdate $update The Configuration row already persisted and the import result,
-	 *                                            whose `schemas` are the imported schemas (Schema entities or
-	 *                                            stdClass with getId()); the resulting Register entity is
-	 *                                            appended into its `registers`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function autoCreateRegisterIfApplication(AppImport $import, ImportedConfigurationUpdate $update): void {
-		$details = $this->applicationRegisterDetails(data: $import->data, appId: $import->appId);
-		if ($details === null) {
-			return;
-		}
-
-		$schemas = $update->result['schemas'];
-		$configuration = $update->configuration;
-
-		$details = $this->withImportedSchemas(details: $details, schemas: $schemas);
-		$register = $this->applicationRegister(details: $details);
-
-		// Surface the auto-created register in the import result so callers
-		// see a complete (Configuration, Schemas, Register) triple.
-		$update->result['registers'] = self::withRegister(registers: ($update->result['registers'] ?? []), register: $register);
-		$this->linkConfigurationRegister(configuration: $configuration, register: $register);
-
-		if ($this->magicMapper !== null) {
-			$this->ensureApplicationMagicTables(register: $register, schemas: $schemas);
-		}
-	}//end autoCreateRegisterIfApplication()
-
-	/**
-	 * The application register details with the imported schemas and their saved ids.
-	 *
-	 * @param array<string, mixed> $details The register details.
-	 * @param array                $schemas The imported schemas.
-	 *
-	 * @return array<string, mixed> The details.
-	 */
-	private function withImportedSchemas(array $details, array $schemas): array {
-		$details['schemas'] = $schemas;
-		$details['schemaIds'] = self::savedSchemaIds(schemas: $schemas);
-		return $details;
-	}//end withImportedSchemas()
-
-	/**
-	 * The application register: the existing one reconciled, else a new one.
-	 *
-	 * @param array<string, mixed> $details The register slug, schemas and schema ids.
-	 *
-	 * @return Register The register.
-	 */
-	private function applicationRegister(array $details): Register {
-		$existingRegister = $this->existingApplicationRegister(slug: $details['slug']);
-
-		$register = null;
-		if ($existingRegister !== null) {
-			$register = $this->reconcileApplicationRegister(register: $existingRegister, details: $details);
-		}
-
-		if ($register === null) {
-			$register = $this->createApplicationRegister(details: $details);
-		}
-
-		return $register;
-	}//end applicationRegister()
-
-	/**
-	 * The register with the application register's slug in the active organisation, if any.
-	 *
-	 * @param mixed $slug The application register slug.
-	 *
-	 * @return Register|null The existing register, or null.
-	 */
-	private function existingApplicationRegister(mixed $slug): ?Register {
-		// Idempotent lookup on (slug, organisationId). The find cache on
-		// RegisterMapper already keys by slug, so this is cheap.
-		// Use findAll with filters so we can scope to organisation explicitly
-		// without relying on session-derived multi-tenancy (the import path
-		// may run under a system context where the active org is null).
-		$existingRegisters = $this->registerMapper->findListed(
-			listing: new RegisterListing(query: new ListQuery(limit: 1, offset: 0, filters: ['slug' => $slug]), multitenancy: true)
-		);
-		if (count($existingRegisters) > 0) {
-			return $existingRegisters[0];
-		}
-
-		return null;
-	}//end existingApplicationRegister()
-
-	/**
-	 * Keep the Configuration entity's registers[] field in sync with the application register.
-	 *
-	 * The triple stays consistent and a follow-up `_extend=registers` GET
-	 * serializes the new ID without an extra round-trip.
-	 *
-	 * @param Configuration $configuration The app's configuration.
-	 * @param Register      $register      The application register.
-	 *
-	 * @return void
-	 */
-	private function linkConfigurationRegister(Configuration $configuration, Register $register): void {
-		$configRegisterIds = $configuration->getRegisters() ?? [];
-		if (in_array($register->getId(), $configRegisterIds, true) === false) {
-			$configRegisterIds[] = $register->getId();
-			$configuration->setRegisters($configRegisterIds);
-			$this->configurationMapper->update($configuration);
-		}
-	}//end linkConfigurationRegister()
-
-	/**
-	 * The slug, title and description of the register an `application` configuration declares.
-	 *
-	 * Null when the configuration is not of type `application`, or when it
-	 * names no usable slug (which is logged).
-	 *
-	 * @param array  $data  The full OAS document.
-	 * @param string $appId The app identifier, the fallback slug and title.
-	 *
-	 * @return array{slug: string, title: mixed, description: mixed}|null
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function applicationRegisterDetails(array $data, string $appId): ?array {
-		if ($this->wantsApplicationRegister(data: $data, appId: $appId) === false) {
-			return null;
-		}
-
-		$xOpenregister = $data['x-openregister'] ?? [];
-		$slug = $xOpenregister['app'] ?? $appId;
-		if (is_string($slug) === false || $slug === '') {
-			$this->logger->warning(
-				message: '[ImportHandler] Skipping auto-Register: x-openregister.app missing or empty',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
-			);
-			return null;
-		}
-
-		return ['slug' => $slug] + self::applicationRegisterLabels(data: $data, appId: $appId);
-	}//end applicationRegisterDetails()
-
-	/**
-	 * Whether a configuration asks for an application register: it is of type
-	 * `application` and declares no registers of its own (which is logged).
-	 *
-	 * @param array  $data  The full OAS document.
-	 * @param string $appId The app identifier.
-	 *
-	 * @return bool True when the application register is wanted.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function wantsApplicationRegister(array $data, string $appId): bool {
-		if (($data['x-openregister']['type'] ?? null) !== 'application') {
-			return false;
-		}
-
-		if (self::declaresOwnRegisters(data: $data) === true) {
-			$this->logger->debug(
-				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
-			);
-			return false;
-		}
-
-		return true;
-	}//end wantsApplicationRegister()
-
-	/**
-	 * The title and description of the application register: the document's info first, then x-openregister.
-	 *
-	 * @param array  $data  The full OAS document.
-	 * @param string $appId The app identifier, the fallback title.
-	 *
-	 * @return array{title: mixed, description: mixed}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function applicationRegisterLabels(array $data, string $appId): array {
-		$info = $data['info'] ?? [];
-		$xOpenregister = $data['x-openregister'] ?? [];
-
-		return [
-			'title' => $info['title'] ?? $xOpenregister['title'] ?? $appId,
-			'description' => $info['description'] ?? $xOpenregister['description'] ?? null,
-		];
-	}//end applicationRegisterLabels()
-
-	/**
-	 * Whether a configuration declares at least one register under `components.registers`.
-	 *
-	 * Such a configuration already says which register holds which schema, so an
-	 * application register listing every imported schema would only duplicate
-	 * those registers (and their magic tables).
-	 *
-	 * @param array $data The full OAS document.
-	 *
-	 * @return bool True when `components.registers` is a non-empty list or map.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function declaresOwnRegisters(array $data): bool {
-		$registers = ($data['components']['registers'] ?? null);
-		return is_array($registers) === true && count($registers) > 0;
-	}//end declaresOwnRegisters()
-
-	/**
-	 * The ids of the imported schemas that have been saved.
-	 *
-	 * @param array $schemas The imported schemas.
-	 *
-	 * @return array<int, int>
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function savedSchemaIds(array $schemas): array {
-		$ids = [];
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema && $schema->getId() !== null) {
-				$ids[] = (int)$schema->getId();
-			}
-		}
-
-		return $ids;
-	}//end savedSchemaIds()
-
-	/**
-	 * Create the register an `application` configuration declares.
-	 *
-	 * @param array<string, mixed> $details The slug, title, description and saved schema ids.
-	 *
-	 * @return Register
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function createApplicationRegister(array $details): Register {
-		$register = $this->registerMapper->createFromArray(
-			object: [
-				'title' => $details['title'],
-				'description' => $details['description'] ?? '',
-				'slug' => $details['slug'],
-				'schemas' => $details['schemaIds'],
-				'source' => 'import',
-			]
-		);
-
-		$this->logApplicationRegisterCreated(register: $register, details: $details);
-
-		return $register;
-	}//end createApplicationRegister()
-
-	/**
-	 * Log, at info level, that an application register was created.
-	 *
-	 * @param Register $register The created register.
-	 * @param array    $details  The register details, with `slug` and `schemaIds`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logApplicationRegisterCreated(Register $register, array $details): void {
-		// Info: a register was CREATED. Structural and rare.
-		$this->logger->info(
-			message: '[ImportHandler] Auto-Register created from x-openregister.type=application',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $register->getId(),
-				'slug' => $details['slug'],
-				'schemaIds' => $details['schemaIds'],
-			]
-		);
-	}//end logApplicationRegisterCreated()
-
-	/**
-	 * Refresh an existing application register on re-import.
-	 *
-	 * The title and description are refreshed, and the freshly imported
-	 * (app-owned) schema ids are unioned in after pruning any listed id that a
-	 * new schema with the same slug now shadows. That self-heals a register
-	 * that, before the cross-app slug-collision fix, had a FOREIGN app's
-	 * same-slug schema bound into it (e.g. pipelinq's 'conversation' #701
-	 * living in hermiq's register): once the app imports its OWN
-	 * 'conversation', the foreign shadow is dropped so a slug resolves
-	 * unambiguously to the app's own schema.
-	 *
-	 * @param Register             $register The existing register.
-	 * @param array<string, mixed> $details  The slug, title, description, schemas and saved schema ids.
-	 *
-	 * @return Register The updated register.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function reconcileApplicationRegister(Register $register, array $details): Register {
-		$unionSchemaIds = $this->applyApplicationDetails(register: $register, details: $details);
-		$register       = $this->registerMapper->update($register);
-
-		$this->logger->debug(
-			message: '[ImportHandler] Auto-Register reconciled (idempotent re-import)',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $register->getId(),
-				'slug' => $details['slug'],
-				'unionSchemaIds' => $unionSchemaIds,
-			]
-		);
-
-		return $register;
-	}//end reconcileApplicationRegister()
-
-	/**
-	 * Set an application register's title, description and schemas from the import details.
-	 *
-	 * The schemas become the register's own (unshadowed) ones plus every new one.
-	 *
-	 * @param Register $register The existing register, changed in place.
-	 * @param array    $details  The details: title, description and schemaIds.
-	 *
-	 * @return array The schema ids now set on the register.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function applyApplicationDetails(Register $register, array $details): array {
-		$register->setTitle($details['title']);
-		if ($details['description'] !== null) {
-			$register->setDescription($details['description']);
-		}
-
-		$unionSchemaIds = $this->unshadowedSchemaIds(register: $register, details: $details);
-		foreach ($details['schemaIds'] as $newId) {
-			if (in_array($newId, $unionSchemaIds, true) === false) {
-				$unionSchemaIds[] = $newId;
-			}
-		}
-
-		$register->setSchemas($unionSchemaIds);
-		return $unionSchemaIds;
-	}//end applyApplicationDetails()
-
-	/**
-	 * A register's listed schema ids, without those a freshly imported schema shadows.
-	 *
-	 * A listed id is shadowed when its schema's slug matches a newly imported
-	 * schema (case-insensitively) but its id differs. An id whose schema
-	 * cannot be loaded is kept: there is nothing to compare it against.
-	 *
-	 * @param Register             $register The existing register.
-	 * @param array<string, mixed> $details  The register slug and the imported schemas.
-	 *
-	 * @return array<int, int>
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function unshadowedSchemaIds(Register $register, array $details): array {
-		$newSlugToId = $this->importedSchemaIdsBySlug(schemas: $details['schemas']);
-
-		$kept = [];
-		foreach ($register->getSchemas() as $currentId) {
-			$currentId = (int)$currentId;
-			$shadowed = $this->shadowedListing(schemaId: $currentId, newSlugToId: $newSlugToId);
-			if ($shadowed === null) {
-				$kept[] = $currentId;
-				continue;
-			}
-
-			$this->logPrunedShadowedSchema(registerSlug: $details['slug'], shadowed: $shadowed);
-		}
-
-		return $kept;
-	}//end unshadowedSchemaIds()
-
-	/**
-	 * The imported schema ids by lower-cased slug, for the schemas that have both.
-	 *
-	 * @param array $schemas The imported schemas.
-	 *
-	 * @return array<string, int> Lower(slug) => id.
-	 */
-	private function importedSchemaIdsBySlug(array $schemas): array {
-		$newSlugToId = [];
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema && $schema->getId() !== null && $schema->getSlug() !== null) {
-				$newSlugToId[strtolower($schema->getSlug())] = (int)$schema->getId();
-			}
-		}
-
-		return $newSlugToId;
-	}//end importedSchemaIdsBySlug()
-
-	/**
-	 * A listed schema id a freshly imported schema shadows: same slug (case-insensitively), other id.
-	 *
-	 * An id whose schema cannot be loaded is kept: there is nothing to compare it against.
-	 *
-	 * @param int                $schemaId    The listed schema id.
-	 * @param array<string, int> $newSlugToId The imported schema ids by lower-cased slug.
-	 *
-	 * @return array{id: int, slug: string, by: int}|null The shadowed listing, or null when the id is kept.
-	 */
-	private function shadowedListing(int $schemaId, array $newSlugToId): ?array {
-		$existingSlug = $this->listedSchemaSlug(schemaId: $schemaId);
-		$shadowedBy = $newSlugToId[strtolower((string)$existingSlug)] ?? null;
-		if ($existingSlug === null || $shadowedBy === null || $shadowedBy === $schemaId) {
-			return null;
-		}
-
-		return ['id' => $schemaId, 'slug' => $existingSlug, 'by' => $shadowedBy];
-	}//end shadowedListing()
-
-	/**
-	 * The slug of a listed schema, or null when it cannot be loaded.
-	 *
-	 * @param int $schemaId The listed schema id.
-	 *
-	 * @return string|null The slug.
-	 */
-	private function listedSchemaSlug(int $schemaId): ?string {
-		try {
-			return $this->schemaMapper->find($schemaId, _multitenancy: false)->getSlug();
-		} catch (\Throwable $ignore) {
-			return null;
-		}
-	}//end listedSchemaSlug()
-
-	/**
-	 * Log a listed schema id pruned in favour of the app-owned schema that shadows it.
-	 *
-	 * @param mixed                                  $registerSlug The application register slug.
-	 * @param array{id: int, slug: string, by: int} $shadowed     The shadowed listing.
-	 *
-	 * @return void
-	 */
-	private function logPrunedShadowedSchema(mixed $registerSlug, array $shadowed): void {
-		$this->logger->debug(
-			message: sprintf(
-				"[ImportHandler] Auto-Register '%s': pruning shadowed schema id %d (slug '%s') in favour of app-owned id %d",
-				$registerSlug,
-				$shadowed['id'],
-				$shadowed['slug'],
-				$shadowed['by']
-			),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logPrunedShadowedSchema()
-
-	/**
-	 * A result's registers with the given one added, unless a register with its id is already there.
-	 *
-	 * @param array    $registers The result's registers.
-	 * @param Register $register  The register to add.
-	 *
-	 * @return array
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function withRegister(array $registers, Register $register): array {
-		foreach ($registers as $existing) {
-			if ($existing instanceof Register && $existing->getId() === $register->getId()) {
-				return $registers;
-			}
-		}
-
-		$registers[] = $register;
-		return $registers;
-	}//end withRegister()
-
-	/**
-	 * Provision the magic table of every imported schema in an application register.
-	 *
-	 * EAGER MAGIC-TABLE CREATION (fixes #1615): every imported schema, not
-	 * just those that ship seed data. Without this, log-style schemas
-	 * (call_log, job_log, synchronization_log, …), which typically have no
-	 * seed data, never get their `oc_openregister_table_{registerId}_{schemaId}`
-	 * table on `occ app:enable`, and the first runtime write from a service
-	 * like CallService throws "relation does not exist". Idempotent on
-	 * re-import: ensureTableForRegisterSchema short-circuits when the table
-	 * already exists. A failure is logged so the rest of the import completes.
-	 *
-	 * @param Register $register The application register.
-	 * @param array    $schemas  The imported schemas.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function ensureApplicationMagicTables(Register $register, array $schemas): void {
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema === true) {
-				$this->ensureApplicationMagicTable(register: $register, schema: $schema);
-			}
-		}
-	}//end ensureApplicationMagicTables()
-
-	/**
-	 * Pre-create the magic mapper table of one schema of an auto-created register; a failure is logged, not thrown.
-	 *
-	 * @param Register $register The auto-created register.
-	 * @param Schema   $schema   The schema.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function ensureApplicationMagicTable(Register $register, Schema $schema): void {
-		try {
-			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to pre-create magic mapper table for schema during register auto-create',
-				context: $this->magicTableContext(schema: $schema, registerId: $register->getId()) + ['error' => $e->getMessage()]
-			);
-		}
-	}//end ensureApplicationMagicTable()
 
 	/**
 	 * Import configuration from a file path.

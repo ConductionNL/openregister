@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -219,13 +220,14 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 	public function testTheMigratorsViewsArchiveIsPinned(): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
+		$stores = new PersonalStateStores(
+			reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
+			references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
+			follows: $this->createMock(ObjectFollowsInterface::class)
+		);
 		$migrator = new PersonalStateMigrator(
-			stores: new PersonalStateStores(
-				reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
-				references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
-				follows: $this->createMock(ObjectFollowsInterface::class)
-			),
-			views: $this->views,
+			stores: $stores,
+			restore: new PersonalStateRestore(stores: $stores, views: $this->views),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);
