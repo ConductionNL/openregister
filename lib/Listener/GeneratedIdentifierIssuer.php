@@ -62,7 +62,7 @@ final class GeneratedIdentifierIssuer {
 	 * @param IConfig|null                    $config       The instance secret that keys a random sequence.
 	 */
 	public function __construct(
-		private readonly GeneratedIdentifierDeclarations $declarations,
+		public readonly GeneratedIdentifierDeclarations $declarations,
 		private readonly RunningNumbersInterface $sequences,
 		private readonly LoggerInterface $logger,
 		private readonly ?IConfig $config=null,

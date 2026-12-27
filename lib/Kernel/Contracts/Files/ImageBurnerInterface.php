@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ * @package  OCA\OpenRegister\Kernel\Contracts\Files
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core;
+namespace OCA\OpenRegister\Kernel\Contracts\Files;
 
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 /**
  * Burns regions into an image's pixel data, or into the page images of a PDF.
  *
- * Implemented by \OCA\OpenRegister\Service\File\ImageBurner (Core); the image
+ * Implemented by \OCA\OpenRegister\Service\File\ImageBurner (Files); the image
  * redaction service and the office media burner (Files) reach it only through
  * this contract (ADR-013 Rule 1).
  */

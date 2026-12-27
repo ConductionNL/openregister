@@ -672,7 +672,7 @@ Controller/TaskEventsController.php,163,Controller,Work,Work/Controller/TaskEven
 Controller/TaskNotesController.php,95,Controller,Work,Work/Controller/TaskNotesController.php,0,,Processes
 Controller/TasksController.php,262,Controller,Work,Work/Controller/TasksController.php,0,,Processes
 Controller/TimeTrackerLinksController.php,95,Controller,Integrations,Integrations/Controller/TimeTrackerLinksController.php,0,,Integrations
-Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/TmloController.php,0,,Compliance
+Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/TmloController.php,0,,Core
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
 Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Kernel
@@ -1964,7 +1964,7 @@ Repair/SeedIntakeSourceRegister.php,48,Repair,Platform,Platform/Repair/SeedIntak
 Repair/SeedTablesVirtualSchemas.php,55,Repair,Platform,Platform/Repair/SeedTablesVirtualSchemas.php,0,,Platform
 Repair/SeedTaskFixtures.php,288,Repair,Work,Work/Repair/SeedTaskFixtures.php,0,,Processes
 Repair/SeedVocabularyRegister.php,92,Repair,Platform,Platform/Repair/SeedVocabularyRegister.php,0,,Platform
-Repair/SeedZgwZakenMigrationPack.php,101,Repair,Platform,Platform/Repair/SeedZgwZakenMigrationPack.php,0,,Platform
+Repair/SeedZgwZakenMigrationPack.php,101,Repair,Platform,Platform/Repair/SeedZgwZakenMigrationPack.php,0,,Configuration
 Repair/TypePerformerReferences.php,226,Repair,Platform,Platform/Repair/TypePerformerReferences.php,0,,Processes
 Repair/WidenMagicNumberColumns.php,48,Repair,Platform,Platform/Repair/WidenMagicNumberColumns.php,0,,Platform
 Search/BackgroundJob/AggregationThresholdJob.php,56,Search,Search,Search/BackgroundJob/AggregationThresholdJob.php,0,,Search
@@ -1992,6 +1992,7 @@ Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Suppo
 Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
 Search/Controller/Support/ViewWrites.php,,Search,Search,Search/Controller/Support/ViewWrites.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
+Search/Controller/Support/ViewStoreServices.php,30,Search,Search,Search/Controller/Support/ViewStoreServices.php,0,,Search
 Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
 Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
 Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsController.php,0,,Search
@@ -1999,6 +2000,7 @@ Search/Db/View.php,159,Search,Search,Search/Db/View.php,0,170,Search
 Search/Db/ViewMapper.php,156,Search,Search,Search/Db/ViewMapper.php,0,183,Search
 Search/Db/ViewMapperInterface.php,18,Search,Search,Search/Db/ViewMapperInterface.php,0,,Search
 Search/FlowTaskEntries.php,125,Search,Platform,Platform/Search/FlowTaskEntries.php,0,,Processes
+Search/FlowTaskLinks.php,90,Search,Platform,Platform/Search/FlowTaskLinks.php,0,,Processes
 Search/FlowTaskInboxQuery.php,92,Search,Platform,Platform/Search/FlowTaskInboxQuery.php,0,,Processes
 Search/FlowTasksProvider.php,150,Search,Platform,Platform/Search/FlowTasksProvider.php,0,,Processes
 Search/Listener/AggregationThresholdListener.php,83,Search,Search,Search/Listener/AggregationThresholdListener.php,0,302,Search
@@ -2141,6 +2143,7 @@ Service/AppPrincipalContext.php,137,Service,Service,Service/AppPrincipalContext.
 Service/AppRegisterImportRunner.php,134,Service,Configuration,Configuration/Service/AppRegisterImportRunner.php,0,,Configuration
 Service/ApplicationService.php,91,Service,Configuration,Configuration/Service/ApplicationService.php,0,,Configuration
 Service/ApprovalChainAnnotationInstaller.php,128,Service,Flows,Flows/Service/ApprovalChainAnnotationInstaller.php,9,,Processes
+Service/ApprovalChainPositions.php,70,Service,Flows,Flows/Service/ApprovalChainPositions.php,1,,Processes
 Service/Archival/ActionDateFollower.php,56,Service,Compliance,Compliance/Service/Archival/ActionDateFollower.php,0,,Compliance
 Service/Archival/AnonymisationCandidates.php,70,Service,Compliance,Compliance/Service/Archival/AnonymisationCandidates.php,0,,Compliance
 Service/Archival/AnonymisationPlan.php,18,Service,Compliance,Compliance/Service/Archival/AnonymisationPlan.php,0,,Compliance
@@ -4956,6 +4959,7 @@ Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/MapperTenancyInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/DelegationVerdictsInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
@@ -4991,14 +4995,14 @@ Listener/SharerViewsEndWithUserListener.php,,Listener,,,,,Processes
 Listener/ServiceAccountLoginListener.php,,Listener,,,,,Core
 Listener/PlatformShareRoutingListener.php,,Listener,,,,,Core
 Listener/ObjectFolderReshareGuard.php,,Listener,,,,,Core
-Repair/KeyAuditHashChain.php,,Repair,,,,,Platform
+Repair/KeyAuditHashChain.php,,Repair,,,,,Compliance
 Service/AuditChainKey.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Core
-Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
-Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Kernel
+Service/Retention/ExpiryDeclaration.php,,Service,,,,,Compliance
+Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Compliance
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
@@ -5205,7 +5209,7 @@ Service/Object/SampleValidationErrors.php,48,Service,Service,Service/Object/Samp
 Service/Configuration/SeedReport.php,166,Service,Configuration,Configuration/Service/Configuration/SeedReport.php,0,,Configuration
 Service/Configuration/SeedDirectoryImporter.php,164,Service,Configuration,Configuration/Service/Configuration/SeedDirectoryImporter.php,0,,Configuration
 Service/Configuration/ShippedRegisterBaseline.php,,Service,,,,,Configuration
-Repair/SeedFromDirectory.php,37,Repair,Platform,Platform/Repair/SeedFromDirectory.php,0,,Platform
+Repair/SeedFromDirectory.php,37,Repair,Platform,Platform/Repair/SeedFromDirectory.php,0,,Configuration
 BackgroundJob/SeedDirectoryJob.php,19,BackgroundJob,Configuration,Configuration/BackgroundJob/SeedDirectoryJob.php,0,,Configuration
 Command/SeedImportCommand.php,58,Command,Configuration,Configuration/Command/SeedImportCommand.php,0,,Configuration
 Controller/Settings/SeedReportController.php,19,Controller,Configuration,Configuration/Controller/Settings/SeedReportController.php,0,,Configuration
@@ -6433,7 +6437,7 @@ Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
 Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
-Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
@@ -6870,7 +6874,7 @@ Service/UserMigration/ExportValues.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
-Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
+Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
@@ -6899,7 +6903,12 @@ Formats/WebStringFormats.php,,Formats,,,,,Core
 Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
+Service/Retention/ExpiryRequest.php,,Service,,,,,Compliance
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
 Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationGuard.php,,Controller,,,,,Integrations
 Service/Import/MatchKey.php,,Service,,,,,Configuration
+Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
+Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance

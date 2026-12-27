@@ -553,13 +553,6 @@ class ImportHandler {
 	private ?SeedReferenceTargets $seedReferenceTargets = null;
 
 	/**
-	 * The register, schema and magic-table mappers, through the Kernel port.
-	 *
-	 * @var RegisterSchemaCatalogInterface
-	 */
-	private readonly RegisterSchemaCatalogInterface $catalog;
-
-	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
