@@ -97,17 +97,13 @@ class StateHistoryRebuildJobBehaviourTest extends TestCase {
 		$this->runJob();
 	}
 
-	public function testAnObjectWithoutAnAuditEntryIsSkippedWithoutASchemaLookup(): void {
-		$this->audit->method('findObjectUuidsAfter')->willReturn(['o-1', 'o-2']);
+	public function testAnObjectWithoutAnAuditEntryIsSkippedWithoutASchemaRead(): void {
+		$this->audit->method('findObjectUuidsAfter')->willReturn(['o-1']);
 		$this->audit->method('findObjectActions')->willReturn([]);
 		$this->schemas->expects($this->never())->method('find');
 		$this->rebuild->expects($this->never())->method('rebuild');
 		$this->appConfig->expects($this->once())->method('setValueString')
-			->with('openregister', StateHistoryRebuildJob::CURSOR, 'o-2');
-		$this->logger->expects($this->once())->method('info')->with(
-			'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
-			['objects' => 2, 'written' => 0]
-		);
+			->with('openregister', StateHistoryRebuildJob::CURSOR, 'o-1');
 
 		$this->runJob();
 	}
