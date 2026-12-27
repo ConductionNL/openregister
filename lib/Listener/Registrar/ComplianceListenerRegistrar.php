@@ -64,6 +64,23 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class ComplianceListenerRegistrar {
 
 	/**
+	 * The entity events the entity edit auditor listens to, in registration order.
+	 *
+	 * @var array<int, class-string>
+	 */
+	private const ENTITY_EDIT_EVENTS = [
+		SchemaCreatedEvent::class,
+		SchemaUpdatedEvent::class,
+		SchemaDeletedEvent::class,
+		RegisterCreatedEvent::class,
+		RegisterUpdatedEvent::class,
+		RegisterDeletedEvent::class,
+		OrganisationCreatedEvent::class,
+		OrganisationUpdatedEvent::class,
+		OrganisationDeletedEvent::class,
+	];
+
+	/**
 	 * The listeners that put administrator changes on the audit trail.
 	 *
 	 * Authorisation changes on a schema, record-type changes, and every schema
@@ -80,18 +97,7 @@ final class ComplianceListenerRegistrar {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);
 		// One row per edit (history-schema-and-settings-edits-audited 1.4): the entity edit
 		// auditor writes the schema and register rows, with cause, category and masking.
-		$entityEvents = [
-			SchemaCreatedEvent::class,
-			SchemaUpdatedEvent::class,
-			SchemaDeletedEvent::class,
-			RegisterCreatedEvent::class,
-			RegisterUpdatedEvent::class,
-			RegisterDeletedEvent::class,
-			OrganisationCreatedEvent::class,
-			OrganisationUpdatedEvent::class,
-			OrganisationDeletedEvent::class,
-		];
-		foreach ($entityEvents as $entityEvent) {
+		foreach (self::ENTITY_EDIT_EVENTS as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);
 		}
 

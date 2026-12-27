@@ -85,9 +85,12 @@ class SubjectExportJob extends QueuedJob {
 	}//end run()
 
 	/**
-	 * Assemble one export, logging anything that gets past the service.
+	 * Assemble one export; an exception past the service is logged, not thrown.
 	 *
-	 * @param string $uuid The export uuid.
+	 * The service records its own failure on the row. This catch keeps one bad
+	 * export from taking the job runner down with it.
+	 *
+	 * @param string $uuid The export's uuid.
 	 *
 	 * @return void
 	 */
@@ -95,8 +98,6 @@ class SubjectExportJob extends QueuedJob {
 		try {
 			$this->exports->assemble(uuid: $uuid);
 		} catch (Throwable $e) {
-			// The service records its own failure on the row. This catch keeps
-			// one bad export from taking the job runner down with it.
 			$this->logger->error(
 				message: '[SubjectExportJob] The assembly threw past the service',
 				context: ['uuid' => $uuid, 'error' => $e->getMessage()]

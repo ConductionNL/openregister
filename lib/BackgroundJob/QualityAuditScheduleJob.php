@@ -68,32 +68,29 @@ class QualityAuditScheduleJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		try {
-			$ran = $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		$this->reportRan(ran: $ran);
-	}//end run()
-
-	/**
-	 * Log how many scheduled audits a pass ran, when it ran any.
-	 *
-	 * @param int $ran The number of audits run.
-	 *
-	 * @return void
-	 */
-	private function reportRan(int $ran): void {
-		if ($ran > 0) {
+		$ran = $this->ranAudits();
+		if ($ran !== null && $ran > 0) {
 			$this->logger->info(
 				'[QualityAuditSchedule] Ran '.$ran.' scheduled quality audits.',
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end reportRan()
+	}//end run()
+
+	/**
+	 * Run the quality audits that are due; a failed pass is logged.
+	 *
+	 * @return int|null How many audits ran; null when the pass failed.
+	 */
+	private function ranAudits(): ?int {
+		try {
+			return $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end ranAudits()
 }//end class
