@@ -8014,6 +8014,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/ChunkVectorFactoryInterface[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/CosineVectorRanker[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/EmbeddingGeneratorHandler[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/FireworksEmbeddingGenerator[.]php$'
@@ -8021,6 +8023,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/Handlers/KeywordFusion[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/KnnStatement[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/PgVectorKnnSearch[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/PgVectorPlatform[.]php$'
         - type: directory
