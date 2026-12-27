@@ -5,3 +5,5 @@
 2026-12-27T02:49:01Z dd-1 end ConductionNL/openregister#16958 seven U06 PRs (#18070 #18072 #18076 #18077 #18079 #18081 #18088), 15 service units under the size bound; #16979 Schema JSON into SchemaJson (#18056); reviewed #17951 (FIXED: 3-parameter helper)
 - 2026-12-27T02:49:01Z dd-1 run-end 37m reason:other: time used, cleanup slices pushed and one review stories:ConductionNL/openregister#16979,ConductionNL/openregister#16958,ConductionNL/openregister#17951
 2026-12-27T08:14:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:56:12Z dd-1 end ConductionNL/openregister#16502 merged main in (route and rate-limit reds came from main); reviews: #16602 FIXED (tests for new methods), #18045 #18493 #18496 #18517 APPROVE
+- 2026-12-27T08:56:12Z dd-1 run-end 43m reason:other: time used, own red PR fixed and five reviews stories:ConductionNL/openregister#16502,ConductionNL/openregister#16602,ConductionNL/openregister#18045,ConductionNL/openregister#18493,ConductionNL/openregister#18496,ConductionNL/openregister#18517
