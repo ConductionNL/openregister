@@ -2055,6 +2055,7 @@ components:
       - ".*/lib/Service/Schemas/RepeatingGroupDeclarationRun[.]php"
       - ".*/lib/Service/Schemas/RepeatingGroupDeclarationValidator[.]php"
       - ".*/lib/Service/Schemas/RequiredWhenDeclaration[.]php"
+      - ".*/lib/Service/Schemas/RequiredWhenRefusals[.]php"
       - ".*/lib/Service/Schemas/RetentionAnnotationValidator[.]php"
       - ".*/lib/Service/Schemas/RowSchemaRefsInRegister[.]php"
       - ".*/lib/Service/Schemas/SchemaAnnotationValidators[.]php"

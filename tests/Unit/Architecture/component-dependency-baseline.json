@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "0cee54a7769f",
+ "generated_on": "5b5ddc229b1b",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -297,7 +297,6 @@
   "lib/Listener/Registrar/AccessListenerRegistrar.php -> lib/Listener/CoreListenerRegistrar.php",
   "lib/Listener/Registrar/ComplianceListenerRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
-  "lib/Listener/RequiredWhenListener.php -> lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Listener/SchemaAnnotatedDeclarationChecks.php -> lib/Db/SchemaMapper/AdvisoryAnnotationChecks.php",
   "lib/Listener/SharerViewsEndWithUserListener.php -> lib/Service/Rbac/SharerFolderAccess.php",
   "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
