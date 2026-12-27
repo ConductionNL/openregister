@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use Closure;
+use OCA\OpenRegister\Service\Credential\BrokerSessionNonce;
 use OCA\OpenRegister\Service\Credential\BrokerTokenBinding;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
@@ -162,13 +163,28 @@ final class CredentialBrokerCalls {
 			return $nonces->required() === false;
 		}
 
+		return $this->verifiedAndLogged(nonces: $nonces, appId: $appId, nonce: $nonce);
+	}//end appNonceAdmits()
+
+	/**
+	 * Verify a nonce for an app, logging the refusal when it does not admit it.
+	 *
+	 * @param BrokerSessionNonce $nonces The nonce helper.
+	 * @param string             $appId  The app id the call named.
+	 * @param string             $nonce  The nonce the call carried.
+	 *
+	 * @return bool Whether the nonce admits the app.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function verifiedAndLogged(BrokerSessionNonce $nonces, string $appId, string $nonce): bool {
 		$admitted = $nonces->verify(appId: $appId, nonce: $nonce);
 		if ($admitted === false) {
 			$this->logRefusal(appId: $appId);
 		}
 
 		return $admitted;
-	}//end appNonceAdmits()
+	}//end verifiedAndLogged()
 
 	/**
 	 * Write the audit line for a session call refused by its nonce; never the nonce itself.
