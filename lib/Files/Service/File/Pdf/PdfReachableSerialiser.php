@@ -188,18 +188,12 @@ class PdfReachableSerialiser {
 		$seen = [];
 		$queue = $start;
 		while ($queue !== []) {
-			$oid = array_shift($queue);
-			if (isset($seen[$oid]) === true) {
-				continue;
+			$oid    = array_shift($queue);
+			$object = self::unseenObject(doc: $doc, oid: $oid, seen: $seen);
+			if ($object !== null) {
+				$seen[$oid] = true;
+				$queue       = array_merge($queue, self::referencedIds(object: $object));
 			}
-
-			$object = $doc->get_object($oid);
-			if ($object === false) {
-				continue;
-			}
-
-			$seen[$oid] = true;
-			$queue       = array_merge($queue, self::referencedIds(object: $object));
 		}
 
 		$ids = array_keys($seen);
@@ -208,6 +202,25 @@ class PdfReachableSerialiser {
 		return $ids;
 
 	}//end reachable()
+
+	/**
+	 * The object with this id when it is not seen yet and the document holds it, else null.
+	 *
+	 * @param PDFDoc           $doc  The document.
+	 * @param int              $oid  The object id.
+	 * @param array<int, true>  $seen The ids already visited.
+	 *
+	 * @return object|null The object.
+	 */
+	private static function unseenObject(PDFDoc $doc, int $oid, array $seen): ?object {
+		if (isset($seen[$oid]) === true) {
+			return null;
+		}
+
+		$object = $doc->get_object($oid);
+
+		return ($object === false) ? null : $object;
+	}//end unseenObject()
 
 	/**
 	 * The ids of the objects an object refers to, in the order it names them.

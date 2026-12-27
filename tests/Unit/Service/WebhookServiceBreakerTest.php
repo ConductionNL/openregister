@@ -64,6 +64,7 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\WebhookDispatchServices
  * @uses   \OCA\OpenRegister\Service\WebhookRequestOptions
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Db\Webhook
  * @uses   \OCA\OpenRegister\Db\WebhookLog
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry

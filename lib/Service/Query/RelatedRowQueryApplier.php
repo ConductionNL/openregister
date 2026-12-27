@@ -114,7 +114,7 @@ class RelatedRowQueryApplier {
 
 		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
 		foreach (self::filteredOrSorted(query: $query, order: $order, schema: $schema) as $name) {
-			if ($this->withholds(schema: $schema, property: $name, query: $query, order: $order) === true) {
+			if ($this->withholds(schema: $schema, property: $name, query: $query) === true) {
 				throw new ExplicitRevealQueryException(
 					message: sprintf('\'%s\' cannot be filtered or sorted on.', $name)
 				);
@@ -162,15 +162,16 @@ class RelatedRowQueryApplier {
 	 *
 	 * @param Schema       $schema   The schema being searched.
 	 * @param string       $property The property the query names.
-	 * @param array<mixed> $query    The search query.
-	 * @param array<mixed> $order    The sort fields of the query.
+	 * @param array<mixed> $query    The search query, whose `_order` names the sort fields.
 	 *
 	 * @return bool True when the query must be refused.
 	 */
-	private function withholds(Schema $schema, string $property, array $query, array $order): bool {
+	private function withholds(Schema $schema, string $property, array $query): bool {
 		if ($this->mayReadProperty(schema: $schema, property: $property) === true) {
 			return false;
 		}
+
+		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
 
 		return array_key_exists($property, $order) === true
 			|| $this->access->mayFilterOnValue(schema: $schema, property: $property, query: $query) === false;

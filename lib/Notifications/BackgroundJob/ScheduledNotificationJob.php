@@ -88,7 +88,6 @@ final class ScheduledNotificationJob extends TimedJob {
 			sources: $sources,
 			delivery: $delivery,
 			ruleRun: $ruleRun,
-			retention: new ScheduledDedupeRetention(delivery: $delivery),
 			stateCache: $stateCache
 		);
 	}//end __construct()

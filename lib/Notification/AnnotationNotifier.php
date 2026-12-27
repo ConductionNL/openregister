@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notification;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
 use OCP\IL10N;
@@ -657,7 +658,7 @@ class AnnotationNotifier implements INotifier {
 	 */
 	private function readObjectData(ObjectRef $ref): array {
 		try {
-			$found = $this->links->objects->findAcrossAllSources(identifier: $ref->id, registerIdScope: (int)$ref->register);
+			$found = $this->links->objects->findAcross(find: new MagicIdentifierFind(identifier: $ref->id, registerIdScope: (int)$ref->register));
 			return $found['object']->getObject();
 		} catch (\Throwable) {
 			// Gone, or not readable for this recipient: the link falls back to Open Register's object view.

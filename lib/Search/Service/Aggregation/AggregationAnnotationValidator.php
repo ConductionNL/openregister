@@ -186,17 +186,31 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 
 		$errors = [];
 		foreach ($aggregations as $name => $spec) {
-			$shapeError = $this->entryShapeError(name: $name, spec: $spec);
-			$entryErrors = [$shapeError];
-			if ($shapeError === null) {
-				$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: $ownNames);
-				$entryErrors = $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: $propKeys);
-			}
-			$errors = array_merge($errors, $entryErrors);
+			$errors = array_merge($errors, $this->aggregationErrors(entry: [$name, $spec], propKeys: $propKeys, ownNames: $ownNames));
 		}
 
 		return $errors;
 	}//end validateAggregations()
+
+	/**
+	 * The errors of one declared aggregation: its shape error, or else what validating the resolved entry finds.
+	 *
+	 * @param array{0: mixed, 1: mixed} $entry    The aggregation's key and its declaration.
+	 * @param array<int, mixed>         $propKeys Declared schema property names.
+	 * @param array<int, mixed>         $ownNames The declaring schema's slug and title.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function aggregationErrors(array $entry, array $propKeys, array $ownNames): array {
+		[$name, $spec] = $entry;
+		$shapeError = $this->entryShapeError(name: $name, spec: $spec);
+		if ($shapeError !== null) {
+			return [$shapeError];
+		}
+
+		$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: $ownNames);
+		return $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: $propKeys);
+	}//end aggregationErrors()
 
 	/**
 	 * The error for an entry whose name is not a non-empty string or whose

@@ -47,7 +47,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -104,16 +106,7 @@ class Version1Date20260614100000 extends SimpleMigrationStep {
 			['batch_size', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
 		];
 
-		$changed = false;
-
-		foreach ($newColumns as [$columnName, $columnType, $columnOptions]) {
-			if ($table->hasColumn($columnName) === true) {
-				continue;
-			}
-
-			$table->addColumn($columnName, $columnType, $columnOptions);
-			$changed = true;
-		}
+		$changed = $this->addMissingColumns(table: $table, columns: $newColumns);
 
 		if ($table->hasIndex('sources_sync_enabled_idx') === false) {
 			$table->addIndex(['sync_enabled'], 'sources_sync_enabled_idx');
@@ -122,9 +115,34 @@ class Version1Date20260614100000 extends SimpleMigrationStep {
 
 		if ($changed === true) {
 			$output->info('Added data-sync columns to openregister_sources table');
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add every column of the list that the table does not have yet.
+	 *
+	 * No native type hint on $table: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table                                      $table   The openregister_sources table.
+	 * @param array<int, array{0: string, 1: string, 2: array}> $columns Name, type and options per column.
+	 *
+	 * @return boolean Whether any column was added.
+	 */
+	private function addMissingColumns($table, array $columns): bool {
+		$changed = false;
+
+		foreach ($columns as [$columnName, $columnType, $columnOptions]) {
+			if ($table->hasColumn($columnName) === true) {
+				continue;
+			}
+
+			$table->addColumn($columnName, $columnType, $columnOptions);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

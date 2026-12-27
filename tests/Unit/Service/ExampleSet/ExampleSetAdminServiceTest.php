@@ -8,6 +8,7 @@ use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminExtras;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminParts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminPorts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
@@ -83,9 +84,11 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->runtime = new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger);
 		$this->service = new ExampleSetAdminService(
-			ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
+			),
 			runtime: $this->runtime,
-			extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
 		);
 	}
 
@@ -299,7 +302,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
 		$this->daily->expects($this->never())->method('mark');
 		$service = new ExampleSetAdminService(
-			ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(),
+			),
 			runtime: $this->runtime,
 		);
 

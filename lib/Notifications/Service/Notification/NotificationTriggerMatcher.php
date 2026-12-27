@@ -174,13 +174,26 @@ final class NotificationTriggerMatcher {
 
 		$types = $this->contextTypes();
 		if (self::isClauseFilter(filter: $filter) === true) {
-			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
-
-			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
+			return self::clauseFilterMatches(filter: $filter, data: $data, types: $types);
 		}
 
 		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
 	}//end createdTriggerMatches()
+
+	/**
+	 * Whether the created object's data matches a clause filter, evaluated as the scheduled triggers evaluate it.
+	 *
+	 * @param array<mixed>         $filter The clause filter.
+	 * @param array<string, mixed> $data   The created object's data.
+	 * @param array<string, string> $types  The context's property types.
+	 *
+	 * @return bool
+	 */
+	private static function clauseFilterMatches(array $filter, array $data, array $types): bool {
+		$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
+
+		return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
+	}//end clauseFilterMatches()
 
 	/**
 	 * The declared property types the context carries, or an empty map.
@@ -307,16 +320,42 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
+		$read = [
+			'actual' => ($data[$field] ?? null),
+			'type'   => ($types[$field] ?? self::filterValueType(filter: $filter)),
+		];
+
+		return self::operatorMatches(filter: $filter, read: $read);
+	}//end createdFilterMatches()
+
+	/**
+	 * The type of a filter's own value: its `value`, else its first listed value.
+	 *
+	 * @param array<string, mixed> $filter The `trigger.filter` sub-document.
+	 *
+	 * @return string The comparison type.
+	 */
+	private static function filterValueType(array $filter): string {
+		return (new FilterValueComparison())->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null)));
+	}//end filterValueType()
+
+	/**
+	 * Whether the object's value satisfies the filter's operator: equals (the
+	 * default), in or notIn.
+	 *
+	 * @param array<string, mixed>                $filter The `trigger.filter` sub-document.
+	 * @param array{actual: mixed, type: string} $read   The object's value and the type both sides are read as.
+	 *
+	 * @return bool
+	 */
+	private static function operatorMatches(array $filter, array $read): bool {
 		$operator = (string) ($filter['operator'] ?? 'equals');
-		$compare = new FilterValueComparison();
-		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual = ($data[$field] ?? null);
-		if ($operator === 'in' || $operator === 'notIn') {
-			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $actual, type: $type);
+		if (in_array($operator, ['in', 'notIn'], true) === true) {
+			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $read['actual'], type: $read['type']);
 		}
 
-		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
-	}//end createdFilterMatches()
+		return (new FilterValueComparison())->same(actual: $read['actual'], expected: ($filter['value'] ?? ''), type: $read['type']);
+	}//end operatorMatches()
 
 	/**
 	 * Whether a value is in (or, for notIn, absent from) a filter's values.

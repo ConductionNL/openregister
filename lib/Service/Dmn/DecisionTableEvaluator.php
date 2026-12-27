@@ -30,12 +30,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
+
 /**
  * Evaluates a decisionTable definition against a runtime inputs map.
  *
  * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
  */
-class DecisionTableEvaluator {
+class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 
 	/**
 	 * The hit policies this evaluator implements.

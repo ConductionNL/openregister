@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
@@ -1775,7 +1776,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * Provides ultra-fast name lookup for frontend rendering.
 	 * Falls back to database if not cached.
 	 *
-	 * The database LOOKUP is unscoped (`findAcrossAllSources(..., _rbac: false,
+	 * The database LOOKUP is unscoped (`findAcross(..., _rbac: false,
 	 * _multitenancy: false)`, organisations first), so it can find anything. The
 	 * ANSWER is not: an object's name is only returned when the caller may read
 	 * the object (the object read path decides, see visibleNames()), and an
@@ -1967,9 +1968,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function objectSingleName(string|int $identifier): ?string {
-		$result = $this->getObjectMapper()->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: false,
+		$result = $this->getObjectMapper()->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -2010,7 +2010,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * The name source of a found object: the register and schema it was found in, else its own.
 	 *
-	 * @param array        $result The findAcrossAllSources() result.
+	 * @param array        $result The findAcross() result.
 	 * @param ObjectEntity $object The found object.
 	 *
 	 * @return string|null The source, or null when either id is missing

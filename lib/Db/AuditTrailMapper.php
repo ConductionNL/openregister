@@ -1207,7 +1207,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 				$this->db->commit();
 			}
 		} catch (\Throwable $e) {
-			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
+			$this->rollBackOwnRead(own: $own);
+			$this->logUnwrittenReads(count: count($rows), error: $e);
 			return false;
 		}
 
@@ -1289,24 +1290,32 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end beginReadTransaction()
 
 	/**
-	 * Roll back a failed read-row write this mapper opened, and log it.
+	 * Roll back a failed read-row write, when this mapper opened its transaction.
 	 *
-	 * @param bool       $own   Whether flushDeferredReads opened the transaction.
+	 * @param bool $own Whether flushDeferredReads opened the transaction.
+	 *
+	 * @return void
+	 */
+	private function rollBackOwnRead(bool $own): void {
+		if ($own === true && $this->db->inTransaction() === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackOwnRead()
+
+	/**
+	 * Log a read-row write that failed.
+	 *
 	 * @param int        $count The read rows that were not written.
 	 * @param \Throwable $error The failure.
 	 *
 	 * @return void
 	 */
-	private function abandonReadRows(bool $own, int $count, \Throwable $error): void {
-		if ($own === true && $this->db->inTransaction() === true) {
-			$this->db->rollBack();
-		}
-
+	private function logUnwrittenReads(int $count, \Throwable $error): void {
 		$this->logger->error(
 			message: '[AuditTrailMapper] Could not write the read rows of this request',
 			context: ['rows' => $count, 'exception' => $error]
 		);
-	}//end abandonReadRows()
+	}//end logUnwrittenReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.

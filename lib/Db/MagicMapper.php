@@ -3066,7 +3066,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+	private function unionBatchTotal(int|null $sum, int|null $batchTotal): int|null {
 		if ($sum === null || $batchTotal === null) {
 			return null;
 		}
@@ -13566,45 +13566,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end findUnscoped()
 
 	/**
-	 * Find an object across all storage sources (all magic tables).
-	 *
-	 * Searches all magic tables to find an object by its identifier without
-	 * requiring register/schema context.
-	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param bool $includeDeleted Whether to include deleted objects.
-	 * @param bool $_rbac Whether to apply RBAC checks.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 * @param int|null $registerIdScope Restrict the scan to one register's tables.
-	 *
-	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found in any source.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
-	 */
-	#[\Override]
-	public function findAcrossAllSources(
-		string|int $identifier,
-		bool $includeDeleted = false,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_rbac = true,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_multitenancy = true,
-		?int $registerIdScope = null,
-	): array {
-		return $this->findAcross(
-			find: new MagicIdentifierFind(
-				identifier: $identifier,
-				includeDeleted: $includeDeleted,
-				registerIdScope: $registerIdScope
-			),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy
-		);
-	}//end findAcrossAllSources()
-
-	/**
 	 * Find all ObjectEntities of one register+schema table with filtering, pagination, ids, search and relation narrowing.
 	 *
 	 * @param MagicListRequest $request The table, the listing (limit unbounded for all rows) and the ids and relation to narrow to.
@@ -13716,7 +13677,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string
 	 */
-	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+	private function timedTableName(RegisterSchema|null $table, ObjectEntity|null $entity=null): string {
 		if ($table === null && $entity !== null) {
 			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
 			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
@@ -13737,7 +13698,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return RegisterSchema|null The pair, or null.
 	 */
-	private function registerSchemaOrNull(?Register $register, ?Schema $schema): ?RegisterSchema {
+	private function registerSchemaOrNull(Register|null $register, Schema|null $schema): RegisterSchema|null {
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -14189,7 +14150,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception When neither the table nor the entity names a register and schema.
 	 */
-	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
+	private function insertTargetOf(MagicObjectInsert $insert, RegisterSchema|null $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -14622,37 +14583,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function updateChange(MagicObjectChange $change, ?RegisterSchema $table=null): ObjectEntity {
-		$entity    = $change->entity;
-		$oldEntity = $change->oldEntity;
-		$register  = $table?->register;
-		$schema    = $table?->schema;
-
-		if ($register === null || $schema === null) {
-			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
-		}
-
-		if ($oldEntity === null) {
-			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
-		}
+		$entity = $change->entity;
+		[$register, $schema] = $this->updateRoute(entity: $entity, table: $table);
+		$oldEntity           = $change->oldEntity ?? $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
 		}
 
-		$updatedEntity = $this->updateObjectEntity(
-			entity: $entity,
-			register: $register,
-			schema: $schema,
-			oldEntity: $oldEntity
-		);
-
-		$this->dispatchUpdated(
-			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
-			table: new RegisterSchema(register: $register, schema: $schema)
-		);
+		$updatedEntity = $this->updateObjectEntity(entity: $entity, register: $register, schema: $schema, oldEntity: $oldEntity);
+		$written       = new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity);
+		$this->dispatchUpdated(written: $written, table: new RegisterSchema(register: $register, schema: $schema));
 
 		return $updatedEntity;
 	}//end updateChange()
+
+	/**
+	 * The register and schema an update writes to: the ones given, otherwise the ones
+	 * resolved from the object.
+	 *
+	 * @param ObjectEntity        $entity The object about to be written.
+	 * @param RegisterSchema|null $table  The register and schema to route to, or null.
+	 *
+	 * @return array{0: Register|null, 1: Schema|null} The register and schema, either may be null.
+	 */
+	private function updateRoute(ObjectEntity $entity, ?RegisterSchema $table): array {
+		if ($table === null) {
+			return $this->getResolvedRegisterAndSchema(entity: $entity);
+		}
+
+		return [$table->register, $table->schema];
+	}//end updateRoute()
 
 	/**
 	 * Read the object as stored before an update; an update without it is refused.
@@ -14918,7 +14879,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function lockObject(string $uuid, ?int $lockDuration = null): array {
-		$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
+		$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		$locked = $this->lockIn(
 			table: new RegisterSchema(register: $result['register'], schema: $result['schema']),
 			lock: new MagicObjectLock(entity: $result['object'], duration: $lockDuration)
@@ -14936,11 +14897,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function unlockObject(string $uuid): bool {
-		$result = $this->findAcrossAllSources(
-			identifier: $uuid,
-			_multitenancy: false,
-			_rbac: false
-		);
+		$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		$entity = $result['object'];
 		$register = $result['register'];
 		$schema = $result['schema'];
@@ -14999,7 +14956,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	private function resolveRestoreTarget(string $uuid): array {
-		$result   = $this->findAcrossAllSources(identifier: $uuid, includeDeleted: true, _rbac: false, _multitenancy: false);
+		$result   = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid, includeDeleted: true), _rbac: false, _multitenancy: false);
 		$register = $result['register'];
 		$schema   = $result['schema'];
 
@@ -15519,7 +15476,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function deletableObjectOrNull(string $uuid): ?array {
 		try {
-			$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
+			$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		} catch (\Exception $e) {
 			// Skip UUIDs that can't be found.
 			return null;
@@ -16404,7 +16361,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	#[\Override]
-	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
+	public function countAll(array|null $_filters = null, Schema|null $schema = null, Register|null $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
 			return $this->countObjectsInRegisterSchemaTable(
@@ -16967,15 +16924,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->searchByIds(request: $request, queryIds: $queryIds);
 		}
 
-		if ($scope['registerId'] === null && $scope['schemaId'] === null) {
-			$answer = $this->searchUnscoped(request: $request);
-			if ($answer !== null) {
-				return $answer;
-			}
+		$answer = $this->unscopedAnswer(request: $request, scope: $scope);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		return $this->emptySearchWithoutContext();
 	}//end searchWithoutSchema()
+
+	/**
+	 * The relation or text search across every table, when the scope names neither a register nor a schema.
+	 *
+	 * @param array $request The search request: queries and flags
+	 * @param array $scope   The search scope
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 */
+	private function unscopedAnswer(array $request, array $scope): ?array {
+		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
+			return null;
+		}
+
+		return $this->searchUnscoped(request: $request);
+	}//end unscopedAnswer()
 
 	/**
 	 * The empty answer to a search that names no register, schema, ids, relation or term; logs a warning.

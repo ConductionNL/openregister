@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
@@ -82,6 +84,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 			AccessLinkMapperInterface::class => $this->mapper,
 			ExampleSetActingAs::class        => $this->actingAs,
 			AccessLinkServiceInterface::class         => $this->service,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $this->mapper, links: $this->service),
 			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->guard, links: $this->service),
 		];
 		$container = $this->createMock(ContainerInterface::class);

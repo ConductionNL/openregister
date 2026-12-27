@@ -50,8 +50,6 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper|null The updated schema or null if no changes
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -60,39 +58,15 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
 
-		if ($this->createActionsTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createActionLogsTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createEmailLinksTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createContactLinksTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createDeckLinksTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createSelectionListsTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($this->createDestructionListsTable(schema: $schema, output: $output) === true) {
-			$changed = true;
-		}
-
-		if ($changed === true) {
-			return $schema;
-		}
+		// Each step creates its table only when it is missing.
+		$this->createActionsTable(schema: $schema, output: $output);
+		$this->createActionLogsTable(schema: $schema, output: $output);
+		$this->createEmailLinksTable(schema: $schema, output: $output);
+		$this->createContactLinksTable(schema: $schema, output: $output);
+		$this->createDeckLinksTable(schema: $schema, output: $output);
+		$this->createSelectionListsTable(schema: $schema, output: $output);
+		$this->createDestructionListsTable(schema: $schema, output: $output);
 
 		return $schema;
 	}//end changeSchema()

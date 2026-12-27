@@ -548,6 +548,7 @@ final class ProcessesServiceBindings {
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
+		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,

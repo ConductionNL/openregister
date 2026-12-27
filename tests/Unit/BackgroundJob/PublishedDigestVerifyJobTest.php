@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
@@ -129,8 +130,9 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => ($files[$id] ?? null));
 
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($lookupFails): array {
+		$objects->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($lookupFails): array {
+				$identifier = $find->identifier;
 				if ($lookupFails === true) {
 					throw new \RuntimeException('table gone');
 				}

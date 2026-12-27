@@ -57,7 +57,8 @@ final class ObjectActionSelfAssignShape {
 			return [sprintf('Action "%s": a self-assign action needs its own name, not a verb or a control key.', $key)];
 		}
 
-		if (self::isFieldOnly(body: $definition[ObjectActionDefinition::KIND_SELF_ASSIGN]) === false) {
+		$body = $definition[ObjectActionDefinition::KIND_SELF_ASSIGN];
+		if (self::isFieldOnly(body: $body) === false) {
 			return [sprintf('Action "%s": "selfAssign" must be {"field": "<property>"} and nothing else.', $key)];
 		}
 
@@ -70,11 +71,13 @@ final class ObjectActionSelfAssignShape {
 	}//end refusals()
 
 	/**
-	 * Whether a selfAssign body is exactly {"field": "<property>"}.
+	 * Whether a `selfAssign` body is exactly `{"field": "<property>"}`.
 	 *
-	 * @param mixed $body The declared selfAssign body.
+	 * @param mixed $body The declared `selfAssign` value.
 	 *
-	 * @return bool True when it is an array whose only key is a usable field.
+	 * @return bool True when it names a field and carries nothing else.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	private static function isFieldOnly(mixed $body): bool {
 		return is_array($body) === true && self::fieldOf(body: $body) !== null && array_keys($body) === ['field'];

@@ -64,7 +64,7 @@ class ArchiveMoveGuardsGoldenTest extends TestCase {
 		$object->setOwner('owner-uid');
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
+		$magic->method('findAcross')->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
 		$magic->method('updateObjectEntity')->willReturnArgument(0);
 
 		$permissions = $this->createMock(PermissionHandler::class);
