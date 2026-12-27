@@ -50,17 +50,16 @@ final class TokenGrantRenewals {
 	/**
 	 * The renewals after a grant was written.
 	 *
-	 * @param mixed  $previousGrant The grant stored before, or null when there was none.
-	 * @param array  $grant         The grant being written.
-	 * @param mixed  $renewals      The renewals stored before.
-	 * @param string $actor         Who wrote it.
-	 * @param string $at            When, as an ATOM date.
+	 * @param mixed        $previousGrant The grant stored before, or null when there was none.
+	 * @param array        $grant         The grant being written.
+	 * @param mixed        $renewals      The renewals stored before.
+	 * @param RenewalStamp $stamp         Who wrote it, and when.
 	 *
 	 * @return array<int, array<string, mixed>> The renewals to store.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public static function after(mixed $previousGrant, array $grant, mixed $renewals, string $actor, string $at): array {
+	public static function after(mixed $previousGrant, array $grant, mixed $renewals, RenewalStamp $stamp): array {
 		$kept = [];
 		if (is_array($renewals) === true) {
 			$kept = array_values(array_filter($renewals, 'is_array'));
@@ -76,7 +75,7 @@ final class TokenGrantRenewals {
 			return $kept;
 		}
 
-		$kept[] = ['by' => $actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
+		$kept[] = ['by' => $stamp->actor, 'at' => $stamp->at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
 
 		return array_values(array_slice($kept, -self::MAX));
 	}//end after()

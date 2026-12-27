@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
+use OCA\OpenRegister\Service\Rbac\RenewalStamp;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -137,8 +138,10 @@ final class ConsumerTokenGrants {
 			previousGrant: ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null),
 			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
 			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
-			actor: (string) $this->services->userSession?->getUser()?->getUID(),
-			at: (new DateTimeImmutable())->format(DATE_ATOM)
+			stamp: new RenewalStamp(
+				actor: (string) $this->services->userSession?->getUser()?->getUID(),
+				at: (new DateTimeImmutable())->format(DATE_ATOM)
+			)
 		);
 
 		return $configuration;

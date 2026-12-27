@@ -22,11 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Service\Rbac\RenewalStamp;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantRenewals
+ * @covers \OCA\OpenRegister\Service\Rbac\RenewalStamp
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TokenGrantRenewalsTest extends TestCase {
@@ -38,8 +40,7 @@ final class TokenGrantRenewalsTest extends TestCase {
 			previousGrant: ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
 			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00'],
 			renewals: [],
-			actor: 'admin',
-			at: self::AT
+			stamp: new RenewalStamp(actor: 'admin', at: self::AT)
 		);
 
 		$this->assertSame(
@@ -55,8 +56,7 @@ final class TokenGrantRenewalsTest extends TestCase {
 			previousGrant: ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
 			grant: ['verbs' => ['read', 'update'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
 			renewals: $earlier,
-			actor: 'admin',
-			at: self::AT
+			stamp: new RenewalStamp(actor: 'admin', at: self::AT)
 		);
 
 		$this->assertSame($earlier, $renewals);
@@ -67,8 +67,7 @@ final class TokenGrantRenewalsTest extends TestCase {
 			previousGrant: null,
 			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00'],
 			renewals: null,
-			actor: 'admin',
-			at: self::AT
+			stamp: new RenewalStamp(actor: 'admin', at: self::AT)
 		);
 
 		$this->assertSame([], $renewals);
@@ -84,8 +83,7 @@ final class TokenGrantRenewalsTest extends TestCase {
 			previousGrant: ['expiresAt' => '2026-12-01T00:00:00+00:00'],
 			grant: ['expiresAt' => '2027-03-01T00:00:00+00:00'],
 			renewals: $earlier,
-			actor: 'admin',
-			at: self::AT
+			stamp: new RenewalStamp(actor: 'admin', at: self::AT)
 		);
 
 		$this->assertCount(TokenGrantRenewals::MAX, $renewals);
