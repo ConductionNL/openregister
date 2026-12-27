@@ -157,7 +157,7 @@ class OpenAnonymiserExAppClient {
 	 *
 	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is resolved at call time, see sendToExApp().
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is resolved at call time, see request().
 	 */
 	private function requestExApp(string $appId, AnonymiserCall $call): ?array {
 		// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional AppAPI PublicFunctions: guarded by class_exists and try/catch, absent unless the ExApp stack is installed.
