@@ -1239,3 +1239,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T19:59:57Z cx-1 run-end 36m reason:other: review queue empty, story slices done, next EntityRelation step touches a public event type and did not fit stories:ConductionNL/openregister#16986
 2026-12-27T20:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:31:53Z cx-5 end ConductionNL/openregister#16986 two slices ready for review: #19200 (Db/EntityRelation through its Kernel contract, to Files, RelationFlowEvents tested) and #19205 (UploadDeclarationReader to Files, yaml catch-up); reviewed #19181 APPROVE, #19191 and #19198 FIXED (missing component-map rows)
+- 2026-12-27T20:31:53Z cx-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16986
