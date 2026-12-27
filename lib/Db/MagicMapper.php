@@ -209,7 +209,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -1628,6 +1628,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * The columns a plan scan selects for the caller: a property column only when its read rule admits the caller at all.
 	 *
 	 * @return ScanColumns
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacRuleChecks is the named builder of the RBAC rule checks.
 	 */
 	private function planColumns(): ScanColumns {
 		$rbac = null;
@@ -1641,7 +1643,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			);
 		}
 
-		$visibility = new AggregateVisibility(rbac: $rbac, logger: $this->logger);
+		$visibility = RbacRuleChecks::aggregateVisibility(rbac: $rbac, logger: $this->logger);
 
 		return new ScanColumns(
 			tableColumns: fn (string $table): array => array_map('strval', array_keys($this->getExistingTableColumns(tableName: $table))),

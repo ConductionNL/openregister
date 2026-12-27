@@ -6682,3 +6682,8 @@ Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
+Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
+Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
+Db/MagicMapper/PlanSources.php,,Db,,,,,Core
+Db/MagicMapper/ScanColumns.php,,Db,,,,,Core
