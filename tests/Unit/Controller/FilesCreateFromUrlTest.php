@@ -181,7 +181,7 @@ class FilesCreateFromUrlTest extends TestCase {
 
 		$source = new UrlFileSource(
 			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
+			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
 			$this->metadataManager,
 			$clock,
 			$this->createMock(LoggerInterface::class),

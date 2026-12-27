@@ -43,15 +43,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
-use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UploadCeilingInterface;
 
 /**
  * Builds the hardening report.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Hardening
+ *
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 class HardeningReportService implements HardeningReportServiceInterface {
 
@@ -126,13 +128,13 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 * Constructor.
 	 *
 	 * @param HardeningPosture       $posture      The declared policy and floors, and the platform's own posture.
-	 * @param ApiCapabilitiesService $capabilities Reads the upload ceiling the upload actually runs under.
+	 * @param UploadCeilingInterface $capabilities Reads the upload ceiling the upload actually runs under.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly HardeningPosture $posture,
-		private readonly ApiCapabilitiesService $capabilities,
+		private readonly UploadCeilingInterface $capabilities,
 	) {
 		$this->catalogue = new HardeningControlCatalogue();
 

@@ -416,6 +416,8 @@ final class CoreServiceBindings {
 	 */
 	public const BINDINGS = [
 		ConditionMatcherInterface::class => ConditionMatcher::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\UploadCeilingInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface::class => \OCA\OpenRegister\Service\File\ExecutableContentDetector::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,

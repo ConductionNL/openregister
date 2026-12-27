@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
  * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
  * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
+ * @uses   \OCA\OpenRegister\Support\PhpSizeShorthand
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
@@ -94,7 +94,7 @@ class UrlFileSourceTest extends TestCase {
 
 		return new UrlFileSource(
 			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
+			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
 			$this->metadataManager,
 			$clock,
 			$this->logger,
@@ -202,7 +202,7 @@ class UrlFileSourceTest extends TestCase {
 		$expected = UrlFileSource::DEFAULT_CEILING_BYTES;
 		$limits = array_filter(
 			array_map(
-				static fn (string $v): ?int => \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::toBytes($v),
+				static fn (string $v): ?int => \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes($v),
 				[(string)$upload, (string)$post]
 			),
 			static fn (?int $b): bool => $b !== null && $b > 0
