@@ -213,7 +213,8 @@ abstract class FlowHop {
 	}//end stoppedEntry()
 
 	/**
-	 * The log entry of a hop whose step asked to wait.
+	 * The log entry of a hop whose step asked to wait, with what the step reported before it did:
+	 * a repeat step that pauses between slices reports each slice's outcomes and pages there.
 	 *
 	 * @param FlowSuspension $suspension The suspension.
 	 *
@@ -222,12 +223,12 @@ abstract class FlowHop {
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	public function suspendedEntry(FlowSuspension $suspension): array {
-		return [
+		return $this->withReport(entry: [
 			'transition' => $this->name(),
 			'startedAt' => $this->moment(),
 			'status' => 'suspended',
 			'reason' => $suspension->getMessage(),
-		];
+		]);
 	}//end suspendedEntry()
 
 	/**

@@ -110,6 +110,24 @@ final class FlowHopStopAndSuspendEntriesDirectTest extends TestCase {
 	}
 
 	/**
+	 * A step that reported something before it suspended keeps it on the entry, as a completed step does:
+	 * a repeat step pausing between slices reports that slice's outcomes and pages there.
+	 *
+	 * @return void
+	 */
+	public function testSuspendedEntryKeepsWhatTheStepReported(): void {
+		$pass = $this->pass();
+		$report = new \OCA\OpenRegister\Service\Flow\FlowStepReport();
+		$pass->context[\OCA\OpenRegister\Service\Flow\FlowStepReport::CONTEXT_KEY] = $report;
+		$report->put(key: 'outcomes', value: ['created' => 4]);
+		$hop = new FlowWalkHop($pass, new FlowHopPlan(new Transition('beoordelen', 'a', 'b'), ['type' => 'iterate'], []));
+
+		$entry = $hop->suspendedEntry(new FlowSuspension(new DateTime(), 'paused after pass 10'));
+
+		$this->assertSame(['created' => 4], $entry['report']['outcomes']);
+	}
+
+	/**
 	 * A suspension waiting on a signal (no resume moment) logs the default reason.
 	 *
 	 * @return void

@@ -154,6 +154,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
@@ -325,7 +328,7 @@ final class FlowWiringTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
 		self::assertSame(TriggerCalendarNode::class, (FlowWiring::BINDINGS[TriggerCalendarNodeInterface::class] ?? null));

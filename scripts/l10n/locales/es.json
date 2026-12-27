@@ -53,7 +53,9 @@
 		"{property} - {other}": "Two placeholders and a separating dash; nothing translatable.",
 		"Normal": "Same spelling and meaning in Spanish (normal).",
 		"Token": "Established loan; Spanish API and security writing uses 'el token' unchanged, and this bundle already writes 'Crear nuevo token'.",
-		"Monumental": "Same spelling and meaning in Spanish as an adjective (here: listed as a monument)."
+		"Monumental": "Same spelling and meaning in Spanish as an adjective (here: listed as a monument).",
+		"Objecttypen API": "Proper name of the Dutch VNG Objecttypen API standard; kept as written in every locale.",
+		"beta": "Release-stage label; 'beta' is the same word in Spanish."
 	},
 	"corrections": {
 		"Welcome": "REGISTER: added in #12605 with the informal tú ('Te damos'), but this bundle addresses the reader as usted (about 199 usted/su values against 4 tú). Rewritten to 'Le damos la bienvenida'; decidiq lane, 6 Dec 2026.",

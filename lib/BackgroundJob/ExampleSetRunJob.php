@@ -108,7 +108,7 @@ class ExampleSetRunJob extends QueuedJob {
 		}
 
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
-		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
+		$limit     = self::limitBytes(limit: $this->memoryLimit());
 		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
 			// Cron runs every due job in one process and earlier jobs leak; the run needs a fresh process.
 			$this->logger->info(
@@ -138,6 +138,17 @@ class ExampleSetRunJob extends QueuedJob {
 	}//end memoryInUse()
 
 	/**
+	 * This process's php.ini memory_limit, as written ('512M', '-1').
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	protected function memoryLimit(): string {
+		return (string) ini_get('memory_limit');
+	}//end memoryLimit()
+
+	/**
 	 * Whether the run should wait for a fresher cron process.
 	 *
 	 * @param integer $used      Bytes the process holds.
@@ -153,7 +164,7 @@ class ExampleSetRunJob extends QueuedJob {
 			return false;
 		}
 
-		return $used > (int) ($limit * self::DEFER_ABOVE_SHARE);
+		return $used > (int) ((float) $limit * self::DEFER_ABOVE_SHARE);
 	}//end shouldDefer()
 
 	/**
