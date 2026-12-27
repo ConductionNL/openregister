@@ -7,7 +7,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminExtras;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminParts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminStores;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
@@ -79,15 +82,11 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$time->method('getTime')->willReturn(1000);
 
 		$this->service = new ExampleSetAdminService(
-			catalogue: $this->catalogue,
-			record: $this->record,
-			installer: $this->installer,
-			remover: $this->remover,
+			parts: new ExampleSetAdminParts(
+				stores: new ExampleSetAdminStores(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
+			),
 			runtime: new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger),
-			daily: $this->daily,
-			hardening: $this->hardening,
-			signUp: $this->signUp,
-			seeds: $this->seeds,
 		);
 	}
 

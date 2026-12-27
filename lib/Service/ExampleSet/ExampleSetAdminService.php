@@ -65,31 +65,81 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private readonly ExampleSetRunRecord $runRecord;
 
 	/**
+	 * Lists the sets and gathers a plan.
+	 *
+	 * @var ExampleSetCatalogueInterface
+	 */
+	private readonly ExampleSetCatalogueInterface $catalogue;
+
+	/**
+	 * Says whether a set is loaded.
+	 *
+	 * @var ExampleSetRecordInterface
+	 */
+	private readonly ExampleSetRecordInterface $record;
+
+	/**
+	 * Checks and installs a plan.
+	 *
+	 * @var ExampleSetInstallerInterface
+	 */
+	private readonly ExampleSetInstallerInterface $installer;
+
+	/**
+	 * Removes a set.
+	 *
+	 * @var ExampleSetRemoverInterface
+	 */
+	private readonly ExampleSetRemoverInterface $remover;
+
+	/**
+	 * Marks a set for the daily refresh when a run asks for it.
+	 *
+	 * @var ExampleSetDailyMarksInterface|null
+	 */
+	private readonly ?ExampleSetDailyMarksInterface $daily;
+
+	/**
+	 * Records the platform administrators and keeps group admin to them.
+	 *
+	 * @var ExampleSetHardening|null
+	 */
+	private readonly ?ExampleSetHardening $hardening;
+
+	/**
+	 * Routes self-registered accounts to the group the set names.
+	 *
+	 * @var ExampleSetRegistration|null
+	 */
+	private readonly ?ExampleSetRegistration $signUp;
+
+	/**
+	 * Applies and reverts the apps' seed hooks the fragments name.
+	 *
+	 * @var ExampleSetSeedHooks|null
+	 */
+	private readonly ?ExampleSetSeedHooks $seeds;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Lists the sets and gathers a plan.
-	 * @param ExampleSetRecordInterface    $record    Says whether a set is loaded.
-	 * @param ExampleSetInstallerInterface $installer Checks and installs a plan.
-	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
-	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
-	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
-	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
-	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
-	 * @param ExampleSetSeedHooks|null           $seeds     Applies and reverts the apps' seed hooks the fragments name.
+	 * @param ExampleSetAdminParts   $parts   The stores and the optional helpers.
+	 * @param ExampleSetAdminRuntime $runtime App config, job list, lock, crypto, clock and logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetRecordInterface $record,
-		private readonly ExampleSetInstallerInterface $installer,
-		private readonly ExampleSetRemoverInterface $remover,
+		ExampleSetAdminParts $parts,
 		private readonly ExampleSetAdminRuntime $runtime,
-		private readonly ?ExampleSetDailyMarksInterface $daily=null,
-		private readonly ?ExampleSetHardening $hardening=null,
-		private readonly ?ExampleSetRegistration $signUp=null,
-		private readonly ?ExampleSetSeedHooks $seeds=null,
 	) {
+		$this->catalogue = $parts->stores->catalogue;
+		$this->record    = $parts->stores->record;
+		$this->installer = $parts->stores->installer;
+		$this->remover   = $parts->stores->remover;
+		$this->daily     = $parts->extras->daily;
+		$this->hardening = $parts->extras->hardening;
+		$this->signUp    = $parts->extras->signUp;
+		$this->seeds     = $parts->extras->seeds;
 		$this->runRecord = new ExampleSetRunRecord();
 	}//end __construct()
 
