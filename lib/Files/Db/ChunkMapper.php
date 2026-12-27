@@ -68,7 +68,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -96,7 +96,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function objectChunks(): ObjectChunks {
 		return new ObjectChunks(chunks: $this, db: $this->db);
@@ -111,7 +111,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
@@ -125,7 +125,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function deleteByObjectUuid(string $objectUuid): void {
@@ -787,7 +787,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *               chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -813,7 +813,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return array{entity_uuid?: string} The key, or nothing when the chunk names no uuid.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function entityUuid(mixed $uuid): array {
 		if (is_string($uuid) === true && $uuid !== '') {
