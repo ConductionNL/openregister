@@ -1,5 +1,5 @@
 {
-	"_note": "delegations-screen (openregister#17195). The three delegation lists on one page, read from GET /api/delegations: requests awaiting my answer, grants over me, grants held by me. Allow and Deny call POST /api/delegations/{uuid}/answer (the endpoint takes `allow`); Revoke asks for confirmation through CnActionDialog and calls POST /api/delegations/{uuid}/revoke. The notification of a request links here with `?request=<uuid>`. Not drawn yet: the administrator's `actingAs` filter, because the page filters know only a fixed select, not a typed user.",
+	"_note": "delegations-screen (openregister#17195). The three delegation lists on one page, read from GET /api/delegations: requests awaiting my answer, grants over me, grants held by me. Allow and Deny call POST /api/delegations/{uuid}/answer (the endpoint takes `allow`); Revoke calls POST /api/delegations/{uuid}/revoke. The notification of a request links here with `?request=<uuid>`. Revoke has no confirmation yet: the record list does not hand a row to an open-modal row action (no object or objectId), so a CnActionDialog would post without the grant uuid. Not drawn yet: the administrator's `actingAs` filter, because the page filters know only a fixed select, not a typed user.",
 	"pages": [
 		{
 			"id": "delegations",
@@ -52,20 +52,7 @@
 							],
 							"rowActionsLabel": "Actions for this grant",
 							"rowActions": [
-								{
-									"label": "Revoke",
-									"type": "open-modal",
-									"target": "CnActionDialog",
-									"visibleWhen": { "field": "status", "value": "granted" },
-									"props": {
-										"config": {
-											"title": "Revoke this grant",
-											"summary": { "title": "{principal}", "meta": "{statedReason}" },
-											"confirm": { "label": "Revoke", "request": { "method": "POST", "url": "/apps/openregister/api/delegations/@objectId/revoke" } },
-											"doneText": "The grant is revoked."
-										}
-									}
-								}
+								{ "label": "Revoke", "endpoint": "/apps/openregister/api/delegations/{uuid}/revoke", "visibleWhen": { "field": "status", "value": "granted" } }
 							],
 							"emptyText": "Nobody may act on your behalf",
 							"errorText": "The grants over you could not be read"

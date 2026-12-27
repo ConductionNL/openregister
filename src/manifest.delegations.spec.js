@@ -34,15 +34,11 @@ describe('delegations page', () => {
 		expect(routes).toContain("'/api/delegations/{uuid}/answer', 'verb' => 'POST'")
 	})
 
-	it('revokes a grant only after a confirmation dialog, and only an active one', () => {
+	it('revokes a granted grant through the revoke route, with no confirmation yet', () => {
 		const [revoke] = widgets['delegations-over-me'].content.rowActions
-		expect(revoke.type).toBe('open-modal')
-		expect(revoke.target).toBe('CnActionDialog')
+		expect(revoke.endpoint).toBe('/apps/openregister/api/delegations/{uuid}/revoke')
 		expect(revoke.visibleWhen).toEqual({ field: 'status', value: 'granted' })
-		expect(revoke.props.config.confirm.request).toEqual({
-			method: 'POST',
-			url: '/apps/openregister/api/delegations/@objectId/revoke',
-		})
+		expect(revoke.type).toBeUndefined()
 		expect(routes).toContain("'/api/delegations/{uuid}/revoke', 'verb' => 'POST'")
 	})
 })
