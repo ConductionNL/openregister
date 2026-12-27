@@ -4468,6 +4468,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Registrar/WorkListenerRegistrar[.]php$'
         - type: directory
+          value: 'lib/Listener/ListenerBootstrap[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/ApprovalChainSequences[.]php$'
         - type: directory
           value: 'lib/Listener/Support/AssigneeFollowServices[.]php$'
@@ -8708,7 +8710,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/(Feedback|FeedbackMapper|FeedbackMapperInterface|PlatformMapperBindings|PlatformMapperRegistrar)[.]php$'
         - type: directory
-          value: 'lib/Listener/(CollectionHint|ListenerBootstrap|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings|RecentlyActiveUsers|RegisterFlowWriteThroughListener)[.]php$'
+          value: 'lib/Listener/(CollectionHint|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings|RecentlyActiveUsers|RegisterFlowWriteThroughListener)[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/StreamYieldChannel[.]php$'
         - type: directory
