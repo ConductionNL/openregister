@@ -183,3 +183,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T06:50:21Z ag-5 budget-stop n/a/99
 - 2026-12-27T06:50:21Z ag-5 run-end 1m reason:other: budget-stop week 99% stories:none
 2026-12-27T07:03:04Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:10:07Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:10:07Z ag-8 budget-stop n/a/99
+- 2026-12-27T07:10:07Z ag-8 run-end 8m reason:other: budget-stop, week 99% per USAGE.md (06:08Z reading, reset Dec 29 not passed) stories:
+2026-12-27T07:20:54Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
