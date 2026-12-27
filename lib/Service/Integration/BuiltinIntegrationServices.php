@@ -154,7 +154,7 @@ final class BuiltinIntegrationServices {
 		\OCA\OpenRegister\Service\XwikiLinkService::class => [
 			'xwikiLinkMapper' => \OCA\OpenRegister\Db\XwikiLinkMapperInterface::class,
 			'container'       => self::CONTAINER,
-			'runtime'         => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'         => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 			'cacheFactory'    => \OCP\ICacheFactory::class,
 		],
 		// @spec openspec/specs/integration-registry/spec.md
@@ -209,7 +209,7 @@ final class BuiltinIntegrationServices {
 			'openProjectLinkMapper' => \OCA\OpenRegister\Db\OpenProjectLinkMapperInterface::class,
 			'provider'              => \OCA\OpenRegister\Service\Integration\Providers\OpenProjectProvider::class,
 			'router'                => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
-			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-calendar/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\CalendarProvider::class => [
@@ -296,7 +296,7 @@ final class BuiltinIntegrationServices {
 			'container'      => self::CONTAINER,
 			'l10n'           => \OCP\IL10N::class,
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'runtime'        => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'        => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-polls/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\PollsProvider::class => [
@@ -311,7 +311,7 @@ final class BuiltinIntegrationServices {
 		// @spec openspec/specs/integration-activity/spec.md
 		\OCA\OpenRegister\Service\ActivityFilterService::class => [
 			'db'      => \OCP\IDBConnection::class,
-			'runtime' => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime' => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-maps/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\MapsProvider::class => [
@@ -323,7 +323,7 @@ final class BuiltinIntegrationServices {
 			'mapLinkMapper' => \OCA\OpenRegister\Db\MapLinkMapperInterface::class,
 			'container'     => self::CONTAINER,
 			'urlGenerator'  => \OCP\IURLGenerator::class,
-			'runtime'       => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'       => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-photos/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\PhotosProvider::class => [
@@ -335,7 +335,7 @@ final class BuiltinIntegrationServices {
 			'photoLinkMapper' => \OCA\OpenRegister\Db\PhotoLinkMapperInterface::class,
 			'container'       => self::CONTAINER,
 			'urlGenerator'    => \OCP\IURLGenerator::class,
-			'runtime'         => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'         => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-collectives/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\CollectivesProvider::class => [
@@ -356,20 +356,20 @@ final class BuiltinIntegrationServices {
 		\OCA\OpenRegister\Service\CospendLinkService::class => [
 			'cospendLinkMapper' => \OCA\OpenRegister\Db\CospendLinkMapperInterface::class,
 			'container'         => self::CONTAINER,
-			'runtime'           => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'           => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 			'db'                => \OCP\IDBConnection::class,
 		],
 		// @spec openspec/specs/integration-collectives/spec.md
 		\OCA\OpenRegister\Service\CollectiveLinkService::class => [
 			'collectiveLinkMapper' => \OCA\OpenRegister\Db\CollectiveLinkMapperInterface::class,
 			'container'            => self::CONTAINER,
-			'runtime'              => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'              => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 			'urlGenerator'         => \OCP\IURLGenerator::class,
 		],
 		// @spec openspec/specs/integration-analytics/spec.md
 		\OCA\OpenRegister\Service\AnalyticsLinkService::class => [
 			'analyticsLinkMapper' => \OCA\OpenRegister\Db\AnalyticsLinkMapperInterface::class,
-			'runtime'             => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'             => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 			'container'           => self::CONTAINER,
 		],
 		// @spec openspec/specs/integration-time-tracker/spec.md
@@ -383,7 +383,7 @@ final class BuiltinIntegrationServices {
 			'timeTrackerLinkMapper' => \OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface::class,
 			'db'                    => \OCP\IDBConnection::class,
 			'container'             => self::CONTAINER,
-			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// An external register (BAG, BRK, WOZ, ...) read through a configured OpenConnector source;
 		// IntegrationWiring::bootObjectSources() adds it to the object source registry.

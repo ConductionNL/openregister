@@ -90,11 +90,11 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IDBConnection      $db      NC DB connection.
-	 * @param LinkServiceRuntime $runtime App availability check and the logger for the degraded (empty result) path.
+	 * @param LinkServiceRuntimeInterface $runtime App availability check and the logger for the degraded (empty result) path.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

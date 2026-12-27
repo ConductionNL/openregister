@@ -108,14 +108,14 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * @param ContainerInterface $container Container for late-bound Talk classes.
 	 * @param IL10N $l10n Translation service.
 	 * @param SchemaMapperInterface $schemaMapper Resolves the schema an object belongs to (external-participant opt-in check).
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly TalkLinkMapperInterface $talkLinkMapper,
 		ContainerInterface $container,
 		IL10N $l10n,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->talk = new TalkGateway(container: $container, runtime: $runtime);
 		$this->roomFields = new TalkRoomFields(l10n: $l10n);

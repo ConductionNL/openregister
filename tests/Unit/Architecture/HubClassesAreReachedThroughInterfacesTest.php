@@ -116,6 +116,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		SettingsService::class => SettingsServiceInterface::class,
 		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
+		\OCA\OpenRegister\Service\LinkServiceRuntime::class => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 	];
 
 	/**
