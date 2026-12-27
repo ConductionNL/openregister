@@ -734,6 +734,7 @@
   "lib/Kernel/Contracts/Integrations/OutboundBreakerInterface.php",
   "lib/Kernel/Contracts/Integrations/PersonByBsnLookupInterface.php",
   "lib/Kernel/Contracts/Integrations/PersonLinkEventsInterface.php",
+  "lib/Kernel/Contracts/Integrations/PlatformIntegrationProviders.php",
   "lib/Kernel/Contracts/Integrations/ScheduleManifestReaderInterface.php",
   "lib/Kernel/Contracts/Integrations/ShareableConfigCatalogueInterface.php",
   "lib/Kernel/Contracts/Integrations/TaskGaugeInterface.php",

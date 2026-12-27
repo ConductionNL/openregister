@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PlatformIntegrationProviders;
 use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
 use OCA\OpenRegister\Service\TranslationStores;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\PlatformIntegrationProviders
  * @covers \OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders
  * @covers \OCA\OpenRegister\Service\TranslationStores
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
@@ -42,6 +44,7 @@ final class StaticHoldersNotInstantiableTest extends TestCase {
 	 */
 	public static function holders(): array {
 		return [
+			'platform integration providers' => [PlatformIntegrationProviders::class],
 			'unified search providers' => [UnifiedSearchProviders::class],
 		];
 	}//end holders()
