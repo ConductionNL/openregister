@@ -47,13 +47,7 @@ final class FilterPlacement {
 			return $node;
 		}
 
-		$kept = [];
-		foreach (self::conjuncts(expression: $node['expr']) as $part) {
-			if ($this->placed(join: $node['pattern'], part: $part) === false) {
-				$kept[] = $part;
-			}
-		}
-
+		$kept = $this->unplaced(join: $node['pattern'], expression: $node['expr']);
 		if ($kept === []) {
 			return $node['pattern'];
 		}
@@ -61,6 +55,25 @@ final class FilterPlacement {
 		$node['expr'] = self::conjunctionOf(parts: $kept);
 		return $node;
 	}//end place()
+
+	/**
+	 * Place each `&&` part of an expression on the join where it can go; the rest is returned.
+	 *
+	 * @param array<string,mixed> $join       The join, changed in place.
+	 * @param array<string,mixed> $expression The filter expression.
+	 *
+	 * @return list<array<string,mixed>> The parts that stay on the filter.
+	 */
+	private function unplaced(array &$join, array $expression): array {
+		$kept = [];
+		foreach (self::conjuncts(expression: $expression) as $part) {
+			if ($this->placed(join: $join, part: $part) === false) {
+				$kept[] = $part;
+			}
+		}
+
+		return $kept;
+	}//end unplaced()
 
 	/**
 	 * Place a filter part on the join when it may move and a BGP binds it.
