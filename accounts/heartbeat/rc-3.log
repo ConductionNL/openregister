@@ -873,3 +873,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T21:53:06Z rc-3 run-end 20m reason:work-done-for-this-run stories:ConductionNL/learniq#3614,ConductionNL/integriq#5188,ConductionNL/integriq#5189,ConductionNL/integriq#5190,ConductionNL/portaliq#5348
 2026-12-27T01:43:40Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:17:46Z rc-3 end ConductionNL/pipelinq#5603 coverage slices #5920 #5928 #5930 #5934 into feature/test-coverage; 27 reviews approved
+2026-12-27T02:22:46Z rc-3 run-end 40m reason:no-ready-story-beyond-slices stories:ConductionNL/pipelinq#5603 (28 reviews approved, 4 coverage PRs #5920 #5928 #5930 #5934)
