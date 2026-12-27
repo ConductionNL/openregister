@@ -184,8 +184,7 @@ class SpreadsheetExtractor {
 	 */
 	private function columnsUpTo(string $highestColumn): array {
 		$columns = [];
-		// @psalm-suppress StringIncrement - Excel column increment is intentional
-		for ($col = 'A'; $col !== $highestColumn; $col++) {
+		for ($col = 'A'; $col !== $highestColumn; $col = str_increment($col)) {
 			$columns[] = $col;
 		}
 

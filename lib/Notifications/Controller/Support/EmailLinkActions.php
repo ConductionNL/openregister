@@ -199,14 +199,14 @@ final class EmailLinkActions {
 	}//end linkRequested()
 
 	/**
-	 * The request to link the given mail message to the object.
+	 * The link request for this object and the mail account and message the request names.
 	 *
-	 * @param ObjectEntity         $object The object to link to.
-	 * @param array<string, mixed> $data   The request parameters, with the mail account and message ids.
+	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object.
+	 * @param array<string, mixed>              $data   The request parameters, with mailAccountId and mailMessageId.
 	 *
-	 * @return EmailLinkRequest
+	 * @return EmailLinkRequest The request.
 	 */
-	private static function linkRequest(ObjectEntity $object, array $data): EmailLinkRequest {
+	private static function linkRequest(\OCA\OpenRegister\Db\ObjectEntity $object, array $data): EmailLinkRequest {
 		return new EmailLinkRequest(
 			objectUuid: $object->getUuid(),
 			registerId: (int)$object->getRegister(),

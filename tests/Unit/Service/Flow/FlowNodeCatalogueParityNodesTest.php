@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReader;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
@@ -53,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReader
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MapNode
@@ -80,10 +82,13 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 			),
 			new ExtendInputNode(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				userManager: $this->createMock(IUserManager::class),
-				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
-				lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
+				references: new ExtendReferenceReader(
+					objects: $this->createMock(ObjectOperationsInterface::class),
+					userManager: $this->createMock(IUserManager::class),
+					presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+					lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
+				),
+				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 			),
 		];
 

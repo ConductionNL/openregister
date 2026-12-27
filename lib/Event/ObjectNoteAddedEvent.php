@@ -45,6 +45,7 @@ class ObjectNoteAddedEvent extends Event {
 	 * @param string $actorId    The author's actor id.
 	 * @param string $visibility The note's normalised visibility, e.g. `public` or `internal`.
 	 * @param array<int, string> $audienceGroups The groups the note is restricted to; empty for none.
+	 * @param string $message The note's text, so a flow can act on it without reading the note again.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
@@ -55,6 +56,7 @@ class ObjectNoteAddedEvent extends Event {
 		private readonly string $actorId,
 		private readonly string $visibility,
 		private readonly array $audienceGroups = [],
+		private readonly string $message = '',
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -123,4 +125,15 @@ class ObjectNoteAddedEvent extends Event {
 	public function getAudienceGroups(): array {
 		return $this->audienceGroups;
 	}//end getAudienceGroups()
+
+	/**
+	 * The note's text.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	public function getMessage(): string {
+		return $this->message;
+	}//end getMessage()
 }//end class
