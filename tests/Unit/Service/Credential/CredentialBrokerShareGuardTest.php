@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Credential\OwnerVaultSecretReader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -223,6 +224,19 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Without the share-principal port the broker cannot read a share list, so a share admits nobody.
+	 */
+	public function testWithoutTheSharePrincipalPortNoShareAdmits(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->brokerCall(
+			sessionUid: self::RECIPIENT,
+			sharedWith: [['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use']],
+			wireSharePrincipals: false
+		);
+	}
+
 	// ── the tenant edge ──
 
 	public function testShareCannotCrossATenantBoundary(): void {
@@ -372,6 +386,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 	 * @param CredentialStore|null $ownerVaultStore A store replacing the default one.
 	 * @param string $scope The credential's scope (empty = none).
 	 * @param LoggerInterface|null $logger The outbound logger (a mock when null).
+	 * @param bool $wireSharePrincipals Whether the share-principal port is injected.
 	 *
 	 * @return array<string, mixed> The broker result.
 	 */
@@ -386,6 +401,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		?CredentialStore $ownerVaultStore = null,
 		string $scope = '',
 		?LoggerInterface $logger = null,
+		bool $wireSharePrincipals = true,
 	): array {
 		$data = [
 			'name' => 'shared credential',
@@ -465,7 +481,8 @@ class CredentialBrokerShareGuardTest extends TestCase {
 				userSession: $userSession,
 				organisationService: $organisationService,
 				groupManager: $groupManager,
-				userManager: $userManager
+				userManager: $userManager,
+				sharePrincipals: $wireSharePrincipals === true ? new SharePrincipalDeriver() : null
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,

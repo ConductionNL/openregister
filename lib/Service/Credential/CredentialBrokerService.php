@@ -76,9 +76,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Http\Client\IClientService;
 use OCP\IUser;
@@ -1680,7 +1680,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
 	 */
 	private function sharedPrincipalAdmits(array $data, CredentialAdmissionRequest $ask): bool {
-		$sharedWith = ($data[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null);
+		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
 		if (is_array($sharedWith) === false || $sharedWith === []) {
 			return false;
 		}
@@ -1694,7 +1694,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return false;
 		}
 
-		$deriver = new SharePrincipalDeriver();
+		$deriver = $this->principals->sharePrincipals;
+		if ($deriver === null) {
+			// Without the share-principal port no share list can be read, so none admits.
+			return false;
+		}
 
 		// A credential share grants `use`. The schema's `default: use` is not
 		// applied to stored data, so an entry that omits `permission` is treated
