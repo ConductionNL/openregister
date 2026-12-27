@@ -237,3 +237,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:07:16Z ag-6 end ConductionNL/keepiq#2458 PRs #2539 #2540 #2541 (spec links, 2 tests)
 - 2026-12-27T00:07:16Z ag-6 run-end 10m reason:other: no queued reviews, portaliq#5225 waits on unmerged stacked PRs; coverage slices pushed stories:ConductionNL/keepiq#2458,ConductionNL/portaliq#5225
+2026-12-27T05:57:32Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
