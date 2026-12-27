@@ -82,7 +82,7 @@ class ContextChatAudience {
 		ContextChatSubmissionServices $services,
 		private readonly ObjectAccessInterface $permissionHandler,
 	) {
-		$this->userManager = $services->userManager;
+		$this->userManager = $services->targets->userManager;
 		$this->logger      = $services->logger;
 	}//end __construct()
 

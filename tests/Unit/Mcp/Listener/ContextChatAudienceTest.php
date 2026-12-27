@@ -46,9 +46,8 @@ class ContextChatAudienceTest extends TestCase {
 		$this->logger            = $this->createMock(LoggerInterface::class);
 		$this->audience          = new ContextChatAudience(
 			services: new ContextChatSubmissionServices(
-				$this->createMock(ContainerInterface::class),
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($this->createMock(ContainerInterface::class), $this->userManager),
 				$this->createMock(SchemaMapper::class),
-				$this->userManager,
 				$this->logger,
 			),
 			permissionHandler: $this->permissionHandler,

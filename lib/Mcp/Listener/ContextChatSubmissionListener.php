@@ -149,7 +149,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		ContextChatSubmissionServices $services,
 		ObjectAccessInterface $permissionHandler,
 	) {
-		$this->container = $services->container;
+		$this->container = $services->targets->container;
 		$this->schemaMapper = $services->schemaMapper;
 		$this->logger = $services->logger;
 		$this->deferral = $services->deferral;
