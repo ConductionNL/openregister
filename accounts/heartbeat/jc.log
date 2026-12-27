@@ -1020,3 +1020,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T19:13:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:13:17Z jc-8 budget-stop n/a/99
 - 2026-12-27T19:13:17Z jc-8 run-end 1m reason:other: budget-stop, week at 99% (USAGE.md 19:07Z) stories:
+2026-12-27T19:43:12Z jc-7 end ConductionNL/.github#1179 #3455 live-checked with owner and reader, two Playwright specs green, 360px editor fix, scheme import carries the sidebar (test pending); reviews: 17 posted (16 approved, 1 fixed and handed back); dossiq#10353 two marker slices (#10677, #10678)
+- 2026-12-27T19:43:12Z jc-7 run-end 36m reason:other: time used, review queue worked and story continued stories:ConductionNL/.github#1179,ConductionNL/dossiq#10353
