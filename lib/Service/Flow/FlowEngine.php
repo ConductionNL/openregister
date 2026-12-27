@@ -384,7 +384,8 @@ class FlowEngine {
 		}
 
 		$pass->fired++;
-		if ($pass->fired > self::MAX_TRANSITIONS) {
+		$limit = new FlowWalkLimit(flow: $pass->flow, engineCeiling: self::MAX_TRANSITIONS);
+		if ($limit->exceededBy(executions: $pass->fired) === true) {
 			return $pass->result(status: self::STATUS_FAILED) + ['error' => $this->ceilingReached(pass: $pass)];
 		}
 
@@ -414,7 +415,8 @@ class FlowEngine {
 	}//end singleHop()
 
 	/**
-	 * Report that a run reached the transition ceiling.
+	 * Report that a run reached its walk limit: the flow's own `limits.maxNodes`,
+	 * or else the engine's transition ceiling.
 	 *
 	 * @param FlowWalkPass|FlowStreamPass $pass The pass.
 	 *
@@ -423,12 +425,13 @@ class FlowEngine {
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	private function ceilingReached(FlowWalkPass|FlowStreamPass $pass): string {
+		$limit = new FlowWalkLimit(flow: $pass->flow, engineCeiling: self::MAX_TRANSITIONS);
 		$this->logger->warning(
 			message: '[FlowEngine] Flow exceeded the transition ceiling; aborting',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => ($pass->flow['id'] ?? null), 'ceiling' => self::MAX_TRANSITIONS]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => ($pass->flow['id'] ?? null), 'ceiling' => $limit->ceiling]
 		);
 
-		return sprintf('Flow did not settle within %d transitions; it may contain an unbounded loop.', self::MAX_TRANSITIONS);
+		return $limit->error();
 	}//end ceilingReached()
 
 	/**
@@ -693,7 +696,8 @@ class FlowEngine {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function advanceStream(FlowStreamPass $pass, string $streamId): ?array {
-		if ($pass->streams->firings() >= self::MAX_TRANSITIONS) {
+		$limit = new FlowWalkLimit(flow: $pass->flow, engineCeiling: self::MAX_TRANSITIONS);
+		if ($limit->exceededBy(executions: $pass->streams->firings() + 1) === true) {
 			return $this->streamCeilingReached(pass: $pass);
 		}
 
