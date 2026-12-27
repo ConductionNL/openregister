@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -157,9 +158,8 @@ final class ReportNestedSumsTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $section The section.
 	 * @param string               $message A part of the refusal.
-	 *
-	 * @dataProvider malformedSections
 	 */
+	#[DataProvider('malformedSections')]
 	public function testAMalformedSectionIsRefusedBeforeAnythingIsRead(array $section, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
