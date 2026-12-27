@@ -132,7 +132,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 		$this->reverted->setObject(['title' => 'then']);
 
 		$this->magic = $this->createMock(MagicMapper::class);
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			['object' => $this->current, 'register' => $this->register, 'schema' => $this->schema]
 		);
 
