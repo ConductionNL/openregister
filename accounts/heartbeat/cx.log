@@ -1146,3 +1146,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T16:15:38Z cx-3 end ConductionNL/openregister#16986 conflicts fixed: #18154 FIXED, #18881 FIXED, #18596 merged base + binding test (head 4020db9c, needs another account's review), own #18487 merged base per cx-4's plan (head 159d82cb, needs fresh review); #18777 CHANGES (superseded by #18043/#18122); #18805 APPROVE; new slice PR #18935 (DSAR helpers to Compliance, exposed 24,403 to 23,958). Stray branch feature/16986/sharer-views-port-cx3 (duplicate of #18596, no PR) could not be deleted: the proxy refuses branch deletes.
 - 2026-12-27T16:15:38Z cx-3 run-end 38m reason:other: review queue held by other workers, remaining time under 7 minutes after the last item stories:ConductionNL/openregister#16986,ConductionNL/openregister#18487,ConductionNL/openregister#18935
 2026-12-27T16:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:33:06Z cx-5 end ConductionNL/openregister#16986 slice PR #18945 (lib/Support helpers into Files and Integrations, exposed 24,403 -> 24,266); review CHANGES on #18810 (already on base)
+- 2026-12-27T16:33:06Z cx-5 run-end 45m reason:other: 45 minutes used stories:ConductionNL/openregister#16986
+- 2026-12-27T16:33:30Z cx-2 start
+  pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:34:21Z cx-6 end ConductionNL/openregister#16986 two slices ready for review: #18939 (ObjectReadState stays in Core) and #18944 (Db/Mapping stays in Integrations); reviews FIXED #16515, #18894, #18801, #18287, CHANGES #18276 (superseded); merged main into #17462 for its Newman failure
+- 2026-12-27T16:34:21Z cx-6 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#16986

@@ -978,3 +978,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T16:03:49Z rc-2 run-end 36m reason:context-length stories:ConductionNL/pipelinq#5945
 2026-12-27T16:10:46Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:18:15Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:27:43Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:31:43Z rc-5 end ConductionNL/stackiq#3027 slices PR 3306 3308 3309 3310 3312 3314; reviews: stackiq 3241 3315 3316 3317 3320 3321 3322, decidiq 3443 3444 3447, buildiq 2713, planninq 1827 (FIXED)
+- 2026-12-27T16:36:05Z rc-5 end ConductionNL/stackiq#3327 built in PR 3328; dossiq 10509 reviewed
+- 2026-12-27T16:36:05Z rc-5 run-end 41m reason:other: review queue empty and ready stories already built or claimed; slices and reviews done stories:ConductionNL/portaliq#5380,ConductionNL/stackiq#3027,ConductionNL/stackiq#3327
+2026-12-27T16:35:28Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
