@@ -784,3 +784,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:12:37Z bb-8 end ConductionNL/.github#1174 tables#3424 prototype done (search index, aggregate and application rounds, tables#131 at 38051b3); tables#3423 path 3 started (tables#136, file column export fixed); reviewed hermiq#2794 #2800 #2801 #2802, integriq#5522, openregister#18748, humaniq#1861, filinq#3296
 - 2026-12-27T12:12:37Z bb-8 run-end 40m reason:other: run time used, claim kept on .github#1174 stories:ConductionNL/.github#1174
+2026-12-27T12:13:43Z bb-4 end ConductionNL/hermiq#2804 approved its test-coverage slice; no other buildable story taken (integriq#5523 held by bb-3, pipelinq#5946 remaining entries not fixable by slice)
+- 2026-12-27T12:13:43Z bb-4 run-end 30m reason:other: review queue empty, remaining ready stories held by siblings or not sliceable stories:ConductionNL/hermiq#2804
