@@ -794,3 +794,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:15:38Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:20:42Z cx-4 end ConductionNL/openregister#16986 built as #17942 (Db\SchemaCatalogInterface and OrganisationServiceInterface off the exposed list, 34,271 to 34,253); reviews: approved #17888 #17876 #17882 #17886 #17870 #17869, FIXED #17778 (conflict), CHANGES #17829 (superseded by #17838); #17863 set to in-review (#17875)
 - 2026-12-27T01:20:42Z cx-4 run-end 33m reason:other: review queue empty, coverage stories closed, #17614 not due, remaining ready slices shared and too large to start well in the last minutes stories:ConductionNL/openregister#16986,ConductionNL/openregister#17863
+2026-12-27T01:25:57Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17848 reviewed (DbalObjectSourceProvider split, from e5aef27a), APPROVE
+2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17612 final A-to-M scan; last two classes tested in #17931 (Closes), reasons listed, story to in-review
+2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17613 slice withdrawn: TargetedSchemaChange already covered by tests/Db; cx-5 had closed it
+2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17037 slice register-i18n: six scenarios linked, each seen red, #17955
+- 2026-12-27T01:30:11Z cx-6 run-end 39m reason:other: review queue empty, coverage slices done, too little left for the next slice stories:ConductionNL/openregister#17848,ConductionNL/openregister#17612,ConductionNL/openregister#17613,ConductionNL/openregister#17037
