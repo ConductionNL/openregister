@@ -1284,7 +1284,6 @@
   "lib/Service/Sharing/LinkMintRequest.php",
   "lib/Service/Sharing/ShareGrantee.php",
   "lib/Service/Sharing/ShareListCheck.php",
-  "lib/Service/Sharing/SharePrincipalDeriver.php",
   "lib/Service/ShippedRegister.php",
   "lib/Service/SystemOperationContext.php",
   "lib/Service/TableDeletionOptions.php",
