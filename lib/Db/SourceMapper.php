@@ -152,7 +152,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * A `Source` is shared infrastructure config (a database connection), not
 	 * tenant-owned data. Its ONLY current caller,
-	 * `DbalObjectSourceProvider::resolveSource()`, resolves the `sourceId`
+	 * `DbalSourceResolver::resolveSource()`, resolves the `sourceId`
 	 * named in an already-authorized schema's `x-openregister-object-source`
 	 * config — `ObjectService::paginateObjectSource()` enforces the schema's
 	 * own read RBAC (`checkPermission()`) BEFORE the provider (and therefore
