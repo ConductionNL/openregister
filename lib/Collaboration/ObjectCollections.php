@@ -80,6 +80,18 @@ class ObjectCollections {
 			return [];
 		}
 
+		return $this->accessibleCollections(resource: $resource, reader: $reader);
+	}//end forObject()
+
+	/**
+	 * The resource's collections the reader may access, each with its other readable members.
+	 *
+	 * @param IResource $resource The object's own resource.
+	 * @param IUser     $reader   The reader.
+	 *
+	 * @return list<array{id: int, name: string, members: list<array<string, mixed>>}> The collections.
+	 */
+	private function accessibleCollections(IResource $resource, IUser $reader): array {
 		$collections = [];
 		foreach ($resource->getCollections() as $collection) {
 			if ($collection->canAccess($reader) === false) {
@@ -94,7 +106,7 @@ class ObjectCollections {
 		}
 
 		return $collections;
-	}//end forObject()
+	}//end accessibleCollections()
 
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.

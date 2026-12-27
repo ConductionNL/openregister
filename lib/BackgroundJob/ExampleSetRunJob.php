@@ -110,21 +110,37 @@ class ExampleSetRunJob extends QueuedJob {
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
 		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
 		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
-			// Cron runs every due job in one process and earlier jobs leak; the run needs a fresh process.
-			$this->logger->info(
-				'[ExampleSetRunJob] Deferred the run of '.$argument['set'].' to a fresh cron process',
-				['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => ($deferrals + 1)]
-			);
-			$this->jobs->scheduleAfter(
-				self::class,
-				($this->time->getTime() + self::DEFER_SECONDS),
-				['set' => $argument['set'], 'deferrals' => ($deferrals + 1)]
-			);
+			$this->defer(set: $argument['set'], deferral: ($deferrals + 1));
 			return;
 		}
 
 		(new ExampleSetBackgroundRun())->inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
 	}//end run()
+
+	/**
+	 * Queue the run again for a later, fresher cron process.
+	 *
+	 * Cron runs every due job in one process and earlier jobs leak; the run
+	 * needs a fresh process.
+	 *
+	 * @param string  $set      The set to run.
+	 * @param integer $deferral The how-manieth wait this is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	private function defer(string $set, int $deferral): void {
+		$this->logger->info(
+			'[ExampleSetRunJob] Deferred the run of '.$set.' to a fresh cron process',
+			['used' => $this->memoryInUse(), 'limit' => self::limitBytes(limit: (string) ini_get('memory_limit')), 'deferrals' => $deferral]
+		);
+		$this->jobs->scheduleAfter(
+			self::class,
+			($this->time->getTime() + self::DEFER_SECONDS),
+			['set' => $set, 'deferrals' => $deferral]
+		);
+	}//end defer()
 
 	/**
 	 * Memory this process holds now, in bytes.
@@ -171,14 +187,22 @@ class ExampleSetRunJob extends QueuedJob {
 			return -1;
 		}
 
-		$number = (int) $value;
-		$unit   = strtolower(substr($value, -1));
-		$factor = match ($unit) {
+		return (int) $value * self::unitFactor(unit: strtolower(substr($value, -1)));
+	}//end limitBytes()
+
+	/**
+	 * The bytes one unit of a php.ini size suffix stands for.
+	 *
+	 * @param string $unit The last character of the value, lower case.
+	 *
+	 * @return integer
+	 */
+	private static function unitFactor(string $unit): int {
+		return match ($unit) {
 			'g' => 1024 ** 3,
 			'm' => 1024 ** 2,
 			'k' => 1024,
 			default => 1,
 		};
-		return $number * $factor;
-	}//end limitBytes()
+	}//end unitFactor()
 }//end class

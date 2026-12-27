@@ -237,28 +237,39 @@ class DenyResolver implements DenyResolverInterface {
 		$result = [];
 
 		foreach ($block as $action => $entries) {
-			$seen = [];
-			$kept = [];
-			foreach ($entries as $entry) {
-				$fingerprint = json_encode($entry);
-				if ($fingerprint === false) {
-					$kept[] = $entry;
-					continue;
-				}
-
-				if (array_key_exists($fingerprint, $seen) === true) {
-					continue;
-				}
-
-				$seen[$fingerprint] = true;
-				$kept[] = $entry;
-			}
-
-			$result[$action] = $kept;
+			$result[$action] = self::uniqueEntries(entries: $entries);
 		}
 
 		return $result;
 	}//end deduplicate()
+
+	/**
+	 * One action's entries without repeats, keeping declaration order.
+	 *
+	 * An entry that cannot be fingerprinted is kept as it is.
+	 *
+	 * @param array $entries The action's deny entries.
+	 *
+	 * @return array The entries, each kept once.
+	 */
+	private static function uniqueEntries(array $entries): array {
+		$seen = [];
+		$kept = [];
+		foreach ($entries as $entry) {
+			$fingerprint = json_encode($entry);
+			if ($fingerprint !== false && array_key_exists($fingerprint, $seen) === true) {
+				continue;
+			}
+
+			if ($fingerprint !== false) {
+				$seen[$fingerprint] = true;
+			}
+
+			$kept[] = $entry;
+		}
+
+		return $kept;
+	}//end uniqueEntries()
 
 	/**
 	 * The principal names a deny entry may use to reach one caller.
@@ -439,13 +450,7 @@ class DenyResolver implements DenyResolverInterface {
 			return self::IMPOSSIBLE_SQL_CONDITION;
 		}
 
-		$denied = [];
-		foreach ($principals as $principal) {
-			foreach ($this->candidatesFor(principal: $principal) as $candidate) {
-				$denied[] = $this->containsDenyCandidateSql(test: $test, candidateJson: $candidate);
-			}
-		}
-
+		$denied = $this->deniedCandidateTerms(test: $test, principals: $principals);
 		if ($denied === []) {
 			return '1 = 1';
 		}
@@ -467,6 +472,25 @@ class DenyResolver implements DenyResolverInterface {
 
 		return "({$guard} OR NOT (" . implode(' OR ', $denied) . '))';
 	}//end notDeniedRowSql()
+
+	/**
+	 * One containment test per candidate of every principal.
+	 *
+	 * @param DenyRowTest $test       The column, the checked verb and the platform.
+	 * @param string[]    $principals The caller's principal names.
+	 *
+	 * @return string[] SQL predicates, each true when the row denies that candidate.
+	 */
+	private function deniedCandidateTerms(DenyRowTest $test, array $principals): array {
+		$denied = [];
+		foreach ($principals as $principal) {
+			foreach ($this->candidatesFor(principal: $principal) as $candidate) {
+				$denied[] = $this->containsDenyCandidateSql(test: $test, candidateJson: $candidate);
+			}
+		}
+
+		return $denied;
+	}//end deniedCandidateTerms()
 
 	/**
 	 * The cheap test for "this row's block cannot carry a denial".
@@ -507,20 +531,28 @@ class DenyResolver implements DenyResolverInterface {
 			$candidates[] = $asString;
 		}
 
-		$key = 'group';
-		$value = $principal;
-		if (str_starts_with($principal, self::USER_PREFIX) === true) {
-			$key = 'user';
-			$value = substr($principal, strlen(self::USER_PREFIX));
-		}
-
-		$asObject = json_encode([[$key => $value]]);
+		$asObject = json_encode([self::entryObjectFor(principal: $principal)]);
 		if ($asObject !== false) {
 			$candidates[] = $asObject;
 		}
 
 		return $candidates;
 	}//end candidatesFor()
+
+	/**
+	 * The object form of a deny entry naming one principal: `{"user": ...}` or `{"group": ...}`.
+	 *
+	 * @param string $principal One principal name; a user carries the user prefix.
+	 *
+	 * @return array<string, string> The one-key entry object.
+	 */
+	private static function entryObjectFor(string $principal): array {
+		if (str_starts_with($principal, self::USER_PREFIX) === true) {
+			return ['user' => substr($principal, strlen(self::USER_PREFIX))];
+		}
+
+		return ['group' => $principal];
+	}//end entryObjectFor()
 
 	/**
 	 * One containment test against `$.deny.<action>` of a row's block.
