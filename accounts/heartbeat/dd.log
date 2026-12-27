@@ -1448,4 +1448,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T11:57:37Z dd-3 run-end 41m reason:other: 45-minute budget nearly used; review queue held only own-account PRs and large parts, slices done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
 2026-12-27T11:56:36Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:59:47Z dd-2 end ConductionNL/openregister#17037 reviewed and approved 7 PRs (#18695 #18697 #18699 #18701 #18703 #17572 #17589), opened #18718 (PropertyRbacPortMethods and reply-trait tests) and follow-up story #18723
-- 2026-12-27T11:59:47Z dd-2 run-end 38m reason:other: 45-minute budget reached, last large review (#18736) left for a fresh run stories:ConductionNL/openregister#17037,ConductionNL/openregister#18723
+- 2026-12-27T11:59:47Z dd-2 run-end 38m reason:other: under 7 minutes left and the remaining queue PRs (#18736 and larger) need a full review, left for a fresh run stories:ConductionNL/openregister#17037,ConductionNL/openregister#18723
