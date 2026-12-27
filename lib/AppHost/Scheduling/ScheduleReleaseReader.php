@@ -79,13 +79,11 @@ class ScheduleReleaseReader {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	public function releaseOf(ObjectEntity $object, ?ObjectEntity $before): ?ScheduleRelease {
-		$after = $object->getObject();
-		$prior = ($before?->getObject() ?? []);
-		if ($this->productionMoved(object: $object, after: $after, prior: $prior) === true) {
+		if ($this->movesProduction(object: $object, before: $before) === true) {
 			return $this->releaseOfApplication(application: $object);
 		}
 
-		if ($before !== null && $this->schedulesChanged(object: $object, after: $after, prior: $prior) === true) {
+		if ($this->changesSchedules(object: $object, before: $before) === true) {
 			return $this->releaseOfVersion(version: $object);
 		}
 
@@ -93,32 +91,32 @@ class ScheduleReleaseReader {
 	}//end releaseOf()
 
 	/**
-	 * Whether an application's production version changed.
+	 * Whether a write changed which version of an application is in production.
 	 *
-	 * @param ObjectEntity         $object The written object.
-	 * @param array<string, mixed> $after  Its data after the write.
-	 * @param array<string, mixed> $prior  Its data before the write.
+	 * @param ObjectEntity $object The object after the write.
+	 * @param ObjectEntity|null $before The object before it, or null when created.
 	 *
-	 * @return bool
+	 * @return bool True when it is an application whose production version changed.
 	 */
-	private function productionMoved(ObjectEntity $object, array $after, array $prior): bool {
-		return $this->productionOf(data: $after) !== $this->productionOf(data: $prior)
+	private function movesProduction(ObjectEntity $object, ?ObjectEntity $before): bool {
+		$prior = ($before?->getObject() ?? []);
+		return $this->productionOf(data: $object->getObject()) !== $this->productionOf(data: $prior)
 			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true;
-	}//end productionMoved()
+	}//end movesProduction()
 
 	/**
-	 * Whether a version's declared schedules changed.
+	 * Whether an update changed the schedules of a version.
 	 *
-	 * @param ObjectEntity         $object The written object.
-	 * @param array<string, mixed> $after  Its data after the write.
-	 * @param array<string, mixed> $prior  Its data before the write.
+	 * @param ObjectEntity $object The object after the write.
+	 * @param ObjectEntity|null $before The object before it, or null when created.
 	 *
-	 * @return bool
+	 * @return bool True when it is an updated version whose schedules changed.
 	 */
-	private function schedulesChanged(ObjectEntity $object, array $after, array $prior): bool {
-		return $this->schedulesOf(data: $after) !== $this->schedulesOf(data: $prior)
+	private function changesSchedules(ObjectEntity $object, ?ObjectEntity $before): bool {
+		return $before !== null
+			&& $this->schedulesOf(data: $object->getObject()) !== $this->schedulesOf(data: $before->getObject())
 			&& $this->register->holds(object: $object, schema: self::VERSION) === true;
-	}//end schedulesChanged()
+	}//end changesSchedules()
 
 	/**
 	 * The release of a deleted application: nothing is in production any more.
@@ -193,30 +191,29 @@ class ScheduleReleaseReader {
 			return null;
 		}
 
-		return $this->findQuietly(uuid: $uuid, register: $register, schema: $schema);
+		return $this->lookup(uuid: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema));
 	}//end load()
 
 	/**
-	 * Find an object as a lookup, without RBAC or multitenancy; null when it cannot be read.
+	 * Find one object without RBAC or tenancy, as a lookup.
 	 *
-	 * @param string $uuid     The object's uuid.
-	 * @param string $register The register slug.
-	 * @param string $schema   The schema slug.
+	 * @param string $uuid The object uuid.
+	 * @param ObjectFindOptions $options Its register and schema.
 	 *
-	 * @return ObjectEntity|null
+	 * @return ObjectEntity|null The object, or null when it cannot be read.
 	 */
-	private function findQuietly(string $uuid, string $register, string $schema): ?ObjectEntity {
+	private function lookup(string $uuid, ObjectFindOptions $options): ?ObjectEntity {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
+				options: $options,
 				_rbac: false,
 				_multitenancy: false
 			));
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end findQuietly()
+	}//end lookup()
 
 	/**
 	 * The signed-in user.

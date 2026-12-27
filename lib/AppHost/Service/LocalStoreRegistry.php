@@ -86,20 +86,52 @@ class LocalStoreRegistry {
 		$limit = (int)($params['_limit'] ?? self::DEFAULT_LIMIT);
 		unset($params['_limit']);
 
-		try {
-			$found = $this->searchStore(store: $store, params: $params);
-		} catch (Throwable $e) {
-			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
-			$found = null;
-		}
-
-		if ($found === null) {
+		$rows = $this->found(store: $store, params: $params);
+		if ($rows === null) {
 			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
 		}
 
-		$results = array_slice($this->withRequestedSlug(rows: $this->asArrays(found: $found), params: $params), 0, $limit);
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => $results];
+		$results = $this->withRequestedSlug(rows: $rows, params: $params);
+
+		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
 	}//end read()
+
+	/**
+	 * The object service, or null when the container hands back something else.
+	 *
+	 * The concrete class is asked for: not every app's container aliases the interface.
+	 *
+	 * @return ObjectServiceInterface|null
+	 */
+	private function objects(): ?ObjectServiceInterface {
+		$objects = $this->container->get(ObjectOperationsInterface::class);
+		return $objects instanceof ObjectServiceInterface ? $objects : null;
+	}//end objects()
+
+	/**
+	 * The rows the register holds for the query, or null when the register cannot be read.
+	 *
+	 * @param RegisterSchemaRef    $store  The register and schema slugs.
+	 * @param array<string, mixed> $params The query, without `_limit`.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function found(RegisterSchemaRef $store, array $params): ?array {
+		try {
+			$objects = $this->objects();
+			$found   = $objects?->searchObjectsBySlug(
+				target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
+				filters: $params,
+				_rbac: true,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
+			return null;
+		}
+
+		return $objects === null ? null : $this->asArrays(found: $found);
+	}//end found()
 
 	/**
 	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.
@@ -145,110 +177,36 @@ class LocalStoreRegistry {
 			return ['outcome' => $existing['outcome'], 'slug' => ''];
 		}
 
-		$uuid = $this->idOf(object: ($existing['results'][0] ?? []));
-
-		$outcome = $this->save(store: $store, body: $body, uuid: $uuid);
-		if ($outcome !== GenericStoreService::OUTCOME_OK) {
-			return ['outcome' => $outcome, 'slug' => ''];
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: (string)$store->register, schema: (string)$store->schema),
+			uuid: $this->idOf(object: ($existing['results'][0] ?? []))
+		);
+		if ($this->saved(body: $body, options: $options) === false) {
+			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'slug' => ''];
 		}
 
 		return ['outcome' => GenericStoreService::OUTCOME_OK, 'slug' => $slug];
 	}//end write()
 
 	/**
-	 * Save the object into the store's register and schema, as an update when it has a uuid.
+	 * Save the body; false when the register cannot be written.
 	 *
-	 * @param RegisterSchemaRef    $store The store's register and schema.
-	 * @param array<string, mixed> $body  The object.
-	 * @param string|null          $uuid  The existing object's id, or null to create.
+	 * @param array<string, mixed> $body    The publish body.
+	 * @param ObjectSaveOptions    $options Where it goes, and the uuid it updates.
 	 *
-	 * @return string GenericStoreService::OUTCOME_OK, or OUTCOME_UNREACHABLE when the save failed.
+	 * @return bool
 	 */
-	private function save(RegisterSchemaRef $store, array $body, ?string $uuid): string {
+	private function saved(array $body, ObjectSaveOptions $options): bool {
 		try {
-			$objects = $this->objectService();
-			if ($objects === null) {
-				return GenericStoreService::OUTCOME_UNREACHABLE;
-			}
-
-			self::saveInto(objects: $objects, store: $store, body: $body, uuid: $uuid);
+			$objects = $this->objects();
+			$objects?->saveObject(object: $body, options: $options);
 		} catch (Throwable $e) {
 			$this->logger->warning('AppHost store: local registry write failed: '.$e->getMessage());
-			return GenericStoreService::OUTCOME_UNREACHABLE;
+			return false;
 		}
 
-		return GenericStoreService::OUTCOME_OK;
-	}//end save()
-
-	/**
-	 * The object service, or null when the container offers none. The concrete
-	 * class is asked for: not every app's container aliases the interface.
-	 *
-	 * @return ObjectServiceInterface|null
-	 */
-	private function objectService(): ?ObjectServiceInterface {
-		$objects = $this->container->get(ObjectOperationsInterface::class);
-		if ($objects instanceof ObjectServiceInterface === false) {
-			return null;
-		}
-
-		return $objects;
-	}//end objectService()
-
-	/**
-	 * Search the store, or null when the container offers no object service.
-	 *
-	 * @param RegisterSchemaRef    $store  The store's register and schema.
-	 * @param array<string, mixed> $params The filters.
-	 *
-	 * @return array<mixed>|int|null
-	 */
-	private function searchStore(RegisterSchemaRef $store, array $params): array|int|null {
-		$objects = $this->objectService();
-		if ($objects === null) {
-			return null;
-		}
-
-		return self::search(objects: $objects, store: $store, params: $params);
-	}//end searchStore()
-
-	/**
-	 * Search the store's register and schema by slug, with RBAC and without multitenancy.
-	 *
-	 * @param ObjectServiceInterface $objects The object service.
-	 * @param RegisterSchemaRef      $store   The store's register and schema.
-	 * @param array<string, mixed>   $params  The filters.
-	 *
-	 * @return array<mixed>|int The search result.
-	 */
-	private static function search(ObjectServiceInterface $objects, RegisterSchemaRef $store, array $params): array|int {
-		return $objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
-			filters: $params,
-			_rbac: true,
-			_multitenancy: false
-		);
-	}//end search()
-
-	/**
-	 * Save the object into the store's register and schema.
-	 *
-	 * @param ObjectServiceInterface $objects The object service.
-	 * @param RegisterSchemaRef      $store   The store's register and schema.
-	 * @param array<string, mixed>   $body    The object.
-	 * @param string|null            $uuid    The existing object's id, or null to create.
-	 *
-	 * @return void
-	 */
-	private static function saveInto(ObjectServiceInterface $objects, RegisterSchemaRef $store, array $body, ?string $uuid): void {
-		$objects->saveObject(
-			object: $body,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: (string)$store->register, schema: (string)$store->schema),
-				uuid: $uuid
-			)
-		);
-	}//end saveInto()
+		return $objects !== null;
+	}//end saved()
 
 	/**
 	 * The id of a stored object, or null.

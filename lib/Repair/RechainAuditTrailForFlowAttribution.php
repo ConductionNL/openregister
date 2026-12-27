@@ -148,16 +148,37 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 		// "it ran but we do not know what it ran over" is strictly worse than
 		// "it has not run yet".
 		if ($this->recordVerdict(verdict: $verdict, output: $output) === false) {
-			$output->warning(
-				'REFUSING to re-chain: the pre-verification verdict could not be stored. '
-				. 'A re-chain that leaves no record of the chain state it replaced is not recoverable. '
-				. 'Fix app-config writes and re-run `occ maintenance:repair`.'
-			);
+			self::refuseUnrecorded(output: $output);
 			return;
 		}
 
 		$this->reportVerdict(verdict: $verdict, output: $output);
+		$this->rechain(output: $output);
+	}//end run()
 
+	/**
+	 * Refuse the re-chain because the verdict on the chain it would replace could not be stored.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return void
+	 */
+	private static function refuseUnrecorded(IOutput $output): void {
+		$output->warning(
+			'REFUSING to re-chain: the pre-verification verdict could not be stored. '
+			. 'A re-chain that leaves no record of the chain state it replaced is not recoverable. '
+			. 'Fix app-config writes and re-run `occ maintenance:repair`.'
+		);
+	}//end refuseUnrecorded()
+
+	/**
+	 * Re-seal every audit row under seed v2, mark the step done and report the counts.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function rechain(IOutput $output): void {
 		$result = $this->hashes->rechainAll();
 
 		$this->config->setValueString('openregister', self::DONE_KEY, (new DateTime())->format('c'));
@@ -169,7 +190,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 				(int)($result['tombstonesPreserved'] ?? 0)
 			)
 		);
-	}//end run()
+	}//end rechain()
 
 	/**
 	 * Say what the pre-check found, in the register an operator will actually read.
@@ -188,30 +209,47 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 */
 	private function reportVerdict(array $verdict, IOutput $output): void {
 		if ($verdict['valid'] === true) {
-			$output->info(
-				sprintf(
-					'Audit chain verified intact under seed v1 (%d row(s), %d tombstone(s)). Re-sealing under v2.',
-					$verdict['entriesVerified'],
-					$verdict['purgedTombstones']
-				)
-			);
-
+			$output->info(self::intactMessage(verdict: $verdict));
 			return;
 		}
 
-		$output->warning(
-			sprintf(
-				'The audit chain did NOT verify under seed v1 before re-sealing '
-				. '(first break at row id %s, %d row(s) verified). '
-				. 'This is recorded under app-config `%s`. The re-seal below will make the '
-				. 'chain verify again — it does NOT repair the cause, and after it runs the '
-				. 'break is no longer detectable. Investigate using the stored verdict.',
-				var_export($verdict['brokenAt'], true),
-				$verdict['entriesVerified'],
-				self::VERDICT_KEY
-			)
-		);
+		$output->warning(self::brokenMessage(verdict: $verdict));
 	}//end reportVerdict()
+
+	/**
+	 * The report of a chain that verified intact under seed v1.
+	 *
+	 * @param array $verdict The pre-verification result.
+	 *
+	 * @return string
+	 */
+	private static function intactMessage(array $verdict): string {
+		return sprintf(
+			'Audit chain verified intact under seed v1 (%d row(s), %d tombstone(s)). Re-sealing under v2.',
+			$verdict['entriesVerified'],
+			$verdict['purgedTombstones']
+		);
+	}//end intactMessage()
+
+	/**
+	 * The warning for a chain that did not verify under seed v1: where it broke, and where the verdict is kept.
+	 *
+	 * @param array $verdict The pre-verification result.
+	 *
+	 * @return string
+	 */
+	private static function brokenMessage(array $verdict): string {
+		return sprintf(
+			'The audit chain did NOT verify under seed v1 before re-sealing '
+			. '(first break at row id %s, %d row(s) verified). '
+			. 'This is recorded under app-config `%s`. The re-seal below will make the '
+			. 'chain verify again — it does NOT repair the cause, and after it runs the '
+			. 'break is no longer detectable. Investigate using the stored verdict.',
+			var_export($verdict['brokenAt'], true),
+			$verdict['entriesVerified'],
+			self::VERDICT_KEY
+		);
+	}//end brokenMessage()
 
 	/**
 	 * Walk the chain using the FROZEN v1 canonical form.

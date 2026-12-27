@@ -99,7 +99,11 @@ class GenericSettingsService extends AppHostSettingsService {
 	public function loadConfiguration(bool $force = false): array {
 		$this->requireFoundation();
 		$configurationService = $this->configurationService();
-		[$data, $version]     = $this->requireRegisterConfiguration();
+
+		[$data, $version] = $this->resolveRegisterConfiguration();
+		if ($data === null) {
+			throw $this->registerJsonMissing();
+		}
 
 		$before = $this->getSettings();
 		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
@@ -115,33 +119,17 @@ class GenericSettingsService extends AppHostSettingsService {
 	}//end loadConfiguration()
 
 	/**
-	 * Refuse when OpenRegister is not available.
+	 * Refuse when OpenRegister, the foundation the import runs on, is not available.
 	 *
 	 * @return void
 	 *
-	 * @throws FoundationUnavailableException When OpenRegister is not available.
+	 * @throws FoundationUnavailableException When it is not.
 	 */
 	private function requireFoundation(): void {
 		if ($this->isOpenRegisterAvailable() === false) {
 			throw $this->foundationUnavailable();
 		}
 	}//end requireFoundation()
-
-	/**
-	 * The app's register configuration and its version; refuses when the register JSON is missing.
-	 *
-	 * @return array{0: array<string, mixed>, 1: string}
-	 *
-	 * @throws ConfigurationMissingException When the register JSON is missing.
-	 */
-	private function requireRegisterConfiguration(): array {
-		[$data, $version] = $this->resolveRegisterConfiguration();
-		if ($data === null) {
-			throw $this->registerJsonMissing();
-		}
-
-		return [$data, $version];
-	}//end requireRegisterConfiguration()
 
 	/**
 	 * Log, and build, the refusal for a missing OpenRegister.

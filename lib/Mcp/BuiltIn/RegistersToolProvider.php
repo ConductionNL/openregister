@@ -219,15 +219,7 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $register): void {
 		try {
-			$change = $audit->authorizationChange(after: $register);
-			if ($change !== null) {
-				$this->audit->recordRegisterChange(change: $change);
-			}
-
-			$change = $audit->roleChange(after: $register);
-			if ($change !== null) {
-				$this->audit->recordRoleChange(change: $change);
-			}
+			$this->recordAccessChanges(audit: $audit, register: $register);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[RegistersToolProvider] Register access change not written to the audit trail',
@@ -235,6 +227,26 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 			);
 		}
 	}//end logAccessChanges()
+
+	/**
+	 * Record the authorization change and the role change of a register save, each when there is one.
+	 *
+	 * @param RegisterAccessAudit $audit The register's access before the save.
+	 * @param Register $register The register after the save.
+	 *
+	 * @return void
+	 */
+	private function recordAccessChanges(RegisterAccessAudit $audit, Register $register): void {
+		$change = $audit->authorizationChange(after: $register);
+		if ($change !== null) {
+			$this->audit->recordRegisterChange(change: $change);
+		}
+
+		$change = $audit->roleChange(after: $register);
+		if ($change !== null) {
+			$this->audit->recordRoleChange(change: $change);
+		}
+	}//end recordAccessChanges()
 
 	/**
 	 * The fields without internal parameters, those starting with '_', as the REST routes drop them.

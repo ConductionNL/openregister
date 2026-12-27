@@ -181,28 +181,8 @@ class ScheduleFlowSync {
 			return null;
 		}
 
-		return self::compiled(schedule: $schedule, release: $release, cron: $cron, node: $node);
+		return new CompiledScheduleFlow(release: $release, scheduleId: $schedule->id, enabled: $schedule->enabled, cron: $cron, node: $node);
 	}//end compile()
-
-	/**
-	 * The compiled flow of a schedule that has a cron and an allowed node.
-	 *
-	 * @param ScheduleDescriptor   $schedule The schedule.
-	 * @param ScheduleRelease      $release  The release it belongs to.
-	 * @param string               $cron     The exact cron expression.
-	 * @param array<string, mixed> $node     The flow node.
-	 *
-	 * @return CompiledScheduleFlow
-	 */
-	private static function compiled(ScheduleDescriptor $schedule, ScheduleRelease $release, string $cron, array $node): CompiledScheduleFlow {
-		return new CompiledScheduleFlow(
-			release: $release,
-			scheduleId: $schedule->id,
-			enabled: $schedule->enabled,
-			cron: $cron,
-			node: $node
-		);
-	}//end compiled()
 
 	/**
 	 * Create or update one schedule's flow, when it differs from what is stored.

@@ -161,19 +161,21 @@ trait SchemaScopedProvider {
 	 */
 	private function resolveSchemaId(): int|false {
 		if ($this->schemaId === null) {
-			$this->schemaId = $this->lookupSchemaId();
+			$this->schemaId = $this->lookUpSchemaId();
 		}
 
 		return $this->schemaId;
 	}//end resolveSchemaId()
 
 	/**
-	 * Look the schema slug up, inside the provider's own register first: the slug
-	 * is unique there, not across the instance.
+	 * Look the schema slug up, inside the provider's own register first.
 	 *
-	 * @return int|false The schema id, or false when the slug does not resolve.
+	 * The slug is unique there, not across the instance. An unreadable register
+	 * leaves the global lookup, as before.
+	 *
+	 * @return int|false The schema id, or false (logged) when it cannot be resolved.
 	 */
-	private function lookupSchemaId(): int|false {
+	private function lookUpSchemaId(): int|false {
 		try {
 			return (int)(new SchemaRefInRegister(schemas: $this->schemaMapper))
 				->find(schemaRef: $this->getSchemaSlug(), register: $this->registerOrNull(), _rbac: false, _multitenancy: false)
@@ -185,11 +187,10 @@ trait SchemaScopedProvider {
 			);
 			return false;
 		}
-	}//end lookupSchemaId()
+	}//end lookUpSchemaId()
 
 	/**
-	 * The provider's register, or null when it cannot be read, which leaves the
-	 * global lookup, as before.
+	 * The provider's register, or null when it cannot be read.
 	 *
 	 * @return Register|null
 	 */
