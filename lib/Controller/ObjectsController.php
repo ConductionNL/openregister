@@ -3473,12 +3473,9 @@ class ObjectsController extends Controller implements
 			return $refusal;
 		}
 
-		$services = $this->showServices(objectService: $objectService);
+		$show = new ObjectShow(id: $id, path: [$register, $schema], resolved: $resolved, services: $this->showServices(objectService: $objectService));
 
-		return FormerSlugSignal::apply(
-			response: $this->shownObject(show: new ObjectShow(id: $id, path: [$register, $schema], resolved: $resolved, services: $services)),
-			headers: $this->formerSlugHeaders
-		);
+		return FormerSlugSignal::apply(response: $this->shownObject(show: $show), headers: $this->formerSlugHeaders);
 	}//end show()
 
 	/**
@@ -6209,20 +6206,40 @@ class ObjectsController extends Controller implements
 			$this->objectService->setSchema(schema: $schema);
 
 			return $this->takeLock(id: $id);
-		} catch (LockedException $e) {
-			// Another holder has the lock: the canonical 423 naming them, as a write gets.
-			return $this->lockedResponse(exception: $e);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $e) {
-			return $this->ambiguousIdentifierResponse(id: $id);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
 		} catch (\Throwable $e) {
-			// SEC-CTRL-7: do not leak internal exception detail on 500.
-			return $this->errorResponse(e: $e);
-		}//end try
+			return $this->lockFailure(failure: $e, id: $id);
+		}
 	}//end lock()
+
+	/**
+	 * The answer for a lock that could not be taken.
+	 *
+	 * @param \Throwable $failure What taking the lock threw.
+	 * @param string     $id      The object ID or UUID.
+	 *
+	 * @return JSONResponse 423 naming the holder, 404, 409 for an ambiguous identifier, 403, or a 500 without detail.
+	 */
+	private function lockFailure(\Throwable $failure, string $id): JSONResponse {
+		if ($failure instanceof LockedException) {
+			// Another holder has the lock: the canonical 423 naming them, as a write gets.
+			return $this->lockedResponse(exception: $failure);
+		}
+
+		if ($failure instanceof \OCP\AppFramework\Db\DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		}
+
+		if ($failure instanceof MultipleObjectsReturnedException) {
+			return $this->ambiguousIdentifierResponse(id: $id);
+		}
+
+		if ($failure instanceof NotAuthorizedException) {
+			return new JSONResponse(data: ['error' => $failure->getMessage()], statusCode: 403);
+		}
+
+		// SEC-CTRL-7: do not leak internal exception detail on 500.
+		return $this->errorResponse(e: $failure);
+	}//end lockFailure()
 
 	/**
 	 * Lock an object for the process and duration the request names.
