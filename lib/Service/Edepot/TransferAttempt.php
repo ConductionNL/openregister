@@ -93,6 +93,22 @@ final class TransferAttempt {
 			$attempts = [];
 		}
 
+		$attempts[] = $this->attemptRecord(outcome: $outcome, error: $error);
+
+		$this->transferList['attempts'] = $attempts;
+
+		return $this->transferList;
+	}//end recordOutcome()
+
+	/**
+	 * This attempt as the list records it: number, time, transport, outcome and any error.
+	 *
+	 * @param string      $outcome The outcome.
+	 * @param string|null $error   The error, or null when the attempt succeeded.
+	 *
+	 * @return array<string, mixed> The attempt record.
+	 */
+	private function attemptRecord(string $outcome, ?string $error): array {
 		$record = [
 			'attempt' => $this->number,
 			'timestamp' => (new DateTime())->format('c'),
@@ -105,10 +121,6 @@ final class TransferAttempt {
 			$record['error'] = $error;
 		}
 
-		$attempts[] = $record;
-
-		$this->transferList['attempts'] = $attempts;
-
-		return $this->transferList;
-	}//end recordOutcome()
+		return $record;
+	}//end attemptRecord()
 }//end class
