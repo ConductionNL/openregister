@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ObjectSource\NcEntitySemanticMap;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -146,13 +146,13 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers.
 	 * @param LoggerInterface        $logger  Logger for seed diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

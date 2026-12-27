@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\JobRunFilter as RunQuery;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
-use Throwable;
 
 /**
  * What the console does to jobs, as opposed to what it reads about them.
@@ -137,7 +136,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 
 		$this->refuseUnknownJob(jobClass: $jobClass, class: $class);
 		$this->refuseWhileRunning(class: $class);
-		$this->startByHand(class: $class, actor: $actor);
+		$this->runNow->startByHand(class: $class, actor: $actor);
 
 		$started = $this->runs->findRecent(filter: new RunQuery(jobClass: $class), limit: 1);
 
@@ -212,26 +211,6 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 		];
 
 	}//end holdingRunDetails()
-
-	/**
-	 * Start the job once, recorded as a manual run by this actor.
-	 *
-	 * @param string $class The job class.
-	 * @param string $actor The uid asking for it.
-	 *
-	 * @return void
-	 */
-	private function startByHand(string $class, string $actor): void {
-		$job = $this->resolve(class: $class);
-
-		$this->runNow->recorder->around(
-			start: new JobRunStart(jobClass: $class, context: new JobRunContext(cause: JobRun::CAUSE_MANUAL, actor: $actor)),
-			work: function () use ($job): void {
-				$job->start($this->runNow->jobList);
-			}
-		);
-
-	}//end startByHand()
 
 	/**
 	 * One job's schedule, with its last run and its next due time.
@@ -345,44 +324,8 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 			return true;
 		}
 
-		try {
-			// A registered recurring job carries no argument, which is the
-			// case run now serves; a queued job with an argument was asked for
-			// by something that already decided it should happen.
-			return $this->runNow->jobList->has($class, null);
-		} catch (Throwable $exception) {
-			return false;
-		}
+		return $this->runNow->isRegistered(class: $class);
 
 	}//end mayBeStarted()
 
-	/**
-	 * Build the job.
-	 *
-	 * @param string $class The job class.
-	 *
-	 * @return \OCP\BackgroundJob\IJob The job.
-	 *
-	 * @throws JobRunRefusedException When it cannot be built.
-	 */
-	private function resolve(string $class): \OCP\BackgroundJob\IJob {
-		try {
-			$job = $this->runNow->container->get($class);
-		} catch (Throwable $exception) {
-			throw new JobRunRefusedException(
-				message: 'This job could not be built: '.$exception->getMessage(),
-				reason: 'unresolvable'
-			);
-		}
-
-		if (($job instanceof \OCP\BackgroundJob\IJob) === false) {
-			throw new JobRunRefusedException(
-				message: 'The class "'.$class.'" is not a background job.',
-				reason: 'not-a-job'
-			);
-		}
-
-		return $job;
-
-	}//end resolve()
 }//end class
