@@ -23,6 +23,8 @@ namespace OCA\OpenRegister\Db\ObjectEntity;
 use DateInterval;
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\LockedException;
 use OCP\IUserSession;
 
 /**
@@ -144,6 +146,21 @@ final class ObjectLocking {
 
 		return sprintf('flow run %s, running as %s', $run, $runAs);
 	}//end runHolder()
+
+	/**
+	 * The refusal for a caller the object's lock is held against.
+	 *
+	 * A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
+	 *
+	 * @param ObjectEntity $object The locked object.
+	 *
+	 * @return LockedException The refusal, naming the holder.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 */
+	public function heldElsewhere(ObjectEntity $object): LockedException {
+		return (new LockedException(message: sprintf('Object is locked by %s', (string)$object->describeLockHolder())))->heldOn(object: $object);
+	}//end heldElsewhere()
 
 	/**
 	 * The payload that extends the current lock, keeping its creation time and, when none is given, its process.

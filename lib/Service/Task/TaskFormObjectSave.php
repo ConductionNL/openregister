@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The inline form path: accepted field values through the ordinary object write.
+ * The object save behind the inline form path, with its refusals translated.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,20 +33,35 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCP\IUser;
+use OCP\IUserSession;
 
 /**
- * Saves a task's subject object with accepted form values merged in, and names a refusal the way the task API does.
+ * Saves a task's subject object with the form's accepted values merged in, as the signed-in caller.
+ *
+ * Moved out of TaskFormInlineSave unchanged: an authorization refusal becomes a
+ * TaskAccessDeniedException, a schema or hook refusal a TaskSubjectWriteRefusedException.
  *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
  */
-final class TaskSubjectMergedSave {
+final class TaskFormObjectSave {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectOperationsInterface $objects     The ordinary object write.
+	 * @param IUserSession              $userSession The acting identity the object write authorizes.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
+	 */
+	public function __construct(
+		private readonly ObjectOperationsInterface $objects,
+		private readonly IUserSession $userSession,
+	) {
+	}//end __construct()
 
 	/**
 	 * Save the object with the accepted values merged in, translating refusals.
 	 *
-	 * @param ObjectOperationsInterface $objects The ordinary object write.
-	 * @param IUser|null $actor The acting user the write authorizes.
 	 * @param ObjectEntity $object The subject object.
 	 * @param array<string, mixed> $accepted The values the allowlist accepted.
 	 *
@@ -54,21 +69,31 @@ final class TaskSubjectMergedSave {
 	 *
 	 * @throws TaskAccessDeniedException When the caller may not write the object.
 	 * @throws TaskSubjectWriteRefusedException When the schema refuses.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
-	public static function write(ObjectOperationsInterface $objects, ?IUser $actor, ObjectEntity $object, array $accepted): void {
+	public function writeMerged(ObjectEntity $object, array $accepted): void {
 		try {
-			$objects->saveObject(
-				object: array_merge($object->getObject(), $accepted),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					uuid: $object->getUuid(),
-					actor: new SaveActor(currentUser: $actor)
-				)
-			);
+			$this->objects->saveObject(object: array_merge($object->getObject(), $accepted), options: $this->optionsFor(object: $object));
 		} catch (NotAuthorizedException $denied) {
 			throw new TaskAccessDeniedException(message: $denied->getMessage());
 		} catch (HookStoppedException | ValidationException | CustomValidationException $refused) {
 			throw new TaskSubjectWriteRefusedException(message: $refused->getMessage(), previous: $refused);
 		}
-	}//end write()
+	}//end writeMerged()
+
+	/**
+	 * The save options for the subject: its own register, schema and uuid, saved as the signed-in caller.
+	 *
+	 * @param ObjectEntity $object The subject object.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function optionsFor(ObjectEntity $object): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			uuid: $object->getUuid(),
+			actor: new SaveActor(currentUser: $this->userSession->getUser())
+		);
+	}//end optionsFor()
 }//end class
