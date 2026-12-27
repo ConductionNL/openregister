@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FlowNodeRegistrationListener;
+use OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
@@ -118,6 +120,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes
@@ -183,6 +187,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 					triggerWebhook: $mock(TriggerWebhookNode::class),
 				),
 			),
+			optional: new OptionalFlowNodes(outbound: new OutboundFlowNodes()),
 		);
 
 		return $listener;
