@@ -33,7 +33,7 @@ class FlowStepReportSubStepsTest extends TestCase {
 	/**
 	 * A sub-step is stored with its name, status, summaries, counts, error and duration.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#scenario-a-page-is-recorded-as-a-sub-step
+	 * @spec openspec/specs/flow-run-substeps/spec.md#scenario-a-page-is-recorded-as-a-sub-step
 	 *
 	 * @return void
 	 */
@@ -85,7 +85,7 @@ class FlowStepReportSubStepsTest extends TestCase {
 	/**
 	 * Past the top-level limit sub-steps are counted, not stored.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#scenario-a-long-read-keeps-its-first-sub-steps-and-counts-the-rest
+	 * @spec openspec/specs/flow-run-substeps/spec.md#scenario-a-long-read-keeps-its-first-sub-steps-and-counts-the-rest
 	 *
 	 * @return void
 	 */
@@ -107,7 +107,7 @@ class FlowStepReportSubStepsTest extends TestCase {
 	/**
 	 * A failure past the limit is still stored, from the failed reserve, and the reserve is bounded too.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#scenario-a-failure-late-in-a-long-read-stays-visible
+	 * @spec openspec/specs/flow-run-substeps/spec.md#scenario-a-failure-late-in-a-long-read-stays-visible
 	 *
 	 * @return void
 	 */
@@ -134,7 +134,7 @@ class FlowStepReportSubStepsTest extends TestCase {
 	/**
 	 * Sub-steps recorded while one is open become its children, in order.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#scenario-a-page-read-inside-a-pass-sits-under-that-pass
+	 * @spec openspec/specs/flow-run-substeps/spec.md#scenario-a-page-read-inside-a-pass-sits-under-that-pass
 	 *
 	 * @return void
 	 */

@@ -32,7 +32,7 @@ final class ObjectFileMoveCounts {
 	/**
 	 * The counts of a move tally.
 	 *
-	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int} $tally The tally.
+	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int, alreadyMoved?: int} $tally The tally.
 	 *
 	 * @return string The sentence.
 	 *
@@ -46,6 +46,11 @@ final class ObjectFileMoveCounts {
 			$tally['sharesReowned'],
 			$tally['foldersLeft']
 		);
+
+		$alreadyMoved = ($tally['alreadyMoved'] ?? 0);
+		if ($alreadyMoved > 0) {
+			$sentence .= sprintf(', %d already moved by an earlier run (the copy left behind was removed)', $alreadyMoved);
+		}
 
 		$idsChanged = ($tally['idsChanged'] ?? 0);
 		if ($idsChanged > 0) {

@@ -26,6 +26,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
