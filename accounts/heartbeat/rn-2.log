@@ -157,3 +157,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T02:44:41Z rn-2 run-end 25m reason:story-done-next-taken stories:ConductionNL/openregister#18073
 2026-12-27T06:40:35Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:57:44Z rn-2 end ConductionNL/dossiq#10353 19 slice PRs into feature/test-coverage (#10564 to #10582), story #10565 opened
