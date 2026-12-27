@@ -238,7 +238,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		$run     = new DraftStageRun(setUuid: $setUuid, change: $change);
 		$address = $change->address;
 
-		$run->live = $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey);
+		$run->live = $this->store->readAt(address: $address);
 		$existing  = $this->draftAt(run: $run);
 
 		if ($existing !== null) {

@@ -276,7 +276,7 @@ class ConfigurationExplainer {
 				continue;
 			}
 
-			$chain[] = $this->store->read(layer: $layer, layerRef: $reference, configKey: $configKey);
+			$chain[] = $this->store->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $reference, configKey: $configKey));
 		}
 
 		return $chain;
