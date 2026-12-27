@@ -29,10 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
-use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 
@@ -44,8 +43,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/text-extraction/spec.md
  */
 final class ObjectChunksPruneListener implements IEventListener {
-	use HandlesObjectDeletion;
-
 	/**
 	 * Constructor.
 	 *
@@ -59,38 +56,31 @@ final class ObjectChunksPruneListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Delete every chunk of the object by its uuid.
+	 * Delete every chunk of a permanently deleted object by its uuid.
 	 *
-	 * @param ObjectEntity $object The deleted object.
-	 * @param string       $uuid   Its uuid.
+	 * A soft delete keeps them, so a restored object stays searchable. A failure
+	 * is logged and never reaches the deletion.
+	 *
+	 * @param Event $event The dispatched event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
 	 */
-	#[\Override]
-	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
-		$this->chunks->deleteByObjectUuid(objectUuid: $uuid);
-	}//end onObjectDeleted()
+	public function handle(Event $event): void {
+		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
+			return;
+		}
 
-	/**
-	 * Log the skipped prune; the deletion itself stands.
-	 *
-	 * @param \Throwable $error The failure.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
-	 */
-	#[\Override]
-	private function onDeletionFailure(\Throwable $error): void {
-		$this->logger->debug(
-			sprintf('[ObjectChunksPruneListener] prune skipped: %s', $error->getMessage())
-		);
-	}//end onDeletionFailure()
+		try {
+			$uuid = (string)($event->getObject()->getUuid() ?? '');
+			if ($uuid !== '') {
+				$this->chunks->deleteByObjectUuid(objectUuid: $uuid);
+			}
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				sprintf('[ObjectChunksPruneListener] prune skipped: %s', $e->getMessage())
+			);
+		}
+	}//end handle()
 }//end class
