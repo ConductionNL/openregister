@@ -91,19 +91,32 @@ class ExampleSetListCommand extends Command {
 		}
 
 		foreach ($sets as $set => $apps) {
-			$state = 'installed';
-			if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
-				$state = 'not installed';
-			}
-
-			$run = $this->admin?->activeRun(set: (string) $set);
-			if ($run !== null) {
-				$state .= ', '.($run['action'] ?? 'run').' '.($run['state'] ?? 'queued').' from the web';
-			}
-
-			$output->writeln($set.' ('.$state.'): '.implode(', ', $apps));
+			$output->writeln($set.' ('.$this->stateOf(set: (string) $set).'): '.implode(', ', $apps));
 		}
 
 		return self::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Whether a set is installed, and the run the web started on it, if one is active.
+	 *
+	 * @param string $set The set.
+	 *
+	 * @return string The state, such as "installed" or "not installed, install queued from the web".
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
+	 */
+	private function stateOf(string $set): string {
+		$state = 'installed';
+		if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
+			$state = 'not installed';
+		}
+
+		$run = $this->admin?->activeRun(set: $set);
+		if ($run !== null) {
+			$state .= ', '.($run['action'] ?? 'run').' '.($run['state'] ?? 'queued').' from the web';
+		}
+
+		return $state;
+	}//end stateOf()
 }//end class
