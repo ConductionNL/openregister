@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Db\Chunk;
+use OCA\OpenRegister\Files\Service\FileSidebarRows;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,13 @@ class FileSidebarServiceHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function call(string $name, array $args): mixed {
-		$method = new ReflectionMethod(FileSidebarService::class, $name);
+		// The schema and row helpers live in FileSidebarRows since the class complexity split.
+		$class = FileSidebarService::class;
+		if (method_exists(FileSidebarRows::class, $name) === true) {
+			$class = FileSidebarRows::class;
+		}
+
+		$method = new ReflectionMethod($class, $name);
 
 		return $method->invoke(null, ...$args);
 	}

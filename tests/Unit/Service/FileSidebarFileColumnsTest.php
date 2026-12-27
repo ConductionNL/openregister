@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation of FileSidebarService::fileColumns(): which schema properties count as
+ * Characterisation of FileSidebarRows::fileColumns(): which schema properties count as
  * file properties and the magic-table column names they map to.
  *
  * @category Test
@@ -18,11 +18,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Files\Service\FileSidebarService;
+use OCA\OpenRegister\Files\Service\FileSidebarRows;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
+ * @covers \OCA\OpenRegister\Files\Service\FileSidebarRows
  * @uses   \OCA\OpenRegister\Db\Schema
  */
 final class FileSidebarFileColumnsTest extends TestCase {
@@ -62,14 +62,13 @@ final class FileSidebarFileColumnsTest extends TestCase {
 	}//end testASchemaWithoutFilePropertiesHasNone()
 
 	/**
-	 * Call the private static fileColumns().
+	 * The file columns, as FileSidebarRows (split out of FileSidebarService) reads them.
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return list<string>
 	 */
 	private function fileColumns(Schema $schema): array {
-		$method = new \ReflectionMethod(objectOrMethod: FileSidebarService::class, method: 'fileColumns');
-		return $method->invoke(null, $schema);
+		return (new FileSidebarRows())->fileColumns(schema: $schema);
 	}//end fileColumns()
 }//end class
