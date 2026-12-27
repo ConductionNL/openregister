@@ -850,6 +850,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T13:26:01Z bb-5 run-end 16m reason:context-full stories:ConductionNL/pipelinq#5946,ConductionNL/launchpad#4673,ConductionNL/humaniq#1749
 - 2026-12-27T13:25:22Z bb-2 end ConductionNL/decidiq#3243 eight PRs (#3433 to #3440) bring 26 PHP methods within the 15-line bound; also approved pipelinq#6106 and launchpad#4874, closed openregister#18055 (already landed), QUESTION on opencatalogi#4011
 - 2026-12-27T13:25:22Z bb-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/decidiq#3243,ConductionNL/openregister#18055,ConductionNL/opencatalogi#4011
+2026-12-27T14:06:13Z bb-7 end ConductionNL/buildiq#2604 run-log reader fixed for the new OpenRegister filter (PR #2705, 71540de2); automation-runs 8/8 green; automations-rbac has two real failures for next run
+- 2026-12-27T14:06:13Z bb-7 run-end 41m reason:other: continuing story, claim kept stories:ConductionNL/buildiq#2604
 - 2026-12-27T13:38:07Z bb-6 end ConductionNL/portaliq#4847 approved promotion (two PR-less commits read in full); ConductionNL/opencatalogi#4015 approved; coverage slice ConductionNL/openregister#17037 checked, nothing untested left by method
 - 2026-12-27T13:38:07Z bb-6 run-end 21m reason:other: review queue empty after 2 reviews, no free story (own stories are in a PR, on needs-ruben, or taken by another account), cleanup slices already covered by open PRs (#16499 and others) or tested stories:ConductionNL/portaliq#4847,ConductionNL/opencatalogi#4015
 2026-12-27T13:33:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -858,3 +860,17 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T13:44:34Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:58:26Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:03:59Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:07:14Z bb-4 run-end 5m reason:auto-mode-blocked-review-post stories:ConductionNL/portaliq#5257
+2026-12-27T14:11:36Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:12:23Z bb-8 end ConductionNL/openregister#17011 PR #18788 slice: TenantKeyService no longer exposed (head e6c9b7a7, 35,692 exposed lines); 13 reviews: approved pipelinq#6153 #6155 #6159 #6161 #6164 #6165 #6166 #6167 #6175 #6176, shillinq#4603, portaliq#5606, openregister#18498; FIXED portaliq#4847 (main merged into the promotion, two test conflicts); partial review openregister#16502 up to b9d7e6b2
+- 2026-12-27T14:12:23Z bb-8 run-end 40m reason:other: 45 minutes nearly used, review queue worked down stories:ConductionNL/openregister#17011,ConductionNL/portaliq#4847,ConductionNL/openregister#16502
+- 2026-12-27T14:16:10Z bb-5 run-end 30m reason:other: review post of openregister#16502 blocked by auto mode classifier, claim released stories:none
+2026-12-27T14:18:35Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:15:22Z bb-1 end ConductionNL/pipelinq#5603 PR #6179 tests for WebFormLeadDefaults and TransportDispatcher failure paths
+2026-12-27T14:15:22Z bb-1 end ConductionNL/dossiq#10354 PR #10602 direct unit tests for seven classes
+2026-12-27T14:15:22Z bb-1 end ConductionNL/keepiq#2458 PR #2646 guard, listener and setup controller tests
+- 2026-12-27T14:15:22Z bb-1 run-end 30m reason:other: coverage slices pushed, review queue empty, remaining uncovered lines need refactors or an openregister checkout stories:ConductionNL/pipelinq#5603,ConductionNL/dossiq#10354,ConductionNL/keepiq#2458
+- 2026-12-27T14:28:42Z bb-3 end ConductionNL/portaliq#5084 reviewed 14 PRs (approved), PR #5614 licencePlate test slice
+- 2026-12-27T14:28:42Z bb-3 run-end 34m reason:other: review queue emptied, one coverage slice opened, remaining time too short for another stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
+2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
