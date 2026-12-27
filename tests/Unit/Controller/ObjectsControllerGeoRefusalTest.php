@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\GeoServices;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterParser;
 use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
@@ -101,4 +102,20 @@ class ObjectsControllerGeoRefusalTest extends TestCase {
 		$this->assertNull($this->refusal(controller: $this->controller(), params: ['_limit' => 10]));
 		$this->assertNull($this->refusal(controller: $this->controller(withFilter: false), params: ['geo.bbox' => 'a,b,c,d']));
 	}//end testAValidOrAbsentFilterIsNotRefused()
+
+	/**
+	 * A listing page with a malformed bounding box is refused before either listing path reads anything.
+	 *
+	 * @return void
+	 */
+	public function testAListingPageRefusesBeforeReading(): void {
+		$objectService = $this->createMock(ObjectOperationsInterface::class);
+		$objectService->expects($this->never())->method($this->anything());
+		$listing = ['params' => ['geo.bbox' => '5.15,52.05,5.10,52.10'], 'resolved' => []];
+
+		$response = (new ReflectionClass(ObjectsController::class))->getMethod('listingPage')->invoke($this->controller(), $listing, $objectService);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertStringStartsWith('geo filter parse error: ', (string)$response->getData()['error']);
+	}//end testAListingPageRefusesBeforeReading()
 }//end class
