@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Search\Service\GraphQL;
 use GraphQL\Error\Error;
 use GraphQL\Error\FormattedError;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\GraphQL\RecordNotFoundError;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordNotFoundError;
 
 /**
  * Formats GraphQL errors into a structured response with extension codes.

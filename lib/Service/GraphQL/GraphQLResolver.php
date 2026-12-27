@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\GraphQL;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordNotFoundError;
 use OCA\OpenRegister\Service\Object\TranslationScope;
 use GraphQL\Deferred;
 use GraphQL\Error\Error;

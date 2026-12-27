@@ -9,12 +9,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
-use OCA\OpenRegister\Service\GraphQL\RecordNotFoundError;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordNotFoundError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

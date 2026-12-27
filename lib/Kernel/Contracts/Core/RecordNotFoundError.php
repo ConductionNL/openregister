@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\GraphQL;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use GraphQL\Error\Error;
 

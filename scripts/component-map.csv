@@ -3500,7 +3500,6 @@ Service/OrganisationDefaultsInterface.php,,Service,,,,,Core
 Service/OrganisationJoinInterface.php,,Service,,,,,Core
 Service/OrganisationService.php,895,Service,Access,Access/Service/OrganisationService.php,181,9,Core
 Service/OrganisationServiceInterface.php,29,Service,Service,Service/OrganisationServiceInterface.php,1,,Core
-Service/OrganisationSystemUserInterface.php,,Service,,,,,Core
 Service/OrganisationUsageService.php,90,Service,Access,Access/Service/OrganisationUsageService.php,0,,Core
 Service/Outbound/OutboundClientFactory.php,19,Service,Integrations,Integrations/Service/Outbound/OutboundClientFactory.php,0,,Integrations
 Service/Outbound/OutboundHttpClient.php,75,Service,Integrations,Integrations/Service/Outbound/OutboundHttpClient.php,0,,Integrations
@@ -6181,6 +6180,8 @@ Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ViewerReachInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/OrganisationSystemUserInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RecordNotFoundError.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core

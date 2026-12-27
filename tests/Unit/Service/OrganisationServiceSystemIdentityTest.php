@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\OrganisationService;
-use OCA\OpenRegister\Service\OrganisationSystemUserInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationSystemUserInterface;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\OrganisationAccessInterface;
 use OCA\OpenRegister\Service\OrganisationActiveContextInterface;
 use OCA\OpenRegister\Service\OrganisationDefaultsInterface;
 use OCA\OpenRegister\Service\OrganisationJoinInterface;
-use OCA\OpenRegister\Service\OrganisationSystemUserInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationSystemUserInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
