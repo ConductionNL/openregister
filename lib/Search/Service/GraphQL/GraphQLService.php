@@ -41,6 +41,20 @@ use Psr\Log\LoggerInterface;
  */
 class GraphQLService {
 	/**
+	 * The answer to an unexpected failure: no detail of what went wrong.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const INTERNAL_ERROR = [
+		'errors' => [
+			[
+				'message' => 'Internal server error',
+				'extensions' => ['code' => 'INTERNAL_ERROR'],
+			],
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GraphQLRequestGuard   $guard          Rate limit and introspection guard
@@ -83,15 +97,7 @@ class GraphQLService {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
 	public function executeRequest(GraphQLRequest $request): array {
-		try {
-			return $this->run(request: $request);
-		} catch (Error $e) {
-			return [
-				'errors' => [$this->schema->errorFormatter->format($e)],
-			];
-		} catch (\Exception $e) {
-			return $this->internalError(exception: $e);
-		}
+		return $this->runCaught(request: $request);
 
 	}//end executeRequest()
 
@@ -118,21 +124,55 @@ class GraphQLService {
 		$bounded = new BoundedRun(rowCap: $rowCap, deadline: $deadline);
 		$startedAt = microtime(true);
 
-		try {
-			$output = $this->run(request: new GraphQLRequest(query: $query, variables: $variables, operationName: $operationName), bounded: $bounded);
-		} catch (Error $e) {
-			$output = ['errors' => [$this->schema->errorFormatter->format($e)]];
-		} catch (\Exception $e) {
-			$output = $this->internalError(exception: $e);
-		}//end try
-
-		$output['extensions'] = ($output['extensions'] ?? []);
-		$output['extensions']['rows'] = $bounded->rowsReturned();
-		$output['extensions']['truncated'] = $bounded->truncated();
-		$output['extensions']['durationMs'] = (int) round((microtime(true) - $startedAt) * 1000.0);
+		$output = $this->runCaught(
+			request: new GraphQLRequest(query: $query, variables: $variables, operationName: $operationName),
+			bounded: $bounded
+		);
+		$output['extensions'] = array_merge(
+			($output['extensions'] ?? []),
+			self::runReport(bounded: $bounded, startedAt: $startedAt)
+		);
 
 		return $output;
 	}//end executeBounded()
+
+	/**
+	 * What a bounded run reports: the rows it returned, whether a cap truncated a list, and how long it took.
+	 *
+	 * @param BoundedRun $bounded   The run's budget, which counted its rows
+	 * @param float      $startedAt The microtime the run started at
+	 *
+	 * @return array{rows: int, truncated: bool, durationMs: int} The extensions to add
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	private static function runReport(BoundedRun $bounded, float $startedAt): array {
+		return [
+			'rows' => $bounded->rowsReturned(),
+			'truncated' => $bounded->truncated(),
+			'durationMs' => (int) round((microtime(true) - $startedAt) * 1000.0),
+		];
+	}//end runReport()
+
+	/**
+	 * Run a query; a refused or unparsable query answers its formatted error, any other failure an internal error.
+	 *
+	 * @param GraphQLRequest  $request The query, its variables and the operation name
+	 * @param BoundedRun|null $bounded The row and time budget to run under, or null for an unbounded request
+	 *
+	 * @return array<string, mixed> The execution result
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
+	 */
+	private function runCaught(GraphQLRequest $request, ?BoundedRun $bounded = null): array {
+		try {
+			return $this->run(request: $request, bounded: $bounded);
+		} catch (Error $e) {
+			return ['errors' => [$this->schema->errorFormatter->format($e)]];
+		} catch (\Exception $e) {
+			return $this->internalError(exception: $e);
+		}
+	}//end runCaught()
 
 	/**
 	 * Guard, price and execute a query.
@@ -153,26 +193,51 @@ class GraphQLService {
 		$this->guard->checkIntrospection(document: $document);
 		$complexity = $this->schema->complexityAnalyzer->analyze($document, $request->variables);
 
-		$context = $this->contextFactory->create(schemaGenerator: $this->schema->schemaGenerator, operationName: $request->operationName);
-		if ($bounded !== null) {
-			$context[BoundedRun::CONTEXT_KEY] = $bounded;
-		}
+		$output = $this->executeQuery(request: $request, context: $this->contextFor(request: $request, bounded: $bounded));
+		$output['extensions'] = ($output['extensions'] ?? []);
+		$output['extensions']['complexity'] = $this->complexityExtension(complexity: $complexity);
+		return $output;
+	}//end run()
 
-		$result = GraphQL::executeQuery(
+	/**
+	 * Execute the query against the schema; errors come back already formatted by the executor.
+	 *
+	 * @param GraphQLRequest       $request The query, its variables and the operation name
+	 * @param array<string, mixed> $context The resolver context
+	 *
+	 * @return array<string, mixed> The execution result
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
+	 */
+	private function executeQuery(GraphQLRequest $request, array $context): array {
+		return GraphQL::executeQuery(
 			$this->getSchema(),
 			$request->query,
 			null,
 			$context,
 			$request->variables,
 			$request->operationName,
-		);
+		)->toArray();
+	}//end executeQuery()
 
-		// Errors are already formatted by the GraphQL executor.
-		$output = $result->toArray();
-		$output['extensions'] = ($output['extensions'] ?? []);
-		$output['extensions']['complexity'] = $this->complexityExtension(complexity: $complexity);
-		return $output;
-	}//end run()
+	/**
+	 * The resolver context of a run, carrying its budget when it has one.
+	 *
+	 * @param GraphQLRequest  $request The request, whose operation name the context records
+	 * @param BoundedRun|null $bounded The row and time budget, or null for an unbounded request
+	 *
+	 * @return array<string, mixed> The context
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	private function contextFor(GraphQLRequest $request, ?BoundedRun $bounded): array {
+		$context = $this->contextFactory->create(schemaGenerator: $this->schema->schemaGenerator, operationName: $request->operationName);
+		if ($bounded !== null) {
+			$context[BoundedRun::CONTEXT_KEY] = $bounded;
+		}
+
+		return $context;
+	}//end contextFor()
 
 	/**
 	 * Shape the complexity analysis as the response extension.
@@ -209,14 +274,7 @@ class GraphQLService {
 			]
 		);
 
-		return [
-			'errors' => [
-				[
-					'message' => 'Internal server error',
-					'extensions' => ['code' => 'INTERNAL_ERROR'],
-				],
-			],
-		];
+		return self::INTERNAL_ERROR;
 	}//end internalError()
 
 	/**
