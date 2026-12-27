@@ -1669,6 +1669,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T18:56:45Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:56:41Z dd-2 end ConductionNL/openregister#17037 four coverage slice PRs (#19083 #19084 #19107 #19114); reviews: FIXED #19012 #19106 #19112 #17496, APPROVE #19095 #19099; opened #19097 (feature/refactoring architecture test red after #19034)
 - 2026-12-27T18:56:41Z dd-2 run-end 38m reason:other: review queue empty and coverage slices done, wrapping up stories:ConductionNL/openregister#17037,ConductionNL/openregister#19097
+2026-12-27T19:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:09:00Z dd-3 end ConductionNL/openregister#16963 ten slice PRs into feature/refactoring (#19086 #19090 #19092 #19096 #19102 #19105 #19109 #19115 #19118 #19124), 32 migration units brought to McCabe 5 or below with tests; approved #19094
 - 2026-12-27T19:09:00Z dd-3 run-end 42m reason:other: time used, every flagged unit of #16963 named or in a PR stories:ConductionNL/openregister#16963,ConductionNL/openregister#16983
 2026-12-27T19:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
