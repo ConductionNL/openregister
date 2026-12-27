@@ -74,21 +74,43 @@ final class RouteUrlTemplate {
 			$placeholders[] = self::PLACEHOLDER_STEM.sprintf('%02d', ($index + 1));
 		}
 
-		try {
-			$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
-		} catch (Throwable) {
+		$template = self::template(urls: $urls, route: $route, params: $params, placeholders: $placeholders);
+		if ($template === null) {
 			return $urls->linkToRoute($route, $params);
-		}
-
-		foreach ($placeholders as $placeholder) {
-			if (substr_count($template, $placeholder) !== 1) {
-				return $urls->linkToRoute($route, $params);
-			}
 		}
 
 		// Each placeholder is replaced once, never inside a value already put in (strtr).
 		return strtr($template, array_combine($placeholders, $values));
 	}//end link()
+
+	/**
+	 * The route's URL with a placeholder for each parameter, or null when it cannot be used.
+	 *
+	 * It cannot be used when the router refuses the placeholders, or when a placeholder does not
+	 * appear exactly once in the URL.
+	 *
+	 * @param IURLGenerator     $urls         The URL generator.
+	 * @param string            $route        The route name.
+	 * @param array             $params       The route parameters.
+	 * @param array<int,string> $placeholders One placeholder per parameter, in order.
+	 *
+	 * @return string|null
+	 */
+	private static function template(IURLGenerator $urls, string $route, array $params, array $placeholders): ?string {
+		try {
+			$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
+		} catch (Throwable) {
+			return null;
+		}
+
+		foreach ($placeholders as $placeholder) {
+			if (substr_count($template, $placeholder) !== 1) {
+				return null;
+			}
+		}
+
+		return $template;
+	}//end template()
 
 	/**
 	 * The values as strings, in order, or null when one is not copied into a
