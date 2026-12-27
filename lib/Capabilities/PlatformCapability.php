@@ -151,32 +151,64 @@ class PlatformCapability implements IPublicCapability {
 		$apps = [];
 		foreach ($registrations as $registration) {
 			$appId = $registration->appId;
-			if ($appId === '') {
-				continue;
+			if ($appId !== '') {
+				$block = ($apps[$appId] ?? $this->newBlock(appId: $appId));
+				$apps[$appId] = $this->withDeepLink(block: $this->withDisplayName(block: $block, registration: $registration), registration: $registration);
 			}
-
-			$apps[$appId] ??= [
-				'id' => $appId,
-				'displayName' => $appId,
-				'deepLinks' => [],
-				'integrations' => PlatformIntegrations::enabled(),
-			];
-
-			if ($registration->displayName !== null && $registration->displayName !== '' && $apps[$appId]['displayName'] === $appId) {
-				$apps[$appId]['displayName'] = $registration->displayName;
-			}
-
-			if ($this->namesTheDataModel(registration: $registration) === false
-				&& in_array($registration->urlTemplate, $apps[$appId]['deepLinks'], true) === false
-			) {
-				$apps[$appId]['deepLinks'][] = $registration->urlTemplate;
-			}
-		}//end foreach
+		}
 
 		ksort($apps, SORT_STRING);
 
 		return $apps;
 	}//end appBlocks()
+
+	/**
+	 * The block of an app that has claimed nothing yet.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}
+	 */
+	private function newBlock(string $appId): array {
+		return [
+			'id' => $appId,
+			'displayName' => $appId,
+			'deepLinks' => [],
+			'integrations' => PlatformIntegrations::enabled(),
+		];
+	}//end newBlock()
+
+	/**
+	 * The block with the registration's display name, when it brings one and the block has none yet.
+	 *
+	 * @param array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>} $block        The block.
+	 * @param DeepLinkRegistration                                                                          $registration The registration.
+	 *
+	 * @return array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}
+	 */
+	private function withDisplayName(array $block, DeepLinkRegistration $registration): array {
+		if ($registration->displayName !== null && $registration->displayName !== '' && $block['displayName'] === $block['id']) {
+			$block['displayName'] = $registration->displayName;
+		}
+
+		return $block;
+	}//end withDisplayName()
+
+	/**
+	 * The block with the registration's pattern, unless it names the data model or is listed already.
+	 *
+	 * @param array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>} $block        The block.
+	 * @param DeepLinkRegistration                                                                          $registration The registration.
+	 *
+	 * @return array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}
+	 */
+	private function withDeepLink(array $block, DeepLinkRegistration $registration): array {
+		if ($this->namesTheDataModel(registration: $registration) === false && in_array($registration->urlTemplate, $block['deepLinks'], true) === false) {
+			$block['deepLinks'][] = $registration->urlTemplate;
+		}
+
+		return $block;
+	}//end withDeepLink()
 
 	/**
 	 * Whether a pattern is empty or spells out its register or schema slug as a segment.
