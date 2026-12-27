@@ -1580,5 +1580,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T22:41:33Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T22:50:52Z cc-1 end ConductionNL/learniq#3614 slice grading PR #3801; reviewed openregister#19357,19358,19359,19362, hermiq#2854, versioniq#1310,1311 (all approved)
 - 2026-12-27T22:50:52Z cc-1 run-end 15m reason:other: tool/clock limit reached after reviews and one coverage slice stories:ConductionNL/learniq#3614
+- 2026-12-27T22:54:54Z cc-1 correction: the run-end line above was written early; work continued: second slice learniq#3802, one review attempt lost to another worker
+- 2026-12-27T22:54:54Z cc-1 run-end 13m reason:other: tool refusals on shell calls slowed the run; two coverage slices opened stories:ConductionNL/learniq#3614
 2026-12-27T22:55:05Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:00:24Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:00:42Z cc-3 end review-only: approved humaniq#1894, openregister#19383; portaliq#5453 review post blocked by auto mode, unclaimed
+- 2026-12-27T23:00:42Z cc-3 run-end 20m reason:other: review post denied by auto mode classifier stories:ConductionNL/humaniq#1894,ConductionNL/openregister#19383,ConductionNL/portaliq#5453
+2026-12-27T23:05:21Z cc-8 end ConductionNL/portaliq#5104 task 9b card and Playwright test on feature/5104/support-hours-card (head e4f610a9), PR waits on shillinq#4638; reviews: keepiq#2702 APPROVE, shillinq#4750 APPROVE (+story shillinq#4839), shillinq#4741 FIXED, shillinq#4764 FIXED, portaliq#5453 FIXED
+- 2026-12-27T23:05:21Z cc-8 run-end 38m reason:other: review queue empty and the rest of the run too short for a further slice stories:ConductionNL/portaliq#5104,ConductionNL/shillinq#4839
+2026-12-27T23:08:07Z cc-7 end ConductionNL/pipelinq#6249 PR pipelinq#6272 (timeline English words); portaliq#5685 for portaliq#5339; openregister#17102 task 1.1 on branch
+- 2026-12-27T23:08:07Z cc-7 run-end 47m reason:other: 45 minutes used stories:ConductionNL/pipelinq#6249,ConductionNL/portaliq#5339,ConductionNL/openregister#17102
