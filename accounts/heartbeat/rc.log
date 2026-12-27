@@ -807,3 +807,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:10:48Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:16:35Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:24:45Z rc-5 end ConductionNL/pipelinq#5957 slice PR #6044 (three carrier tests); reviewed openregister#18253,#18266,#18461, pipelinq#5982,#5975,#6010, portaliq#5533 (approved), launchpad#4682 and versioniq#1239 (changes: l10n 4 peer conflict, see nextcloud-vue#3710)
+- 2026-12-27T09:24:45Z rc-5 run-end 31m reason:context-full stories:ConductionNL/pipelinq#5957
