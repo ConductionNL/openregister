@@ -179,17 +179,30 @@ class ConsumersController extends Controller {
 				return new JSONResponse(['error' => $refusal], 400);
 			}
 
-			$data['updated'] = new DateTime();
-			$data = $this->withStoredSecrets(id: $id, data: $this->tokenGrants->withRecordedRenewal(id: $id, data: $data));
-
-			$consumer = $this->consumerMapper->updateFromArray($id, $data);
-
-			return new JSONResponse($this->secretMask->masked(consumer: $consumer));
+			return $this->storedUpdate(id: $id, data: $data);
 		} catch (DoesNotExistException $exception) {
 			return new JSONResponse(['error' => $this->l10n->t('Consumer not found')], 404);
 		}
-
 	}//end update()
+
+	/**
+	 * Store the accepted update, with the renewal recorded and masked secrets kept, and answer it masked.
+	 *
+	 * @param int                  $id   The consumer being updated.
+	 * @param array<string, mixed> $data The submitted fields.
+	 *
+	 * @return JSONResponse The updated consumer, its secrets masked.
+	 *
+	 * @throws DoesNotExistException When the consumer does not exist.
+	 */
+	private function storedUpdate(int $id, array $data): JSONResponse {
+		$data['updated'] = new DateTime();
+		$data = $this->withStoredSecrets(id: $id, data: $this->tokenGrants->withRecordedRenewal(id: $id, data: $data));
+
+		$consumer = $this->consumerMapper->updateFromArray($id, $data);
+
+		return new JSONResponse($this->secretMask->masked(consumer: $consumer));
+	}//end storedUpdate()
 
 	/**
 	 * The submitted consumer with every masked secret replaced by the stored one.
