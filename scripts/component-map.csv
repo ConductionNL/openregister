@@ -3104,6 +3104,7 @@ Service/Lifecycle/LifecycleActionExecutor.php,71,Service,Flows,Flows/Service/Lif
 Service/Lifecycle/LifecycleActionProviderRegistry.php,51,Service,Flows,Flows/Service/Lifecycle/LifecycleActionProviderRegistry.php,0,,Processes
 Service/Lifecycle/LifecycleActionRegistry.php,66,Service,Flows,Flows/Service/Lifecycle/LifecycleActionRegistry.php,0,,Processes
 Service/Lifecycle/LifecycleAnnotationValidator.php,228,Service,Flows,Flows/Service/Lifecycle/LifecycleAnnotationValidator.php,0,36,Processes
+Service/Lifecycle/LifecycleStaticModeChecks.php,75,Service,Flows,Flows/Service/Lifecycle/LifecycleStaticModeChecks.php,0,,Processes
 Service/Lifecycle/LifecycleConditionEvaluator.php,134,Service,Flows,Flows/Service/Lifecycle/LifecycleConditionEvaluator.php,0,,Processes
 Service/Lifecycle/LifecycleDeclarationForms.php,65,Service,Flows,Flows/Service/Lifecycle/LifecycleDeclarationForms.php,0,358,Processes
 Service/Lifecycle/LifecycleErrorBuilding.php,8,Service,Flows,Flows/Service/Lifecycle/LifecycleErrorBuilding.php,0,,Processes
