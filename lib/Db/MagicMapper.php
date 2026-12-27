@@ -12306,38 +12306,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end getTableName()
 
 	/**
-	 * Batch find objects in a specific schema that reference ANY of the given UUIDs.
+	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids.
 	 *
-	 * This is a CRITICAL performance optimization for inverse relationship preloading.
-	 * Instead of N queries (one per entity), we do ONE query per target schema to find
-	 * ALL objects that reference ANY of our entities.
-	 *
-	 * Uses the _relations GIN index for efficient containment queries.
-	 *
-	 * @param array $uuids Array of UUIDs to search for in _relations.
-	 * @param int $schemaId The target schema ID to search in.
-	 * @param int $registerId The register ID for the magic table.
-	 * @param string $fieldName The field name to check (for logging/debugging).
-	 * @param array $additionalFieldNames Additional field names to check.
-	 *
-	 * @return ObjectEntity[] Array of objects that have ANY of the UUIDs in _relations
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 */
-	#[\Override]
-	public function findByRelationBatchInSchema(
-		array $uuids,
-		int $schemaId,
-		int $registerId,
-		string $fieldName,
-		array $additionalFieldNames = [],
-	): array {
-		$lookup = new RelationBatchLookup(uuids: $uuids, fieldName: $fieldName, additionalFieldNames: $additionalFieldNames);
-		return $this->findByRelationBatchIn(ref: new RegisterSchemaRef(register: $registerId, schema: $schemaId), lookup: $lookup);
-	}//end findByRelationBatchInSchema()
-
-	/**
-	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids (see findByRelationBatchInSchema()).
+	 * This is a CRITICAL performance optimization for inverse relationship preloading:
+	 * one query per target schema finds ALL objects that reference ANY of the entities,
+	 * through the _relations GIN index.
 	 *
 	 * @param RegisterSchemaRef   $ref    The register and schema ids of the table.
 	 * @param RelationBatchLookup $lookup The uuids and the relation fields to match in.
