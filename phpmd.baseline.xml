@@ -5,7 +5,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/DeletedController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EntityRelationsController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/FederationController.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/ObjectIntegrationsController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaImportController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaMigrationController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/SearchTrailController.php"/>

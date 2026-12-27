@@ -347,7 +347,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	}//end testEveryGuardedVerbReturns404WhenTheObjectDoesNotExist()
 
 	/**
-	 * The verbs that go through guardObjectAccess().
+	 * The verbs that go through the access guard (ObjectIntegrationGuard::access()).
 	 *
 	 * @return array<string, array{0: string}>
 	 */
