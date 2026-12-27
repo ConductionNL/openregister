@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Exception;
 
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Exception\CeilingBreach
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CeilingBreach::class)]
 class CeilingBreachTest extends TestCase {
 
 	public function testRetryAfterIsTheSecondsUntilTheWindowRolls(): void {

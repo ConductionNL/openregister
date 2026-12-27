@@ -31,14 +31,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\RequestMetricsMiddleware
- * @uses \OCA\OpenRegister\Exception\ValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\RequestMetricsMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 final class RequestMetricsMiddlewareTest extends TestCase {
 
 	/**
