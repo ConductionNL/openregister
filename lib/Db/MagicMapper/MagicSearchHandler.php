@@ -6439,16 +6439,9 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function listSearchPredicate(PatternedTermRun $search, SearchedProperty $property): string {
-		$run         = $search->run;
-		$field       = $property->field;
-		$pattern     = $search->pattern;
-		$matchType   = $this->columns->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
-		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
-		if ($listPattern !== null) {
-			$pattern = $run->qb()->createNamedParameter($listPattern);
-		}
-
-		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
+		$run       = $search->run;
+		$pattern   = $this->listPattern(search: $search, property: $property);
+		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $property->field), isPostgres: $run->scope->isPostgres);
 		if ($run->scope->folding !== null) {
 			return $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$pattern, nullSafe: false);
 		}
@@ -6459,6 +6452,26 @@ class MagicSearchHandler {
 
 		return "LOWER(CAST(t.{$quotedCol} AS CHAR)) LIKE {$pattern}";
 	}//end listSearchPredicate()
+
+	/**
+	 * The bound pattern a list property is matched with: an element pattern for its match type, else the run's `%term%`.
+	 *
+	 * @param PatternedTermRun $search   The term run with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property name and its (array) definition.
+	 *
+	 * @return IParameter|string The bound pattern.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function listPattern(PatternedTermRun $search, SearchedProperty $property): IParameter|string {
+		$matchType   = $this->columns->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($search->run->term()));
+		if ($listPattern !== null) {
+			return $search->run->qb()->createNamedParameter($listPattern);
+		}
+
+		return $search->pattern;
+	}//end listPattern()
 
 	/**
 	 * The bound pattern one property compares with on the substring path: the
