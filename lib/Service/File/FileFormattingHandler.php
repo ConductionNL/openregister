@@ -20,9 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use DateTime;
 use Exception;
-use OCA\OpenRegister\Files\Db\File as OrFile;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\InvalidPathException;
@@ -87,6 +85,13 @@ class FileFormattingHandler {
 	private readonly IUserSession $userSession;
 
 	/**
+	 * Adds the OR-side metadata row's fields; null when no mapper was given.
+	 *
+	 * @var FileOrMetadata|null
+	 */
+	private readonly ?FileOrMetadata $orMetadata;
+
+	/**
 	 * Logger for logging operations.
 	 *
 	 * @var LoggerInterface
@@ -107,13 +112,19 @@ class FileFormattingHandler {
 	public function __construct(
 		ILockManager $lockManager,
 		FileSession $session,
-		private readonly ?FileMapperInterface $fileMapper = null,
+		?FileMapperInterface $fileMapper = null,
 		private readonly ?PublishedDigestReader $publishedDigests = null,
 	) {
 		$this->userSession = $session->userSession;
 		$this->logger = $session->logger;
 		$this->lockEnvelope = new FileLockEnvelope(lockManager: $lockManager, logger: $session->logger);
 		$this->listFilter = new FileListFilter();
+		$orMetadata = null;
+		if ($fileMapper !== null) {
+			$orMetadata = new FileOrMetadata(fileMapper: $fileMapper, userSession: $session->userSession, logger: $session->logger);
+		}
+
+		$this->orMetadata = $orMetadata;
 	}//end __construct()
 
 	/**
@@ -159,8 +170,8 @@ class FileFormattingHandler {
 			$metadata = $this->withLock(fileId: (int)$file->getId(), metadata: $metadata);
 		}
 
-		if ($this->fileMapper !== null) {
-			$metadata = $this->withOrMetadata(file: $file, metadata: $metadata);
+		if ($this->orMetadata !== null) {
+			$metadata = $this->orMetadata->enrich(file: $file, metadata: $metadata);
 		}
 
 		$metadata = $this->withLabelFields(metadata: $metadata);
@@ -265,8 +276,8 @@ class FileFormattingHandler {
 		$identity = ['id' => $file->getId(), 'path' => $file->getPath(), 'title' => $file->getName()];
 
 		return $identity + $this->shareUrls(file: $file) + $this->nodeProperties(file: $file) + self::UNPUBLISHED + [
-			'created' => (new DateTime())->setTimestamp($file->getCreationTime())->format('c'),
-			'modified' => (new DateTime())->setTimestamp($file->getUploadTime())->format('c'),
+			'created' => date('c', $file->getCreationTime()),
+			'modified' => date('c', $file->getUploadTime()),
 			'labels' => $this->fileService->getFileTags((string)$file->getId()),
 		];
 	}//end baseMetadata()
@@ -327,114 +338,6 @@ class FileFormattingHandler {
 
 		return $metadata;
 	}//end withLock()
-
-	/**
-	 * Add the OR-side row's metadata, when a row exists for the file. A failed
-	 * lookup is logged and leaves the metadata as it was.
-	 *
-	 * @param Node                 $file     The file node.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata, enriched from the row.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function withOrMetadata(Node $file, array $metadata): array {
-		try {
-			$orFile = $this->fileMapper?->findByFileId(fileId: (int)$file->getId());
-			if ($orFile !== null) {
-				$metadata = $this->applyOrFile(orFile: $orFile, metadata: $metadata);
-			}
-		} catch (\Throwable $e) {
-			$this->logOrLookupFailure(fileId: (int)$file->getId(), error: $e);
-		}
-
-		return $metadata;
-	}//end withOrMetadata()
-
-	/**
-	 * Log a failed OR-side metadata lookup.
-	 *
-	 * @param int        $fileId The file id.
-	 * @param \Throwable $error  The failure.
-	 *
-	 * @return void
-	 */
-	private function logOrLookupFailure(int $fileId, \Throwable $error): void {
-		$this->logger->warning(
-			message: '[FileFormattingHandler] OR-side metadata lookup failed; continuing without enrichment',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $error->getMessage()]
-		);
-	}//end logOrLookupFailure()
-
-	/**
-	 * Copy an OR-side row onto the metadata.
-	 *
-	 * Description, category, OR-managed labels and the publication window are
-	 * public-safe. The download count and the OR-side lock, which operators can
-	 * persist beside the NC lock state, are for authenticated callers only.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the row's fields.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function applyOrFile(OrFile $orFile, array $metadata): array {
-		$metadata = $this->withPublicOrFields(orFile: $orFile, metadata: $metadata);
-		if ($this->userSession->getUser() === null) {
-			return $metadata;
-		}
-
-		return $this->withAuthenticatedOrFields(orFile: $orFile, metadata: $metadata);
-	}//end applyOrFile()
-
-	/**
-	 * The row's public-safe fields: description, category, publication window,
-	 * and the OR-managed labels joined to the tag-backed labels, de-duplicated.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the public fields.
-	 */
-	private function withPublicOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['description'] = $orFile->getDescription();
-		$metadata['category'] = $orFile->getCategory();
-		$metadata['published'] = $orFile->getPublished()?->format('c');
-		$metadata['depublished'] = $orFile->getDepublished()?->format('c');
-		$metadata['isPublished'] = $orFile->isPublishedAt();
-
-		$orLabels = ($orFile->getLabels() ?? []);
-		if (empty($orLabels) === false) {
-			$metadata['labels'] = array_values(array_unique(array_merge($metadata['labels'], $orLabels)));
-		}
-
-		return $metadata;
-	}//end withPublicOrFields()
-
-	/**
-	 * The row's fields for authenticated callers: the download count and the
-	 * OR-side lock.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with those fields.
-	 */
-	private function withAuthenticatedOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['downloadCount'] = $orFile->getDownloadCount();
-		if ($orFile->getLockedBy() !== null) {
-			$metadata['orLock'] = [
-				'lockedBy' => $orFile->getLockedBy(),
-				'lockedAt' => $orFile->getLockedAt()?->format('c'),
-				'lockExpires' => $orFile->getLockExpires()?->format('c'),
-			];
-		}
-
-		return $metadata;
-	}//end withAuthenticatedOrFields()
 
 	/**
 	 * Turn `key:value` labels into metadata fields.
