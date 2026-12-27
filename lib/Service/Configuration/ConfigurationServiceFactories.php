@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\MappingMapper;
+use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -402,7 +402,7 @@ final class ConfigurationServiceFactories {
 		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
 				configurations: $run->container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
-				mappings: $run->container->get(MappingMapper::class),
+				mappings: $run->container->get(MappingMapperInterface::class),
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
@@ -541,7 +541,7 @@ final class ConfigurationServiceFactories {
 				objects: $container->get(ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
-			mappingMapper: $container->get(MappingMapper::class),
+			mappingMapper: $container->get(MappingMapperInterface::class),
 			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			readableObjects: $container->get(ReadableExportObjects::class)

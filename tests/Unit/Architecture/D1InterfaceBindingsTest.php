@@ -68,22 +68,6 @@ final class D1InterfaceBindingsTest extends TestCase {
 	];
 
 	/**
-	 * Class => the outside callers deliberately left naming it, relative to lib/.
-	 *
-	 * ExportHandler is rewritten by the open flow export/import PR (#5968);
-	 * it and the registrar that builds the import and export handlers keep
-	 * the concrete MappingMapper until that lands.
-	 *
-	 * @var array<class-string, list<string>>
-	 */
-	private const LEFT = [
-		MappingMapper::class => [
-			'Service/Configuration/ConfigurationServiceFactories.php',
-			'Service/Configuration/ExportHandler.php',
-		],
-	];
-
-	/**
 	 * One row per hidden class.
 	 *
 	 * @return array<string, array{0: class-string, 1: class-string, 2: class-string, 3: string}>
@@ -145,7 +129,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 		$naming = array_map(static fn (string $path): string => substr($path, strlen($lib)), array_values($naming));
 		sort($naming);
 
-		$this->assertSame(self::LEFT[$class] ?? [], $naming, $class . ' is named outside lib/' . $component . '; type the caller against ' . $interface);
+		$this->assertSame([], $naming, $class . ' is named outside lib/' . $component . '; type the caller against ' . $interface);
 	}//end testNoOtherComponentNamesTheClass()
 
 	/**
