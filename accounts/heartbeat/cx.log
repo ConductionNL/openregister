@@ -853,3 +853,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T03:47:04Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:52:59Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:53:57Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:31:30Z cx-6 end ConductionNL/openregister#18235 main merged into feature/refactoring in PR 18251 (four conflicts resolved, FlowWiringTest fixed); #16982 slices PRs 18266 18273 18279
+- 2026-12-27T04:31:30Z cx-6 run-end 42m reason:other: time used, review queue empty, one fix story and three slices built stories:ConductionNL/openregister#18235,ConductionNL/openregister#16982
