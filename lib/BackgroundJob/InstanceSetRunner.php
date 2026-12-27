@@ -82,9 +82,22 @@ class InstanceSetRunner extends QueuedJob {
 			return;
 		}
 
+		$this->runAsStarter(jobId: (int)$jobId, job: $job);
+	}//end run()
+
+	/**
+	 * Run the job as the administrator who started it, or fail it when that
+	 * user no longer exists.
+	 *
+	 * @param int                  $jobId The job id.
+	 * @param array<string, mixed> $job   The runnable job.
+	 *
+	 * @return void
+	 */
+	private function runAsStarter(int $jobId, array $job): void {
 		$user = $this->userManager->get((string)$job['startedBy']);
 		if ($user === null) {
-			$this->jobs->fail(id: (int)$jobId, reason: 'The administrator who started this job no longer exists.');
+			$this->jobs->fail(id: $jobId, reason: 'The administrator who started this job no longer exists.');
 			return;
 		}
 
@@ -94,5 +107,5 @@ class InstanceSetRunner extends QueuedJob {
 		} finally {
 			$this->userSession->setUser(null);
 		}
-	}//end run()
+	}//end runAsStarter()
 }//end class

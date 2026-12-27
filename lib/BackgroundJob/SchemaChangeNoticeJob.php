@@ -77,6 +77,18 @@ class SchemaChangeNoticeJob extends QueuedJob {
 			return;
 		}
 
+		$this->sendNotice(changelogId: $changelogId, note: $note);
+	}//end run()
+
+	/**
+	 * Send the breaking-change notice for one changelog entry and log the outcome.
+	 *
+	 * @param int         $changelogId The changelog entry.
+	 * @param string|null $note        The note to add, if any.
+	 *
+	 * @return void
+	 */
+	private function sendNotice(int $changelogId, ?string $note): void {
 		try {
 			$told = $this->notices->send(changelogId: $changelogId, note: $note);
 		} catch (DoesNotExistException $e) {
@@ -88,5 +100,5 @@ class SchemaChangeNoticeJob extends QueuedJob {
 		}
 
 		$this->logger->info(message: '[SchemaChangeNoticeJob] Breaking-change notice sent', context: ['changelogId' => $changelogId, 'told' => $told]);
-	}//end run()
+	}//end sendNotice()
 }//end class
