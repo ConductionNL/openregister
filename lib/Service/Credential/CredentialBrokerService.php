@@ -1326,11 +1326,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function mintData(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): array {
-		$name = trim($mint->name);
-		if ($name === '' || trim($mint->provider) === '') {
-			throw new InvalidArgumentException(message: 'A credential requires a name and a provider');
-		}
-
+		$name = self::mintName(mint: $mint);
 		$data = array_merge(
 			[
 				'name' => $name,
@@ -1342,18 +1338,52 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			self::connectionMetadata(metadata: $mint->metadata)
 		);
 
-		if (self::mintScope(options: $options) === self::SCOPE_ORGANISATION) {
-			$organisation = trim((string)$options->organisation);
-			if ($organisation === '') {
-				throw new InvalidArgumentException(message: 'An organisation-scoped credential requires an organisation');
-			}
+		return self::withMintScope(data: $data, options: $options);
+	}//end mintData()
 
-			$data['scope'] = self::SCOPE_ORGANISATION;
-			$data['organisation'] = $organisation;
+	/**
+	 * The trimmed name of a credential to mint, which must name a provider too.
+	 *
+	 * @param CredentialMint $mint The name and provider to mint.
+	 *
+	 * @return string The trimmed name.
+	 *
+	 * @throws InvalidArgumentException When the name or the provider is empty.
+	 */
+	private static function mintName(CredentialMint $mint): string {
+		$name = trim($mint->name);
+		if ($name === '' || trim($mint->provider) === '') {
+			throw new InvalidArgumentException(message: 'A credential requires a name and a provider');
 		}
 
+		return $name;
+	}//end mintName()
+
+	/**
+	 * A credential's data with its organisation scope set, for an organisation-scoped mint.
+	 *
+	 * @param array<string, mixed>  $data    The credential's data.
+	 * @param CredentialMintOptions $options The resolved scope and the organisation.
+	 *
+	 * @return array<string, mixed> The data, unchanged for a personal mint.
+	 *
+	 * @throws InvalidArgumentException When an organisation-scoped mint carries no organisation.
+	 */
+	private static function withMintScope(array $data, #[\SensitiveParameter] CredentialMintOptions $options): array {
+		if (self::mintScope(options: $options) !== self::SCOPE_ORGANISATION) {
+			return $data;
+		}
+
+		$organisation = trim((string)$options->organisation);
+		if ($organisation === '') {
+			throw new InvalidArgumentException(message: 'An organisation-scoped credential requires an organisation');
+		}
+
+		$data['scope']        = self::SCOPE_ORGANISATION;
+		$data['organisation'] = $organisation;
+
 		return $data;
-	}//end mintData()
+	}//end withMintScope()
 
 	/**
 	 * The scope a mint stores under: organisation when asked for, personal for anything else.
@@ -2210,23 +2240,64 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function injectionSecret(BrokerCallRun $run): string {
 		if (OutsideCustody::isOutside(data: $run->data) === true) {
-			// Only a plain secret can live outside; a token set is rotated by the broker.
-			if ($this->kindOf(provider: $run->provider) !== self::KIND_SECRET) {
-				$this->deny(reason: 'only a secret-kind credential can be held in an outside vault', credentialId: $run->credentialId);
-			}
-
-			return $this->outsideSecret(data: $run->data, credentialId: $run->credentialId);
+			return $this->outsideInjectionSecret(run: $run);
 		}
 
 		if ($this->kindOf(provider: $run->provider) !== self::KIND_OAUTH2_SET) {
-			$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
-			if ($secret === null) {
-				$this->deny(reason: 'no secret stored for credential', credentialId: $run->credentialId);
-			}
-
-			return (string)$secret;
+			return $this->storedInjectionSecret(run: $run);
 		}
 
+		return $this->tokenSetAccessToken(run: $run);
+	}//end injectionSecret()
+
+	/**
+	 * The secret of a credential held in an outside vault; only a plain secret can live there.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The secret read from the outside vault.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential is not of the secret kind.
+	 */
+	private function outsideInjectionSecret(BrokerCallRun $run): string {
+		// A token set is rotated by the broker, so it never lives outside.
+		if ($this->kindOf(provider: $run->provider) !== self::KIND_SECRET) {
+			$this->deny(reason: 'only a secret-kind credential can be held in an outside vault', credentialId: $run->credentialId);
+		}
+
+		return $this->outsideSecret(data: $run->data, credentialId: $run->credentialId);
+	}//end outsideInjectionSecret()
+
+	/**
+	 * The stored secret of a credential that is not a token set, which must have one.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The stored secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no secret is stored.
+	 */
+	private function storedInjectionSecret(BrokerCallRun $run): string {
+		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
+		if ($secret === null) {
+			$this->deny(reason: 'no secret stored for credential', credentialId: $run->credentialId);
+		}
+
+		return (string)$secret;
+	}//end storedInjectionSecret()
+
+	/**
+	 * A current access token of an OAuth2 token-set credential, refreshed when due.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The access token.
+	 *
+	 * @throws CredentialAccessDeniedException When the provider has no oauth2 block or the refresh service is unavailable.
+	 * @throws CredentialRelinkRequiredException When the credential's grant is gone.
+	 * @throws CredentialUpstreamException When a required refresh could not be completed.
+	 */
+	private function tokenSetAccessToken(BrokerCallRun $run): string {
 		if (is_array(($run->provider['oauth2'] ?? null)) === false) {
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
@@ -2244,7 +2315,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
-	}//end injectionSecret()
+	}//end tokenSetAccessToken()
 
 	/**
 	 * Read a provider entry's credential kind, defaulting to the pre-existing one.
