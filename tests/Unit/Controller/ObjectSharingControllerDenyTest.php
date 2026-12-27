@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Rbac\AuthorizationAssignment;
-use OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
@@ -204,7 +203,6 @@ final class ObjectSharingControllerDenyTest extends TestCase {
 				inheritedGrants: $this->createMock(InheritedGrantLister::class)
 			),
 			context: new ObjectSharingContext(userSession: $session, groupManager: $groups, logger: new NullLogger()),
-			validator: new AuthorizationDenyValidator(denyResolver: new DenyResolver()),
 			denies: new DenyResolver(),
 			users: $userManager
 		);
