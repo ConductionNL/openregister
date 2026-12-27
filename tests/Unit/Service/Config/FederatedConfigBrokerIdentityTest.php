@@ -98,9 +98,22 @@ final class FederatedConfigBrokerIdentityTest extends TestCase {
 	}
 
 	public function testABrokeredReadNamesTheCallingAppAndEmptyValuesFallBack(): void {
-		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: '/bundle.json', credentialId: 'cred-1', appId: ' ', actingUserId: '');
+		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: '/bundle.json', credentialId: 'cred-1', identity: BrokerIdentity::of(appId: ' ', actingUserId: ''));
 
 		self::assertSame(['type' => 'demo.type'], $bundle);
+		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'openregister', null]], $this->calls);
+	}
+
+	public function testABrokeredReadCarriesTheIdentityItIsGiven(): void {
+		$bundle = $this->service()->fetchBundle(repo: 'acme/demo', path: 'bundle.json', credentialId: 'cred-1', identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice'));
+
+		self::assertSame(['type' => 'demo.type'], $bundle);
+		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'hermiq', 'alice']], $this->calls);
+	}
+
+	public function testABrokeredReadWithoutAnIdentityIsOpenRegisters(): void {
+		$this->service()->fetchBundle(repo: 'acme/demo', path: 'bundle.json', credentialId: 'cred-1');
+
 		self::assertSame([['GET /repos/acme/demo/contents/bundle.json', 'openregister', null]], $this->calls);
 	}
 

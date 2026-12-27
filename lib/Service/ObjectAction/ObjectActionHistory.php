@@ -79,19 +79,28 @@ class ObjectActionHistory implements ObjectActionHistoryInterface {
 			throw new NotAuthorizedException(message: 'You do not have permission to read this object.');
 		}
 
-		$entries = $this->auditTrail->findTrail(
-			query: new ListQuery(
-				limit: self::LIMIT,
-				filters: [
-					'object_uuid' => (string)$object->getUuid(),
-					'action' => ObjectActionAudit::ACTION_RUN . ',' . ObjectActionAudit::ACTION_MACRO,
-				],
-				sort: ['created' => 'DESC', 'id' => 'DESC']
-			)
-		);
+		$entries = $this->auditTrail->findTrail(query: self::historyQuery(object: $object));
 
 		return array_values(array_map(fn (AuditTrail $entry): array => $this->entry(audit: $entry), $entries));
 	}//end forObject()
+
+	/**
+	 * The audit query for an object's action runs and macros, newest first.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return ListQuery
+	 */
+	private static function historyQuery(ObjectEntity $object): ListQuery {
+		return new ListQuery(
+			limit: self::LIMIT,
+			filters: [
+				'object_uuid' => (string)$object->getUuid(),
+				'action' => ObjectActionAudit::ACTION_RUN . ',' . ObjectActionAudit::ACTION_MACRO,
+			],
+			sort: ['created' => 'DESC', 'id' => 'DESC']
+		);
+	}//end historyQuery()
 
 	/**
 	 * One history entry from one audit row.

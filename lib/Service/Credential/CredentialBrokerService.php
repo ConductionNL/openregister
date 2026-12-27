@@ -74,13 +74,11 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-use OCA\OpenRegister\Service\Sharing\ShareGrantee;
-use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
@@ -118,6 +116,30 @@ use RuntimeException;
  * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
+
+	/**
+	 * The metadata keys a mint accepts from its caller, in the order they are kept (an allow-list,
+	 * see connectionMetadata()).
+	 *
+	 * @var array<int, string>
+	 */
+	private const CONNECTION_METADATA_KEYS = [
+		'kind',
+		'status',
+		'scopes',
+		'account',
+		'expiresAt',
+		'lastRefreshedAt',
+		'lastError',
+		'clientId',
+		'clientCredentialRef',
+		'custody',
+		'vaultRef',
+		'vaultAuthMethod',
+		'vaultRoleId',
+		'vaultMount',
+	];
+
 	/**
 	 * The personal (owner-scoped) credential scope — the default when absent.
 	 *
@@ -442,38 +464,59 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
 	private function exchangedToken(BrokerCallRun $run): string {
-		$exchange = $this->outbound->tokens->clientCredentials;
-		$block    = ($run->provider['tokenExchange'] ?? null);
-		if ($exchange === null || is_array($block) === false) {
+		$arguments = $this->exchangeArguments(run: $run);
+		$exchange  = $this->outbound->tokens->clientCredentials;
+		if ($run->freshToken === true) {
+			$run->tokenFromCache = false;
+			return $exchange->freshAccessToken(...$arguments)['token'];
+		}
+
+		$answer = $exchange->accessToken(...$arguments);
+		$run->tokenFromCache = $answer['cached'];
+
+		return $answer['token'];
+	}//end exchangedToken()
+
+	/**
+	 * The named arguments of a client-credentials token exchange for an admitted call.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return array{exchange: array, credentialId: string, clientId: string, clientSecret: string} The exchange's arguments.
+	 *
+	 * @throws CredentialAccessDeniedException When the exchange is unavailable or the credential lacks a client id or secret.
+	 */
+	private function exchangeArguments(BrokerCallRun $run): array {
+		$block = ($run->provider['tokenExchange'] ?? null);
+		if ($this->outbound->tokens->clientCredentials === null || is_array($block) === false) {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
+		return [
+			'exchange'     => $block,
+			'credentialId' => $run->credentialId,
+			'clientSecret' => $this->clientSecretOf(run: $run),
+			'clientId'     => $this->clientIdOf(run: $run),
+		];
+	}//end exchangeArguments()
+
+	/**
+	 * The stored client secret of a client-credentials credential, which must have one.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The client secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no client secret is stored.
+	 */
+	private function clientSecretOf(BrokerCallRun $run): string {
 		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
 		if ($secret === null || $secret === '') {
 			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
 		}
 
-		$clientId = $this->clientIdOf(run: $run);
-		if ($run->freshToken === true) {
-			$run->tokenFromCache = false;
-			return $exchange->freshAccessToken(
-				exchange: $block,
-				credentialId: $run->credentialId,
-				clientId: $clientId,
-				clientSecret: (string)$secret
-			)['token'];
-		}
-
-		$answer = $exchange->accessToken(
-			exchange: $block,
-			credentialId: $run->credentialId,
-			clientId: $clientId,
-			clientSecret: (string)$secret
-		);
-		$run->tokenFromCache = $answer['cached'];
-
-		return $answer['token'];
-	}//end exchangedToken()
+		return (string)$secret;
+	}//end clientSecretOf()
 
 	/**
 	 * The client id of a client-credentials credential.
@@ -629,6 +672,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
+	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
 		$request = $this->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
@@ -667,17 +711,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-		$plain    = $this->isInjectOnly(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($plain === false || $writer === null || in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $request->credentialId);
-		}
-
-		$writer->write(
+		$this->rewriteWriterFor(data: $data, credentialId: $request->credentialId)->write(
 			uuid: (string)$credential->getUuid(),
 			secret: $secret,
 			scope: $this->scopeOf(data: $data),
@@ -685,6 +719,30 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		);
 		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
 	}//end rewriteInjectable()
+
+	/**
+	 * The writer that rewrites a credential's secret in place, for a plain inject-only secret only.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return InjectableSecretWriter The writer.
+	 *
+	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not a plain inject-only secret.
+	 */
+	private function rewriteWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		$writer   = $this->outbound->tokens->secretWriter;
+		if ($this->isInjectOnly(provider: $provider) === false || $writer === null
+			|| in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
+			|| $this->secretStaysInside(kind: $kind) === true
+		) {
+			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $credentialId);
+		}
+
+		return $writer;
+	}//end rewriteWriterFor()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
@@ -748,18 +806,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($writer === null
-			|| $this->isInjectOnly(provider: $provider) === false
-			|| $kind === self::KIND_OUTSIDE_VAULT || OutsideCustody::isOutside(data: $data) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $request->credentialId);
-		}
-
-		$uuid  = (string)$credential->getUuid();
+		$writer = $this->fieldWriterFor(data: $data, credentialId: $request->credentialId);
+		$uuid   = (string)$credential->getUuid();
 		$scope = $this->scopeOf(data: $data);
 
 		return $writer->updateFields(
@@ -768,6 +816,45 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, scope: $scope, data: $data)
 		);
 	}//end applyFieldChanges()
+
+	/**
+	 * The writer that updates an inject-only credential's fields in place, for a credential held here.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return InjectableSecretWriter The writer.
+	 *
+	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not inject-only,
+	 *                                         is held in an outside vault or keeps its secret in custody.
+	 */
+	private function fieldWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+		$writer = $this->outbound->tokens->secretWriter;
+		if ($writer === null || $this->heldHereInjectOnly(data: $data, credentialId: $credentialId) === false) {
+			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $credentialId);
+		}
+
+		return $writer;
+	}//end fieldWriterFor()
+
+	/**
+	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return bool True when an app may have the credential's fields updated.
+	 *
+	 * @throws CredentialAccessDeniedException When the provider is unknown.
+	 */
+	private function heldHereInjectOnly(array $data, string $credentialId): bool {
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+
+		return $this->isInjectOnly(provider: $provider) === true
+			&& $kind !== self::KIND_OUTSIDE_VAULT && OutsideCustody::isOutside(data: $data) === false
+			&& $this->secretStaysInside(kind: $kind) === false;
+	}//end heldHereInjectOnly()
 
 	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
@@ -948,54 +1035,97 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// Only inject-only credentials may be resolved app-side; a proxy credential's secret
 		// stays inside OR — signal that with null so the caller routes to request() instead.
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-
-		// An OAuth2 token set is NEVER offered here, and the check is deliberately ABOVE
-		// the inject-only one rather than resting on it. A token set's whole point is that
-		// the refresh token — a long-lived credential the owner cannot revoke piecemeal —
-		// stays in custody, and ADR-064 decision #8 says so; handing the stored document
-		// to an app would give it exactly that, plus a JSON blob where it expected a
-		// bearer token. Resting on `inject_only` being false would make the guarantee an
-		// accident of how a catalogue entry happens to be written, so a future entry that
-		// set both flags would silently start leaking. Both paths then refuse such an
-		// entry, which is the right answer for a catalogue that contradicts itself.
-		// A client secret is the same kind of long-lived custody secret: only the token
-		// it is exchanged for ever leaves the broker, and only inside a proxied call.
-		$kind = $this->kindOf(provider: $provider);
-		if ($this->secretStaysInside(kind: $kind) === true) {
-			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
-			);
-
-			return null;
-		}
-
-		if ($this->kindOf(provider: $provider) === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		if ($this->isInjectOnly(provider: $provider) === false) {
+		$kind     = $this->kindOf(provider: $provider);
+		if ($this->staysInCustody(kind: $kind, credentialId: $credentialId) === true
+			|| $this->isInjectOnly(provider: $provider) === false
+		) {
 			return null;
 		}
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
+		$secret = $this->requiredStoredSecret(data: $data, credentialId: $credentialId);
+		if ($kind === self::KIND_GITHUB_APP) {
+			return $this->installationToken(document: $secret, credentialId: $credentialId);
+		}
+
+		return $secret;
+	}//end injectableSecret()
+
+	/**
+	 * The stored secret of an inject-only credential, which must have one.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return string The stored secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no secret is stored.
+	 */
+	private function requiredStoredSecret(array $data, string $credentialId): string {
 		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
 		if ($secret === null) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
-		// The stored App key document stays in custody; the caller gets a one-hour installation token.
-		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
-			$minter = $this->outbound->tokens->githubAppTokens;
-			if ($minter === null) {
-				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
-			}
+		return (string)$secret;
+	}//end requiredStoredSecret()
 
-			return $minter->tokenFor(document: (string)$secret, credentialId: $credentialId);
+	/**
+	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
+	 *
+	 * An OAuth2 token set is NEVER offered app-side, and the check deliberately runs BEFORE
+	 * the inject-only one rather than resting on it. A token set's whole point is that the
+	 * refresh token — a long-lived credential the owner cannot revoke piecemeal — stays in
+	 * custody, and ADR-064 decision #8 says so; handing the stored document to an app would
+	 * give it exactly that, plus a JSON blob where it expected a bearer token. Resting on
+	 * `inject_only` being false would make the guarantee an accident of how a catalogue entry
+	 * happens to be written, so a future entry that set both flags would silently start
+	 * leaking. Both paths then refuse such an entry, which is the right answer for a catalogue
+	 * that contradicts itself. A client secret is the same kind of long-lived custody secret:
+	 * only the token it is exchanged for ever leaves the broker, and only inside a proxied call.
+	 *
+	 * @param string $kind         The provider's credential kind.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return bool True when the secret stays inside OpenRegister (the caller answers null).
+	 *
+	 * @throws CredentialAccessDeniedException When the kind is an outside-vault connection.
+	 */
+	private function staysInCustody(string $kind, string $credentialId): bool {
+		if ($this->secretStaysInside(kind: $kind) === true) {
+			$this->outbound->logger->warning(
+				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
+			);
+
+			return true;
 		}
 
-		return (string)$secret;
-	}//end injectableSecret()
+		if ($kind === self::KIND_OUTSIDE_VAULT) {
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
+		}
+
+		return false;
+	}//end staysInCustody()
+
+	/**
+	 * A one-hour installation token for a stored GitHub App key document, which itself stays in custody.
+	 *
+	 * @param string $document     The stored App key document.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return string The installation token.
+	 *
+	 * @throws CredentialAccessDeniedException When GitHub App token minting is unavailable.
+	 */
+	private function installationToken(#[\SensitiveParameter] string $document, string $credentialId): string {
+		$minter = $this->outbound->tokens->githubAppTokens;
+		if ($minter === null) {
+			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
+		}
+
+		return $minter->tokenFor(document: $document, credentialId: $credentialId);
+	}//end installationToken()
 
 	/**
 	 * The stored secret of an admitted credential.
@@ -1142,46 +1272,85 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// to '', which the empty-secret branch below already treats as
 		// "metadata only, no vault write".
 		$secret = $this->trimmedSecret(secret: $options->secret());
+		$this->assertOutsideMintable(data: $data, secret: $secret);
 
-		// An outside credential holds no secret here, and must name a vault connection
-		// of its own organisation or owner (credential-outside-vault-reference 1.2).
-		if (OutsideCustody::isOutside(data: $data) === true) {
-			if ($this->outbound->tokens->outsideCustody === null) {
-				throw new InvalidArgumentException(message: 'Outside vault credentials are not available on this instance');
-			}
-
-			$this->outbound->tokens->outsideCustody->assertMintable(data: $data, secret: $secret);
+		$saved = $this->savedCredential(data: $data);
+		if ($secret === null || $secret === '') {
+			return $saved;
 		}
 
-		// Persist the credential-metadata object in system context. Mint is a trusted,
-		// caller-authorized operation ("authorization is the caller's" — the controller
-		// runs the provider-catalogue + organisation-admin gate; a repair-step migration
-		// is itself system-trusted), so the write MUST NOT be re-gated by RBAC here.
-		// Without `_rbac: false` a SESSIONLESS caller (an occ/repair migration folding an
-		// inline source secret into the broker) fails the create with NotAuthorizedException
-		// — the write ran as the anonymous principal. This mirrors the rollback delete
-		// below, which already bypasses RBAC for exactly this reason.
-		$saved = $this->sources->objectService->saveObject(
+		$this->storeMintedSecret(uuid: (string)$saved->getUuid(), options: $options);
+
+		return $saved;
+	}//end mintCredential()
+
+	/**
+	 * Refuses to mint an outside credential this instance cannot hold or that names a vault connection it may not use.
+	 *
+	 * An outside credential holds no secret here, and must name a vault connection
+	 * of its own organisation or owner (credential-outside-vault-reference 1.2).
+	 *
+	 * @param array<string, mixed> $data   The credential's metadata.
+	 * @param string|null          $secret The trimmed secret, if any.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When outside vault credentials are unavailable or the reference is not mintable.
+	 */
+	private function assertOutsideMintable(array $data, #[\SensitiveParameter] ?string $secret): void {
+		if (OutsideCustody::isOutside(data: $data) === false) {
+			return;
+		}
+
+		if ($this->outbound->tokens->outsideCustody === null) {
+			throw new InvalidArgumentException(message: 'Outside vault credentials are not available on this instance');
+		}
+
+		$this->outbound->tokens->outsideCustody->assertMintable(data: $data, secret: $secret);
+	}//end assertOutsideMintable()
+
+	/**
+	 * Persists the credential-metadata object in system context.
+	 *
+	 * Mint is a trusted, caller-authorized operation ("authorization is the caller's" — the
+	 * controller runs the provider-catalogue + organisation-admin gate; a repair-step migration
+	 * is itself system-trusted), so the write MUST NOT be re-gated by RBAC here. Without
+	 * `_rbac: false` a SESSIONLESS caller (an occ/repair migration folding an inline source
+	 * secret into the broker) fails the create with NotAuthorizedException — the write ran as
+	 * the anonymous principal. This mirrors the rollback delete in discardOrphanedCredential,
+	 * which bypasses RBAC for exactly this reason.
+	 *
+	 * @param array<string, mixed> $data The credential's metadata.
+	 *
+	 * @return ObjectEntity The saved credential object.
+	 */
+	private function savedCredential(array $data): ObjectEntity {
+		return $this->sources->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
 			_rbac: false,
 			_multitenancy: false
 		);
+	}//end savedCredential()
 
-		$uuid = (string)$saved->getUuid();
-		if ($secret === null || $secret === '') {
-			return $saved;
-		}
-
+	/**
+	 * Writes a minted credential's secret to the vault, discarding the credential object when that fails.
+	 *
+	 * @param string                $uuid    The saved credential's UUID.
+	 * @param CredentialMintOptions $options The mint options, carrying the secret and the scope.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable The vault's failure, after the orphaned credential object is removed.
+	 */
+	private function storeMintedSecret(string $uuid, #[\SensitiveParameter] CredentialMintOptions $options): void {
 		try {
-			$this->sources->credentialStore->put($uuid, $secret, self::mintScope(options: $options));
+			$this->sources->credentialStore->put($uuid, (string)$this->trimmedSecret(secret: $options->secret()), self::mintScope(options: $options));
 		} catch (Throwable $e) {
 			$this->discardOrphanedCredential(uuid: $uuid);
 			throw $e;
 		}
-
-		return $saved;
-	}//end mintCredential()
+	}//end storeMintedSecret()
 
 	/**
 	 * The credential object a mint persists, validated.
@@ -1200,11 +1369,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function mintData(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): array {
-		$name = trim($mint->name);
-		if ($name === '' || trim($mint->provider) === '') {
-			throw new InvalidArgumentException(message: 'A credential requires a name and a provider');
-		}
-
+		$name = self::mintName(mint: $mint);
 		$data = array_merge(
 			[
 				'name' => $name,
@@ -1216,18 +1381,52 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			self::connectionMetadata(metadata: $mint->metadata)
 		);
 
-		if (self::mintScope(options: $options) === self::SCOPE_ORGANISATION) {
-			$organisation = trim((string)$options->organisation);
-			if ($organisation === '') {
-				throw new InvalidArgumentException(message: 'An organisation-scoped credential requires an organisation');
-			}
+		return self::withMintScope(data: $data, options: $options);
+	}//end mintData()
 
-			$data['scope'] = self::SCOPE_ORGANISATION;
-			$data['organisation'] = $organisation;
+	/**
+	 * The trimmed name of a credential to mint, which must name a provider too.
+	 *
+	 * @param CredentialMint $mint The name and provider to mint.
+	 *
+	 * @return string The trimmed name.
+	 *
+	 * @throws InvalidArgumentException When the name or the provider is empty.
+	 */
+	private static function mintName(CredentialMint $mint): string {
+		$name = trim($mint->name);
+		if ($name === '' || trim($mint->provider) === '') {
+			throw new InvalidArgumentException(message: 'A credential requires a name and a provider');
 		}
 
+		return $name;
+	}//end mintName()
+
+	/**
+	 * A credential's data with its organisation scope set, for an organisation-scoped mint.
+	 *
+	 * @param array<string, mixed>  $data    The credential's data.
+	 * @param CredentialMintOptions $options The resolved scope and the organisation.
+	 *
+	 * @return array<string, mixed> The data, unchanged for a personal mint.
+	 *
+	 * @throws InvalidArgumentException When an organisation-scoped mint carries no organisation.
+	 */
+	private static function withMintScope(array $data, #[\SensitiveParameter] CredentialMintOptions $options): array {
+		if (self::mintScope(options: $options) !== self::SCOPE_ORGANISATION) {
+			return $data;
+		}
+
+		$organisation = trim((string)$options->organisation);
+		if ($organisation === '') {
+			throw new InvalidArgumentException(message: 'An organisation-scoped credential requires an organisation');
+		}
+
+		$data['scope']        = self::SCOPE_ORGANISATION;
+		$data['organisation'] = $organisation;
+
 		return $data;
-	}//end mintData()
+	}//end withMintScope()
 
 	/**
 	 * The scope a mint stores under: organisation when asked for, personal for anything else.
@@ -1265,23 +1464,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	public static function connectionMetadata(array $metadata): array {
 		$accepted = [];
-		$allowed = [
-			'kind',
-			'status',
-			'scopes',
-			'account',
-			'expiresAt',
-			'lastRefreshedAt',
-			'lastError',
-			'clientId',
-			'clientCredentialRef',
-			'custody',
-			'vaultRef',
-			'vaultAuthMethod',
-			'vaultRoleId',
-			'vaultMount',
-		];
-		foreach ($allowed as $key) {
+		foreach (self::CONNECTION_METADATA_KEYS as $key) {
 			if (array_key_exists($key, $metadata) === true) {
 				$accepted[$key] = $metadata[$key];
 			}
@@ -1470,7 +1653,12 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// allowedApps, provider allow-rule and host-lock guards still run on
 		// every admitted call, and the secret is still injected server-side and
 		// never returned (ADR-004 Rules 1 and 4).
-		if ($this->sharedPrincipalAdmits(data: $data, ask: $ask) === true) {
+		if ($this->shareAdmission()->sharedPrincipalAdmits(
+			data: $data,
+			uid: $this->resolveActingIdentity(actingUserId: $ask->actingUserId),
+			actingOrganisationId: $ask->actingOrganisationId
+		) === true
+		) {
 			return $credential;
 		}
 
@@ -1490,7 +1678,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		//
 		// ADMIT-ONLY, like 1c: a credential with no grant cannot admit here, so
 		// every pre-existing verdict is unchanged.
-		if ($this->objectGrantAdmits(data: $data, actingOrganisationId: $ask->actingOrganisationId) === true) {
+		if ($this->shareAdmission()->objectGrantAdmits(data: $data, actingOrganisationId: $ask->actingOrganisationId) === true) {
 			return $credential;
 		}
 
@@ -1655,155 +1843,18 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end admitByScope()
 
 	/**
-	 * Whether an explicit share admits the acting identity (Guard 1c).
+	 * The share and grant admission (Guards 1c and 1d) for the identity acting now.
 	 *
-	 * Returns a boolean rather than denying, so a failed share falls through to
-	 * the scope guards and their specific denial reasons. It admits only on a
-	 * positive match and fails closed on everything else: no acting identity, an
-	 * absent or malformed `sharedWith`, an unresolvable principal, or a principal
-	 * outside the credential's organisation.
-	 *
-	 * TENANT EDGE: when the credential declares an `organisation`, a named
-	 * principal is admitted ONLY if it is also inside that organisation. A share
-	 * narrows access within a tenant; it can never cross one, and a group is
-	 * never consulted as the tenant key (ADR-002 Rule 1) — the organisation UUID
-	 * is.
-	 *
-	 * GROUPS come from the acting identity, resolved the same way the owner guard
-	 * resolves it: the session when there is one, otherwise the trusted
-	 * in-process `actingUserId` assertion (never request input). With no group
-	 * manager wired, no group resolves and a group share admits nobody.
-	 *
-	 * @param array<string, mixed>       $data The credential's serialised data.
-	 * @param CredentialAdmissionRequest $ask  The user and organisation asserted by sessionless in-process callers only.
-	 *
-	 * @return bool True when a share admits the acting identity.
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
+	 * @return CredentialShareAdmission The admission, bound to the current session user.
 	 */
-	private function sharedPrincipalAdmits(array $data, CredentialAdmissionRequest $ask): bool {
-		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
-		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === []) {
-			return false;
-		}
-
-		$uid = $this->resolveActingIdentity(actingUserId: $ask->actingUserId);
-		if ($uid === null) {
-			return false;
-		}
-
-		if ($this->shareWithinTenant(data: $data, actingOrganisationId: $ask->actingOrganisationId) === false) {
-			return false;
-		}
-
-		// A credential share grants `use`. The schema's `default: use` is not
-		// applied to stored data, so an entry that omits `permission` is treated
-		// as the default here rather than being silently dropped.
-		return $this->sharePrincipals->grants(
-			grantee: new ShareGrantee(userId: $uid, groups: $this->groupsOf(uid: $uid)),
-			check: new ShareListCheck(sharedWith: $sharedWith, permissions: ['use', null])
+	private function shareAdmission(): CredentialShareAdmission {
+		return new CredentialShareAdmission(
+			principals: $this->principals,
+			sessionUser: $this->sessionUser(),
+			sharePrincipals: $this->sharePrincipals,
+			objectGrants: $this->objectGrants,
 		);
-	}//end sharedPrincipalAdmits()
-
-	/**
-	 * Whether a per-object GRANT admits the acting identity (Guard 1d).
-	 *
-	 * A brokered credential is an OpenRegister object, so the object-grant
-	 * primitive addresses it directly by UUID — no second share shape is needed
-	 * here, which is the whole point of task 8.4.
-	 *
-	 * THE VERB IS `use`, NOT `read`. Being able to see that a credential exists
-	 * is strictly weaker than being able to spend it (design Q6), and core's
-	 * permission bitmask has no `use` to carry. So the verb rides in the share's
-	 * attribute bag and is asked for HERE — at the endpoint that performs the
-	 * action — which is what ADR-010 Rule 4 requires and what keeps the RBAC
-	 * evaluator answering only for verbs it defines. A plain read grant on a
-	 * credential does not admit a broker call.
-	 *
-	 * TENANT EDGE: identical to Guard 1c's. When the credential declares an
-	 * organisation, a grant admits only inside it. The same helper decides both,
-	 * so the two guards cannot drift on the edge that matters most.
-	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string|null $actingOrganisationId Asserted organisation for sessionless in-process callers.
-	 *
-	 * @return bool True when a grant carrying `use` admits the acting identity.
-	 */
-	private function objectGrantAdmits(array $data, ?string $actingOrganisationId = null): bool {
-		if ($this->objectGrants === null) {
-			// Fail CLOSED. No resolver means no grant, which denies rather than
-			// admits — and 1c plus the scope guards still run.
-			return false;
-		}
-
-		$uuid = (string)($data['id'] ?? $data['uuid'] ?? '');
-		if ($uuid === '') {
-			return false;
-		}
-
-		if ($this->shareWithinTenant(data: $data, actingOrganisationId: $actingOrganisationId) === false) {
-			return false;
-		}
-
-		$userId = $this->sessionUser()?->getUID();
-
-		return $this->objectGrants->grantCarriesVerb(lookup: new GrantLookup(userId: $userId, objectUuid: $uuid), verb: 'use');
-	}//end objectGrantAdmits()
-
-	/**
-	 * Whether the acting identity is inside the credential's organisation, when it declares one.
-	 *
-	 * A credential with no `organisation` carries no tenant constraint (a purely
-	 * personal credential), so a share on it is bounded only by its principals.
-	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string|null $actingOrganisationId Asserted organisation for sessionless in-process callers only.
-	 *
-	 * @return bool True when there is no tenant constraint, or the caller satisfies it.
-	 */
-	private function shareWithinTenant(array $data, ?string $actingOrganisationId = null): bool {
-		$organisation = (string)($data['organisation'] ?? '');
-		if ($organisation === '') {
-			return true;
-		}
-
-		// Session present: the session is authoritative and any asserted
-		// organisation is ignored, so a request-context caller can never escalate
-		// by asserting one.
-		if ($this->sessionUser() !== null) {
-			return $this->principals->organisationService->hasAccessToOrganisation($organisation) === true;
-		}
-
-		return $actingOrganisationId !== null && $actingOrganisationId === $organisation;
-	}//end shareWithinTenant()
-
-	/**
-	 * The acting identity's group ids.
-	 *
-	 * Resolves through the session user when there is one, else through the
-	 * asserted uid. Returns an empty list when groups cannot be resolved, which
-	 * makes a group share admit nobody rather than everybody.
-	 *
-	 * @param string $uid The acting user id.
-	 *
-	 * @return string[] Group ids, empty when unresolvable.
-	 */
-	private function groupsOf(string $uid): array {
-		if ($this->principals->groupManager === null) {
-			return [];
-		}
-
-		$user = $this->sessionUser();
-		if ($user === null || $user->getUID() !== $uid) {
-			$user = $this->principals->userManager?->get($uid);
-		}
-
-		if ($user === null) {
-			return [];
-		}
-
-		return $this->principals->groupManager->getUserGroupIds($user);
-	}//end groupsOf()
+	}//end shareAdmission()
 
 	/**
 	 * Personal owner guard — UNCHANGED: admit only when the acting identity owns it.
@@ -1873,40 +1924,79 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function assertOrganisationMember(array $data, CredentialAdmissionRequest $ask): void {
-		$organisation = (string)($data['organisation'] ?? '');
-		if ($organisation === '') {
-			$this->deny(reason: 'organisation credential has no organisation', credentialId: $ask->credentialId);
-		}
+		$organisation = $this->organisationOf(data: $data, credentialId: $ask->credentialId);
 
 		// Session present: the session identity is authoritative and the asserted acting
 		// organisation is ignored — membership is resolved exactly as before.
 		if ($this->sessionUser() !== null) {
-			if ($this->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
-				$this->deny(reason: 'caller is not a member of the credential organisation', credentialId: $ask->credentialId);
-			}
-
+			$this->assertSessionMember(organisation: $organisation, credentialId: $ask->credentialId);
 			return;
 		}
 
+		if ($this->sessionlessAdmits(organisation: $organisation, ask: $ask) === false) {
+			$this->deny(
+				reason: 'sessionless organisation resolution requires a matching acting organisation or an acting member',
+				credentialId: $ask->credentialId
+			);
+		}
+	}//end assertOrganisationMember()
+
+	/**
+	 * The organisation of an organisation credential, which must name one.
+	 *
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return string The organisation.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential names no organisation.
+	 */
+	private function organisationOf(array $data, string $credentialId): string {
+		$organisation = (string)($data['organisation'] ?? '');
+		if ($organisation === '') {
+			$this->deny(reason: 'organisation credential has no organisation', credentialId: $credentialId);
+		}
+
+		return $organisation;
+	}//end organisationOf()
+
+	/**
+	 * Refuses a signed-in caller who is not a member of the credential's organisation.
+	 *
+	 * @param string $organisation The credential's organisation.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the session user is not a member.
+	 */
+	private function assertSessionMember(string $organisation, string $credentialId): void {
+		if ($this->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
+			$this->deny(reason: 'caller is not a member of the credential organisation', credentialId: $credentialId);
+		}
+	}//end assertSessionMember()
+
+	/**
+	 * Whether a sessionless, in-process caller may use an organisation credential.
+	 *
+	 * @param string                     $organisation The credential's organisation.
+	 * @param CredentialAdmissionRequest $ask          The asserted acting organisation and acting user.
+	 *
+	 * @return bool True when the caller asserts this organisation or acts for an enabled member.
+	 */
+	private function sessionlessAdmits(string $organisation, CredentialAdmissionRequest $ask): bool {
 		// Sessionless (in-process by construction — request input never reaches
 		// actingOrganisationId). Admit when the trusted caller asserts THIS
 		// credential's organisation; matching decouples resolution from any one user.
 		if ($ask->actingOrganisationId !== null && $ask->actingOrganisationId === $organisation) {
-			return;
+			return true;
 		}
 
 		// Sessionless, acting for a named person: admitted only when that person is an
 		// enabled member of the organisation, so the assertion never reaches a credential
 		// its user could not use in a session of their own.
-		if ($this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true) {
-			return;
-		}
-
-		$this->deny(
-			reason: 'sessionless organisation resolution requires a matching acting organisation or an acting member',
-			credentialId: $ask->credentialId
-		);
-	}//end assertOrganisationMember()
+		return $this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true;
+	}//end sessionlessAdmits()
 
 	/**
 	 * Whether a sessionless caller's asserted user may use an organisation credential.
@@ -2098,23 +2188,64 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function injectionSecret(BrokerCallRun $run): string {
 		if (OutsideCustody::isOutside(data: $run->data) === true) {
-			// Only a plain secret can live outside; a token set is rotated by the broker.
-			if ($this->kindOf(provider: $run->provider) !== self::KIND_SECRET) {
-				$this->deny(reason: 'only a secret-kind credential can be held in an outside vault', credentialId: $run->credentialId);
-			}
-
-			return $this->outsideSecret(data: $run->data, credentialId: $run->credentialId);
+			return $this->outsideInjectionSecret(run: $run);
 		}
 
 		if ($this->kindOf(provider: $run->provider) !== self::KIND_OAUTH2_SET) {
-			$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
-			if ($secret === null) {
-				$this->deny(reason: 'no secret stored for credential', credentialId: $run->credentialId);
-			}
-
-			return (string)$secret;
+			return $this->storedInjectionSecret(run: $run);
 		}
 
+		return $this->tokenSetAccessToken(run: $run);
+	}//end injectionSecret()
+
+	/**
+	 * The secret of a credential held in an outside vault; only a plain secret can live there.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The secret read from the outside vault.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential is not of the secret kind.
+	 */
+	private function outsideInjectionSecret(BrokerCallRun $run): string {
+		// A token set is rotated by the broker, so it never lives outside.
+		if ($this->kindOf(provider: $run->provider) !== self::KIND_SECRET) {
+			$this->deny(reason: 'only a secret-kind credential can be held in an outside vault', credentialId: $run->credentialId);
+		}
+
+		return $this->outsideSecret(data: $run->data, credentialId: $run->credentialId);
+	}//end outsideInjectionSecret()
+
+	/**
+	 * The stored secret of a credential that is not a token set, which must have one.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The stored secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no secret is stored.
+	 */
+	private function storedInjectionSecret(BrokerCallRun $run): string {
+		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
+		if ($secret === null) {
+			$this->deny(reason: 'no secret stored for credential', credentialId: $run->credentialId);
+		}
+
+		return (string)$secret;
+	}//end storedInjectionSecret()
+
+	/**
+	 * A current access token of an OAuth2 token-set credential, refreshed when due.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The access token.
+	 *
+	 * @throws CredentialAccessDeniedException When the provider has no oauth2 block or the refresh service is unavailable.
+	 * @throws CredentialRelinkRequiredException When the credential's grant is gone.
+	 * @throws CredentialUpstreamException When a required refresh could not be completed.
+	 */
+	private function tokenSetAccessToken(BrokerCallRun $run): string {
 		if (is_array(($run->provider['oauth2'] ?? null)) === false) {
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
@@ -2132,7 +2263,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
-	}//end injectionSecret()
+	}//end tokenSetAccessToken()
 
 	/**
 	 * Read a provider entry's credential kind, defaulting to the pre-existing one.
@@ -2330,17 +2461,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-upstream-transport-failures-carry-a-secret-free-real-reason
 	 */
 	private function performCall(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
-		$options = [
-			'headers' => $this->injectAuth(run: $run, secret: $secret),
-			'http_errors' => false,
-		];
-		if ($run->body !== null) {
-			$options['body'] = $run->body;
-		}
-
 		try {
-			$client = $this->outbound->clientService->newClient();
-			$response = $client->request($run->method, $url, $options);
+			$client   = $this->outbound->clientService->newClient();
+			$response = $client->request($run->method, $url, $this->requestOptions(run: $run, secret: $secret));
 		} catch (Throwable $e) {
 			// The secret was just injected into these headers a few lines above,
 			// so a transport exception's OWN message can embed it verbatim (e.g.
@@ -2356,6 +2479,37 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			throw new CredentialUpstreamException(message: 'Upstream request failed: ' . $reason);
 		}
 
+		return self::responseShape(response: $response);
+	}//end performCall()
+
+	/**
+	 * The HTTP client options of an admitted call: its headers with the secret injected, and its body if any.
+	 *
+	 * @param BrokerCallRun $run    The admitted call.
+	 * @param string        $secret The raw secret to inject.
+	 *
+	 * @return array<string, mixed> The client options; `http_errors` is off, so a non-2xx status is returned.
+	 */
+	private function requestOptions(BrokerCallRun $run, #[\SensitiveParameter] string $secret): array {
+		$options = [
+			'headers' => $this->injectAuth(run: $run, secret: $secret),
+			'http_errors' => false,
+		];
+		if ($run->body !== null) {
+			$options['body'] = $run->body;
+		}
+
+		return $options;
+	}//end requestOptions()
+
+	/**
+	 * The upstream response as the broker returns it, with a streamed body read out.
+	 *
+	 * @param IResponse $response The upstream response.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream response.
+	 */
+	private static function responseShape(IResponse $response): array {
 		$rawBody = $response->getBody();
 		if (is_resource($rawBody) === true) {
 			$rawBody = stream_get_contents($rawBody);
@@ -2366,7 +2520,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			'headers' => $response->getHeaders(),
 			'body' => (string)$rawBody,
 		];
-	}//end performCall()
+	}//end responseShape()
 
 	/**
 	 * Describe a transport failure with the credential's secret redacted.

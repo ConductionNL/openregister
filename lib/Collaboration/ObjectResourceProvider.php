@@ -150,9 +150,9 @@ class ObjectResourceProvider implements IProvider {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	#[\Override]
-	public function canAccessResource(IResource $resource, ?IUser $user): bool {
+	public function canAccessResource(IResource $resource, IUser|null $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
-		if ($ref === null || $this->isSessionUser(user: $user) === false) {
+		if ($ref === null || $this->isSignedInAs(user: $user) === false) {
 			return false;
 		}
 
@@ -162,22 +162,6 @@ class ObjectResourceProvider implements IProvider {
 
 		return $this->isReadable(ref: $ref);
 	}//end canAccessResource()
-
-	/**
-	 * Whether the user asking is the one signed in to this request.
-	 *
-	 * @param IUser|null $user The user asking, null for a guest.
-	 *
-	 * @return bool
-	 */
-	private function isSessionUser(?IUser $user): bool {
-		if ($user === null) {
-			return false;
-		}
-
-		$current = $this->userSession->getUser();
-		return ($current !== null && $current->getUID() === $user->getUID());
-	}//end isSessionUser()
 
 	/**
 	 * Whether the read path returns the referenced object to the signed-in user.
@@ -200,6 +184,22 @@ class ObjectResourceProvider implements IProvider {
 
 		return $object !== null;
 	}//end isReadable()
+
+	/**
+	 * Whether a user is given and is the one signed in.
+	 *
+	 * @param IUser|null $user The user asked about.
+	 *
+	 * @return bool
+	 */
+	private function isSignedInAs(IUser|null $user): bool {
+		if ($user === null) {
+			return false;
+		}
+
+		$current = $this->userSession->getUser();
+		return $current !== null && $current->getUID() === $user->getUID();
+	}//end isSignedInAs()
 
 	/**
 	 * Whether a schema's objects may join collections; a schema that cannot be read may not.
