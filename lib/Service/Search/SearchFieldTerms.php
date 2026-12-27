@@ -175,7 +175,7 @@ final class SearchFieldTerms {
 				continue;
 			}
 
-			$candidates[] = self::candidateOf(match: $match, search: $search);
+			$candidates[] = self::candidateOf(found: $match, search: $search);
 		}
 
 		return $candidates;
@@ -198,20 +198,20 @@ final class SearchFieldTerms {
 	/**
 	 * One `name:value` match as a candidate field term.
 	 *
-	 * @param array  $match  The match, with offsets: the whole word, the name and the value.
+	 * @param array  $found  The match, with offsets: the whole word, the name and the value.
 	 * @param string $search The raw search term.
 	 *
 	 * @return array{name: string, value: string, position: int, offset: int, length: int, term: string} The candidate.
 	 */
-	private static function candidateOf(array $match, string $search): array {
-		$offset = $match[0][1];
+	private static function candidateOf(array $found, string $search): array {
+		$offset = $found[0][1];
 
 		return [
-			'name' => $match[1][0],
-			'value' => trim($match[2][0], '"'),
+			'name' => $found[1][0],
+			'value' => trim($found[2][0], '"'),
 			'position' => (mb_strlen(substr($search, 0, $offset)) + 1),
 			'offset' => $offset,
-			'length' => strlen($match[0][0]),
+			'length' => strlen($found[0][0]),
 			'term' => $search,
 		];
 	}//end candidateOf()
