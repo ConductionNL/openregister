@@ -77,10 +77,21 @@ class CredentialOrganisationController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$active = (string)($this->organisationService->getActiveOrganisation()?->getUuid() ?? '');
+		return new JSONResponse(['results' => $this->manageableRows(uid: $uid)]);
+	}//end index()
+
+	/**
+	 * The organisations the user can manage, each with its uuid, name and whether it is the active one.
+	 *
+	 * @param string $uid The signed-in user.
+	 *
+	 * @return list<array{uuid: string, name: string, active: bool}> The rows.
+	 */
+	private function manageableRows(string $uid): array {
+		$active  = (string)($this->organisationService->getActiveOrganisation()?->getUuid() ?? '');
 		$results = [];
 		foreach ($this->organisationService->getManageableOrganisations(userId: $uid) as $organisation) {
-			$uuid = (string)$organisation->getUuid();
+			$uuid      = (string)$organisation->getUuid();
 			$results[] = [
 				'uuid' => $uuid,
 				'name' => (string)$organisation->getName(),
@@ -88,6 +99,6 @@ class CredentialOrganisationController extends Controller {
 			];
 		}
 
-		return new JSONResponse(['results' => $results]);
-	}//end index()
+		return $results;
+	}//end manageableRows()
 }//end class

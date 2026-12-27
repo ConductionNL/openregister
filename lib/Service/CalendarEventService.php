@@ -409,11 +409,9 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	/**
 	 * Create a new CalDAV event linked to an OpenRegister object.
 	 *
-	 * @param int $registerId The register ID
-	 * @param int $schemaId The schema ID
-	 * @param string $objectUuid The object UUID
-	 * @param string $objectTitle The object title for the LINK label
-	 * @param array $data Event data: summary, dtstart, dtend, location, description, attendees
+	 * @param LinkTarget $target      The object the event is linked to: its uuid, register and schema
+	 * @param string     $objectTitle The object title for the LINK label
+	 * @param array      $data        Event data: summary, dtstart, dtend, location, description, attendees
 	 *
 	 * @return array|null The created event in JSON-friendly format
 	 *
@@ -422,8 +420,13 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
-	public function createEvent(int $registerId, int $schemaId, string $objectUuid, string $objectTitle, array $data): ?array {
-		$link = ['registerId' => $registerId, 'schemaId' => $schemaId, 'objectUuid' => $objectUuid, 'objectTitle' => $objectTitle];
+	public function createEvent(LinkTarget $target, string $objectTitle, array $data): ?array {
+		$link = [
+			'registerId'  => $target->registerId,
+			'schemaId'    => $target->schemaId(),
+			'objectUuid'  => $target->objectUuid,
+			'objectTitle' => $objectTitle,
+		];
 		return $this->createTaggedEvent(link: $link, data: $data);
 	}//end createEvent()
 

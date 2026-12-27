@@ -134,13 +134,28 @@ class RechainAuditTrailCommand extends Command {
 			return $this->refuseWithoutPrompt(output: $output);
 		}
 
+		return self::refusalAfterAsking(helper: $helper, input: $input, output: $output);
+	}//end refusalToProceed()
+
+	/**
+	 * Ask for consent: null to proceed, or SUCCESS after "Aborted." when the answer is no.
+	 *
+	 * @param QuestionHelper  $helper The prompt.
+	 * @param InputInterface  $input  Console input.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return int|null Null to proceed, or the exit code to stop with.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private static function refusalAfterAsking(QuestionHelper $helper, InputInterface $input, OutputInterface $output): ?int {
 		if ($helper->ask($input, $output, self::confirmation()) !== true) {
 			$output->writeln('Aborted.');
 			return Command::SUCCESS;
 		}
 
 		return null;
-	}//end refusalToProceed()
+	}//end refusalAfterAsking()
 
 	/**
 	 * Refuse to rewrite when there is no way to ask.

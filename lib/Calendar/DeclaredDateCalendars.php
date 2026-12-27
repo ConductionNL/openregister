@@ -275,11 +275,23 @@ class DeclaredDateCalendars {
 			return false;
 		}
 
+		return $this->spanOverlaps(span: $span, timerange: $timerange);
+	}//end withinTimerange()
+
+	/**
+	 * Whether an event's span overlaps the timerange; an absent or unreadable bound is open.
+	 *
+	 * @param array<string, mixed> $span      The event's start and end.
+	 * @param array<string, mixed> $timerange The search timerange.
+	 *
+	 * @return bool
+	 */
+	private function spanOverlaps(array $span, array $timerange): bool {
 		$from  = $this->bound(value: ($timerange['start'] ?? null));
 		$until = $this->bound(value: ($timerange['end'] ?? null));
 
 		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end withinTimerange()
+	}//end spanOverlaps()
 
 	/**
 	 * A timerange bound as an instant, or null when absent or unreadable.
@@ -316,16 +328,9 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->userScope->run(
-				$user,
-				fn () => $this->views->ownedBy(userId: $user->getUID())
-			);
+			$views = $this->userScope->run($user, fn () => $this->views->ownedBy(userId: $user->getUID()));
 		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
-			return [];
+			return $this->noViews(failure: $failure);
 		}
 
 		if (is_array($views) === false) {
@@ -334,6 +339,21 @@ class DeclaredDateCalendars {
 
 		return $views;
 	}//end visibleViews()
+
+	/**
+	 * Log views that could not be listed, and list none.
+	 *
+	 * @param Throwable $failure Why they could not be listed.
+	 *
+	 * @return array<int, mixed> No views.
+	 */
+	private function noViews(Throwable $failure): array {
+		$this->logger->warning(
+			'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
+			['exception' => $failure]
+		);
+		return [];
+	}//end noViews()
 
 	/**
 	 * Whether a saved view is presented as a calendar.
@@ -357,18 +377,11 @@ class DeclaredDateCalendars {
 	 * @return ObjectDateCalendar The calendar.
 	 */
 	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
-		$presentation = (array)$view->presentation;
-		$calendar     = ($presentation['calendar'] ?? []);
-		$color        = null;
-		if (is_array($calendar) === true) {
-			$color = ($calendar['color'] ?? null);
-		}
-
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
 				key: self::VIEW_KEY_PREFIX . $view->id,
 				displayName: $this->nameOr(candidate: $view->name),
-				color: $this->colorOr(candidate: $color),
+				color: $this->colorOr(candidate: self::declaredColor(view: $view)),
 				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
 				scopeId: (string)$view->id,
 				principalUri: $principalUri
@@ -376,6 +389,22 @@ class DeclaredDateCalendars {
 			source: $this
 		);
 	}//end viewCalendar()
+
+	/**
+	 * The colour a calendar view declares in its presentation, or null.
+	 *
+	 * @param SavedView $view The view.
+	 *
+	 * @return mixed The declared colour, unchecked.
+	 */
+	private static function declaredColor(SavedView $view): mixed {
+		$calendar = (((array)$view->presentation)['calendar'] ?? []);
+		if (is_array($calendar) === false) {
+			return null;
+		}
+
+		return ($calendar['color'] ?? null);
+	}//end declaredColor()
 
 	/**
 	 * The user a principal URI names, or null when it names no known user.
