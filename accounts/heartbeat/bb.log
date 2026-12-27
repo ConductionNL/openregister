@@ -1123,3 +1123,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T21:49:37Z bb-6 run-end 31m reason:other: review queue emptied repeatedly and the cleanup stories I checked were already covered; ended on the tool-time I had stories:ConductionNL/decidiq#3458
 2026-12-27T21:57:47Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:04:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:10:05Z bb-4 end ConductionNL/stackiq#3245 merged main, suite green, back to review
+- 2026-12-27T22:24:07Z bb-4 run-end 20m reason:other: tool-limit on slow state-branch and search calls; reviewed queue empty stories:ConductionNL/stackiq#3245,ConductionNL/openregister#17037
