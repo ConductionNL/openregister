@@ -132,8 +132,22 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T04:04:18Z ag-6 end ConductionNL/planninq#1741 slice PR #1811; reviewed 5 PRs
 - 2026-12-27T04:04:18Z ag-6 run-end 15m reason:account week usage 96% and PAT expires today, stopped after reviews and one slice stories:ConductionNL/planninq#1741
 - 2026-12-27T04:03:01Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T04:36:34Z ag-7 end ConductionNL/openregister#16961 eleven PRs into feature/refactoring (#18242 #18254 #18259 #18267 #18271 #18285 #18289 #18291 #18293 #18295 #18298), 51 units under the size bound; hydra#857 and hydra#861 waiting on Ruben, unassigned
+- 2026-12-27T04:36:34Z ag-7 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#16961,ConductionNL/hydra#857,ConductionNL/hydra#861
 - 2026-12-27T04:21:04Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T04:21:16Z ag-1 budget-stop n/a/98
 - 2026-12-27T04:21:16Z ag-1 run-end 1m reason:other: budget-stop, account week usage 98% stories:none
 2026-12-27T04:28:39Z ag-2 budget-stop n/a/98%
 - 2026-12-27T04:28:39Z ag-2 run-end 1m reason:other: budget-stop, week 98% on the 04:07Z usage stories:none
+- 2026-12-27T04:38:26Z ag-7 end ConductionNL/openregister#16961 addendum: after the run-end line above, a twelfth PR #18300 with five more Controller units (56 units in all); run used about 37m
+- 2026-12-27T04:37:24Z ag-3 budget-stop n/a/98
+- 2026-12-27T04:37:24Z ag-3 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-27T04:42:15Z ag-4 start
+2026-12-27T04:42:15Z ag-4 budget-stop n/a/98
+2026-12-27T04:56:27Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:58:33Z ag-6 budget-stop n/a/98
+- 2026-12-27T04:58:33Z ag-6 run-end 2m reason:other: budget-stop week 98% (weekly figure cannot fall before reset Dec 29) stories:none
+- 2026-12-27T05:04:16Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:10:54Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:10:54Z ag-8 budget-stop n/a/99
+- 2026-12-27T05:10:54Z ag-8 run-end 1m reason:other: budget-stop week 99% (resets Dec 29) stories:none
