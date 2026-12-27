@@ -892,3 +892,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:13:18Z rc-5 run-end 31m reason:other: review queue emptied (pipelinq#6119, #6120 approved); thematiq#3892 needs Ruben; versioniq and humaniq coverage slices found saturated, logged on their stories stories:ConductionNL/thematiq#3892,ConductionNL/versioniq#1207,ConductionNL/humaniq#1748
 2026-12-27T13:09:27Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:17:54Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:29:00Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:37:38Z rc-1 end ConductionNL/opencatalogi#4016 PR 4017 opened (phpstan scoped-run fix into feature/refactoring)
+- 2026-12-27T13:37:38Z rc-1 run-end 30m reason:other: context-wrap after one fix story, PR opened; later steps not reached stories:ConductionNL/opencatalogi#4016
+2026-12-27T13:35:27Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
