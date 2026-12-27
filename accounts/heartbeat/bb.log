@@ -872,7 +872,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T14:15:22Z bb-1 end ConductionNL/keepiq#2458 PR #2646 guard, listener and setup controller tests
 - 2026-12-27T14:15:22Z bb-1 run-end 30m reason:other: coverage slices pushed, review queue empty, remaining uncovered lines need refactors or an openregister checkout stories:ConductionNL/pipelinq#5603,ConductionNL/dossiq#10354,ConductionNL/keepiq#2458
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:28:42Z bb-3 end ConductionNL/portaliq#5084 reviewed 14 PRs (approved), PR #5614 licencePlate test slice
+- 2026-12-27T14:28:42Z bb-3 run-end 34m reason:other: review queue emptied, one coverage slice opened, remaining time too short for another stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
+2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:33:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:36:13Z bb-3 end ConductionNL/portaliq#5084 approved 19 PRs (openregister 18498, 18506, 18493, 16502; pipelinq 6174, 6176, 6186, 6189; portaliq 5606, 5607, 5612; shillinq 4602, 4614; stackiq 3282, 3283; opencatalogi 4017; integriq 5499; dossiq 10603, 10609), opened portaliq#5614 and #5616 (licencePlate.js, helpStrings.js test slices), fixed labels on openregister#18804
 - 2026-12-27T14:36:13Z bb-3 run-end 38m reason:other: review queue emptied twice, two coverage slices opened, no more time for a third item stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
+- 2026-12-27T14:43:21Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
