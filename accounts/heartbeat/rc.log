@@ -1098,4 +1098,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:09:50Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:16:16Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4469 PR #4750 built (FORECAST_RISK_DROP alert)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4557 PR #4752 built (SMS provider errors fail one reminder, retries)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/filinq#3309 PR #3320 built (skip-relation consent check)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4645 PR #4764 built (BBV input-VAT posting role)
+- 2026-12-27T20:21:01Z rc-6 review ConductionNL/openregister#16935 approved; portaliq#5499 claimed then released unreviewed (the review post was refused)
+- 2026-12-27T20:21:01Z rc-6 run-end 27m reason:other: auto mode refused a review post, ended after four stories built stories:ConductionNL/shillinq#4469,ConductionNL/shillinq#4557,ConductionNL/filinq#3309,ConductionNL/shillinq#4645
 2026-12-27T20:20:00Z rc-3 end ConductionNL/shillinq#4223 five coverage slices (PRs 4744 4745 4747 4749 4756) and 12 reviews (11 approved, 1 fixed)
