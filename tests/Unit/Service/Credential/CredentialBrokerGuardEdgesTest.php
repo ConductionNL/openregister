@@ -261,17 +261,11 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 	}
 
 	/**
-	 * Run the call and assert it was refused with exactly this logged reason.
-	 *
-	 * @param callable $call   The call.
-	 * @param string   $reason The refusal reason the broker must log.
-	 *
-	 * @return void
-	 */
-	/**
 	 * An inject-only credential whose field store reads `$read` is refused, naming that nothing is stored.
 	 *
 	 * @param array<string, mixed>|null $read What the store's getFields() answers.
+	 *
+	 * @return void
 	 */
 	private function assertInjectOnlyFieldsDenied(?array $read): void {
 		$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
@@ -284,6 +278,14 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Run the call and assert it was refused with exactly this logged reason.
+	 *
+	 * @param callable $call   The call.
+	 * @param string   $reason The refusal reason the broker must log.
+	 *
+	 * @return void
+	 */
 	private function assertDenied(callable $call, string $reason): void {
 		try {
 			$call();
