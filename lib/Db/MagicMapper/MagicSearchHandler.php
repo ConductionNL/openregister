@@ -4737,8 +4737,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 */
 	private function applyOrganisationBoundaryWhenDue(TableFilterRun $run, ReadPosture $posture): void {
-		$table  = $run->table;
-		$schema = $table->schema;
+		$schema = $run->table->schema;
 
 		// Whether the organisation boundary applies is decided in ONE place
 		// (multitenancyApplies), because the string-SQL path renders the same
@@ -4759,15 +4758,31 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			// owns. A pair that cannot be resolved widens by nothing.
 			$this->applyOrganisationBoundary(
 				qb: $run->qb,
-				boundary: new OrganisationBoundary(
-					registerId: $table->registerId,
-					schemaId: $schema->getId(),
-					withOrgless: $this->organisationlessRowsAdmitted(schema: $schema, posture: $posture),
-					crossBranch: $this->crossOrganisationBranch(run: $run, posture: $posture)
-				)
+				boundary: $this->tableOrganisationBoundary(run: $run, posture: $posture)
 			);
 		}
 	}//end applyOrganisationBoundaryWhenDue()
+
+	/**
+	 * The organisation boundary of this table: its register and schema, whether organisation-less
+	 * rows are admitted and the cross-organisation branch of the read.
+	 *
+	 * @param TableFilterRun $run     The filter pass: query builder, request query and table.
+	 * @param ReadPosture    $posture The read posture.
+	 *
+	 * @return OrganisationBoundary The boundary to apply.
+	 */
+	private function tableOrganisationBoundary(TableFilterRun $run, ReadPosture $posture): OrganisationBoundary {
+		$table  = $run->table;
+		$schema = $table->schema;
+
+		return new OrganisationBoundary(
+			registerId: $table->registerId,
+			schemaId: $schema->getId(),
+			withOrgless: $this->organisationlessRowsAdmitted(schema: $schema, posture: $posture),
+			crossBranch: $this->crossOrganisationBranch(run: $run, posture: $posture)
+		);
+	}//end tableOrganisationBoundary()
 
 	/**
 	 * Check if fuzzy search should be enabled based on the _fuzzy parameter
@@ -5354,6 +5369,20 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return [$this->jsonObjectCondition(field: $field, value: $value)];
 		}
 
+		return $this->comparableFieldPredicates(field: $field, value: $value);
+	}//end typedFieldPredicates()
+
+	/**
+	 * The predicates of a field that is not JSON: one value, a list of values or operators.
+	 *
+	 * @param ObjectFieldFilter $field The field being filtered
+	 * @param mixed             $value The filter value, without `like`
+	 *
+	 * @return list<string|\Stringable> The field's predicates.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function comparableFieldPredicates(ObjectFieldFilter $field, mixed $value): array {
 		// A PHP boolean compares in its string form (boolean-filter-values).
 		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
@@ -5365,7 +5394,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		return $this->objectOperatorPredicates(field: $field, value: $value);
-	}//end typedFieldPredicates()
+	}//end comparableFieldPredicates()
 
 	/**
 	 * The equality of a field and one value; on a translatable property also a stored language map holding it.
@@ -6412,22 +6441,37 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function applySubstringSearch(SearchTermRun $run): void {
 		$qb = $run->qb();
 		$searchConditions = $qb->expr()->orX();
-
-		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
-		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
-		$searchTermParam = $qb->createNamedParameter($run->term());
-		$predicates      = array_merge(
-			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
-			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
-			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
-			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
-		);
-		foreach ($predicates as $predicate) {
+		foreach ($this->substringSearchPredicates(run: $run) as $predicate) {
 			$searchConditions->add($predicate);
 		}
 
 		$qb->andWhere($searchConditions);
 	}//end applySubstringSearch()
+
+	/**
+	 * The predicates of an operator-free term: substring on the text properties and the metadata,
+	 * similarity on the name when fuzzy matching is asked, and the stemmed match.
+	 *
+	 * @param SearchTermRun $run The search: filter pass and leaf scope.
+	 *
+	 * @return array The predicates, any of which admits a row.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function substringSearchPredicates(SearchTermRun $run): array {
+		$qb = $run->qb();
+
+		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
+		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
+		$searchTermParam = $qb->createNamedParameter($run->term());
+
+		return array_merge(
+			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
+			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
+			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
+			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
+		);
+	}//end substringSearchPredicates()
 
 	/**
 	 * The substring predicates on the schema's text properties
