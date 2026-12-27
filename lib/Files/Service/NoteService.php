@@ -605,18 +605,42 @@ class NoteService implements NoteServiceInterface {
 			throw new NoteLockedException(noteId: $noteId);
 		}
 
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
-
-		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
+		if ($this->widensGroupNote(comment: $comment, edit: $edit) === true || $this->rewritesForeignText(comment: $comment, edit: $edit, userId: $userId) === true) {
 			throw new NoteEditForbiddenException();
 		}
 	}//end assertMayEdit()
+
+	/**
+	 * Whether an edit makes a note for named groups public.
+	 *
+	 * A note for named groups stays internal: making it public would hand it
+	 * to every reader the groups were named to keep out.
+	 *
+	 * @param IComment $comment The note.
+	 * @param NoteEdit $edit    The edit.
+	 *
+	 * @return bool True when the edit widens the audience.
+	 */
+	private function widensGroupNote(IComment $comment, NoteEdit $edit): bool {
+		if ($this->readAudience(comment: $comment) === [] || $edit->visibility === null) {
+			return false;
+		}
+
+		return $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY;
+	}//end widensGroupNote()
+
+	/**
+	 * Whether an edit rewrites the text of a note its editor neither wrote nor manages.
+	 *
+	 * @param IComment $comment The note.
+	 * @param NoteEdit $edit    The edit.
+	 * @param string   $userId  The editor.
+	 *
+	 * @return bool True when the editor may not rewrite the text.
+	 */
+	private function rewritesForeignText(IComment $comment, NoteEdit $edit, string $userId): bool {
+		return $edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false;
+	}//end rewritesForeignText()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.
