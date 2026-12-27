@@ -46,6 +46,8 @@ class ContactSearchTest extends TestCase {
 	 * A partial name finds the contact, on name, e-mail and organisation, and
 	 * the row carries what the detail surface needs to open it.
 	 *
+	 * @spec openspec/specs/integration-contacts/spec.md#scenario-a-partial-name-finds-the-contact
+	 *
 	 * @return void
 	 */
 	public function testAPartialNameFindsTheContact(): void {

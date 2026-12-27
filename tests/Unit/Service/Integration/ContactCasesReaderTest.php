@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -46,6 +46,13 @@ final class ContactCasesReaderTest extends TestCase {
 		return $object;
 	}//end object()
 
+	/**
+	 * Two readable cases come back with their role, title and status; a refused read is left out.
+	 *
+	 * @spec openspec/specs/integration-contacts/spec.md#scenario-a-contact-linked-to-two-cases-shows-both
+	 *
+	 * @return void
+	 */
 	public function testTwoReadableCasesAndOneRefusedRead(): void {
 		$contacts = $this->createMock(ContactService::class);
 		$contacts->expects($this->once())->method('getObjectsForContact')->with('piet-jansen')->willReturn(
