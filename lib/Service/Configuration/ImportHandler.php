@@ -210,6 +210,13 @@ class ImportHandler {
 	private readonly MagicMapperInterface $objectEntityMapper;
 
 	/**
+	 * The register, schema and magic-table mappers, as the seed helpers take them.
+	 *
+	 * @var RegisterSchemaCatalogInterface
+	 */
+	private readonly RegisterSchemaCatalogInterface $catalog;
+
+	/**
 	 * Magic mapper instance for handling magic table operations.
 	 *
 	 * @var MagicMapperInterface|null The magic mapper instance (optional, set via setter).
@@ -573,6 +580,7 @@ class ImportHandler {
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
+		$this->catalog = $catalog;
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
 		$this->appConfig = $records->appConfig;
