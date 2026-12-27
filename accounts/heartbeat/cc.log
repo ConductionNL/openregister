@@ -1559,3 +1559,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T21:47:04Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:53:51Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:59:59Z cc-2 end ConductionNL/keepiq#2564 PR #2697 opened
+- 2026-12-27T21:59:59Z cc-2 run-end 22m reason:other: context and tool budget of this scheduled run used on one story; keepiq#2564 built and in review stories:ConductionNL/keepiq#2564
