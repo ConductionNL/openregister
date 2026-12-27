@@ -1,0 +1,2 @@
+2026-12-27T19:03:10Z cc-4 start
+pat-check cc4 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
