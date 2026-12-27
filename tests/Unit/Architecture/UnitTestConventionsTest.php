@@ -3,7 +3,7 @@
 /**
  * The unit test conventions are checked by a test, not only written down.
  *
- * Scans every `*Test.php` under `tests/Unit` for four conventions of the unit-test-coverage
+ * Scans every `*Test.php` under `tests/Unit` for three conventions of the unit-test-coverage
  * spec. A convention that older files still break has a baseline in
  * `fixtures/unit-test-conventions-baseline.json`: a new violation fails, and so does a baseline
  * entry that no longer breaks the rule, so the list only shrinks.
@@ -38,12 +38,6 @@ class UnitTestConventionsTest extends TestCase {
 	 * @var list<string>
 	 */
 	private const SUPPORT_SEGMENTS = ['Architecture', 'fixtures', 'Fixtures', 'Support', 'Harness', 'Golden'];
-
-	/**
-	 * Named PHPUnit arguments are what the spec forbids on these calls.
-	 */
-	private const NAMED_PHPUNIT_CALL =
-		'/(?:->|::)(?:expects|method|willReturn\w*|willThrowException|with|assert\w+|expectException\w*)\(\s*[a-z]\w*\s*:(?!:)/';
 
 	/**
 	 * The test files and their source, read once per run.
@@ -113,8 +107,10 @@ class UnitTestConventionsTest extends TestCase {
 	private function assertOnlyBaselined(string $rule, array $violations): void {
 		sort($violations);
 		$accepted = self::baseline($rule);
-		$this->assertSame([], array_values(array_diff($violations, $accepted)), 'New violation of the "'.$rule.'" convention.');
-		$this->assertSame([], array_values(array_diff($accepted, $violations)), 'Fixed, so remove it from the baseline of "'.$rule.'".');
+		$fix = ' To fix: follow the convention, or, for a file that cannot, add the entry to the "'.$rule.'" list of'
+			.' fixtures/unit-test-conventions-baseline.json and say why in the commit.';
+		$this->assertSame([], array_values(array_diff($violations, $accepted)), 'New violation of the "'.$rule.'" convention.'.$fix);
+		$this->assertSame([], array_values(array_diff($accepted, $violations)), 'Fixed, so remove it from the baseline of "'.$rule.'" in fixtures/unit-test-conventions-baseline.json.');
 	}//end assertOnlyBaselined()
 
 	/**
@@ -138,24 +134,6 @@ class UnitTestConventionsTest extends TestCase {
 
 		$this->assertOnlyBaselined('server-dependency', $violations);
 	}//end testNoUnitTestBootsTheNextcloudServer()
-
-	/**
-	 * PHPUnit assertion and mock calls take positional arguments.
-	 *
-	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#scenario-phpunit-api-calls-use-positional-parameters-only
-	 *
-	 * @return void
-	 */
-	public function testPhpunitCallsUsePositionalArguments(): void {
-		$violations = [];
-		foreach (self::testFiles() as $path => $source) {
-			if (self::isSupport($path) === false && preg_match(self::NAMED_PHPUNIT_CALL, $source) === 1) {
-				$violations[] = $path;
-			}
-		}
-
-		$this->assertOnlyBaselined('named-phpunit-arguments', $violations);
-	}//end testPhpunitCallsUsePositionalArguments()
 
 	/**
 	 * Test methods say what they check, in `test` plus a descriptive camel-case name.

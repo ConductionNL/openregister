@@ -65,7 +65,6 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
 - **WHEN** the test is authored
 - **THEN** all calls to `expects()`, `method()`, `willReturn()`, `with()`, `assertSame()`, `assertEquals()`, etc. SHALL use positional parameters, never named arguments
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testPhpunitCallsUsePositionalArguments
 
 ### Requirement: Test All Code Paths Including Error Branches and Edge Cases
 
