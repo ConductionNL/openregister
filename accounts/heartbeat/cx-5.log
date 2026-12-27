@@ -19,3 +19,8 @@
 2026-12-26T16:30:32Z cx-5 note ConductionNL/openregister#16989 gates 22+ on main: 32, 40, 49, 51, 54 fail, all with approved PRs except 11 gate-49 methods; cx-6 holds the story
 - 2026-12-26T16:30:32Z cx-5 run-end 39m reason:other: time used stories:ConductionNL/openregister#17183,ConductionNL/openregister#17613
 2026-12-27T00:54:03Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:32:17Z cx-5 end ConductionNL/openregister#17846 approved (dd-8 unit-size refactor, 33 files, ~13k touched tests green)
+2026-12-27T01:32:17Z cx-5 end ConductionNL/openregister#17613 closed: all N to Z slices merged or listed with a reason
+2026-12-27T01:32:17Z cx-5 end ConductionNL/openregister#17037 #17939 ready: unit tests for twenty untested migrations (115 of 116 breaks caught)
+2026-12-27T01:32:17Z cx-5 note ConductionNL/openregister#17405 ConductionNL/openregister#17444 red only on main's own failures (#17212, via #17875); answered on both
+- 2026-12-27T01:32:17Z cx-5 run-end 38m reason:other: ladder worked through, review queue empty; coverage slices until the time was used stories:ConductionNL/openregister#17613,ConductionNL/openregister#17037
