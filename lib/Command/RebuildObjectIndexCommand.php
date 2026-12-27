@@ -74,9 +74,7 @@ class RebuildObjectIndexCommand extends Command {
 		$report = $this->backfill->run(
 			budgetSeconds: null,
 			restart: (bool)$input->getOption('restart'),
-			progress: static function (string $table, int $rows) use ($output): void {
-				$output->writeln(sprintf('%s: %d', $table, $rows), OutputInterface::VERBOSITY_VERBOSE);
-			}
+			progress: self::progressTo(output: $output)
 		);
 
 		$output->writeln(sprintf('Indexed %d object(s) from %d table(s).', $report['rows'], $report['tables']));
@@ -88,4 +86,17 @@ class RebuildObjectIndexCommand extends Command {
 		$output->writeln('The object index is complete.');
 		return 0;
 	}//end execute()
+
+	/**
+	 * The progress callback: each copied table and its row count, in verbose mode.
+	 *
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return \Closure(string, int): void The callback.
+	 */
+	private static function progressTo(OutputInterface $output): \Closure {
+		return static function (string $table, int $rows) use ($output): void {
+			$output->writeln(sprintf('%s: %d', $table, $rows), OutputInterface::VERBOSITY_VERBOSE);
+		};
+	}//end progressTo()
 }//end class
