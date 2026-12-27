@@ -60,14 +60,6 @@ use Psr\Log\LoggerInterface;
 class ChatHealthController extends Controller implements ChatFamilyControllerInterface {
 
 	/**
-	 * The probe answer when a chat provider is configured.
-	 */
-	private const OK_ANSWER = [
-		'status' => 'ok',
-		'capabilities' => ['chat', 'stream'],
-	];
-
-	/**
 	 * Settings service for LLM configuration lookup.
 	 *
 	 * @var AppSettingsInterface
@@ -133,17 +125,12 @@ class ChatHealthController extends Controller implements ChatFamilyControllerInt
 	 * @return JSONResponse 200 with the capabilities, or 503 `no_provider` when none is configured
 	 */
 	private function providerHealth(): JSONResponse {
-		$llmConfig = $this->settingsService->getLLMSettingsOnly();
-		$chatProvider = $llmConfig['chatProvider'] ?? null;
-
+		$chatProvider = ($this->settingsService->getLLMSettingsOnly()['chatProvider'] ?? null);
 		if (empty($chatProvider) === true) {
-			return new JSONResponse(
-				data: ['status' => 'no_provider'],
-				statusCode: 503
-			);
+			return new JSONResponse(data: ['status' => 'no_provider'], statusCode: 503);
 		}
 
-		return new JSONResponse(data: self::OK_ANSWER, statusCode: 200);
+		return new JSONResponse(data: ['status' => 'ok', 'capabilities' => ['chat', 'stream']], statusCode: 200);
 	}//end providerHealth()
 
 	/**

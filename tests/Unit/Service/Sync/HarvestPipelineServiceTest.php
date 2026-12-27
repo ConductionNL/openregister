@@ -725,7 +725,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->assertInstanceOf(\DateTime::class, $settled[SyncRecordStatus::IMPORTED]->getLastAppliedAt());
 	}
 	public function testAnUntrackedItemIsNeverEditedLocally(): void {
-		$method = new \ReflectionMethod(HarvestPipelineService::class, 'editedLocally');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class, 'editedLocally');
 		// Any read of the local object would throw: an untracked item never looks at it.
 		$local = new class {
 			public function __call(string $name, array $args): mixed {
@@ -733,7 +733,8 @@ class HarvestPipelineServiceTest extends TestCase {
 			}
 		};
 
-		$this->assertFalse($method->invoke($this->pipeline, null, $local));
+		$check = (new \ReflectionProperty(HarvestPipelineService::class, 'collisions'))->getValue($this->pipeline);
+		$this->assertFalse($method->invoke($check, null, $local));
 	}
 
 	public function testAClaimingHitWithoutAnIdentityClaimsNothing(): void {
