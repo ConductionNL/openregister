@@ -154,17 +154,27 @@ class IntegrationsCapability implements ICapability {
 			return $cached;
 		}
 
-		$rows = [
-			'registered' => $this->registry->listIds(),
-			'providers' => $this->providerRows(isAdmin: $isAdmin),
-		];
+		return $this->remember(
+			key: $key,
+			rows: ['registered' => $this->registry->listIds(), 'providers' => $this->providerRows(isAdmin: $isAdmin)]
+		);
+	}//end registryRows()
 
+	/**
+	 * Cache the registry rows under the key, when there is one.
+	 *
+	 * @param string|null                                $key  The cache key, or null when the rows are not cached.
+	 * @param array{registered: array, providers: array} $rows The rows.
+	 *
+	 * @return array{registered: array, providers: array} The same rows.
+	 */
+	private function remember(?string $key, array $rows): array {
 		if ($key !== null) {
 			$this->services->cache?->set($key, $rows, self::CACHE_TTL);
 		}
 
 		return $rows;
-	}//end registryRows()
+	}//end remember()
 
 	/**
 	 * The rows cached under the key, or null when there is no key or no usable cached entry.

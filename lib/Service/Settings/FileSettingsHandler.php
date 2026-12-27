@@ -23,15 +23,12 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use LogicException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -155,7 +152,7 @@ class FileSettingsHandler implements
 		'chunkOverlap' => 200,
 		'enabledFileTypes' => ['txt', 'md', 'html', 'json', 'xml', 'csv', 'pdf', 'docx', 'doc', 'xlsx', 'xls'],
 		'ocrEnabled' => false,
-		self::TEXT_EXTRACTION_KEY => ['maxBytes' => ExtractionCeiling::DEFAULT_BYTES],
+		self::TEXT_EXTRACTION_KEY => ['maxBytes' => FileSettingsParts::DEFAULT_CEILING_BYTES],
 		'extractionScope' => 'objects',
 		'textExtractor' => 'llphant',
 		'extractionMode' => 'background',
@@ -203,14 +200,10 @@ class FileSettingsHandler implements
 	 *
 	 * @return FileSettingRulesInterface
 	 *
-	 * @throws LogicException When the handler was built without them.
+	 * Refuses when the handler was built without them (FileSettingsParts::requiredRules()).
 	 */
 	private function rules(): FileSettingRulesInterface {
-		if ($this->rules === null) {
-			throw new LogicException('FileSettingsHandler needs the file setting rules (FileSettingRulesInterface).');
-		}
-
-		return $this->rules;
+		return (new FileSettingsParts())->requiredRules(rules: $this->rules);
 	}//end rules()
 
 	/**
@@ -282,7 +275,7 @@ class FileSettingsHandler implements
 		// The extraction ceiling always reads as bytes, and an install the repair
 		// step has not reached yet states the ceiling its legacy key held.
 		$fileSettings = self::withCeiling(fileSettings: $fileSettings, source: $fileSettings);
-		$fileSettings[self::UPLOAD_KEY] = (new UploadSettingsValues())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
+		$fileSettings[self::UPLOAD_KEY] = (new FileSettingsParts())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
 
 		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
 		$fileSettings[self::ANONYMISATION_KEY] = (new AnonymisationSettingValues())->readable(stored: ($fileSettings[self::ANONYMISATION_KEY] ?? null));
@@ -310,18 +303,7 @@ class FileSettingsHandler implements
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
 	public static function withCeiling(array $fileSettings, array $source): array {
-		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
-		if (is_array($textExtraction) === false) {
-			$textExtraction = [];
-		}
-
-		$textExtraction['maxBytes'] = ExtractionCeiling::fromSettings(fileSettings: $source)->maxBytes;
-		$fileSettings[self::TEXT_EXTRACTION_KEY] = $textExtraction;
-		foreach (self::LEGACY_CEILING_KEYS as $legacyKey) {
-			unset($fileSettings[$legacyKey]);
-		}
-
-		return $fileSettings;
+		return (new FileSettingsParts())->withCeiling(fileSettings: $fileSettings, source: $source);
 	}//end withCeiling()
 
 	/**
@@ -336,10 +318,10 @@ class FileSettingsHandler implements
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
 		if (is_array($settings) === false) {
-			return (new UploadSettingsValues())->readableUpload(stored: null);
+			return (new FileSettingsParts())->readableUpload(stored: null);
 		}
 
-		return (new UploadSettingsValues())->readableUpload(stored: ($settings[self::UPLOAD_KEY] ?? null));
+		return (new FileSettingsParts())->readableUpload(stored: ($settings[self::UPLOAD_KEY] ?? null));
 	}//end uploadSettings()
 
 	/**
@@ -387,7 +369,7 @@ class FileSettingsHandler implements
 
 			return $fileConfig;
 		} catch (Exception $e) {
-			if ((new FileSettingsUpdateRefusal())->isRefusal(exception: $e) === true) {
+			if ((new FileSettingsParts())->isUpdateRefusal(exception: $e) === true) {
 				throw $e;
 			}
 
@@ -436,9 +418,14 @@ class FileSettingsHandler implements
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileConfig);
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = (new UploadSettingsValues())->uploadToStore(fileData: $fileData, stored: $stored);
+		$fileConfig[self::UPLOAD_KEY] = (new FileSettingsParts())->uploadToStore(fileData: $fileData, stored: $stored);
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
-		$fileConfig[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
+		$fileConfig = (new FileSettingsParts())->withReviewDefault(
+			fileConfig: $fileConfig,
+			fileData: $fileData,
+			stored: $stored,
+			container: $this->container
+		);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
 
 		$patternSets = $this->submittedPatternSets(fileData: $fileData);
@@ -550,7 +537,7 @@ class FileSettingsHandler implements
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRetention(mixed $value): string {
-		return AnonymisationSettingsNormaliser::normaliseRetention(value: $value);
+		return (new FileSettingsParts())->normaliseRetention(value: $value);
 	}//end normaliseRetention()
 
 	/**
@@ -762,43 +749,6 @@ class FileSettingsHandler implements
 	private function patternSetSetting(): EntityPatternSetSetting {
 		return ($this->patternSets ?? new EntityPatternSetSetting(rules: $this->rules()));
 	}//end patternSetSetting()
-
-	/**
-	 * The instance review default from a settings save, refused when unsound.
-	 *
-	 * A save without the key keeps the stored declaration; an explicit null clears it.
-	 *
-	 * @param array<string, mixed> $fileData The settings being saved.
-	 *
-	 * @return array<string, mixed>|null The declaration to store, or null when there is none.
-	 *
-	 * Refuses a declaration that names an ownership nobody can honour (FileReviewDefault::submitted()).
-	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
-	 */
-	private function reviewDefault(array $fileData): ?array {
-		if (array_key_exists(ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY, $fileData) === false) {
-			return $this->storedReviewDefault();
-		}
-
-		$reviewDefault = new FileReviewDefault(container: $this->container);
-
-		return $reviewDefault->submitted(declaration: $fileData[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY]);
-	}//end reviewDefault()
-
-	/**
-	 * The review default already stored, kept when a save does not name one.
-	 *
-	 * @return array<string, mixed>|null The stored policy, or null when none is stored.
-	 */
-	private function storedReviewDefault(): ?array {
-		$stored = ($this->getFileSettingsOnly()[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] ?? null);
-		if (is_array($stored) === true) {
-			return $stored;
-		}
-
-		return null;
-	}//end storedReviewDefault()
 
 	/**
 	 * The stored OpenAnonymiser password, for the outgoing request only.

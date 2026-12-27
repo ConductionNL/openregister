@@ -65,4 +65,19 @@ final class FlowRunTablePartsTest extends TestCase {
 
 		$this->assertGreaterThan(count($this->queryLog), count($unscoped), 'a named viewer adds a visibility condition');
 	}
+
+	public function testFairSharesSplitsTheBatchBetweenTheWaitingFlows(): void {
+		$parts = $this->parts([]);
+		$asked = [];
+		$shares = $parts->fairShares(
+			waitingFlows: fn (int $flows): array => ['f1', 'f2'],
+			queuedRuns: function (string $flowId, int $runs) use (&$asked): array {
+				$asked[$flowId] = $runs;
+				return [$flowId . '-run'];
+			}
+		);
+
+		$this->assertSame(['f1-run', 'f2-run'], $shares->take(limit: 4));
+		$this->assertSame(['f1' => 2, 'f2' => 2], $asked);
+	}
 }//end class

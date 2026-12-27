@@ -363,7 +363,7 @@ final class ReferenceFilterParser {
 	 * @throws InvalidArgumentException When it is a chain.
 	 */
 	private function assertNotNested(mixed $config, mixed $value, string $path): void {
-		if (is_array($config) === false || is_array($value) === false || array_is_list($value) === true) {
+		if (is_array($config) === false || self::isOperatorMap(value: $value) === false) {
 			return;
 		}
 
@@ -376,6 +376,17 @@ final class ReferenceFilterParser {
 			throw self::chain(path: $path);
 		}
 	}//end assertNotNested()
+
+	/**
+	 * Whether a filter value is a map of operators: an array that is not a list.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return bool
+	 */
+	private static function isOperatorMap(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === false;
+	}//end isOperatorMap()
 
 	/**
 	 * Refuse a dotted name: `applicant.address.city` is a chain, and one level is supported.

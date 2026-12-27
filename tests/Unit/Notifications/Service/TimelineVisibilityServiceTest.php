@@ -171,6 +171,39 @@ class TimelineVisibilityServiceTest extends TestCase {
 		$this->assertFalse($this->service->mayManage($this->object()));
 	}
 
+	public function testAnUnresolvableSchemaIsLoggedWithTheObjectAndTheRefusedAction(): void {
+		$this->signIn();
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('gone'));
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('obj-uuid'), $this->stringContains('refusing manage'))
+		);
+
+		$this->assertFalse($this->service->mayManageObject($this->object()));
+	}
+
+	public function testTheAskCarriesTheSignedInUserTheActionAndTheObject(): void {
+		$this->signIn('handler');
+		$object = $this->object();
+		$object->setOwner('author');
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->permissionHandler->expects($this->once())->method('hasPermission')
+			->with($this->callback(static fn ($ask): bool => $ask->userId === 'handler'
+				&& $ask->objectOwner === 'author' && $ask->action === 'update' && $ask->object === $object))
+			->willReturn(true);
+
+		$this->assertTrue($this->service->mayManage($object));
+	}
+
+	public function testAnAnonymousCallerIsAskedForWithoutAUserId(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->permissionHandler->expects($this->once())->method('hasPermission')
+			->with($this->callback(static fn ($ask): bool => $ask->userId === null))
+			->willReturn(false);
+
+		$this->assertFalse($this->service->mayManage($this->object()));
+	}
+
 	public function testAReaderIsServedThePublicViewWithoutAskingForIt(): void {
 		$this->signIn('reader');
 		$this->allowUpdate(false);

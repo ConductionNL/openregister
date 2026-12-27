@@ -853,33 +853,45 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		// membership lookup per (schema, notification) pair is the same answer
 		// fetched hundreds of times (ADR-009).
 		$groupIds = $this->groupsOf(userId: $userId);
-
-		// The active organisation's schemas (multitenancy on), plus those of the
-		// reader's other organisations: an app's schemas belong to the
-		// organisation that imported them, and a member acting in another of
-		// their organisations still gets those notifications. Never another
-		// organisation's rows; a copy the active organisation reads wins.
-		try {
-			$schemas = $this->schemaMapper->findAll();
-			$activeIds = [];
-			foreach ($schemas as $schema) {
-				$activeIds[(int)$schema->getId()] = true;
-			}
-
-			$schemas = array_merge($schemas, $this->memberOrganisationSchemas());
-		} catch (\Throwable $e) {
-			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
+		$readable = $this->readableSchemas();
+		if ($readable === null) {
 			return [];
 		}
 
-		$reader = ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds];
+		$reader  = ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds];
 		$entries = [];
-		foreach ($this->onePerSlug(schemas: $schemas, activeIds: $activeIds) as $schema) {
+		foreach ($this->onePerSlug(schemas: $readable['schemas'], activeIds: $readable['activeIds']) as $schema) {
 			$entries = array_merge($entries, $this->entriesFor(schema: $schema, reader: $reader));
 		}
 
 		return $entries;
 	}//end getEffectiveForUser()
+
+	/**
+	 * The schemas a reader's notifications come from, or null when they cannot be read.
+	 *
+	 * The active organisation's schemas (multitenancy on), plus those of the
+	 * reader's other organisations: an app's schemas belong to the
+	 * organisation that imported them, and a member acting in another of
+	 * their organisations still gets those notifications. Never another
+	 * organisation's rows; a copy the active organisation reads wins.
+	 *
+	 * @return array{schemas: array<int, Schema>, activeIds: array<int, true>}|null The schemas, and the ids of the active organisation's.
+	 */
+	private function readableSchemas(): ?array {
+		try {
+			$schemas   = $this->schemaMapper->findAll();
+			$activeIds = [];
+			foreach ($schemas as $schema) {
+				$activeIds[(int)$schema->getId()] = true;
+			}
+
+			return ['schemas' => array_merge($schemas, $this->memberOrganisationSchemas()), 'activeIds' => $activeIds];
+		} catch (\Throwable $e) {
+			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end readableSchemas()
 
 	/**
 	 * The effective preference of every notification one schema declares.

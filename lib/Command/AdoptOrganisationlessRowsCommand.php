@@ -130,14 +130,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 		}
 
 		$organisation = $this->adoption->organisationFor(target: $target);
-		$updated = 0;
-		if ($organisation !== null && $run->isDryRun() === false) {
-			$updated = $this->adoption->adopt(tableName: $target->tableName, organisation: $organisation);
-		}
-
-		if ($organisation === null) {
-			$this->unassigned += 1;
-		}
+		$updated      = $this->adopt(target: $target, run: $run, organisation: $organisation);
 
 		$run->scanned += $scanned;
 		$run->changed += $updated;
@@ -145,6 +138,30 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 			sprintf('  %s: without organisation=%d organisation=%s updated=%d', $target->label(), $scanned, ($organisation ?? 'none'), $updated)
 		);
 	}//end workOn()
+
+	/**
+	 * Adopt the table's org-less rows into the organisation unless the run is dry; count a table without one.
+	 *
+	 * @param MagicTableTarget $target       The table.
+	 * @param MagicTableRun    $run          The run.
+	 * @param string|null      $organisation The organisation the rows go to, or null when there is none.
+	 *
+	 * @return int The rows updated.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function adopt(MagicTableTarget $target, MagicTableRun $run, ?string $organisation): int {
+		if ($organisation === null) {
+			$this->unassigned += 1;
+			return 0;
+		}
+
+		if ($run->isDryRun() === true) {
+			return 0;
+		}
+
+		return $this->adoption->adopt(tableName: $target->tableName, organisation: $organisation);
+	}//end adopt()
 
 	/**
 	 * Summarise the run.

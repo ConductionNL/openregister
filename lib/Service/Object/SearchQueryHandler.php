@@ -149,10 +149,10 @@ class SearchQueryHandler {
 		int|string|array|null $schema = null,
 		?array $ids = null,
 	): array {
-		$params = $this->withFieldTerms(
-			params: $this->searchableParams(requestParams: $requestParams, schema: $schema, register: $register),
-			schema: $schema,
-			register: $register
+		$searched = new SearchedSchema(schema: $schema, register: $register);
+		$params   = $this->withFieldTerms(
+			params: $this->searchableParams(requestParams: $requestParams, searched: $searched),
+			searched: $searched
 		);
 		$scope = (new SearchScopeFilters(resolver: $this->services->schemas->referenceResolver))->forScope(register: $register, schema: $schema);
 		$parts = $this->splitSearchParams(params: $params, self: $scope);
@@ -173,9 +173,8 @@ class SearchQueryHandler {
 	 * active language; `me` stands for the caller. A filter given as a
 	 * parameter is not overridden: naming it twice is refused.
 	 *
-	 * @param array<string, mixed>  $params   The searchable parameters.
-	 * @param int|string|array|null $schema   The schema searched.
-	 * @param int|string|array|null $register The register searched.
+	 * @param array<string, mixed> $params   The searchable parameters.
+	 * @param SearchedSchema       $searched The schema and register searched.
 	 *
 	 * @throws SearchTermSyntaxException When a field name is ambiguous or misplaced.
 	 *
@@ -183,13 +182,13 @@ class SearchQueryHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function withFieldTerms(array $params, int|string|array|null $schema, int|string|array|null $register): array {
+	private function withFieldTerms(array $params, SearchedSchema $searched): array {
 		$search = self::fieldSearch(search: ($params['_search'] ?? null));
-		if ($search === null || self::searchesOneSchema(schema: $schema) === false) {
+		if ($search === null || self::searchesOneSchema(schema: $searched->schema) === false) {
 			return $params;
 		}
 
-		$properties = ($this->schemaProbe->schemaOrNull(reference: $schema, register: $register)?->getProperties() ?? []);
+		$properties = ($this->schemaProbe->schemaOrNull(reference: $searched->schema, register: $searched->register)?->getProperties() ?? []);
 		$split      = (new SearchFieldTerms())->split(search: trim($search), properties: $properties, language: $this->activeLanguage(params: $params));
 		foreach ($split->filters as $property => $value) {
 			if (array_key_exists($property, $params) === true) {
@@ -321,18 +320,16 @@ class SearchQueryHandler {
 	/**
 	 * The request parameters a search can filter on, under their real names.
 	 *
-	 * @param array                 $requestParams The request parameters.
-	 * @param int|string|array|null $schema        The schema, or schemas, searched.
-	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
+	 * @param array          $requestParams The request parameters.
+	 * @param SearchedSchema $searched      The schema and register searched.
 	 *
 	 * @return array The parameters.
 	 */
-	private function searchableParams(array $requestParams, int|string|array|null $schema, int|string|array|null $register = null): array {
+	private function searchableParams(array $requestParams, SearchedSchema $searched): array {
 		return $this->filterableParams(
 			params: $this->liftBracketFilterUnlessDeclared(
-				params: $this->restoreDottedParams(requestParams: $requestParams, schema: $schema, register: $register),
-				schema: $schema,
-				register: $register
+				params: $this->restoreDottedParams(requestParams: $requestParams, searched: $searched),
+				searched: $searched
 			)
 		);
 	}//end searchableParams()
@@ -365,16 +362,15 @@ class SearchQueryHandler {
 	 * from an external object source has FLAT, snake_case columns (`product_line`), so for it only
 	 * `@…` metadata keys are un-mangled; splitting its column names would silently drop the filter.
 	 *
-	 * @param array                 $requestParams The request parameters.
-	 * @param int|string|array|null $schema        The schema reference of the search.
-	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
+	 * @param array          $requestParams The request parameters.
+	 * @param SearchedSchema $searched      The schema and register searched.
 	 *
 	 * @return array<string, mixed> The parameters with nested paths rebuilt.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function restoreDottedParams(array $requestParams, int|string|array|null $schema, int|string|array|null $register = null): array {
-		$keepsUnderscores = $this->schemaProbe->schemaHasObjectSource(schema: $schema, register: $register);
+	private function restoreDottedParams(array $requestParams, SearchedSchema $searched): array {
+		$keepsUnderscores = $this->schemaProbe->schemaHasObjectSource(schema: $searched->schema, register: $searched->register);
 
 		$tree = new DottedParamTree();
 		foreach ($requestParams as $key => $value) {
@@ -410,17 +406,16 @@ class SearchQueryHandler {
 	 *
 	 * Not for a schema that really declares a `filter` property: there the property filter is meant.
 	 *
-	 * @param array<string, mixed>  $params The parameters.
-	 * @param int|string|array|null $schema The schema reference of the search.
-	 * @param int|string|array|null $register The searched register; a schema slug resolves among its schemas first.
+	 * @param array<string, mixed> $params   The parameters.
+	 * @param SearchedSchema       $searched The schema and register searched.
 	 *
 	 * @return array<string, mixed> The parameters.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function liftBracketFilterUnlessDeclared(array $params, int|string|array|null $schema, int|string|array|null $register = null): array {
+	private function liftBracketFilterUnlessDeclared(array $params, SearchedSchema $searched): array {
 		if (is_array($params[FilterParams::FILTER_KEY] ?? null) === true
-			&& $this->schemaProbe->schemaDeclaresFilterProperty(schema: $schema, register: $register) === false
+			&& $this->schemaProbe->schemaDeclaresFilterProperty(schema: $searched->schema, register: $searched->register) === false
 		) {
 			return FilterParams::liftBracketFilter(params: $params);
 		}

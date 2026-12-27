@@ -29,7 +29,6 @@ use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityProbes;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
@@ -146,7 +145,6 @@ class GroupedMetricsTest extends TestCase {
 		$config->method('getSystemValueString')->willReturn('34.0.0');
 		$engine = new MetricsEngine(
 			new MetricSources($this->createMock(ObjectMetricSource::class), $this->createMock(TableMetricSource::class), $this->createMock(AppConfigMetricSource::class), $provider),
-			new PrometheusRenderer(),
 			new MetricsRuntime($this->createMock(ManifestLoader::class), $cache, $config),
 			$this->createMock(LoggerInterface::class)
 		);

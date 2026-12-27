@@ -264,7 +264,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
-	public function defaultOrganisation(): ?string {
+	public function defaultOrganisation(): string|null {
 		if ($this->defaultOrgRead === true) {
 			return $this->defaultOrgUuid;
 		}
@@ -273,10 +273,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
-				$uuid = $organisations->getDefaultOrganisationFromConfig();
-				if (is_string($uuid) === true && $uuid !== '') {
-					$this->defaultOrgUuid = $uuid;
-				}
+				$this->defaultOrgUuid = self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig()) ?? $this->defaultOrgUuid;
 			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -287,6 +284,21 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		return $this->defaultOrgUuid;
 	}//end defaultOrganisation()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function nonEmptyString(mixed $value): string|null {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 
 	/**
 	 * The organisation scope of a table: the active organisation context's, else the session caller's.

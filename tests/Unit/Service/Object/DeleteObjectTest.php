@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Object\RefusedDeletion;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -434,8 +435,11 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-permanent', '2', '5');
 
 		$this->objectMapper->expects($this->once())->method('assertDeletable')->with($this->identicalTo($object));
-		$this->objectMapper->expects($this->once())->method('deleteObjectEntity')
-			->with($this->identicalTo($object), $this->anything(), $this->anything(), true, false)
+		$this->objectMapper->expects($this->once())->method('deleteObjectIn')
+			->with(
+				$this->anything(),
+				$this->callback(fn (MagicObjectDelete $delete): bool => $delete->entity === $object && $delete->hardDelete === true && $delete->dispatchEvents === false)
+			)
 			->willReturn($object);
 		$this->withAuditTrailsEnabled(false);
 
@@ -467,7 +471,7 @@ class DeleteObjectTest extends TestCase {
 		);
 
 		$order = [];
-		$this->objectMapper->method('deleteObjectEntity')->willReturnCallback(
+		$this->objectMapper->method('deleteObjectIn')->willReturnCallback(
 			function () use (&$order, $object) {
 				$order[] = 'row';
 				return $object;
@@ -532,7 +536,7 @@ class DeleteObjectTest extends TestCase {
 		$handler = $this->handlerWithFiles(files: $files);
 
 		$this->objectMapper->method('assertDeletable')->willThrowException(new HookStoppedException(message: 'locked'));
-		$this->objectMapper->expects($this->never())->method('deleteObjectEntity');
+		$this->objectMapper->expects($this->never())->method('deleteObjectIn');
 
 		$this->expectException(HookStoppedException::class);
 		$handler->delete($object, new RemovalOptions(permanent: true, table: new RegisterSchema(register: $this->createRegister(2), schema: $this->createSchema(5))));
@@ -1083,7 +1087,7 @@ class DeleteObjectTest extends TestCase {
 		$this->withNoUser();
 		$this->withAuditTrailsEnabled(false);
 
-		$this->objectMapper->expects($this->once())->method('deleteObjectEntity');
+		$this->objectMapper->expects($this->once())->method('deleteObjectIn');
 		$this->objectMapper->expects($this->never())->method('update');
 
 		$this->assertTrue(

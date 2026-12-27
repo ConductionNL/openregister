@@ -65,6 +65,17 @@ class EncryptedFieldFilterMiddlewareTest extends TestCase {
 		);
 	}//end testARefusedSortIsABadRequest()
 
+	public function testARefusalIsLoggedWithTheControllerAndMethod(): void {
+		$controller = $this->createMock(Controller::class);
+		$logger     = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[EncryptedFieldFilterMiddleware] rejected encrypted-field-not-filterable on property "bsn" in '.$controller::class.'::index',
+			$this->arrayHasKey('file')
+		);
+
+		(new EncryptedFieldFilterMiddleware($logger))->afterException($controller, 'index', new EncryptedFieldFilterException(property: 'bsn'));
+	}//end testARefusalIsLoggedWithTheControllerAndMethod()
+
 	public function testAnyOtherExceptionPassesThrough(): void {
 		$this->expectException(RuntimeException::class);
 

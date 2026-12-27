@@ -114,6 +114,13 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 	private array $warnings = [];
 
 	/**
+	 * The context of each error, by message.
+	 *
+	 * @var array<string, array>
+	 */
+	private array $errors = [];
+
+	/**
 	 * A handler for "ana" in group behandelaars whose register lookup fails, or finds a register with the given rules.
 	 *
 	 * @param array|null $registerRules The register's rules; null makes the lookup fail.
@@ -209,6 +216,10 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 		if ($level === 'warning') {
 			$this->warnings[] = $context;
 		}
+
+		if ($level === 'error') {
+			$this->errors[$message] = $context;
+		}
 	}//end record()
 
 	private static function schema(?array $authorization): Schema {
@@ -245,7 +256,9 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 	}//end closedBlocks()
 
 	/**
-	 * A schema that does not say open refuses.
+	 * A schema that does not say open refuses, and the logged refusal names the object and what was missing.
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#scenario-a-schema-that-says-nothing-refuses-when-the-object-cannot-be-resolved
 	 *
 	 * @param array|null $authorization The schema's block.
 	 *
@@ -258,6 +271,9 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 		$this->assertFalse($verdict);
 		$this->assertContains('error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed)', $this->lines);
 		$this->assertSame([], $this->warnings);
+		$refusal = ($this->errors['[PermissionHandler] Authorization unresolvable; denying action (fail-closed)'] ?? []);
+		$this->assertSame('11111111-2222-3333-4444-555555555555', $refusal['object'] ?? null, 'the refusal must name the object');
+		$this->assertSame('Unable to resolve register for schema 41', $refusal['error'] ?? null, 'the refusal must name what was missing');
 	}//end testANonOpenSchemaRefusesWhenTheCascadeFails()
 
 	public function testAnOpenSchemaGrantsWhenTheCascadeFailsAndNamesTheObjectAndWhatWasMissing(): void {

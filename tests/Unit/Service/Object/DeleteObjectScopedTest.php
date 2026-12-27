@@ -256,7 +256,7 @@ class DeleteObjectScopedTest extends TestCase {
 			->method('update');
 		$this->objectMapper
 			->expects($this->never())
-			->method('deleteObjectEntity');
+			->method('deleteObjectIn');
 
 		$this->expectException(DoesNotExistException::class);
 

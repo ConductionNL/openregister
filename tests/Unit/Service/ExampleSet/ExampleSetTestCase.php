@@ -1488,8 +1488,8 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
 		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$reader->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $sighting): void {
-				$this->readStates[$sighting->getUserId().' '.$sighting->getObjectUuid()] = ($sighting->getLastSeenAt() ?? new \DateTime());
+			function (string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?\DateTime $seenAt=null): void {
+				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
 			}
 		);
 		$reader->method('readState')->willReturnCallback(fn (string $userId, string $objectUuid): ?ObjectReadState => (isset($this->readStates[$userId.' '.$objectUuid]) === true ? new ObjectReadState() : null));

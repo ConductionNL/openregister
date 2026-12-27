@@ -165,18 +165,26 @@ final class McpSchemaOwnership {
 	 * @return string|null The owning app id, or null when undeclared.
 	 */
 	private function resolveOwningAppId(Schema $schema, ?Register $register): ?string {
-		$appId = $schema->getApplication();
-		if (is_string($appId) === true && $appId !== '') {
+		$appId = $this->nonEmptyString(value: $schema->getApplication());
+		if ($appId !== null) {
 			return $appId;
 		}
 
-		if ($register !== null) {
-			$registerApp = $register->getApplication();
-			if (is_string($registerApp) === true && $registerApp !== '') {
-				return $registerApp;
-			}
+		return $this->nonEmptyString(value: $register?->getApplication());
+	}//end resolveOwningAppId()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The candidate value.
+	 *
+	 * @return string|null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
 		return null;
-	}//end resolveOwningAppId()
+	}//end nonEmptyString()
 }//end class

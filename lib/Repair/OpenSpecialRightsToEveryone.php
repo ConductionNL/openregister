@@ -107,11 +107,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 		try {
 			$totals = $this->openEveryRight();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$output->warning('Special rights were not opened in every organisation: ' . $e->getMessage());
+			$this->reportUnfinished(output: $output, error: $e);
 			return;
 		}
 
@@ -135,6 +131,22 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 
 		return ['changed' => $changed, 'organisations' => $organisations];
 	}//end openEveryRight()
+
+	/**
+	 * Log and report a run that did not open every right; the done flag stays unset.
+	 *
+	 * @param IOutput   $output The repair output.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportUnfinished(IOutput $output, Throwable $error): void {
+		$this->logger->warning(
+			message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$output->warning('Special rights were not opened in every organisation: ' . $error->getMessage());
+	}//end reportUnfinished()
 
 	/**
 	 * The line the step prints when it finished.
