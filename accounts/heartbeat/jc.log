@@ -969,3 +969,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T17:14:11Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:14:11Z jc-8 budget-stop n/a/98
 - 2026-12-27T17:14:11Z jc-8 run-end 1m reason:other: budget-stop week 98% stories:
+- 2026-12-27T17:18:02Z jc-3 end ConductionNL/dossiq#10353 twelve marker slices (PRs 10621-10631, 10638); reviews approved: shillinq#4650 #4661 #4663, planninq#1829, launchpad#4906, opencatalogi#4022, buildiq#2715; filinq#3317 fixed (15 exclusions restored)
+- 2026-12-27T17:20:05Z jc-3 run-end 42m reason:story-done-next-taken stories:ConductionNL/dossiq#10353 (reviews also: planninq#1830)
