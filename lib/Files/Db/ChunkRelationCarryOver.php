@@ -71,6 +71,25 @@ final class ChunkRelationCarryOver {
 			return $none;
 		}
 
+		$successors = self::successorsOf(current: $current);
+		$counts     = $none;
+		foreach ($previous as $chunk) {
+			$step = $this->carryOne(chunk: $chunk, successors: $successors);
+			$counts['moved']   += $step['moved'];
+			$counts['dropped'] += $step['dropped'];
+		}
+
+		return $counts;
+	}//end carry()
+
+	/**
+	 * The new chunk ids by identity, for the chunks that were written.
+	 *
+	 * @param Chunk[] $current The chunks written in place of the old ones.
+	 *
+	 * @return array<string, int> The new chunk id by identity.
+	 */
+	private static function successorsOf(array $current): array {
 		$successors = [];
 		foreach ($current as $chunk) {
 			if ((int) $chunk->getId() > 0) {
@@ -78,23 +97,30 @@ final class ChunkRelationCarryOver {
 			}
 		}
 
-		$moved   = 0;
-		$dropped = 0;
-		foreach ($previous as $chunk) {
-			$oldId = (int) $chunk->getId();
-			$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
-			if ($newId !== null && $newId !== $oldId) {
-				$moved += $this->move(from: $oldId, to: $newId);
-				continue;
-			}
+		return $successors;
+	}//end successorsOf()
 
-			if ($newId === null) {
-				$dropped += $this->dropUndecided(chunkId: $oldId);
-			}
+	/**
+	 * Move one old chunk's relations to its successor, or drop its undecided ones when it has none.
+	 *
+	 * @param Chunk              $chunk      The old chunk.
+	 * @param array<string, int> $successors The new chunk id by identity.
+	 *
+	 * @return array{moved: int, dropped: int} How many of its relations moved and how many went.
+	 */
+	private function carryOne(Chunk $chunk, array $successors): array {
+		$oldId = (int) $chunk->getId();
+		$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
+		if ($newId === null) {
+			return ['moved' => 0, 'dropped' => $this->dropUndecided(chunkId: $oldId)];
 		}
 
-		return ['moved' => $moved, 'dropped' => $dropped];
-	}//end carry()
+		if ($newId !== $oldId) {
+			return ['moved' => $this->move(from: $oldId, to: $newId), 'dropped' => 0];
+		}
+
+		return ['moved' => 0, 'dropped' => 0];
+	}//end carryOne()
 
 	/**
 	 * What makes a new chunk the same place as an old one: its index and its text.
