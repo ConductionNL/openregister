@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowTestRunControllerServices;
-use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
@@ -187,7 +186,7 @@ class FlowTestRunController extends Controller {
 	private function executeTestRun(string $flowId, array $flow): JSONResponse {
 		$origin = new FlowRunOrigin(items: $this->seedItemsParam(), startAt: $this->startAtParam());
 		$run    = $this->services->runner->executePass(
-			pass: new FlowRunPass(run: $this->queueTestRun(flowId: $flowId), flow: $flow, subject: new stdClass()),
+			pass: $this->testPass(flowId: $flowId, flow: $flow),
 			origin: $origin
 		);
 
@@ -206,11 +205,12 @@ class FlowTestRunController extends Controller {
 	 * FlowMcpToolProvider::runFlow().
 	 *
 	 * @param string $flowId The flow id.
+	 * @param array  $flow   The resolved flow definition.
 	 *
-	 * @return FlowRun The queued run.
+	 * @return FlowRunPass The pass over the queued run.
 	 */
-	private function queueTestRun(string $flowId): FlowRun {
-		return $this->services->runner->queueRun(
+	private function testPass(string $flowId, array $flow): FlowRunPass {
+		$run = $this->services->runner->queueRun(
 			flowId: $flowId,
 			options: new FlowRunQueueOptions(
 				subject: [],
@@ -220,7 +220,9 @@ class FlowTestRunController extends Controller {
 				user: $this->services->userSession->getUser()?->getUID()
 			)
 		);
-	}//end queueTestRun()
+
+		return new FlowRunPass(run: $run, flow: $flow, subject: new stdClass());
+	}//end testPass()
 
 	/**
 	 * The run context a `dryRun: true` request adds: `mode` set to `dry-run`; nothing for a plain test run.
