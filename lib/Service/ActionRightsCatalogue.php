@@ -83,17 +83,28 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 
 		$actions = [];
 		foreach ($names as $name) {
-			$name      = (string) $name;
-			$actions[] = [
-				'action' => $name,
-				'app' => self::APP,
-				'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
-				'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
-			];
+			$actions[] = self::entry(name: (string) $name, nodeRights: $nodeRights);
 		}
 
 		return $actions;
 	}//end actions()
+
+	/**
+	 * One action's catalogue entry: the node rights' description and node types when it declares them.
+	 *
+	 * @param string                              $name       The action.
+	 * @param array<string, array<string, mixed>> $nodeRights The node rights, by action.
+	 *
+	 * @return array{action: string, app: string, description: string, nodeTypes: array} The entry.
+	 */
+	private static function entry(string $name, array $nodeRights): array {
+		return [
+			'action' => $name,
+			'app' => self::APP,
+			'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
+			'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
+		];
+	}//end entry()
 
 	/**
 	 * Every action right with the groups that hold it.
