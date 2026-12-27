@@ -82,6 +82,17 @@ final class ArchivalRowExpiry {
 			return null;
 		}
 
+		return self::expiresAtOf(result: $result);
+	}//end expiryOf()
+
+	/**
+	 * The destruction date of a retention evaluation.
+	 *
+	 * @param array<string, mixed> $result The evaluation.
+	 *
+	 * @return DateTimeImmutable|null Null when it has none.
+	 */
+	private static function expiresAtOf(array $result): ?DateTimeImmutable {
 		// A schema that reads its destruction date from a property, on a row
 		// that leaves it empty, is NOT DUE: never swept now (#3552).
 		if (($result['expiresAt'] ?? null) === null) {
@@ -89,7 +100,7 @@ final class ArchivalRowExpiry {
 		}
 
 		return new DateTimeImmutable($result['expiresAt']);
-	}//end expiryOf()
+	}//end expiresAtOf()
 
 	/**
 	 * The retention evaluation of a row; null, logged, when it fails.

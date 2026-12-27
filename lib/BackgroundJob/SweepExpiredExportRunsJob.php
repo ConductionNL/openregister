@@ -115,6 +115,9 @@ class SweepExpiredExportRunsJob extends TimedJob {
 	/**
 	 * Sweep up to PASSES_PER_RUN batches, stopping at the first short one.
 	 *
+	 * A short pass means the backlog is drained; asking again would only
+	 * repeat an empty query.
+	 *
 	 * @return int|null How many runs were swept; null when a sweep failed.
 	 */
 	private function sweepPasses(): ?int {
@@ -124,11 +127,7 @@ class SweepExpiredExportRunsJob extends TimedJob {
 			if ($swept === null) {
 				return null;
 			}
-
 			$total += $swept;
-
-			// A short pass means the backlog is drained; asking again would
-			// only repeat an empty query.
 			if ($swept < ExportRunRecorder::SWEEP_BATCH) {
 				break;
 			}

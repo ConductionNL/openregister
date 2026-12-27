@@ -87,35 +87,32 @@ class BagRefreshJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$source = $this->configuredSource();
-		if ($source === null) {
+		if ($this->appConfig->getValueBool('openregister', self::CONFIG_ENABLED, false) === false) {
 			return;
 		}
 
+		$source = trim($this->appConfig->getValueString('openregister', BagLoadCommand::CONFIG_URL, ''));
+		if ($source === '') {
+			$this->logger->warning(message: '[BagRefreshJob] bag_bulk_enabled is on but bag_bulk_url is empty; nothing loaded');
+			return;
+		}
+
+		$this->load(source: $source);
+	}//end run()
+
+	/**
+	 * Load the BAG extract from the configured source and log the outcome.
+	 *
+	 * @param string $source The extract's URL or path.
+	 *
+	 * @return void
+	 */
+	private function load(string $source): void {
 		try {
 			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $source);
 			$this->logger->info(message: '[BagRefreshJob] BAG extract loaded', context: $counts);
 		} catch (Throwable $e) {
 			$this->logger->error(message: '[BagRefreshJob] BAG extract load failed: ' . $e->getMessage());
 		}
-	}//end run()
-
-	/**
-	 * The extract URL to load from; null when the refresh is off, or on without a URL (logged).
-	 *
-	 * @return string|null
-	 */
-	private function configuredSource(): ?string {
-		if ($this->appConfig->getValueBool('openregister', self::CONFIG_ENABLED, false) === false) {
-			return null;
-		}
-
-		$source = trim($this->appConfig->getValueString('openregister', BagLoadCommand::CONFIG_URL, ''));
-		if ($source === '') {
-			$this->logger->warning(message: '[BagRefreshJob] bag_bulk_enabled is on but bag_bulk_url is empty; nothing loaded');
-			return null;
-		}
-
-		return $source;
-	}//end configuredSource()
+	}//end load()
 }//end class

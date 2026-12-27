@@ -269,13 +269,27 @@ class DocumentBodyParser {
 			return;
 		}
 
+		$this->placeBlockText(kind: $kind, text: $text);
+	}//end placeText()
+
+	/**
+	 * Add a list item or a plain paragraph to the current section.
+	 *
+	 * @param ParagraphKind $kind The paragraph's kind, neither a title nor a heading.
+	 * @param string        $text The paragraph text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-lists-keep-their-items-levels-and-kind-req-docx-004
+	 */
+	private function placeBlockText(array $kind, string $text): void {
 		if ($kind['kind'] === 'list') {
 			$this->appendListItem(item: ['text' => $text, 'level' => $kind['level'], 'ordered' => $kind['ordered']], numId: $kind['numId']);
 			return;
 		}
 
 		$this->appendBlock(block: ['type' => 'paragraph', 'text' => $text]);
-	}//end placeText()
+	}//end placeBlockText()
 
 	/**
 	 * Read one table as rows of cell text, then its pictures as image blocks.

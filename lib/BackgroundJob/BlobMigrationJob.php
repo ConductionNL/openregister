@@ -212,16 +212,11 @@ class BlobMigrationJob extends TimedJob {
 	 * @return void
 	 */
 	private function migrateGroup(BlobMigrationRun $run, BlobGroup $group): void {
-		$pair = $this->resolveGroup(run: $run, group: $group);
-		if ($pair === null) {
+		$saved = $this->savedRows(run: $run, group: $group);
+		if ($saved === null) {
 			$run->skipped += count($group->rows);
 			return;
 		}
-
-		[$register, $schema] = $pair;
-		$run->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$saved = count($run->magicMapper->saveObjectsToRegisterSchemaTable(table: $table, objects: $this->objectsOf(group: $group)));
 
 		$context = ['file' => __FILE__, 'line' => __LINE__] + $group->ids() + ['count' => $saved];
 		$run->logger->info(message: '[BlobMigrationJob] Migrated group to magic table', context: $context);
@@ -230,15 +225,26 @@ class BlobMigrationJob extends TimedJob {
 	}//end migrateGroup()
 
 	/**
-	 * A group's blob rows as object arrays for its magic table.
+	 * Save one group's rows to its magic table, creating the table when needed.
 	 *
-	 * @param BlobGroup $group Rows of one register and schema
+	 * @param BlobMigrationRun $run   The running batch
+	 * @param BlobGroup        $group Rows of one register and schema
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return int|null How many rows were saved; null when the register or schema cannot be resolved.
 	 */
-	private function objectsOf(BlobGroup $group): array {
-		return array_map(fn (array $row): array => $this->blobRowToObjectArray(row: $row), $group->rows);
-	}//end objectsOf()
+	private function savedRows(BlobMigrationRun $run, BlobGroup $group): ?int {
+		$pair = $this->resolveGroup(run: $run, group: $group);
+		if ($pair === null) {
+			return null;
+		}
+
+		[$register, $schema] = $pair;
+		$run->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+		$objects = array_map(fn (array $row): array => $this->blobRowToObjectArray(row: $row), $group->rows);
+		$table   = new RegisterSchema(register: $register, schema: $schema);
+
+		return count($run->magicMapper->saveObjectsToRegisterSchemaTable(table: $table, objects: $objects));
+	}//end savedRows()
 
 	/**
 	 * The register and schema of a group, or null (with a warning) when either cannot be loaded.
