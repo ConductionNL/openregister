@@ -69,12 +69,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	private string $appName = AppIdentity::APP_ID;
 
 	/**
+	 * The declared vocabulary. It holds no state, so the service builds it itself.
+	 *
+	 * @var ConfigurationKeyRegistry
+	 */
+	private readonly ConfigurationKeyRegistry $registry;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftSetMapperInterface $sets      The draft sets.
 	 * @param ConfigurationDraftMapperInterface    $drafts    The pending values.
 	 * @param ConfigurationValueStore     $store     The live values.
-	 * @param ConfigurationKeyRegistry    $registry  The declared vocabulary.
 	 * @param IUserSession                $session   The current session.
 	 * @param IAppConfig                  $appConfig Nextcloud's app configuration.
 	 */
@@ -82,11 +88,10 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		private readonly ConfigurationDraftSetMapperInterface $sets,
 		private readonly ConfigurationDraftMapperInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly ConfigurationKeyRegistry $registry,
 		private readonly IUserSession $session,
 		private readonly IAppConfig $appConfig,
 	) {
-
+		$this->registry = new ConfigurationKeyRegistry();
 	}//end __construct()
 
 	/**
@@ -238,7 +243,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		$run     = new DraftStageRun(setUuid: $setUuid, change: $change);
 		$address = $change->address;
 
-		$run->live = $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey);
+		$run->live = $this->store->readAt(address: $address);
 		$existing  = $this->draftAt(run: $run);
 
 		if ($existing !== null) {
@@ -288,20 +293,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	private function createDraft(DraftStageRun $run): ConfigurationDraft {
 		$address = $run->change->address;
-
-		return $this->drafts->createFromArray(
-			[
-				'setUuid' => $run->setUuid,
-				'layer' => $address->layer,
-				'layerRef' => $address->layerRef,
-				'configKey' => $address->configKey,
-				'baseValue' => ['value' => $run->live->value],
-				'basePresent' => $run->live->present,
-				'draftValue' => ['value' => $run->change->value],
-				'removes' => $run->change->removes,
-				'createdBy' => $this->actor(),
-			]
-		);
+		$draft   = [
+			'setUuid' => $run->setUuid,
+			'layer' => $address->layer,
+			'layerRef' => $address->layerRef,
+			'configKey' => $address->configKey,
+			'baseValue' => ['value' => $run->live->value],
+			'basePresent' => $run->live->present,
+			'draftValue' => ['value' => $run->change->value],
+			'removes' => $run->change->removes,
+			'createdBy' => $this->actor(),
+		];
+		return $this->drafts->createFromArray($draft);
 
 	}//end createDraft()
 

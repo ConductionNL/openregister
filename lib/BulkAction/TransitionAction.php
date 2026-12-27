@@ -40,7 +40,6 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
-use OCP\IUser;
 use RuntimeException;
 
 /**
@@ -180,6 +179,18 @@ class TransitionAction implements TransitionActionInterface {
 			return $this->preview(step: $step, action: $action, current: $state['current']);
 		}
 
+		return $this->commit(step: $step, action: $action);
+	}//end apply()
+
+	/**
+	 * Make the move on one member.
+	 *
+	 * @param BulkStep $step   The member, the action's data and the actor.
+	 * @param string   $action The lifecycle action.
+	 *
+	 * @return BulkActionResult Applied, or failed with the engine's refusal.
+	 */
+	private function commit(BulkStep $step, string $action): BulkActionResult {
 		try {
 			$this->engine->transition(
 				objectId: $this->idOf(object: $step->object),
@@ -193,7 +204,7 @@ class TransitionAction implements TransitionActionInterface {
 		}
 
 		return BulkActionResult::applied();
-	}//end apply()
+	}//end commit()
 
 	/**
 	 * Whether the action is available to the actor on the member; nothing changes.
@@ -206,7 +217,7 @@ class TransitionAction implements TransitionActionInterface {
 	 */
 	private function preview(BulkStep $step, string $action, string $current): BulkActionResult {
 		try {
-			$available = $this->asActor(
+			$available = $this->access->asActor(
 				actor: $step->actor,
 				call: fn (): array => $this->engine->availableActions(objectId: $this->idOf(object: $step->object))
 			);
@@ -214,30 +225,30 @@ class TransitionAction implements TransitionActionInterface {
 			return BulkActionResult::failed(message: $exception->getMessage());
 		}
 
-		foreach ($available as $entry) {
-			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
-				return BulkActionResult::applied();
-			}
+		if (self::isAvailable(available: $available, action: $action) === true) {
+			return BulkActionResult::applied();
 		}
 
 		return BulkActionResult::failed(message: sprintf('"%s" is not available in state "%s"', $action, $current));
 	}//end preview()
 
 	/**
-	 * Run a call as the job's actor, or as the session user when the job has none.
+	 * Whether the action is among the available ones and not blocked.
 	 *
-	 * @param IUser|null $actor The actor.
-	 * @param callable   $call  The call.
+	 * @param array<int, array<string, mixed>> $available The available actions.
+	 * @param string                           $action    The lifecycle action.
 	 *
-	 * @return array<int, array<string, mixed>> What the call answered.
+	 * @return bool
 	 */
-	private function asActor(?IUser $actor, callable $call): array {
-		if ($actor === null) {
-			return $call();
+	private static function isAvailable(array $available, string $action): bool {
+		foreach ($available as $entry) {
+			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
+				return true;
+			}
 		}
 
-		return $this->access->objects->runAs($actor, $call);
-	}//end asActor()
+		return false;
+	}//end isAvailable()
 
 	/**
 	 * The member's current lifecycle state and the state the action leads to.
@@ -251,11 +262,10 @@ class TransitionAction implements TransitionActionInterface {
 	 * @return array{current: string, target: string}
 	 */
 	private function lifecycleState(ObjectEntity $object, string $action): array {
-		try {
-			// Read without RBAC or multitenancy: only the lifecycle declaration
-			// is read; the engine checks the actor's rights on the member.
-			$schema = $this->access->schemas->find((string)$object->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (\Throwable) {
+		// Read without RBAC or multitenancy: only the lifecycle declaration
+		// is read; the engine checks the actor's rights on the member.
+		$schema = $this->access->schemaOf(object: $object);
+		if ($schema === null) {
 			return ['current' => '', 'target' => ''];
 		}
 

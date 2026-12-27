@@ -79,13 +79,7 @@ final class FlowWebhookTokens {
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function carryTokens(array $nodes, array $stored): array {
-		$tokens = [];
-		foreach ($stored as $node) {
-			if (self::isWebhookNode(node: $node) === true && trim((string)($node['config']['token'] ?? '')) !== '') {
-				$tokens[(string)$node['id']] = (string)$node['config']['token'];
-			}
-		}
-
+		$tokens = self::storedTokens(stored: $stored);
 		foreach ($nodes as $position => $node) {
 			if (self::isWebhookNode(node: $node) === true && isset($tokens[(string)$node['id']]) === true) {
 				$config = (array)($node['config'] ?? []);
@@ -96,4 +90,22 @@ final class FlowWebhookTokens {
 
 		return $nodes;
 	}//end carryTokens()
+
+	/**
+	 * The tokens of the stored webhook nodes, by node id.
+	 *
+	 * @param array<int, mixed> $stored The stored nodes.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function storedTokens(array $stored): array {
+		$tokens = [];
+		foreach ($stored as $node) {
+			if (self::isWebhookNode(node: $node) === true && trim((string)($node['config']['token'] ?? '')) !== '') {
+				$tokens[(string)$node['id']] = (string)$node['config']['token'];
+			}
+		}
+
+		return $tokens;
+	}//end storedTokens()
 }//end class

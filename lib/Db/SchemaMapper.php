@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use Closure;
 use DateTime;
 use Exception;
@@ -701,11 +702,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function filterByOrganisation(IQueryBuilder $qb, bool $multitenancy): void {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 	}//end filterByOrganisation()
 
@@ -1957,23 +1960,40 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function schemasInProbeOrder(array $probes, array $found): array {
-		[$entities, $rows] = $found;
 		$schemas = [];
 		foreach ($probes as $probe) {
-			$id = $probe['id'];
-			if (isset($entities[$id]) === true) {
-				$schemas[$id] = $entities[$id];
-				continue;
-			}
-
-			if (($rows[$id] ?? null) !== null) {
-				$schemas[$id] = Schema::fromRow($rows[$id]);
-				$this->rowCache->keepEntity(row: $rows[$id], entity: $schemas[$id]);
+			$schema = $this->probedSchema(found: $found, id: $probe['id']);
+			if ($schema !== null) {
+				$schemas[$probe['id']] = $schema;
 			}
 		}
 
 		return $schemas;
 	}//end schemasInProbeOrder()
+
+	/**
+	 * The schema found for one probed id: the cached entity, else one built from the
+	 * fetched row (and kept in the row cache), else null when neither has it.
+	 *
+	 * @param array{0: array, 1: array} $found The cached entities and the fetched rows, by id.
+	 * @param int|string                $id    The probed id.
+	 *
+	 * @return Schema|null The schema, or null when the id was not found.
+	 */
+	private function probedSchema(array $found, int|string $id): ?Schema {
+		[$entities, $rows] = $found;
+		if (isset($entities[$id]) === true) {
+			return $entities[$id];
+		}
+
+		if (($rows[$id] ?? null) === null) {
+			return null;
+		}
+
+		$schema = Schema::fromRow($rows[$id]);
+		$this->rowCache->keepEntity(row: $rows[$id], entity: $schema);
+		return $schema;
+	}//end probedSchema()
 
 	/**
 	 * The whole stored rows with the given ids, keyed by id, each stored in the row cache.
@@ -2215,13 +2235,9 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function listSchemas(ListQuery $query, SchemaSearchConditions $search, bool $multitenancy): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
 		$everyRow = self::asksEveryRow(query: $query, search: $search);
-		$remembered = null;
-		if ($everyRow === true) {
-			$remembered = $this->findCache->all(multitenancy: $multitenancy);
-		}
-
+		$remembered = $this->rememberedSchemas(everyRow: $everyRow, multitenancy: $multitenancy);
 		if ($remembered !== null) {
-			return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
+			return $remembered;
 		}
 
 		$qb = $this->searchedListQuery(query: $query, search: $search);
@@ -2234,6 +2250,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $schemas;
 	}//end listSchemas()
+
+	/**
+	 * The schemas this request already read in full, when the list asks for every row.
+	 *
+	 * @param bool $everyRow     Whether the list asks for every row, unfiltered.
+	 * @param bool $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return Schema[]|null The remembered schemas, or null when none apply.
+	 */
+	private function rememberedSchemas(bool $everyRow, bool $multitenancy): ?array {
+		if ($everyRow === false) {
+			return null;
+		}
+
+		$remembered = $this->findCache->all(multitenancy: $multitenancy);
+		if ($remembered === null) {
+			return null;
+		}
+
+		return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
+	}//end rememberedSchemas()
 
 	/**
 	 * The list query for a page of schemas, narrowed by the search conditions when there are any.

@@ -54,45 +54,52 @@ class Version1Date20251107160000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$updated = false;
 
 		$output->info(message: '📄 Adding UUID column to file_texts table...');
 
-		if ($schema->hasTable('openregister_file_texts') === true) {
-			$table = $schema->getTable('openregister_file_texts');
-
-			// Add UUID column if it doesn't exist.
-			if ($table->hasColumn('uuid') === false) {
-				$table->addColumn(
-					'uuid',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 36,
-						'comment' => 'Unique identifier for external referencing',
-					]
-				);
-
-				// Add index for UUID lookups.
-				if ($table->hasIndex('file_texts_uuid_idx') === false) {
-					$table->addIndex(['uuid'], 'file_texts_uuid_idx');
-				}
-
-				$output->info(message: '✅ Added UUID column to file_texts table');
-				$updated = true;
-			}
-
-			if ($table->hasColumn('uuid') === true) {
-				$output->info(message: 'ℹ️  UUID column already exists in file_texts table');
-			}//end if
-		}//end if
-
-		if ($updated === false) {
+		if ($schema->hasTable('openregister_file_texts') === false) {
 			return $schema;
+		}
+
+		$table = $schema->getTable('openregister_file_texts');
+		$this->addUuidColumn(table: $table, output: $output);
+
+		if ($table->hasColumn('uuid') === true) {
+			$output->info(message: 'ℹ️  UUID column already exists in file_texts table');
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the uuid column and its lookup index when the table lacks the column.
+	 *
+	 * @param mixed   $table  The file_texts table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addUuidColumn(mixed $table, IOutput $output): void {
+		if ($table->hasColumn('uuid') === true) {
+			return;
+		}
+
+		$table->addColumn(
+			'uuid',
+			Types::STRING,
+			[
+				'notnull' => false,
+				'length'  => 36,
+				'comment' => 'Unique identifier for external referencing',
+			]
+		);
+
+		if ($table->hasIndex('file_texts_uuid_idx') === false) {
+			$table->addIndex(['uuid'], 'file_texts_uuid_idx');
+		}
+
+		$output->info(message: '✅ Added UUID column to file_texts table');
+	}//end addUuidColumn()
 
 	/**
 	 * Post-migration actions

@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
@@ -32,7 +33,7 @@ use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
  *
  * @spec openspec/specs/archivering-vernietiging/spec.md
  */
-class RetentionAnnotationValidator {
+class RetentionAnnotationValidator implements RetentionDeclarationCheckInterface {
 
 	/**
 	 * The key of the declared properties inside `x-openregister-retention`.
@@ -54,6 +55,7 @@ class RetentionAnnotationValidator {
 	 *
 	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $annotation, array $properties): array {
 		if ($annotation === null) {
 			return [];

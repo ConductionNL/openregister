@@ -153,13 +153,22 @@ class ProblemDetailsMiddleware extends Middleware {
 			return false;
 		}
 
+		return $this->isOwnApiPath();
+	}//end qualifies()
+
+	/**
+	 * Whether the request is on the API and not on a standard protocol path that keeps its own error form.
+	 *
+	 * @return bool True for an own API path.
+	 */
+	private function isOwnApiPath(): bool {
 		$path = $this->request->getPathInfo();
 		if (is_string($path) === false || str_contains($path, self::API_PATH_MARKER) === false) {
 			return false;
 		}
 
 		return StandardProtocolPaths::matches(path: $path) === false;
-	}//end qualifies()
+	}//end isOwnApiPath()
 
 	/**
 	 * The problem details form of an error body, or null when the body is a list.
@@ -178,16 +187,26 @@ class ProblemDetailsMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = $this->problems->build(
+		return array_merge($this->problemMembers(data: $data, status: $status), $data);
+	}//end problemFor()
+
+	/**
+	 * The standard problem members for an error body.
+	 *
+	 * @param array<array-key, mixed> $data   The error body.
+	 * @param int                     $status The response status.
+	 *
+	 * @return array<array-key, mixed> The type, title, status, detail and instance members.
+	 */
+	private function problemMembers(array $data, int $status): array {
+		return $this->problems->build(
 			statement: new ProblemStatement(
 				status: $status,
 				title: (self::TITLES[$status] ?? 'Error'),
 				description: new ProblemDescription(detail: $this->detailOf(data: $data), instance: $this->instance())
 			)
 		);
-
-		return array_merge($problem, $data);
-	}//end problemFor()
+	}//end problemMembers()
 
 	/**
 	 * The explanation an error body already gives, from `message` or else `error`.

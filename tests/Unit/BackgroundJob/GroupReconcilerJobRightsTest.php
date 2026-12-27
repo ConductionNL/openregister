@@ -97,7 +97,6 @@ class GroupReconcilerJobRightsTest extends TestCase {
 		$sources = new GroupDeclarationSources(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), $config);
 		$reconciler = new GroupReconciler(
 			$sources,
-			new RbacGroupCollector(),
 			new GroupProvisioner($groups, new NullLogger()),
 			new NullLogger(),
 			new GroupRightsReconciler(

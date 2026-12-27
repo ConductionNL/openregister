@@ -63,7 +63,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   This class is a multi-provider LLM router that
  *   must reference OpenAI, Ollama, and Fireworks config/chat classes plus the streaming
  *   infrastructure (StreamYieldChannel, StreamingToolInstanceWrapper, MissingFeatureException).

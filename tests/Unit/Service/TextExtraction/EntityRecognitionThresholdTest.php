@@ -49,6 +49,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
+ * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
+ * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @uses \OCA\OpenRegister\Db\EntityRelation
  * @uses \OCA\OpenRegister\Db\GdprEntity
  * @uses \OCA\OpenRegister\Files\Db\Chunk

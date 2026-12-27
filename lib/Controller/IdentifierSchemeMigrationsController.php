@@ -93,8 +93,19 @@ class IdentifierSchemeMigrationsController extends Controller {
 			return $refusal;
 		}
 
+		return $this->started(schemaId: $id);
+	}//end create()
+
+	/**
+	 * Start the migration on one schema and answer 202, or why it did not start.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return JSONResponse 202 with the run; 409 while another runs, 404 for no such schema, 400 for a bad request.
+	 */
+	private function started(int $schemaId): JSONResponse {
 		try {
-			$run = $this->migrations->start($this->migrationRequest(schemaId: $id));
+			$run = $this->migrations->start($this->migrationRequest(schemaId: $schemaId));
 		} catch (IdentifierSchemeMigrationRunningException $e) {
 			return new JSONResponse(['error' => $e->getMessage(), 'running' => $e->getRunning()], Http::STATUS_CONFLICT);
 		} catch (DoesNotExistException) {
@@ -104,7 +115,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 		}
 
 		return new JSONResponse($run, Http::STATUS_ACCEPTED);
-	}//end create()
+	}//end started()
 
 	/**
 	 * The migration the request asks for on one schema, started by the current user.

@@ -201,23 +201,37 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	private static function foundScopes(array $rows): array {
 		$found = ['app' => [], 'register' => [], 'schema' => []];
 		foreach ($rows as $row) {
-			foreach ($row['apps'] as $app) {
-				$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', value: $app, label: $app));
-			}
-
-			$register = strtolower($row['register']);
-			if ($register !== '') {
-				$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', value: $register, label: $row['registerTitle']));
-			}
-
-			$schema = strtolower($row['slug']);
-			if ($schema !== '') {
-				$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', value: $schema, label: $row['title']));
-			}
-		}//end foreach
+			$found = self::withRow(found: $found, row: $row);
+		}
 
 		return $found;
 	}//end foundScopes()
+
+	/**
+	 * The scopes found so far plus one row's apps, register and schema; the first label of each scope stays.
+	 *
+	 * @param array<string, array<string, array<string, string>>> $found The scopes found so far, by kind (app, register, schema) and value.
+	 * @param array<string, mixed>                                $row   One readable schema row.
+	 *
+	 * @return array<string, array<string, array<string, string>>> The scopes by kind and value.
+	 */
+	private static function withRow(array $found, array $row): array {
+		foreach ($row['apps'] as $app) {
+			$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', value: $app, label: $app));
+		}
+
+		$register = strtolower($row['register']);
+		if ($register !== '') {
+			$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', value: $register, label: $row['registerTitle']));
+		}
+
+		$schema = strtolower($row['slug']);
+		if ($schema !== '') {
+			$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', value: $schema, label: $row['title']));
+		}
+
+		return $found;
+	}//end withRow()
 
 	/**
 	 * Whether the current user may read a schema; a check that throws answers no.

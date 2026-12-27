@@ -398,7 +398,7 @@ class ReferentialIntegrityServiceCoverageTest extends TestCase {
 		$analysis = DeletionAnalysis::empty();
 
 		// Should not call any mapper methods
-		$this->objectMapper->expects($this->never())->method('findAcrossAllSources');
+		$this->objectMapper->expects($this->never())->method('findAcross');
 		$this->objectMapper->expects($this->never())->method('deleteObjects');
 
 		$this->service->applyDeletionActions(

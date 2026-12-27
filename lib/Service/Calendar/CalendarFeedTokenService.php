@@ -152,15 +152,14 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 * @return CalendarFeedToken The stamped draft, not yet saved.
 	 */
 	private function stampedDraft(FeedTokenMint $mint, string $token): CalendarFeedToken {
-		$draft     = $mint->draft;
-		$scopeType = self::scopeTypeOf(draft: $draft);
-		$scopeId   = self::scopeIdOf(draft: $draft);
-		$userId    = self::principalOf(userId: $mint->userId);
-		$now       = new DateTime();
+		$draft  = $mint->draft;
+		$scope  = self::scopeOf(draft: $draft);
+		$userId = self::principalOf(userId: $mint->userId);
+		$now    = new DateTime();
 		$draft->setToken(self::storedForm(token: $token));
 		$draft->setUserId($userId);
-		$draft->setScopeType($scopeType);
-		$draft->setScopeId($scopeId);
+		$draft->setScopeType($scope['type']);
+		$draft->setScopeId($scope['id']);
 		$draft->setCreatedAt($now);
 		$draft->setExpiresAt(self::expiryOf(now: $now, ttlSeconds: $this->lifetimeOf(ttlSeconds: $mint->ttlSeconds)));
 		$draft->setRevokedAt(null);
@@ -168,6 +167,19 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 
 		return $draft;
 	}//end stampedDraft()
+
+	/**
+	 * The draft's checked scope: its type first, then the schema or view it covers.
+	 *
+	 * @param CalendarFeedToken $draft The token being minted.
+	 *
+	 * @return array{type: string, id: string}
+	 *
+	 * @throws InvalidArgumentException When the scope type is unknown or the scope id is empty.
+	 */
+	private static function scopeOf(CalendarFeedToken $draft): array {
+		return ['type' => self::scopeTypeOf(draft: $draft), 'id' => self::scopeIdOf(draft: $draft)];
+	}//end scopeOf()
 
 	/**
 	 * The draft's scope type, refusing anything but a schema or a view.

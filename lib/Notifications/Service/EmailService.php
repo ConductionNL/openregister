@@ -48,6 +48,19 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 class EmailService implements EmailServiceInterface {
 
 	/**
+	 * The Mail app's messages from one sender address in one user's accounts, at most 200.
+	 *
+	 * The mail_recipients.type=0 is "from"; mail_recipients.email is the address.
+	 */
+	private const SENDER_MESSAGES_SQL = 'SELECT mb.account_id, m.id AS message_id
+                     FROM *PREFIX*mail_messages m
+                     JOIN *PREFIX*mail_recipients r ON r.message_id = m.id AND r.type = 0
+                     JOIN *PREFIX*mail_mailboxes mb ON mb.id = m.mailbox_id
+                     JOIN *PREFIX*mail_accounts ma ON ma.id = mb.account_id
+                     WHERE LOWER(r.email) = LOWER(?) AND ma.user_id = ?
+                     LIMIT 200';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param EmailLinkMapperInterface $emailLinkMapper Email link mapper.
@@ -351,15 +364,7 @@ class EmailService implements EmailServiceInterface {
 	 * @return array<int, string> List of "{accountId}/{messageId}" identifiers.
 	 */
 	private function messageIdsFromSenderForUser(string $sender, string $userId): array {
-		// The mail_recipients.type=0 is "from"; mail_recipients.email is the address.
-		$sql = 'SELECT mb.account_id, m.id AS message_id
-                     FROM *PREFIX*mail_messages m
-                     JOIN *PREFIX*mail_recipients r ON r.message_id = m.id AND r.type = 0
-                     JOIN *PREFIX*mail_mailboxes mb ON mb.id = m.mailbox_id
-                     JOIN *PREFIX*mail_accounts ma ON ma.id = mb.account_id
-                     WHERE LOWER(r.email) = LOWER(?) AND ma.user_id = ?
-                     LIMIT 200';
-		$stmt = $this->mailApp->db->prepare($sql);
+		$stmt = $this->mailApp->db->prepare(self::SENDER_MESSAGES_SQL);
 		$stmt->execute([$sender, $userId]);
 		$ids = [];
 		while (($row = $stmt->fetch()) !== false) {

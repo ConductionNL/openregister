@@ -53,11 +53,11 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface              $schemas Where the schema lives.
-	 * @param ShippedConfigurationGuard $guard   The baseline and the reset rules.
+	 * @param ShippedPartReset                   $resets  The baseline and the reset rules.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ShippedConfigurationGuard $guard,
+		private readonly ShippedPartReset $resets,
 	) {
 	}//end __construct()
 
@@ -83,7 +83,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 			return $this->previewShape(entity: $entity, preview: ['applicable' => false, 'reason' => $refusal, 'path' => $path]);
 		}
 
-		$preview = $this->guard->previewPartReset(request: new ResetRequest(slug: $slug, live: $this->live(schema: $entity), path: $path));
+		$preview = $this->resets->previewPartReset(request: new ResetRequest(slug: $slug, live: $this->live(schema: $entity), path: $path));
 
 		return $this->previewShape(entity: $entity, preview: (['path' => $path] + $preview));
 	}//end preview()
@@ -147,12 +147,12 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 */
 	private function resetPart(Schema $schema, string $path): array {
 		$slug = (string)($schema->getSlug() ?? '');
-		$result = $this->guard->resetToBaseline(slug: $slug, live: $this->live(schema: $schema), path: $path, record: false);
+		$result = $this->resets->resetToBaseline(slug: $slug, live: $this->live(schema: $schema), path: $path, record: false);
 		if ($result['applied'] === true) {
 			(new SchemaPartWriter())->write(schema: $schema, leaf: new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: $result['to']));
 			$this->schemas->update($schema);
 
-			$this->guard->recordPartReset(slug: $slug, reset: new PartReset(path: $path, from: $result['from'], to: $result['to']));
+			$this->resets->recordPartReset(slug: $slug, reset: new PartReset(path: $path, from: $result['from'], to: $result['to']));
 		}
 
 		return $result;

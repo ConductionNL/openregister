@@ -91,28 +91,33 @@ final class RedactionPdfRouteReader {
 		// (leave the stream as it is), not an error.
 		set_error_handler(static fn (): bool => true);
 		try {
-			$out = preg_replace_callback(
-				'/stream\r?\n(.*?)\r?\n?endstream/s',
-				static function (array $match): string {
-					$decoded = gzuncompress($match[1]);
-					if ($decoded === false) {
-						$decoded = gzinflate($match[1]);
-					}
-
-					if ($decoded === false) {
-						return $match[0];
-					}
-
-					return "stream\n" . $decoded . "\nendstream";
-				},
-				$bytes
-			);
+			$out = preg_replace_callback('/stream\r?\n(.*?)\r?\n?endstream/s', self::inflatedStream(...), $bytes);
 		} finally {
 			restore_error_handler();
 		}
 
 		return ($out ?? $bytes);
 	}//end inflated()
+
+	/**
+	 * One matched stream inflated (zlib, then raw deflate), or as it was when it is neither.
+	 *
+	 * @param array<int, string> $match The whole stream, and its data.
+	 *
+	 * @return string
+	 */
+	private static function inflatedStream(array $match): string {
+		$decoded = gzuncompress($match[1]);
+		if ($decoded === false) {
+			$decoded = gzinflate($match[1]);
+		}
+
+		if ($decoded === false) {
+			return $match[0];
+		}
+
+		return "stream\n" . $decoded . "\nendstream";
+	}//end inflatedStream()
 
 	/**
 	 * Every indirect object, keyed by its number and generation.

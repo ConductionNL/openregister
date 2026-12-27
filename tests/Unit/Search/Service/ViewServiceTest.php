@@ -236,7 +236,7 @@ class ViewServiceTest extends TestCase {
 	/**
 	 * Regression test for #1947: ViewMapper::insert() MUST stamp the active
 	 * organisation UUID onto created views so that subsequent findAll() /
-	 * find() calls (which apply applyOrganisationFilter) can locate them.
+	 * find() calls (which apply applyOrganisationScope) can locate them.
 	 *
 	 * At the service layer the mapper is mocked, so we simulate what
 	 * ViewMapper::insert → setOrganisationOnCreate() does: it sets the
@@ -247,7 +247,7 @@ class ViewServiceTest extends TestCase {
 	 * Root cause: ViewMapper was missing OrganisationMapper + IAppConfig
 	 * injections, so MultiTenancyTrait::setOrganisationOnCreate() silently
 	 * skipped the org-stamp on every insert. Views were stored with NULL
-	 * organisation and then invisible to applyOrganisationFilter queries.
+	 * organisation and then invisible to applyOrganisationScope queries.
 	 *
 	 * @return void
 	 */

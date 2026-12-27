@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * REQ-EXP-001: a schema save with a valid expiry block passes; an unknown
@@ -64,7 +65,7 @@ final class SchemaExpiryValidationTest extends TestCase {
 	 * @return ArchivalDeclarationRefusals
 	 */
 	private function refusals(): ArchivalDeclarationRefusals {
-		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class));
+		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class), retention: new RetentionAnnotationValidator());
 	}//end refusals()
 
 	/**

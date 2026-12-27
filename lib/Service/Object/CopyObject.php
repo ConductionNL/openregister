@@ -228,14 +228,10 @@ class CopyObject {
 	 *
 	 * @return string|null
 	 */
-	private function rowRefusal(ObjectRelation $row, ObjectOperationsInterface $objects): ?string {
-		$origin = $row->getOrigin();
-		if ($origin === ObjectRelation::ORIGIN_SPLIT || $origin === ObjectRelation::ORIGIN_DERIVE) {
-			return 'It records where the source came from, which is not true of the copy.';
-		}
-
-		if ($origin === ObjectRelation::ORIGIN_PROSE) {
-			return 'It belongs to a text on the source.';
+	private function rowRefusal(ObjectRelation $row, ObjectOperationsInterface $objects): string|null {
+		$originRefusal = self::originRefusal(origin: $row->getOrigin());
+		if ($originRefusal !== null) {
+			return $originRefusal;
 		}
 
 		if ($row->getKind() !== ObjectRelation::KIND_OBJECT || $this->mayReadTarget(row: $row, objects: $objects) === true) {
@@ -244,6 +240,25 @@ class CopyObject {
 
 		return 'You may not read the linked object.';
 	}//end rowRefusal()
+
+	/**
+	 * Why a row of this origin is not copied, or null when its origin allows it.
+	 *
+	 * @param string|null $origin The row's origin.
+	 *
+	 * @return string|null
+	 */
+	private static function originRefusal(string|null $origin): string|null {
+		if ($origin === ObjectRelation::ORIGIN_SPLIT || $origin === ObjectRelation::ORIGIN_DERIVE) {
+			return 'It records where the source came from, which is not true of the copy.';
+		}
+
+		if ($origin === ObjectRelation::ORIGIN_PROSE) {
+			return 'It belongs to a text on the source.';
+		}
+
+		return null;
+	}//end originRefusal()
 
 	/**
 	 * Whether the caller may read the object a row links to.

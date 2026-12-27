@@ -103,7 +103,7 @@ final class MapperTenancyPortPinTest extends TestCase {
 	#[DataProvider('mappers')]
 	public function testEveryTenancyCheckGoesThroughThePort(string $class, string $table): void {
 		$source = (string)file_get_contents((string)(new ReflectionClass($class))->getFileName());
-		$checks = ['applyOrganisationFilter', 'setOrganisationOnCreate', 'verifyOrganisationAccess', 'verifyRbacPermission'];
+		$checks = ['applyOrganisationScope', 'setOrganisationOnCreate', 'verifyOrganisationAccess', 'verifyRbacPermission'];
 		$called = 0;
 		foreach ($checks as $check) {
 			$this->assertDoesNotMatchRegularExpression(

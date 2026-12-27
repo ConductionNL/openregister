@@ -203,12 +203,24 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 		}
 
 		foreach (['expiresIn', 'delay'] as $key) {
-			$duration = trim((string)($config[$key] ?? ''));
-			if ($duration !== '' && str_contains($duration, '{{') === false && $this->requests->after(duration: $duration) === null) {
-				throw new UnexpectedValueException($this->l10n->t('"%s" is not a duration this flow can read.', [$duration]));
-			}
+			$this->refuseUnreadableDuration(duration: trim((string)($config[$key] ?? '')));
 		}
 	}//end validateConfig()
+
+	/**
+	 * Refuse a literal duration this flow cannot read; an empty one or a template is left for the run.
+	 *
+	 * @param string $duration The trimmed duration as configured.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the duration is set, not a template, and unreadable.
+	 */
+	private function refuseUnreadableDuration(string $duration): void {
+		if ($duration !== '' && str_contains($duration, '{{') === false && $this->requests->after(duration: $duration) === null) {
+			throw new UnexpectedValueException($this->l10n->t('"%s" is not a duration this flow can read.', [$duration]));
+		}
+	}//end refuseUnreadableDuration()
 
 	/**
 	 * Wait out the delay, then send one invitation per item and put the outcome on the item.

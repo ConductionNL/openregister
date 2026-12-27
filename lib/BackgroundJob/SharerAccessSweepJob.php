@@ -108,18 +108,31 @@ class SharerAccessSweepJob extends TimedJob {
 
 		$ended = 0;
 		foreach ($this->sharerAccess->allViews(owner: $owner) as $view) {
-			try {
-				$object = $this->objectOf(view: $view);
-			} catch (Throwable $e) {
-				// A lookup that failed says nothing about access; the next run tries again.
-				continue;
-			}
-
-			$ended += $this->sharerAccess->endStaleViews(object: $object, views: [$view]);
+			$ended += $this->endIfStale(view: $view);
 		}
 
 		return $ended;
 	}//end sweep()
+
+	/**
+	 * End one view when its sharer no longer has access.
+	 *
+	 * @param IShare $view The view.
+	 *
+	 * @return int The number of views ended: 0 or 1.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 */
+	private function endIfStale(IShare $view): int {
+		try {
+			$object = $this->objectOf(view: $view);
+		} catch (Throwable $e) {
+			// A lookup that failed says nothing about access; the next run tries again.
+			return 0;
+		}
+
+		return $this->sharerAccess->endStaleViews(object: $object, views: [$view]);
+	}//end endIfStale()
 
 	/**
 	 * The object whose folder a view shows, or null when the folder or the object is gone.

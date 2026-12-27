@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -64,11 +65,11 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 				$this->createMock(EntityEventsInterface::class),
 			])
-			->onlyMethods(array_merge(['applyOrganisationFilter'], $stubbed))
+			->onlyMethods(array_merge(['applyOrganisationScope'], $stubbed))
 			->getMock();
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
-			function (IQueryBuilder $qb, string $columnName='organisation', bool $allowNullOrg=false, string $tableAlias='', bool $multiTenancyEnabled=true): void {
-				$this->filters[] = $multiTenancyEnabled;
+		$mapper->method('applyOrganisationScope')->willReturnCallback(
+			function (IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
+				$this->filters[] = $options->multiTenancyEnabled;
 			}
 		);
 
@@ -86,6 +87,8 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 			'select(*) from(openregister_configurations) where(eq(source_url, :p0)) orderBy(created, DESC) setMaxResults(1) executeQuery()',
 			$this->sql(0)
 		);
+		$this->assertSame(['https://example.org/c.json', IQueryBuilder::PARAM_STR], $this->params[':p0'], 'the asked URL is bound');
+		$this->assertSame('https://example.org/d.json', $this->params[':p1'][0]);
 		$this->assertSame([true, false], $this->filters, 'a system lookup is not organisation-scoped');
 	}//end testASourceUrlFindsItsNewestConfigurationOrNone()
 
