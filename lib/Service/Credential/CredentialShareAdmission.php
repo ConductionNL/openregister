@@ -106,8 +106,8 @@ final readonly class CredentialShareAdmission {
 	}//end sharedPrincipalAdmits()
 
 	/**
-	 * The share list a credential holds for an acting identity: null when no share check is wired,
-	 * the credential has no shares, or there is no acting identity.
+	 * The share list a credential holds for an acting identity: null when there is no acting
+	 * identity, or no shares (see sharesOf()).
 	 *
 	 * @param array<string, mixed> $data The credential's serialised data.
 	 * @param string|null          $uid  The acting identity, null when unauthenticated.
@@ -115,13 +115,28 @@ final readonly class CredentialShareAdmission {
 	 * @return array<mixed>|null The non-empty share list, or null.
 	 */
 	private function sharesFor(array $data, ?string $uid): ?array {
+		if ($uid === null) {
+			return null;
+		}
+
+		return $this->sharesOf(data: $data);
+	}//end sharesFor()
+
+	/**
+	 * The share list of a credential, or null when it has none or no share check is wired.
+	 *
+	 * @param array<string, mixed> $data The credential's serialised data.
+	 *
+	 * @return array<mixed>|null The non-empty share list, or null.
+	 */
+	private function sharesOf(array $data): ?array {
 		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
-		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === [] || $uid === null) {
+		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === []) {
 			return null;
 		}
 
 		return $sharedWith;
-	}//end sharesFor()
+	}//end sharesOf()
 
 	/**
 	 * Whether a per-object GRANT admits the acting identity (Guard 1d).
