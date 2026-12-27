@@ -253,21 +253,33 @@ class ConfigurationBundleService {
 
 		$listed = [];
 		foreach ($this->bindings->findByBundle(bundle: $bundle) as $binding) {
-			$subject = (string)$binding->getSubject();
-			$overrides = $this->overridesOf(subject: $subject, carried: $carried);
-
-			$listed[] = [
-				'subject' => $subject,
-				'subjectType' => $binding->getSubjectType(),
-				'boundBy' => $binding->getCreatedBy(),
-				'overriding' => ($overrides !== []),
-				'overrides' => $overrides,
-			];
+			$listed[] = $this->bindingEntry(binding: $binding, carried: $carried);
 		}
 
 		return $listed;
 
 	}//end bindingsOf()
+
+	/**
+	 * Describe one bound subject, and the bundle values it overrides.
+	 *
+	 * @param ConfigurationBinding $binding The binding.
+	 * @param string[]             $carried The keys the bundle carries.
+	 *
+	 * @return array<string, mixed> The subject, its type, who bound it and its overrides.
+	 */
+	private function bindingEntry(ConfigurationBinding $binding, array $carried): array {
+		$subject   = (string)$binding->getSubject();
+		$overrides = $this->overridesOf(subject: $subject, carried: $carried);
+
+		return [
+			'subject' => $subject,
+			'subjectType' => $binding->getSubjectType(),
+			'boundBy' => $binding->getCreatedBy(),
+			'overriding' => ($overrides !== []),
+			'overrides' => $overrides,
+		];
+	}//end bindingEntry()
 
 	/**
 	 * Every bundle that exists, with what it carries and who follows it.

@@ -62,6 +62,7 @@ final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarat
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
+	#[\Override]
 	public function storedSchema(): ?Schema {
 		if ($this->storedSchema === null) {
 			return null;
@@ -85,6 +86,7 @@ final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarat
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function warnsOnUnlinkableNotificationActions(): bool {
 		if ($this->warnsOnUnlinkable === null) {
 			return false;
