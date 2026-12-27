@@ -283,3 +283,5 @@
 - 2026-12-25T21:00:40Z cb-4 run-end 6m reason:other: account week usage 99% (USAGE row 51 min old, so ignorable by the letter, but the account is almost out); assigned PRs checked, their reds are inherited from main and tracked in #17141/#17088; review queue empty stories:
 2026-12-27T22:58:33Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:07:52Z cb-4 end ConductionNL/shillinq#4436 PR 4842 opened; humaniq#1838 closed
+- 2026-12-27T23:07:52Z cb-4 run-end 25m reason:other: session wrapped after one story and one close stories:ConductionNL/shillinq#4436,ConductionNL/humaniq#1838
