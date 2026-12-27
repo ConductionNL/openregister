@@ -790,8 +790,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T12:14:54Z bb-4 end ConductionNL/versioniq#1207 slice DismissedAdvisories spec PR opened; approved hermiq#2804
 - 2026-12-27T12:14:54Z bb-4 run-end 17m reason:other: slice PR opened, next specs left for the next run stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2804
 2026-12-27T12:18:29Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:32:48Z bb-3 end ConductionNL/planninq#1741 slices #1818 #1819 #1820; versioniq#1207 #1281 #1283; pipelinq#5946 #6104; integriq#5523 #5526
 - 2026-12-27T12:28:53Z bb-6 end ConductionNL/larpinq#1453 five coverage slices (#1522 #1523 #1524 #1525 #1527)
 - 2026-12-27T12:28:53Z bb-6 run-end 10m reason:other: five slices opened, clock shows early; story kept free for next slice stories:ConductionNL/larpinq#1453,ConductionNL/openregister#17011
 2026-12-27T12:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:46:33Z bb-3 run-end 45m reason:other: used the run on 10 reviews and 14 slice PRs, queue empty at the end stories:ConductionNL/integriq#5523,ConductionNL/pipelinq#5946,ConductionNL/versioniq#1207,ConductionNL/planninq#1741
