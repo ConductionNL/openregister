@@ -1757,3 +1757,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T21:30:51Z dd-6 end ConductionNL/openregister#18558 number bounds cleared on type change, PR #19241 into feature/refactoring; #17037 coverage slice PR #19245 (register-detail linked, admin-settings push scenarios tested, section-link and detection tests linked), drift story #19257 opened; closed #17577 (done on feature/refactoring); .github#1272 moved to in-review (built by #1266); reviews approved: #19249 #19251 #19250 #19256 #19259 #19267 #19270
 - 2026-12-27T21:30:51Z dd-6 run-end 42m reason:other: review queue empty and 45-minute budget nearly used after two story PRs and seven reviews stories:ConductionNL/openregister#18558,ConductionNL/openregister#17037,ConductionNL/openregister#17577,ConductionNL/.github#1272
 2026-12-27T21:27:49Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19263 reviewed: APPROVE
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19264 reviewed: APPROVE
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19015 labelled status:in-review (test PR #19242)
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#16963 no slice left: every unit above McCabe 5 has an open PR; moved to status:in-review
+2026-12-27T21:59:00Z dd-2 end ConductionNL/opencatalogi#3921 PR #4030, OAI-PMH @spec tags point at the living spec
+2026-12-27T21:59:00Z dd-2 end ConductionNL/keepiq#2556 PR #2690, an OS lock locks every unlocked account
+2026-12-27T21:59:00Z dd-2 end ConductionNL/portaliq#5355 in progress on feature/5355/client-environment-users (e08b212): broker, consent, actions, endpoints, page; staff settings and Playwright next
+- 2026-12-27T21:59:00Z dd-2 run-end 39m reason:other: under 6 minutes left after pushing the portaliq milestone, claim kept with progress comment stories:ConductionNL/openregister#19263,ConductionNL/openregister#19264,ConductionNL/openregister#16963,ConductionNL/opencatalogi#3921,ConductionNL/keepiq#2556,ConductionNL/portaliq#5355
