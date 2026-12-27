@@ -58,6 +58,7 @@ final class DatatypeConstraintTest extends TestCase {
 			'a JSON integer is a decimal'     => ['5 , 2.5 , 1e3 , "x"', 'xsd:decimal', ['x']],
 			'a decimal is not an integer'     => ['5 , 2.5', 'xsd:integer', ['2.5']],
 			'an ill-formed integer'           => ['"5a"^^xsd:integer', 'xsd:integer', ['5a']],
+			'a byte out of range'             => ['"300"^^xsd:byte , "-5"^^xsd:byte , "c"^^xsd:byte', 'xsd:byte', ['300', 'c']],
 			'a boolean'                       => ['true , "yes"^^xsd:boolean', 'xsd:boolean', ['yes']],
 		];
 	}//end cases()

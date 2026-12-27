@@ -139,6 +139,10 @@ final class ValueRangeConstraint implements ConstraintComponent {
 			return $this->compareNumbers(value: (string)$term['value'], bound: (string)$bound['value']);
 		}
 
+		if (in_array($kind, ['date', 'dateTime', 'time'], true) === true) {
+			return $this->compareTemporal(value: (string)$term['value'], bound: (string)$bound['value'], kind: $kind);
+		}
+
 		return (strcmp((string)$term['value'], (string)$bound['value']) <=> 0);
 	}//end compare()
 
@@ -157,6 +161,39 @@ final class ValueRangeConstraint implements ConstraintComponent {
 
 		return ((float)$value <=> (float)$bound);
 	}//end compareNumbers()
+
+	/**
+	 * Compare two dates, times or dateTimes on the timeline. A value with a
+	 * timezone and one without do not compare (XSD leaves the order open), so
+	 * they give null.
+	 *
+	 * @param string $value The value's lexical form.
+	 * @param string $bound The bound's lexical form.
+	 * @param string $kind  date, dateTime or time.
+	 *
+	 * @return int|null
+	 */
+	private function compareTemporal(string $value, string $bound, string $kind): ?int {
+		$zone = '/(Z|[+-]\d{2}:\d{2})$/';
+		if ((preg_match($zone, $value) === 1) !== (preg_match($zone, $bound) === 1)) {
+			return null;
+		}
+
+		$prefix = '';
+		if ($kind === 'time') {
+			$prefix = '1972-12-31T';
+		}
+
+		try {
+			$utc   = new \DateTimeZone('UTC');
+			$left  = new \DateTimeImmutable($prefix.$value, $utc);
+			$right = new \DateTimeImmutable($prefix.$bound, $utc);
+		} catch (\Exception) {
+			return null;
+		}
+
+		return ($left <=> $right);
+	}//end compareTemporal()
 
 	/**
 	 * What a datatype compares as: "number", the ordered type's local name, or null.

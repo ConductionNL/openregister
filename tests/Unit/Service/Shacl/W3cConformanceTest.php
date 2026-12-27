@@ -65,8 +65,6 @@ final class W3cConformanceTest extends TestCase {
 		'property/datatype-003.ttl'           => 'expects sh:or, a component of lane L3',
 		'path/path-strange-001.ttl'           => 'a path node that is both an IRI and a list is not compiled the way the suite expects yet (lane L2 follow-up)',
 		'path/path-strange-002.ttl'           => 'a path node that is both an IRI and a list is not compiled the way the suite expects yet (lane L2 follow-up)',
-		'node/minInclusive-003.ttl'           => 'dateTime values with a timezone offset are compared by lexical form, not on the timeline yet (lane L2 follow-up)',
-		'property/datatype-ill-formed.ttl'    => 'the value ranges of the XSD integer subtypes are not checked yet (lane L2 follow-up)',
 	];
 
 	private const MF = 'http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#';

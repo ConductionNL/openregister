@@ -75,6 +75,7 @@ final class StringConstraintsTest extends TestCase {
 			'minInclusive on numbers'   => ['1 , 2 , 2.5 , "x"', 'sh:minInclusive 2', ['1', 'x']],
 			'minExclusive on numbers'   => ['2 , 3', 'sh:minExclusive 2', ['2']],
 			'maxExclusive on dates'     => ['"2026-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , "2027-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , 5', 'sh:maxExclusive "2026-12-31"^^<http://www.w3.org/2001/XMLSchema#date>', ['2027-01-01', '5']],
+			'dateTimes on the timeline'  => ['"2026-01-01T12:00:00+02:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> , "2026-01-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> , "2026-01-01T12:00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime>', 'sh:minInclusive "2026-01-01T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>', ['2026-01-01T09:00:00Z', '2026-01-01T12:00:00']],
 			'maxInclusive refuses IRIs' => ['ex:i , 10', 'sh:maxInclusive 10', ['http://example.org/i']],
 			'languageIn from a list'    => ['"a"@nl , "b"@nl-BE , "c"@en , "d" , "e"@NL', 'sh:languageIn ( "nl" "fr" )', ['c', 'd']],
 			'languageIn with a wildcard' => ['"a"@de , "b"', 'sh:languageIn ( "*" )', ['b']],

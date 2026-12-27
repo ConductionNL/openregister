@@ -62,6 +62,24 @@ final class DatatypeConstraint implements ConstraintComponent {
 	];
 
 	/**
+	 * The XSD integer subtypes with their bounds; null is unbounded.
+	 */
+	private const INTEGER_RANGES = [
+		'byte'               => [-128, 127],
+		'short'              => [-32768, 32767],
+		'int'                => [-2147483648, 2147483647],
+		'long'               => [null, null],
+		'unsignedByte'       => [0, 255],
+		'unsignedShort'      => [0, 65535],
+		'unsignedInt'        => [0, 4294967295],
+		'unsignedLong'       => [0, null],
+		'nonNegativeInteger' => [0, null],
+		'positiveInteger'    => [1, null],
+		'nonPositiveInteger' => [null, 0],
+		'negativeInteger'    => [null, -1],
+	];
+
+	/**
 	 * The datatypes that satisfy each other for a JSON number.
 	 */
 	private const LENIENT = ['integer', 'decimal', 'double', 'float'];
@@ -151,7 +169,12 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * @return bool
 	 */
 	private function wellFormed(string $lexical, string $datatype): bool {
-		$pattern = (self::LEXICAL[str_replace(self::XSD, '', $datatype)] ?? null);
+		$local = str_replace(self::XSD, '', $datatype);
+		if (isset(self::INTEGER_RANGES[$local]) === true && str_starts_with($datatype, self::XSD) === true) {
+			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
+		}
+
+		$pattern = (self::LEXICAL[$local] ?? null);
 		if ($pattern === null) {
 			return true;
 		}
@@ -166,4 +189,22 @@ final class DatatypeConstraint implements ConstraintComponent {
 
 		return true;
 	}//end wellFormed()
+
+	/**
+	 * Whether an integer lexical form lies within an integer subtype's bounds.
+	 *
+	 * @param string                         $lexical The lexical form.
+	 * @param array{0: int|null, 1: int|null} $range   The bounds.
+	 *
+	 * @return bool
+	 */
+	private function inRange(string $lexical, array $range): bool {
+		if (preg_match(self::LEXICAL['integer'], $lexical) !== 1) {
+			return false;
+		}
+
+		$number = (float)$lexical;
+
+		return ($range[0] === null || $number >= $range[0]) && ($range[1] === null || $number <= $range[1]);
+	}//end inRange()
 }//end class
