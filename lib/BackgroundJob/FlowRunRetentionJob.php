@@ -176,13 +176,22 @@ class FlowRunRetentionJob extends TimedJob {
 		// Pass 2 — each flow that declares its own period, shorter or longer.
 		$swept += $this->sweepOverrides(overriding: $overriding, defaultDays: $defaultDays);
 
-		if ($swept > 0) {
-			$this->logger->info(
-				message: '[FlowRunRetention] Swept ' . $swept . ' expired flow run(s).',
-				context: ['retentionDays' => $defaultDays, 'overrides' => count($overrideIds)]
-			);
-		}
+		$this->reportSwept(swept: $swept, context: ['retentionDays' => $defaultDays, 'overrides' => count($overrideIds)]);
 	}//end run()
+
+	/**
+	 * Log how many runs were swept, when any were.
+	 *
+	 * @param int                  $swept   How many runs were swept.
+	 * @param array<string, mixed> $context The retention period and the number of overriding flows.
+	 *
+	 * @return void
+	 */
+	private function reportSwept(int $swept, array $context): void {
+		if ($swept > 0) {
+			$this->logger->info(message: '[FlowRunRetention] Swept ' . $swept . ' expired flow run(s).', context: $context);
+		}
+	}//end reportSwept()
 
 	/**
 	 * The flows that declare their own retention period; null, logged, when they cannot be listed.
@@ -269,10 +278,7 @@ class FlowRunRetentionJob extends TimedJob {
 		$days = $flow->effectiveRetentionDays(defaultDays: $defaultDays);
 
 		try {
-			$uuids = $this->runs->deleteTerminalOlderThan(
-				cutoff: new DateTime('-' . $days . ' days'),
-				flowId: (string)$flow->getUuid()
-			);
+			$uuids = $this->runs->deleteTerminalOlderThan(cutoff: new DateTime('-' . $days . ' days'), flowId: (string)$flow->getUuid());
 			return $this->purgeSteps(uuids: $uuids);
 		} catch (Throwable $e) {
 			$this->logger->warning(
