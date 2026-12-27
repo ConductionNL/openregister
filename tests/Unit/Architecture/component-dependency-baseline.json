@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -166,7 +166,6 @@
   "lib/BackgroundJob/AutoTransitionJob.php -> lib/BackgroundJob/Support/ActorForwardingServices.php",
   "lib/BackgroundJob/BlobMigrationRun.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/ExternalGrantLapseJob.php -> lib/Service/Rbac/RbacChecks.php",
-  "lib/BackgroundJob/SharerAccessSweepJob.php -> lib/Service/Rbac/SharerFolderAccess.php",
   "lib/BackgroundJob/SourceRecordRecomputeJob.php -> lib/BackgroundJob/ActorForwardedJob.php",
   "lib/BackgroundJob/SourceRecordRecomputeJob.php -> lib/BackgroundJob/Support/ActorForwardingServices.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/MagicMapperInterface.php",
@@ -299,7 +298,6 @@
   "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/RequiredWhenListener.php -> lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Listener/SchemaAnnotatedDeclarationChecks.php -> lib/Db/SchemaMapper/AdvisoryAnnotationChecks.php",
-  "lib/Listener/SharerViewsEndWithUserListener.php -> lib/Service/Rbac/SharerFolderAccess.php",
   "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLink.php",

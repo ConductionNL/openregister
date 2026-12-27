@@ -623,6 +623,7 @@ final class CoreServiceBindings {
 		DefinitionWriteRightsInterface::class => DefinitionWriteRights::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface::class => \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface::class => DefinitionWriteRights::class,
 		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
 		DenyResolverInterface::class => DenyResolver::class,
