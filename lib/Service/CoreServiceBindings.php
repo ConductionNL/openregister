@@ -425,6 +425,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
 		DocumentStoreInterface::class => File\DocumentStore::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface::class => \OCA\OpenRegister\Service\Form\FormPayloadFindings::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface::class => File\FolderManagementHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface::class => File\FolderManagementHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedNodesInterface::class => File\FolderManagementHandler::class,
@@ -525,6 +526,7 @@ final class CoreServiceBindings {
 		MdiIconSvgInterface::class => MdiIconSvg::class,
 		// The settings area reads and stores the accent folding choice through Core's port.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface::class => \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointsInterface::class => \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints::class,
 		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
 		ReferenceFinderInterface::class => RelationIndexReferenceFinder::class,
@@ -768,6 +770,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface::class => ViewerReachResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface::class => \OCA\OpenRegister\Service\Rbac\ViewShareResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
+		// The organisations an example set finds, creates and removes (Configuration asks).
+		\OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class => \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
