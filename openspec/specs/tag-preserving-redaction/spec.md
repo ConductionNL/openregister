@@ -151,6 +151,7 @@ than that it failed.
 - **GIVEN** an untagged PDF redacted with the pre-change pipeline and the same PDF redacted with structure preservation available
 - **WHEN** the two outputs are compared
 - **THEN** the redacted bytes MUST be identical (structure preservation is inert for untagged input)
+- @e2e exclude a byte comparison no screen can show; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testUntaggedOutputByteStable (an untagged PDF redacted with the option absent, false and true gives the same bytes three times; an output that changes when preservation is on makes it fail)
 
 #### Scenario: Untagged input reports preservation as not applicable
 
