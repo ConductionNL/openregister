@@ -194,3 +194,20 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T23:10:47Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:24:00Z ag-1 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL write=WRITE
+2026-12-26T23:39:13Z ag-7 end reviews 30 posted: 26 APPROVE, 2 FIXED (buildiq#2660, buildiq#2655), 1 CHANGES (shillinq#4433 surface is 26 tools, not 24); opened pipelinq#5853 (sortable headers a11y)
+- 2026-12-26T23:39:13Z ag-7 run-end 41m reason:other: review queue worked for the whole run; stopped near the 45-minute mark stories:ConductionNL/pipelinq#5853
+- 2026-12-26T23:42:31Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:50:13Z ag-8 end ConductionNL/filinq#3189 closed after its last slices merged into feature/test-coverage; 13 reviews (11 approve, 2 fixed)
+- 2026-12-26T23:50:13Z ag-8 run-end 39m reason:other: review queue fully claimed by other workers and remaining assigned stories locked by other ag workers stories:ConductionNL/filinq#3189
+2026-12-26T23:50:23Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:52:42Z ag-1 end reviews: pipelinq#5835, keepiq#2527, integriq#5387, portaliq#5439 approved; closed filinq#3189; decidiq#3238 progress note (Motion/Amendment schemas not in register)
+- 2026-12-26T23:52:42Z ag-1 run-end 32m reason:other: review queue empty after claims lost to other workers, coverage slice found spec gap stories:ConductionNL/filinq#3189,ConductionNL/decidiq#3238
+- 2026-12-26T23:53:10Z ag-4 end reviews: buildiq#2669,pipelinq#5843,buildiq#2667,buildiq#2668,filinq#3218,learniq#3667,learniq#3668(FIXED),thematiq#3843,thematiq#3844,opencatalogi#3965
+- 2026-12-26T23:53:10Z ag-4 run-end ~35m reason:other: review queue worked, remaining PRs claimed by other workers stories:none
+- 2026-12-26T23:56:22Z ag-5 end ConductionNL/decidiq#3238 slice PR #3320 (repair step scenario link); accepted portaliq#5465
+- 2026-12-26T23:56:22Z ag-5 run-end 12m reason:other: tool blocks by the session safety check on pushes slowed the run; no free ready story fit beyond one slice stories:ConductionNL/decidiq#3238,ConductionNL/portaliq#5465
+2026-12-26T23:30:55Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:58:19Z ag-2 end ConductionNL/integriq#5160 PR 5396 into feature/test-coverage (scenario links, new counts test); uncommitted last slice (sync run counts test) not pushed
+- 2026-12-26T23:58:19Z ag-2 run-end 28m reason:other: a tool call was refused by the session safety check mid-run stories:ConductionNL/portaliq#5266,ConductionNL/integriq#5160,ConductionNL/learniq#3655
+2026-12-27T00:04:05Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:12:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
