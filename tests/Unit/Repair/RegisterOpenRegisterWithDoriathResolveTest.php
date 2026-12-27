@@ -16,19 +16,20 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * No class means no service; a class the server cannot hand out is a warning, not a crash.
- *
- * @covers \OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
 
 	/**

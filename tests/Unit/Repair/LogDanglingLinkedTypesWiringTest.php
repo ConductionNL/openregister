@@ -28,15 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Repair\LogDanglingLinkedTypes;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Repair\LogDanglingLinkedTypes
- */
+#[CoversClass(\OCA\OpenRegister\Repair\LogDanglingLinkedTypes::class)]
 final class LogDanglingLinkedTypesWiringTest extends TestCase {
 
 	/**

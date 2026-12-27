@@ -21,14 +21,14 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Repair\ReportUnpublishedSchedules;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An on-disk schedule with no publisher is logged, not run.
- *
- * @covers \OCA\OpenRegister\Repair\ReportUnpublishedSchedules
  */
+#[CoversClass(\OCA\OpenRegister\Repair\ReportUnpublishedSchedules::class)]
 class ReportUnpublishedSchedulesTest extends TestCase {
 	/**
 	 * Run the step against one app with one schedule.
