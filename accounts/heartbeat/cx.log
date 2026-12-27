@@ -1294,3 +1294,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T21:55:27Z cx-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16961,ConductionNL/openregister#16965,ConductionNL/openregister#18065
 2026-12-27T22:24:27Z cx-3 end ConductionNL/shillinq#4336 OpenSpec change and the English rename of IntegralCostPrice pushed on feature/4336/wmo-cost-price-wired (59c97d0), duplicate calculator removal next; portaliq#5383 PR #5681 opened; openregister#16961 slice PR #19303; review APPROVE openregister#19291
 - 2026-12-27T22:24:27Z cx-3 run-end 45m reason:other: time used, story continues next run stories:ConductionNL/openregister#19291,ConductionNL/portaliq#5383,ConductionNL/openregister#16961,ConductionNL/shillinq#4336
+2026-12-27T22:10:25Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:12:07Z cx-2 end ConductionNL/openregister#16965 seven parameter-list slices into feature/refactoring: PRs #19294 #19302 #19309 #19313 #19316 #19317 #19323 (#19321 closed, duplicate of #19295); reviewed keepiq#2698 (approved)
+- 2026-12-27T22:12:07Z cx-2 run-end 41m reason:other: 45-minute budget nearly used after seven slices and one review stories:ConductionNL/openregister#16965
+2026-12-27T22:14:57Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
