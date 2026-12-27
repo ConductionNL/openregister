@@ -44,7 +44,6 @@ final class CatalogPortCallersTest extends TestCase {
 	public static function callers(): array {
 		return [
 			'ApplicationRegister' => [\OCA\OpenRegister\AppHost\Scheduling\ApplicationRegister::class],
-			'CalculationsController' => [\OCA\OpenRegister\Controller\CalculationsController::class],
 			'CalculationsControllerServices' => [\OCA\OpenRegister\Controller\Support\CalculationsControllerServices::class],
 			'EntityRelationsMappers' => [\OCA\OpenRegister\Controller\Support\EntityRelationsMappers::class],
 			'SeedAppVirtualSchemas' => [\OCA\OpenRegister\Repair\SeedAppVirtualSchemas::class],

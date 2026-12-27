@@ -235,6 +235,19 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		$slug = (string)($schema->getSlug() ?? '');
+		return array_replace($nodes, $this->administeredConditionNodes(slug: $slug, configuration: $configuration));
+	}//end conditionNodes()
+
+	/**
+	 * The condition nodes of a schema's administered validations, by rule id.
+	 *
+	 * @param string               $slug          The schema slug.
+	 * @param array<string, mixed> $configuration The schema's configuration block.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function administeredConditionNodes(string $slug, array $configuration): array {
+		$nodes = [];
 		foreach ($this->annotationOf(configuration: $configuration, key: AdministeredValidations::ANNOTATION) ?? [] as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
 				$id = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
@@ -243,7 +256,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		return $nodes;
-	}//end conditionNodes()
+	}//end administeredConditionNodes()
 
 	/**
 	 * One annotation of a configuration block, or null when it is absent or not an object.

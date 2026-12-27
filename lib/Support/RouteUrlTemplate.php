@@ -69,10 +69,7 @@ final class RouteUrlTemplate {
 			return $urls->linkToRoute($route, $params);
 		}
 
-		$placeholders = [];
-		foreach (array_keys($values) as $index) {
-			$placeholders[] = self::PLACEHOLDER_STEM.sprintf('%02d', ($index + 1));
-		}
+		$placeholders = self::placeholdersFor(values: $values);
 
 		try {
 			$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
@@ -80,15 +77,68 @@ final class RouteUrlTemplate {
 			return $urls->linkToRoute($route, $params);
 		}
 
+		return (self::filled(template: $template, values: $values) ?? $urls->linkToRoute($route, $params));
+	}//end link()
+
+	/**
+	 * The template with each placeholder replaced by its value, or null when a placeholder does
+	 * not occur exactly once in it.
+	 *
+	 * Each placeholder is replaced once, never inside a value already put in (strtr).
+	 *
+	 * @param string       $template The generated URL with placeholders.
+	 * @param list<string> $values   The values, in placeholder order.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private static function filled(string $template, array $values): ?string {
+		$placeholders = self::placeholdersFor(values: $values);
+		if (self::eachOccursOnce(template: $template, placeholders: $placeholders) === false) {
+			return null;
+		}
+
+		return strtr($template, array_combine($placeholders, $values));
+	}//end filled()
+
+	/**
+	 * One numbered placeholder per value, in order.
+	 *
+	 * @param array<int, mixed> $values The values to stand in for.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private static function placeholdersFor(array $values): array {
+		$placeholders = [];
+		foreach (array_keys($values) as $index) {
+			$placeholders[] = self::PLACEHOLDER_STEM.sprintf('%02d', ($index + 1));
+		}
+
+		return $placeholders;
+	}//end placeholdersFor()
+
+	/**
+	 * Whether every placeholder occurs exactly once in the template, so replacing it is safe.
+	 *
+	 * @param string       $template     The generated URL with placeholders.
+	 * @param list<string> $placeholders The placeholders.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private static function eachOccursOnce(string $template, array $placeholders): bool {
 		foreach ($placeholders as $placeholder) {
 			if (substr_count($template, $placeholder) !== 1) {
-				return $urls->linkToRoute($route, $params);
+				return false;
 			}
 		}
 
-		// Each placeholder is replaced once, never inside a value already put in (strtr).
-		return strtr($template, array_combine($placeholders, $values));
-	}//end link()
+		return true;
+	}//end eachOccursOnce()
 
 	/**
 	 * The values as strings, in order, or null when one is not copied into a

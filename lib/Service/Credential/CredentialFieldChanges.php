@@ -56,16 +56,29 @@ final class CredentialFieldChanges {
 			throw new CredentialAccessDeniedException(message: 'A field update names no field.');
 		}
 
-		foreach ([...array_keys($set), ...$unset] as $name) {
-			if (is_string($name) === false || trim($name) === '') {
-				throw new CredentialAccessDeniedException(message: 'A field name must be a non-empty string.');
-			}
-		}
+		self::refuseBadNames(names: [...array_keys($set), ...$unset]);
 
 		if (array_intersect(array_keys($set), $unset) !== []) {
 			throw new CredentialAccessDeniedException(message: 'A field cannot be both set and unset.');
 		}
 	}//end __construct()
+
+	/**
+	 * Refuse a field name that is not a non-empty string.
+	 *
+	 * @param array<int, mixed> $names The names set and unset.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a name is empty or not a string.
+	 */
+	private static function refuseBadNames(array $names): void {
+		foreach ($names as $name) {
+			if (is_string($name) === false || trim($name) === '') {
+				throw new CredentialAccessDeniedException(message: 'A field name must be a non-empty string.');
+			}
+		}
+	}//end refuseBadNames()
 
 	/**
 	 * The names of the fields set, for an audit line; never their values.

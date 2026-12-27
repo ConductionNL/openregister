@@ -68,20 +68,11 @@ final class AutomationOutcome {
 	 */
 	public static function fromRecord(AutomationRecord $record): array {
 		$isNotification = ($record->getKind() === AutomationRecord::KIND_NOTIFICATION);
-		$kind           = self::KIND_LIFECYCLE;
-		if ($isNotification === true) {
-			$kind = self::KIND_NOTIFICATION;
-		}
-
-		$outcome = [
-			'kind'    => $kind,
+		$outcome        = [
+			'kind'    => self::kindOf(isNotification: $isNotification),
 			'key'     => (string)$record->getAutomationKey(),
 			'at'      => $record->getRecordedAt()?->format(DateTime::ATOM),
-			'subject' => [
-				'register' => $record->getRegisterId(),
-				'schema'   => $record->getSchemaId(),
-				'id'       => $record->getObjectUuid(),
-			],
+			'subject' => self::subjectOf(record: $record),
 			'outcome' => self::outcome(record: $record),
 			'reason'  => self::reason(record: $record),
 		];
@@ -92,6 +83,36 @@ final class AutomationOutcome {
 
 		return $outcome;
 	}//end fromRecord()
+
+	/**
+	 * The kind word of a record: a notification, else a lifecycle action.
+	 *
+	 * @param bool $isNotification Whether the record is a notification's.
+	 *
+	 * @return string
+	 */
+	private static function kindOf(bool $isNotification): string {
+		if ($isNotification === true) {
+			return self::KIND_NOTIFICATION;
+		}
+
+		return self::KIND_LIFECYCLE;
+	}//end kindOf()
+
+	/**
+	 * The object a record is about: its register, schema and id.
+	 *
+	 * @param AutomationRecord $record The stored record.
+	 *
+	 * @return array{register: mixed, schema: mixed, id: mixed}
+	 */
+	private static function subjectOf(AutomationRecord $record): array {
+		return [
+			'register' => $record->getRegisterId(),
+			'schema'   => $record->getSchemaId(),
+			'id'       => $record->getObjectUuid(),
+		];
+	}//end subjectOf()
 
 	/**
 	 * The outcome word: a lifecycle action that succeeded is `done`; every

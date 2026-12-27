@@ -133,42 +133,28 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 */
 	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
 		$entries = $context->getEntries();
-		if ($this->anyStoredAside(entries: $entries) === false) {
+		$stubs   = array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry));
+		if (count($stubs) === 0) {
 			return $context;
 		}
 
 		$store    = $this->deferredEntryStore();
-		$restored = [];
-		foreach ($entries as $entry) {
-			$full = $this->restoredEntry(store: $store, entry: $entry);
-			if ($full !== null) {
-				$restored[] = $full;
-			}
-		}
+		$restored = array_map(fn (array $entry): ?array => $this->restoredEntry(entry: $entry, store: $store), $entries);
 
-		return $context->withEntries(entries: $restored);
+		return $context->withEntries(entries: array_values(array_filter($restored, static fn (?array $entry): bool => $entry !== null)));
 	}//end withEntriesStoredAside()
 
 	/**
-	 * Whether any entry travels as a stub.
+	 * One entry as the listeners get it: itself when it was kept inline, else the full entry read back.
 	 *
-	 * @param array<int, array<string, mixed>> $entries The entries as the job received them.
+	 * A stored-aside entry that cannot be read back is logged and gives null, so it is skipped.
 	 *
-	 * @return bool
-	 */
-	private function anyStoredAside(array $entries): bool {
-		return count(array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry))) > 0;
-	}//end anyStoredAside()
-
-	/**
-	 * One entry as the job runs it: itself, or the full entry a stub stands for; null, logged, when that cannot be read.
-	 *
-	 * @param DeferredEntryStore|null $store The store entries were set aside in.
-	 * @param array<string, mixed>    $entry The entry as the job received it.
+	 * @param array<string, mixed>    $entry The entry as queued.
+	 * @param DeferredEntryStore|null $store Where stored-aside entries are kept.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function restoredEntry(?DeferredEntryStore $store, array $entry): ?array {
+	private function restoredEntry(array $entry, ?DeferredEntryStore $store): ?array {
 		if ($this->isStoredAside(entry: $entry) === false) {
 			return $entry;
 		}
