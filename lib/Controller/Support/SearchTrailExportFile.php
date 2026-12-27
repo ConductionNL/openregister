@@ -162,16 +162,27 @@ final class SearchTrailExportFile {
 			fputcsv($output, SpreadsheetCell::csvRow(row: array_map(static fn ($cell) => self::csvCell(cell: $cell), $row)));
 		}
 
-		rewind($output);
-		$csv = stream_get_contents($output);
-		fclose($output);
+		return self::readAndClose(stream: $output);
+	}//end csv()
 
-		if ($csv === false) {
+	/**
+	 * The whole content of a written stream, which is closed afterwards; empty when it cannot be read.
+	 *
+	 * @param resource $stream The stream.
+	 *
+	 * @return string The content.
+	 */
+	private static function readAndClose($stream): string {
+		rewind($stream);
+		$content = stream_get_contents($stream);
+		fclose($stream);
+
+		if ($content === false) {
 			return '';
 		}
 
-		return $csv;
-	}//end csv()
+		return $content;
+	}//end readAndClose()
 
 	/**
 	 * A CSV cell, with an array or object flattened to a JSON string.

@@ -223,7 +223,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('live-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('live-1');
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame('Object is not deleted', $response->getData()['error']);
@@ -242,7 +242,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('live-arch');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('live-arch');
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('SCHEMA_ARCHIVAL_IMMUTABLE', $response->getData()['error']);
@@ -260,7 +260,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('trash-arch');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-arch');
 
 		$this->assertSame(403, $response->getStatus());
 		$data = $response->getData();
@@ -280,7 +280,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('trash-plain');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-plain');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertTrue($response->getData()['success']);
@@ -340,7 +340,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturnCallback(static fn (...$args): ObjectEntity => $rows[$args[0]]);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroyMultiple();
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 		$data = $response->getData();
 
 		$this->assertSame(200, $response->getStatus());
