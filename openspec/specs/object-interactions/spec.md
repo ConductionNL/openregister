@@ -1379,12 +1379,14 @@ collection it was filed under.
 - **GIVEN** a platform surface listing comment sources
 - **WHEN** it renders an app's collection
 - **THEN** the app's display name and icon are shown
+- @e2e exclude the listing surface is Nextcloud core's comments UI, not an OpenRegister screen; the name and icon OpenRegister hands it are covered by tests/Unit/Service/CommentsCollectionCatalogTest.php::testEachCollectionCarriesTheAppsNameAndIcon (phpunit)
 
 #### Scenario: the collection grants nothing
 
 - **GIVEN** a user who may not read an object
 - **WHEN** they read comments through that app's collection
 - **THEN** they see none
+- @e2e exclude covered by tests/Unit/Listener/CommentsEntityListenerAppCollectionsTest.php::testAnObjectTheUserMayNotReadIsRefusedByEveryCollection (phpunit) (an object the user's find cannot read is refused by every collection, the app's and the legacy one)
 
 ### Requirement: The record page shows one Follow control
 
