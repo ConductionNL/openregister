@@ -91,14 +91,41 @@ final class OutsideVaultReader {
 			return $this->values[$cacheKey];
 		}
 
-		$token = $this->token(connection: $connection, reference: $reference);
-		$data  = $this->call(
+		$value = $this->valueIn(data: $this->secretData(connection: $connection, reference: $reference), reference: $reference);
+		$this->values[$cacheKey] = $value;
+		return $this->values[$cacheKey];
+	}//end read()
+
+	/**
+	 * The secret data stored at a reference's path, read with the connection's token.
+	 *
+	 * @param OutsideVaultConnection $connection The vault connection.
+	 * @param VaultReference         $reference  The path and key.
+	 *
+	 * @return array<mixed> The vault's answer.
+	 *
+	 * @throws CredentialUpstreamException When the vault cannot be reached or refuses.
+	 */
+	private function secretData(OutsideVaultConnection $connection, VaultReference $reference): array {
+		return $this->call(
 			connection: $reference->connection,
 			method: 'get',
 			url: $connection->address().'/v1/'.$connection->mount.'/data/'.$reference->path,
-			options: ['headers' => ['X-Vault-Token' => $token, 'Accept' => 'application/json']]
+			options: ['headers' => ['X-Vault-Token' => $this->token(connection: $connection, reference: $reference), 'Accept' => 'application/json']]
 		);
+	}//end secretData()
 
+	/**
+	 * The value a reference's key holds in the vault's answer, as a string.
+	 *
+	 * @param array<mixed>   $data      The vault's answer.
+	 * @param VaultReference $reference The path and key.
+	 *
+	 * @return string The value.
+	 *
+	 * @throws CredentialUpstreamException When the answer holds no string or number under the key.
+	 */
+	private function valueIn(array $data, VaultReference $reference): string {
 		$value = ($data['data']['data'][$reference->key] ?? null);
 		if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
 			$this->logger->warning(
@@ -108,9 +135,8 @@ final class OutsideVaultReader {
 			throw new CredentialUpstreamException('The outside vault holds no value for this reference.');
 		}
 
-		$this->values[$cacheKey] = (string) $value;
-		return $this->values[$cacheKey];
-	}//end read()
+		return (string) $value;
+	}//end valueIn()
 
 	/**
 	 * The token to read with: the connection's token, or one from an AppRole login made once per request.
