@@ -1272,6 +1272,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PurposeBoundTables[.]php$'
@@ -3896,7 +3900,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Fetch/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/JsonSchema/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Objecttypen/[^/]*$'
+        - type: directory
+          value: 'lib/Service/SchemaImport/OpenApi/[^/]*$'
         - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
@@ -4137,6 +4145,8 @@ deptrac:
           value: 'lib/Service/Sharing/SharePrincipalDeriverInterface[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
+        - type: directory
+          value: 'lib/Service/Sparql/Parser/[^/]*$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
@@ -6365,6 +6375,10 @@ deptrac:
           value: 'lib/Service/Anonymisation/EvaluationCorpus[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/EvaluationCorpusReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserConnectionReport[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/OpenAnonymiserExAppClient[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/PipelineSteps[.]php$'
         - type: directory

@@ -20,7 +20,18 @@ use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileActors;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileDisk;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileExecution;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileGuard;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileOnObject;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFilePlanner;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFilePreparation;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileRights;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileRunner;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileScannedWrite;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileStore;
 use OCP\Files\File;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -108,13 +119,20 @@ class WriteFileNodeTest extends TestCase {
 		$disabled->method('isEnabled')->willReturn(false);
 		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ['betalingen' => $user, 'vertrokken' => $disabled][$uid] ?? null);
 
+		$store = new WriteFileStore(
+			new WriteFileRights($this->rights, $l10n),
+			new WriteFileScannedWrite(
+				new WriteFileGuard($l10n, $this->scanner),
+				new WriteFileDisk(new WriteFileOnObject($this->objects, $this->files), $l10n)
+			)
+		);
+
 		return new WriteFileNode(
-			$this->objects,
-			$this->rights,
-			$this->files,
-			$users,
-			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)),
-			$this->scanner
+			new WriteFileExecution(
+				new WriteFilePreparation(new WriteFilePlanner($l10n), new WriteFileActors($users, $l10n)),
+				new WriteFileRunner($this->objects, $store)
+			),
+			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
 
