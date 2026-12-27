@@ -168,17 +168,6 @@ class TaskMandateGuard {
 			return null;
 		}
 
-		$subject = trim((string)$task->getObjectUuid());
-		if ($subject === '') {
-			$subject = null;
-		}
-
-		return $this->mandates->evidence(
-			verb: $verb,
-			uid: $uid,
-			objectUuid: $subject,
-			registerId: $task->getRegisterId(),
-			schemaId: $task->getSchemaId()
-		);
+		return $this->mandates->evidence(verb: $verb, uid: $uid, task: $task);
 	}//end evidence()
 }//end class

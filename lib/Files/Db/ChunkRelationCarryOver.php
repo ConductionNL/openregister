@@ -72,22 +72,23 @@ final class ChunkRelationCarryOver {
 		}
 
 		$successors = self::successorsOf(current: $current);
-		$counts     = $none;
+		$moved      = 0;
+		$dropped    = 0;
 		foreach ($previous as $chunk) {
-			$step = $this->carryOne(chunk: $chunk, successors: $successors);
-			$counts['moved']   += $step['moved'];
-			$counts['dropped'] += $step['dropped'];
+			[$movedHere, $droppedHere] = $this->carryOne(chunk: $chunk, successors: $successors);
+			$moved   += $movedHere;
+			$dropped += $droppedHere;
 		}
 
-		return $counts;
+		return ['moved' => $moved, 'dropped' => $dropped];
 	}//end carry()
 
 	/**
-	 * The new chunk ids by identity, for the chunks that were written.
+	 * The ids of the new chunks, keyed by the place they take.
 	 *
-	 * @param Chunk[] $current The chunks written in place of the old ones.
+	 * @param Chunk[] $current The chunks written in place of the old ones, with ids.
 	 *
-	 * @return array<string, int> The new chunk id by identity.
+	 * @return array<string, int> Chunk id by identity.
 	 */
 	private static function successorsOf(array $current): array {
 		$successors = [];
@@ -101,25 +102,25 @@ final class ChunkRelationCarryOver {
 	}//end successorsOf()
 
 	/**
-	 * Move one old chunk's relations to its successor, or drop its undecided ones when it has none.
+	 * Move one old chunk's relations to its successor, or drop the undecided ones when it has none.
 	 *
 	 * @param Chunk              $chunk      The old chunk.
-	 * @param array<string, int> $successors The new chunk id by identity.
+	 * @param array<string, int> $successors Chunk id by identity of the new chunks.
 	 *
-	 * @return array{moved: int, dropped: int} How many of its relations moved and how many went.
+	 * @return array{0: int, 1: int} The relations moved and the relations dropped.
 	 */
 	private function carryOne(Chunk $chunk, array $successors): array {
 		$oldId = (int) $chunk->getId();
 		$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
 		if ($newId === null) {
-			return ['moved' => 0, 'dropped' => $this->dropUndecided(chunkId: $oldId)];
+			return [0, $this->dropUndecided(chunkId: $oldId)];
 		}
 
-		if ($newId !== $oldId) {
-			return ['moved' => $this->move(from: $oldId, to: $newId), 'dropped' => 0];
+		if ($newId === $oldId) {
+			return [0, 0];
 		}
 
-		return ['moved' => 0, 'dropped' => 0];
+		return [$this->move(from: $oldId, to: $newId), 0];
 	}//end carryOne()
 
 	/**

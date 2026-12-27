@@ -85,16 +85,10 @@ class OcrWordLocator {
 	 * @return int|null The last word's index.
 	 */
 	private function matchAt(array $tokens, array $normalised, array $words, int $start): ?int {
-		// A match never starts on a word that is only punctuation.
-		if ($normalised[$start] === '') {
-			return null;
-		}
-
 		$wanted = $tokens;
-		$index  = $start;
-		$end    = self::pageEnd(words: $words, start: $start);
+		$index = $start;
 		while ($wanted !== []) {
-			if ($index >= $end) {
+			if (self::stopsAt(index: $index, start: $start, normalised: $normalised, words: $words) === true) {
 				return null;
 			}
 
@@ -110,33 +104,31 @@ class OcrWordLocator {
 	}//end matchAt()
 
 	/**
-	 * The index just past the run of words on the same page as the word at $start.
+	 * Whether a match from $start cannot go on at $index: past the last word, on another page, or
+	 * starting on a word that is only punctuation.
 	 *
-	 * @param list<array{page: int|null}> $words The words, for their page.
-	 * @param int                         $start The first word of the run.
+	 * @param int                         $index      The word to read next.
+	 * @param int                         $start      Where the match started.
+	 * @param list<string>                $normalised The words, normalised.
+	 * @param list<array{page: int|null}> $words      The words, for their page.
 	 *
-	 * @return int The first index on another page, or the number of words.
+	 * @return bool True when the match stops.
 	 */
-	private static function pageEnd(array $words, int $start): int {
-		$count = count($words);
-		for ($index = $start; $index < $count; $index++) {
-			if ($words[$index]['page'] !== $words[$start]['page']) {
-				return $index;
-			}
-		}
-
-		return $count;
-	}//end pageEnd()
+	private static function stopsAt(int $index, int $start, array $normalised, array $words): bool {
+		return $index >= count($normalised)
+			|| $words[$index]['page'] !== $words[$start]['page']
+			|| ($normalised[$index] === '' && $index === $start);
+	}//end stopsAt()
 
 	/**
-	 * The tokens still wanted after one more word, or null when the word does not continue the match.
+	 * The tokens still wanted after one word, or null when the word does not continue them.
 	 *
 	 * A word that is only punctuation sits between tokens without breaking the match.
 	 *
 	 * @param list<string> $wanted The tokens still wanted.
 	 * @param string       $word   The normalised word.
 	 *
-	 * @return list<string>|null The tokens still wanted after it.
+	 * @return list<string>|null The tokens left, or null.
 	 */
 	private static function afterWord(array $wanted, string $word): ?array {
 		if ($word === '') {

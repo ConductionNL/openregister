@@ -109,16 +109,7 @@ class FileTextFacade {
 			return null;
 		}
 
-		try {
-			$text = $this->readableText(fileId: $fileId, userId: $userId);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				message: '[FileTextFacade] the file gave no text',
-				context: ['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-
+		$text = $this->rawText(fileId: $fileId, userId: $userId);
 		if ($text === null) {
 			return null;
 		}
@@ -127,23 +118,50 @@ class FileTextFacade {
 	}//end extractText()
 
 	/**
-	 * The raw text of a file the user can read, or null when it is not a readable file.
+	 * The file's text before sanitising; null, logged, when the file gives none.
 	 *
-	 * @param int    $fileId The file id.
-	 * @param string $userId The user whose folder the file is looked up in.
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $userId The user whose folder the file is read through.
 	 *
-	 * @return string|null The unsanitised text.
+	 * @return string|null
 	 *
-	 * @throws Throwable When the folder or the file cannot be read; the caller logs it.
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
-	private function readableText(int $fileId, string $userId): ?string {
+	private function rawText(int $fileId, string $userId): ?string {
+		try {
+			$file = $this->readableFile(fileId: $fileId, userId: $userId);
+			if ($file === null) {
+				return null;
+			}
+
+			return $this->textOf(file: $file, mimeType: strtolower((string)$file->getMimeType()));
+		} catch (Throwable $e) {
+			$this->logger->info(
+				message: '[FileTextFacade] the file gave no text',
+				context: ['fileId' => $fileId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end rawText()
+
+	/**
+	 * The file, when it is a file the user can read; null otherwise.
+	 *
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $userId The user whose folder the file is read through.
+	 *
+	 * @return File|null
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	private function readableFile(int $fileId, string $userId): ?File {
 		$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
 		if ($node instanceof File === false || $node->isReadable() === false) {
 			return null;
 		}
 
-		return $this->textOf(file: $node, mimeType: strtolower((string)$node->getMimeType()));
-	}//end readableText()
+		return $node;
+	}//end readableFile()
 
 	/**
 	 * The raw text of a file, read the way its mime type asks.

@@ -44,7 +44,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function computingOrder(array $sections): array {
+	public function computingOrder(array $sections): array {
 		$byKey = self::positionsByKey(sections: $sections);
 		$order = [];
 		$state = [];
@@ -65,7 +65,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function limited(array $data, array $keys): array {
+	public function limited(array $data, array $keys): array {
 		$wanted = array_fill_keys($keys, true);
 		$groups = array_filter(
 			(array)($data['groups'] ?? []),
@@ -81,8 +81,10 @@ final class ReportSectionWithin {
 	 * @param array<string, mixed> $data The section's data.
 	 *
 	 * @return list<string> The keys.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function keysOf(array $data): array {
+	public function keysOf(array $data): array {
 		$keys = [];
 		foreach ((array)($data['groups'] ?? []) as $group) {
 			if (is_array($group) === true && array_key_exists('key', $group) === true) {
@@ -158,51 +160,60 @@ final class ReportSectionWithin {
 	 * @throws InvalidArgumentException When the named section is missing or not grouped, or the section is not grouped.
 	 */
 	private static function namedPosition(array $walk, int $position): ?int {
-		if (($walk['sections'][$position]['within'] ?? null) === null) {
+		$section = $walk['sections'][$position];
+		$within  = ($section['within'] ?? null);
+		if ($within === null) {
 			return null;
 		}
 
-		$named = self::groupedTarget(walk: $walk, position: $position);
-		self::refuseCombinations(section: $walk['sections'][$position], position: $position);
+		$named = self::positionOfKey(walk: $walk, key: $within);
+		if (self::isGroupedAt(walk: $walk, position: $named) === false || self::isGrouped(section: $section) === false) {
+			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
+			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
+		}
+
+		self::refuseCombinations(section: $section, position: $position);
 
 		return $named;
 	}//end namedPosition()
 
 	/**
-	 * The position of the grouped section a grouped section's `within` names.
+	 * The position of the section a `within` names, or null when it names none.
 	 *
-	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
-	 * @param int                                                                         $position The section, which has a `within`.
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk The sections and their positions by key.
+	 * @param mixed                                                                         $key  The `within` value.
 	 *
-	 * @return int The named section's position.
-	 *
-	 * @throws InvalidArgumentException When the named section is missing or not grouped, or the section is not grouped.
+	 * @return int|null The named section's position.
 	 */
-	private static function groupedTarget(array $walk, int $position): int {
-		$section = $walk['sections'][$position];
-		$within  = $section['within'];
-		$named   = null;
-		if (is_string($within) === true) {
-			$named = ($walk['byKey'][$within] ?? null);
+	private static function positionOfKey(array $walk, mixed $key): ?int {
+		if (is_string($key) === false) {
+			return null;
 		}
 
-		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
-			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
-			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
-		}
-
-		return $named;
-	}//end groupedTarget()
+		return ($walk['byKey'][$key] ?? null);
+	}//end positionOfKey()
 
 	/**
-	 * Refuse the options a section limited by `within` cannot have.
+	 * Whether the section at a position exists and is grouped.
 	 *
-	 * @param array<string, mixed> $section  The section, which has a `within`.
-	 * @param int                  $position The section's position.
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int|null                                                                    $position The position, null when none.
+	 *
+	 * @return bool
+	 */
+	private static function isGroupedAt(array $walk, ?int $position): bool {
+		return $position !== null && self::isGrouped(section: $walk['sections'][$position]) === true;
+	}//end isGroupedAt()
+
+	/**
+	 * Refuse a `within` section that also asks for a comparison or several years.
+	 *
+	 * @param array<string, mixed> $section  The section.
+	 * @param int                  $position The section's position, for the message.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the section also compares with an earlier year or period, or spans more than one year.
+	 * @throws InvalidArgumentException When the section combines `within` with a comparison or `years`.
 	 */
 	private static function refuseCombinations(array $section, int $position): void {
 		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {

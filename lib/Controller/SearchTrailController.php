@@ -795,11 +795,7 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		$ids = $this->request->getParam(key: 'ids', default: null);
-		if (is_string($ids) === true && trim($ids) !== '') {
-			$ids = array_map('trim', explode(',', $ids));
-		}
-
+		$ids = $this->requestedIds();
 		if (is_array($ids) === false || $ids === []) {
 			return $this->failure(message: 'Name the search trails to delete in ids', status: 400);
 		}
@@ -809,6 +805,20 @@ class SearchTrailController extends Controller {
 			failure: 'Mass deletion failed: '
 		);
 	}//end destroyMultiple()
+
+	/**
+	 * The request's `ids`: a comma-separated string is split into trimmed ids, anything else is returned as sent.
+	 *
+	 * @return mixed
+	 */
+	private function requestedIds(): mixed {
+		$ids = $this->request->getParam(key: 'ids', default: null);
+		if (is_string($ids) === true && trim($ids) !== '') {
+			$ids = array_map('trim', explode(',', $ids));
+		}
+
+		return $ids;
+	}//end requestedIds()
 
 	/**
 	 * Delete each named search trail; one that does not exist counts as failed.
@@ -821,22 +831,37 @@ class SearchTrailController extends Controller {
 		$deleted = 0;
 		$failed  = 0;
 		foreach ($ids as $id) {
-			if (is_numeric($id) === false) {
-				$failed++;
+			if ($this->deletedOne(id: $id) === true) {
+				$deleted++;
 				continue;
 			}
 
-			try {
-				$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find((int)$id));
-				$deleted++;
-			} catch (DoesNotExistException $e) {
-				$failed++;
-			}
+			$failed++;
 		}
 
 		$message = sprintf('%d search trail(s) deleted, %d failed', $deleted, $failed);
 		return ['success' => true, 'results' => ['deleted' => $deleted, 'failed' => $failed, 'message' => $message], 'message' => $message];
 	}//end multipleDeletionOutcome()
+
+	/**
+	 * Delete one named search trail.
+	 *
+	 * @param mixed $id The search trail ID as sent.
+	 *
+	 * @return bool False when the ID is not numeric or names no search trail.
+	 */
+	private function deletedOne(mixed $id): bool {
+		if (is_numeric($id) === false) {
+			return false;
+		}
+
+		try {
+			$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find((int)$id));
+			return true;
+		} catch (DoesNotExistException $e) {
+			return false;
+		}
+	}//end deletedOne()
 
 	/**
 	 * Clear all search trail logs

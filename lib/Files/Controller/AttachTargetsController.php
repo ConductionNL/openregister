@@ -103,12 +103,7 @@ class AttachTargetsController extends Controller {
 			return null;
 		}
 
-		$declared = array_values(
-			array_filter(
-				array_map(static fn (mixed $slug): string => self::slugOf(slug: $slug), $raw),
-				static fn (string $slug): bool => $slug !== ''
-			)
-		);
+		$declared = self::slugsOf(raw: $raw);
 		if ($declared === []) {
 			return null;
 		}
@@ -117,17 +112,27 @@ class AttachTargetsController extends Controller {
 	}//end declared()
 
 	/**
-	 * One declared target as a trimmed slug, or '' when it is not a scalar.
+	 * The trimmed, non-empty scalar entries of the list, in order.
 	 *
-	 * @param mixed $slug One entry of the `targets` parameter.
+	 * @param array<mixed> $raw The listed slugs.
 	 *
-	 * @return string The slug, or ''.
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private static function slugOf(mixed $slug): string {
-		if (is_scalar($slug) === false) {
-			return '';
+	private static function slugsOf(array $raw): array {
+		$slugs = [];
+		foreach ($raw as $slug) {
+			if (is_scalar($slug) === false) {
+				continue;
+			}
+
+			$slug = trim((string)$slug);
+			if ($slug !== '') {
+				$slugs[] = $slug;
+			}
 		}
 
-		return trim((string)$slug);
-	}//end slugOf()
+		return $slugs;
+	}//end slugsOf()
 }//end class

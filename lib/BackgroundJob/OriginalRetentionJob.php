@@ -68,6 +68,14 @@ class OriginalRetentionJob extends TimedJob {
 	private const RETAIN_PERMANENTLY_ALIASES = ['retain_permanently', 'bewaren', 'blijvend_bewaren'];
 
 	/**
+	 * The status a row closes with per outcome; a failed delete keeps it scheduled.
+	 */
+	private const CLOSING_STATUS = [
+		'gone'    => OriginalCustody::STATUS_GONE,
+		'deleted' => OriginalCustody::STATUS_DELETED,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OriginalRetentionReads  $reads  The clock, the custody rows, the objects and the root folder.
@@ -142,29 +150,41 @@ class OriginalRetentionJob extends TimedJob {
 			return ['outcome' => 'held', 'entry' => $entry + ['reason' => $held]];
 		}
 
+		$result = $this->deleteOriginal(row: $row, object: $object);
+		$status = (self::CLOSING_STATUS[$result['outcome']] ?? null);
+		if ($status !== null) {
+			// A failed delete is left scheduled: the next run tries again.
+			$this->close(row: $row, status: $status, now: $now, reason: null);
+		}
+
+		return ['outcome' => $result['outcome'], 'entry' => $entry + $result['entry']];
+	}//end handle()
+
+	/**
+	 * Delete one original that may go, and audit the delete.
+	 *
+	 * @param OriginalCustody   $row    The custody row.
+	 * @param ObjectEntity|null $object The object the original belongs to.
+	 *
+	 * @return array{outcome: string, entry: array<string, string>} Gone, failed or deleted, with the error when it failed.
+	 */
+	private function deleteOriginal(OriginalCustody $row, ObjectEntity|null $object): array {
 		$file = $this->originalFile(fileId: $row->getOriginalFileId());
 		if ($file === null) {
-			$this->close(row: $row, status: OriginalCustody::STATUS_GONE, now: $now, reason: null);
-			return ['outcome' => 'gone', 'entry' => $entry];
+			return ['outcome' => 'gone', 'entry' => []];
 		}
 
 		try {
-			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
+			if ($this->writes->deleter->deleteFile(file: $file, object: $object) === false) {
+				return ['outcome' => 'failed', 'entry' => []];
+			}
 		} catch (Throwable $error) {
-			$deleted = false;
-			$entry['error'] = $error->getMessage();
-		}
-
-		if ($deleted === false) {
-			// Left scheduled: the next run tries again.
-			return ['outcome' => 'failed', 'entry' => $entry];
+			return ['outcome' => 'failed', 'entry' => ['error' => $error->getMessage()]];
 		}
 
 		$this->writeAudit(row: $row, object: $object);
-		$this->close(row: $row, status: OriginalCustody::STATUS_DELETED, now: $now, reason: null);
-
-		return ['outcome' => 'deleted', 'entry' => $entry];
-	}//end handle()
+		return ['outcome' => 'deleted', 'entry' => []];
+	}//end deleteOriginal()
 
 	/**
 	 * The object the original belongs to, or null when it cannot be read.
