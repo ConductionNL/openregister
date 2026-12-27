@@ -684,6 +684,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T21:20:15Z rn-6 run-end 12m reason:context-full (my judgement; the 45 minute target was not reached, the next slices are listed on planninq#1741) stories:ConductionNL/planninq#1741
 2026-12-27T21:22:33Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:33:19Z rn-8 end ConductionNL/shillinq#4312 PR #4815 open for review; thematiq#3754 follow-ups filed as #3943-#3945
+2026-12-27T21:41:13Z rn-8 end ConductionNL/shillinq#4563 PR #4817 open for review (switch, status/revert endpoints, dialog banner)
 - 2026-12-27T21:33:59Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:40:18Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
