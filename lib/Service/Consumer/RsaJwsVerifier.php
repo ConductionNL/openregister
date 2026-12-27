@@ -24,13 +24,6 @@ namespace OCA\OpenRegister\Service\Consumer;
 
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
-use Jose\Component\Signature\Algorithm\PS256;
-use Jose\Component\Signature\Algorithm\PS384;
-use Jose\Component\Signature\Algorithm\PS512;
-use Jose\Component\Signature\Algorithm\RS256;
-use Jose\Component\Signature\Algorithm\RS384;
-use Jose\Component\Signature\Algorithm\RS512;
-use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 use Jose\Component\Signature\JWSVerifier;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Throwable;
@@ -56,7 +49,7 @@ class RsaJwsVerifier {
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
 	public function verify(string $token, JwsKey $key): bool {
-		$verifierAlgorithm = $this->asymmetricAlgorithm(algorithm: $key->algorithm);
+		$verifierAlgorithm = (new RsaSignatureAlgorithms())->named(algorithm: $key->algorithm);
 		$jwk = $this->rsaPublicKey(key: $key->material, algorithm: $key->algorithm);
 		if ($verifierAlgorithm === null || $jwk === null) {
 			return false;
@@ -69,25 +62,6 @@ class RsaJwsVerifier {
 			return false;
 		}
 	}//end verify()
-
-	/**
-	 * The verifier algorithm for an RS* or PS* name, or null.
-	 *
-	 * @param string $algorithm The pinned algorithm.
-	 *
-	 * @return SignatureAlgorithm|null
-	 */
-	private function asymmetricAlgorithm(string $algorithm): ?SignatureAlgorithm {
-		return match ($algorithm) {
-			'RS256' => new RS256(),
-			'RS384' => new RS384(),
-			'RS512' => new RS512(),
-			'PS256' => new PS256(),
-			'PS384' => new PS384(),
-			'PS512' => new PS512(),
-			default => null,
-		};
-	}//end asymmetricAlgorithm()
 
 	/**
 	 * An RSA public key (PEM, or base64 of a PEM) as a JWK pinned to the algorithm.

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# A hand-written vocabulary for the RDF import tests: two classes, a subclass and three properties.
+@prefix ex: <https://example.org/vocab/trees#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex: a owl:Ontology ;
+    owl:versionInfo "1.0.0" .
+
+ex:Boom a rdfs:Class ;
+    rdfs:label "Boom"@nl , "Tree"@en ;
+    rdfs:comment "Een boom in de openbare ruimte."@nl , "A tree in public space."@en .
+
+ex:Loofboom a rdfs:Class ;
+    rdfs:subClassOf ex:Boom ;
+    rdfs:label "Loofboom"@nl , "Deciduous tree"@en .
+
+ex:Perceel a owl:Class ;
+    rdfs:label "Perceel"@nl , "Parcel"@en .
+
+ex:soort a owl:DatatypeProperty ;
+    rdfs:domain ex:Boom ;
+    rdfs:range xsd:string ;
+    rdfs:label "soort"@nl , "species"@en .
+
+ex:plantdatum a owl:DatatypeProperty ;
+    rdfs:domain ex:Boom ;
+    rdfs:range xsd:date ;
+    rdfs:label "plantdatum"@nl , "planting date"@en .
+
+ex:staatOp a owl:ObjectProperty ;
+    rdfs:domain ex:Boom ;
+    rdfs:range ex:Perceel ;
+    rdfs:label "staat op"@nl , "stands on"@en .

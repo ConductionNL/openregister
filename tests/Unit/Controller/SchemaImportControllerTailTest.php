@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(SchemaImportController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
@@ -53,7 +54,7 @@ final class SchemaImportControllerTailTest extends TestCase {
 
 		$service = $this->createMock(SchemaImportService::class);
 		$service->method('import')->willReturn(
-			new ImportedSchema(new ImportedSchemaHeading('Persoon', 'd'), new ImportedSchemaDefinition(['naam' => []], []), ['dialect' => 'ggm'], ['x'])
+			new ImportedSchema(['heading' => new ImportedSchemaHeading('Persoon', 'd'), 'definition' => new ImportedSchemaDefinition(['naam' => []], []), 'importSource' => ['dialect' => 'ggm'], 'unknownRequested' => ['x']])
 		);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('createFromArray')->willThrowException(new NotAuthorizedException('Schemas are created by administrators'));
@@ -67,7 +68,7 @@ final class SchemaImportControllerTailTest extends TestCase {
 				importService: $service,
 				schemaMapper: $schemas,
 				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				schemaVersioning: $this->createMock(SchemaVersioningService::class)
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $this->createMock(SchemaVersioningService::class))
 			),
 			$logger
 		);

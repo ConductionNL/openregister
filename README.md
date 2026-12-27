@@ -72,7 +72,7 @@ It is the shared data backbone for apps like [OpenCatalogi](https://github.com/C
 - **Pluggable integration registry** — Object surfaces (sidebar tabs, dashboard widgets, detail pages, reference properties) are driven by a registry of `IntegrationProvider`s. Five built-ins ship out of the box (Files, Notes, Tags, Tasks, Audit Trail); apps add their own — including OpenConnector-backed external integrations like xWiki — without touching OpenRegister core. See [docs/Integrations/pluggable-integration-registry.md](docs/Integrations/pluggable-integration-registry.md) for the "how to add an integration" walkthrough.
 - **SOLR Integration** — Optional Apache Solr for advanced search scenarios
 - **Source Synchronization** — Keep registers in sync with external data sources
-- **Schema Import** — Import schemas from Schema.org types and GGM (Gemeentelijk Gegevensmodel) objecttypes from bundled, versioned snapshots: datatype mapping, Dutch metadata preserved, pre-filled JSON-LD vocabulary, import provenance, and a guarded update-from-source flow. The upload path also detects (or is told) its dialect (`json-schema` / `openapi` / `schema.org` / `ggm`) and rejects unidentifiable input with HTTP 422. OpenAPI/JSON Schema ingestion is unchanged. See [docs/Features/schema-import.md](docs/Features/schema-import.md).
+- **Schema Import** — Import schemas from external sources: schema providers (an Objecttypen API instance today, more kinds in progress) fetched live through one guarded fetcher with a reference plan for linked schemas, plus Schema.org types and GGM (Gemeentelijk Gegevensmodel) objecttypes from bundled, versioned snapshots. Datatype mapping, Dutch metadata preserved, pre-filled JSON-LD vocabulary, import provenance, a nightly source check and a guarded update from source with keep-local per conflict. The upload path also detects (or is told) its dialect (`json-schema` / `openapi` / `schema.org` / `ggm`) and rejects unidentifiable input with HTTP 422. Import only: schemas, not object data. See [docs/Features/schema-import.md](docs/Features/schema-import.md).
 - **CalDAV Tasks** — Attach Nextcloud tasks and comments directly to data objects
 - **JSON-LD and Linked Data** — Opt-in read-side JSON-LD output via content negotiation (`Accept: application/ld+json`) on the object read endpoints, with `@id` set to the canonical object URI, a `@context` derived from the schema definition, and dereferenceable `/api/contexts/*` documents. Schema.org alignment is per-schema mapping (opt-in via the schema's `configuration.jsonld` block); zero-config schemas still emit valid JSON-LD with OpenRegister-local terms. Read-side only — no JSON-LD ingest. See [docs/Features/json-ld.md](docs/Features/json-ld.md).
 
@@ -246,7 +246,7 @@ Full documentation is available at **[openregister.conduction.nl](https://openre
 
 ## Standards & Compliance
 
-- **Data standard:** JSON Schema; JSON-LD read-side output (opt-in via content negotiation); Schema.org alignment per-schema mapping (opt-in) — see [docs/Features/json-ld.md](docs/Features/json-ld.md)
+- **Data standard:** JSON Schema; JSON-LD read-side output (opt-in via content negotiation); schemas imported from Schema.org and GGM, with Turtle and JSON-LD vocabulary import in progress; Schema.org alignment per-schema mapping (opt-in) — see [docs/Features/json-ld.md](docs/Features/json-ld.md)
 - **API standard:** NLGov REST API Design Rules (Logius)
 - **Dutch interoperability:** Common Ground principles, VNG standards
 - **Accessibility:** WCAG AA (Dutch government requirement)

@@ -63,6 +63,13 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Helpers a controller hands the judgement to, as the call it makes => the class that must reach the ceiling.
+	 */
+	private const CEILING_CHECKS = [
+		'$this->ceiling->refusal(' => 'OCA\\OpenRegister\\Controller\\Support\\ObjectGrantCeilingCheck',
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -163,6 +170,12 @@ class GrantCeilingCoverageTest extends TestCase {
 			if (str_contains($body, $service) === true && str_contains($body, '->'.$serviceMethod.'(') === true
 				&& $this->reachesTheCeiling(class: 'OCA\\OpenRegister\\Service\\Authorization\\'.$service, method: $serviceMethod, seen: []) === true
 			) {
+				return true;
+			}
+		}
+
+		foreach (self::CEILING_CHECKS as $call => $checkClass) {
+			if (str_contains($body, $call) === true && $this->reachesTheCeiling(class: $checkClass, method: 'refusal', seen: []) === true) {
 				return true;
 			}
 		}

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
@@ -34,6 +35,8 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
+use OCA\OpenRegister\Service\Rbac\AnonymousEnvelopeInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -61,6 +64,7 @@ final class AccessPortsBindingTest extends TestCase {
 			'property access'  => [PropertyAccessInterface::class, PropertyRbacHandler::class, PropertyRbacHandlerInterface::class],
 			'grants'           => [ObjectGrantsInterface::class, ObjectGrants::class, null],
 			'viewer reach'     => [ViewerReachInterface::class, ViewerReachResolver::class, ViewerReachResolverInterface::class],
+			'anonymous redaction' => [AnonymousRedactionInterface::class, AnonymousEnvelope::class, AnonymousEnvelopeInterface::class],
 			'reveal'           => [RevealInterface::class, ExplicitReveal::class, ExplicitRevealInterface::class],
 			'request security' => [RequestSecurityInterface::class, SecurityService::class, InboundAuthRateLimitInterface::class],
 		];

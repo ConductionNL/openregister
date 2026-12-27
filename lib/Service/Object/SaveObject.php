@@ -2145,7 +2145,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = self::splitSelfData(data: $data, uuid: $options->uuid);
+		[$uuid, $selfData, $data] = OwnIdProperty::split($data, $schema, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -2757,12 +2757,14 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
-		// schema without one never touches it.
+		// schema without one never touches it. Only a reference to an object
+		// that does not exist reads as "no floor"; any other failure propagates
+		// and refuses the save, so a database error cannot lower a classification.
 		$guard = new ClassificationFloorGuard(
 			referencedData: function (string $reference): ?array {
 				try {
 					return $this->unifiedObjectMapper->find(identifier: $reference, _rbac: false, _multitenancy: false)->getObject();
-				} catch (\Throwable) {
+				} catch (DoesNotExistException) {
 					return null;
 				}
 			}
@@ -5596,10 +5598,10 @@ class SaveObject implements SaveObjectInterface {
 			$run->selfData = $data['@self'];
 		}
 
-		unset($data['@self'], $data['id']);
-		$run->data     = $data;
+		unset($data['@self']);
 		$run->register = $this->updateRegister(register: $update->register);
 		$run->schema   = $this->updateSchema(schema: $update->schema);
+		$run->data     = OwnIdProperty::withoutIdentifier(data: $data, schema: $run->schema);
 
 		return $run;
 	}//end updateRunFor()

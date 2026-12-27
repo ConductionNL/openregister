@@ -46,6 +46,8 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\PollLinkService
+ * @covers \OCA\OpenRegister\Service\PollRecordWriter
+ * @covers \OCA\OpenRegister\Service\PollRowReader
  * @uses   \OCA\OpenRegister\Db\PollLink
  * @uses   \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
