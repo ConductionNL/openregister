@@ -143,9 +143,9 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	}//end askQuestion()
 
 	/**
-	 * The question as it is asked: its category normalised and its addresses cleaned.
+	 * The question as it is answered: its category normalised and its addresses cleaned.
 	 *
-	 * @param OptOutQuestion     $question  The question as the caller put it.
+	 * @param OptOutQuestion    $question  The question as asked.
 	 * @param array<int, string> $addresses The cleaned addresses.
 	 *
 	 * @return OptOutQuestion The question to answer.

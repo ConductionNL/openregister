@@ -155,21 +155,15 @@ class VectorSearchFacade {
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
-		$limit = self::cappedLimit(limit: $limit);
-		$candidates = $this->vectors->semanticSearch(
-			request: new SemanticSearchRequest(
-				query: $query,
-				limit: $limit * VectorResultFilter::OVER_FETCH,
-				filters: self::fileFilters(fileIds: $fileIds)
-			)
+		$limit   = self::cappedLimit(limit: $limit);
+		$request = new SemanticSearchRequest(
+			query: $query,
+			limit: $limit * VectorResultFilter::OVER_FETCH,
+			filters: self::fileFilters(fileIds: $fileIds)
 		);
+		$candidates = self::inFiles(results: $this->vectors->semanticSearch(request: $request), fileIds: $fileIds);
 
-		return $this->rows(
-			candidates: self::inFiles(results: $candidates, fileIds: $fileIds),
-			views: $views,
-			limit: $limit,
-			score: 'similarity'
-		);
+		return $this->rows(candidates: $candidates, views: $views, limit: $limit, score: 'similarity');
 	}//end searchSemantic()
 
 	/**
@@ -188,28 +182,37 @@ class VectorSearchFacade {
 	 */
 	public function searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
-		$pool = $limit * VectorResultFilter::OVER_FETCH;
+		$pool  = $limit * VectorResultFilter::OVER_FETCH;
 
 		// Scoped before fusion, so an unreadable hit (or one outside the file
 		// scope) cannot lift a readable one's rank.
-		$keyword = $this->filter->readable(
-			results: self::inFiles(
-				results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool * HybridSearchRequest::CANDIDATE_FACTOR)),
-				fileIds: $fileIds
-			)
+		$keyword = $this->keywordHits(
+			search: new KeywordChunkSearch(query: $query, limit: $pool * HybridSearchRequest::CANDIDATE_FACTOR),
+			fileIds: $fileIds
 		);
-		$fused = $this->vectors->hybridSearch(
-			request: (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
-				->withFilters(filters: self::fileFilters(fileIds: $fileIds))
-		);
+		$request = (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
+			->withFilters(filters: self::fileFilters(fileIds: $fileIds));
+		$fused = $this->vectors->hybridSearch(request: $request);
+		$candidates = self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds);
 
-		return $this->rows(
-			candidates: self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds),
-			views: $views,
-			limit: $limit,
-			score: 'combined_score'
-		);
+		return $this->rows(candidates: $candidates, views: $views, limit: $limit, score: 'combined_score');
 	}//end searchHybrid()
+
+	/**
+	 * The readable keyword hits of a search, within a file scope.
+	 *
+	 * @param KeywordChunkSearch     $search  The keyword search.
+	 * @param array<int, int|string> $fileIds The files in scope; empty for no file scope.
+	 *
+	 * @return array<int, mixed> The hits the caller may open.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function keywordHits(KeywordChunkSearch $search, array $fileIds): array {
+		return $this->filter->readable(
+			results: self::inFiles(results: $this->chunks->searchByKeyword(search: $search), fileIds: $fileIds)
+		);
+	}//end keywordHits()
 
 	/**
 	 * Embed texts with the configured provider, one vector per text, in order.

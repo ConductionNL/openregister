@@ -106,6 +106,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -113,35 +115,44 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
-		$sections = $this->sections(template: $template);
-		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
+		$resolved = $this->resolvedWidgets(template: $template, period: $period);
+		$content  = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section's widgets in the template's order, each section computed
+	 * after the section its `within` names and limited to that section's groups.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array<string, mixed>> The resolved widgets.
+	 *
+	 * @throws InvalidArgumentException When a section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function resolvedWidgets(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$within     = new ReportSectionWithin();
+		$memory     = new ReportSectionMemory(within: $within);
+		$byPosition = [];
+		foreach ($within->computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
+			$current = $memory->limit(section: $section, current: $current);
+			$memory->record(section: $section, current: $current);
+			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedWidgets()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -198,6 +209,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';

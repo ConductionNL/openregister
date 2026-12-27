@@ -127,15 +127,10 @@ class RuleReachLedger {
 	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function report(): array {
-		$list  = [];
+		$list  = self::rows(rules: self::newestFirst(rules: $this->stored()));
 		$total = 0;
-		foreach (self::newestFirst(rules: $this->stored()) as $rule => $entry) {
-			$list[] = [
-				'rule'        => (string) $rule,
-				'occurrences' => $entry['occurrences'],
-				'lastSeen'    => gmdate('Y-m-d\TH:i:s\Z', $entry['lastSeen']),
-			];
-			$total += $entry['occurrences'];
+		foreach ($list as $row) {
+			$total += $row['occurrences'];
 		}
 
 		return [
@@ -147,6 +142,26 @@ class RuleReachLedger {
 			'needsAPerson'        => ($list !== []),
 		];
 	}//end report()
+
+	/**
+	 * The report rows of the stored rules, in the order given.
+	 *
+	 * @param array<string, array{occurrences: int, lastSeen: int}> $rules The rules by id.
+	 *
+	 * @return array<int, array{rule: string, occurrences: int, lastSeen: string}>
+	 */
+	private static function rows(array $rules): array {
+		$list = [];
+		foreach ($rules as $rule => $entry) {
+			$list[] = [
+				'rule'        => (string) $rule,
+				'occurrences' => $entry['occurrences'],
+				'lastSeen'    => gmdate('Y-m-d\TH:i:s\Z', $entry['lastSeen']),
+			];
+		}
+
+		return $list;
+	}//end rows()
 
 	/**
 	 * The stored record, with malformed entries left out.
