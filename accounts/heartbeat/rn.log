@@ -583,3 +583,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T18:22:37Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:28:24Z rn-3 end ConductionNL/dossiq#10584 PR 10662 (also buildiq#2658 PR 2723, launchpad#4735 PR 4928, hermiq#2768 PR 2821, humaniq#1836 PR 1869, stackiq#3284 PR 3346; reviews: launchpad#4916, shillinq#4641 FIXED, integriq#5556, planninq#1833, shillinq#4709, dossiq#10656)
 - 2026-12-27T18:28:24Z rn-3 run-end 41m reason:story-done-next-taken stories:buildiq#2658,launchpad#4735,hermiq#2768,humaniq#1836,stackiq#3284,dossiq#10583,dossiq#10584,filinq#3282(released)
+2026-12-27T18:43:58Z rn-7 end ConductionNL/portaliq#5264 rendered documents page signed in, fixed a sideways scroll from the band rule (edbe208b); reviewed 10 PRs, opened dossiq#10667
+- 2026-12-27T18:43:58Z rn-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5264,ConductionNL/dossiq#10667
