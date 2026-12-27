@@ -37,7 +37,10 @@
 		"{property} - {other}": "Two placeholders joined by a hyphen; nothing translatable remains in the value.",
 		"Id": "Identifier acronym in the source's own casing; invariant in Lithuanian, and the finished locales keep this casing rather than diverging on it alone.",
 		"_schema_::_schemas_": "Plural key: 'schema' / 'schemos' / 'schemų'. Lithuanian 'schema' (DLKŽ), as recorded for 'Schema'; only the nominative singular matches English. or-x12 7 Dec 2026.",
-		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / '{count} schemos' / '{count} schemų'. Lithuanian 'schema' (DLKŽ), as recorded for 'Schema'. or-x12 7 Dec 2026."
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / '{count} schemos' / '{count} schemų'. Lithuanian 'schema' (DLKŽ), as recorded for 'Schema'. or-x12 7 Dec 2026.",
+		"beta": "Release-stage label; written identically in this language.",
+		"JSON Schema URL": "File-format name plus URL initialism; both invariant here.",
+		"Objecttypen API": "Proper name of the Dutch VNG Objecttypen API standard; product and standard names are not translated."
 	},
 	"corrections": {
 		"Apply redaction": "\"redagavimas\" is the same word this app uses for EDIT (\"Redaguoti\"), so a redaction control read as an edit control; corrected to \"užtemdymas\"",
