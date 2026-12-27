@@ -1030,6 +1030,13 @@ import {
 	helpTextsFrom,
 } from './codeListAnnotations.js'
 import {
+	dateOptionsOf,
+	facetableValueOf,
+	facetStateFrom,
+	isCustomFacetConfig,
+	isOrderSet,
+} from './facetForm.js'
+import {
 	assignOrRemove,
 	messageRowsFrom,
 	messagesFromRows,
@@ -1997,31 +2004,14 @@ export default {
 		 * @spec exclude Modal hydration plumbing — loads the stored facet settings into the form.
 		 */
 		hydrateFacetState(facetableValue) {
-			if (facetableValue === true) {
-				this.facetableEnabled = true
-				this.facetConfig = emptyFacetConfig()
-			} else if (facetableValue && typeof facetableValue === 'object') {
-				this.facetableEnabled = true
-				this.facetConfig = {
-					aggregated: facetableValue.aggregated !== false,
-					title: facetableValue.title || '',
-					description: facetableValue.description || '',
-					order:
-						facetableValue.order !== null
-						&& facetableValue.order !== undefined
-							? String(facetableValue.order)
-							: '',
-				}
-				// Initialize date faceting options from config
-				if (facetableValue.type) {
-					this.facetType = facetableValue.type
-				}
-				if (facetableValue.options) {
-					this.hydrateFacetOptions(facetableValue.options)
-				}
-			} else {
-				this.facetableEnabled = false
-				this.facetConfig = emptyFacetConfig()
+			const state = facetStateFrom(facetableValue)
+			this.facetableEnabled = state.enabled
+			this.facetConfig = state.config
+			if (state.type) {
+				this.facetType = state.type
+			}
+			if (state.options) {
+				this.hydrateFacetOptions(state.options)
 			}
 		},
 
@@ -2373,27 +2363,12 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the facet form into the stored facetable value.
 		 */
 		facetableValue() {
-			if (!this.facetableEnabled) return false
-			const hasDateConfig = this.isDateProperty && this.facetType
-			if (!this.hasCustomFacetConfig() && !hasDateConfig) return true
-
-			const facetableValue = {
-				aggregated: this.facetConfig.aggregated,
-				title: this.facetConfig.title?.trim() || null,
-				description: this.facetConfig.description?.trim() || null,
-				order: this.hasFacetOrder()
-					? parseFloat(this.facetConfig.order) || null
-					: null,
-			}
-			// Add date faceting type and options
-			if (hasDateConfig) {
-				facetableValue.type = this.facetType
-				const options = this.facetDateOptions()
-				if (Object.keys(options).length > 0) {
-					facetableValue.options = options
-				}
-			}
-			return facetableValue
+			return facetableValueOf({
+				enabled: this.facetableEnabled,
+				config: this.facetConfig,
+				dateType: this.isDateProperty && this.facetType,
+				dateOptions: this.facetDateOptions(),
+			})
 		},
 
 		/**
@@ -2401,13 +2376,7 @@ export default {
 		 * @spec exclude Modal save plumbing — decides whether the facet needs a config object.
 		 */
 		hasCustomFacetConfig() {
-			return Boolean(
-				!this.facetConfig.aggregated
-				|| (this.facetConfig.title && this.facetConfig.title.trim())
-				|| (this.facetConfig.description
-					&& this.facetConfig.description.trim())
-				|| this.hasFacetOrder(),
-			)
+			return isCustomFacetConfig(this.facetConfig)
 		},
 
 		/**
@@ -2415,11 +2384,7 @@ export default {
 		 * @spec exclude Modal save plumbing — reads the facet order field.
 		 */
 		hasFacetOrder() {
-			return (
-				this.facetConfig.order !== ''
-				&& this.facetConfig.order !== null
-				&& this.facetConfig.order !== undefined
-			)
+			return isOrderSet(this.facetConfig.order)
 		},
 
 		/**
@@ -2427,29 +2392,13 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the date facet form into stored options.
 		 */
 		facetDateOptions() {
-			const options = {}
-			if (this.facetType === 'date_histogram') {
-				options.interval = this.facetInterval
-				if (this.facetFormat) {
-					options.format = this.facetFormat
-				}
-			} else if (this.facetType === 'date_range') {
-				options.useDefaultRanges = this.facetUseDefaultRanges
-				if (
-					!this.facetUseDefaultRanges
-					&& this.facetCustomRanges.length > 0
-				) {
-					options.ranges = this.facetCustomRanges
-						.filter((r) => r.label)
-						.map((r) => {
-							const range = { label: r.label }
-							if (r.from) range.from = r.from
-							if (r.to) range.to = r.to
-							return range
-						})
-				}
-			}
-			return options
+			return dateOptionsOf({
+				type: this.facetType,
+				interval: this.facetInterval,
+				format: this.facetFormat,
+				useDefaultRanges: this.facetUseDefaultRanges,
+				customRanges: this.facetCustomRanges,
+			})
 		},
 
 		/**
