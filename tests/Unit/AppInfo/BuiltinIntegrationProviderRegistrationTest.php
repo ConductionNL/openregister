@@ -3,7 +3,7 @@
 /**
  * Every built-in integration provider factory builds its service from the right container entries.
  *
- * `IntegrationWiring::registerBuiltinIntegrationProviders()` builds these services by
+ * `IntegrationRegistryFactories::registerBuiltinIntegrationProviders()` builds these services by
  * hand, so autowiring does not cover them. This runs each registered factory
  * against a container double and pins which container entries it reads, in
  * which order, and which class it returns.
@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
-use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -321,7 +321,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			}
 		);
 
-		(new ReflectionMethod(IntegrationWiring::class, 'registerBuiltinIntegrationProviders'))->invoke(null, $context);
+		(new ReflectionMethod(IntegrationRegistryFactories::class, 'registerBuiltinIntegrationProviders'))->invoke(new IntegrationRegistryFactories(), $context);
 
 		return $factories;
 	}//end registeredFactories()
