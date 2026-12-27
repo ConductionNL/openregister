@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Search\Service\GraphQL;
 use GraphQL\Error\Error;
 use GraphQL\Error\FormattedError;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
+use OCA\OpenRegister\Service\GraphQL\RecordNotFoundError;
 
 /**
  * Formats GraphQL errors into a structured response with extension codes.
@@ -94,7 +94,7 @@ class GraphQLErrorFormatter {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
 	public static function notFound(string $type, string $id): Error {
-		return GraphQLResolver::recordNotFound(type: $type, id: $id);
+		return RecordNotFoundError::of(type: $type, id: $id);
 
 	}//end notFound()
 }//end class

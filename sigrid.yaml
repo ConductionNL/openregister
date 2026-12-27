@@ -948,6 +948,7 @@ components:
       - ".*/lib/Service/GraphQL/ListAggregations[.]php"
       - ".*/lib/Service/GraphQL/ListConnection[.]php"
       - ".*/lib/Service/GraphQL/ListRequest[.]php"
+      - ".*/lib/Service/GraphQL/RecordNotFoundError[.]php"
       - ".*/lib/Service/Hinge/[^/]*"
       - ".*/lib/Service/History/[^/]*"
       - ".*/lib/Service/IdentifierMatch/[^/]*"

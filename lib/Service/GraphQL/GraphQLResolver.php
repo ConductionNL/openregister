@@ -448,15 +448,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
 	public static function recordNotFound(string $type, string $id): Error {
-		return new Error(
-			"$type with ID '$id' not found",
-			null,
-			null,
-			[],
-			null,
-			null,
-			['code' => 'NOT_FOUND']
-		);
+		return RecordNotFoundError::of(type: $type, id: $id);
 	}//end recordNotFound()
 
 	/**
