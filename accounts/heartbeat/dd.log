@@ -1378,3 +1378,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T08:41:42Z dd-7 end ConductionNL/openregister#16984 two slices ready for review (#18580 GeneratedIdentifierDeclaration 81, #18582 JsonLdContextService 91, both under 50); reviewed #18145 (approve); most review claims lost the state-branch push race, and a depth-50 state clone could not merge after the branch moved 50+ commits (re-cloned at depth 200 to recover)
 - 2026-12-27T08:41:42Z dd-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/openregister#16984,ConductionNL/openregister#18145
 2026-12-27T08:49:15Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T08:44:44Z dd-8 end ConductionNL/openregister#16984 AccessLinkReader complexity slice ready for review in #18591; reviewed and approved #18068
+- 2026-12-27T08:44:44Z dd-8 run-end 43m reason:other: slice done, under 5 minutes left stories:ConductionNL/openregister#16984
