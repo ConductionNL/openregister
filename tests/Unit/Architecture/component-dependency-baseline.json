@@ -252,7 +252,6 @@
   "lib/Db/ConfigurationMapper.php -> lib/Db/OrganisationMapperInterface.php",
   "lib/Db/ConfigurationMapper.php -> lib/Db/Tenancy/TenancyServices.php",
   "lib/Db/ConfigurationMapper.php -> lib/Service/OrganisationServiceInterface.php",
-  "lib/Db/ConfigurationMapperBindings.php -> lib/Db/TranslationMapper.php",
   "lib/Db/DecisionMetadataChange.php -> lib/Db/EntityRelation.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/DecisionMetadataEdit.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/EntityRelation.php",
