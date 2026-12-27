@@ -227,9 +227,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @param array<string, mixed> $listData    The destruction list's own data.
 	 * @param string               $entryUuid   The uuid of the object the entry is about.
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
-	 *                                          answer), the new archiefactiedatum a retention requires, and
-	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
+	 *                                          answer), the new archiefactiedatum a retention requires, the
+	 *                                          reviewer, who must be the one assigned, and the transfer list
+	 *                                          the entry was handed to, if any (ReviewerAnswer::carriedOut()).
 	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
 	 *                                          overrides; recorded on the decision when not empty.
 	 *
@@ -245,10 +245,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
 		array $overriddenConflicts = []
 	): array {
-		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $transferRef);
+		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $given->transferRef);
 		$listData = $this->record(listData: $listData, decided: new DecidedEntry(entryUuid: $entryUuid, given: $given, answer: $answer));
 		if ($overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
 			return $listData;

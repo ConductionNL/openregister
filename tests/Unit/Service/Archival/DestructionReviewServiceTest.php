@@ -159,11 +159,30 @@ class DestructionReviewServiceTest extends TestCase {
 		$listData = $this->service->recordAnswer(
 			listData: $this->list(),
 			entryUuid: 'obj-1',
-			given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_TRANSFER, reason: 'Blijvend bewaren, naar het e-depot', reviewer: 'els'),
-			transferRef: 'transfer-list-7'
+			given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_TRANSFER, reason: 'Blijvend bewaren, naar het e-depot', reviewer: 'els', transferRef: 'transfer-list-7')
 		);
 
 		$this->assertSame('transfer-list-7', $listData['decisions'][0]['transferListUuid']);
+	}
+
+	public function testACarriedOutAnswerKeepsWhatTheReviewerGaveAndAddsTheTransferList(): void {
+		$given = new ReviewerAnswer(answer: DestructionReviewService::ANSWER_RETAIN, reason: 'Nog nodig', newDate: '2031-06-30', reviewer: 'els');
+
+		$carried = $given->carriedOut(transferRef: 'transfer-list-9');
+
+		$this->assertSame(['retain', 'Nog nodig', '2031-06-30', 'els', 'transfer-list-9'], [$carried->answer, $carried->reason, $carried->newDate, $carried->reviewer, $carried->transferRef]);
+		$this->assertNull($given->transferRef);
+		$this->assertNotSame($given, $carried);
+	}
+
+	public function testAnAnswerThatWasNotCarriedOutRecordsNoTransferList(): void {
+		$listData = $this->service->recordAnswer(
+			listData: $this->list(),
+			entryUuid: 'obj-1',
+			given: new ReviewerAnswer(answer: DestructionReviewService::ANSWER_TRANSFER, reason: 'Blijvend bewaren, naar het e-depot', reviewer: 'els')
+		);
+
+		$this->assertArrayNotHasKey('transferListUuid', $listData['decisions'][0]);
 	}
 
 	public function testRetainingCarriesTheNewDateIntoTheRecord(): void {

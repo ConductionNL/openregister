@@ -106,8 +106,7 @@ final class ArchivalAnswerCarrier {
 		return $this->reviews->recordAnswer(
 			listData: $target->listData,
 			entryUuid: $target->entryId,
-			given: $answer,
-			transferRef: $transferRef,
+			given: $answer->carriedOut(transferRef: $transferRef),
 			overriddenConflicts: $given->overridden
 		);
 	}//end applyAnswer()

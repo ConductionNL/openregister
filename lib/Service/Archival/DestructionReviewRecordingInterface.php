@@ -44,8 +44,8 @@ interface DestructionReviewRecordingInterface {
 	 * @param string               $entryUuid   The uuid of the object the entry is about.
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
 	 *                                          answer), the new archiefactiedatum a retention requires, and
-	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
+	 *                                          the reviewer, who must be the one assigned, and the transfer
+	 *                                          list the entry was handed to, if any (ReviewerAnswer::carriedOut()).
 	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
 	 *                                          overrides, from assertConflictsAcknowledged(); recorded on the
 	 *                                          decision as `overriddenConflicts` when not empty.
@@ -61,7 +61,6 @@ interface DestructionReviewRecordingInterface {
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
 		array $overriddenConflicts = []
 	): array;
 
