@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Service\Object;
 
 use OCP\IURLGenerator;
 use Throwable;

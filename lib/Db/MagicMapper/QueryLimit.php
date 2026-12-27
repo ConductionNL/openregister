@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
  * Normalises the `_limit` query parameter to either a positive row count or

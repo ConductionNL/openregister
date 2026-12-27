@@ -179,8 +179,8 @@ use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
-use OCA\OpenRegister\Support\OrderParameter;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -291,7 +291,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * A client asking for `_limit=1000000` is not making a considered request,
 	 * so it is reduced to this. A client asking for `_limit=false` IS making
 	 * one, and that path skips the clause entirely — see the LIMIT/OFFSET block
-	 * in the UNION query and {@see \OCA\OpenRegister\Support\QueryLimit}.
+	 * in the UNION query and {@see \OCA\OpenRegister\Db\MagicMapper\QueryLimit}.
 	 *
 	 * Previously spelled as the literal `1000` inside `min()`, which made it
 	 * invisible to anything that wanted to state or test the bound.
