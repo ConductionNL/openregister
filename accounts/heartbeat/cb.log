@@ -33,3 +33,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T20:55:42Z cb-3 run-end 22m reason:other: story built, PR open; continuing ladder was cut short stories:ConductionNL/dossiq#10565
 2026-12-27T21:06:08Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:05:27Z cb-7 note: count correction for the end line above, 15 reviews posted: 14 approved and 1 fixed (integriq#5567)
