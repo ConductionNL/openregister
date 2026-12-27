@@ -1024,6 +1024,15 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
+	codedConfigOf,
+	conceptsAnnotation,
+	conceptTreeParams,
+	fetchConceptTree,
+	helpAnnotation,
+	helpTextsOf,
+} from './codeListForm.js'
+import { errorMessagesOf, messageRowsOf, titlesOf } from './propertyFormRows.js'
+import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
@@ -1038,7 +1047,6 @@ import {
 	semanticRoleOptions as semanticRoleChoices,
 	typeChangeResets,
 } from './schemaPropertyForm.js'
-import { errorMessagesOf, messageRowsOf, titlesOf } from './propertyFormRows.js'
 
 /**
  * The expression and the sample of a calculation trial, parsed; null when
@@ -1064,16 +1072,18 @@ function parseCalculationTrial(expressionText, sampleText) {
  *
  * @return {string} The translated message
  */
-const INVALID_TRIAL_MESSAGE = () =>
-	t('openregister', 'The expression or the sample is not valid JSON.')
+function invalidTrialMessage() {
+	return t('openregister', 'The expression or the sample is not valid JSON.')
+}
 
 /**
  * The endpoint that evaluates a calculation against a sample, without saving.
  *
  * @return {string} The URL
  */
-const CALCULATION_EVALUATE_URL = () =>
-	generateUrl('/apps/openregister/api/v1/schemas/calculation-evaluate')
+function calculationEvaluateUrl() {
+	return generateUrl('/apps/openregister/api/v1/schemas/calculation-evaluate')
+}
 
 /**
  * Why a calculation trial failed, and the dependencies the server still named.
@@ -1722,7 +1732,7 @@ export default {
 				this.calculationSample,
 			)
 			if (input === null) {
-				this.calculationTrialError = INVALID_TRIAL_MESSAGE()
+				this.calculationTrialError = invalidTrialMessage()
 			} else {
 				await this.evaluateCalculation(input.expression, input.sample)
 			}
@@ -1740,7 +1750,7 @@ export default {
 		 */
 		async evaluateCalculation(expression, sample) {
 			try {
-				const response = await axios.post(CALCULATION_EVALUATE_URL(), {
+				const response = await axios.post(calculationEvaluateUrl(), {
 					calculation: { type: this.calculationType, expression },
 					object: sample,
 				})
@@ -2095,33 +2105,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		hydrateCodeListState(schemaProperty) {
-			const coded = schemaProperty['x-openregister-concepts'] || {}
-			this.codedConfig = {
-				scheme: coded.scheme || '',
-				store: coded.store === 'notation' ? 'notation' : 'uri',
-				branch: coded.branch || '',
-				maxDepth:
-					coded.maxDepth !== null && coded.maxDepth !== undefined
-						? String(coded.maxDepth)
-						: '',
-
-				leafOnly: coded.leafOnly === true,
-				allowDeprecated: coded.allowDeprecated === true,
-				contextProperty: coded.contextProperty || '',
-				scoreProperty: (coded.score && coded.score.property) || '',
-			}
-
+			this.codedConfig = codedConfigOf(
+				schemaProperty['x-openregister-concepts'],
+			)
 			this.semanticRole = schemaProperty['x-openregister-role'] || ''
-
-			const help = schemaProperty['x-openregister-help']
-			if (typeof help === 'string') {
-				this.helpTextNl = help
-				this.helpTextEn = ''
-			} else {
-				this.helpTextNl = (help && help.nl) || ''
-				this.helpTextEn = (help && help.en) || ''
-			}
-
+			const help = helpTextsOf(schemaProperty['x-openregister-help'])
+			this.helpTextNl = help.nl
+			this.helpTextEn = help.en
 			this.conceptTree = []
 			this.treeLoaded = false
 			this.treeError = ''
@@ -2140,45 +2130,14 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		codeListAnnotations() {
-			const annotations = {}
-
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (scheme) {
-				const coded = { scheme, store: this.codedConfig.store }
-				if (this.codedConfig.branch) {
-					coded.branch = this.codedConfig.branch.trim()
-				}
-				if (
-					this.codedConfig.maxDepth !== ''
-					&& this.codedConfig.maxDepth !== null
-					&& this.codedConfig.maxDepth !== undefined
-				) {
-					const depth = parseInt(this.codedConfig.maxDepth, 10)
-					if (!Number.isNaN(depth)) coded.maxDepth = depth
-				}
-				if (this.codedConfig.leafOnly) coded.leafOnly = true
-				if (this.codedConfig.allowDeprecated) coded.allowDeprecated = true
-				if (this.codedConfig.contextProperty) {
-					coded.contextProperty = this.codedConfig.contextProperty.trim()
-				}
-				if (this.codedConfig.scoreProperty) {
-					coded.score = { property: this.codedConfig.scoreProperty.trim() }
-				}
-				annotations['x-openregister-concepts'] = coded
-			} else {
-				annotations['x-openregister-concepts'] = undefined
+			return {
+				'x-openregister-concepts': conceptsAnnotation(this.codedConfig),
+				'x-openregister-role': this.semanticRole || undefined,
+				'x-openregister-help': helpAnnotation(
+					this.helpTextNl,
+					this.helpTextEn,
+				),
 			}
-
-			annotations['x-openregister-role'] = this.semanticRole || undefined
-
-			const help = {}
-			if ((this.helpTextNl || '').trim()) help.nl = this.helpTextNl.trim()
-			if ((this.helpTextEn || '').trim()) help.en = this.helpTextEn.trim()
-			annotations['x-openregister-help'] = Object.keys(help).length
-				? help
-				: undefined
-
-			return annotations
 		},
 
 		/**
@@ -2198,44 +2157,13 @@ export default {
 
 			this.treeLoading = true
 			this.treeError = ''
-
-			const params = new URLSearchParams({ scheme, tree: '1' })
-			if (this.codedConfig.branch)
-				params.set('branch', this.codedConfig.branch.trim())
-			if (this.codedConfig.store) params.set('store', this.codedConfig.store)
-			if (
-				this.codedConfig.maxDepth !== ''
-				&& this.codedConfig.maxDepth !== null
-				&& this.codedConfig.maxDepth !== undefined
-			) {
-				params.set('maxDepth', String(this.codedConfig.maxDepth))
-			}
-			if (this.codedConfig.leafOnly) params.set('leafOnly', 'true')
-			if (this.codedConfig.allowDeprecated)
-				params.set('allowDeprecated', 'true')
-
-			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
-					{ headers: { Accept: 'application/json' } },
-				)
-				if (!response.ok) {
-					this.conceptTree = []
-					this.treeError = t(
-						'openregister',
-						'That concept scheme could not be read. Check the URI.',
-					)
-					return
-				}
-				const body = await response.json()
-				this.conceptTree = body.tree || []
-			} catch (err) {
-				this.conceptTree = []
-				this.treeError = String(err)
-			} finally {
-				this.treeLoading = false
-				this.treeLoaded = true
-			}
+			const { tree, error } = await fetchConceptTree(
+				conceptTreeParams(this.codedConfig, scheme),
+			)
+			this.conceptTree = tree
+			this.treeError = error
+			this.treeLoading = false
+			this.treeLoaded = true
 		},
 
 		/**
