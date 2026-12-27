@@ -1390,3 +1390,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T09:21:17Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:27:31Z dd-5 end reviews: approved openregister#18094 #18466 #18106 #18253 #18270 #18446 #18283 #18594
 - 2026-12-27T09:27:31Z dd-5 run-end 46m reason:other: time used, reviewed 8 PRs from the queue stories:ConductionNL/openregister#18094,ConductionNL/openregister#18466,ConductionNL/openregister#18106,ConductionNL/openregister#18253,ConductionNL/openregister#18270,ConductionNL/openregister#18446,ConductionNL/openregister#18283,ConductionNL/openregister#18594
+2026-12-27T09:28:21Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
