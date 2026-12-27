@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -77,19 +78,28 @@ class WhoamiController extends Controller {
 			return new JSONResponse(data: ['error' => 'not-logged-in'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$grant = $this->grants->current();
+		return new JSONResponse(data: $this->principalOf(uid: $user->getUID(), grant: $this->grants->current()));
+	}//end show()
+
+	/**
+	 * The body for a signed-in user: who it is, which token acts for it, and that token's grant.
+	 *
+	 * @param string          $uid   The signed-in user.
+	 * @param TokenGrant|null $grant The grant bound for this request, or null without a token.
+	 *
+	 * @return array{user: string, actorVia: string|null, grant: array<string, mixed>|null, expired: bool}
+	 */
+	private function principalOf(string $uid, ?TokenGrant $grant): array {
 		$actorVia = null;
 		if ($grant !== null && $grant->tokenId !== '') {
 			$actorVia = $grant->tokenId;
 		}
 
-		return new JSONResponse(
-			data: [
-				'user' => $user->getUID(),
-				'actorVia' => $actorVia,
-				'grant' => $grant?->toArray(),
-				'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
-			]
-		);
-	}//end show()
+		return [
+			'user' => $uid,
+			'actorVia' => $actorVia,
+			'grant' => $grant?->toArray(),
+			'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
+		];
+	}//end principalOf()
 }//end class
