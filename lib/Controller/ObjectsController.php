@@ -1072,15 +1072,7 @@ class ObjectsController extends Controller implements
 		$query['_rbac']         = ($isAdmin === false);
 		$query['_multitenancy'] = ($isAdmin === false);
 
-		unset(
-			$query['_register'],
-			$query['_schema'],
-			$query['register'],
-			$query['schema'],
-			$query['schemas'],
-			$query['registers'],
-			$query['@self']
-		);
+		unset($query['_register'], $query['_schema'], $query['register'], $query['schema'], $query['schemas'], $query['registers'], $query['@self']);
 
 		return $query;
 	}//end crossTableQuery()
@@ -1802,14 +1794,9 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed> The listing scope.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function buildListingScope(array $urlPath, array $resolved): array {
-		$params = ListingSyncParams::rewrite(
-			params: $this->request->getParams(),
-			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
-		);
+		$params  = $this->listingParams();
 		$isAdmin = $this->isCurrentUserAdmin();
 
 		return [
@@ -1822,6 +1809,20 @@ class ObjectsController extends Controller implements
 			'deleted' => filter_var($params['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN),
 		];
 	}//end buildListingScope()
+
+	/**
+	 * The request's listing parameters, with an If-Modified-Since header read as a sync filter.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function listingParams(): array {
+		return ListingSyncParams::rewrite(
+			params: $this->request->getParams(),
+			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
+		);
+	}//end listingParams()
 
 	/**
 	 * Whether the listing reads the schema's magic table.
@@ -2077,13 +2078,25 @@ class ObjectsController extends Controller implements
 			return ['total' => $total, 'pages' => 1, 'page' => 1, 'limit' => $limit];
 		}
 
-		$pages = 1;
-		if ($total !== null) {
-			$pages = (int)ceil($total / $limit);
-		}
-
+		$pages = self::pageCount(total: $total, limit: $limit);
 		return ['total' => $total, 'pages' => $pages, 'page' => $this->magicPage(query: $query, limit: $limit), 'limit' => $limit];
 	}//end paginateMagicResults()
+
+	/**
+	 * The number of pages of a listing: 1 when its total is unknown.
+	 *
+	 * @param int|null $total The total, null when it was not counted.
+	 * @param int      $limit The page size, above 0.
+	 *
+	 * @return int
+	 */
+	private static function pageCount(?int $total, int $limit): int {
+		if ($total === null) {
+			return 1;
+		}
+
+		return (int)ceil($total / $limit);
+	}//end pageCount()
 
 	/**
 	 * The total a short page proves: its offset plus its rows, or null when the page proves nothing.
@@ -2354,6 +2367,21 @@ class ObjectsController extends Controller implements
 			return $responseData;
 		}
 
+		return $this->withMagicFacets(responseData: $responseData, listing: $listing);
+	}//end addMagicFacets()
+
+	/**
+	 * The response body with the magic table's facets, or with a fixed facet error when they could not be computed.
+	 *
+	 * @param array $responseData The response body.
+	 * @param array $listing      The listing scope, with its search query and magic mapper.
+	 *
+	 * @psalm-param array<string, mixed> $responseData
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return array<string, mixed> The response body.
+	 */
+	private function withMagicFacets(array $responseData, array $listing): array {
 		try {
 			$facets = $this->magicFacets(listing: $listing);
 			if (empty($facets) === false) {
@@ -2361,15 +2389,12 @@ class ObjectsController extends Controller implements
 			}
 		} catch (\Exception $e) {
 			// The driver text can carry SQL and table names: log it, answer a fixed code.
-			$this->logger->warning(
-				message: '[ObjectsController] Facets could not be computed',
-				context: ['exception' => $e]
-			);
+			$this->logger->warning(message: '[ObjectsController] Facets could not be computed', context: ['exception' => $e]);
 			$responseData['@self']['facet_error'] = 'facets-unavailable';
 		}
 
 		return $responseData;
-	}//end addMagicFacets()
+	}//end withMagicFacets()
 
 	/**
 	 * The facets of a magic-table listing.
@@ -4409,6 +4434,23 @@ class ObjectsController extends Controller implements
 			return $renderedData;
 		}
 
+		return $this->withResolvedActions(renderedData: $renderedData, shown: $shown);
+	}//end withPermittedActions()
+
+	/**
+	 * The record with the actions the caller may take on it, or unchanged when they cannot be resolved.
+	 *
+	 * Best effort, as withPermittedActions explains: a failure is logged and the record goes out without them.
+	 *
+	 * @param array<string, mixed> $renderedData The rendered object, with its @self block.
+	 * @param ShownEntity          $shown        The found object, its schema resolved.
+	 *
+	 * @return array The record.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function withResolvedActions(array $renderedData, ShownEntity $shown): array {
+		$schema = $shown->show->resolved['schemaEntity'];
 		try {
 			$listing = new VerbListing(schema: $schema, object: $shown->entity);
 			$renderedData['@self']['actions'] = $shown->show->services->permissions->permittedActionsFor(listing: $listing);
@@ -4418,7 +4460,7 @@ class ObjectsController extends Controller implements
 		}
 
 		return $renderedData;
-	}//end withPermittedActions()
+	}//end withResolvedActions()
 
 	/**
 	 * Creates a new object in the specified register and schema
