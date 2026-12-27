@@ -27,8 +27,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
-use OCP\DB\Schema\ITable;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -160,12 +161,13 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	/**
 	 * Copy every old Dutch column that has its new English column next to it, remapping `rechtsgrond`.
 	 *
-	 * @param IOutput $output Migration output sink, passed on to the legal-basis remap.
-	 * @param ITable  $table  The processing-activities table as it stands after changeSchema.
+	 * @param IOutput      $output Migration output sink, passed on to the legal-basis remap.
+	 * @param ITable|Table $table  The processing-activities table as it stands after changeSchema. Doctrine's
+	 *                             Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
 	 *
 	 * @return void
 	 */
-	private function copyOldColumns(IOutput $output, ITable $table): void {
+	private function copyOldColumns(IOutput $output, $table): void {
 		foreach (self::COLUMN_MAP as $oldColumn => $newColumn) {
 			if ($table->hasColumn($oldColumn) === false || $table->hasColumn($newColumn) === false) {
 				continue;
@@ -185,11 +187,12 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	/**
 	 * Drop every old Dutch column the table still holds.
 	 *
-	 * @param ITable $table The processing-activities table, read again after the copy.
+	 * @param ITable|Table $table The processing-activities table, read again after the copy. Doctrine's Table
+	 *                            before Nextcloud 35, ITable from 35 on, so it carries no type hint.
 	 *
 	 * @return void
 	 */
-	private function dropOldColumns(ITable $table): void {
+	private function dropOldColumns($table): void {
 		foreach (array_keys(self::COLUMN_MAP) as $oldColumn) {
 			if ($table->hasColumn($oldColumn) === true) {
 				$this->connection->executeStatement(
