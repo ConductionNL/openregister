@@ -82,26 +82,36 @@ class AddUniqueUuidIndex implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$tables = $this->selection->tables(
-				registers: $this->selection->registers(registerRef: null),
-				schemas: $this->selection->schemas(schemaRef: null)
-			);
-		} catch (Throwable $e) {
-			$output->warning('Could not list the object tables: ' . $e->getMessage());
-			return;
-		}
-
-		foreach ($tables as $target) {
+		$tables = $this->objectTables(output: $output);
+		foreach (($tables ?? []) as $target) {
 			$this->repairOrSkip(target: $target, output: $output);
 		}
 	}//end run()
 
 	/**
-	 * Repair one table; a failure skips it with a warning so the other tables still run.
+	 * Every object table of every register and schema, or null after a warning when they cannot be listed.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return list<MagicTableTarget>|null The tables.
+	 */
+	private function objectTables(IOutput $output): ?array {
+		try {
+			return $this->selection->tables(
+				registers: $this->selection->registers(registerRef: null),
+				schemas: $this->selection->schemas(schemaRef: null)
+			);
+		} catch (Throwable $e) {
+			$output->warning('Could not list the object tables: ' . $e->getMessage());
+			return null;
+		}
+	}//end objectTables()
+
+	/**
+	 * Repair one table; a failure is logged and warned, and the run goes on with the next table.
 	 *
 	 * @param MagicTableTarget $target The table.
-	 * @param IOutput          $output Upgrade output.
+	 * @param IOutput          $output The repair output.
 	 *
 	 * @return void
 	 */

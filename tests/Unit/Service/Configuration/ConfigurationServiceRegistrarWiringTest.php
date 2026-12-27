@@ -225,6 +225,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\RowStoreInterface',
 				'OCP\\IUserSession',
 				'Psr\\Log\\LoggerInterface',
+				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationValueMapper',
