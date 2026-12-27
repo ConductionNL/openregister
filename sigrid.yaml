@@ -3998,6 +3998,7 @@ components:
       - ".*/lib/Service/File/OfficeMediaBurner[.]php"
       - ".*/lib/Service/File/PdfImageBurner[.]php"
       - ".*/lib/Service/File/PdfImageDecoder[.]php"
+      - ".*/lib/Service/File/PdfImageRasterReader[.]php"
       - ".*/lib/Service/File/PdfImageUnreadableException[.]php"
       - ".*/lib/Service/File/PdfPageBlanker[.]php"
       - ".*/lib/Service/File/PdfScanPage[.]php"
