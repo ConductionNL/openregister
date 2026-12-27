@@ -254,7 +254,8 @@ final class QueryParser {
 	 */
 	private function dataOrModify(): array {
 		$next = $this->tokens->peek(ahead: 1)->value;
-		if ($this->tokens->sees(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
+		$deleteWhere = ($this->tokens->sees(value: 'DELETE') === true && $next === 'WHERE');
+		if ($next === 'DATA' || $deleteWhere === true) {
 			$keyword = $this->tokens->next()->value;
 			$this->tokens->next();
 			$quads = $this->quadPattern();
@@ -279,10 +280,17 @@ final class QueryParser {
 			$modify['with'] = $this->iri()['value'];
 		}
 
+		$clauses = 0;
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
 				$modify[$key] = $this->quadPattern();
+				$clauses++;
 			}
+		}
+
+		if ($clauses === 0) {
+			// The grammar needs a DELETE or an INSERT clause before USING and WHERE.
+			throw $this->tokens->error(expected: 'DELETE or INSERT');
 		}
 
 		$modify['using'] = $this->usingClauses();
