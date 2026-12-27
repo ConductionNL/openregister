@@ -40,7 +40,7 @@ class DataProvidersAreAttributesTest extends TestCase {
 	/**
 	 * A docblock line that carries behaviour PHPUnit 12 and later no longer read from docblocks.
 	 */
-	private const DOCBLOCK_BEHAVIOUR = '/^\s*(?:\/\*\*)?\s*\*\s*@(dataProvider|testWith|test|depends|group|runInSeparateProcess|preserveGlobalState|backupGlobals|backupStaticProperties|doesNotPerformAssertions)\b/m';
+	private const DOCBLOCK_BEHAVIOUR = '/^\s*(?:\/\*\*)?\s*\*\s*@(dataProvider|testWith|test|depends|group|runInSeparateProcess|runTestsInSeparateProcesses|preserveGlobalState|backupGlobals|backupStaticProperties|doesNotPerformAssertions)\b/m';
 
 	/**
 	 * A docblock line that declares test data or marks a test.
@@ -110,6 +110,7 @@ class DataProvidersAreAttributesTest extends TestCase {
 		$tagged = "\t/**\n\t * Runs alone.\n\t *\n\t * @runInSeparateProcess\n\t * @group DB\n\t */";
 		$this->assertSame(2, preg_match_all(self::DOCBLOCK_BEHAVIOUR, $tagged, $matches));
 		$this->assertSame(['runInSeparateProcess', 'group'], $matches[1]);
+		$this->assertSame(1, preg_match_all(self::DOCBLOCK_BEHAVIOUR, " * @runTestsInSeparateProcesses\n", $whole));
 		$this->assertSame(0, preg_match_all(self::DOCBLOCK_BEHAVIOUR, "\t\t\$mail = 'john@test.nl';\n\t * Mail user@group.example", $none));
 	}//end testTheBehaviourPatternFindsTagsOnly()
 }//end class
