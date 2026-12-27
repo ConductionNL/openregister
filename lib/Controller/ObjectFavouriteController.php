@@ -43,6 +43,7 @@ use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Db\Watcher;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -123,12 +124,7 @@ class ObjectFavouriteController extends Controller {
 			return $object;
 		}
 
-		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
-			object: $object,
-			register: (string)$ref->register,
-			schema: (string)$ref->schema
-		));
-		$favourite = $this->endpoint->run(operation: $star, context: 'star');
+		$favourite = $this->starResolved(ref: $ref, object: $object);
 		if ($favourite instanceof JSONResponse) {
 			return $favourite;
 		}
@@ -139,6 +135,24 @@ class ObjectFavouriteController extends Controller {
 			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
 		);
 	}//end starForObject()
+
+	/**
+	 * Star the resolved object for the caller, through the endpoint's error handling.
+	 *
+	 * @param ObjectRef    $ref    The register, schema and id the caller addressed.
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return Watcher|JSONResponse The favourite, or the refusal.
+	 */
+	private function starResolved(ObjectRef $ref, ObjectEntity $object): Watcher|JSONResponse {
+		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
+			object: $object,
+			register: (string)$ref->register,
+			schema: (string)$ref->schema
+		));
+
+		return $this->endpoint->run(operation: $star, context: 'star');
+	}//end starResolved()
 
 	/**
 	 * Remove the calling user's star from an object.
