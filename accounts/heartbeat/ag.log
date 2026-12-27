@@ -212,6 +212,14 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T00:04:05Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:12:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:37:18Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:40:23Z ag-7 end ConductionNL/portaliq#5109 closed: code and archive on main via #5312, reinstall verified on a sandbox Nextcloud 35
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5617 all 40 flagged units in review: #5879 #5883 #5885 #5886 (last Closes)
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5683 in review: #5694 red only on diff-scoped phpstan false positives (gate fix .github#1244), commented
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5682 last three traits in #5888 (Closes)
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5671 slice: 40 classes and traits in #5895; only TicketFollowerNamesListener left (waits for #5879)
+- 2026-12-27T00:40:23Z ag-7 run-end 37m reason:other: budget of the run nearly used, next item would not fit before 45m stories:ConductionNL/portaliq#5109,ConductionNL/pipelinq#5617,ConductionNL/pipelinq#5683,ConductionNL/pipelinq#5682,ConductionNL/pipelinq#5671
+- 2026-12-27T00:42:15Z ag-3 end ConductionNL/integriq#5160 two coverage-slice PRs (#5425, pdok links)
+- 2026-12-27T00:42:15Z ag-3 run-end 22m reason:other: stopped after two slices, context heavy stories:integriq#5160,launchpad#4669
 2026-12-27T00:45:02Z ag-8 end ConductionNL/keepiq#2458 PR #2543 into feature/test-coverage covers 16 scenarios (new tests and links, each seen failing); claim released with progress
 2026-12-27T00:45:02Z ag-8 end ConductionNL/launchpad#4663 PR #4801 archives demo-seed-hook after its recorded live proof; story in review
 2026-12-27T00:45:02Z ag-8 end ConductionNL/launchpad#4666 rendered on the sandbox stack, template texts follow the reader language, hero sentence still hidden (pipelinq count fails); claim kept
