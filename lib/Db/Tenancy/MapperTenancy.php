@@ -44,7 +44,6 @@ use Psr\Log\LoggerInterface;
  */
 final class MapperTenancy implements MapperTenancyInterface {
 	use MultiTenancyTrait {
-		applyOrganisationFilter as private traitApplyOrganisationFilter;
 		setOrganisationOnCreate as private traitSetOrganisationOnCreate;
 		verifyOrganisationAccess as private traitVerifyOrganisationAccess;
 		verifyRbacPermission as private traitVerifyRbacPermission;
@@ -98,6 +97,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): binds the existing tenancy checks to a mapper, no behaviour of its own.
 	 */
+	#[\Override]
 	public function forTable(string $tableName, ?IAppConfig $appConfig = null, ?LoggerInterface $logger = null): MapperTenancyInterface {
 		$bound            = new self(
 			db: $this->db,
@@ -143,6 +143,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function applyOrganisationFilter(
 		IQueryBuilder $qb,
 		string $columnName = 'organisation',
@@ -150,12 +151,14 @@ final class MapperTenancy implements MapperTenancyInterface {
 		string $tableAlias = '',
 		bool $multiTenancyEnabled = true,
 	): void {
-		$this->traitApplyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: $columnName,
-			allowNullOrg: $allowNullOrg,
-			tableAlias: $tableAlias,
-			multiTenancyEnabled: $multiTenancyEnabled
+			options: new OrganisationFilterOptions(
+				columnName: $columnName,
+				allowNullOrg: $allowNullOrg,
+				tableAlias: $tableAlias,
+				multiTenancyEnabled: $multiTenancyEnabled
+			)
 		);
 	}//end applyOrganisationFilter()
 
@@ -168,6 +171,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function setOrganisationOnCreate(Entity $entity): void {
 		$this->traitSetOrganisationOnCreate(entity: $entity);
 	}//end setOrganisationOnCreate()
@@ -181,6 +185,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function verifyOrganisationAccess(Entity $entity): void {
 		$this->traitVerifyOrganisationAccess(entity: $entity);
 	}//end verifyOrganisationAccess()
@@ -195,6 +200,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function verifyRbacPermission(string $action, string $entityType): void {
 		$this->traitVerifyRbacPermission(action: $action, entityType: $entityType);
 	}//end verifyRbacPermission()

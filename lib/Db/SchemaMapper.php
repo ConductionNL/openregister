@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use Closure;
 use DateTime;
 use Exception;
@@ -701,11 +702,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function filterByOrganisation(IQueryBuilder $qb, bool $multitenancy): void {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 	}//end filterByOrganisation()
 
