@@ -143,11 +143,7 @@ class LinkJourneyGuard {
 			return 'The journey this link names does not change an existing record: its mode is not update.';
 		}
 
-		$writes = [];
-		foreach ($journey->stepIds() as $stepId) {
-			$writes = array_merge($writes, $journey->writesOf(stepId: $stepId));
-		}
-
+		$writes = self::allWrites(journey: $journey);
 		if ($writes === []) {
 			return 'The journey this link names writes nothing.';
 		}
@@ -160,6 +156,22 @@ class LinkJourneyGuard {
 
 		return null;
 	}//end fitRefusal()
+
+	/**
+	 * Every write the journey's steps declare, in step order.
+	 *
+	 * @param JourneyDefinition $journey The journey.
+	 *
+	 * @return list<array<string, mixed>> The writes.
+	 */
+	private static function allWrites(JourneyDefinition $journey): array {
+		$writes = [];
+		foreach ($journey->stepIds() as $stepId) {
+			$writes = array_merge($writes, $journey->writesOf(stepId: $stepId));
+		}
+
+		return $writes;
+	}//end allWrites()
 
 	/**
 	 * The journey object, read with the rules off; null when it is not a journey that can be read.

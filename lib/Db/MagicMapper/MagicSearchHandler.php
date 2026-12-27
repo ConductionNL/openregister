@@ -100,7 +100,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
-class MagicSearchHandler {
+class MagicSearchHandler implements MagicFacetQueryInterface {
 	use MagicColumnNameTrait;
 	use PropertyReadTypeTrait;
 
@@ -462,19 +462,25 @@ class MagicSearchHandler {
 	/**
 	 * Constructor for MagicSearchHandler
 	 *
-	 * @param MagicSearchCore          $core     The connection, logger and value converters
-	 * @param MagicSearchAccess        $access   What limits the search to the rows the caller may see
-	 * @param MagicSearchColumns|null  $columns  Languages, metadata columns and the property search profile;
-	 *                                           none sorts and matches without them
-	 * @param MagicSearchSettings|null $settings Accent folding, stemmed text search and the probe cache;
-	 *                                           none folds wherever the database can and probes every request
+	 * @param MagicSearchCore                $core                 The connection, logger and value converters
+	 * @param MagicSearchAccess              $access               What limits the search to the rows the caller may see
+	 * @param MagicSearchColumns|null        $columns              Languages, metadata columns and the property search
+	 *                                                             profile; none sorts and matches without them
+	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
+	 *                                                             cache; none folds wherever the database can and
+	 *                                                             probes every request
+	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
+	 *                                                             reads, so both share one state; none creates them
+	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
+		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
+		$this->organisationBoundary = $organisationBoundary;
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1309,10 +1315,11 @@ class MagicSearchHandler {
 	/**
 	 * The organisation boundary decisions this handler's reads take.
 	 *
-	 * MagicMapper and the aggregation runner ask it the same questions the
-	 * handler's own SQL is built from, so both read one decision.
+	 * The handler's own SQL is built from these decisions. MagicMapper
+	 * creates the rules and passes them in, so it reads the same decision
+	 * without going through this handler.
 	 *
-	 * @return OrganisationBoundaryRules The rules, created on first use.
+	 * @return OrganisationBoundaryRules The rules, given or created on first use.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -1382,6 +1389,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IQueryBuilder QueryBuilder with all filters applied.
 	 */
+	#[\Override]
 	public function buildFilteredQuery(array $query, MagicReadTable $table): IQueryBuilder {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
@@ -1595,12 +1603,32 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyRelatedRowFilters(TableFilterRun $run): void {
-		$query      = $run->query;
-		$registerId = $run->table->registerId;
+		$query = $run->query;
 		if (self::asksForRelatedRows(query: $query) === false) {
 			return;
 		}
 
+		$this->access->relatedRows->apply(
+			target: new RelatedRowFilterTarget(
+				qb: $run->qb,
+				register: self::relatedRowsRegister(registerId: $run->table->registerId),
+				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
+			),
+			query: $query,
+			schema: $run->table->schema
+		);
+	}//end applyRelatedRowFilters()
+
+	/**
+	 * The register a related-row filter looks the related schema up in; refused without one.
+	 *
+	 * @param int|null $registerId The table's register id, or null.
+	 *
+	 * @return Register The register.
+	 *
+	 * @throws InvalidArgumentException When the table names no register.
+	 */
+	private static function relatedRowsRegister(?int $registerId): Register {
 		if ($registerId === null) {
 			throw new InvalidArgumentException(
 				'A related-row filter needs to know which register to look the related schema up in. '
@@ -1608,16 +1636,8 @@ class MagicSearchHandler {
 			);
 		}
 
-		$this->access->relatedRows->apply(
-			target: new RelatedRowFilterTarget(
-				qb: $run->qb,
-				register: self::registerWithId(registerId: $registerId),
-				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
-			),
-			query: $query,
-			schema: $run->table->schema
-		);
-	}//end applyRelatedRowFilters()
+		return self::registerWithId(registerId: $registerId);
+	}//end relatedRowsRegister()
 
 	/**
 	 * Whether the query carries a related-row filter: `_related`, `_referenced` or `_ref`.
@@ -1679,6 +1699,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
@@ -1766,6 +1787,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
+	#[\Override]
 	public function refuseRelatedRowFilters(array $query): void {
 		foreach (['_related', '_referenced', ReferenceFilterParser::KEY, ArrayElementFilter::KEY, RegistryLens::KEY] as $key) {
 			if (array_key_exists($key, $query) === true) {
@@ -2028,6 +2050,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function buildWhereClause(WhereClauseRequest $request): array {
 		$schema = $request->table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
@@ -6013,18 +6036,7 @@ class MagicSearchHandler {
 		$param  = $qb->createNamedParameter($uuid);
 		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
-			$qb->andWhere(
-				"(
-                (jsonb_typeof(t._relations) = 'array' AND (
-                    t._relations @> to_jsonb({$param}::text)
-                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
-                ))
-                OR
-                (jsonb_typeof(t._relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
-                ))
-            )"
-			);
+			$qb->andWhere(self::postgresRelationsContain(param: $param, suffix: $suffix));
 			return;
 		}
 
@@ -6036,6 +6048,28 @@ class MagicSearchHandler {
 			"(JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL OR JSON_SEARCH(t._relations, 'one', {$suffix}) IS NOT NULL)"
 		);
 	}//end applyRelationsContainsFilter()
+
+	/**
+	 * The PostgreSQL condition for `_relations` holding the uuid, or a reference ending in it,
+	 * whether the column is a JSON array or a JSON object.
+	 *
+	 * @param string $param  The named parameter for the uuid.
+	 * @param string $suffix The named parameter for the `%/<uuid>` pattern.
+	 *
+	 * @return string The WHERE condition.
+	 */
+	private static function postgresRelationsContain(string $param, string $suffix): string {
+		return "(
+                (jsonb_typeof(t._relations) = 'array' AND (
+                    t._relations @> to_jsonb({$param}::text)
+                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
+                ))
+                OR
+                (jsonb_typeof(t._relations) = 'object' AND EXISTS (
+                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
+                ))
+            )";
+	}//end postgresRelationsContain()
 
 	/**
 	 * The LIKE pattern for a reference that ends in `/<uuid>`, the uuid's own wildcards escaped.
