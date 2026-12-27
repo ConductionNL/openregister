@@ -1,21 +1,10 @@
 <?php
 
 /**
- * Unit tests for FolderBindActor.
+ * FolderBindActor: the user a folder bind acts as, falling back to the system principal in a system operation.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\File
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git_id>
- *
- * @link https://www.OpenRegister.nl
  */
 
 declare(strict_types=1);
@@ -35,44 +24,26 @@ use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The user a folder bind acts as: the caller, else the session user, else (in a system scope) the file account.
+ * @covers \OCA\OpenRegister\Service\File\FolderBindActor
+ * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
+ * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  */
-#[CoversClass(FolderBindActor::class)]
-#[UsesClass(FolderManagementHandlerServices::class)]
-#[UsesClass(SystemOperationContext::class)]
 final class FolderBindActorTest extends TestCase {
 
-	/**
-	 * The session.
-	 *
-	 * @var IUserSession&MockObject
-	 */
-	private IUserSession&MockObject $session;
+	/** @var IUserSession&MockObject */
+	private IUserSession $session;
+
+	/** @var LoggerInterface&MockObject */
+	private LoggerInterface $logger;
 
 	/**
-	 * The logger.
-	 *
-	 * @var LoggerInterface&MockObject
-	 */
-	private LoggerInterface&MockObject $logger;
-
-	/**
-	 * How often the file account was asked for.
-	 *
-	 * @var int
-	 */
-	private int $accountAsked = 0;
-
-	/**
-	 * Build the session and logger mocks.
+	 * Fresh session and logger.
 	 *
 	 * @return void
 	 */
@@ -80,130 +51,136 @@ final class FolderBindActorTest extends TestCase {
 		parent::setUp();
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-	}
+	}//end setUp()
 
 	/**
-	 * Build the actor over a file account.
+	 * The actor, with the given file account (or anything else the closure hands back).
 	 *
-	 * @param mixed $account What the lazy file-account closure returns.
+	 * @param mixed $fileAccount What the file-account closure returns.
+	 * @param int $calls How often the closure may be called.
 	 *
 	 * @return FolderBindActor
 	 */
-	private function actor(mixed $account): FolderBindActor {
-		$services = new FolderManagementHandlerServices(
-			rootFolder: $this->createMock(IRootFolder::class),
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->session,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->logger,
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
-		);
+	private function actor(mixed $fileAccount = null, int $calls = 0): FolderBindActor {
+		$asked = 0;
+		$test = $this;
 
 		return new FolderBindActor(
-			$services,
-			function () use ($account): mixed {
-				$this->accountAsked++;
-				return $account;
+			new FolderManagementHandlerServices(
+				rootFolder: $this->createMock(IRootFolder::class),
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->logger,
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
+			),
+			static function () use (&$asked, $calls, $fileAccount, $test): mixed {
+				$asked++;
+				$test->assertLessThanOrEqual($calls, $asked, 'The file account was asked for outside a system operation');
+				return $fileAccount;
 			}
 		);
-	}
+	}//end actor()
 
 	/**
-	 * A file account whose user is the given one, or which throws.
+	 * A user.
 	 *
-	 * @param IUser|null $user The account user; null makes getUser() throw.
+	 * @param string $uid The uid.
 	 *
-	 * @return FileAccountInterface
+	 * @return IUser
 	 */
-	private function account(?IUser $user): FileAccountInterface {
-		$account = $this->createMock(FileAccountInterface::class);
-		if ($user === null) {
-			$account->method('getUser')->willThrowException(new RuntimeException('no openregister user'));
-			return $account;
-		}
+	private function user(string $uid): IUser {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
 
-		$account->method('getUser')->willReturn($user);
-		return $account;
-	}
+		return $user;
+	}//end user()
 
 	/**
-	 * The caller's own user wins over the session.
+	 * A given user is used as is.
 	 *
 	 * @return void
 	 */
-	public function testTheCurrentUserIsUsedFirst(): void {
-		$current = $this->createMock(IUser::class);
+	public function testAGivenUserActs(): void {
+		$alice = $this->user('alice');
 		$this->session->expects($this->never())->method('getUser');
 
-		$this->assertSame($current, $this->actor(null)->resolveActingUser($current));
-	}
+		$this->assertSame($alice, $this->actor()->resolveActingUser($alice));
+	}//end testAGivenUserActs()
 
 	/**
-	 * Without a caller user, the session user acts.
+	 * Without one, the session user acts.
 	 *
 	 * @return void
 	 */
-	public function testTheSessionUserIsTheFallback(): void {
-		$sessionUser = $this->createMock(IUser::class);
-		$this->session->method('getUser')->willReturn($sessionUser);
+	public function testTheSessionUserActs(): void {
+		$bob = $this->user('bob');
+		$this->session->method('getUser')->willReturn($bob);
 
-		$this->assertSame($sessionUser, $this->actor(null)->resolveActingUser(null));
-		$this->assertSame(0, $this->accountAsked);
-	}
+		$this->assertSame($bob, $this->actor()->resolveActingUser(null));
+	}//end testTheSessionUserActs()
 
 	/**
-	 * Outside a system scope, no user means no actor, and the file account is never asked.
+	 * Without a session and outside a system operation, nobody acts and the system principal is not asked.
 	 *
 	 * @return void
 	 */
-	public function testNoUserOutsideASystemScopeIsNoActor(): void {
-		$principal = $this->createMock(IUser::class);
+	public function testNobodyActsOutsideASystemOperation(): void {
+		$this->session->method('getUser')->willReturn(null);
 
-		$this->assertNull($this->actor($this->account($principal))->resolveActingUser(null));
-		$this->assertSame(0, $this->accountAsked);
-	}
+		$this->assertNull($this->actor()->resolveActingUser(null));
+	}//end testNobodyActsOutsideASystemOperation()
 
 	/**
-	 * Inside a system scope with no user, the file account's user acts.
+	 * In a system operation without a session, the file account's system principal acts.
 	 *
 	 * @return void
 	 */
-	public function testASystemScopeActsAsTheFileAccount(): void {
-		$principal = $this->createMock(IUser::class);
-		$actor = $this->actor($this->account($principal));
+	public function testTheSystemPrincipalActsInASystemOperation(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$system = $this->user('openregister');
+		$account = $this->createMock(FileAccountInterface::class);
+		$account->method('getUser')->willReturn($system);
+		$actor = $this->actor($account, 1);
 
-		$resolved = (new SystemOperationContext())->run(static fn (): ?IUser => $actor->resolveActingUser(null));
-
-		$this->assertSame($principal, $resolved);
-		$this->assertSame(1, $this->accountAsked);
-	}
+		$this->assertSame($system, (new SystemOperationContext())->run(static fn (): ?IUser => $actor->resolveActingUser(null)));
+	}//end testTheSystemPrincipalActsInASystemOperation()
 
 	/**
-	 * Inside a system scope, something that is not a file account yields no actor.
+	 * In a system operation a signed-in user still acts, and the system principal is not asked.
 	 *
 	 * @return void
 	 */
-	public function testASystemScopeWithoutAFileAccountIsNoActor(): void {
-		$actor = $this->actor(new \stdClass());
+	public function testASessionUserActsInASystemOperationToo(): void {
+		$bob = $this->user('bob');
+		$this->session->method('getUser')->willReturn($bob);
+		$actor = $this->actor($this->createMock(FileAccountInterface::class), 0);
 
-		$this->assertNull((new SystemOperationContext())->run(static fn (): ?IUser => $actor->resolveActingUser(null)));
-	}
+		$this->assertSame($bob, (new SystemOperationContext())->run(static fn (): ?IUser => $actor->resolveActingUser(null)));
+	}//end testASessionUserActsInASystemOperationToo()
 
 	/**
-	 * A file account that cannot give its user is logged and yields no actor.
+	 * No file account, or one whose principal is unavailable (logged), means nobody acts.
 	 *
 	 * @return void
 	 */
-	public function testAnUnavailablePrincipalIsLoggedAndYieldsNoActor(): void {
-		$actor = $this->actor($this->account(null));
+	public function testAnUnavailableSystemPrincipalMeansNobody(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$account = $this->createMock(FileAccountInterface::class);
+		$account->method('getUser')->willThrowException(new RuntimeException('no system user'));
 		$this->logger->expects($this->once())->method('warning')->with(
-			'[FolderManagementHandler] System principal unavailable: no openregister user',
+			'[FolderManagementHandler] System principal unavailable: no system user',
 			$this->anything()
 		);
+		$context = new SystemOperationContext();
 
-		$this->assertNull((new SystemOperationContext())->run(static fn (): ?IUser => $actor->resolveActingUser(null)));
-	}
-}
+		$withoutAccount = $this->actor(new \stdClass(), 1);
+		$this->assertNull($context->run(static fn (): ?IUser => $withoutAccount->resolveActingUser(null)));
+
+		$failing = $this->actor($account, 1);
+		$this->assertNull($context->run(static fn (): ?IUser => $failing->resolveActingUser(null)));
+	}//end testAnUnavailableSystemPrincipalMeansNobody()
+}//end class

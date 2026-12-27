@@ -2184,6 +2184,34 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	/**
+	 * One register and one schema without magic mapping answer the paginated search's envelope, rows stripped of empty values.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-single-registerschema-served-via-paginated-search
+	 *
+	 * @return void
+	 */
+	public function testOneRegisterAndSchemaAnswerThePaginatedEnvelopeWithEmptyValuesStripped(): void {
+		$this->request->method('getParams')->willReturn(['register' => '1', 'schema' => '2']);
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(2);
+		$this->objectService->method('buildSearchQuery')->willReturn(['_limit' => 20]);
+		$this->objectService->expects($this->once())->method('searchObjectsPaginated')->willReturn([
+			'results' => [['uuid' => 'uuid-1', 'title' => 'Melding', 'description' => '', 'tags' => [], 'note' => null]],
+			'total' => 41,
+			'pages' => 3,
+			'page' => 2,
+			'limit' => 20,
+		]);
+
+		$data = $this->controller->objects($this->objectService)->getData();
+
+		$this->assertSame([41, 3, 2, 20], [$data['total'], $data['pages'], $data['page'], $data['limit']]);
+		$this->assertSame([['uuid' => 'uuid-1', 'title' => 'Melding']], $data['results']);
+	}
+
+	/**
 	 * Test objects() without register/schema params uses plain searchObjectsPaginated.
 	 */
 	public function testObjectsWithoutRegisterSchemaParams(): void {
