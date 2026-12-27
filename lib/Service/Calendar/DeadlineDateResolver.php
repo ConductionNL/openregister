@@ -47,7 +47,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,12 +77,12 @@ class DeadlineDateResolver {
 	 * Constructor.
 	 *
 	 * @param FlowTimerMapperInterface $timers The flow-timer store.
-	 * @param WorkingCalendarService $calendars The working-calendar resolver.
+	 * @param WorkingCalendarServiceInterface $calendars The working-calendar resolver.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly FlowTimerMapperInterface $timers,
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly LoggerInterface $logger,
 	) {
 

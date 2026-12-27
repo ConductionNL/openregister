@@ -104,18 +104,25 @@ class SurveyResultsController extends Controller {
 		try {
 			$table = $this->results->exportTable(register: $register, survey: $readable);
 		} catch (SurveyResultsWithheldException $withheld) {
-			return new JSONResponse(
-				data: ['error' => $withheld->getMessage(), 'withheld' => true, 'count' => $withheld->count],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::withheldRefusal(withheld: $withheld);
 		}
 
-		return new DataDownloadResponse(
-			data: self::csvOf(table: $table),
-			filename: 'survey-' . $survey . '.csv',
-			contentType: 'text/csv'
-		);
+		return new DataDownloadResponse(data: self::csvOf(table: $table), filename: 'survey-' . $survey . '.csv', contentType: 'text/csv');
 	}//end export()
+
+	/**
+	 * The 403 of results withheld because too few answers are in, naming the count.
+	 *
+	 * @param SurveyResultsWithheldException $withheld Why the results are withheld.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function withheldRefusal(SurveyResultsWithheldException $withheld): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $withheld->getMessage(), 'withheld' => true, 'count' => $withheld->count],
+			statusCode: Http::STATUS_FORBIDDEN
+		);
+	}//end withheldRefusal()
 
 	/**
 	 * The survey when the caller may read its answers, else the refusal.
@@ -131,28 +138,34 @@ class SurveyResultsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			$survey = $this->results->survey(register: $register, surveyUuid: $surveyUuid);
-		} catch (DoesNotExistException) {
-			$survey = null;
-		}
-
+		$survey = $this->surveyOrNull(register: $register, surveyUuid: $surveyUuid);
 		if ($survey === null) {
 			return new JSONResponse(data: ['error' => 'Survey not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$uid = $user->getUID();
-		$mayRead = $this->results->mayRead(
-			survey: $survey,
-			groupIds: $this->groupManager->getUserGroupIds($user),
-			isAdmin: $this->groupManager->isAdmin($uid)
-		);
-		if ($mayRead === false) {
+		$groupIds = $this->groupManager->getUserGroupIds($user);
+		if ($this->results->mayRead(survey: $survey, groupIds: $groupIds, isAdmin: $this->groupManager->isAdmin($user->getUID())) === false) {
 			return new JSONResponse(data: ['error' => 'You are not among the readers of this survey'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
 		return $survey;
 	}//end readableSurvey()
+
+	/**
+	 * The survey with this uuid in the register, or null when there is none.
+	 *
+	 * @param string $register   The register holding the survey.
+	 * @param string $surveyUuid The survey uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function surveyOrNull(string $register, string $surveyUuid): ?array {
+		try {
+			return $this->results->survey(register: $register, surveyUuid: $surveyUuid);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end surveyOrNull()
 
 	/**
 	 * A table as CSV, its column labels as the header row; every cell made CSV-safe

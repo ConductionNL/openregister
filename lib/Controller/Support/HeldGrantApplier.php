@@ -86,6 +86,17 @@ class HeldGrantApplier {
 			return;
 		}
 
+		$this->applyToSchema(held: $held);
+	}//end apply()
+
+	/**
+	 * Apply a confirmed schema grant and log the authorization change.
+	 *
+	 * @param array<string, mixed> $held The confirmed schema grant.
+	 *
+	 * @return void
+	 */
+	private function applyToSchema(array $held): void {
 		$before  = $this->storedAuthorization(held: $held);
 		$updated = $this->schemas->updateFromArray(id: $held['targetId'], object: ['authorization' => $held['authorization']]);
 		$this->log(
@@ -98,7 +109,7 @@ class HeldGrantApplier {
 				)
 			)
 		);
-	}//end apply()
+	}//end applyToSchema()
 
 	/**
 	 * Write a confirmed grant to its register, drop the register's cache and log the change.

@@ -64,7 +64,8 @@ class CalendarLinkInboundSync {
 	}//end __construct()
 
 	/**
-	 * Refresh the cached fields of every link row of an updated or moved event.
+	 * Refresh the cached fields of every link row of an updated or moved event. The event is
+	 * parsed only when there is a row to refresh.
 	 *
 	 * @param InboundCalendarObject $object The object as it now is (its calendar is the target).
 	 * @param InboundCalendarObject $source The object where it was (same as $object unless it moved).
@@ -75,12 +76,25 @@ class CalendarLinkInboundSync {
 	 */
 	public function refresh(InboundCalendarObject $object, InboundCalendarObject $source): int {
 		$rows = $this->rowsFor(object: $source);
-		// Parse only when there is a row to refresh.
-		$vevent = null;
-		if ($rows !== []) {
-			$vevent = $this->veventOf(object: $object);
+		if ($rows === []) {
+			return 0;
 		}
 
+		return $this->refreshRows(rows: $rows, object: $object);
+	}//end refresh()
+
+	/**
+	 * Apply the event as it now is to each link row and write the row.
+	 *
+	 * @param array<int, CalendarLink> $rows   The link rows of the event, at least one.
+	 * @param InboundCalendarObject    $object The object as it now is.
+	 *
+	 * @return int The number of rows refreshed; 0 when the event cannot be parsed.
+	 *
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 */
+	private function refreshRows(array $rows, InboundCalendarObject $object): int {
+		$vevent = $this->veventOf(object: $object);
 		if ($vevent === null) {
 			return 0;
 		}
@@ -92,7 +106,7 @@ class CalendarLinkInboundSync {
 		}
 
 		return $refreshed;
-	}//end refresh()
+	}//end refreshRows()
 
 	/**
 	 * Ensure a tagged event has its link row (create and restore).

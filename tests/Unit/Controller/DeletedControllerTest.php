@@ -127,7 +127,7 @@ class DeletedControllerTest extends TestCase {
 				$this->isInstanceOf(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class)
 			)
 			->willReturn(['objects' => [], 'total' => 7]);
-		$this->objectMapper->expects($this->never())->method('findDeletedAcrossAllMagicTables');
+		$this->objectMapper->expects($this->never())->method('findDeletedAcross');
 		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
 
 		$result = $this->controller->index();
