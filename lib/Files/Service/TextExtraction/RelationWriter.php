@@ -63,7 +63,7 @@ class RelationWriter {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
-	public static function summaryOf(array $detected): array {
+	public function summaryOf(array $detected): array {
 		return [
 			'type' => $detected['type'],
 			'value' => $detected['value'],
@@ -139,7 +139,7 @@ class RelationWriter {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
-	public static function methodOf(array $detected, string $method): string {
+	public function methodOf(array $detected, string $method): string {
 		$own = ($detected['detectionMethod'] ?? null);
 		if (is_string($own) === true && $own !== '') {
 			return $own;

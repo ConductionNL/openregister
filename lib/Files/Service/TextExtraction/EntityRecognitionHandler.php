@@ -640,7 +640,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		// Create entity relation.
 		$relation = $this->relations->build(entity: $entity, detected: $detected);
 		$relation->setChunkId($chunk->getId());
-		$relation->setDetectionMethod(RelationWriter::methodOf(detected: $detected, method: $scan->method));
+		$relation->setDetectionMethod($this->relations->methodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->entityStore->scrubUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
@@ -648,7 +648,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->marker->mark(relation: $relation, detected: $detected);
 		$this->relations->store(relation: $relation, chunk: $chunk);
 
-		return RelationWriter::summaryOf(detected: $detected);
+		return $this->relations->summaryOf(detected: $detected);
 	}//end storeDetectedEntity()
 
 	/**

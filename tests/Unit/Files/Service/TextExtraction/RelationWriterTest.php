@@ -101,9 +101,9 @@ class RelationWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testMethodOfPrefersTheDetectionsOwn(): void {
-		$this->assertSame('presidio', RelationWriter::methodOf(detected: ['detectionMethod' => 'presidio'], method: 'regex'));
-		$this->assertSame('regex', RelationWriter::methodOf(detected: ['detectionMethod' => ''], method: 'regex'));
-		$this->assertSame('regex', RelationWriter::methodOf(detected: [], method: 'regex'));
+		$this->assertSame('presidio', $this->writer()->methodOf(detected: ['detectionMethod' => 'presidio'], method: 'regex'));
+		$this->assertSame('regex', $this->writer()->methodOf(detected: ['detectionMethod' => ''], method: 'regex'));
+		$this->assertSame('regex', $this->writer()->methodOf(detected: [], method: 'regex'));
 	}//end testMethodOfPrefersTheDetectionsOwn()
 
 	/**
@@ -114,7 +114,7 @@ class RelationWriterTest extends TestCase {
 	public function testSummaryNamesTypeValueAndConfidence(): void {
 		$this->assertSame(
 			['type' => 'EMAIL', 'value' => 'a@b.nl', 'confidence' => 0.9],
-			RelationWriter::summaryOf(detected: ['type' => 'EMAIL', 'value' => 'a@b.nl', 'confidence' => 0.9, 'position_start' => 1])
+			$this->writer()->summaryOf(detected: ['type' => 'EMAIL', 'value' => 'a@b.nl', 'confidence' => 0.9, 'position_start' => 1])
 		);
 	}//end testSummaryNamesTypeValueAndConfidence()
 
