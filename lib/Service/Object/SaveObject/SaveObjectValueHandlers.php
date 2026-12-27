@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiryRequestInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -40,6 +41,7 @@ final class SaveObjectValueHandlers {
 	 * @param SourceLanguagesInterface     $sourceLanguages              Resolves a translatable property's source language.
 	 * @param DerivedTranslationsInterface $translationStatus            Marks the translations derived from a changed source value.
 	 * @param ?FieldEncryptionHandler      $fieldEncryption              Field-level encryption handler.
+	 * @param ?ExpiryRequestInterface      $expiry                       Stamps a requested expiry where the schema declares one.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -48,6 +50,7 @@ final class SaveObjectValueHandlers {
 		public readonly SourceLanguagesInterface $sourceLanguages,
 		public readonly DerivedTranslationsInterface $translationStatus,
 		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
+		public readonly ?ExpiryRequestInterface $expiry = null,
 	) {
 	}//end __construct()
 }//end class

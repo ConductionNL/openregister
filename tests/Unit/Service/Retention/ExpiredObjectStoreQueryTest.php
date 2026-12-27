@@ -115,7 +115,8 @@ class ExpiredObjectStoreQueryTest extends TestCase {
 				schemas: $this->createMock(SchemaMapperInterface::class),
 				magic: $this->magic,
 				audit: $this->createMock(AuditTrailMapperInterface::class),
-				db: $db
+				db: $db,
+				expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest()
 			),
 			objects: $this->createMock(ObjectOperationsInterface::class),
 			files: $this->createMock(ObjectFilesInterface::class),

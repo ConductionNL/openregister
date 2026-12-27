@@ -2256,12 +2256,10 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			throw new Exception('No user logged in');
 		}
 
-		$now = new DateTime();
-
 		$this->setFrozen(
 			[
 				'by' => $currentUser->getUID(),
-				'at' => $now->format('c'),
+				'at' => (new DateTime())->format('c'),
 				'reason' => $terms->reason,
 				'state' => $terms->state,
 			]

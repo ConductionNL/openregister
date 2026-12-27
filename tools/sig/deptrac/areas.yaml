@@ -1876,8 +1876,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ExecutableContentDetector[.]php$'
         - type: directory
-          value: 'lib/Service/File/FileValidationHandler[.]php$'
-        - type: directory
           value: 'lib/Service/File/FolderAccessCheck[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderAccessDenial[.]php$'
@@ -2341,6 +2339,8 @@ deptrac:
           value: 'lib/Service/Object/MigrationStorage[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveAddress[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/MoveFitVerdicts[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveObject[.]php$'
         - type: directory
@@ -4339,6 +4339,8 @@ deptrac:
           value: 'lib/Controller/Support/FlowWebhookAdmission[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookAnswers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookCall[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
@@ -6884,6 +6886,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/IntegrationProviderCalls[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationGuard[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
@@ -7601,6 +7607,8 @@ deptrac:
           value: 'lib/Service/File/ChunkedUploadStorage[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FileValidationHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileSources[.]php$'
         - type: directory
@@ -8569,6 +8577,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ReferrerRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReferrersRecipientValidator[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ReminderClock[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReminderDecision[.]php$'
         - type: directory
