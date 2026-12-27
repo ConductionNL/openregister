@@ -111,12 +111,46 @@ def parse(r):
     return m.group(1), m.group(2), int(m.group(3))
 
 
+# Workflows that assign people automatically (the issue-triage workflow assigns rubenvdlinde to every new issue). An
+# assignment one of them made is not a claim (hydra#922).
+AUTO_ASSIGNERS = {"github-actions[bot]"}
+
+
+def rival_assignees(issue, assignee, events):
+    """The assignees of `issue`, other than `assignee`, that count as a rival claim: every one whose latest `assigned`
+    event in `events` (the issue's events, oldest first) was made by a person, not by a workflow in AUTO_ASSIGNERS. An
+    assignee with no `assigned` event in the list counts as a rival, so a missing event never frees a story."""
+    by = {}
+    for e in events:
+        if e.get("event") == "assigned" and e.get("assignee"):
+            by[e["assignee"]["login"].lower()] = ((e.get("assigner") or e.get("actor") or {}).get("login") or "").lower()
+    auto = {x.lower() for x in AUTO_ASSIGNERS}
+    return [
+        x["login"]
+        for x in issue.get("assignees", [])
+        if x["login"].lower() != assignee.lower() and by.get(x["login"].lower()) not in auto
+    ]
+
+
+def issue_events(o, r, n):
+    """The issue's events, oldest first (up to 1,000)."""
+    out = []
+    for page in range(1, 11):
+        batch = gh(f"repos/{o}/{r}/issues/{n}/events?per_page=100&page={page}")
+        out += batch
+        if len(batch) < 100:
+            break
+    return out
+
+
 def cmd_claim(a):
     """Claim a story: assign your account's login (visible on GitHub) and take the state-branch lock (decides between
     the workers of one account). No comment. Exit 0 the story is yours, 3 someone else has it."""
     o, r, n = parse(a.story)
     issue = gh(f"repos/{o}/{r}/issues/{n}")
     others = [x["login"] for x in issue.get("assignees", []) if x["login"].lower() != a.assignee.lower()]
+    if others:
+        others = rival_assignees(issue, a.assignee, issue_events(o, r, n))
     if others:
         print(f"lost: assigned to {others}")
         sys.exit(3)
