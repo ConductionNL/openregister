@@ -879,3 +879,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:31:57Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:36:37Z jc-6 end reviews approved: hermiq#2779 launchpad#4854 launchpad#4847 learniq#3534 openregister#18246 opencatalogi#3989 openregister#18455 openregister#18130 openregister#18132 openregister#18134 openregister#18139 openregister#18140 stackiq#3196
+- 2026-12-27T08:36:37Z jc-6 run-end 43m reason:other: used the run on reviews (13 approvals); the rest of the queue was claimed by other workers and claims took about 1 minute each; no story built stories:none
+2026-12-27T08:39:14Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:48:27Z jc-7 end reviews: 11 approved (keepiq#2605, shillinq#4510, openregister#18133/#18138/#18143, hermiq#2553, pipelinq#5969/#5977/#5973/#5971, shillinq#4512, versioniq#1276, stackiq#3234), 2 fixed (portaliq#4972 version bump past main, planninq#1810 missing @e2e pointer); opened stories versioniq#1278, pipelinq#6042, stackiq#3261
+- 2026-12-27T08:48:27Z jc-7 run-end 41m reason:other: review queue worked for the whole run, budget reached stories:ConductionNL/versioniq#1278,ConductionNL/pipelinq#6042,ConductionNL/stackiq#3261
