@@ -1460,3 +1460,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:21:25Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:54:58Z dd-2 end ConductionNL/openregister#18625 FlowEngine 33->24 methods (four hop collaborators, each with a unit test) on #18643 head 78e6e6e3, phpmd clean locally, CI queued
+- 2026-12-27T12:54:58Z dd-2 end ConductionNL/openregister#17037 three test slices into feature/test-coverage: FlowTimerAnchors #18784, ReportReadGuard #18785, TaskSequenceRows #18786; RefPass, SearchLeaf and DocumentColumnRewriter found already covered
+- 2026-12-27T12:54:58Z dd-2 run-end 36m reason:other: the review queue held only same-login PRs, the #18625 fix and three coverage slices were done, and a by-name scan found no further untested classes stories:ConductionNL/openregister#18625,ConductionNL/openregister#17037
