@@ -156,6 +156,24 @@ final class RequestMetricsProviderTest extends TestCase {
 	}//end testAFailingQueryDropsOnlyItsFamilies()
 
 	/**
+	 * A family read that fails halfway keeps the samples read before it.
+	 *
+	 * @return void
+	 */
+	public function testAFailureHalfwayKeepsWhatWasReadBefore(): void {
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('requestTotals')->willReturn([]);
+		$store->method('bucketTotals')->willThrowException(new RuntimeException('gone'));
+		$store->method('errorTotals')->willReturn([]);
+		$store->method('dbSlowTotals')->willThrowException(new RuntimeException('gone'));
+
+		$this->assertSame(
+			['requests_total', 'errors_total', 'db_query_duration_seconds'],
+			array_map(static fn (MetricSample $m): string => $m->name, $this->provider(store: $store)->metrics())
+		);
+	}//end testAFailureHalfwayKeepsWhatWasReadBefore()
+
+	/**
 	 * The query histogram has a series per operation, cumulative, with the sum from the query rows.
 	 *
 	 * @return void
