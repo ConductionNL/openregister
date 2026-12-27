@@ -900,3 +900,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:40:57Z rc-2 end ConductionNL/shillinq#4223 three coverage slices: PRs #4601, #4602, #4603 into feature/test-coverage
 - 2026-12-27T13:40:57Z rc-2 run-end 12m reason:other: wall clock showed 12 minutes since start; wrapped after three slices with the context large, next run takes the next slice stories:ConductionNL/shillinq#4223
+2026-12-27T13:42:55Z rc-6 end ConductionNL/pipelinq#5957 15 test-coverage slices opened (PRs 6143,6151-6154,6155,6157,6164,6166-6171,6174,6176); reviewed and approved pipelinq 6131,6132,6134,6135,6139,6141,6144,6148; launchpad#4886 fixes the red eslint of promotion #4756; opencatalogi#3942 phpstan red diagnosed as diff-scope false positive
+- 2026-12-27T13:42:55Z rc-6 run-end 41m reason:other: context and review queue exhausted after 15 slices and 8 reviews; no free ready story left that fits stories:ConductionNL/pipelinq#5957
