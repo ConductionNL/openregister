@@ -165,3 +165,10 @@ pat-check rc-6 as=bobdebouwer-conduction expected=none pat=present source=PAT ty
 2026-12-26T04:58:00Z rc-6 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T04:59:00Z rc-6 run-end 2m reason:other: PAT is bobdebouwer-conduction (account bb), not rc; no GitHub writes allowed stories:none
 - 2026-12-26T07:02:22Z rc-6 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T21:02:17Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:06:38Z rc-6 end ConductionNL/openregister#17740 draft PR 17777, fix + unit tests, newman test next
+- 2026-12-26T21:06:38Z rc-6 run-end 20m reason:other: sandbox could not run phpunit (no vendor); one story slice pushed stories:ConductionNL/openregister#17740
+2026-12-27T02:04:00Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:18:25Z rc-6 end ConductionNL/pipelinq#5603 five reviews approved (integriq 5415/5424/5426, filinq 3238/3243); four coverage slice PRs 5926/5929/5933/5936
+- 2026-12-27T02:18:25Z rc-6 run-end 16m reason:other: ladder worked to its end for this run, queue empty, four coverage slices opened stories:ConductionNL/pipelinq#5603

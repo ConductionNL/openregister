@@ -154,3 +154,18 @@
 - 2026-12-25T20:59:36Z rc-5 run-end 25m reason:other: review queue empty, remaining assigned stories need a full unit run or are too large for the time left stories:ConductionNL/stackiq#3041
 2026-12-26T11:56:11Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T12:10:29Z rc-5 run-end 20m reason:other: auto mode refused posting my review of shillinq#4179 (unclaimed); reviewed hermiq#2469 (CHANGES), nextcloud-vue#3694, thematiq#3808, integriq#5326, integriq#5327 (APPROVE) stories:none
+- 2026-12-26T17:56:00Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:23:55Z rc-5 end ConductionNL/humaniq#1802,ConductionNL/thematiq#3757,ConductionNL/versioniq#1207 reviewed pipelinq#5738, openregister#17653 and promotion humaniq#1789 (approved); closed filinq#3184; opened humaniq#1807, thematiq#3824 #3825 #3826 #3827 and versioniq#1254 (coverage slices into feature/test-coverage); released opencatalogi#3895 with a note on how to measure it
+- 2026-12-26T18:23:55Z rc-5 run-end 33m reason:other: every review in the queue done and six coverage slices opened; stopped at about 33 minutes with the queue empty and no further slice I could verify in the time left stories:ConductionNL/humaniq#1802,ConductionNL/thematiq#3757,ConductionNL/versioniq#1207,ConductionNL/opencatalogi#3895,ConductionNL/filinq#3184
+- 2026-12-26T20:23:55Z rc-5 end ConductionNL/shillinq#4223,ConductionNL/thematiq#3757 reviewed pipelinq#5795, portaliq#5363 #5379 #5357 #5349 and stackiq#3138 (approved); resolved the conflict on shillinq#4411 (FIXED); opened coverage slices shillinq#4426 and thematiq#3838
+- 2026-12-26T20:23:55Z rc-5 run-end 30m reason:other: review queue empty after six approvals and one conflict fix, two coverage slices opened and verified by breaking the code; stopped with the queue empty and no further slice I could verify in the time left stories:ConductionNL/shillinq#4223,ConductionNL/thematiq#3757
+- 2026-12-26T20:55:30Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:06:35Z rc-5 end ConductionNL/portaliq#5328 PR #5453 opened (figures link and unavailable text, both portals)
+2026-12-26T22:55:30Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:32:13Z rc-5 run-end 37m reason:other: review queue worked (6 approvals: pipelinq#5820, humaniq#1811, stackiq#3145, pipelinq#5808, planninq#1798, planninq#1800); remaining claims lost to other workers stories:ConductionNL/pipelinq#5820,ConductionNL/humaniq#1811,ConductionNL/stackiq#3145,ConductionNL/pipelinq#5808,ConductionNL/planninq#1798,ConductionNL/planninq#1800
+2026-12-27T00:55:53Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:15:53Z rc-5 end ConductionNL/learniq#3614 slice PR 3692 (attendance sick report links); 8 reviews approved (filinq 3229, versioniq 1266, larpinq 1489, stackiq 3173/3176/3177, filinq 3235)
+- 2026-12-27T01:15:53Z rc-5 run-end 25m reason:other: review queue emptied, one coverage slice pushed; no further buildable slice found in the time spent stories:ConductionNL/learniq#3614

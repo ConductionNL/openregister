@@ -223,3 +223,17 @@
 2026-12-26T12:56:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:03:04Z ag-6 end ConductionNL/keepiq#2499 approved; ConductionNL/hermiq#2469 sent back as too large to review
 - 2026-12-26T13:03:04Z ag-6 run-end 15m reason:other: review queue empty after keepiq#2499 and hermiq#2469; every ready story already built and waiting on review or a live check stories:ConductionNL/keepiq#2499,ConductionNL/hermiq#2469
+2026-12-26T16:57:24Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:22:40Z ag-6 end ConductionNL/portaliq#5347 draft PR 5405 built, render pending (no ticket row for the test user)
+- 2026-12-26T17:22:40Z ag-6 run-end 30m reason:other: story built as draft PR, render blocked on missing example data; context and tool time used stories:ConductionNL/portaliq#5347
+2026-12-26T18:56:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T19:00:39Z ag-6 end ConductionNL/learniq#3655 slice 3 PR #3660; portaliq#5347 duplicate draft closed
+- 2026-12-26T19:00:39Z ag-6 run-end 25m reason:other: stopped early, runner clock and API budget limited further slices stories:ConductionNL/learniq#3655,ConductionNL/portaliq#5347
+- 2026-12-26T22:56:40Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:38:40Z ag-6 end reviews: pipelinq#5821,#5839,#5827,#5831 versioniq#1259,#1257 hermiq#2685,#2687,#2682 buildiq#2656,#2662 filinq#3216,#3215 stackiq#3147 all APPROVE
+- 2026-12-26T23:38:40Z ag-6 run-end 42m reason:other: review queue worked, 14 PRs approved; later claims slow (queue calls 2-4 min each) stories:none
+- 2026-12-26T23:56:46Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:07:16Z ag-6 end ConductionNL/keepiq#2458 PRs #2539 #2540 #2541 (spec links, 2 tests)
+- 2026-12-27T00:07:16Z ag-6 run-end 10m reason:other: no queued reviews, portaliq#5225 waits on unmerged stacked PRs; coverage slices pushed stories:ConductionNL/keepiq#2458,ConductionNL/portaliq#5225

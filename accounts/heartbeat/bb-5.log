@@ -5,3 +5,16 @@ pat-check bb-5 as=bobdebouwer-conduction pat=present graphql=blocked write=WRITE
 2026-12-26T16:11:15Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:15:07Z bb-5 run-end 12m reason:other: stopped early, only story available (portaliq#5225) needs a running stack and multi-hour widget work I did not start; no code changed stories:portaliq#5225
+2026-12-26T20:11:28Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:26:13Z bb-5 end ConductionNL/portaliq#5449 PR #5451 opened; also approved buildiq#2539 promotion
+- 2026-12-26T20:26:13Z bb-5 run-end 35m reason:story-done-next-taken stories:portaliq#5449,buildiq#2621
+2026-12-26T21:11:07Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:19:25Z bb-5 end ConductionNL/buildiq#2605 slice PR #2659 (version list scenario tests)
+- 2026-12-26T21:19:25Z bb-5 run-end 14m reason:other: context budget, slice done stories:buildiq#2605
+2026-12-26T22:10:47Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:44:12Z bb-5 end ConductionNL/buildiq#2605,ConductionNL/openregister#17037 two coverage slices (PR buildiq#2666, openregister#17826)
+- 2026-12-26T22:44:12Z bb-5 run-end 40m reason:other: review queue and most coverage stories were claimed by other workers; two slices pushed stories:ConductionNL/buildiq#2605,ConductionNL/openregister#17037
+2026-12-27T01:11:49Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:14:24Z bb-5 end ConductionNL/portaliq#5229 PR #5494 account and language card intros
+- 2026-12-27T01:14:24Z bb-5 run-end 25m reason:other: push and PR calls were repeatedly bounced by the safety classifier, one story slice shipped stories:ConductionNL/portaliq#5229

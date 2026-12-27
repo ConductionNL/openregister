@@ -13,3 +13,13 @@
 2026-12-21T10:27:50Z dd-3 start
 2026-12-21T10:50:00Z dd-3 end app-dossiq green:n 2 reds left (packages tender-chain budget 1510/1506, 692/690 ms) scenarios:not worked perf:0 sig:44 units (dossiq#10194)
 - 2026-12-21T10:50:00Z dd-3 run-end 23m reason:context-full lanes:app-dossiq(dossiq#10194 44 units)
+2026-12-26T19:28:20Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:03:48Z dd-3 end ConductionNL/openregister#16978 slices 6+7 in PR #17721 (AppEntityEventsInterface into three roles, BulkJobMember reads into their own role); reviews: APPROVE #17683, APPROVE #17689, partial #17698 up to 80ed8425; #16983 analysed (only FlowRunMapper 14 left in lib/Db), claim released
+- 2026-12-26T20:03:48Z dd-3 run-end 37m reason:other: review queue empty and no free story in this session's repos with time left for a slice stories:ConductionNL/openregister#16978,ConductionNL/openregister#16983
+2026-12-26T21:28:02Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:08:45Z dd-3 end ConductionNL/openregister#16978 slices 11-14 in PRs #17800 (ObjectWriterInterface), #17801 (SchemaInterface), #17803 (IntegrationProvider), #17804 (RegisterInterface); no kernel contract above 8 methods once the open slices merge; story set to status:in-review, claim released; review queue empty
+- 2026-12-26T22:08:45Z dd-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16978
+2026-12-27T02:28:26Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

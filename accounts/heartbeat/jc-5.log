@@ -300,3 +300,10 @@
 2026-12-26T13:56:04Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T14:01:24Z jc-5 end ConductionNL/portaliq#5120 already covered by open PR #5313, claim released
 - 2026-12-26T14:01:24Z jc-5 run-end 20m reason:other: queue empty, my PRs all approved, picked story already covered by PR #5313; PAT expires 2026-12-26 stories:ConductionNL/portaliq#5120
+2026-12-26T22:55:40Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:36:32Z jc-5 end ConductionNL/stackiq#3164 reviewed 11 PRs, all approved: stackiq#3164, pipelinq#5838, versioniq#1258/#1263/#1264, planninq#1799, humaniq#1809, buildiq#2659, portaliq#5464/#5340, shillinq#4425/#4438, pipelinq#5814, portaliq#5470; portaliq#5257 posted as comment (same account as author)
+- 2026-12-26T23:36:32Z jc-5 run-end 41m reason:other: review queue worked, claims slow under contention, time used stories:ConductionNL/stackiq#3164,ConductionNL/pipelinq#5838,ConductionNL/shillinq#4425
+- 2026-12-27T00:55:46Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:31:45Z jc-5 end ConductionNL/decidiq#3237 reviewed 9 PRs (all approved: portaliq#5424, learniq#3686/#3669, thematiq#3848, launchpad#4798/#4792, pipelinq#5802/#5806/#5807/#5809), accepted integriq#5403, ten coverage slices #3335 #3338 #3340 #3344 #3345 #3348 #3352 #3353 #3355 #3358 #3359 #3361, opened story decidiq#3346
+- 2026-12-27T01:31:45Z jc-5 run-end 37m reason:other: review queue emptied, then coverage slices on decidiq#3237 until the run budget stories:ConductionNL/decidiq#3237,ConductionNL/portaliq#5324

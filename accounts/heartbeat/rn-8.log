@@ -110,3 +110,6 @@
 2026-12-21T17:22:09Z rn-8 start
 2026-12-21T17:45:59Z rn-8 end app-shillinq green:yes(main; #4086 fix in #4107, #4085 unblocked) scenarios:0 perf:0 sig:7 units (#4108)
 - 2026-12-21T17:45:59Z rn-8 run-end 24m(sandbox clock) reason:context-full lanes:app-shillinq
+2026-12-26T21:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:39:56Z rn-8 end ConductionNL/pipelinq#5643 gate 66 fixed in #5823; gate 122 split into #5824, 22 of 77 findings fixed in #5827 #5829 #5831 #5832
+- 2026-12-26T21:39:56Z rn-8 run-end 24m(sandbox clock) reason:context-full stories:ConductionNL/pipelinq#5643,ConductionNL/pipelinq#5824
