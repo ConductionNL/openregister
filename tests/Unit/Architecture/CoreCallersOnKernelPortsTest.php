@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Four callers outside Core reach Core through a Kernel port instead of naming a Core class.
+ * Five callers outside Core reach Core through a Kernel port instead of naming a Core class.
  *
  * - The view alert sweep (Search) parses an alert through ViewAlertsInterface and
  *   holds it as ViewAlertInterface, so it no longer names Core's ViewAlert.
@@ -9,6 +9,8 @@
  *   which Core's RetentionClockService implements and is bound to.
  * - The URL file fetcher (Files) checks an address with the Kernel SafeFetchUrl
  *   guard that SecurityService only delegated to.
+ * - The audit row writer (Compliance) owns its sealed-window size instead of
+ *   reading it off Core's RevealFlusher, which never used it.
  * - The required-when write listener (Processes) asks RequiredWhenRefusalsInterface,
  *   which Core's RequiredWhenRefusals implements over its declaration value object.
  *
@@ -55,11 +57,12 @@ final class CoreCallersOnKernelPortsTest extends TestCase {
 			'AvgRetentionService' => ['lib/Service/AvgRetentionService.php', 'OCA\\OpenRegister\\Service\\Deletion\\RetentionClockService'],
 			'UrlFileFetcher' => ['lib/Service/File/UrlFileFetcher.php', 'OCA\\OpenRegister\\Service\\SecurityService'],
 			'RequiredWhenListener' => ['lib/Listener/RequiredWhenListener.php', 'OCA\\OpenRegister\\Service\\Schemas\\RequiredWhenDeclaration'],
+			'AuditRowWriter' => ['lib/Service/Rbac/AuditRowWriter.php', 'OCA\\OpenRegister\\Service\\Rbac\\RevealFlusher'],
 		];
 	}//end callers()
 
 	/**
-	 * The caller imports no Core class it was moved off.
+	 * The caller neither imports the Core class nor reaches it by its short name (same namespace).
 	 *
 	 * @param string $file      The caller's path from the app root.
 	 * @param string $coreClass The Core class it must not name.
@@ -69,9 +72,14 @@ final class CoreCallersOnKernelPortsTest extends TestCase {
 	#[DataProvider('callers')]
 	public function testTheCallerDoesNotNameTheCoreClass(string $file, string $coreClass): void {
 		$source = (string)file_get_contents(dirname(__DIR__, 3) . '/' . $file);
+		$short  = preg_quote(substr($coreClass, (strrpos($coreClass, '\\') + 1)), '/');
 
 		$this->assertDoesNotMatchRegularExpression(
 			pattern: '/^use ' . preg_quote($coreClass, '/') . ';$/m',
+			string: $source
+		);
+		$this->assertDoesNotMatchRegularExpression(
+			pattern: '/(new ' . $short . '\\(|\\b' . $short . '::|\\b' . $short . '\\s+\\$)/',
 			string: $source
 		);
 	}//end testTheCallerDoesNotNameTheCoreClass()
