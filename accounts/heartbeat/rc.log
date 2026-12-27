@@ -1,3 +1,6 @@
+2026-12-27T10:53:35Z rc-8 end ConductionNL/opencatalogi#3888 reviewed #3861 in full; added the missing 2.2 branch tests and merged them into #3999 (462f0c3d)
+2026-12-27T10:53:35Z rc-8 end ConductionNL/pipelinq#5945 three phpmd slices: #6078, #6084, #6090
+- 2026-12-27T10:53:35Z rc-8 run-end 37m reason:other: time used; reviewed dossiq#10598, humaniq#1843, decidiq#3428, decidiq#3423, pipelinq#6076 (all approved), opened decidiq#3429 stories:ConductionNL/opencatalogi#3888,ConductionNL/pipelinq#5945
 2026-12-20T11:54:46Z rc-5 start
 2026-12-20T11:54:46Z rc-5 budget-stop ?/93 (rc coordinating, reserve 85% week)
 2026-12-20T13:16:00Z rc-8 start
