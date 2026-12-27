@@ -994,3 +994,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T17:02:48Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:03:31Z rc-1 end ConductionNL/openregister#18775 PR #18963 opens 0 component edges beyond baseline; reviewed dossiq#10622,#10623,#10629, shillinq#4649, launchpad#4755 (approve), shillinq#4641 (changes)
 - 2026-12-27T17:03:31Z rc-1 run-end 41m reason:other: ladder worked to the 45 minute mark, reviews queue still has entries stories:ConductionNL/openregister#18775
+2026-12-27T17:10:36Z rc-7 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
