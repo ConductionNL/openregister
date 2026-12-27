@@ -847,3 +847,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T03:26:02Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T03:31:56Z cx-6 end ConductionNL/openregister#16960 13 U08 slice PRs (#18095 #18100 #18102 #18128 #18132 #18136 #18140 #18147 #18150 #18153 #18156 #18164 #18171); reviewed #17975 #17941 #17943 (APPROVE), #16482 (CHANGES: promotion conflicts with main in 6 files, no checks)
 - 2026-12-27T03:31:56Z cx-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16960
+- 2026-12-27T03:40:03Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
