@@ -224,6 +224,17 @@ class RevertController extends Controller {
 			return $this->validationRefusal(exception: $exception);
 		}
 
+		return $this->knownRefusal(exception: $exception) ?? $this->failed(exception: $exception);
+	}//end refusal()
+
+	/**
+	 * The fixed answer of a refusal listed in REFUSALS, or null for any other exception.
+	 *
+	 * @param \Exception $exception The refusal.
+	 *
+	 * @return JSONResponse|null The status and sentence, with a stopping hook's errors.
+	 */
+	private function knownRefusal(\Exception $exception): ?JSONResponse {
 		foreach (self::REFUSALS as $class => [$status, $sentence]) {
 			if ($exception instanceof $class) {
 				$data = ['error' => $sentence];
@@ -235,6 +246,17 @@ class RevertController extends Controller {
 			}
 		}
 
+		return null;
+	}//end knownRefusal()
+
+	/**
+	 * Log an unexpected revert failure and answer 500 with the request id.
+	 *
+	 * @param \Exception $exception The failure.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function failed(\Exception $exception): JSONResponse {
 		$requestId = (string) $this->request->getId();
 		$this->services->logger?->error(
 			message: '[RevertController] A revert failed',
@@ -242,7 +264,7 @@ class RevertController extends Controller {
 		);
 
 		return new JSONResponse(data: ['error' => self::FAILED, 'requestId' => $requestId], statusCode: 500);
-	}//end refusal()
+	}//end failed()
 
 	/**
 	 * The 422 of a restored version the current schema refuses: the validation
