@@ -1034,3 +1034,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T20:14:02Z jc-8 run-end 1m reason:other: budget-stop week 99% stories:
 2026-12-27T20:24:58Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:31:24Z jc-1 end ConductionNL/dossiq#10354 two coverage slices, PRs 10691 and 10693
+2026-12-27T20:32:26Z jc-1 run-end 20m reason:other: three coverage slices done, PRs 10691, 10693 and one for tenant-isolation stories:ConductionNL/dossiq#10354
