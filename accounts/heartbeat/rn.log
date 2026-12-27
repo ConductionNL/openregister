@@ -690,3 +690,15 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T21:43:37Z rn-7 run-end 39m reason:other: 45-minute window nearly used, reviews done and story progress saved stories:ConductionNL/portaliq#5264,ConductionNL/humaniq#1889,ConductionNL/hermiq#2845,ConductionNL/shillinq#4809,ConductionNL/openregister#19252,ConductionNL/openregister#19255,ConductionNL/openregister#19265,ConductionNL/openregister#19266,ConductionNL/pipelinq#6262,ConductionNL/pipelinq#6263,ConductionNL/humaniq#1887,ConductionNL/learniq#3776,ConductionNL/learniq#3777
 2026-12-27T21:40:18Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:52:08Z rn-2 end ConductionNL/.github#1205 integriq#5577 built; hermiq#2604 slices #2848 #2849 #2850; .github#1289 approved
+- 2026-12-27T21:52:08Z rn-2 run-end 11m reason:other: stopped early, no further work started stories:ConductionNL/.github#1205,ConductionNL/hermiq#2604
+2026-12-27T21:51:40Z rn-8 end ConductionNL/shillinq#4347 PR #4821 open (CII + PDF/A-3 conformance job); reviews: learniq#3778, launchpad#4960, openregister#19287 approved
+2026-12-27T21:47:48Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:53:05Z rn-2 more: hermiq#2851 opened
+- 2026-12-27T21:53:05Z rn-2 run-end 12m reason:tool-limit stories:ConductionNL/.github#1205,ConductionNL/hermiq#2604
+2026-12-27T21:54:15Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:55:41Z rn-8 end ConductionNL/keepiq#2517 QUESTION posted (no shareable dashboards in keepiq, ADR-006), needs-ruben, unassigned; reviews keepiq#2693, shillinq#4822 approved
+- 2026-12-27T21:55:41Z rn-8 run-end 33m reason:other: three stories built to PR and five reviews; context heavy, next assigned items (openregister psalm baseline, coverage measurement) need a fresh run stories:ConductionNL/thematiq#3754,ConductionNL/shillinq#4312,ConductionNL/shillinq#4563,ConductionNL/shillinq#4347,ConductionNL/keepiq#2517
+2026-12-27T22:15:14Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
