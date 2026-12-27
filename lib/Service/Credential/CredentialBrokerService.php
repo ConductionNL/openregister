@@ -81,7 +81,6 @@ use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use RuntimeException;
 
 /**
@@ -1263,7 +1262,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return new CredentialMinting(
 			sources: $this->sources,
 			outbound: $this->outbound,
-			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)
+			register: self::REGISTER,
+			schema: self::SCHEMA
 		);
 	}//end minting()
 

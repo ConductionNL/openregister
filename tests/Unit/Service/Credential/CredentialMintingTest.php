@@ -20,7 +20,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMinting;
@@ -125,7 +124,8 @@ final class CredentialMintingTest extends TestCase {
 		return new CredentialMinting(
 			sources: new CredentialSources(objectService: $this->objects, credentialStore: $this->store, catalogue: $this->createMock(ProviderCatalogue::class)),
 			outbound: new CredentialOutbound(clientService: $this->createMock(IClientService::class), logger: $this->logger),
-			target: new ObjectFindTarget(register: 'credentials', schema: 'credential')
+			register: 'credentials',
+			schema: 'credential'
 		);
 	}
 }

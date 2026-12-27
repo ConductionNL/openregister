@@ -85,14 +85,25 @@ final class CredentialMinting
 	 *
 	 * @param CredentialSources  $sources  The object service and the secret store.
 	 * @param CredentialOutbound $outbound The outside custody and the logger.
-	 * @param ObjectFindTarget   $target   The register and schema credential objects live in.
+	 * @param string             $register The register credential objects live in.
+	 * @param string             $schema   The schema of a credential object.
 	 */
 	public function __construct(
 		private readonly CredentialSources $sources,
 		private readonly CredentialOutbound $outbound,
-		private readonly ObjectFindTarget $target
+		private readonly string $register,
+		private readonly string $schema
 	) {
 	}//end __construct()
+
+	/**
+	 * Where credential objects are saved and deleted.
+	 *
+	 * @return ObjectFindTarget
+	 */
+	private function target(): ObjectFindTarget {
+		return new ObjectFindTarget(register: $this->register, schema: $this->schema);
+	}//end target()
 
 	/**
 	 * Mint a credential: its metadata object, then its secret in the vault.
@@ -169,7 +180,7 @@ final class CredentialMinting
 	private function savedCredential(array $data): ObjectEntity {
 		return $this->sources->objectService->saveObject(
 			object: $data,
-			options: new ObjectSaveOptions(target: $this->target),
+			options: new ObjectSaveOptions(target: $this->target()),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -338,7 +349,7 @@ final class CredentialMinting
 			$this->sources->objectService->deleteObject(
 				deletion: new ObjectDeletion(
 					uuid: $uuid,
-					target: $this->target
+					target: $this->target()
 				),
 				_rbac: false
 			);
