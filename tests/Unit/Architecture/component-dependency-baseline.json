@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -256,7 +256,6 @@
   "lib/Db/DecisionMetadataChange.php -> lib/Db/EntityRelation.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/DecisionMetadataEdit.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/EntityRelation.php",
-  "lib/Db/FeedbackMapper.php -> lib/Notifications/Db/Message.php",
   "lib/Db/PlatformMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/ProcessesMapperBindings.php -> lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/ProcessesMapperRegistrar.php -> lib/Db/DbRegistrar.php",
@@ -345,7 +344,6 @@
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Search/Controller/Support/AggregationControllerServices.php -> lib/Service/Aggregation/AggregationRunnerInterface.php",
   "lib/Search/Db/ViewMapper.php -> lib/Db/MultiTenancyTrait.php",
-  "lib/Search/Db/ViewMapper.php -> lib/Db/Organisation.php",
   "lib/Search/Db/ViewMapper.php -> lib/Db/OrganisationMapperInterface.php",
   "lib/Search/Db/ViewMapper.php -> lib/Service/Rbac/RbacChecks.php",
   "lib/Search/Db/ViewMapperAccess.php -> lib/Db/Tenancy/TenancyServices.php",
@@ -379,7 +377,6 @@
   "lib/Service/AvgComplianceService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/AvgRetentionService.php -> lib/Service/Deletion/RetentionClockService.php",
   "lib/Service/BulkTranslationService.php -> lib/Db/Translation.php",
-  "lib/Service/BulkTranslationService.php -> lib/Db/TranslationEdit.php",
   "lib/Service/BulkTranslationService.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Db/OrganisationMapperInterface.php",
   "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Service/DeclaredPair.php",
