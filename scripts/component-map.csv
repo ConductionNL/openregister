@@ -6772,3 +6772,11 @@ Service/ObjectSource/ViewSourceMappers.php,,Service,,,,,Core
 Service/Rbac/ObjectAccessReportSources.php,,Service,,,,,Core
 Service/Rules/RuleTargets.php,,Service,,,,,Processes
 Service/Sharing/AccessLinkViewReaders.php,,Service,,,,,Core
+Service/Aggregation/AggregationCaller.php,,Service,,,,,Core
+Service/Object/BulkSaveSession.php,,Service,,,,,Core
+Service/Object/Collaborators/ObjectAuthorisationServices.php,,Service,,,,,Core
+Service/Object/DeleteRowRules.php,,Service,,,,,Core
+Service/Object/SaveObject/SaveObjectTenancy.php,,Service,,,,,Core
+Service/Object/UniqueFieldScope.php,,Service,,,,,Core
+Service/Object/ValidationLookups.php,,Service,,,,,Core
+Service/Organisation/EntityOrganisationResolver.php,,Service,,,,,Core

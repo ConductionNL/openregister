@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Only Core names Db\SchemaCatalogInterface: every other area types against the Kernel port it
- * extends, RegisterSchemaCatalogInterface, so the Core interface is not exposed to another component.
+ * Only Core names Db\SchemaCatalogInterface and Service\OrganisationServiceInterface: every other area
+ * types against the Kernel ports they extend (RegisterSchemaCatalogInterface, the Tenancy ports), so
+ * neither Core interface is exposed to another component.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Architecture
@@ -34,11 +35,11 @@ final class SchemaCatalogStaysInCoreTest extends TestCase {
 	private const ROOT = __DIR__ . '/../../..';
 
 	/**
-	 * Matches a use statement or a fully qualified name of the Core interface.
+	 * Matches a use statement or a fully qualified name of either Core interface.
 	 *
 	 * @var string
 	 */
-	private const NAMES_CORE_CATALOG = '/OCA\\\\OpenRegister\\\\Db\\\\SchemaCatalogInterface\b/';
+	private const NAMES_CORE_CATALOG = '/OCA\\\\OpenRegister\\\\(Db\\\\SchemaCatalogInterface|Service\\\\OrganisationServiceInterface)\b/';
 
 	/**
 	 * Every lib file that names the Core interface belongs to Core.
@@ -56,9 +57,9 @@ final class SchemaCatalogStaysInCoreTest extends TestCase {
 		}
 
 		$this->assertSame(
-			[],
-			$outside,
-			'Type against OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface outside Core'
+			expected: [],
+			actual: $outside,
+			message: 'Outside Core, type against the Kernel ports in lib/Kernel/Contracts/Core instead'
 		);
 	}//end testOnlyCoreNamesTheCoreSchemaCatalog()
 
@@ -68,7 +69,8 @@ final class SchemaCatalogStaysInCoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheScanFindsCoreCallers(): void {
-		$this->assertContains('Service/Object/RenderMappers.php', $this->namingFiles());
+		$this->assertContains(needle: 'Service/Object/RenderMappers.php', haystack: $this->namingFiles());
+		$this->assertContains(needle: 'Service/Object/DeleteRowRules.php', haystack: $this->namingFiles());
 	}//end testTheScanFindsCoreCallers()
 
 	/**

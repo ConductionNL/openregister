@@ -26,7 +26,6 @@ use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -73,13 +72,6 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @var IAppConfig|null
 	 */
 	protected ?IAppConfig $appConfig = null;
-
-	/**
-	 * Organisation service for multi-tenancy
-	 *
-	 * @var OrganisationServiceInterface
-	 */
-	// REMOVED: Services should not be in mappers.
 
 	/**
 	 * Organisation mapper for multi-tenancy
