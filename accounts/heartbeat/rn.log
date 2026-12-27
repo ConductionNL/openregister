@@ -429,3 +429,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T08:38:20Z rn-4 run-end 40m reason:other: review claims mostly taken by sibling workers, rest spent on coverage slices stories:ConductionNL/larpinq#1453
 2026-12-27T08:38:55Z rn-6 end ConductionNL/.github#1274 PRs .github#1275 and openregister#18583 open; 4 reviews approved (openregister#18362,#18146,#18430, humaniq#1717)
 - 2026-12-27T08:38:55Z rn-6 run-end 34m reason:other: review claims slow and contested at the end, remaining queue taken by siblings stories:ConductionNL/.github#1274
+2026-12-27T08:40:11Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
