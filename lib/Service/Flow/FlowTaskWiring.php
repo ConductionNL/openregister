@@ -23,9 +23,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
-use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
-use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -61,7 +59,7 @@ final class FlowTaskWiring {
 		// abstract) and would silently default to null: an inbox row without
 		// subject context, and a portal task that can match nobody. Both are
 		// wired to the MagicMapper explicitly for that reason.
-		$context->registerService(TaskInboxService::class, $this->buildTaskInboxService(...));
+		$context->registerService(TaskInboxService::class, new TaskInboxFactory());
 
 		$context->registerService(
 			PortalPartyResolver::class,
@@ -77,67 +75,6 @@ final class FlowTaskWiring {
 		// The flow tasks the searcher would see in their inbox (flow-task-search-provider).
 		$context->registerSearchProvider(FlowTasksProvider::class);
 	}//end register()
-
-	/**
-	 * Build the TaskInboxService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxService
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
-			return new TaskInboxService(
-				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapperInterface::class),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				subjects: $this->buildTaskInboxSubjects(container: $container),
-				flags: $this->buildTaskInboxRowFlags(container: $container)
-			);
-	}//end buildTaskInboxService()
-
-	/**
-	 * Build where the inbox reads a row's subject context and delivery state from.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxSubjectSources
-	 */
-	private function buildTaskInboxSubjects(ContainerInterface $container): TaskInboxSubjectSources {
-			return new TaskInboxSubjectSources(
-				objects: $container->get(ObjectReaderInterface::class),
-				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
-				// Reads a located task's subject from its own table instead
-				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)
-			);
-	}//end buildTaskInboxSubjects()
-
-	/**
-	 * Build what answers the derived flags of an inbox row.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxRowFlags
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private function buildTaskInboxRowFlags(ContainerInterface $container): TaskInboxRowFlags {
-			return new TaskInboxRowFlags(
-				// Answers which blockers are still open, for the derived
-				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
-				// Without it every row read blocked: false.
-				blockers: $container->get(\OCA\OpenRegister\Db\TaskBlockerMapperInterface::class),
-				// The per-row `can` list (record-tasks-tab D-4), asked of the
-				// same authorization service every verb's endpoint asks.
-				verbs: $container->get(\OCA\OpenRegister\Service\Task\TaskVerbList::class),
-				// Marks rows whose user assignee is away (assigneeAbsent,
-				// absentUntil), tasks-delegation-and-substitution task 3.4.
-				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
-			);
-	}//end buildTaskInboxRowFlags()
 
 	/**
 	 * Build the TaskService service.

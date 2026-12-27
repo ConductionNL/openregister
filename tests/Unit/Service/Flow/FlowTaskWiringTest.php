@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\Flow\FlowTaskWiring;
+use OCA\OpenRegister\Service\Flow\TaskInboxFactory;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\TaskService;
@@ -59,6 +60,7 @@ final class FlowTaskWiringTest extends TestCase {
 		$this->register();
 		$this->assertSame([TaskInboxService::class, PortalPartyResolver::class, TaskService::class], array_keys($this->factories));
 		$this->assertSame([FlowTasksProvider::class], $this->providers);
+		$this->assertInstanceOf(TaskInboxFactory::class, $this->factories[TaskInboxService::class]);
 	}
 
 	public function testThePartyResolverReadsTheObjectStoreThroughTheReaderPort(): void {
