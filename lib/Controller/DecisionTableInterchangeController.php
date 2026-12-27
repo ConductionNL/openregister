@@ -232,13 +232,27 @@ class DecisionTableInterchangeController extends Controller {
 			return $xml;
 		}
 
+		$uploaded = $this->uploadedXml();
+		if ($uploaded !== null) {
+			return $uploaded;
+		}
+
+		return (string)file_get_contents('php://input');
+	}//end requestedXml()
+
+	/**
+	 * The content of the uploaded `file`, null when no file was uploaded.
+	 *
+	 * @return string|null The uploaded XML.
+	 */
+	private function uploadedXml(): ?string {
 		$upload = $this->request->getUploadedFile('file');
 		if (is_array($upload) === true && is_string($upload['tmp_name'] ?? null) === true && is_uploaded_file($upload['tmp_name']) === true) {
 			return (string)file_get_contents($upload['tmp_name']);
 		}
 
-		return (string)file_get_contents('php://input');
-	}//end requestedXml()
+		return null;
+	}//end uploadedXml()
 
 	/**
 	 * The decision asked for, null when none was named.

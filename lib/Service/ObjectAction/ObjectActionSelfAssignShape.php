@@ -57,8 +57,7 @@ final class ObjectActionSelfAssignShape {
 			return [sprintf('Action "%s": a self-assign action needs its own name, not a verb or a control key.', $key)];
 		}
 
-		$body = $definition[ObjectActionDefinition::KIND_SELF_ASSIGN];
-		if (is_array($body) === false || self::fieldOf(body: $body) === null || array_keys($body) !== ['field']) {
+		if (self::isFieldOnly(body: $definition[ObjectActionDefinition::KIND_SELF_ASSIGN]) === false) {
 			return [sprintf('Action "%s": "selfAssign" must be {"field": "<property>"} and nothing else.', $key)];
 		}
 
@@ -69,6 +68,17 @@ final class ObjectActionSelfAssignShape {
 
 		return [];
 	}//end refusals()
+
+	/**
+	 * Whether a selfAssign body is exactly {"field": "<property>"}.
+	 *
+	 * @param mixed $body The declared selfAssign body.
+	 *
+	 * @return bool True when it is an array whose only key is a usable field.
+	 */
+	private static function isFieldOnly(mixed $body): bool {
+		return is_array($body) === true && self::fieldOf(body: $body) !== null && array_keys($body) === ['field'];
+	}//end isFieldOnly()
 
 	/**
 	 * The keys a self-assign action may not carry: inputs, an elevation, or a mode other than sync.
