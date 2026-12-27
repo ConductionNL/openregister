@@ -38,6 +38,16 @@ use Throwable;
 final class AuditRowWriter {
 
 	/**
+	 * How many rows go into one insert.
+	 *
+	 * The mapper chunks and seals per chunk, so this is the size of one sealed
+	 * window rather than an arbitrary batch: a list read of forty is one.
+	 *
+	 * @var integer
+	 */
+	public const CHUNK = 100;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface $mapper The trail, which owns the chain.
@@ -50,7 +60,7 @@ final class AuditRowWriter {
 	}//end __construct()
 
 	/**
-	 * Write the rows, in sealed windows of RevealFlusher::CHUNK rows.
+	 * Write the rows, in sealed windows of CHUNK rows.
 	 *
 	 * @param array<int, AuditTrail> $rows    The rows, unsealed; the mapper seals them.
 	 * @param string                 $failure The error message logged when the write fails.
@@ -61,7 +71,7 @@ final class AuditRowWriter {
 	 */
 	public function write(array $rows, string $failure): int {
 		try {
-			$this->mapper->insertAuditTrails(entries: $rows, chunkSize: RevealFlusher::CHUNK);
+			$this->mapper->insertAuditTrails(entries: $rows, chunkSize: self::CHUNK);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: $failure,
