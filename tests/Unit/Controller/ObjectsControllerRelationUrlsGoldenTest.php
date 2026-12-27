@@ -28,6 +28,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @covers \OCA\OpenRegister\Controller\Support\RelationUrlStamper
  * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerRelationUrlsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-relation-urls-golden.json';
