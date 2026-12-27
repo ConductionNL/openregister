@@ -821,3 +821,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T02:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:33:43Z cx-5 end ConductionNL/openregister#16960 seven unit-size slices opened: #17994 #18005 #18019 #18025 #18035 #18044 #18057
 - 2026-12-27T02:33:43Z cx-5 run-end 41m reason:other: 45-minute budget nearly used after seven cleanup slices stories:ConductionNL/openregister#16960
+2026-12-27T02:46:15Z cx-7 end ConductionNL/openregister#17856 PR #18031 ready (replaces draft #17867): near filter lists nearest first with _geo_distance; #17294 merged main in; #16960 slices in PRs #18038 #18043 #18045 #18050 #18069 #18075 #18083
+- 2026-12-27T02:46:15Z cx-7 run-end 37m reason:other: wrap-up before the 45-minute mark, last free review (#17222) too large for the time left stories:ConductionNL/openregister#17856,ConductionNL/openregister#16960,ConductionNL/openregister#17182
