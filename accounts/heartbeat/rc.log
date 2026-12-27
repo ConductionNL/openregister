@@ -635,6 +635,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T02:02:26Z rc-7 end ConductionNL/thematiq#3754 dark core-apps run for 11 sets recorded in draft #3857, 5 defects open
 - 2026-12-27T02:02:26Z rc-7 run-end 52m reason:other: 45 minutes used stories:ConductionNL/thematiq#3754
 2026-12-27T02:16:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:21:59Z rc-4 end ConductionNL/larpinq#1453 3 coverage slices (PRs 1491, 1492, 1496) after 16 approving reviews
+- 2026-12-27T02:21:59Z rc-4 run-end 38m reason:other: review queue empty, npm unavailable in the sandbox so slices were PHPUnit and node-checked stories:ConductionNL/larpinq#1453
 - 2026-12-27T02:29:01Z rc-5 end ConductionNL/pipelinq#5603 11 slices (PRs 5931 5932 5935 5937 5938 5939 5940 5941 5942 5943 5944), 11 reviews approved
 - 2026-12-27T02:21:59Z rc-4 end ConductionNL/larpinq#1453 3 coverage slices (PRs 1491, 1492, 1496) after 16 approving reviews
 - 2026-12-27T02:21:59Z rc-4 run-end 38m reason:other: review queue empty, npm unavailable in the sandbox so slices were PHPUnit and node-checked stories:ConductionNL/larpinq#1453
@@ -647,3 +649,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T02:37:49Z rc-2 end ConductionNL/launchpad#4672 two coverage slices (ResyncDiffer, FreeSpotFinder) as PRs into feature/test-coverage
 - 2026-12-27T02:37:49Z rc-2 run-end 20m reason:other: ran short on session time after two slices stories:ConductionNL/launchpad#4672
 - 2026-12-27T02:38:10Z rc-2 run-end 25m reason:other: three coverage slices done, then session budget stories:ConductionNL/launchpad#4672
+2026-12-27T02:40:46Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:49:39Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:56:40Z rc-8 end ConductionNL/portaliq#5245 PRs #5505 (pay-by and description columns) and #5507 (computed lead, payment term line, yearly total) ready for review; render at 1440/390 left for after merge; portaliq#5083 slice #5513 (4 scenario links); reviews: openregister#17956, openregister#17932, pipelinq#5925 APPROVE
+- 2026-12-27T02:56:40Z rc-8 run-end 41m reason:other: about 45 minutes used (clock showed 41m, next review too large for the time left) stories:ConductionNL/portaliq#5245,ConductionNL/portaliq#5083
+2026-12-27T02:56:31Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:59:02Z rc-5 run-end 8m reason:other: auto mode refused posting the review verdict on decidiq#3325 stories:none
