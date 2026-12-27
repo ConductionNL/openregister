@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use DateTime;
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
+use OCA\OpenRegister\Service\Archival\NominationDerivation;
 use OCA\OpenRegister\Service\Archival\ArchivalDeclarationReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -54,7 +55,7 @@ class ArchivalNominationServiceGoldenTest extends TestCase {
 		$logger = new NullLogger();
 		$objects = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['findAcrossAllSources'])->getMock();
 
-		return new ArchivalNominationService($retention, $logger, new LifecycleFinalStateResolver($objects, $logger), new ArchivalDeclarationReader($logger));
+		return new ArchivalNominationService(new NominationDerivation($retention), $logger, new LifecycleFinalStateResolver($objects, $logger), new ArchivalDeclarationReader($logger));
 	}
 
 	/**
