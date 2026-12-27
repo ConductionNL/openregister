@@ -4973,7 +4973,7 @@ Service/AuditChainKey.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
-Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Platform
+Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Core
 Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
@@ -6364,7 +6364,7 @@ Controller/Support/TranslationSlot.php,,Controller,,,,,Configuration
 Controller/Support/UserSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ValidationSettingsControllerServices.php,,Controller,,,,,Configuration
 Db/SchemaMapper/ReferenceLoops.php,,Db,,,,,Processes
-Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Platform
+Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Core
 Service/Sharing/ObjectShareLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
