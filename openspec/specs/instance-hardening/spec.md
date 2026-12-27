@@ -73,6 +73,7 @@ name neither the allowlist nor its entries.
 - **GIVEN** an administration allowlist holding one address range
 - **WHEN** a request arrives from outside it
 - **THEN** it is refused and the response names no address and no range
+- @e2e exclude a network-level refusal a browser test cannot originate from another address; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Middleware\AddressAllowlistMiddlewareTest::testARefusalIsBlankAndLogged and ::testTheAdministrationSurfaceRefusesFirst
 
 ### Requirement: Content does not leave to an unverified address or fetch remote references unasked (REQ-IHC-004)
 
