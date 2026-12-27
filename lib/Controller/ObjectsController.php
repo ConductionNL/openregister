@@ -2985,11 +2985,7 @@ class ObjectsController extends Controller implements
 		unset($query['_offset'], $query['_page']);
 
 		try {
-			$result = $scope->objectService->searchObjectsPaginated(
-				query: $query,
-				_rbac: $scope->rbac,
-				_multitenancy: $scope->multi
-			);
+			$result = $scope->objectService->searchObjectsPaginated(query: $query, _rbac: $scope->rbac, _multitenancy: $scope->multi);
 		} catch (NotAuthorizedException $exception) {
 			// Schema-level read denied (object-source parity check):
 			// the count is simply unavailable to this caller.
@@ -3251,10 +3247,8 @@ class ObjectsController extends Controller implements
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
 		if ($scope->spansTables() === true) {
-			return $this->crossTableSearch(
-				targets: new CrossTableTargets(registers: $scope->registers, schemas: $scope->schemas),
-				objectService: $objectService
-			);
+			$tables = new CrossTableTargets(registers: $scope->registers, schemas: $scope->schemas);
+			return $this->crossTableSearch(targets: $tables, objectService: $objectService);
 		}
 
 		$answer = ['register' => null, 'schema' => null];
