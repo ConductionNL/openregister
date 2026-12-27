@@ -1247,6 +1247,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T02:49:14Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:56:01Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:03:03Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:14:27Z dd-4 end ConductionNL/openregister#16983 #18093 ready (ScopedPropertyGovernance 13->11); draft #18111 FlowRunService 64->61, continue next run
+- 2026-12-27T03:14:27Z dd-4 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983
 - 2026-12-27T03:12:27Z dd-6 end ConductionNL/openregister#16983 reviews: #17875 APPROVE, #17978 FIXED, #18038 APPROVE, #18033 APPROVE, #17994 APPROVE; #16549 main merged in; #18120 fixes the stale aggregate allowlist entry on feature/refactoring
 - 2026-12-27T03:12:27Z dd-6 run-end 23m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983,ConductionNL/openregister#17212
 2026-12-27T03:14:00Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
