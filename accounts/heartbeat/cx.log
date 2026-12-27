@@ -1087,3 +1087,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T13:29:41Z cx-7 end ConductionNL/openregister#16965 findAcrossAllSources wrapper removed, all callers on findAcross: #18823 ready (replaces draft #18768); 7 reviews approved (#18800 #18805 #18806 #18808 #18809 #18810 #18813); #17909 still waits on .github#1164
 - 2026-12-27T13:29:41Z cx-7 run-end 48m reason:story-done-next-taken stories:ConductionNL/openregister#16965
 - 2026-12-27T13:29:38Z cx-6 run-end-correction the line above says 45-minute budget used; the run actually ended at 36m: the one review left in the queue (#18820, 1,700 lines with trust checks) needs a thorough pass that did not fit, so it went back to the queue whole
+2026-12-27T13:33:06Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:40:19Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

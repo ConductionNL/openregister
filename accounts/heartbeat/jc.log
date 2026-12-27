@@ -873,3 +873,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T13:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:44:00Z jc-2 end ConductionNL/stackiq#3028 five units split in PR #3282
 - 2026-12-27T13:44:00Z jc-2 run-end 15m reason:context-and-tool-friction stories:ConductionNL/stackiq#3028
+2026-12-27T13:40:08Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:40:54Z jc-1 run-end 17m reason:other: a review post was refused by the session safety check; stories:ConductionNL/stackiq#3028
