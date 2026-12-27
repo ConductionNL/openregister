@@ -619,3 +619,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T00:39:22Z jc-2 run-end 9m reason:other: ladder worked to the tool budget of this session, no failing tool; red PRs #16887 and #17230 wait on main's Newman fix in #17875 stories:ConductionNL/dossiq#10354
 2026-12-27T00:41:26Z jc-7 end ConductionNL/openregister#16960 eleven U08 slices (PRs 17873 17877 17881 17888 17901 17902 17904 17906 17908 17910 17912), 33 ObjectsController units under the size threshold; reviewed decidiq#3299 (APPROVE); openregister#17230 still waits on #17211/#17212
 - 2026-12-27T00:41:26Z jc-7 run-end 34m reason:other: claim released with progress note, run time nearly used stories:ConductionNL/openregister#16960
+2026-12-27T00:43:41Z jc-7 end ConductionNL/openregister#16960 two more U08 slices after the earlier end line (PRs 17915 17917); 13 PRs, 36 units this run
+- 2026-12-27T00:43:41Z jc-7 run-end 36m reason:other: run time used (13 U08 slice PRs, 1 review); the earlier run-end line at 34m was premature stories:ConductionNL/openregister#16960
