@@ -142,13 +142,7 @@ final class ObjectSourceQuery {
 			return false;
 		}
 
-		foreach ($value as $item) {
-			if (is_scalar($item) === false) {
-				return false;
-			}
-		}
-
-		return true;
+		return count(array_filter($value, 'is_scalar')) === count($value);
 	}//end isFilterValue()
 
 	/**

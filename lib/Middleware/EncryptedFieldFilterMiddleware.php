@@ -73,17 +73,39 @@ class EncryptedFieldFilterMiddleware extends Middleware {
 			throw $exception;
 		}
 
+		$this->logRejection(exception: $exception, where: $controller::class.'::'.$methodName);
+
+		return self::badRequest(exception: $exception);
+	}//end afterException()
+
+	/**
+	 * Log a refused filter on an encrypted field.
+	 *
+	 * @param EncryptedFieldFilterException $exception The refusal.
+	 * @param string                        $where     The controller class and method, as `Class::method`.
+	 *
+	 * @return void
+	 */
+	private function logRejection(EncryptedFieldFilterException $exception, string $where): void {
 		$this->logger->info(
 			sprintf(
-				'[EncryptedFieldFilterMiddleware] rejected %s on property "%s" in %s::%s',
+				'[EncryptedFieldFilterMiddleware] rejected %s on property "%s" in %s',
 				$exception->getReason(),
 				$exception->getProperty(),
-				$controller::class,
-				$methodName
+				$where
 			),
 			['file' => __FILE__, 'line' => __LINE__]
 		);
+	}//end logRejection()
 
+	/**
+	 * The 400 for a refused filter on an encrypted field.
+	 *
+	 * @param EncryptedFieldFilterException $exception The refusal.
+	 *
+	 * @return JSONResponse The 400 response.
+	 */
+	private static function badRequest(EncryptedFieldFilterException $exception): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'error' => $exception->getReason(),
@@ -92,5 +114,5 @@ class EncryptedFieldFilterMiddleware extends Middleware {
 			],
 			statusCode: 400
 		);
-	}//end afterException()
+	}//end badRequest()
 }//end class

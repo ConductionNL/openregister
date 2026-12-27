@@ -90,14 +90,9 @@ class MetricsAccessGuard {
 			return Http::STATUS_OK;
 		}
 
-		$token = self::bearerToken(header: (string)$request->getHeader('Authorization'));
-		if ($token !== null) {
-			return self::okOrForbidden(allowed: $this->tokenMatches(appId: $appId, token: $token));
-		}
-
-		$ranges = $this->allowedRanges(appId: $appId);
-		if ($ranges !== []) {
-			return self::okOrForbidden(allowed: $this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges));
+		$credential = $this->credentialStatus(appId: $appId, request: $request);
+		if ($credential !== null) {
+			return $credential;
 		}
 
 		if ($this->userSession->getUser() !== null) {
@@ -108,19 +103,46 @@ class MetricsAccessGuard {
 	}//end decide()
 
 	/**
-	 * The status for a credential that was presented: 200 when it is accepted, else 403.
+	 * The answer for a request that presents a token, or comes from where the app takes scrapers;
+	 * null when it does neither.
 	 *
-	 * @param bool $allowed Whether the token or address is accepted.
+	 * A presented token decides alone: a wrong token is refused even from an allowed address.
 	 *
-	 * @return int Http::STATUS_OK or Http::STATUS_FORBIDDEN.
+	 * @param string   $appId   The app whose metrics are asked for.
+	 * @param IRequest $request The request.
+	 *
+	 * @return int|null 200, 403, or null when neither a token nor an address range applies.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
-	private static function okOrForbidden(bool $allowed): int {
+	private function credentialStatus(string $appId, IRequest $request): ?int {
+		$token = self::bearerToken(header: (string)$request->getHeader('Authorization'));
+		if ($token !== null) {
+			return self::statusFor(allowed: $this->tokenMatches(appId: $appId, token: $token));
+		}
+
+		$ranges = $this->allowedRanges(appId: $appId);
+		if ($ranges !== []) {
+			return self::statusFor(allowed: $this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges));
+		}
+
+		return null;
+	}//end credentialStatus()
+
+	/**
+	 * 200 for an allowed request, 403 for a refused one.
+	 *
+	 * @param bool $allowed Whether the credential was accepted.
+	 *
+	 * @return int
+	 */
+	private static function statusFor(bool $allowed): int {
 		if ($allowed === true) {
 			return Http::STATUS_OK;
 		}
 
 		return Http::STATUS_FORBIDDEN;
-	}//end okOrForbidden()
+	}//end statusFor()
 
 	/**
 	 * Whether the request carries a bearer token (right or wrong).

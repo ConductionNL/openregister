@@ -116,16 +116,26 @@ class OasReferenceRepair {
 			$this->repairContent(body: $operation['requestBody'], context: $context . '.requestBody');
 		}
 
-		if (is_array($operation['responses'] ?? null) === false) {
-			return;
-		}
-
-		foreach (array_keys($operation['responses']) as $statusCode) {
-			if (is_array($operation['responses'][$statusCode]) === true) {
-				$this->repairContent(body: $operation['responses'][$statusCode], context: $context . '.responses.' . $statusCode);
-			}
+		if (is_array($operation['responses'] ?? null) === true) {
+			$this->repairResponses(responses: $operation['responses'], context: $context . '.responses');
 		}
 	}//end repairOperation()
+
+	/**
+	 * Repair the content of every response of an operation that is an object.
+	 *
+	 * @param array  $responses The operation's responses, by status code (modified in place).
+	 * @param string $context   The path to the responses, for the warnings.
+	 *
+	 * @return void
+	 */
+	private function repairResponses(array &$responses, string $context): void {
+		foreach (array_keys($responses) as $statusCode) {
+			if (is_array($responses[$statusCode]) === true) {
+				$this->repairContent(body: $responses[$statusCode], context: $context . '.' . $statusCode);
+			}
+		}
+	}//end repairResponses()
 
 	/**
 	 * Repair the schema of every media type of a request body or response, in place.

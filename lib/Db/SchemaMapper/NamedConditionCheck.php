@@ -106,18 +106,31 @@ final class NamedConditionCheck {
 		}
 
 		$declared = new DeclaredRuleDescriptors(slug: $slug);
-		$nodes    = [];
-		foreach (array_merge(
-			$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
-			$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? []))
-		) as $descriptor) {
+		return self::conditionsById(
+			descriptors: array_merge(
+				$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
+				$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? []))
+			)
+		);
+	}//end lifecycleNodes()
+
+	/**
+	 * The condition of each descriptor that has one, by descriptor id.
+	 *
+	 * @param array<int, RuleDescriptor> $descriptors The rule descriptors.
+	 *
+	 * @return array<string, mixed> Condition nodes by rule id.
+	 */
+	private static function conditionsById(array $descriptors): array {
+		$nodes = [];
+		foreach ($descriptors as $descriptor) {
 			if ($descriptor->getCondition() !== null) {
 				$nodes[$descriptor->getId()] = $descriptor->getCondition();
 			}
 		}
 
 		return $nodes;
-	}//end lifecycleNodes()
+	}//end conditionsById()
 
 	/**
 	 * The conditions of the administered validations, by rule id.

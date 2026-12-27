@@ -94,24 +94,10 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			if ($this->db->tableExists('openregister_organisations') === false) {
-				return;
+			$default = $this->adoptingOrganisation();
+			if ($default !== null) {
+				$output->info($this->summary(moved: $this->adoptAll(organisation: $default)));
 			}
-
-			$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-			if ($default === '' || $this->organisationExists(uuid: $default) === false) {
-				return;
-			}
-
-			$moved = $this->adoptAll(organisation: $default);
-
-			$output->info(
-				sprintf(
-					'Missing organisation: %d registers and %d schemas moved to the default organisation.',
-					($moved['openregister_registers'] ?? 0),
-					($moved['openregister_schemas'] ?? 0)
-				)
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[AdoptRegistersOfAMissingOrganisation] skipped: ' . $e->getMessage(),
@@ -121,11 +107,32 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	}//end run()
 
 	/**
-	 * Move the registers and schemas of a missing organisation to the default one, per table that exists.
+	 * The configured default organisation, or null when there is nothing to adopt into.
+	 *
+	 * Null without an organisations table, without a configured default, or when
+	 * the default names no existing organisation.
+	 *
+	 * @return string|null The default organisation's UUID.
+	 */
+	private function adoptingOrganisation(): ?string {
+		if ($this->db->tableExists('openregister_organisations') === false) {
+			return null;
+		}
+
+		$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
+		if ($default === '' || $this->organisationExists(uuid: $default) === false) {
+			return null;
+		}
+
+		return $default;
+	}//end adoptingOrganisation()
+
+	/**
+	 * Move the rows of every existing table to the organisation.
 	 *
 	 * @param string $organisation The default organisation's UUID.
 	 *
-	 * @return array<string, int> Rows moved, keyed by table.
+	 * @return array<string, int> Rows moved, per table that exists.
 	 */
 	private function adoptAll(string $organisation): array {
 		$moved = [];
@@ -137,6 +144,21 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 
 		return $moved;
 	}//end adoptAll()
+
+	/**
+	 * The line the repair reports.
+	 *
+	 * @param array<string, int> $moved Rows moved, per table.
+	 *
+	 * @return string
+	 */
+	private function summary(array $moved): string {
+		return sprintf(
+			'Missing organisation: %d registers and %d schemas moved to the default organisation.',
+			($moved['openregister_registers'] ?? 0),
+			($moved['openregister_schemas'] ?? 0)
+		);
+	}//end summary()
 
 	/**
 	 * Whether an organisation row with this UUID exists.

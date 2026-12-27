@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
+
 /**
  * What the remover puts back a set's settings, imports and organisations with.
  *
@@ -38,7 +40,7 @@ final readonly class ExampleSetRemoverSettings {
 	 * @param ExampleSetAppConfig       $appConfig       Restores the app config the set wrote.
 	 * @param ExampleSetUserPreferences $userPreferences Restores the user preferences the set wrote.
 	 * @param ExampleSetRegisters       $registers       Removes the register imports the set made.
-	 * @param ExampleSetInstance        $instance        Deletes the OpenRegister organisations the set created.
+	 * @param ExampleOrganisationsInterface $instance        Deletes the OpenRegister organisations the set created.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
@@ -46,7 +48,7 @@ final readonly class ExampleSetRemoverSettings {
 		public ExampleSetAppConfig $appConfig,
 		public ExampleSetUserPreferences $userPreferences,
 		public ExampleSetRegisters $registers,
-		public ExampleSetInstance $instance,
+		public ExampleOrganisationsInterface $instance,
 	) {
 	}//end __construct()
 }//end class

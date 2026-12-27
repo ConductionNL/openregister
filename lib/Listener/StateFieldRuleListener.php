@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\Support\StateFieldVersion;
+use OCA\OpenRegister\Listener\Support\StateFieldRequired;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
@@ -140,15 +141,10 @@ class StateFieldRuleListener implements IEventListener {
 	 * @return void
 	 */
 	private function enforce(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): void {
-		$schema = $this->loadSchema(object: $newObject);
-		if ($schema === null) {
+		$run = $this->runFor(event: $event, newObject: $newObject);
+		if ($run === null) {
 			return;
 		}
-
-		$run = new StateFieldSaveRun();
-		$run->newObject = $newObject;
-		$run->oldObject = self::oldObjectOf(event: $event);
-		$run->schema = $schema;
 
 		$refusal = $this->refusalForSave(run: $run);
 		if ($refusal === null) {
@@ -159,6 +155,27 @@ class StateFieldRuleListener implements IEventListener {
 		$event->setErrors($refusal);
 		$event->stopPropagation();
 	}//end enforce()
+
+	/**
+	 * The run over one save: the object before and after, and its schema.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 * @param ObjectEntity $newObject The object as it would be saved.
+	 *
+	 * @return StateFieldSaveRun|null Null when the object has no schema to check against.
+	 */
+	private function runFor(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?StateFieldSaveRun {
+		$schema = $this->loadSchema(object: $newObject);
+		if ($schema === null) {
+			return null;
+		}
+
+		$run = new StateFieldSaveRun();
+		$run->newObject = $newObject;
+		$run->oldObject = self::oldObjectOf(event: $event);
+		$run->schema = $schema;
+		return $run;
+	}//end runFor()
 
 	/**
 	 * The object as currently stored on an update, null on a create.
@@ -332,120 +349,8 @@ class StateFieldRuleListener implements IEventListener {
 		}
 
 		$rules = $this->resolver->resolveFromAnnotation(annotation: $write->annotation, data: $write->newData, state: $state);
-		return self::requiredRefusalFor(rules: $rules, write: $write);
+		return (new StateFieldRequired())->refusal(rules: $rules, write: $write);
 	}//end requiredRefusal()
-
-	/**
-	 * The refusal the first required property the write leaves unanswered earns, or null.
-	 *
-	 * @param StateFieldRulesInterface $rules The rules of the state the object ends in.
-	 * @param StateFieldWrite          $write The save; it ends in a state.
-	 *
-	 * @return array<string, mixed>|null The structured refusal, or null.
-	 */
-	private static function requiredRefusalFor(StateFieldRulesInterface $rules, StateFieldWrite $write): ?array {
-		$property = self::firstUnanswered(required: $rules->getRequired(), data: $write->newData);
-		if ($property === null) {
-			return null;
-		}
-
-		$state = (string)$write->toState;
-		return [
-			'code' => self::CODE_REQUIRED,
-			'field' => $property,
-			'state' => $state,
-			'message' => ($rules->messageFor(property: $property) ?? sprintf('Field "%s" is required in state "%s".', $property, $state)),
-		];
-	}//end requiredRefusalFor()
-
-	/**
-	 * The first required property the write leaves unanswered, or null.
-	 *
-	 * @param array<int, string>   $required The properties the state requires.
-	 * @param array<string, mixed> $data     The object as it would be saved.
-	 *
-	 * @return string|null The property.
-	 */
-	private static function firstUnanswered(array $required, array $data): ?string {
-		foreach ($required as $property) {
-			if (self::isAnswered(property: $property, data: $data) === false) {
-				return $property;
-			}
-		}
-
-		return null;
-	}//end firstUnanswered()
-
-	/**
-	 * Whether the write answers a required property: with a value, or recorded as not supplied.
-	 *
-	 * A property recorded as not supplied was answered, deliberately and with a
-	 * reason from the schema's administered list. That is a different fact from
-	 * an empty field, and a required rule that cannot tell them apart is the
-	 * rule that puts "onbekend" back into the register (REQ-RGC-002).
-	 *
-	 * @param string $property The property a state rule requires.
-	 * @param array<string, mixed> $data The object as it would be saved.
-	 *
-	 * @return bool True when the property is answered.
-	 */
-	private static function isAnswered(string $property, array $data): bool {
-		return (self::isFilled(value: ($data[$property] ?? null)) === true
-			|| self::isRecordedAsNotSupplied(property: $property, data: $data) === true);
-	}//end isAnswered()
-
-	/**
-	 * Whether a value counts as filled in for a `required` rule.
-	 *
-	 * `0` and `false` are filled in: a required checkbox answered "no" is
-	 * answered. Only absence, null, the empty string and the empty list are
-	 * empty, which is the same reading the transition `inputs` contract uses.
-	 *
-	 * @param mixed $value The value as submitted.
-	 *
-	 * @return bool True when the value is present.
-	 */
-	private static function isFilled(mixed $value): bool {
-		if ($value === null) {
-			return false;
-		}
-
-		if (is_string($value) === true) {
-			return (trim($value) !== '');
-		}
-
-		if (is_array($value) === true) {
-			return ($value !== []);
-		}
-
-		return true;
-	}//end isFilled()
-
-	/**
-	 * Whether the write records this property as not supplied.
-	 *
-	 * The record itself is validated on the save path: the reason has to be one
-	 * the schema administers, and a property cannot both carry a value and be
-	 * marked. By the time this listener runs, a marker present here is one that
-	 * already passed those checks, so reading it is enough.
-	 *
-	 * @param string $property The property a state rule requires.
-	 * @param array<string, mixed> $data The object as it would be saved.
-	 *
-	 * @return bool True when the property is recorded as not supplied.
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	private static function isRecordedAsNotSupplied(string $property, array $data): bool {
-		$record = ($data[Schema::NOT_SUPPLIED_KEY] ?? null);
-		if (is_array($record) === false) {
-			return false;
-		}
-
-		$reason = ($record[$property] ?? null);
-
-		return (is_string($reason) === true && $reason !== '');
-	}//end isRecordedAsNotSupplied()
 
 	/**
 	 * Record the refusal against the state's rule, for the run log.

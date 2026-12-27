@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\HardeningPosture;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
@@ -87,7 +87,7 @@ class HardeningReportServiceTest extends TestCase {
 			]
 		);
 
-		$capabilities = $this->createMock(ApiCapabilitiesService::class);
+		$capabilities = $this->createMock(UploadCeilingInterface::class);
 		$capabilities->method('uploadCeilingBytes')->willReturn($upload);
 
 		return new HardeningReportService(
