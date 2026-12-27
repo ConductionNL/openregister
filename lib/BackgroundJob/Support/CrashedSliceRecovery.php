@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
@@ -75,31 +74,16 @@ final class CrashedSliceRecovery {
 			return false;
 		}
 
-		$this->settle(abandoned: $abandoned, run: $run, decision: $decision);
-		return true;
-	}//end recover()
-
-	/**
-	 * Record the crash on the run, then park it to resume or fail it, as the decision says.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 * @param FlowRun            $run       The run.
-	 * @param CrashedSliceResume $decision  The decision for the claimed step.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
-	 */
-	private function settle(AbandonedFlowClaim $abandoned, FlowRun $run, CrashedSliceResume $decision): void {
 		$run->setContext($decision->contextWithCrash());
 		if ($decision->resumes() === true) {
 			$this->park(abandoned: $abandoned, run: $run);
-			return;
+			return true;
 		}
 
 		$run->setError($decision->error());
 		$this->fail(abandoned: $abandoned, run: $run);
-	}//end settle()
+		return true;
+	}//end recover()
 
 	/**
 	 * The decision for the claimed step, or null when its flow or step cannot be read.
@@ -194,28 +178,31 @@ final class CrashedSliceRecovery {
 			return;
 		}
 
-		self::markStream(stream: $stream, error: $error, now: $abandoned->now);
+		self::markStream(stream: $stream, error: $error);
+		if ($error === null) {
+			$stream->setResumeAt(clone $abandoned->now);
+		}
+
+		$stream->setUpdated($abandoned->now);
 		$this->streams->update($stream);
 	}//end writeStream()
 
 	/**
-	 * Set a stream failed with the error, or suspended and due now when there is none.
+	 * Set a stream failed with the error, or suspended when there is none.
+	 *
+	 * The caller sets the resume time of a suspended stream.
 	 *
 	 * @param FlowStream  $stream The stream row.
 	 * @param string|null $error  The crash reason, null to park it.
-	 * @param DateTime    $now    The pass clock.
 	 *
 	 * @return void
 	 */
-	private static function markStream(FlowStream $stream, ?string $error, DateTime $now): void {
+	private static function markStream(FlowStream $stream, ?string $error): void {
 		$stream->setStatus(FlowRun::STATUS_FAILED);
 		$stream->setError($error);
 		$stream->setResumeAt(null);
 		if ($error === null) {
 			$stream->setStatus(FlowRun::STATUS_SUSPENDED);
-			$stream->setResumeAt(clone $now);
 		}
-
-		$stream->setUpdated($now);
 	}//end markStream()
 }//end class
