@@ -34,9 +34,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
- * Pins allowed and refused outcomes of lockObjectEntity(), unlockObjectEntity() and deleteObjectsByUuids().
+ * Pins allowed and refused outcomes of lockObjectEntity(), unlockIn() and deleteObjectsByUuids().
  */
 class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 
@@ -215,7 +217,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->mapper(user: 'anna')->lockObjectEntity($entity, $register, $schema);
 		$this->trace = [];
 
-		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, null, false);
+		$this->mapper(user: 'anna')->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock($entity, null, false));
 
 		$this->assertNull($entity->getLocked());
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
@@ -228,7 +230,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->trace = [];
 
 		try {
-			$this->mapper(user: 'bob')->unlockObjectEntity($entity, $register, $schema, null, false);
+			$this->mapper(user: 'bob')->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock($entity, null, false));
 			$this->fail('An unlock by another user must be refused.');
 		} catch (Exception $e) {
 			$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -236,14 +238,14 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 
 		$this->assertSame([], $this->trace);
 
-		$this->mapper(user: 'bob')->unlockObjectEntity($entity, $register, $schema, null, true);
+		$this->mapper(user: 'bob')->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock($entity, null, true));
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
 	}//end testAnUnlockByAnotherUserIsRefusedUnlessBroken()
 
 	public function testAnUnlockOfAnUnlockedObjectIsStillWrittenAndAnnounced(): void {
 		[$register, $schema] = $this->table();
 
-		$this->mapper(user: null)->unlockObjectEntity(new ObjectEntity(), $register, $schema, null, false);
+		$this->mapper(user: null)->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock(new ObjectEntity(), null, false));
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
 	}//end testAnUnlockOfAnUnlockedObjectIsStillWrittenAndAnnounced()
 
@@ -281,7 +283,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 
 		foreach (['run-2', null] as $otherRun) {
 			try {
-				$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, $otherRun, false);
+				$this->mapper(user: 'anna')->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock($entity, $otherRun, false));
 				$this->fail('An unlock by another run must be refused.');
 			} catch (Exception $e) {
 				$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -291,7 +293,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->assertSame([], $this->trace);
 		$this->assertSame('run-1', $entity->getLockedByRun());
 
-		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, 'run-1', false);
+		$this->mapper(user: 'anna')->unlockIn(new RegisterSchema($register, $schema), new MagicObjectUnlock($entity, 'run-1', false));
 
 		$this->assertNull($entity->getLocked());
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);

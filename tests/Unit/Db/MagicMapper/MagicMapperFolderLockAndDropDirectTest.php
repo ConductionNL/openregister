@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 use ReflectionProperty;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * FindFolderIdsByUuids on SQLite; lockObject/unlockObject over their lookups; dropTable.
@@ -231,11 +233,11 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock()
 
 	public function testUnlockingByUuidReleasesTheCallersLockWithoutBreakingAnother(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'unlockObjectEntity']);
+		$mapper = $this->mapper(['findAcrossAllSources', 'unlockIn']);
 		$found  = $this->found($mapper);
 
-		$mapper->expects($this->once())->method('unlockObjectEntity')
-			->with($found['object'], $found['register'], $found['schema'], null, false)
+		$mapper->expects($this->once())->method('unlockIn')
+			->with(new RegisterSchema($found['register'], $found['schema']), new MagicObjectUnlock($found['object'], null, false))
 			->willReturn($found['object']);
 
 		$this->assertTrue($mapper->unlockObject('u-lock'));

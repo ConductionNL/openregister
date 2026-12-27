@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
 
 /**
  * LockHandler
@@ -295,15 +296,12 @@ class LockHandler {
 		$objectBefore = $context['object'];
 
 		// Capture the holder BEFORE the release, so a break can name what it
-		// displaced. After unlockObjectEntity() there is nothing left to name.
+		// displaced. After unlockIn() there is nothing left to name.
 		$displaced = ['displacedHolder' => $objectBefore->describeLockHolder(), 'displacedRun' => $objectBefore->getLockedByRun()];
 
-		$objectAfter = $this->stores->magicMapper->unlockObjectEntity(
-			entity: $objectBefore,
-			register: $context['register'],
-			schema: $context['schema'],
-			runUuid: $request->runUuid,
-			break: $request->break
+		$objectAfter = $this->stores->magicMapper->unlockIn(
+			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
+			unlock: new MagicObjectUnlock(entity: $objectBefore, runUuid: $request->runUuid, break: $request->break)
 		);
 		$this->forgetDisplacedRun(displaced: $displaced, after: $objectAfter);
 		if ($request->break === true) {

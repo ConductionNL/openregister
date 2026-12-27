@@ -155,7 +155,7 @@ final class RunLockRegistryTest extends TestCase {
 		$this->resolvesTo($this->lockedObject(self::RUN_A));
 		$this->rows->method('findByRun')->with(self::RUN_A)->willReturn([$this->row(self::RUN_A)]);
 		$this->rows->expects($this->once())->method('forgetRun')->with(self::RUN_A);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->expects($this->once())->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertSame(1, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testReleaseRunLocksReleasesWhatTheRunHolds()
@@ -172,7 +172,7 @@ final class RunLockRegistryTest extends TestCase {
 	public function testAStaleRowDoesNotStripAnotherRunsLock(): void {
 		$this->resolvesTo($this->lockedObject(self::RUN_B));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testAStaleRowDoesNotStripAnotherRunsLock()
@@ -185,7 +185,7 @@ final class RunLockRegistryTest extends TestCase {
 	public function testAUserLockIsNeverReleasedByTheRunPath(): void {
 		$this->resolvesTo($this->lockedObject(null));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testAUserLockIsNeverReleasedByTheRunPath()
@@ -222,7 +222,7 @@ final class RunLockRegistryTest extends TestCase {
 		$this->resolvesTo($this->lockedObject(self::RUN_A));
 		$this->rows->method('findOrphaned')->willReturn([$this->row(self::RUN_A)]);
 		$this->rows->expects($this->once())->method('forget')->with(self::RUN_A, self::OBJ);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->expects($this->once())->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertSame(1, $this->registry()->sweepOrphaned(now: new DateTime()));
 	}//end testTheSweepReleasesALockWhoseHolderIsGone()
@@ -234,7 +234,7 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	public function testTheSweepLeavesALiveRunsLockAlone(): void {
 		$this->rows->method('findOrphaned')->willReturn([]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->sweepOrphaned(now: new DateTime()));
 	}//end testTheSweepLeavesALiveRunsLockAlone()
@@ -270,7 +270,7 @@ final class RunLockRegistryTest extends TestCase {
 			}
 		);
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->registry()->releaseRunLocks(runUuid: self::RUN_A);
 

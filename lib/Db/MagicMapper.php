@@ -11953,32 +11953,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end lockAttempt()
 
 	/**
-	 * Unlock object in register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to unlock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param string|null $runUuid Flow run releasing the lock, for a run-scoped lock.
-	 * @param bool $break Release regardless of holder (administrator break-lock).
-	 *
-	 * @throws Exception If unlocking fails.
-	 *
-	 * @return ObjectEntity The unlocked object entity.
-	 */
-	#[\Override]
-	public function unlockObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		?string $runUuid,
-		bool $break,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		return $this->unlockIn(table: $table, unlock: new MagicObjectUnlock(entity: $entity, runUuid: $runUuid, break: $break));
-	}//end unlockObjectEntity()
-
-	/**
-	 * Unlock an object in its register+schema table and announce it (see unlockObjectEntity()).
+	 * Unlock an object in its register+schema table and announce it.
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectUnlock $unlock The object, the releasing run and whether the lock is broken.
@@ -11987,6 +11962,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception When the object is locked by someone else and the lock is not broken.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function unlockIn(RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -15110,7 +15086,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema, runUuid: null, break: false);
+		$this->unlockIn(table: new RegisterSchema(register: $register, schema: $schema), unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false));
 
 		return true;
 	}//end unlockObject()

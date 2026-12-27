@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -52,19 +53,14 @@ interface MagicEntityLockInterface {
 	): ObjectEntity;
 
 	/**
-	 * Unlock object in register+schema table.
+	 * Unlock an object in its register+schema table and announce it.
 	 *
-	 * @param ObjectEntity $entity The object entity to unlock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param string|null $runUuid Flow run releasing the lock, for a run-scoped lock.
-	 * @param bool $break Release regardless of holder (administrator break-lock).
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectUnlock $unlock The object, the releasing run and whether the lock is broken.
 	 *
-	 * @throws \Exception If unlocking fails.
+	 * @throws \Exception When the object is locked by someone else and the lock is not broken.
 	 *
-	 * @return ObjectEntity The unlocked object entity.
+	 * @return ObjectEntity The unlocked object.
 	 */
-	public function unlockObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, ?string $runUuid, bool $break
-	): ObjectEntity;
+	public function unlockIn(RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity;
 }//end interface
