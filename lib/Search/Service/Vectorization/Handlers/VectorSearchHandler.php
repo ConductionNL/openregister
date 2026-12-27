@@ -334,28 +334,30 @@ class VectorSearchHandler {
 		$weight = $this->normalisedWeights(keyword: $keyword);
 
 		// Combine results using Reciprocal Rank Fusion (RRF).
-		return (new ReciprocalRankFusion())->fuse(
+		return (new ReciprocalRankFusion())->fuseWeighted(
 			vector: $this->vectorSide(query: $query, weight: $weight['vector']),
-			keyword: new RankedResults(results: $keyword->results, weight: $weight['keyword'])
+			vectorWeight: (float)$weight['vector'],
+			keyword: $keyword->results,
+			keywordWeight: (float)$weight['keyword']
 		);
 	}//end fusedResults()
 
 	/**
-	 * The vector side of a hybrid search, ranked with its weight; none when its weight is zero.
+	 * The vector results of a hybrid search; none when its weight is zero.
 	 *
 	 * @param VectorQuery $query  Query embedding vector and the hybrid limit.
 	 * @param mixed       $weight The normalised vector weight.
 	 *
-	 * @return RankedResults The vector results and their weight.
+	 * @return array<int, array<string, mixed>> The vector results.
 	 */
-	private function vectorSide(VectorQuery $query, mixed $weight): RankedResults {
+	private function vectorSide(VectorQuery $query, mixed $weight): array {
 		// No vector side when its weight is zero.
 		$vectorResults = [];
 		if ($weight > 0) {
 			$vectorResults = $this->hybridVectorResults(query: $query);
 		}
 
-		return new RankedResults(results: $vectorResults, weight: $weight);
+		return $vectorResults;
 	}//end vectorSide()
 
 	/**
