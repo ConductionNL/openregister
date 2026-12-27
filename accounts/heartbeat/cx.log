@@ -1222,4 +1222,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T19:25:42Z cx-6 run-end 34m reason:other: review queue empty, remaining interfacing candidates need a class split stories:ConductionNL/openregister#16965,ConductionNL/openregister#17036,ConductionNL/keepiq#2512
 2026-12-27T19:26:11Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:29:10Z cx-5 end ConductionNL/openregister#16986 slices #19147 (ContactLink leaves the exposed set via Kernel PartyLinkRecordInterface) and #19153 (ReminderClock map row) ready for review; reviewed #19151 APPROVE, #19152 FIXED (provider docblocks); #17909 noted as blocked on .github#1164
-- 2026-12-27T19:29:10Z cx-5 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#18902
+- 2026-12-27T19:31:59Z cx-5 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#18902 (also #19153 ReminderClock row; #19159 review lost to another worker)
+2026-12-27T19:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
