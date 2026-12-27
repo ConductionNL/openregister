@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use Opis\JsonSchema\ValidationResult;
@@ -184,11 +186,10 @@ final class ObjectWritesTest extends TestCase {
 		$this->runLocks  = $this->createMock(RunLockReleaseInterface::class);
 		$this->masters   = $this->createMock(MasterRecomputeInterface::class);
 		$this->writes    = new ObjectWrites(
-			mapper: $this->mapper,
-			saver: $this->saver,
-			validator: $this->validator,
-			runLocks: $this->runLocks,
-			masters: $this->masters
-		);
+mapper: $this->mapper,
+saver: $this->saver,
+checks: new ObjectWriteChecks(validator: $this->validator),
+runState: new ObjectWriteRunState(runLocks: $this->runLocks, masters: $this->masters)
+);
 	}
 }

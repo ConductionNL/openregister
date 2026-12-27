@@ -57,6 +57,8 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectService
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectCompletion
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2TokenSet

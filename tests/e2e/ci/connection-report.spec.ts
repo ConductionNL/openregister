@@ -81,7 +81,7 @@ async function clearDialogs(page: Page): Promise<void> {
  */
 async function openReportDialog(page: Page): Promise<void> {
 	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	await clearDialogs(page)
 	await clearDialogs(page)
 	await page.getByRole('button', { name: 'Actions', exact: true }).first().click()

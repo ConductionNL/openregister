@@ -326,6 +326,8 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @throws CalendarBlackoutRefusal Naming the period, when one refuses it.
 	 *
+	 * @orphan-auth exclude calendar domain rule, not access control: the REQ-WCA-007 check consuming apps call before booking
+	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function assertBookable(DateTimeInterface $moment, string $kind): void {

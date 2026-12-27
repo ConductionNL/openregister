@@ -117,8 +117,14 @@ class ExampleSetFragmentShape {
 		}
 
 		$shaped['archival'] = $this->archival(declared: (array) ($fragment['archival'] ?? []));
+		// Present only when declared, so a fragment without it gathers as it always did.
+		$registration = $this->registration(declared: (array) ($fragment['registration'] ?? []));
+		if ($registration !== []) {
+			$shaped['registration'] = $registration;
+		}
 
-		return $shaped;
+		// The `seed` part, present only when declared.
+		return $shaped + (new ExampleSetSeedShape(file: $this->file))->part(declared: (array) ($fragment['seed'] ?? []));
 	}//end shape()
 
 	/**
@@ -339,6 +345,39 @@ class ExampleSetFragmentShape {
 
 		return $this->keyedRows(declared: $declared, noun: 'archival setting');
 	}//end archival()
+
+	/**
+	 * The group self-registered accounts land in; only OpenRegister's fragment may declare it.
+	 *
+	 * @param array<string, mixed> $declared The declared block, or [].
+	 *
+	 * @return array<string, mixed> `group`, `displayName`, `emailVerification`, `adminApproval`, or [].
+	 *
+	 * @throws ExampleSetException When another app declares it, or it names no group.
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 */
+	private function registration(array $declared): array {
+		if ($declared === []) {
+			return [];
+		}
+
+		if ($this->app !== ExampleSetOrder::CAST_APP) {
+			throw new ExampleSetException($this->file.': registration is set by OpenRegister\'s fragment only.');
+		}
+
+		$group = (string) ($declared['group'] ?? '');
+		if ($group === '' || strcasecmp($group, 'admin') === 0) {
+			throw new ExampleSetException($this->file.': registration names no group, or names group admin.');
+		}
+
+		return [
+			'group'             => $group,
+			'displayName'       => (string) ($declared['displayName'] ?? $group),
+			'emailVerification' => (($declared['emailVerification'] ?? true) !== false),
+			'adminApproval'     => (($declared['adminApproval'] ?? false) === true),
+		];
+	}//end registration()
 
 	/**
 	 * One service account: a key and an account id.

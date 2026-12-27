@@ -107,7 +107,7 @@ class ExampleSetRegistersTest extends TestCase {
 	 */
 	public function testRemoveImportForgetsTheJobOnlyWhenEveryObjectWent(): void {
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('objectUuidsByImportJobId')->willReturn(['u1', 'u2']);
+		$audit->method('findByImportJobId')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$refuse  = true;
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('deleteObject')->willReturnCallback(static function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use (&$refuse): bool {

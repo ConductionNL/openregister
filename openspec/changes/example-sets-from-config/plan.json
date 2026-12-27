@@ -1,0 +1,111 @@
+{
+  "change": "example-sets-from-config",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16999,
+  "feature_branch": "feature/16999/example-sets-from-config",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `ExampleSetRunOptions` (password, daily, hardening) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `ExampleSetConfigTriggerJob` (TimedJob, 300 s), registered in `info.xml`; fingerprints, `example_set_config_applied`, refusal waits for a changed line",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 The trigger folds a finished run's outcome into `example_set_config_applied` on its next tick (`ExampleSetConfigTrigger::settle`); `daily` goes through `ExampleSetDailyMarksInterface::mark()`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.2 `{{set:password}}` in appConfig values only (`ExampleSetInstaller::configContext`), a check carries a stand-in (`ExampleSetInstallRequest::CHECK_PASSWORD`), fingerprint in the record (`ExampleSetConfigValue::KIND_SEC",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.3 Platform-admin record and hardening, restored on remove (`ExampleSetHardening`, wired in `ExampleSetAdminService`); ExampleSetHardeningTest",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.4 `registration` block in OpenRegister's fragment (`ExampleSetFragmentShape::registration`, `ExampleSetRegistration`); ExampleSetRegistrationTest",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "2.5 Seed hook interface and its resolution, apply and revert (`ExampleSetSeedHooks`, fragment part `seed`; an unresolvable hook refuses check and install; the hooks run after the install and before hardening, with the ru",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend done: `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` step take `password` and `daily`; the wizard",
+      "status": "pending"
+    },
+    {
+      "id": 11,
+      "title": "3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer` (the seed's own groups), hanneke's dismissed notice (hook option `pre",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "3.2 thematiq: `zuiddrecht` fragment (token set, `menu.*`, `login_copy` with `{{set:password}}`, pieter's walkthrough); core-theming sync on a change of the active set when `core_theming_follows_set` is `1` (thematiq#3721",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "3.3 dossiq: `show_support_note=false` (dossiq#10294) and the `lhs-matrix` and `besluitvorming` packages in its `zuiddrecht` fragment (dossiq#10298: `PackageSeedHook` as the fragment's seed hook; the College-besluit chang",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "3.4 OpenRegister's `zuiddrecht` set: registration block; cast memberships of pieter, marieke and the colleague sanne (new cast person `sannecollega`, uid `sanne`, so the set creates her with the run password before launc",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "4.1 Fresh Nextcloud 35.0.4 with the zuiddrecht-prod pins and the config line: 7 demo users log in, theme, start pages, 9 cases for pieter, login shows the password, no extra admins",
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "title": "4.1a A refused, uninstalled set is queued again when the apps that ship it change",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "4.1b A recorded app config value that quotes the run password (thematiq's login copy) is rewritten when the run password changes, unless an administrator changed the key since (`ExampleSetSecretFollow`). Found in 4.1: af",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "4.1c LaunchPad's seed users follow a changed run password (launchpad#4623, `followPassword` in its zuiddrecht fragment). Found in 4.1: hanneke, communicatie, beheer and nieuw kept the old password. Live after both fixes:",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "4.2 Second fresh instance, wizard click with the same options: same result",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "title": "4.3 Hand back the Nextcloud-base YAML for zuiddrecht-prod and open the workspace-demo PR retiring `demos/zuiddrecht/tenant/setup.sh`",
+      "status": "pending"
+    }
+  ]
+}

@@ -90,6 +90,23 @@ final class PdfStripPass {
 	}//end preserve()
 
 	/**
+	 * Remove a dictionary's additional actions (/AA), counting them.
+	 *
+	 * @param mixed $value The dictionary, changed in place.
+	 *
+	 * @return bool Whether /AA was removed.
+	 */
+	public function dropAdditionalActions(mixed $value): bool {
+		if (isset($value['AA']) === false) {
+			return false;
+		}
+
+		unset($value['AA']);
+		$this->count(kind: 'additionalActionsRemoved');
+		return true;
+	}//end dropAdditionalActions()
+
+	/**
 	 * What was removed and kept.
 	 *
 	 * @return array{annotationsRemoved: int, embeddedFilesRemoved: int, javascriptRemoved: int,

@@ -1,0 +1,106 @@
+{
+  "change": "object-write-at-instance-floor",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17016,
+  "feature_branch": "feature/17016/object-write-at-instance-floor",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "**Task 1 — one identity map in front of every schema read.**",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "**Task 2 — make the miss path cheap.**",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "**Task 3 — same treatment for `RegisterMapper`.** 24 reads per create of",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "**Task 4 — cross-request cache.** APCu keyed on `schema.id + schema.updated`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "**Task 5 — stop probing `information_schema.tables` per insert.**",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "**Task 6 — one transaction per write.**",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "**Task 7 — finish the deferral set.**",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "**Task 8 — decide whether deferral becomes the default.**",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "**Task 9 — `uuid → (register, schema)` index table.**",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "**Task 10 — resolve typed relations against their declared schema.**",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "**Task 11 — pipelinq: stop building an app-store lookup per request.**",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "**Task 12 — openconnector: move the repair-step fallback to cron.**",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "**Task 13 — justify the cron intervals.**",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "**Task 14 — gate the floor-relative budget in CI.**",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "**Task 15 — re-measure the full matrix.**",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "**Task 16 — verify through the UI.**",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "**Task 17 — purge the accumulated CloudEvents.**",
+      "status": "pending"
+    },
+    {
+      "id": 18,
+      "title": "**Task 18 — repoint the `.github` submodule at GitHub.**",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "**Task 19 — land the JIT change.**",
+      "status": "done"
+    }
+  ]
+}

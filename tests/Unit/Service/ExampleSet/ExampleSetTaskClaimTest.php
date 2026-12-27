@@ -37,6 +37,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
  * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses   \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
  */

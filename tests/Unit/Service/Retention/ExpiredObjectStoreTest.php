@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectStore
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSources
+ * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectReader
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register

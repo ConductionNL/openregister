@@ -20,15 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
  */
@@ -42,13 +41,13 @@ class MagicBulkHandlerUpsertOwnershipTest extends TestCase {
 	 * @return string The clauses, joined.
 	 */
 	private function updateClauses(bool $postgres): string {
-		$handler = (new ReflectionClass(MagicBulkHandler::class))->newInstanceWithoutConstructor();
+		$statement = new MagicUpsertStatement();
 		$run = new MagicUpsertChunkRun(tableName: 'openregister_table_1_2', chunkNumber: 1);
 		$run->fullTableName = 'oc_openregister_table_1_2';
 		$run->isPostgres = $postgres;
 		$run->columns = ['_uuid', '_owner', '_organisation', '_name', 'title'];
 
-		return implode(', ', (new ReflectionMethod(MagicBulkHandler::class, 'buildUpsertUpdateClauses'))->invoke($handler, $run));
+		return implode(', ', (new ReflectionMethod(MagicUpsertStatement::class, 'buildUpsertUpdateClauses'))->invoke($statement, $run, false));
 	}
 
 	/**

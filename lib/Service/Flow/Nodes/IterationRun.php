@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowPageCursor;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use OCA\OpenRegister\Service\Flow\FlowSuspension;
 
 /**
  * The state every pass of one repeat step shares.
@@ -38,6 +39,20 @@ final class IterationRun {
 	 * @var FlowPageCursor|null
 	 */
 	private ?FlowPageCursor $page = null;
+
+	/**
+	 * What the passes produced so far, when the step collects.
+	 *
+	 * @var array
+	 */
+	private array $gathered = [];
+
+	/**
+	 * Where this run of the step starts and when it pauses.
+	 *
+	 * @var IterationSlice
+	 */
+	private readonly IterationSlice $slice;
 
 	/**
 	 * Runs the source and the body steps: a dry-run's own dispatcher when it handed one over.
@@ -63,6 +78,8 @@ final class IterationRun {
 			$handed instanceof FlowStepDispatcher => $handed,
 			default => $dispatcher,
 		};
+		$this->slice = new IterationSlice(step: $step);
+		$this->resumeFrom(cursor: $this->slice->firstCursor());
 	}//end __construct()
 
 	/**
@@ -143,6 +160,91 @@ final class IterationRun {
 	public function hasMorePages(): bool {
 		return $this->page === null || $this->page->hasNext();
 	}//end hasMorePages()
+
+	/**
+	 * Go on from where an earlier slice of the run stopped: the next pass reads the page at this cursor.
+	 *
+	 * @param mixed $cursor The page cursor kept by the earlier slice; null starts at the first page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private function resumeFrom(mixed $cursor): void {
+		if ($cursor === null) {
+			return;
+		}
+
+		$this->page = new FlowPageCursor();
+		$this->page->next(cursor: $cursor);
+	}//end resumeFrom()
+
+	/**
+	 * The pass to start at: 0, or the one after the last pass an earlier slice of the run completed.
+	 *
+	 * @return int The pass index.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function firstPass(): int {
+		return $this->slice->firstPass();
+	}//end firstPass()
+
+	/**
+	 * Keep where the step is after a completed pass, and pause the run once its slice is used up.
+	 *
+	 * @param int $next The pass to run next.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowSuspension When the slice is used up.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function passed(int $next): void {
+		$this->slice->passed(next: $next, page: $this->page);
+	}//end passed()
+
+	/**
+	 * Keep what a pass produced, unless the step does not collect.
+	 *
+	 * @param array $batch The items the pass produced.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function gather(array $batch): void {
+		if ($this->collects() === true) {
+			$this->gathered = array_merge($this->gathered, $batch);
+		}
+	}//end gather()
+
+	/**
+	 * What the step returns: every item the passes produced, or with `collect: false` the items that entered it.
+	 *
+	 * @return array The items.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function gathered(): array {
+		if ($this->collects() === true) {
+			return $this->gathered;
+		}
+
+		return $this->step->items;
+	}//end gathered()
+
+	/**
+	 * Whether the step gathers what every pass produced; `collect: false` returns the loop's input instead.
+	 *
+	 * @return bool True unless `collect` is false.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private function collects(): bool {
+		return ($this->step->config['collect'] ?? true) !== false;
+	}//end collects()
 
 	/**
 	 * The cursor of the next page, or null when paging by index.

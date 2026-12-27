@@ -736,6 +736,6 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 	public function testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds(): void {
 		$this->mockUser(uid: 'juf-01', groups: ['teachers', '', 7, "o'brien-groep"]);
 
-		$this->assertSame(["'teachers'", "'o''brien-groep'"], $this->handler->quotedCallerGroups());
+		$this->assertSame(["'teachers'", "'o''brien-groep'"], (fn (): array => $this->quotedCallerGroups())->call($this->handler));
 	}//end testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds()
 }//end class

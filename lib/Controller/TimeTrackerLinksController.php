@@ -39,17 +39,14 @@ namespace OCA\OpenRegister\Controller;
 
 use Closure;
 use Exception;
-use OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint;
+use OCA\OpenRegister\Controller\Support\TimeTrackerLinkActions;
 use OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\TimeTracker\TimeEntry;
 use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -79,11 +76,11 @@ class TimeTrackerLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Answers a time capture on a resolved object.
+	 * The actions on a resolved object, built from the request.
 	 *
-	 * @var TimeCaptureEndpoint
+	 * @var TimeTrackerLinkActions
 	 */
-	private readonly TimeCaptureEndpoint $timeCapture;
+	private readonly TimeTrackerLinkActions $actions;
 
 	/**
 	 * Constructor.
@@ -98,7 +95,7 @@ class TimeTrackerLinksController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->linkService = $services->linkService;
 		$this->objectService = $services->objectService;
-		$this->timeCapture = new TimeCaptureEndpoint(request: $request, capture: $services->capture, idempotency: $services->idempotency);
+		$this->actions = new TimeTrackerLinkActions(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -149,7 +146,7 @@ class TimeTrackerLinksController extends Controller {
 	 *   RBAC + multitenancy); TimeTrackerLinkService reads the entry with user_id = the caller, so another user's entry is not linked.
 	 */
 	public function link(string $register, string $schema, string $objectId): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
+		$action = $this->actions->link(targetOf: $this->linkTargetOf(...));
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
 	}//end link()
@@ -203,11 +200,7 @@ class TimeTrackerLinksController extends Controller {
 	 *   RBAC + multitenancy); the captured time entry is the caller's own.
 	 */
 	public function captureTime(string $register, string $schema, string $id): JSONResponse {
-		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
-			object: $object,
-			target: $this->linkTargetOf(object: $object),
-			table: $register . '/' . $schema
-		);
+		$action = $this->actions->capture(targetOf: $this->linkTargetOf(...), table: $register . '/' . $schema);
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end captureTime()
@@ -232,9 +225,7 @@ class TimeTrackerLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->unlink(
-			unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId)
-		);
+		$action = $this->actions->unlink(entryId: $entryId);
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
@@ -255,25 +246,10 @@ class TimeTrackerLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenTimeManagerInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->linkService->getAvailableClients((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->actions->availableClients()
 			)
 		);
 	}//end available()
-
-	/**
-	 * Link an existing TimeManager entry to the object.
-	 *
-	 * @param ObjectEntity $object    The object.
-	 * @param string       $entryType `client`, `task` or `time`.
-	 * @param string       $entryId   The upstream entry id.
-	 *
-	 * @return TimeTrackerLink The link.
-	 *
-	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
-	 */
-	private function linkEntry(ObjectEntity $object, string $entryType, string $entryId): TimeTrackerLink {
-		return $this->linkService->linkEntry($this->linkTargetOf(object: $object), new TimeEntry(type: $entryType, id: $entryId));
-	}//end linkEntry()
 
 	/**
 	 * List for the object its route names, when the TimeManager app is installed; 501 otherwise.

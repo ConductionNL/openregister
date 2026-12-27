@@ -51,7 +51,6 @@ use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -94,11 +93,11 @@ class ObjectShareLinkController extends Controller {
 	];
 
 	/**
-	 * Core share manager — validates the token.
+	 * The controller's collaborators.
 	 *
-	 * @var IManager
+	 * @var ObjectShareLinkControllerServices
 	 */
-	private readonly IManager $shareManager;
+	private readonly ObjectShareLinkControllerServices $services;
 
 	/**
 	 * Loads the addressed object.
@@ -106,13 +105,6 @@ class ObjectShareLinkController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Projects the object onto what an anonymous caller may read.
-	 *
-	 * @var AccessLinkReaderInterface
-	 */
-	private readonly AccessLinkReaderInterface $reader;
 
 	/**
 	 * Counts rejected tokens against the brute-force throttler.
@@ -136,9 +128,8 @@ class ObjectShareLinkController extends Controller {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->shareManager = $services->shareManager;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
-		$this->reader = $services->reader;
 		$label = 'ObjectShareLinkController';
 		$this->rejections = new ObjectShareLinkThrottle(throttler: $services->throttler, logger: $logger, action: self::THROTTLE_ACTION, label: $label);
 	}//end __construct()
@@ -228,7 +219,7 @@ class ObjectShareLinkController extends Controller {
 
 		return new JSONResponse(
 			[
-				'object' => $this->reader->publish(object: $object),
+				'object' => $this->services->reader->publish(object: $object),
 				'permissions' => $share->getPermissions(),
 			]
 		);
@@ -298,7 +289,7 @@ class ObjectShareLinkController extends Controller {
 		try {
 			// Throws for an unknown token, and for one whose share has expired
 			// or been revoked — so expiry and revocation need no handling here.
-			return $this->shareManager->getShareByToken($token);
+			return $this->services->shareManager->getShareByToken($token);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -325,7 +316,7 @@ class ObjectShareLinkController extends Controller {
 		}
 
 		try {
-			return $this->shareManager->checkPassword($share, $supplied);
+			return $this->services->shareManager->checkPassword($share, $supplied);
 		} catch (Throwable $e) {
 			return false;
 		}

@@ -40,6 +40,7 @@ use Throwable;
  * @covers \OCA\OpenRegister\Controller\RetentionController
  * @uses \OCA\OpenRegister\Controller\Support\DestructionListApproval
  * @uses \OCA\OpenRegister\Controller\Support\RetentionControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\DestructionListReview
  * @uses \OCA\OpenRegister\Controller\Support\RetentionDomain
  * @uses \OCA\OpenRegister\Controller\Support\RetentionMappers
  * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform

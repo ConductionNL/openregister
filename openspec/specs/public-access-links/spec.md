@@ -24,6 +24,7 @@ that is the link itself rather than any user.
 - **GIVEN** an object with a known identifier
 - **WHEN** a link anchor is constructed from that identifier
 - **THEN** it resolves to nothing
+- @e2e exclude covered by tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testAnAnchorConstructedFromTheSubjectResolvesToNothing and tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testTheAnchorIsDrawnFromTheSecureRandomAndNotFromTheSubject (phpunit)
 
 ### Requirement: A link declares its capabilities, carries an expiry and may carry a password (REQ-ABL-002)
 
@@ -44,6 +45,7 @@ link MAY carry a password, checked at use.
 - **GIVEN** a mint request carrying no expiry
 - **WHEN** it is submitted
 - **THEN** it is refused, naming the requirement
+- @e2e exclude covered by tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testAMintWithNoExpiryIsRefusedNamingTheRequirement and tests/Unit/Controller/AccessLinkControllerTest.php::testMintingRefusesAndNamesTheRequirementItRefusedOn (phpunit)
 
 #### Scenario: a forwarded link still asks
 
@@ -63,6 +65,7 @@ with the link, the act, the time and the calling address.
 - **GIVEN** a link that is revoked
 - **WHEN** it is opened
 - **THEN** the response is 404 and reveals nothing about the record
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testAnUnknownRevokedOrExpiredAnchorAnswersTheSame404, tests/Unit/Controller/AccessLinkControllerTest.php::testThe404RevealsNothingAboutTheRecord and tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testARevokedAnchorResolvesToNothing (phpunit)
 
 #### Scenario: a wrong publication can be reconstructed
 

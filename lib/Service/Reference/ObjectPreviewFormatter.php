@@ -63,40 +63,6 @@ use Psr\Log\LoggerInterface;
 final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, RegisterSchemaLabelsInterface, ObjectPreviewCacheInterface {
 
 	/**
-	 * Internal fields to exclude from preview properties.
-	 *
-	 * @var string[]
-	 */
-	private const INTERNAL_FIELDS = [
-		'@self',
-		'_translationMeta',
-		'_schema',
-		'_register',
-		'_id',
-		'_uuid',
-		'_created',
-		'_updated',
-		'_owner',
-		'_organisation',
-		'id',
-		'uuid',
-	];
-
-	/**
-	 * Maximum number of preview properties to display.
-	 *
-	 * @var int
-	 */
-	private const MAX_PREVIEW_PROPERTIES = 4;
-
-	/**
-	 * Maximum length for description text.
-	 *
-	 * @var int
-	 */
-	private const MAX_DESCRIPTION_LENGTH = 200;
-
-	/**
 	 * The UUID sub-pattern of every reference shape (standard v4 format).
 	 *
 	 * @var string
@@ -391,7 +357,12 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$rich = array_merge(
 			$this->headline(card: $card, objectData: $objectData, parsed: $parsed),
 			$this->location(parsed: $parsed, selfData: $selfData),
-			['properties' => $this->cardProperties(card: $card, objectData: $objectData)]
+			[
+				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
+					rows: ($card?->summaryRows(objectData: $objectData) ?? []),
+					objectData: $objectData
+				),
+			]
 		);
 
 		// Only a declared image adds the key: an undeclared schema's card keeps
@@ -415,7 +386,8 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private function headline(?ReferenceCardDeclaration $card, array $objectData, array $parsed): array {
 		return [
 			'id' => $parsed['uuid'],
-			'title' => ($card?->title(objectData: $objectData) ?? $this->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
+			'title' => ($card?->title(objectData: $objectData)
+				?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
 			'description' => $this->cardDescription(card: $card, objectData: $objectData, parsed: $parsed),
 		];
 	}//end headline()
@@ -479,50 +451,18 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
-		$summary = self::summaryText(card: $card, objectData: $objectData);
+		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(rows: ($card?->summaryRows(objectData: $objectData) ?? []));
 		if ($summary !== '') {
 			return $summary;
 		}
 
-		$described = $this->extractDescription(objectData: $objectData);
+		$described = (new ObjectPreviewText(l10n: $this->l10n))->extractDescription(objectData: $objectData);
 		if ($described !== '' || $card === null) {
 			return $described;
 		}
 
 		return $this->resolveSchemaName(schemaId: $parsed['schemaId']);
 	}//end cardDescription()
-
-	/**
-	 * The declared summary rows as one line (`label: value · ...`), or '' when none are declared or filled.
-	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 *
-	 * @return string The summary line.
-	 */
-	private static function summaryText(?ReferenceCardDeclaration $card, array $objectData): string {
-		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
-		return implode(' · ', array_map(static fn (array $row): string => $row['label'] . ': ' . $row['value'], $rows));
-	}//end summaryText()
-
-	/**
-	 * The card's rows: the declared summary properties, else the first few the object fills.
-	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 *
-	 * @return array<int, array{label: string, value: string}> The rows.
-	 *
-	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
-	 */
-	private function cardProperties(?ReferenceCardDeclaration $card, array $objectData): array {
-		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
-		if ($rows !== []) {
-			return $rows;
-		}
-
-		return $this->extractPreviewProperties(objectData: $objectData);
-	}//end cardProperties()
 
 	/**
 	 * The absolute object URL: the registered deep link, else the show route.
@@ -722,167 +662,6 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	public function getAppIconUrl(): string {
 		return $this->urlGenerator->imagePath('openregister', 'app-dark.svg');
 	}//end getAppIconUrl()
-
-	/**
-	 * Extract the display title from object data.
-	 *
-	 * @param array $objectData The full object data
-	 * @param array $selfData The @self metadata
-	 *
-	 * @return string The object title
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractTitle(array $objectData, array $selfData): string {
-		// Try @self.name first, then the title property, then the name property.
-		foreach ([($selfData['name'] ?? null), ($objectData['title'] ?? null), ($objectData['name'] ?? null)] as $candidate) {
-			if ($this->isFilledString(value: $candidate) === true) {
-				return $candidate;
-			}
-		}
-
-		// Fall back to UUID.
-		$uuid = $selfData['id'] ?? $objectData['id'] ?? '';
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
-		}
-
-		return $this->l10n->t('Unknown Object');
-	}//end extractTitle()
-
-	/**
-	 * Extract a description from object data.
-	 *
-	 * @param array $objectData The full object data
-	 *
-	 * @return string Truncated description (max 200 chars)
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractDescription(array $objectData): string {
-		// Try summary first.
-		$summary = ($objectData['summary'] ?? null);
-		if ($this->isFilledString(value: $summary) === true) {
-			return mb_substr($summary, 0, self::MAX_DESCRIPTION_LENGTH);
-		}
-
-		// Try description.
-		$description = ($objectData['description'] ?? null);
-		if ($this->isFilledString(value: $description) === false) {
-			return '';
-		}
-
-		$desc = mb_substr($description, 0, self::MAX_DESCRIPTION_LENGTH);
-		if (mb_strlen($description) > self::MAX_DESCRIPTION_LENGTH) {
-			$desc .= '...';
-		}
-
-		return $desc;
-	}//end extractDescription()
-
-	/**
-	 * Whether a value is a string that `empty()` does not treat as empty.
-	 *
-	 * @param mixed $value The candidate.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true non-empty-string $value
-	 */
-	private function isFilledString(mixed $value): bool {
-		return empty($value) === false && is_string($value) === true;
-	}//end isFilledString()
-
-	/**
-	 * Extract up to 4 preview properties from object data.
-	 *
-	 * Skips internal fields and non-scalar values.
-	 *
-	 * @param array $objectData The full object data
-	 *
-	 * @return array<int, array{label: string, value: string}> Preview properties
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractPreviewProperties(array $objectData): array {
-		$properties = [];
-		$count = 0;
-
-		foreach ($objectData as $key => $value) {
-			if ($count >= self::MAX_PREVIEW_PROPERTIES) {
-				break;
-			}
-
-			$property = $this->previewProperty(key: $key, value: $value);
-			if ($property !== null) {
-				$properties[] = $property;
-				$count++;
-			}
-		}
-
-		return $properties;
-	}//end extractPreviewProperties()
-
-	/**
-	 * The preview row for one top-level field, or null when it is not shown.
-	 *
-	 * Internal fields and fields starting with `_` or `@` are skipped; only
-	 * non-empty strings (cut at 100 characters) and numbers are shown.
-	 *
-	 * @param int|string $key   The field name.
-	 * @param mixed      $value The field value.
-	 *
-	 * @return array{label: string, value: string}|null
-	 */
-	private function previewProperty(int|string $key, mixed $value): ?array {
-		if ($this->isPreviewKey(key: $key) === false) {
-			return null;
-		}
-
-		$shown = $this->previewValue(value: $value);
-		if ($shown === '') {
-			return null;
-		}
-
-		return ['label' => ucfirst($key), 'value' => $shown];
-	}//end previewProperty()
-
-	/**
-	 * Whether a field may appear in the preview: not internal, not `_` / `@` prefixed.
-	 *
-	 * @param int|string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private function isPreviewKey(int|string $key): bool {
-		if (in_array($key, self::INTERNAL_FIELDS, true) === true) {
-			return false;
-		}
-
-		return strpos($key, '_') !== 0 && strpos($key, '@') !== 0;
-	}//end isPreviewKey()
-
-	/**
-	 * The shown text of a field value: a string cut at 100 characters, a
-	 * number as text, otherwise '' (not shown; an empty string is not shown either).
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return string
-	 */
-	private function previewValue(mixed $value): string {
-		if (is_string($value) === true) {
-			return mb_substr($value, 0, 100);
-		}
-
-		if (is_int($value) === true || is_float($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end previewValue()
 
 	/**
 	 * The absolute base URL of this Nextcloud instance, right-trimmed.

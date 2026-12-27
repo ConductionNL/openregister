@@ -59,4 +59,17 @@ final class ReportSectionRows {
 
 		return array_merge($result, array_values($byKey));
 	}//end withListedRows()
+
+	/**
+	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
+	 *
+	 * @param array<string, mixed> $request The section's `source`, its `run` closure, the `section` and the period-narrowed `filter`.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>, table: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function pivot(array $request): array {
+		return (new ReportPivotSection(source: $request['source'], run: $request['run']))->data(section: $request['section'], filter: $request['filter']);
+	}//end pivot()
 }//end class

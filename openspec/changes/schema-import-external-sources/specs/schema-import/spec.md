@@ -178,6 +178,14 @@ A schema whose `reference` is no longer found upstream MUST answer `reference_no
 - AND it is not overwritten without that confirmation
 - @e2e exclude {PHPUnit}
 
+#### Scenario: Each conflict is taken from the source or kept local
+- GIVEN an update with two conflicting properties `name` and `code`
+- WHEN the update is applied with `resolvedConflicts: ["name"]` and `keptConflicts: ["code"]`
+- THEN `name` takes the source definition and `code` keeps its local definition
+- AND the update is written through the standard update path (version bump, changelog, breaking-change gate)
+- AND a name in either list that is no conflict of this update is refused with 422 `unknown_conflict` and nothing is written
+- @e2e exclude {PHPUnit}
+
 #### Scenario: An upstream format addition is a breaking update
 - GIVEN an imported property `postcode` of type `string` without `format`
 - AND the new upstream adds `format: regex`
@@ -321,7 +329,7 @@ The mapper SHALL never emit a `type` array; a nullable union takes its first non
 
 ### Requirement: Objecttypen API instances are schema providers (REQ-SIE-005)
 
-A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only.
+A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only. A `next` link is followed only when it has the same scheme, host and port as the base URL. `upstream.version` is the version integer written as a string (`"2"`). A reference pinned as `<uuid>@<n>` imports that version whatever its status, a draft included; without a pin only the latest published version is imported.
 
 #### Scenario: Import an objecttype version
 - GIVEN a provider with two objecttypes, `Boom` having versions 1 and 2 (2 published)

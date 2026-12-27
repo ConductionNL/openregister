@@ -32,6 +32,54 @@
 const WIDGET_ID = 'openregister-integrations'
 // Older dashboards rendered each widget into an element with that id.
 const MOUNT_SELECTOR = '#' + WIDGET_ID
+// IntegrationDashboardWidget::LEAF_SCRIPTS_STATE, as Nextcloud renders it.
+const LEAF_SCRIPTS_STATE = '#initial-state-openregister-dashboard-leaf-scripts'
+
+/**
+ * The leaf bundle URLs the widget handed over (translations first, then each
+ * providing app's `<app>-leaves` chunks), read without @nextcloud/initial-state
+ * so this entry keeps no imports.
+ *
+ * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+ * @return {string[]} Script URLs, in load order
+ */
+function leafScriptUrls() {
+	const input = document.querySelector(LEAF_SCRIPTS_STATE)
+	if (input === null) {
+		return []
+	}
+	try {
+		const urls = JSON.parse(atob(input.value))
+		return Array.isArray(urls)
+			? urls.filter((url) => typeof url === 'string')
+			: []
+	} catch {
+		return []
+	}
+}
+
+/**
+ * Load the leaf bundles once the tile is drawn. Nextcloud calls the widget's
+ * load() on every Dashboard, also without this tile on the layout, so the
+ * bundles are not on the page until here. `async = false` keeps the order:
+ * an app's translations run before its leaves, which may translate a label
+ * at import. The integration registry is reactive, so a leaf registering
+ * after the grid mounted still renders.
+ *
+ * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+ * @return {void}
+ */
+function loadLeafScripts() {
+	for (const url of leafScriptUrls()) {
+		if (document.querySelector('script[src="' + url + '"]') !== null) {
+			continue
+		}
+		const script = document.createElement('script')
+		script.src = url
+		script.async = false
+		document.head.appendChild(script)
+	}
+}
 
 /**
  * Show a loading state in the tile at once, while the umbrella chunk loads
@@ -82,6 +130,7 @@ function mountInto(el) {
 	}
 	el.dataset.openregisterMounted = '1'
 	showLoading(el)
+	loadLeafScripts()
 
 	import(
 		/* webpackChunkName: "user-dashboard-umbrella" */ './user-dashboard/umbrella.js'

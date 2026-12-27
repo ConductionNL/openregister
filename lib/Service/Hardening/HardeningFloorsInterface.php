@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Hardening;
 
 /**
- * The floors in force, the declared floors, and each control's baseline and comparator. Only the methods HardeningController calls.
+ * The floors in force and the declared floors. Only the methods HardeningController calls.
  */
 interface HardeningFloorsInterface {
 
@@ -46,26 +46,4 @@ interface HardeningFloorsInterface {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function declaredFloors(): array;
-
-	/**
-	 * The shipped baseline for one control.
-	 *
-	 * @param string $control The control identifier.
-	 *
-	 * @return int The baseline, or 0 for a control with no declaration.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	public static function baseline(string $control): int;
-
-	/**
-	 * How a control's value is compared with its floor.
-	 *
-	 * @param string $control The control identifier.
-	 *
-	 * @return string `atLeast` or `atMost`.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	public static function comparator(string $control): string;
 }//end interface

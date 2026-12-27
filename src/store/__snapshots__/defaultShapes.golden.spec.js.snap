@@ -739,22 +739,6 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     ],
   ],
   [
-    "FlowDetailSidebar",
-    [
-      "kind",
-      "component",
-    ],
-    "page",
-    "object",
-    [
-      "__asyncHydrate",
-      "__asyncLoader",
-      "__asyncResolved",
-      "name",
-      "setup",
-    ],
-  ],
-  [
     "WebhookLogsIndex",
     [
       "kind",

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -57,9 +58,9 @@ final class HardeningPolicyEdgeTest extends TestCase {
 
 		$this->assertSame(0, $policy->administered(control: 'no.such.control'));
 		$this->assertSame(0, $policy->floor(control: 'no.such.control'));
-		$this->assertSame(0, HardeningPolicy::baseline(control: 'no.such.control'));
-		$this->assertSame('atLeast', HardeningPolicy::comparator(control: 'no.such.control'));
-		$this->assertFalse(HardeningPolicy::isKnown(control: 'no.such.control'));
+		$this->assertSame(0, (new HardeningControlCatalogue())->baseline(control: 'no.such.control'));
+		$this->assertSame('atLeast', (new HardeningControlCatalogue())->comparator(control: 'no.such.control'));
+		$this->assertFalse((new HardeningControlCatalogue())->isKnown(control: 'no.such.control'));
 	}//end testAnUnknownControlHasNoValue()
 
 	/**
@@ -68,12 +69,12 @@ final class HardeningPolicyEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportedControlCarriesItsBaselineAndComparator(): void {
-		$this->assertTrue(HardeningPolicy::isKnown(control: 'session.lifetimeSeconds'));
-		$this->assertTrue(HardeningPolicy::isKnown(control: 'admin.elevationSeconds'));
-		$this->assertSame(86400, HardeningPolicy::baseline(control: 'session.lifetimeSeconds'));
-		$this->assertSame('atMost', HardeningPolicy::comparator(control: 'session.lifetimeSeconds'));
-		$this->assertSame('atMost', HardeningPolicy::comparator(control: 'admin.elevationSeconds'));
-		$this->assertSame('atLeast', HardeningPolicy::comparator(control: 'password.minimumLength'));
+		$this->assertTrue((new HardeningControlCatalogue())->isKnown(control: 'session.lifetimeSeconds'));
+		$this->assertTrue((new HardeningControlCatalogue())->isKnown(control: 'admin.elevationSeconds'));
+		$this->assertSame(86400, (new HardeningControlCatalogue())->baseline(control: 'session.lifetimeSeconds'));
+		$this->assertSame('atMost', (new HardeningControlCatalogue())->comparator(control: 'session.lifetimeSeconds'));
+		$this->assertSame('atMost', (new HardeningControlCatalogue())->comparator(control: 'admin.elevationSeconds'));
+		$this->assertSame('atLeast', (new HardeningControlCatalogue())->comparator(control: 'password.minimumLength'));
 	}//end testAReportedControlCarriesItsBaselineAndComparator()
 
 	/**
