@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -1088,15 +1089,7 @@ class ObjectsController extends Controller implements
 		$query['_rbac']         = ($isAdmin === false);
 		$query['_multitenancy'] = ($isAdmin === false);
 
-		unset(
-			$query['_register'],
-			$query['_schema'],
-			$query['register'],
-			$query['schema'],
-			$query['schemas'],
-			$query['registers'],
-			$query['@self']
-		);
+		unset($query['_register'], $query['_schema'], $query['register'], $query['schema'], $query['schemas'], $query['registers'], $query['@self']);
 
 		return $query;
 	}//end crossTableQuery()
@@ -1862,14 +1855,9 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed> The listing scope.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function buildListingScope(array $urlPath, array $resolved): array {
-		$params = ListingSyncParams::rewrite(
-			params: $this->request->getParams(),
-			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
-		);
+		$params  = $this->listingParams();
 		$isAdmin = $this->isCurrentUserAdmin();
 
 		return [
@@ -1882,6 +1870,20 @@ class ObjectsController extends Controller implements
 			'deleted' => filter_var($params['deleted'] ?? false, FILTER_VALIDATE_BOOLEAN),
 		];
 	}//end buildListingScope()
+
+	/**
+	 * The request's listing parameters, with an If-Modified-Since header read as a sync filter.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function listingParams(): array {
+		return ListingSyncParams::rewrite(
+			params: $this->request->getParams(),
+			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
+		);
+	}//end listingParams()
 
 	/**
 	 * Whether the listing reads the schema's magic table.
@@ -2158,13 +2160,25 @@ class ObjectsController extends Controller implements
 			return ['total' => $total, 'pages' => 1, 'page' => 1, 'limit' => $limit];
 		}
 
-		$pages = 1;
-		if ($total !== null) {
-			$pages = (int)ceil($total / $limit);
-		}
-
+		$pages = self::pageCount(total: $total, limit: $limit);
 		return ['total' => $total, 'pages' => $pages, 'page' => $this->magicPage(query: $query, limit: $limit), 'limit' => $limit];
 	}//end paginateMagicResults()
+
+	/**
+	 * The number of pages of a listing: 1 when its total is unknown.
+	 *
+	 * @param int|null $total The total, null when it was not counted.
+	 * @param int      $limit The page size, above 0.
+	 *
+	 * @return int
+	 */
+	private static function pageCount(?int $total, int $limit): int {
+		if ($total === null) {
+			return 1;
+		}
+
+		return (int)ceil($total / $limit);
+	}//end pageCount()
 
 	/**
 	 * The total a short page proves: its offset plus its rows, or null when the page proves nothing.
@@ -2435,6 +2449,21 @@ class ObjectsController extends Controller implements
 			return $responseData;
 		}
 
+		return $this->withMagicFacets(responseData: $responseData, listing: $listing);
+	}//end addMagicFacets()
+
+	/**
+	 * The response body with the magic table's facets, or with a fixed facet error when they could not be computed.
+	 *
+	 * @param array $responseData The response body.
+	 * @param array $listing      The listing scope, with its search query and magic mapper.
+	 *
+	 * @psalm-param array<string, mixed> $responseData
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return array<string, mixed> The response body.
+	 */
+	private function withMagicFacets(array $responseData, array $listing): array {
 		try {
 			$facets = $this->magicFacets(listing: $listing);
 			if (empty($facets) === false) {
@@ -2442,15 +2471,12 @@ class ObjectsController extends Controller implements
 			}
 		} catch (\Exception $e) {
 			// The driver text can carry SQL and table names: log it, answer a fixed code.
-			$this->logger->warning(
-				message: '[ObjectsController] Facets could not be computed',
-				context: ['exception' => $e]
-			);
+			$this->logger->warning(message: '[ObjectsController] Facets could not be computed', context: ['exception' => $e]);
 			$responseData['@self']['facet_error'] = 'facets-unavailable';
 		}
 
 		return $responseData;
-	}//end addMagicFacets()
+	}//end withMagicFacets()
 
 	/**
 	 * The facets of a magic-table listing.
@@ -2656,12 +2682,15 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$find = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+		// Each find is a lookup that writes no audit row, not a person opening the object.
 		return new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $find)
+			load: fn (string $uuid): mixed => $objectService->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
+			)
 		);
 	}//end draftKeysAnnotation()
 
@@ -3915,10 +3944,8 @@ class ObjectsController extends Controller implements
 		if ($schema instanceof Schema) {
 			$draft = DraftVersionRead::of(
 				drafts: $this->container->get(DraftService::class),
-				object: $object,
-				schema: $schema,
-				key: $version,
-				caller: $this->userSession->getUser()?->getUID()
+				access: new DraftAccess(object: $object, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
+				key: $version
 			);
 		}
 
@@ -4553,6 +4580,23 @@ class ObjectsController extends Controller implements
 			return $renderedData;
 		}
 
+		return $this->withResolvedActions(renderedData: $renderedData, shown: $shown);
+	}//end withPermittedActions()
+
+	/**
+	 * The record with the actions the caller may take on it, or unchanged when they cannot be resolved.
+	 *
+	 * Best effort, as withPermittedActions explains: a failure is logged and the record goes out without them.
+	 *
+	 * @param array<string, mixed> $renderedData The rendered object, with its @self block.
+	 * @param ShownEntity          $shown        The found object, its schema resolved.
+	 *
+	 * @return array The record.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function withResolvedActions(array $renderedData, ShownEntity $shown): array {
+		$schema = $shown->show->resolved['schemaEntity'];
 		try {
 			$listing = new VerbListing(schema: $schema, object: $shown->entity);
 			$renderedData['@self']['actions'] = $shown->show->services->permissions->permittedActionsFor(listing: $listing);
@@ -4562,7 +4606,7 @@ class ObjectsController extends Controller implements
 		}
 
 		return $renderedData;
-	}//end withPermittedActions()
+	}//end withResolvedActions()
 
 	/**
 	 * Creates a new object in the specified register and schema
@@ -4925,6 +4969,41 @@ class ObjectsController extends Controller implements
 
 		return $given;
 	}//end routeParameter()
+
+	/**
+	 * The register and schema of a write route, each as the URL gave it.
+	 *
+	 * @param string $register The register the controller was handed.
+	 * @param string $schema   The schema the controller was handed.
+	 *
+	 * @return RegisterSchemaRef
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function routeRef(string $register, string $schema): RegisterSchemaRef {
+		return new RegisterSchemaRef(
+			register: $this->routeParameter(name: 'register', given: $register),
+			schema: $this->routeParameter(name: 'schema', given: $schema)
+		);
+	}//end routeRef()
+
+	/**
+	 * The resolved register and schema of a route, or the message naming the one that is missing.
+	 *
+	 * Each route words its own 404 around the message: update under `message`, patch under `error`.
+	 *
+	 * @param RegisterSchemaRef         $ref           The register and schema asked for.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|string The resolved route, or the not-found message.
+	 */
+	private function resolvedOrMissing(RegisterSchemaRef $ref, ObjectOperationsInterface $objectService): array|string {
+		try {
+			return $this->resolveRegisterSchemaRef(ref: $ref, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return $e->getMessage();
+		}
+	}//end resolvedOrMissing()
 
 	/**
 	 * The refusal of an upsert that cannot run, or null.
@@ -5337,13 +5416,10 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function update(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.in');
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
+		$ref      = $this->routeRef(register: $register, schema: $schema);
+		$resolved = $this->resolvedOrMissing(ref: $ref, objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['message' => $resolved], statusCode: 404);
 		}
 
 		$update = $this->updateOf(target: new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService));
@@ -5584,12 +5660,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 404);
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
@@ -5765,12 +5838,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function postPatch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 404);
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
@@ -6029,21 +6099,33 @@ class ObjectsController extends Controller implements
 		// the specific catches above keep their dedicated status codes.
 		$this->logger->error(
 			message: '[ObjectsController] Unexpected fatal error while deleting object',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'register' => $route->register,
-				'schema' => $route->schema,
-				'id' => $route->id,
-				'exception' => $failure->getMessage(),
-				'trace' => $failure->getTraceAsString(),
-			]
+			context: self::deleteFailureContext(failure: $failure, route: $route)
 		);
 		return new JSONResponse(
 			data: ['error' => 'An unexpected error occurred while deleting the object'],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end unexpectedDeleteResponse()
+
+	/**
+	 * The log context of a delete that failed unexpectedly: the route and the full trace.
+	 *
+	 * @param \Throwable        $failure The failure.
+	 * @param ObjectDeleteRoute $route   The delete route.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function deleteFailureContext(\Throwable $failure, ObjectDeleteRoute $route): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'register' => $route->register,
+			'schema' => $route->schema,
+			'id' => $route->id,
+			'exception' => $failure->getMessage(),
+			'trace' => $failure->getTraceAsString(),
+		];
+	}//end deleteFailureContext()
 
 	/**
 	 * Check if an object can be deleted (pre-flight referential integrity analysis).
@@ -6097,12 +6179,7 @@ class ObjectsController extends Controller implements
 		// object the caller may not read is a 404, not an analysis of what
 		// refers to it.
 		$scoped = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
-			id: $route->id,
-			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
-			_rbac: $scoped,
-			_multitenancy: $scoped
-		));
+		$objectEntity = self::analysedObject(route: $route, scoped: $scoped);
 		if ($objectEntity === null) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		}
@@ -6114,6 +6191,25 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: $analysis->toArray(), statusCode: 200);
 	}//end deletionAnalysisResponse()
+
+	/**
+	 * The object a deletion analysis is about, read in the given scope, or null when it cannot be read.
+	 *
+	 * @param ObjectDeleteRoute $route  The delete route.
+	 * @param bool              $scoped Whether the read applies the caller's RBAC and tenancy.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function analysedObject(ObjectDeleteRoute $route, bool $scoped): ?ObjectEntity {
+		$objectService = $route->objectService;
+
+		return (new WriteCause())->asLookup(fn () => $objectService->find(
+			id: $route->id,
+			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
+			_rbac: $scoped,
+			_multitenancy: $scoped
+		));
+	}//end analysedObject()
 
 	/**
 	 * Retrieves call logs for a object
@@ -7011,13 +7107,7 @@ class ObjectsController extends Controller implements
 	 * @throws \RuntimeException When the copy cannot be read back.
 	 */
 	private function createdCopy(JSONResponse $created, ObjectCreate $create): ObjectEntity {
-		$data = (array) $created->getData();
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
-		}
-
-		$uuid = (string) ($self['id'] ?? ($data['id'] ?? ''));
+		$uuid = self::createdUuid(created: $created);
 		$copy = $create->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $create->resolved['registerEntity']->getId(), schema: $create->resolved['schemaEntity']->getId()),
@@ -7030,6 +7120,23 @@ class ObjectsController extends Controller implements
 
 		return $copy;
 	}//end createdCopy()
+
+	/**
+	 * The uuid a create answered with: its @self id, else its top-level id, else ''.
+	 *
+	 * @param JSONResponse $created The create's answer.
+	 *
+	 * @return string
+	 */
+	private static function createdUuid(JSONResponse $created): string {
+		$data = (array) $created->getData();
+		$self = [];
+		if (is_array($data['@self'] ?? null) === true) {
+			$self = $data['@self'];
+		}
+
+		return (string) ($self['id'] ?? ($data['id'] ?? ''));
+	}//end createdUuid()
 
 	/**
 	 * The copy's answer: the create's refusal, or 201 with the object and every link's outcome.
@@ -7563,12 +7670,8 @@ class ObjectsController extends Controller implements
 			return $object;
 		}
 
-		return new JSONResponse(
-			data: [
-				'present' => $this->container->get(ObjectPresenceInterface::class)
-					->present(objectUuid: $id, exceptUser: $caller),
-			]
-		);
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $id, exceptUser: $caller);
+		return new JSONResponse(data: ['present' => $present]);
 	}//end presenceList()
 
 	/**
@@ -7895,22 +7998,31 @@ class ObjectsController extends Controller implements
 	 */
 	public function vectorizeBatch(): JSONResponse {
 		try {
-			$data = $this->request->getParams();
-			$views = $this->vectorizationViews(views: $data['views'] ?? null);
-			$batchSize = (int)($data['batchSize'] ?? 25);
-			$offset = (int)($data['offset'] ?? 0);
-
-			$result = $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
-				views: $views,
-				batchSize: $batchSize,
-				offset: $offset
-			);
-
+			$result = $this->vectorizedBatch(data: $this->request->getParams());
 			return new JSONResponse(data: ['success' => true, 'data' => $result]);
 		} catch (\Throwable $e) {
 			return $this->vectorizationFailureResponse(failure: $e);
 		}
 	}//end vectorizeBatch()
+
+	/**
+	 * Vectorize one batch of objects as the request asks: its views, batch size (25) and offset (0).
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return mixed The vectorizer's result.
+	 */
+	private function vectorizedBatch(array $data): mixed {
+		$views     = $this->vectorizationViews(views: $data['views'] ?? null);
+		$batchSize = (int)($data['batchSize'] ?? 25);
+		$offset    = (int)($data['offset'] ?? 0);
+
+		return $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
+			views: $views,
+			batchSize: $batchSize,
+			offset: $offset
+		);
+	}//end vectorizedBatch()
 
 	/**
 	 * Get object vectorization statistics
@@ -8117,12 +8229,7 @@ class ObjectsController extends Controller implements
 		$this->rethrowExternalSourceFailure(failure: $failure);
 		$this->logger->error(
 			message: '[ObjectsController] Bulk validation failed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $failure->getMessage(),
-				'trace' => $failure->getTraceAsString(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage(), 'trace' => $failure->getTraceAsString()]
 		);
 
 		return new JSONResponse(
@@ -8622,12 +8729,9 @@ class ObjectsController extends Controller implements
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
-				_rbac: $rbac,
-				_multitenancy: $rbac
-			));
+			$objectEntity = (new WriteCause())->asLookup(
+				fn () => $objectService->find(id: $ref->id, options: self::unrenderedFindOptions(ref: $ref), _rbac: $rbac, _multitenancy: $rbac)
+			);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $ref->id);
 		} catch (\Exception $e) {
@@ -8639,6 +8743,17 @@ class ObjectsController extends Controller implements
 			statusCode: Http::STATUS_NOT_FOUND
 		);
 	}//end readableObject()
+
+	/**
+	 * The find options for reading the object a reference names: its register and schema, unrendered.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return ObjectFindOptions
+	 */
+	private static function unrenderedFindOptions(ObjectRef $ref): ObjectFindOptions {
+		return new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false);
+	}//end unrenderedFindOptions()
 
 	/**
 	 * Put any soft-uniqueness warnings this write produced onto the response.
