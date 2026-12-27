@@ -140,12 +140,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	#[\Override]
 	public function findOneInOrganisation(string $value, string $type, string|null $organisation): GdprEntity|null {
 		$qb = $this->selectByValueAndType(value: $value, type: $type);
-		$organisationMatch = $qb->expr()->isNull('organisation');
-		if ($organisation !== null) {
-			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR));
-		}
-
-		$qb->andWhere($organisationMatch);
+		$qb->andWhere(self::organisationMatch(qb: $qb, organisation: $organisation));
 
 		$matches = $this->findEntities(query: $qb);
 		if (empty($matches) === true) {
@@ -158,6 +153,22 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 
 		return $matches[0];
 	}//end findOneInOrganisation()
+
+	/**
+	 * The condition on the organisation: equal to it, or empty for the instance-wide catalogue.
+	 *
+	 * @param IQueryBuilder $qb           The query builder.
+	 * @param string|null   $organisation The organisation UUID, null for the instance-wide catalogue.
+	 *
+	 * @return string The condition.
+	 */
+	private static function organisationMatch(IQueryBuilder $qb, string|null $organisation): string {
+		if ($organisation === null) {
+			return $qb->expr()->isNull('organisation');
+		}
+
+		return $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR));
+	}//end organisationMatch()
 
 	/**
 	 * The catalogue rows for one value and type, lowest id first, at most two.

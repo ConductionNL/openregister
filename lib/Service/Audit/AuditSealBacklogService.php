@@ -152,11 +152,23 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 			}
 
 			$afterId = max($window);
-			if ($onWindow !== null) {
-				$onWindow($counters);
-			}
+			self::reportWindow(onWindow: $onWindow, counters: $counters);
 		}//end while
 	}//end sealWindowsAfter()
+
+	/**
+	 * Hand the counters to the window callback, when there is one.
+	 *
+	 * @param callable|null        $onWindow Called after each sealed window.
+	 * @param array<string, mixed> $counters The pass counters.
+	 *
+	 * @return void
+	 */
+	private static function reportWindow(callable|null $onWindow, array $counters): void {
+		if ($onWindow !== null) {
+			$onWindow($counters);
+		}
+	}//end reportWindow()
 
 	/**
 	 * Whether a cap stops the pass now; records which one in stoppedBy.

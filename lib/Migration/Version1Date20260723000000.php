@@ -55,6 +55,18 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/specs/data-import-export/spec.md
  */
 class Version1Date20260723000000 extends SimpleMigrationStep {
+
+	/**
+	 * Per table, the (organisation, slug) index to drop and the
+	 * (organisation, application, slug) index that replaces it.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const SLUG_INDEXES = [
+		'openregister_registers' => ['registers_organisation_slug_unique', 'registers_org_app_slug_unique'],
+		'openregister_schemas'   => ['schemas_organisation_slug_unique', 'schemas_org_app_slug_unique'],
+	];
+
 	/**
 	 * Change the database schema.
 	 *
@@ -74,23 +86,10 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Registers: (organisation, slug) -> (organisation, application, slug).
-		$this->widenSlugUniqueIndex(
-			schema: $schema,
-			output: $output,
-			tableName: 'openregister_registers',
-			oldIndexName: 'registers_organisation_slug_unique',
-			newIndexName: 'registers_org_app_slug_unique'
-		);
-
-		// Schemas: (organisation, slug) -> (organisation, application, slug).
-		$this->widenSlugUniqueIndex(
-			schema: $schema,
-			output: $output,
-			tableName: 'openregister_schemas',
-			oldIndexName: 'schemas_organisation_slug_unique',
-			newIndexName: 'schemas_org_app_slug_unique'
-		);
+		// Registers and schemas: (organisation, slug) -> (organisation, application, slug).
+		foreach (array_keys(self::SLUG_INDEXES) as $tableName) {
+			$this->widenSlugUniqueIndex(schema: $schema, output: $output, tableName: $tableName);
+		}
 
 		return $schema;
 	}//end changeSchema()
@@ -104,9 +103,7 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 	 *
 	 * @param ISchemaWrapper $schema The schema wrapper.
 	 * @param IOutput $output Migration output.
-	 * @param string $tableName The table to alter.
-	 * @param string $oldIndexName The (organisation, slug) index to drop.
-	 * @param string $newIndexName The (organisation, application, slug) index to add.
+	 * @param string $tableName The table to alter; SLUG_INDEXES names its old and new index.
 	 *
 	 * @return void
 	 */
@@ -114,12 +111,12 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 		ISchemaWrapper $schema,
 		IOutput $output,
 		string $tableName,
-		string $oldIndexName,
-		string $newIndexName,
 	): void {
 		if ($schema->hasTable($tableName) === false) {
 			return;
 		}
+
+		[$oldIndexName, $newIndexName] = self::SLUG_INDEXES[$tableName];
 
 		$table = $schema->getTable($tableName);
 
