@@ -9,16 +9,16 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Error;
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DeclaredShareableTypeTest extends TestCase {

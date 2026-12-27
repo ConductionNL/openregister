@@ -38,6 +38,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
