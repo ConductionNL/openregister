@@ -87,20 +87,32 @@ class GiveFederationSharesALifetime implements IRepairStep {
 			return;
 		}
 
-		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('openregister_federated_shares')
-				->set('expires_at', $qb->createNamedParameter($this->lifetime->newExpiry(), IQueryBuilder::PARAM_DATE))
-				->where($qb->expr()->isNull('expires_at'));
-			$count = $qb->executeStatement();
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[GiveFederationSharesALifetime] Could not give federated shares an expiry',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+		$count = $this->giveExpiry();
+		if ($count === null) {
 			return;
 		}
 
 		$output->info(sprintf('%d federated share(s) now expire in %d days.', $count, ShareLifetime::DAYS));
 	}//end run()
+
+	/**
+	 * Give every federated share without an expiry the default lifetime; a failure is logged.
+	 *
+	 * @return int|null How many shares were updated, or null when the update failed.
+	 */
+	private function giveExpiry(): ?int {
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->update('openregister_federated_shares')
+				->set('expires_at', $qb->createNamedParameter($this->lifetime->newExpiry(), IQueryBuilder::PARAM_DATE))
+				->where($qb->expr()->isNull('expires_at'));
+			return $qb->executeStatement();
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[GiveFederationSharesALifetime] Could not give federated shares an expiry',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end giveExpiry()
 }//end class

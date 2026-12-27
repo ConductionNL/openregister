@@ -77,18 +77,27 @@ class ContactSearchController extends Controller {
 
 		$query = trim((string)$this->request->getParam('q', ''));
 		if (mb_strlen($query) < ContactSearch::MIN_QUERY_LENGTH) {
-			return new JSONResponse(
-				[
-					'error' => sprintf('Type at least %d characters to search.', ContactSearch::MIN_QUERY_LENGTH),
-					'results' => [],
-					'total' => 0,
-				],
-				Http::STATUS_BAD_REQUEST
-			);
+			return self::queryTooShort();
 		}
 
 		$rows = $this->services->search->search(query: $query);
 
 		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
 	}//end search()
+
+	/**
+	 * The 400 answer to a query shorter than the minimum.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function queryTooShort(): JSONResponse {
+		return new JSONResponse(
+			[
+				'error' => sprintf('Type at least %d characters to search.', ContactSearch::MIN_QUERY_LENGTH),
+				'results' => [],
+				'total' => 0,
+			],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end queryTooShort()
 }//end class
