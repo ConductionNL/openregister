@@ -71,3 +71,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:58:30Z cb-2 run-end 22m reason:other: stopped after two stories; ladder items remain stories:ConductionNL/shillinq#4374,ConductionNL/decidiq#3309,ConductionNL/openregister#19293
 2026-12-27T22:02:30Z cb-2 end ConductionNL/filinq#3173 PR #3324, new story #3325
 - 2026-12-27T22:02:30Z cb-2 run-end 25m reason:other: stopped after three stories and one review stories:ConductionNL/shillinq#4374,ConductionNL/decidiq#3309,ConductionNL/filinq#3173,ConductionNL/openregister#19293
+2026-12-27T22:05:07Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
