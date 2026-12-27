@@ -104,22 +104,18 @@ class GraphQLService {
 	 * reads: it clamps each list's page size to what is left and refuses the
 	 * rest once the deadline has passed.
 	 *
-	 * @param string                    $query         The GraphQL document.
-	 * @param array<string, mixed>|null $variables     Its variables.
-	 * @param string|null               $operationName The operation to run.
-	 * @param int                       $rowCap        The rows allowed across the run.
-	 * @param float                     $deadline      The microtime the run must stop after.
+	 * @param GraphQLRequest $request The query, its variables and the operation name.
+	 * @param BoundedRun     $bounded The row cap and the deadline of this run; it counts the rows returned.
 	 *
 	 * @return array<string, mixed> The result, with `extensions.rows`, `extensions.truncated` and `extensions.durationMs`.
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
-	public function executeBounded(string $query, ?array $variables, ?string $operationName, int $rowCap, float $deadline): array {
-		$bounded = new BoundedRun(rowCap: $rowCap, deadline: $deadline);
+	public function executeBounded(GraphQLRequest $request, BoundedRun $bounded): array {
 		$startedAt = microtime(true);
 
 		try {
-			$output = $this->run(request: new GraphQLRequest(query: $query, variables: $variables, operationName: $operationName), bounded: $bounded);
+			$output = $this->run(request: $request, bounded: $bounded);
 		} catch (Error $e) {
 			$output = ['errors' => [$this->schema->errorFormatter->format($e)]];
 		} catch (\Exception $e) {
