@@ -168,6 +168,8 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	 * The only callers trusted without a session user are the CLI (unless it
 	 * asked to be judged as anonymous) and a SystemOperationContext. A third
 	 * trusted path changes the identifiers or the returns of the method below.
+	 *
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#scenario-the-blanket-bypasses-stay-narrow
 	 */
 	public function testTheTrustedCallerHasExactlyTheTwoBypasses(): void {
 		$tokens = self::bodyTokens(method: 'isTrustedSystemCaller');

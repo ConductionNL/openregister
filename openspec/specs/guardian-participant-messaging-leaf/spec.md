@@ -33,6 +33,7 @@ Given a Talk room already linked to an object (via the existing `integration-tal
 - **GIVEN** object `learner-record-7` has no Talk room linked with token `room-xyz`
 - **WHEN** an invite is submitted for room `room-xyz`
 - **THEN** the system MUST refuse with HTTP 404 and MUST NOT contact Talk's participant API
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\TalkLinkServiceTest::testAnUnlinkedRoomIsRefusedWithoutContactingTalk (with Talk installed and the room present, an invite for `room-xyz` on `learner-record-7` is refused with 404 and the participant service records no call)
 
 #### Scenario: A malformed email is refused before any Talk call
 - **GIVEN** a schema that opts in and a room already linked to its object

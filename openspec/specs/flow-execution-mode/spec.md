@@ -53,12 +53,14 @@ retry and resume tooling applies unchanged.
 - **WHEN** a `sync` flow is triggered
 - **THEN** its steps are dispatched during the triggering call
 - **AND** the persisted run has reached a terminal status when the trigger returns
+- @e2e exclude trigger dispatch with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerExecutionModeTest::testASyncFlowIsExecutedInline (the run's pass executes during fire(); seen red with the inline run removed)
 
 #### Scenario: A failing sync flow does not unwind the caller
 
 - **WHEN** a `sync` flow is triggered and one of its steps throws
 - **THEN** the trigger records the failure on the run
 - **AND** the triggering call is not interrupted
+- @e2e exclude trigger dispatch with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerExecutionModeTest::testAThrowingSyncFlowDoesNotEscapeTheTrigger (a throwing step does not escape fire() and the run still counts; seen red with the inline run unguarded)
 
 #### Scenario: A suspended sync flow defers to the worker
 

@@ -367,6 +367,39 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	}//end testADenyBeatsAGrantInheritedThroughExtends()
 
 	/**
+	 * A stranger cannot update a private record whose owner is somebody else,
+	 * even when the schema gives the stranger's group `update`; its owner can.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md#scenario-a-stranger-cannot-edit-a-private-record
+	 *
+	 * @return void
+	 */
+	public function testAStrangerCannotUpdateAPrivateRecordItsOwnerCan(): void {
+		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants->method('isGranted')->willReturn(false);
+		$schema  = $this->schemaWith(['update' => ['gasten']]);
+		$private = $this->objectWith(['scope' => ObjectScopeResolver::SCOPE_PRIVATE]);
+
+		$stranger = $this->handlerFor(userId: 'mallory', groups: ['gasten'], grants: $grants);
+		$this->assertFalse(
+			$stranger->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: 'mallory', objectOwner: 'alice')
+					->about(object: $private, register: null)
+			)
+		);
+
+		$owner = $this->handlerFor(userId: 'alice', groups: [], grants: $grants);
+		$this->assertTrue(
+			$owner->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'alice')
+					->about(object: $private, register: null)
+			)
+		);
+	}//end testAStrangerCannotUpdateAPrivateRecordItsOwnerCan()
+
+	/**
 	 * The floor: a private object refuses a caller the schema admits.
 	 *
 	 * This is what makes the case below mean anything. Without it, "the grant

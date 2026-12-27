@@ -209,6 +209,16 @@ class TranslationMapperGoldenTest extends TestCase {
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()
 
+	/**
+	 * Each mapper and back-fill case issues the recorded SQL and answers the recorded result.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-existing-translation-rows-are-back-filled
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-mixed-source-object-exposes-the-dominant-language
+	 */
 	#[DataProvider('cases')]
 	public function testMatchesGolden(array $case): void {
 		$actual = $this->runCase($case);

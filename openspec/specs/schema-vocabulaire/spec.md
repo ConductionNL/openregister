@@ -28,6 +28,7 @@ SHALL be refused.
 - **GIVEN** a property declaring the key with no provider
 - **WHEN** the schema is saved
 - **THEN** it is refused, naming the property
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Schemas\PropertySourceDeclarationTest::testADeclarationWithNoProviderIsRefused (a declaration with a mode and no provider is refused, the message naming the property path `/bedrijf`)
 
 #### Scenario: a mode nobody knows is not a guess
 
@@ -41,3 +42,4 @@ SHALL be refused.
 - **GIVEN** a property carrying both source keys
 - **WHEN** the schema is saved
 - **THEN** it is refused, because one binds a field and the other a whole schema
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Schemas\PropertySourceDeclarationTest::testCarryingBothSourceKeysIsRefused (a property with both `x-openregister-property-source` and `x-openregister-object-source` is refused, naming the property and both keys) and ::testTheOtherKeyAloneIsIgnored (the control)

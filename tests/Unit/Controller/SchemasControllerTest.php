@@ -521,6 +521,7 @@ class SchemasControllerTest extends TestCase {
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#scenario-a-discarded-aggregations-annotation-appears-in-the-save-response-warnings
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');

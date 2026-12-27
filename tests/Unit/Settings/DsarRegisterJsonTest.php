@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
+use OCA\OpenRegister\Service\Gdpr\Lifecycle\DenialFinaliseGuard;
 use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -112,6 +113,7 @@ class DsarRegisterJsonTest extends TestCase {
 	 * The denial ground offers generic kebab-case keys only, with no statutory wording in the schema.
 	 *
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-denial-ground-is-a-config-driven-enum-not-hard-coded-wording
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-a-denied-case-records-ground-and-regulator-reference
 	 *
 	 * @return void
 	 */
@@ -279,6 +281,34 @@ class DsarRegisterJsonTest extends TestCase {
 			}
 		}
 	}//end testTheCaseLifecycleKeepsItsInitialAndFinalStates()
+
+	/**
+	 * Finalising a drafted denial is the one way into `refused` from a draft, and it runs behind the denial guard.
+	 *
+	 * The guard itself allows the transition once a regulatorReference is recorded
+	 * (DenialFinaliseGuardTest::testFinaliseAllowedWithRegulatorReference); this pins that the
+	 * shipped lifecycle sends finaliseDenial from `denial-drafted` to the final `refused` state
+	 * through that guard, and that drafting leaves the case in `denial-drafted`.
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-succeeds-once-the-reference-is-recorded
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-transition-endpoint-drives-the-declared-lifecycle
+	 *
+	 * @return void
+	 */
+	public function testFinaliseDenialReachesRefusedBehindTheDenialGuard(): void {
+		$lifecycle   = ($this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest')['x-openregister-lifecycle'] ?? []);
+		$transitions = ($lifecycle['transitions'] ?? []);
+
+		$finalise = ($transitions['finaliseDenial'] ?? null);
+		$this->assertIsArray($finalise, 'the lifecycle must declare finaliseDenial');
+		$this->assertSame(['denial-drafted'], $finalise['from'] ?? null, 'only a drafted denial can be finalised');
+		$this->assertSame('refused', $finalise['to'] ?? null);
+		$this->assertContains('refused', $lifecycle['final'] ?? [], 'refused must be a final state');
+		$this->assertSame(DenialFinaliseGuard::class, $finalise['requires'] ?? null, 'finalising must run the denial guard');
+
+		$this->assertSame('denial-drafted', $transitions['draftDenial']['to'] ?? null);
+		$this->assertArrayNotHasKey('requires', $transitions['draftDenial'] ?? [], 'drafting a denial is not gated');
+	}//end testFinaliseDenialReachesRefusedBehindTheDenialGuard()
 
 	/**
 	 * The case-management properties added to dataSubjectRequest are all optional, so existing objects stay valid.

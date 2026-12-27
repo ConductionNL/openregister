@@ -330,6 +330,32 @@ class TalkLinkServiceTest extends TestCase {
 	}
 
 	/**
+	 * An unlinked room is refused with 404 before Talk's participant API is
+	 * reached, even when Talk is installed and the room exists.
+	 *
+	 * @spec openspec/specs/guardian-participant-messaging-leaf/spec.md#scenario-an-unlinked-room-is-refused
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedRoomIsRefusedWithoutContactingTalk(): void {
+		$this->mapper->method('findByObjectAndRoom')->willReturn(null);
+		$this->setupUser();
+		$manager = new TalkLinkServiceTestManagerStub();
+		$manager->room = $this->opaqueRoom();
+		$participantService = new TalkLinkServiceTestParticipantServiceStub();
+		$this->talkAvailable(manager: $manager, participantService: $participantService);
+
+		try {
+			$this->service->invite(new ExternalInvitation('learner-record-7', 'room-xyz', 'guardian@example.test'));
+			$this->fail('an invite into an unlinked room must be refused');
+		} catch (Exception $e) {
+			$this->assertSame(404, $e->getCode());
+		}
+
+		$this->assertSame([], $participantService->calls, 'Talk\'s participant API must not be contacted');
+	}
+
+	/**
 	 * A schema that has not opted in via `x-openregister-talk-participants`
 	 * refuses the invite, even for a validly linked room.
 	 */
