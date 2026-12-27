@@ -896,7 +896,7 @@ class DocumentStoreMove {
 		$versions = $this->content->versions->versionsOf(file: $file);
 		$count = count($versions);
 		$outcome->versions += $count;
-		if ($count > 0 && $target->keepsVersions === false && $target->options->withoutVersions === false) {
+		if ($count > 0 && self::dropsVersions(target: $target) === true) {
 			$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $file->getPath(), $count));
 		}
 
@@ -908,6 +908,17 @@ class DocumentStoreMove {
 
 		$this->shareCarrier->surveyShares(node: $file, outcome: $outcome);
 	}//end surveyFile()
+
+	/**
+	 * Whether a move to the target would drop a file's earlier versions without the run allowing it.
+	 *
+	 * @param DocumentMoveTarget $target The target and run switches.
+	 *
+	 * @return bool
+	 */
+	private static function dropsVersions(DocumentMoveTarget $target): bool {
+		return $target->keepsVersions === false && $target->options->withoutVersions === false;
+	}//end dropsVersions()
 
 	/**
 	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.
