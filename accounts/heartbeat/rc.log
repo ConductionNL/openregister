@@ -1054,5 +1054,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T18:35:09Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:42:35Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:48:15Z rc-7 note the run-end line at 18:22 was written early by mistake (clock misread); the run went on
+2026-12-27T18:48:15Z rc-7 end ConductionNL/portaliq#5380 rendered signed in at 1440/390: phone overflow fixed, how-it-works as cards above the list (#5632); keepiq#2666 opened for the log row action; reviewed humaniq#1870 (approve)
+- 2026-12-27T18:48:15Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665,ConductionNL/humaniq#1870
 - 2026-12-27T18:47:56Z rc-3 end launchpad#4659 closed as built, change archived (PR #4935), install tracked in #4936; pipelinq#5947 PR #6242 opened
 - 2026-12-27T18:47:56Z rc-3 run-end 20m reason:other: remaining ready stories are claimed by siblings or not due; main-green/review queues empty stories:ConductionNL/launchpad#4659,ConductionNL/pipelinq#5947
