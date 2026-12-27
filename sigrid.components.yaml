@@ -2236,6 +2236,7 @@ components:
       - ".*/lib/Controller/Support/FlowWebhookCallReaders[.]php"
       - ".*/lib/Controller/Support/FlowWebhookControllerServices[.]php"
       - ".*/lib/Controller/Support/FlowWebhookDeliveryStores[.]php"
+      - ".*/lib/Controller/Support/FlowWebhookLiveTarget[.]php"
       - ".*/lib/Controller/Support/FlowWebhookQueueing[.]php"
       - ".*/lib/Controller/Support/FlowWebhookRunning[.]php"
       - ".*/lib/Controller/Support/FlowWebhookTargets[.]php"
