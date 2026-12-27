@@ -126,12 +126,7 @@ class GenericPreferencesController extends Controller {
 			return new JSONResponse(data: ['value' => null]);
 		}
 
-		$this->config->setUserValue(
-			userId: $user->getUID(),
-			appName: $this->appName,
-			key: 'pref_' . $safeKey,
-			value: $value
-		);
+		$this->config->setUserValue(userId: $user->getUID(), appName: $this->appName, key: 'pref_' . $safeKey, value: $value);
 
 		return new JSONResponse(data: ['value' => $value]);
 	}//end setPreference()
