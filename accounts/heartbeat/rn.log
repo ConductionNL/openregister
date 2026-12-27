@@ -330,3 +330,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:55:13Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:03:42Z rn-4 end ConductionNL/dossiq#10536,#10548 ConductionNL/larpinq#1500,#1501,#1502 ConductionNL/hermiq#2744 six reviews approved; openregister#17699 left to dd-5 re-review
+- 2026-12-27T04:03:42Z rn-4 run-end 15m reason:other: review queue empty, remaining stories are claimed or waiting on another account's review; stopped early by the session, not by lack of work stories:ConductionNL/dossiq#10536,ConductionNL/dossiq#10548,ConductionNL/larpinq#1500,ConductionNL/larpinq#1501,ConductionNL/larpinq#1502,ConductionNL/hermiq#2744
