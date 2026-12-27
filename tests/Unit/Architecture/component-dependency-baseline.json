@@ -231,7 +231,6 @@
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/SlugBackfill.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Db/AuditTrailMapper.php -> lib/Service/Object/IntegrityAuditEntry.php",
   "lib/Db/ComplianceMapperBindings.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Db/ComplianceMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/ConfigurationMapper.php -> lib/Db/MultiTenancyTrait.php",

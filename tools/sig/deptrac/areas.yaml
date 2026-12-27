@@ -2276,8 +2276,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
-          value: 'lib/Service/Object/IntegrityAuditEntry[.]php$'
-        - type: directory
           value: 'lib/Service/Object/IntegrityCascadeControls[.]php$'
         - type: directory
           value: 'lib/Service/Object/IntegrityRelationIndex[.]php$'
