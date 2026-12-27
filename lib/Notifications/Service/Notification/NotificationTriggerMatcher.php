@@ -307,23 +307,39 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		$operator = (string) ($filter['operator'] ?? 'equals');
 		$compare = new FilterValueComparison();
-		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual = ($data[$field] ?? null);
-		if ($operator === 'in' || $operator === 'notIn') {
-			$values = ($filter['values'] ?? []);
-			if (is_array($values) === false) {
-				return false;
-			}
-
-			$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
-
-			return $present === ($operator === 'in');
+		$type    = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
+		$actual  = ($data[$field] ?? null);
+		$same    = static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type);
+		$listed  = self::listFilterMatches(filter: $filter, same: $same);
+		if ($listed !== null) {
+			return $listed;
 		}
 
-		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
+		return $same($filter['value'] ?? '');
 	}//end createdFilterMatches()
+
+	/**
+	 * Whether an `in` or `notIn` filter matches; null for any other operator.
+	 *
+	 * @param array<string, mixed>  $filter The filter.
+	 * @param callable(mixed): bool $same   Whether one listed value matches the object's value.
+	 *
+	 * @return bool|null
+	 */
+	private static function listFilterMatches(array $filter, callable $same): ?bool {
+		$operator = (string) ($filter['operator'] ?? 'equals');
+		if ($operator !== 'in' && $operator !== 'notIn') {
+			return null;
+		}
+
+		$values = ($filter['values'] ?? []);
+		if (is_array($values) === false) {
+			return false;
+		}
+
+		return self::anySame(values: $values, same: $same) === ($operator === 'in');
+	}//end listFilterMatches()
 
 	/**
 	 * Whether any of the values matches, stopping at the first that does.

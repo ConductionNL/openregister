@@ -137,16 +137,27 @@ class JourneyValidationListener implements IEventListener {
 		}
 
 		if ($schema === null || $register === null) {
-			$this->refuse(
-				event: $event,
-				message: 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
-				findings: []
-			);
+			$this->refuseUnreadable(event: $event);
 			return;
 		}
 
 		$this->judge(event: $event, object: $object);
 	}//end validate()
+
+	/**
+	 * Refuse a write whose schema or register could not be read, so it cannot be checked.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
+	 *
+	 * @return void
+	 */
+	private function refuseUnreadable(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$this->refuse(
+			event: $event,
+			message: 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
+			findings: []
+		);
+	}//end refuseUnreadable()
 
 	/**
 	 * The slug of the written object's schema: '' when absent or unknown, null when it cannot be read.
