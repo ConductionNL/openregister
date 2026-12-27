@@ -10,11 +10,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\OData;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Search\Service\OData\ODataService;
+use OCA\OpenRegister\Search\Service\OData\ODataEntityTypes;
 use PHPUnit\Framework\TestCase;
 
 /**
- * ODataService::entityType, called directly: one schema as an EDM entity type.
+ * ODataEntityTypes::entityType, called directly: one schema as an EDM entity type.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md
  */
@@ -23,7 +23,7 @@ final class ODataEntityTypeDirectTest extends TestCase {
 	private static function type(?array $properties): string {
 		$schema = new Schema();
 		$schema->setProperties($properties);
-		return ODataService::entityType('Zaak', $schema);
+		return (new ODataEntityTypes())->entityType(name: 'Zaak', schema: $schema);
 	}//end type()
 
 	private const HEAD = '<EntityType Name="Zaak" OpenType="true"><Key><PropertyRef Name="id"/></Key><Property Name="id" Type="Edm.String" Nullable="false"/>';

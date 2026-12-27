@@ -34,7 +34,7 @@ interface ObjectScopeSqlInterface {
 	 *
 	 * @return string A SQL predicate that is true for rows that are not private.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+	 * @spec openspec/specs/private-object-scope/spec.md
 	 */
 	public function notPrivateSql(AuthorizationColumn $column, bool $defaultPrivate): string;
 
