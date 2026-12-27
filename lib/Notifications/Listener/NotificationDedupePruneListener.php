@@ -74,6 +74,17 @@ final class NotificationDedupePruneListener implements IEventListener {
 			return;
 		}
 
+		$this->prune(event: $event);
+	}//end handle()
+
+	/**
+	 * Drop the dedup state of a permanently deleted object; a failure is only logged.
+	 *
+	 * @param ObjectDeletedEvent $event The permanent delete.
+	 *
+	 * @return void
+	 */
+	private function prune(ObjectDeletedEvent $event): void {
 		try {
 			$uuid = (string)$event->getObject()->getUuid();
 			if ($uuid === '') {
@@ -86,5 +97,5 @@ final class NotificationDedupePruneListener implements IEventListener {
 				sprintf('[NotificationDedupePruneListener] prune skipped: %s', $e->getMessage())
 			);
 		}
-	}//end handle()
+	}//end prune()
 }//end class

@@ -197,14 +197,26 @@ class ScheduledReportsController extends Controller {
 			return $this->failures->connectionReportForbidden();
 		}
 
+		return $this->created(data: $data, ownerUid: $userId);
+	}//end create()
+
+	/**
+	 * Create the report for its owner and answer it with 201, or the failure.
+	 *
+	 * @param array<string, mixed> $data     The report fields.
+	 * @param string               $ownerUid The owner.
+	 *
+	 * @return JSONResponse
+	 */
+	private function created(array $data, string $ownerUid): JSONResponse {
 		try {
-			$report = $this->services->service->create(data: $data, ownerUid: $userId);
+			$report = $this->services->service->create(data: $data, ownerUid: $ownerUid);
 		} catch (\Throwable $e) {
 			return $this->failures->ofCreate(e: $e);
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize(), statusCode: 201);
-	}//end create()
+	}//end created()
 
 	/**
 	 * Update an existing scheduled report. Owner or admin only.

@@ -738,21 +738,12 @@ class VectorSearchHandler {
 	 */
 	private function hybridVectorResults(VectorQuery $query): array {
 		try {
-			return $this->semanticSearch(
-				query: new VectorQuery(
-					embedding: $query->embedding,
-					limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR,
-					filters: $query->filters
-				)
-			);
+			$widened = new VectorQuery(embedding: $query->embedding, limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR, filters: $query->filters);
+			return $this->semanticSearch(query: $widened);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [];
 		}

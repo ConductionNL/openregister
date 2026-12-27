@@ -158,15 +158,28 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 
 		$groups = [];
 		foreach ($value as $group) {
-			if (self::isGroupId(value: $group) === false) {
-				throw new TimelineValidationException(['audienceGroups' => 'Every audience group must be a group id']);
-			}
-
-			$groups[] = trim($group);
+			$groups[] = self::groupIdOf(value: $group);
 		}
 
 		return array_values(array_unique($groups));
 	}//end fromPayload()
+
+	/**
+	 * One audience group id, trimmed.
+	 *
+	 * @param mixed $value One entry of the payload's list.
+	 *
+	 * @return string The group id.
+	 *
+	 * @throws TimelineValidationException When the entry is not a group id.
+	 */
+	private static function groupIdOf(mixed $value): string {
+		if (self::isGroupId(value: $value) === false) {
+			throw new TimelineValidationException(['audienceGroups' => 'Every audience group must be a group id']);
+		}
+
+		return trim($value);
+	}//end groupIdOf()
 
 	/**
 	 * Name the groups a payload asks for on an entry, refusing them on a public entry.
