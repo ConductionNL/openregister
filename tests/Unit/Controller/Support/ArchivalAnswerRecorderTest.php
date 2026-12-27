@@ -22,183 +22,257 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerCarrier;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerChecks;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerRecorder;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerRequest;
+use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
+use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalMappers;
+use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ArchivalOverriddenAnswer;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewEntry;
+use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
+use OCA\OpenRegister\Service\Archival\DestructionListCreatorInterface;
+use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
+use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
+use OCA\OpenRegister\Service\Archival\LegalHoldServiceInterface;
 use OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
-use OCP\AppFramework\Http;
+use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use RuntimeException;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
- * A reviewer's answer is checked for acknowledged conflicts, carried out, saved on the list and audited.
+ * A reviewer's answer is checked for acknowledged conflicts, carried out, saved on the list and audited;
+ * every refusal on the way is answered as it is and nothing is saved.
  */
 #[CoversClass(ArchivalAnswerRecorder::class)]
 #[UsesClass(ArchivalAccess::class)]
 #[UsesClass(ArchivalAnswerCarrier::class)]
 #[UsesClass(ArchivalAnswerChecks::class)]
 #[UsesClass(ArchivalAnswerRequest::class)]
+#[UsesClass(ArchivalControllerServices::class)]
+#[UsesClass(ArchivalDecisions::class)]
+#[UsesClass(ArchivalMappers::class)]
+#[UsesClass(ArchivalNomination::class)]
 #[UsesClass(ArchivalOverriddenAnswer::class)]
 #[UsesClass(ArchivalReviewAnswer::class)]
 #[UsesClass(ArchivalReviewEntry::class)]
+#[UsesClass(ControllerSession::class)]
+#[UsesClass(LinkConflictsNotAcknowledgedException::class)]
+#[UsesClass(ObjectAuditEvent::class)]
 #[UsesClass(ReviewerAnswer::class)]
-final class ArchivalAnswerRecorderTest extends ArchivalSupportTestCase {
+final class ArchivalAnswerRecorderTest extends TestCase {
 
 	/**
-	 * The list the answer lands on.
+	 * The destruction lists.
+	 *
+	 * @var DestructionListRepositoryInterface&MockObject
+	 */
+	private DestructionListRepositoryInterface&MockObject $lists;
+
+	/**
+	 * The review service.
+	 *
+	 * @var DestructionReviewServiceInterface&MockObject
+	 */
+	private DestructionReviewServiceInterface&MockObject $reviews;
+
+	/**
+	 * The audit trail.
+	 *
+	 * @var AuditTrailMapper&MockObject
+	 */
+	private AuditTrailMapper&MockObject $auditMapper;
+
+	/**
+	 * The class under test.
+	 *
+	 * @var ArchivalAnswerRecorder
+	 */
+	private ArchivalAnswerRecorder $recorder;
+
+	/**
+	 * The list the answers are recorded on.
 	 *
 	 * @var ObjectEntity
 	 */
 	private ObjectEntity $list;
 
 	/**
-	 * Make the list and let the review service turn answers into reviewer answers.
+	 * Build the recorder over the archival services.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->list = self::listObject(uuid: 'dl-1', listData: []);
-		$this->reviews->method('reviewerAnswer')->willReturnCallback(
-			static fn (string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer => new ReviewerAnswer(
-				answer: $answer,
-				reason: $reason,
-				newDate: $newDate,
-				reviewer: $reviewer
+		$this->lists = $this->createMock(DestructionListRepositoryInterface::class);
+		$this->reviews = $this->createMock(DestructionReviewServiceInterface::class);
+		$this->auditMapper = $this->createMock(AuditTrailMapper::class);
+		$session = new ControllerSession(
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$mappers = new ArchivalMappers(
+			objectMapper: $this->createMock(MagicMapperInterface::class),
+			lists: $this->lists,
+			auditMapper: $this->auditMapper,
+			schemaMapper: $this->createMock(SchemaMapperInterface::class)
+		);
+		$services = new ArchivalControllerServices(
+			session: $session,
+			mappers: $mappers,
+			decisions: new ArchivalDecisions(
+				destructionService: $this->createMock(DestructionServiceInterface::class),
+				legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
+				reviews: $this->reviews,
+				outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
+			),
+			nomination: new ArchivalNomination(
+				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
+				creator: $this->createMock(DestructionListCreatorInterface::class)
 			)
 		);
-	}//end setUp()
+		$this->recorder = new ArchivalAnswerRecorder(new ArchivalAccess($session, $mappers), $services);
+		$this->list = new ObjectEntity();
+		$this->list->setUuid('l-1');
+		$this->reviews->method('reviewerAnswer')->willReturnCallback(
+			static fn (string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer => new ReviewerAnswer($answer, $reason, $newDate, $reviewer)
+		);
+	}
 
 	/**
-	 * Record an answer by els on entry e-1.
+	 * The entry `e-1` of list `l-1`.
 	 *
-	 * @param string                    $answer       The answer.
-	 * @param ArchivalAnswerRequest|JSONResponse|null $asked The request as read, or null for the answer above.
-	 *
-	 * @return JSONResponse
+	 * @return ArchivalReviewEntry
 	 */
-	private function record(string $answer='retain', ArchivalAnswerRequest|JSONResponse|null $asked=null): JSONResponse {
-		$recorder = new ArchivalAnswerRecorder(access: $this->access(), services: $this->services());
-		$asked  ??= new ArchivalAnswerRequest(
-			answer: new ArchivalReviewAnswer(answer: $answer, reason: 'kept for research', newDate: null, reviewer: 'els'),
+	private function target(): ArchivalReviewEntry {
+		return new ArchivalReviewEntry(list: $this->list, entryId: 'e-1', listData: ['objects' => [['uuid' => 'e-1']]]);
+	}
+
+	/**
+	 * An answer by `anna`.
+	 *
+	 * @param string $answer The answer.
+	 *
+	 * @return ArchivalAnswerRequest
+	 */
+	private static function asked(string $answer): ArchivalAnswerRequest {
+		return new ArchivalAnswerRequest(
+			answer: new ArchivalReviewAnswer(answer: $answer, reason: 'past retention', newDate: null, reviewer: 'anna'),
 			acknowledged: true
 		);
-		return $recorder->record(
-			target: new ArchivalReviewEntry(list: $this->list, entryId: 'e-1', listData: ['decisions' => []]),
-			asked: $asked
-		);
-	}//end record()
+	}
 
 	/**
-	 * A refusal from reading the answer is passed back untouched.
+	 * A refusal from reading the request is answered unchanged and nothing is touched.
 	 *
 	 * @return void
 	 */
-	public function testARefusedReadIsPassedBack(): void {
-		$refusal = new JSONResponse(data: ['error' => 'bad answer'], statusCode: Http::STATUS_BAD_REQUEST);
+	public function testEarlierRefusalIsPassedThrough(): void {
+		$refusal = new JSONResponse(['error' => 'bad answer'], 400);
+		$this->reviews->expects($this->never())->method('assertConflictsAcknowledged');
 		$this->lists->expects($this->never())->method('save');
 
-		$this->assertSame($refusal, $this->record(asked: $refusal));
-		$this->assertSame([], $this->audited);
-	}//end testARefusedReadIsPassedBack()
+		$this->assertSame($refusal, $this->recorder->record($this->target(), $refusal));
+	}
 
 	/**
-	 * Unacknowledged link conflicts are a 422 before the outcome is applied.
+	 * A destroy over unacknowledged conflicts is a 422 with the conflicts, and nothing is carried out or saved.
 	 *
 	 * @return void
 	 */
-	public function testUnacknowledgedConflictsAreA422(): void {
+	public function testUnacknowledgedConflictsAreRefused(): void {
 		$this->reviews->method('assertConflictsAcknowledged')
-			->willThrowException(new LinkConflictsNotAcknowledgedException(conflicts: [['uuid' => 'x']], truncated: false));
-		$this->outcomes->expects($this->never())->method('apply');
+			->willThrowException(new LinkConflictsNotAcknowledgedException([['uuid' => 'z-1']], false));
+		$this->reviews->expects($this->never())->method('recordAnswer');
 		$this->lists->expects($this->never())->method('save');
+		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
 
-		$response = $this->record(answer: 'destroy');
+		$response = $this->recorder->record($this->target(), self::asked('destroy'));
 
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertSame([], $this->audited);
-	}//end testUnacknowledgedConflictsAreA422()
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame([['uuid' => 'z-1']], $response->getData()['linkConflicts']);
+	}
 
 	/**
-	 * An answer that cannot be carried out is answered as the carrier says; nothing is saved.
+	 * An answer the review service refuses is a 400, and nothing is saved or audited.
 	 *
 	 * @return void
 	 */
-	public function testAFailedOutcomeIsNotSaved(): void {
+	public function testRefusedAnswerIsNotSaved(): void {
 		$this->reviews->method('assertConflictsAcknowledged')->willReturn([]);
-		$this->outcomes->method('apply')->willThrowException(new RuntimeException('transfer down'));
+		$this->reviews->method('recordAnswer')->willThrowException(new \InvalidArgumentException('Not your entry'));
 		$this->lists->expects($this->never())->method('save');
+		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
 
-		$response = $this->record();
+		$response = $this->recorder->record($this->target(), self::asked('retain'));
 
-		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertSame(['error' => 'transfer down'], $response->getData());
-		$this->assertSame([], $this->audited);
-	}//end testAFailedOutcomeIsNotSaved()
+		$this->assertSame([400, ['error' => 'Not your entry']], [$response->getStatus(), $response->getData()]);
+	}
 
 	/**
-	 * A carried-out destroy is saved, audited with the overridden conflict count, and answered with the last decision.
+	 * A destroy over acknowledged conflicts is saved, audited with the overridden count, and answered
+	 * with the last decision and the entry.
 	 *
 	 * @return void
 	 */
-	public function testADestroyIsSavedAuditedAndAnswered(): void {
-		$overridden = [['uuid' => 'link-1'], ['uuid' => 'link-2']];
+	public function testDestroyIsSavedAuditedAndAnswered(): void {
+		$overridden = [['uuid' => 'z-1'], ['uuid' => 'z-2']];
 		$this->reviews->expects($this->once())->method('assertConflictsAcknowledged')
 			->with('e-1', 'destroy', true)->willReturn($overridden);
-		$this->outcomes->method('apply')->willReturn(null);
-		$recorded = ['decisions' => [['entry' => 'e-0'], ['entry' => 'e-1', 'answer' => 'destroy']]];
-		$this->reviews->expects($this->once())->method('recordAnswer')->willReturnCallback(
-			function (array $listData, string $entryUuid, ReviewerAnswer $given, ?string $transferRef, array $overriddenConflicts) use (
-				$overridden,
-				$recorded
-			): array {
-				$this->assertSame('e-1', $entryUuid);
-				$this->assertSame('destroy', $given->answer);
-				$this->assertSame($overridden, $overriddenConflicts);
-				return $recorded;
-			}
+		$after = ['decisions' => [['answer' => 'first'], ['answer' => 'destroy', 'by' => 'anna']]];
+		$this->reviews->expects($this->once())->method('recordAnswer')->with(
+			['objects' => [['uuid' => 'e-1']]],
+			'e-1',
+			$this->isInstanceOf(ReviewerAnswer::class),
+			null,
+			$overridden
+		)->willReturn($after);
+		$this->reviews->method('entry')->with($after, 'e-1')->willReturn(['uuid' => 'e-1', 'state' => 'answered']);
+		$this->lists->expects($this->once())->method('save')->with($this->list, $after);
+		$this->auditMapper->expects($this->once())->method('recordObjectEvent')->with(
+			$this->callback(
+				fn (ObjectAuditEvent $e): bool => $e->object === $this->list
+					&& $e->action === 'archival.review_decided'
+					&& $e->context === ['entry' => 'e-1', 'answer' => 'destroy', 'reviewer' => 'anna', 'overriddenConflicts' => 2]
+			)
 		);
-		$this->lists->expects($this->once())->method('save')->with($this->list, $recorded);
-		$this->reviews->method('entry')->with($recorded, 'e-1')->willReturn(['uuid' => 'e-1', 'status' => 'decided']);
 
-		$response = $this->record(answer: 'destroy');
+		$response = $this->recorder->record($this->target(), self::asked('destroy'));
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(
-			['decision' => ['entry' => 'e-1', 'answer' => 'destroy'], 'entry' => ['uuid' => 'e-1', 'status' => 'decided']],
+			['decision' => ['answer' => 'destroy', 'by' => 'anna'], 'entry' => ['uuid' => 'e-1', 'state' => 'answered']],
 			$response->getData()
 		);
-		$this->assertCount(1, $this->audited);
-		$this->assertSame('archival.review_decided', $this->audited[0]->action);
-		$this->assertSame($this->list, $this->audited[0]->object);
-		$this->assertSame(
-			['entry' => 'e-1', 'answer' => 'destroy', 'reviewer' => 'els', 'overriddenConflicts' => 2],
-			$this->audited[0]->context
-		);
-	}//end testADestroyIsSavedAuditedAndAnswered()
+	}
 
 	/**
-	 * A list without decisions answers a false decision, as end() of an empty list gives.
+	 * The decided answer of a list without decisions carries `false` as the decision.
 	 *
 	 * @return void
 	 */
 	public function testDecidedAnswerWithoutDecisions(): void {
 		$this->reviews->method('entry')->willReturn(null);
 
-		$response = (new ArchivalAnswerRecorder(access: $this->access(), services: $this->services()))->decidedAnswer(listData: [], entryId: 'e-9');
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['decision' => false, 'entry' => null], $response->getData());
-	}//end testDecidedAnswerWithoutDecisions()
-}//end class
+		$this->assertSame(['decision' => false, 'entry' => null], $this->recorder->decidedAnswer([], 'e-1')->getData());
+	}
+}
