@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -175,25 +176,61 @@ class TokenGrantLapseJob extends TimedJob {
 			return 0;
 		}
 
-		if ($holder === '' || $this->sources->users->get($holder)?->getUID() !== $holder) {
+		if ($this->isUser(uid: $holder) === false) {
 			return 0;
 		}
 
-		$notification = $this->notifications->createNotification()
-			->setApp('openregister')
-			->setUser($holder)
-			->setObject(self::OBJECT_TYPE, $grant->tokenId)
-			->setSubject(
+		$this->deliver(
+			notification: $this->notificationFor(holder: $holder, tokenId: $grant->tokenId)->setSubject(
 				self::SUBJECT,
-				[
-					'token' => $name,
-					'endsAt' => $grant->expiresAt->format('Y-m-d'),
-					'daysLeft' => (int)$grant->daysLeft(now: $now),
-				]
-			);
-		$this->notifications->markProcessed($notification);
-		$this->notifications->notify($notification->setDateTime(new DateTime()));
+				['token' => $name, 'endsAt' => $grant->expiresAt->format('Y-m-d'), 'daysLeft' => (int)$grant->daysLeft(now: $now)]
+			)
+		);
 
 		return 1;
 	}//end notifyIfLapsing()
+
+	/**
+	 * Whether the uid names an existing user, with exactly that uid.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function isUser(string $uid): bool {
+		return $uid !== '' && $this->sources->users->get($uid)?->getUID() === $uid;
+	}//end isUser()
+
+	/**
+	 * A lapse warning to the holder about the token, without its subject yet.
+	 *
+	 * @param string $holder  The user to warn.
+	 * @param string $tokenId The token.
+	 *
+	 * @return INotification
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function notificationFor(string $holder, string $tokenId): INotification {
+		return $this->notifications->createNotification()
+			->setApp('openregister')
+			->setUser($holder)
+			->setObject(self::OBJECT_TYPE, $tokenId);
+	}//end notificationFor()
+
+	/**
+	 * Replace any earlier warning about the same token, then send this one, dated now.
+	 *
+	 * @param INotification $notification The warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function deliver(INotification $notification): void {
+		$this->notifications->markProcessed($notification);
+		$this->notifications->notify($notification->setDateTime(new DateTime()));
+	}//end deliver()
 }//end class
