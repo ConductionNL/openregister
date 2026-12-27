@@ -50,7 +50,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
 use OCA\OpenRegister\Db\TaskCandidateMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
@@ -125,9 +125,9 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	/**
 	 * Inserts tasks (insert dispatches nothing).
 	 *
-	 * @var TaskMapper
+	 * @var TaskMapperInterface
 	 */
-	private readonly TaskMapper $tasks;
+	private readonly TaskMapperInterface $tasks;
 
 	/**
 	 * Maintains the candidate index.

@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 
@@ -37,11 +37,11 @@ final class RbacNestedPathSql {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher that resolves dynamic values.
+	 * @param ConditionMatcherInterface $matcher The matcher that resolves dynamic values.
 	 * @param RbacSqlDialect   $dialect The dialect values and columns are quoted in.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 		private readonly RbacSqlDialect $dialect,
 	) {
 	}//end __construct()

@@ -31,8 +31,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\MigrationStart;
-use OCA\OpenRegister\Controller\Support\PropertyConversionChange;
+use OCA\OpenRegister\Controller\Support\RequestIntParam;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
+use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
@@ -44,7 +45,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
 use OCA\OpenRegister\Service\Schema\MigrationRequest;
-use OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface;
 use OCA\OpenRegister\Service\Schema\RevalidationRequest;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCP\AppFramework\Controller;
@@ -110,13 +110,7 @@ class SchemaMigrationController extends Controller {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function conversions(): JSONResponse {
-		if ($this->domain->conversions === null) {
-			return new JSONResponse(['results' => [], 'total' => 0]);
-		}
-
-		$supported = $this->domain->conversions->supported();
-
-		return new JSONResponse(['results' => $supported, 'total' => count($supported)]);
+		return $this->conversionPreview()->supported();
 	}//end conversions()
 
 	/**
@@ -138,70 +132,8 @@ class SchemaMigrationController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewConversion(int $id): JSONResponse {
-		$conversions = $this->domain->conversions;
-		if ($conversions === null || $this->domain->objectReader->canReadValues() === false) {
-			return new JSONResponse(['error' => 'Property conversion is not configured'], 501);
-		}
-
-		$schema = $this->findSchema(id: $id);
-		if ($schema instanceof JSONResponse) {
-			return $schema;
-		}
-
-		$change = $this->requestedConversion(schema: $schema, schemaId: $id);
-		if ($change instanceof JSONResponse) {
-			return $change;
-		}
-
-		return $this->conversionPreview(conversions: $conversions, change: $change);
+		return $this->conversionPreview()->preview(id: $id);
 	}//end previewConversion()
-
-	/**
-	 * The property and target type the caller asked to convert, with the current type.
-	 *
-	 * @param Schema $schema   The schema the property belongs to.
-	 * @param int    $schemaId The schema id the caller named.
-	 *
-	 * @return PropertyConversionChange|JSONResponse The change, or a 422/404 refusal.
-	 */
-	private function requestedConversion(Schema $schema, int $schemaId): PropertyConversionChange|JSONResponse {
-		$property = trim((string)$this->request->getParam('property', ''));
-		$target = trim((string)$this->request->getParam('to', ''));
-		if ($property === '' || $target === '') {
-			return new JSONResponse(['error' => 'Both "property" and "to" are required'], 422);
-		}
-
-		$definition = ($schema->getProperties()[$property] ?? null);
-		if (is_array($definition) === false) {
-			return new JSONResponse(['error' => sprintf('The schema has no property "%s"', $property)], 404);
-		}
-
-		$from = trim((string)($definition['type'] ?? 'string'));
-
-		return new PropertyConversionChange(schemaId: $schemaId, property: $property, from: $from, to: $target);
-	}//end requestedConversion()
-
-	/**
-	 * Preview a supported conversion over the stored values, or refuse an unsupported one.
-	 *
-	 * @param PropertyConversionServiceInterface $conversions The conversion service.
-	 * @param PropertyConversionChange           $change      The requested change.
-	 *
-	 * @return JSONResponse The preview, or a 422 refusal with its reason.
-	 */
-	private function conversionPreview(PropertyConversionServiceInterface $conversions, PropertyConversionChange $change): JSONResponse {
-		if ($conversions->isSupported(from: $change->from, to: $change->to) === false) {
-			return new JSONResponse(
-				array_merge(['error' => $conversions->refusalReason(from: $change->from, to: $change->to)], $change->toArray(), ['supported' => false]),
-				422
-			);
-		}
-
-		$values = $this->domain->objectReader->storedValues(schemaId: $change->schemaId, property: $change->property);
-		$preview = $conversions->preview(values: $values, from: $change->from, to: $change->to);
-
-		return new JSONResponse(array_replace($preview, $change->toArray()));
-	}//end conversionPreview()
 
 	/**
 	 * Get a schema's classified changelog, newest-first.
@@ -215,8 +147,8 @@ class SchemaMigrationController extends Controller {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function changelog(int $id): JSONResponse {
-		$limit = $this->intParam(name: '_limit');
-		$offset = $this->intParam(name: '_offset');
+		$limit = $this->ints()->read(name: '_limit');
+		$offset = $this->ints()->read(name: '_offset');
 
 		$entries = $this->mappers->changelogMapper->findBySchema(
 			schemaId: $id,
@@ -284,7 +216,7 @@ class SchemaMigrationController extends Controller {
 	public function runs(int $id): JSONResponse {
 		$runs = $this->mappers->runMapper->findBySchema(
 			schemaId: $id,
-			query: new ListQuery(limit: $this->intParam(name: '_limit') ?? ListQuery::UNBOUNDED, offset: $this->intParam(name: '_offset'))
+			query: new ListQuery(limit: $this->ints()->read(name: '_limit') ?? ListQuery::UNBOUNDED, offset: $this->ints()->read(name: '_offset'))
 		);
 
 		return new JSONResponse(['results' => array_map(static fn ($r) => $r->jsonSerialize(), $runs)]);
@@ -313,7 +245,7 @@ class SchemaMigrationController extends Controller {
 			$outcome = null;
 		}
 
-		$page    = new QueryPage(limit: $this->intParam(name: '_limit'), offset: $this->intParam(name: '_offset'));
+		$page    = new QueryPage(limit: $this->ints()->read(name: '_limit'), offset: $this->ints()->read(name: '_offset'));
 		$entries = $this->mappers->runEntryMapper->findByRun(runId: $run, filter: new OutcomeFilter(outcome: $outcome, page: $page));
 
 		$payload = $entity->jsonSerialize();
@@ -481,6 +413,24 @@ class SchemaMigrationController extends Controller {
 	}//end rollback()
 
 	/**
+	 * The integer parameters of this request.
+	 *
+	 * @return RequestIntParam The reader.
+	 */
+	private function ints(): RequestIntParam {
+		return new RequestIntParam(request: $this->request);
+	}//end ints()
+
+	/**
+	 * The property conversion answers for this request.
+	 *
+	 * @return SchemaConversionPreview The conversion preview.
+	 */
+	private function conversionPreview(): SchemaConversionPreview {
+		return new SchemaConversionPreview(domain: $this->domain, schemaMapper: $this->mappers->schemaMapper, request: $this->request);
+	}//end conversionPreview()
+
+	/**
 	 * The schema, or the 404 when it does not exist.
 	 *
 	 * @param int $id The schema id.
@@ -582,22 +532,6 @@ class SchemaMigrationController extends Controller {
 
 		return new JSONResponse($run->jsonSerialize(), 201);
 	}//end enqueued()
-
-	/**
-	 * Read an optional integer query parameter.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return int|null The value, or null when absent.
-	 */
-	private function intParam(string $name): ?int {
-		$value = $this->request->getParam($name);
-		if ($value === null || is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int)$value;
-	}//end intParam()
 
 	/**
 	 * The current user id, or null.

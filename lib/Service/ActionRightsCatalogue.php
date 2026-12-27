@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 
 /**
  * Lists the action rights of the matrix and the rights flow steps declare,
@@ -60,11 +60,11 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 * Constructor.
 	 *
 	 * @param OpenRegisterActionAuthService $matrix     The action matrix.
-	 * @param FlowNodeRightsGuardInterface  $nodeRights The rights flow steps declare.
+	 * @param FlowNodeRightsListInterface  $nodeRights The rights flow steps declare.
 	 */
 	public function __construct(
 		private readonly OpenRegisterActionAuthService $matrix,
-		private readonly FlowNodeRightsGuardInterface $nodeRights,
+		private readonly FlowNodeRightsListInterface $nodeRights,
 	) {
 	}//end __construct()
 

@@ -62,24 +62,68 @@ final class CalendarRangeValue {
 	 */
 	public function validate(mixed $value, FormattedProperty $property): ?string {
 		$name = $property->name;
-		if (is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
+		if ($this->isRangeObject(value: $value) === false) {
 			return "Property '{$name}': calendar-range must be an object with 'start' and 'end'";
 		}
 
-		$format = 'date-time';
-		if ($property->format === 'date') {
-			$format = 'date';
-		}
-
-		foreach (self::MEMBERS as $member) {
-			$problem = $this->memberProblem(value: $value, member: $member, format: $format);
-			if ($problem !== null) {
-				return str_replace('{name}', $name, $problem);
-			}
+		$problem = $this->firstMemberProblem(value: $value, format: $this->formatOf(property: $property));
+		if ($problem !== null) {
+			return str_replace('{name}', $name, $problem);
 		}
 
 		return $this->orderProblem(start: $value['start'], end: $value['end'], name: $name);
 	}//end validate()
+
+	/**
+	 * Whether the value is an object (an associative array or an empty one), the only shape a range takes.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool True for an array that is not a non-empty list.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function isRangeObject(mixed $value): bool {
+		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
+	}//end isRangeObject()
+
+	/**
+	 * The format both members must match: `date` when the property declares it, `date-time` otherwise.
+	 *
+	 * @param FormattedProperty $property The property name and its declared `format`.
+	 *
+	 * @return string `date` or `date-time`.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function formatOf(FormattedProperty $property): string {
+		if ($property->format === 'date') {
+			return 'date';
+		}
+
+		return 'date-time';
+	}//end formatOf()
+
+	/**
+	 * What is wrong with the first member that has a problem, `start` before `end`.
+	 *
+	 * @param array  $value  The range object.
+	 * @param string $format `date` or `date-time`.
+	 *
+	 * @return string|null Null when both members are present and in the format.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function firstMemberProblem(array $value, string $format): ?string {
+		foreach (self::MEMBERS as $member) {
+			$problem = $this->memberProblem(value: $value, member: $member, format: $format);
+			if ($problem !== null) {
+				return $problem;
+			}
+		}
+
+		return null;
+	}//end firstMemberProblem()
 
 	/**
 	 * What is wrong with one member of a range, with `{name}` standing for the property.
@@ -95,16 +139,32 @@ final class CalendarRangeValue {
 			return "Property '{name}': calendar-range is missing '{$member}'";
 		}
 
-		if ($format === 'date' && $this->isDate(value: $value[$member]) === false) {
-			return "Property '{name}' declared format 'date'; '{$member}' must match YYYY-MM-DD";
+		return $this->formatProblem(member: [$member => $value[$member]], format: $format);
+	}//end memberProblem()
+
+	/**
+	 * What is wrong with a present member's format, with `{name}` standing for the property.
+	 *
+	 * @param array  $member The member's name (`start` or `end`) and its value, as one pair.
+	 * @param string $format `date` or `date-time`.
+	 *
+	 * @return string|null Null when the member's value is in the format.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function formatProblem(array $member, string $format): string|null {
+		$name  = array_key_first($member);
+		$value = $member[$name];
+		if ($format === 'date' && $this->isDate(value: $value) === false) {
+			return "Property '{name}' declared format 'date'; '{$name}' must match YYYY-MM-DD";
 		}
 
-		if ($format === 'date-time' && (new Iso8601DateTimeFormat())->validate(data: $value[$member]) === false) {
-			return "Property '{name}' declared format 'date-time'; '{$member}' must be an ISO 8601 date-time";
+		if ($format === 'date-time' && (new Iso8601DateTimeFormat())->validate(data: $value) === false) {
+			return "Property '{name}' declared format 'date-time'; '{$name}' must be an ISO 8601 date-time";
 		}
 
 		return null;
-	}//end memberProblem()
+	}//end formatProblem()
 
 	/**
 	 * Whether a member is absent, null or an empty string.

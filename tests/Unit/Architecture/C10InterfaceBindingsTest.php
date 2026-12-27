@@ -139,7 +139,8 @@ final class C10InterfaceBindingsTest extends TestCase {
 	 * AppHostSettingsService looks the service up by a string id so leaf apps need
 	 * no compile-time dependency; the id is the Core import contract
 	 * AppConfigurationImporterInterface, which ContractBindings aliases to
-	 * ConfigurationService.
+	 * ConfigurationService. Both aliases live in ContractBindings, so the
+	 * import port counts to Configuration with its implementation.
 	 *
 	 * @return void
 	 */
@@ -149,7 +150,7 @@ final class C10InterfaceBindingsTest extends TestCase {
 		$this->assertStringContainsString("'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface'", $source);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class,
-			\OCA\OpenRegister\Service\CoreServiceBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
+			ContractBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
 		);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ConfigurationService::class,

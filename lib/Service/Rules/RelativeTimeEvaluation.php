@@ -165,7 +165,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @throws ConditionRefusedException When the calendar does not resolve, naming it.
 	 */
-	private function calendarFor(mixed $node, ?string $organisation): ?WorkingCalendar {
+	private function calendarFor(mixed $node, string|null $organisation): WorkingCalendar|null {
 		$body = self::bodyOf(node: $node);
 		if (in_array(self::unitOf(body: $body), RelativeTimeCondition::BUSINESS_UNITS, true) === false) {
 			return null;

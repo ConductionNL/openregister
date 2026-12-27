@@ -55,7 +55,7 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	 * @param FlowAccess|null  $access The flow action-rights matrix. Nullable for the same reason.
 	 */
 	public function __construct(
-		private readonly ?FlowService $flows = null,
+		private readonly ?FlowServiceInterface $flows = null,
 		private readonly ?FlowAccess $access = null,
 	) {
 	}//end __construct()

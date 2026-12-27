@@ -140,7 +140,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	public function findAtLayer(string $layer, ?string $layerRef, ?string $prefix = null): array {
+	public function findAtLayer(string $layer, string|null $layerRef, string|null $prefix = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())

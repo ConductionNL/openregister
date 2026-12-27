@@ -340,7 +340,7 @@ class SetupController extends Controller {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
-	private function runExampleSets(string $action, ?array $entry=null): JSONResponse {
+	private function runExampleSets(string $action, array|null $entry=null): JSONResponse {
 		$sets = $this->postedSets();
 		if ($this->exampleSets === null || $sets === []) {
 			return $this->refusal(message: 'Name the example set to load.');

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
@@ -126,6 +127,7 @@ final class DbRegistrar {
 		MagicRbacPredicateInterface::class => MagicMapper::class,
 		MagicOrganisationBoundaryInterface::class => MagicMapper::class,
 		MagicColumnDriftInterface::class => MagicMapper::class,
+		MagicDecimalWideningInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
 		MagicFolderLookupInterface::class => MagicMapper::class,
 		MagicIdentifierLookupInterface::class => MagicMapper::class,
@@ -182,6 +184,7 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
+		ObjectRelationReaderInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
 		RegisterMapperInterface::class => RegisterMapper::class,
 		RegistrySubscriptionMapperInterface::class => RegistrySubscriptionMapper::class,

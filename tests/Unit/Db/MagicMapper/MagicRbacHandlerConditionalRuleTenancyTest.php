@@ -392,8 +392,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->assertSame(
 			(preg_grep('/^other-/', $expected) !== []),
-			$search->organisationBoundaryWaivedByRbac(schema: $schema)
-				|| $search->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
+			$search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema)
+				|| $search->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
 		);
 
 	}//end testBoundaryDecisionMatchesTheRows()

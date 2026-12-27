@@ -138,7 +138,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 * @return GdprEntity|null The matching entity, or null when no row matches.
 	 */
 	#[\Override]
-	public function findOneInOrganisation(string $value, string $type, ?string $organisation): ?GdprEntity {
+	public function findOneInOrganisation(string $value, string $type, string|null $organisation): GdprEntity|null {
 		$qb = $this->selectByValueAndType(value: $value, type: $type);
 		$organisationMatch = $qb->expr()->isNull('organisation');
 		if ($organisation !== null) {

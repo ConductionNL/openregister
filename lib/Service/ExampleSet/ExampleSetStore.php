@@ -36,10 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Service\Object\PlannedAccountsCheck;
-use OCA\OpenRegister\Service\Object\ValidateObject;
-use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,10 +49,10 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 /**
  * Register access for the example-set loader.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The one adapter between the loader and ObjectService/ValidateObject:
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The one adapter between the loader and the object and validator ports:
  *                                                   every OpenRegister failure becomes a refusal or a reason here.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)     The loader's whole register surface (read, match, write, delete,
- *                                                   ids) in one adapter, so the loader never touches ObjectService.
+ *                                                   ids) in one adapter, so the loader never touches the object service.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
  */
@@ -90,7 +88,7 @@ class ExampleSetStore {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out ObjectOperationsInterface and ValidateObject.
+	 * @param ContainerInterface $container Hands out ObjectOperationsInterface, ObjectValidatorInterface and ObjectGrantsInterface.
 	 * @param LoggerInterface    $logger    Logger.
 	 *
 	 * @return void
@@ -167,7 +165,7 @@ class ExampleSetStore {
 	 */
 	private function validationRefusals(int $schemaId, ObjectCheck $check): array {
 		try {
-			$validator = $this->container->get(ValidateObject::class);
+			$validator = $this->container->get(ObjectValidatorInterface::class);
 			$result    = $validator->validateWithPlannedAccounts(
 				object: $check->object,
 				check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $check->plannedUsers)
@@ -418,7 +416,7 @@ class ExampleSetStore {
 		$reassignment = new OwnershipReassignment(newOwner: $owner, cascade: false);
 		try {
 			$outcome = $service->runAsSystem(
-				fn () => $this->container->get(ObjectOwnershipService::class)->reassign(identifiers: [$id], reassignment: $reassignment)
+				fn () => $this->container->get(ObjectGrantsInterface::class)->reassign(identifiers: [$id], reassignment: $reassignment)
 			);
 		} catch (Throwable $e) {
 			return $e->getMessage();
@@ -590,7 +588,7 @@ class ExampleSetStore {
 	}//end schemaId()
 
 	/**
-	 * OpenRegister's ObjectService, or null when it cannot be built.
+	 * OpenRegister's object operations, or null when they cannot be built.
 	 *
 	 * @return ObjectOperationsInterface|null
 	 */
@@ -601,7 +599,7 @@ class ExampleSetStore {
 			return null;
 		}
 
-		if ($service instanceof ObjectService) {
+		if ($service instanceof ObjectOperationsInterface) {
 			return $service;
 		}
 

@@ -117,7 +117,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
 	 */
-	private function groupsFor(ReferencedByPage $page, ?string $onlySchema): array {
+	private function groupsFor(ReferencedByPage $page, string|null $onlySchema): array {
 		$relating = $this->relatingTableKeys(uuid: $page->targetUuid);
 		$groups   = [];
 		foreach ($this->catalog->tables()->getExistingRegisterSchemaTables() as $tableInfo) {

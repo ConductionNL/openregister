@@ -136,13 +136,23 @@ class TableMetricSource implements MetricSourceInterface {
 	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
 	private function tableExists(string $table): bool {
-		if (isset($this->knownTables[$table]) === true) {
-			return $this->knownTables[$table];
+		if (isset($this->knownTables[$table]) === false) {
+			$this->knownTables[$table] = $this->lookUpTable(table: $table);
 		}
 
+		return $this->knownTables[$table];
+	}//end tableExists()
+
+	/**
+	 * Whether a table exists, from the shared cache or the database; a found table is cached.
+	 *
+	 * @param string $table The table name.
+	 *
+	 * @return bool True when it exists.
+	 */
+	private function lookUpTable(string $table): bool {
 		$cache = $this->existenceCache();
 		if ($cache !== null && $cache->get($table) === true) {
-			$this->knownTables[$table] = true;
 			return true;
 		}
 
@@ -151,9 +161,8 @@ class TableMetricSource implements MetricSourceInterface {
 			$cache->set($table, true, self::EXISTS_TTL);
 		}
 
-		$this->knownTables[$table] = $exists;
 		return $exists;
-	}//end tableExists()
+	}//end lookUpTable()
 
 	/**
 	 * Forget that a table exists, after its count found it gone.

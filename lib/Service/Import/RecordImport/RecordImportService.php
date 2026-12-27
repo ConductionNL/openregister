@@ -157,7 +157,7 @@ class RecordImportService {
 			yield $data;
 		}
 
-		$this->reportProgress(request: $request, rows: $read, done: true);
+		$this->reportFileRead(request: $request, rows: $read);
 	}//end objectRows()
 
 	/**
@@ -197,28 +197,43 @@ class RecordImportService {
 	 */
 	private function tick(RecordImportRequest $request, int $rows): void {
 		if ($rows % ImportProgress::EVERY === 0) {
-			$this->reportProgress(request: $request, rows: $rows, done: false);
+			$this->reportRowsRead(request: $request, rows: $rows);
 		}
 	}//end tick()
 
 	/**
-	 * Report the rows read so far, when the import asked for progress and a reporter is wired.
+	 * Report the rows read so far, while the file is still being read.
 	 *
 	 * @param RecordImportRequest $request The import.
 	 * @param int                 $rows    The rows read so far.
-	 * @param bool                $done    Whether the whole file has been read.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
 	 */
-	private function reportProgress(RecordImportRequest $request, int $rows, bool $done): void {
-		if ($request->progressKey === null) {
-			return;
+	private function reportRowsRead(RecordImportRequest $request, int $rows): void {
+		if ($request->progressKey !== null) {
+			$this->progress?->report(key: $request->progressKey, rows: $rows, done: false);
 		}
+	}//end reportRowsRead()
 
-		$this->progress?->report(key: $request->progressKey, rows: $rows, done: $done);
-	}//end reportProgress()
+	/**
+	 * Report that the whole file has been read, with its row count.
+	 *
+	 * Both reports go out only when the import asked for progress and a reporter is wired.
+	 *
+	 * @param RecordImportRequest $request The import.
+	 * @param int                 $rows    The rows read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+	 */
+	private function reportFileRead(RecordImportRequest $request, int $rows): void {
+		if ($request->progressKey !== null) {
+			$this->progress?->report(key: $request->progressKey, rows: $rows, done: true);
+		}
+	}//end reportFileRead()
 
 	/**
 	 * The uuids of the objects in the import's register and schema whose identifying property has this value.

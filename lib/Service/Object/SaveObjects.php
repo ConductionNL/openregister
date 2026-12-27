@@ -1190,7 +1190,7 @@ class SaveObjects {
 	 *
 	 * @return string|null
 	 */
-	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): ?string {
+	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): string|null {
 		if ($run->rbac === false) {
 			return null;
 		}

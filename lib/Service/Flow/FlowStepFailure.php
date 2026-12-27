@@ -77,7 +77,7 @@ final class FlowStepFailure {
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 */
-	public static function of(FlowHop $hop, Throwable $error, ?FlowResumeState $state, ?DateTimeImmutable $now=null): self {
+	public static function of(FlowHop $hop, Throwable $error, FlowResumeState|null $state, DateTimeImmutable|null $now=null): self {
 		$now     = ($now ?? new DateTimeImmutable());
 		$step    = $hop->name();
 		$before  = self::failedBefore(state: $state, step: $step);

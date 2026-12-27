@@ -156,7 +156,7 @@ final class EncryptedSetHeader {
 	public static function read($stream): self {
 		$magic = fread($stream, strlen(self::MAGIC));
 		$line  = fgets($stream, 4096);
-		if ($magic !== self::MAGIC || is_string($line) === false || str_ends_with($line, "\n") === false) {
+		if (self::isHeaderLine(magic: $magic, line: $line) === false) {
 			throw new EncryptedSetException();
 		}
 
@@ -167,6 +167,18 @@ final class EncryptedSetHeader {
 
 		return new self(fields: $fields, bytes: $magic . $line);
 	}//end read()
+
+	/**
+	 * Whether the stream starts with the magic bytes followed by one complete header line.
+	 *
+	 * @param mixed $magic The bytes read for the magic.
+	 * @param mixed $line  The line read after it.
+	 *
+	 * @return bool True for a well-formed header start.
+	 */
+	private static function isHeaderLine(mixed $magic, mixed $line): bool {
+		return $magic === self::MAGIC && is_string($line) === true && str_ends_with($line, "\n") === true;
+	}//end isHeaderLine()
 
 	/**
 	 * Whether the header names an export key rather than a passphrase.

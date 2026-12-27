@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnerAssignInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCP\IAppConfig;
@@ -43,16 +43,29 @@ final class ObjectWritePlatform {
 	 * @param LifecycleOffEdgeMoveInterface|null  $lifecycleMove   Moves a `lifecycle: import` update's state.
 	 * @param ObjectWriteValidationInterface|null $validator       Validates a dry run's simulated write as the real save does.
 	 * @param LifecycleTransientInputsInterface|null $transientInputs Carries an update's `inputs` to the lifecycle actions.
-	 * @param ObjectOwnerAssignInterface|null     $ownership       Decides who may assign an owner, and moves an existing object to one.
+	 * @param RecordOwnerAssignmentInterface|null    $ownership       Decides who may assign an owner, and moves an existing object to one.
 	 */
 	public function __construct(
 		public readonly IUserManager $userManager,
 		public readonly IAppConfig $appConfig,
-		public readonly ?LifecycleStatesKeeperInterface $lifecycleKeeper = null,
-		public readonly ?LifecycleOffEdgeMoveInterface $lifecycleMove = null,
-		public readonly ?ObjectWriteValidationInterface $validator = null,
-		public readonly ?LifecycleTransientInputsInterface $transientInputs = null,
-		public readonly ?ObjectOwnerAssignInterface $ownership = null,
+		public readonly LifecycleStatesKeeperInterface|null $lifecycleKeeper = null,
+		public readonly LifecycleOffEdgeMoveInterface|null $lifecycleMove = null,
+		public readonly ObjectWriteValidationInterface|null $validator = null,
+		public readonly LifecycleTransientInputsInterface|null $transientInputs = null,
+		public readonly RecordOwnerAssignmentInterface|null $ownership = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The account a uid names, as the directory spells it, or null when nobody answers to it.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return string|null The account's uid, or null.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function accountOf(string $uid): ?string {
+		return $this->userManager->get($uid)?->getUID();
+	}//end accountOf()
 }//end class

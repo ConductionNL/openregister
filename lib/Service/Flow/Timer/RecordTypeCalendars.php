@@ -71,7 +71,7 @@ class RecordTypeCalendars {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
-	public function calendarOf(string $schema): ?string {
+	public function calendarOf(string $schema): string|null {
 		$schema = trim($schema);
 		if ($schema === '') {
 			return null;

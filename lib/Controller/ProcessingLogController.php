@@ -44,10 +44,10 @@ use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
 use OCA\OpenRegister\Controller\Support\ProcessingLogAccess;
 use OCA\OpenRegister\Controller\Support\ProcessingLogPolicy;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ProcessingLogReadScope;
 use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
@@ -97,13 +97,13 @@ class ProcessingLogController extends Controller {
 	 * @param IRequest                     $request             Active request.
 	 * @param ProcessingLogControllerServices $services Processing log store and the app config the policy reads.
 	 * @param ControllerSession            $session             Session, group manager and logger.
-	 * @param OrganisationServiceInterface $organisationService Org-scoping helper.
+	 * @param TenancyUserOrganisationsInterface $organisationService Org-scoping helper.
 	 */
 	public function __construct(
 		IRequest $request,
 		ProcessingLogControllerServices $services,
 		private readonly ControllerSession $session,
-		OrganisationServiceInterface $organisationService,
+		TenancyUserOrganisationsInterface $organisationService,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 

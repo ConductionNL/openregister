@@ -158,7 +158,7 @@ final class ObjectWriteItem
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
 	 */
-	public function uuid(): ?string {
+	public function uuid(): string|null {
 		$uuid = $this->writtenUuid;
 		if ($uuid === '' && $this->matched !== null) {
 			$uuid = (string)$this->matched->getUuid();

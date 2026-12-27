@@ -230,14 +230,12 @@ class ObjectNoteNode implements
 		return [
 			$this->textField(
 				key: 'uuid',
-				label: $this->l10n->t('Object'),
-				help: $this->l10n->t('Which object gets the note. Leave empty for the object the step receives.')
-			),
+				label: $this->l10n->t('Object')
+			) + ['help' => $this->l10n->t('Which object gets the note. Leave empty for the object the step receives.')],
 			$this->textField(
 				key: 'message',
-				label: $this->l10n->t('Note'),
-				help: $this->l10n->t('The text of the note. It can use fields of the item, such as {{body}}.')
-			) + ['required' => true],
+				label: $this->l10n->t('Note')
+			) + ['help' => $this->l10n->t('The text of the note. It can use fields of the item, such as {{body}}.'), 'required' => true],
 			$this->choiceField(
 				key: 'visibility',
 				label: $this->l10n->t('Visibility'),
@@ -255,9 +253,8 @@ class ObjectNoteNode implements
 		return [
 			$this->textField(
 				key: 'externalId',
-				label: $this->l10n->t('Source id'),
-				help: $this->l10n->t('Optional. The id the note has in the system it is copied from, such as {{comment.id}}.')
-			),
+				label: $this->l10n->t('Source id')
+			) + ['help' => $this->l10n->t('Optional. The id the note has in the system it is copied from, such as {{comment.id}}.')],
 			$this->choiceField(
 				key: 'dedupe',
 				label: $this->l10n->t('Skip notes already there'),
@@ -269,10 +266,9 @@ class ObjectNoteNode implements
 			),
 			$this->textField(
 				key: 'author',
-				label: $this->l10n->t('Author'),
-				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.')
-			),
+				label: $this->l10n->t('Author')
+			) + ['help' => $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
+					. 'Empty: the account the flow runs as.')],
 		];
 	}//end dedupeFields()
 
@@ -285,7 +281,7 @@ class ObjectNoteNode implements
 		$text = ($this->sourceLabels() + $this->copyLabels());
 		$fields = [];
 		foreach ($text as $key => [$label, $help]) {
-			$fields[] = $this->textField(key: $key, label: $label, help: $help);
+			$fields[] = $this->textField(key: $key, label: $label) + ['help' => $help];
 		}
 
 		return [...$fields, ...$this->syncChoices()];
@@ -381,16 +377,15 @@ class ObjectNoteNode implements
 	}//end choiceField()
 
 	/**
-	 * A text field of the form.
+	 * A text field of the form; the caller adds its help text.
 	 *
 	 * @param string $key   The config key.
 	 * @param string $label The label.
-	 * @param string $help  The help text.
 	 *
 	 * @return array<string, mixed> The field.
 	 */
-	private function textField(string $key, string $label, string $help): array {
-		return ['key' => $key, 'label' => $label, 'type' => 'text', 'help' => $help];
+	private function textField(string $key, string $label): array {
+		return ['key' => $key, 'label' => $label, 'type' => 'text'];
 	}//end textField()
 
 	/**

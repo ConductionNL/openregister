@@ -28,7 +28,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -120,13 +120,13 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 *
 	 * @param IDBConnection $db Database connection
 	 * @param LoggerInterface $logger Logger interface
-	 * @param AppEntityEventsInterface $entityEvents Announces organisation events
+	 * @param OrganisationEventsInterface $entityEvents Announces organisation events
 	 * @param ConfigServices $configs App configuration (default org), system configuration (DB table prefix) and the shared organisation reads
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly AppEntityEventsInterface $entityEvents,
+		private readonly OrganisationEventsInterface $entityEvents,
 		ConfigServices $configs,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_organisations', entityClass: Organisation::class);

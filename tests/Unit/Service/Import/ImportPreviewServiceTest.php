@@ -167,13 +167,17 @@ final class ImportPreviewServiceTest extends TestCase {
 			}
 		);
 		$rowMapper->method('findPendingWrites')->willReturnCallback(
-			function (): array {
-				return array_values(
-					array_filter(
-						$this->rows,
-						static fn (ImportPreviewRow $row): bool => $row->writes() === true
-							&& $row->getAppliedAt() === null
-					)
+			function (int $previewId = 0, int $limit = PHP_INT_MAX): array {
+				return array_slice(
+					array_values(
+						array_filter(
+							$this->rows,
+							static fn (ImportPreviewRow $row): bool => $row->writes() === true
+								&& $row->getAppliedAt() === null
+						)
+					),
+					0,
+					$limit
 				);
 			}
 		);
@@ -321,6 +325,40 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->assertSame(1, $preview->getToCreate());
 		$this->assertSame(0, $preview->getToSkip());
 		$this->assertSame(0, $preview->getToRefuse());
+	}
+
+	/**
+	 * A large import is saved in bounded batches, one read of the pending rows per batch.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-import-processes-in-chunks
+	 *
+	 * @return void
+	 */
+	public function testALargeImportIsSavedInBoundedBatches(): void {
+		$this->matchResolver->method('matchesOf')->willReturn([]);
+
+		$lines = "bsn,naam\n";
+		for ($row = 1; $row <= 250; $row++) {
+			$lines .= $row.",Persoon ".$row."\n";
+		}
+
+		$path = $this->csv($lines);
+		$preview = $this->service->preview($this->params($path, ConflictPolicy::UPSERT));
+
+		$batchSizes = [];
+		$this->objectService->method('saveObjects')->willReturnCallback(
+			static function (array $objects) use (&$batchSizes): array {
+				$batchSizes[] = count($objects);
+
+				return ['saved' => [], 'updated' => []];
+			}
+		);
+
+		$committed = $this->service->commit($preview, new ImportCommit(hash_file('sha256', $path)));
+
+		$this->assertSame([100, 100, 50], $batchSizes, 'three saves, none above the commit batch size');
+		$this->assertLessThanOrEqual(ImportPreviewService::COMMIT_BATCH, max($batchSizes));
+		$this->assertSame(250, $committed->getApplied(), 'every row is written exactly once');
 	}
 
 	/**

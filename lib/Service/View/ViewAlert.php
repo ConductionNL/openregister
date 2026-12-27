@@ -174,7 +174,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When a declared alert is not an object.
 	 */
-	private static function declaredBlock(mixed $raw): ?array {
+	private static function declaredBlock(mixed $raw): array|null {
 		if ($raw === null || $raw === [] || $raw === '') {
 			return null;
 		}
@@ -220,7 +220,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
-	public static function declaredIn(array $body): ?array {
+	public static function declaredIn(array $body): array|null {
 		if (array_key_exists('alert', $body) === false) {
 			return null;
 		}

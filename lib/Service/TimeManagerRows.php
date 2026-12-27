@@ -100,7 +100,7 @@ class TimeManagerRows {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function projectNamed(string $clientUuid, string $name, string $uid): ?string {
+	public function projectNamed(string $clientUuid, string $name, string $uid): string|null {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'name', 'status')
 			->from(self::PROJECTS)

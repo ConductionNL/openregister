@@ -769,7 +769,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
-	private static function memberOf(mixed $positionReference): ?string {
+	private static function memberOf(mixed $positionReference): string|null {
 		if (is_string($positionReference) === true) {
 			$positionReference = json_decode($positionReference, true);
 		}

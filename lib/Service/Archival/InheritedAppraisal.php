@@ -164,13 +164,9 @@ class InheritedAppraisal {
 			}
 
 			$visited[$reference] = true;
-			$ancestor = $this->read(reference: $reference);
-			if ($ancestor === null) {
-				return self::REASON_UNRESOLVED_ANCESTOR.':'.$property.':'.$reference;
-			}
-
-			if (self::isKeptPermanently(object: $ancestor) === true) {
-				return self::REASON_PERMANENT_ANCESTOR.':'.(string) $ancestor->getUuid();
+			$ancestor = $this->ancestorAt(property: $property, reference: $reference);
+			if (is_string($ancestor) === true) {
+				return $ancestor;
 			}
 
 			$ancestors[] = $ancestor;
@@ -178,6 +174,27 @@ class InheritedAppraisal {
 
 		return $ancestors;
 	}//end climb()
+
+	/**
+	 * Read the ancestor a reference points at, or the reason the climb stops there.
+	 *
+	 * @param string $property  The property holding the reference.
+	 * @param string $reference The reference.
+	 *
+	 * @return ObjectEntity|string The ancestor, or the reason when it cannot be read or is kept permanently.
+	 */
+	private function ancestorAt(string $property, string $reference): ObjectEntity|string {
+		$ancestor = $this->read(reference: $reference);
+		if ($ancestor === null) {
+			return self::REASON_UNRESOLVED_ANCESTOR.':'.$property.':'.$reference;
+		}
+
+		if (self::isKeptPermanently(object: $ancestor) === true) {
+			return self::REASON_PERMANENT_ANCESTOR.':'.(string) $ancestor->getUuid();
+		}
+
+		return $ancestor;
+	}//end ancestorAt()
 
 	/**
 	 * The properties a schema declares, from its configuration.
@@ -215,16 +232,31 @@ class InheritedAppraisal {
 		$data  = $object->getObject();
 		$pairs = [];
 		foreach (self::declaredProperties(configuration: $schema->getConfiguration()) as $property) {
-			foreach (self::valuesOf(data: $data, property: $property) as $value) {
-				$reference = self::referenceOf(value: $value);
-				if ($reference !== '') {
-					$pairs[] = [$property, $reference];
-				}
-			}
+			$pairs = array_merge($pairs, self::referencesIn(data: $data, property: $property));
 		}
 
 		return $pairs;
 	}//end references()
+
+	/**
+	 * The references one property holds, each paired with the property's name.
+	 *
+	 * @param array<string, mixed> $data     The object's data.
+	 * @param string               $property The property.
+	 *
+	 * @return array<int, array{0: string, 1: string}> The property and reference pairs.
+	 */
+	private static function referencesIn(array $data, string $property): array {
+		$pairs = [];
+		foreach (self::valuesOf(data: $data, property: $property) as $value) {
+			$reference = self::referenceOf(value: $value);
+			if ($reference !== '') {
+				$pairs[] = [$property, $reference];
+			}
+		}
+
+		return $pairs;
+	}//end referencesIn()
 
 	/**
 	 * The values one property holds, as a list: a list stays a list, anything else is wrapped.

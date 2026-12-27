@@ -138,14 +138,26 @@ class FileChunkSearch {
 	public static function fileIdList(array $fileIds): array {
 		$ids = [];
 		foreach ($fileIds as $fileId) {
-			$isId = is_int($fileId) === true || (is_string($fileId) === true && ctype_digit($fileId) === true);
-			if ($isId === true && (int)$fileId > 0) {
+			if (self::isPositiveId(fileId: $fileId) === true) {
 				$ids[(int)$fileId] = (int)$fileId;
 			}
 		}
 
 		return array_values($ids);
 	}//end fileIdList()
+
+	/**
+	 * Whether a given value is a positive file id: an integer or a digit string above zero.
+	 *
+	 * @param mixed $fileId The value as given.
+	 *
+	 * @return bool True for a positive id.
+	 */
+	private static function isPositiveId(mixed $fileId): bool {
+		$isId = is_int($fileId) === true || (is_string($fileId) === true && ctype_digit($fileId) === true);
+
+		return $isId === true && (int)$fileId > 0;
+	}//end isPositiveId()
 
 	/**
 	 * Ranked chunk rows on PostgreSQL.

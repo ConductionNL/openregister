@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 
 /**
  * The registry of jurisdiction pattern sets by code, and the merge that runs
@@ -107,7 +107,7 @@ class JurisdictionPatternSets {
 		}
 
 		if ($isRegex === true) {
-			$entities = self::without(entities: $entities, covered: $found, type: EntityRecognitionHandler::ENTITY_TYPE_PHONE);
+			$entities = self::without(entities: $entities, covered: $found, type: EntityVocabulary::ENTITY_TYPE_PHONE);
 		}
 
 		return array_merge(array_values($entities), self::without(entities: $found, covered: $entities, type: null));

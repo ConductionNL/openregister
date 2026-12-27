@@ -96,12 +96,14 @@ class FlowRunSummaryReaderTest extends TestCase {
 		$this->signIn('admin', true);
 		$this->owner->expects($this->never())->method('idsOwnedByCaller');
 		$since = new DateTime('2026-12-07T00:00:00Z');
-		$this->mapper->expects($this->once())->method('summarizeByFlow')
+		$this->mapper->expects($this->once())->method('countSinceByFlow')
 			->with(
-				$this->callback(static fn (FlowActivityWindow $w): bool => $w->flowIds === ['a', 'b'] && $w->since === $since),
+				['a', 'b'],
+				$this->identicalTo($since),
 				$this->callback(static fn (FlowRunViewer $v): bool => $v->requesterUid === null && $v->ownedFlowIds === [])
 			)
-			->willReturn(['a' => ['lastRun' => null, 'runsSince' => 0], 'b' => ['lastRun' => null, 'runsSince' => 2]]);
+			->willReturn(['b' => 2]);
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$summary = $this->reader()->summarize(['a', 'b', 'a', ''], $since);
 
@@ -111,26 +113,28 @@ class FlowRunSummaryReaderTest extends TestCase {
 	public function testAnyoneElseCountsTheirOwnRunsAndTheirFlowsRuns(): void {
 		$this->signIn('alice', false);
 		$this->owner->method('idsOwnedByCaller')->willReturn(['a']);
-		$this->mapper->expects($this->once())->method('summarizeByFlow')
+		$this->mapper->expects($this->once())->method('countSinceByFlow')
 			->with(
+				$this->anything(),
 				$this->anything(),
 				$this->callback(static fn (FlowRunViewer $v): bool => $v->requesterUid === 'alice' && $v->ownedFlowIds === ['a'])
 			)
 			->willReturn([]);
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
-		$this->assertSame([], $this->reader()->summarize(['a'], new DateTime()));
+		$this->assertSame(['a' => ['lastRun' => null, 'runsSince' => 0]], $this->reader()->summarize(['a'], new DateTime()));
 	}
 
 	public function testNoSessionCountsNothing(): void {
 		$this->signIn(null, false);
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame([], $this->reader()->summarize(['a'], new DateTime()));
 	}
 
 	public function testNoFlowsReadsNothing(): void {
 		$this->signIn('admin', true);
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame([], $this->reader()->summarize(['', ''], new DateTime()));
 	}
@@ -138,9 +142,10 @@ class FlowRunSummaryReaderTest extends TestCase {
 	public function testAtMostTwoHundredFlowsAreSummarised(): void {
 		$this->signIn('admin', true);
 		$ids = array_map(static fn (int $i): string => 'f' . $i, range(1, 250));
-		$this->mapper->expects($this->once())->method('summarizeByFlow')
-			->with($this->callback(static fn (FlowActivityWindow $w): bool => count($w->flowIds) === FlowRunSummaryReader::MAX_FLOWS), $this->anything())
+		$this->mapper->expects($this->once())->method('countSinceByFlow')
+			->with($this->callback(static fn (array $flowIds): bool => count($flowIds) === FlowRunSummaryReader::MAX_FLOWS), $this->anything(), $this->anything())
 			->willReturn([]);
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$this->reader()->summarize($ids, new DateTime());
 	}

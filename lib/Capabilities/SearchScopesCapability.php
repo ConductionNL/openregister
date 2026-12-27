@@ -175,6 +175,30 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 * @return array<int, array<string, string>> The scopes, each with its `id`, `type`, `value` and `label`.
 	 */
 	private function availableScopes(array $rows): array {
+		$found = self::foundScopes(rows: $rows);
+
+		$offered = array_merge(
+			self::sorted(scopes: $found['app']),
+			self::sorted(scopes: $found['register']),
+			self::sorted(scopes: $found['schema'])
+		);
+
+		// `files` keeps only file hits, so it is offered once there is something readable to keep them from.
+		if ($offered !== []) {
+			$offered[] = ['id' => self::FILES_SCOPE, 'type' => self::FILES_SCOPE, 'value' => self::FILES_SCOPE, 'label' => self::FILES_SCOPE];
+		}
+
+		return $offered;
+	}//end availableScopes()
+
+	/**
+	 * The app, register and schema scopes the rows name, each once, keyed by type and value.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The readable schema rows.
+	 *
+	 * @return array{app: array<string, array<string, string>>, register: array<string, array<string, string>>, schema: array<string, array<string, string>>}
+	 */
+	private static function foundScopes(array $rows): array {
 		$found = ['app' => [], 'register' => [], 'schema' => []];
 		foreach ($rows as $row) {
 			foreach ($row['apps'] as $app) {
@@ -192,19 +216,8 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 			}
 		}//end foreach
 
-		$offered = array_merge(
-			self::sorted(scopes: $found['app']),
-			self::sorted(scopes: $found['register']),
-			self::sorted(scopes: $found['schema'])
-		);
-
-		// `files` keeps only file hits, so it is offered once there is something readable to keep them from.
-		if ($offered !== []) {
-			$offered[] = ['id' => self::FILES_SCOPE, 'type' => self::FILES_SCOPE, 'value' => self::FILES_SCOPE, 'label' => self::FILES_SCOPE];
-		}
-
-		return $offered;
-	}//end availableScopes()
+		return $found;
+	}//end foundScopes()
 
 	/**
 	 * Whether the current user may read a schema; a check that throws answers no.

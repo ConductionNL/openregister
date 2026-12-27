@@ -620,9 +620,7 @@ class ViewService {
 			return;
 		}
 
-		if (is_array($fields) === false || array_is_list($fields) === false) {
-			throw new InvalidArgumentException('Presentation ' . $path . ' must be a list of property names');
-		}
+		self::assertList(fields: $fields, path: $path);
 
 		$properties = $this->viewSchema(check: $check, label: $path)->getProperties();
 		foreach ($fields as $field) {
@@ -633,6 +631,24 @@ class ViewService {
 			}
 		}
 	}//end assertOptionalPropertyList()
+
+	/**
+	 * Refuse a declared presentation value that is not a list.
+	 *
+	 * @param mixed  $fields The declared value.
+	 * @param string $path   Its path in the presentation.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the value is not a list.
+	 *
+	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 */
+	private static function assertList(mixed $fields, string $path): void {
+		if (is_array($fields) === false || array_is_list($fields) === false) {
+			throw new InvalidArgumentException('Presentation ' . $path . ' must be a list of property names');
+		}
+	}//end assertList()
 
 	/**
 	 * Whether a schema property holds a file or an image: type `file`, a list of files, or format `image`.
@@ -653,8 +669,21 @@ class ViewService {
 			return true;
 		}
 
-		return $type === 'array' && is_array($property['items'] ?? null) === true && (($property['items']['type'] ?? '') === 'file');
+		return $type === 'array' && self::hasFileItems(property: $property);
 	}//end isFileOrImageProperty()
+
+	/**
+	 * Whether an array property's items are files.
+	 *
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return bool True when the items are of type file.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 */
+	private static function hasFileItems(array $property): bool {
+		return is_array($property['items'] ?? null) === true && (($property['items']['type'] ?? '') === 'file');
+	}//end hasFileItems()
 
 	/**
 	 * A required presentation field (kanban.groupByField, calendar.dateField) must be declared and on the view's schema.

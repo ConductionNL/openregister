@@ -306,9 +306,9 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return bool
 	 */
-	private static function isCovered(int $start, int $end, array $detected, ?string $type=null): bool {
+	private static function isCovered(int $start, int $end, array $detected, string|null $type=null): bool {
 		foreach ($detected as $detection) {
-			if ($type !== null && strtoupper((string) ($detection['type'] ?? '')) !== $type) {
+			if (self::isOfType(detection: $detection, type: $type) === false) {
 				continue;
 			}
 
@@ -323,6 +323,18 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end isCovered()
 
 	/**
+	 * Whether a detection is of the named type; any detection is when no type is named.
+	 *
+	 * @param array<string, mixed> $detection The detection.
+	 * @param string|null          $type      The upper-case type, or null for any type.
+	 *
+	 * @return bool True when the detection counts for the type.
+	 */
+	private static function isOfType(array $detection, string|null $type): bool {
+		return $type === null || strtoupper((string) ($detection['type'] ?? '')) === $type;
+	}//end isOfType()
+
+	/**
 	 * The rule a detection matches, under its own type name or the alias a rule may use.
 	 *
 	 * @param PolicyIndex          $index      The term lists.
@@ -331,7 +343,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return PolicyMatch|null
 	 */
-	private function matchDetection(PolicyIndex $index, array $detection, ?string $requestRef): ?PolicyMatch {
+	private function matchDetection(PolicyIndex $index, array $detection, string|null $requestRef): PolicyMatch|null {
 		$type        = strtoupper((string) ($detection['type'] ?? ''));
 		$value       = (string) ($detection['value'] ?? '');
 		$identifiers = self::identifiers(type: $type, value: $value);

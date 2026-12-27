@@ -251,7 +251,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string|null The chosen output, or null.
 	 */
-	private function outputFor(array $config, array $data): ?string {
+	private function outputFor(array $config, array $data): string|null {
 		foreach ($this->rulesOf(config: $config) as $rule) {
 			$output = trim((string)($rule['output'] ?? ''));
 			if ($output === '') {

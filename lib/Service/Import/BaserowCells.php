@@ -70,7 +70,7 @@ final class BaserowCells {
 	 *
 	 * @return string|null The label, or the id itself when the field lists no such option.
 	 */
-	private function optionLabel(mixed $optionId, array $field): ?string {
+	private function optionLabel(mixed $optionId, array $field): string|null {
 		foreach (($field['select_options'] ?? []) as $option) {
 			if (is_array($option) === true && (string) ($option['id'] ?? '') === (string) $optionId) {
 				return (string) ($option['value'] ?? '');

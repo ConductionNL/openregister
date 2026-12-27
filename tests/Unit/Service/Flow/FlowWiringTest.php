@@ -63,7 +63,6 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\TaskRowSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 use OCA\OpenRegister\Service\Task\OverdueOpenTasks;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -290,15 +289,15 @@ final class FlowWiringTest extends TestCase {
 	}//end testTheOverdueTaskPortIsAnsweredByTheOverdueTaskQuery()
 
 	/**
-	 * The watcher and run-record ports of the notification dispatcher (Notifications) are answered by Processes.
+	 * The run-record port of the notification dispatcher (Notifications) is answered by Processes; the watcher ports are bound in Notifications' own map.
 	 *
 	 * @return void
 	 */
 	public function testTheNotificationPortsAreAnsweredByProcesses(): void {
-		self::assertSame(WatcherService::class, ($this->aliases[ObjectWatchersInterface::class] ?? null));
 		self::assertSame(AutomationRecordWriter::class, ($this->aliases[NotificationRunRecorderInterface::class] ?? null));
-		self::assertTrue(is_a(WatcherService::class, ObjectWatchersInterface::class, true));
 		self::assertTrue(is_a(AutomationRecordWriter::class, NotificationRunRecorderInterface::class, true));
+		self::assertArrayNotHasKey(key: ObjectWatchersInterface::class, array: FlowWiring::BINDINGS);
+		self::assertArrayNotHasKey(key: ObjectWatchMarkersInterface::class, array: FlowWiring::BINDINGS);
 	}//end testTheNotificationPortsAreAnsweredByProcesses()
 
 	/**
@@ -413,16 +412,15 @@ final class FlowWiringTest extends TestCase {
 	}//end testTheFacetWeekNumberingPortIsAnsweredByTheWorkingCalendars()
 
 	/**
-	 * The two Core render ports Processes answers are answered by the services that keep the state.
+	 * The Core render port Processes answers is answered by the service that keeps the state.
 	 *
-	 * The unread marker is Core's own read state, bound in Core's map.
+	 * The unread marker is Core's own read state, bound in Core's map; the watch marker is bound in Notifications' map.
 	 *
 	 * @return void
 	 */
 	public function testTheRenderMarkerPortsAreAnsweredByTheInteractionServices(): void {
 		$ports = [
-			ObjectWatchMarkersInterface::class => WatcherService::class,
-			RunnableActionsInterface::class    => ObjectActionList::class,
+			RunnableActionsInterface::class => ObjectActionList::class,
 		];
 		foreach ($ports as $port => $service) {
 			self::assertSame($service, ($this->aliases[$port] ?? null));
@@ -479,7 +477,6 @@ final class FlowWiringTest extends TestCase {
 				ObjectDateEventsSourceInterface::class     => ObjectCalendarFeedService::class,
 				TaskRowSourceInterface::class              => TaskInboxService::class,
 				OverdueTaskSourceInterface::class          => OverdueOpenTasks::class,
-				ObjectWatchersInterface::class             => WatcherService::class,
 				NotificationRunRecorderInterface::class    => AutomationRecordWriter::class,
 				SchemaRenameWarningsInterface::class       => FlowTriggerRenameCheck::class,
 				FlowNamingDocumentsInterface::class        => FlowNamingDocuments::class,
@@ -516,8 +513,8 @@ final class FlowWiringTest extends TestCase {
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
 				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs::class,
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
+				\OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
-				ObjectWatchMarkersInterface::class         => WatcherService::class,
 				RunnableActionsInterface::class            => ObjectActionList::class,
 				BulkRowRefusalsInterface::class            => DecisionTableBulkGuard::class,
 				DependentValueCheckInterface::class        => DependentValueListener::class,

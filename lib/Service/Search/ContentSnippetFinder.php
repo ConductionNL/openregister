@@ -177,7 +177,7 @@ final class ContentSnippetFinder {
 	 *
 	 * @return array{source: string, fileId: int, text: string}|null The snippet, or null.
 	 */
-	private function fromCopy(string $search, int $fileId, array $file): ?array {
+	private function fromCopy(string $search, int $fileId, array $file): array|null {
 		$published = (($file['published'] ?? null) !== null);
 		$verdict   = $this->verdicts->verdictOf(fileId: $fileId);
 		if ($published === false || $verdict !== SnippetBuilder::CLEAN_VERDICT) {

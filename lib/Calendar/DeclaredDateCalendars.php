@@ -290,7 +290,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface is the PHP conversion.
 	 */
-	private function bound(mixed $value): ?DateTimeImmutable {
+	private function bound(mixed $value): DateTimeImmutable|null {
 		if ($value instanceof DateTimeInterface) {
 			return DateTimeImmutable::createFromInterface($value);
 		}

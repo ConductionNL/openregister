@@ -166,14 +166,14 @@ class PlatformSecurityReader {
 	 *
 	 * @return int|null 1 when on, 0 when off, null when the system config cannot be read.
 	 */
-	private function throttlerEnabled(): ?int {
+	private function throttlerEnabled(): int|null {
 		try {
 			$raw = $this->platform->config->getSystemValue('auth.bruteforce.protection.enabled', true);
 		} catch (Throwable) {
 			return null;
 		}
 
-		if ($raw === true || $raw === 'true' || $raw === 1 || $raw === '1') {
+		if (in_array($raw, [true, 'true', 1, '1'], true) === true) {
 			return 1;
 		}
 

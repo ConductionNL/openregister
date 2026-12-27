@@ -58,7 +58,6 @@ use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
-use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;

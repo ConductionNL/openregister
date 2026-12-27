@@ -1035,7 +1035,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
-	private function displayNameOf(?string $userId): ?string {
+	private function displayNameOf(string|null $userId): string|null {
 		if ($userId === null || $userId === '') {
 			return null;
 		}

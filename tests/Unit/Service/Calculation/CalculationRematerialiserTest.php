@@ -76,6 +76,24 @@ class CalculationRematerialiserTest extends TestCase {
 	}//end testASelectionTouchesOnlyItsObjects()
 
 	/**
+	 * A calculation that cannot be evaluated fails its object and writes the error line.
+	 *
+	 * @return void
+	 */
+	public function testACalculationThatFailsFailsItsObject(): void {
+		$fixture         = RecomputeFixture::fourCases();
+		$fixture->failOn = 'beta';
+		$result          = $this->rematerialiser(fixture: $fixture)->run(
+			table: new RegisterSchema(register: $fixture->register, schema: $fixture->schema),
+			selection: RecomputeSelection::ofIds(ids: ['a', 'b'], actor: null),
+			dryRun: false
+		);
+
+		$this->assertSame([['id' => 'b', 'reason' => RecomputeResult::REASON_CALCULATION]], array_slice($result->failed, 0, 1));
+		$this->assertContains('a', $fixture->saved);
+	}//end testACalculationThatFailsFailsItsObject()
+
+	/**
 	 * Filters select the objects the object list would show for them.
 	 *
 	 * @return void

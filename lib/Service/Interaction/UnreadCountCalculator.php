@@ -96,7 +96,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 *
 	 * @return DateTime|null The moment, or null when the object was never seen.
 	 */
-	private function seenMoment(string $name, ?ObjectReadState $state): ?DateTime {
+	private function seenMoment(string $name, ObjectReadState|null $state): DateTime|null {
 		$stamp = (($state?->getSubSeen() ?? [])[$name] ?? null);
 		if (is_string($stamp) === true && $stamp !== '') {
 			try {
@@ -202,7 +202,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			// A folder lookup must never take out an object read. An absent
 			// count reads as nought, which under-badges rather than failing.
 			$this->logger->debug(
-				sprintf('[ReadStateService] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
+				sprintf('[UnreadCountCalculator] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
 			);
 			return null;
 		}

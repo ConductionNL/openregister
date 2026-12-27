@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use Psr\Container\ContainerInterface;
 use OCP\IUser;
 use OCP\Search\FilterDefinition;
@@ -150,7 +150,8 @@ class ObjectsProvider implements IFilteringProvider {
 	 * request for a later provider built the object service (~11 ms).
 	 *
 	 * @param ContainerInterface     $container Resolves the object service for search operations
-	 * @param SchemaCatalogInterface $catalog   Schemas for the searchable-schema opt-out, registers for resolving a register a search scope names
+	 * @param RegisterSchemaCatalogInterface $catalog   Schemas for the searchable-schema opt-out, registers for resolving a register a search scope
+	 *                                                  names
 	 * @param ObjectsProviderOutput  $output    The localization service, shared result formatter and logger
 	 * @param ObjectsProviderArms|null $arms    The scope catalog, file arm, provider identities and index narrowing;
 	 *                                          null, or a part left null, keeps the older behaviour for that part
@@ -161,7 +162,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	public function __construct(
 		ContainerInterface $container,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectsProviderOutput $output,
 		?ObjectsProviderArms $arms = null,
 	) {

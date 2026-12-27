@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
@@ -69,7 +69,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory    $time   The clock the job list schedules by.
-	 * @param TaskMapper      $tasks  Pages through a person's open tasks.
+	 * @param TaskMapperInterface $tasks  Pages through a person's open tasks.
 	 * @param TaskService     $tasker Substitutes and returns, audited.
 	 * @param IJobList        $jobs   Requeues the job with its watermark.
 	 * @param LoggerInterface $logger Where a task that failed is recorded.
@@ -78,7 +78,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly TaskService $tasker,
 		private readonly IJobList $jobs,
 		private readonly LoggerInterface $logger,

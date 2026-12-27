@@ -91,8 +91,8 @@ class OasMetaSchemaCheck {
 		}
 
 		$errors = $validator->validate(body: $oas, schema: $meta);
-		if ($cache !== null && $key !== null) {
-			$this->remember(cache: $cache, key: $key, errors: $errors);
+		if ($key !== null) {
+			$this->remember(key: $key, errors: $errors);
 		}
 
 		return $errors;
@@ -202,15 +202,19 @@ class OasMetaSchemaCheck {
 	}//end isError()
 
 	/**
-	 * Remember a verdict; a cache that refuses it is ignored.
+	 * Remember a verdict in the distributed cache; no cache, or a cache that refuses it, is ignored.
 	 *
-	 * @param ICache                                           $cache  The cache.
 	 * @param string                                           $key    The key.
 	 * @param array<int, array{path: string, message: string}> $errors The violations.
 	 *
 	 * @return void
 	 */
-	private function remember(ICache $cache, string $key, array $errors): void {
+	private function remember(string $key, array $errors): void {
+		$cache = $this->cache();
+		if ($cache === null) {
+			return;
+		}
+
 		try {
 			$cache->set($key, (string)json_encode(array_values($errors)), self::TTL);
 		} catch (Throwable) {

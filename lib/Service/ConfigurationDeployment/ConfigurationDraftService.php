@@ -525,12 +525,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return string|null The refusal: the key at that layer, a missing reference, or the value's shape.
 	 */
-	private function refusalFor(ConfigurationDraftChange $change): ?string {
+	private function refusalFor(ConfigurationDraftChange $change): string|null {
 		$address = $change->address;
-		$refusal = $this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey);
-		if ($refusal === null && ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
-			$refusal = sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
-		}
+		$refusal = ($this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey) ?? self::referenceRefusal(address: $address));
 
 		if ($refusal === null && $change->removes === false) {
 			$refusal = $this->registry->valueRefusalFor(configKey: $address->configKey, value: $change->value);
@@ -539,6 +536,21 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		return $refusal;
 
 	}//end refusalFor()
+
+	/**
+	 * The refusal for an address on a layer that needs a reference and has none.
+	 *
+	 * @param ConfigurationAddress $address The address drafted at.
+	 *
+	 * @return string|null The refusal, or null when the address is complete.
+	 */
+	private static function referenceRefusal(ConfigurationAddress $address): string|null {
+		if (ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
+			return sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
+		}
+
+		return null;
+	}//end referenceRefusal()
 
 	/**
 	 * The current user id, or null when there is no session.

@@ -236,7 +236,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @return int|null Seconds until expiry, or null when the configured default is no expiry.
 	 */
-	private function lifetimeOf(?int $ttlSeconds): ?int {
+	private function lifetimeOf(int|null $ttlSeconds): int|null {
 		if ($ttlSeconds !== null && $ttlSeconds > 0) {
 			return $ttlSeconds;
 		}

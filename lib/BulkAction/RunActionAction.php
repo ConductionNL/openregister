@@ -242,6 +242,19 @@ class RunActionAction implements RunActionActionInterface {
 			return BulkActionResult::applied();
 		}
 
+		return self::unappliedResult(status: $status, reason: $reason);
+	}//end resultOf()
+
+	/**
+	 * The result for an answer that did not apply the action: skipped on a conflict, refused when
+	 * forbidden or not found, failed otherwise.
+	 *
+	 * @param mixed  $status The HTTP status the action answered.
+	 * @param string $reason The message or error it gave.
+	 *
+	 * @return BulkActionResult The result.
+	 */
+	private static function unappliedResult(mixed $status, string $reason): BulkActionResult {
 		if ($status === Http::STATUS_CONFLICT) {
 			return BulkActionResult::skipped(reason: $reason);
 		}
@@ -251,5 +264,5 @@ class RunActionAction implements RunActionActionInterface {
 		}
 
 		return BulkActionResult::failed(message: $reason);
-	}//end resultOf()
+	}//end unappliedResult()
 }//end class

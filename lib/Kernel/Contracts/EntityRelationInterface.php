@@ -44,6 +44,37 @@ use JsonSerializable;
  * @method bool getSkipAnonymization()
  * @method string|null getDecisionUuid()
  * @method DateTime getCreatedAt()
+ * @method void setBases(?array $bases)
+ * @method void setSkipAnonymization(bool $skipAnonymization)
+ * @method string getRedactionDecision()
+ * @method void setRedactionDecision(string $redactionDecision)
+ * @method void setDecidedBy(?string $decidedBy)
+ * @method void setDecidedAt(?DateTime $decidedAt)
+ * @method string|null getCapacityApplied()
+ * @method void setCapacityApplied(?string $capacityApplied)
+ * @method void setCapacityConfirmedBy(?string $capacityConfirmedBy)
+ * @method void setCapacityConfirmedAt(?DateTime $capacityConfirmedAt)
  */
 interface EntityRelationInterface extends JsonSerializable {
+	/**
+	 * Nobody decided yet.
+	 */
+	public const DECISION_UNDECIDED = 'undecided';
+
+	/**
+	 * The value is redacted.
+	 */
+	public const DECISION_REDACT = 'redact';
+
+	/**
+	 * The value is released.
+	 */
+	public const DECISION_RELEASE = 'release';
+
+	/**
+	 * Every redaction decision.
+	 *
+	 * @var list<string>
+	 */
+	public const DECISIONS = [self::DECISION_UNDECIDED, self::DECISION_REDACT, self::DECISION_RELEASE];
 }//end interface

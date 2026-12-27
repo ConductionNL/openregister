@@ -1643,7 +1643,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		// Ensure id is always accessible at top level (not just in @self).
 		// This ensures consistency between single object and collection API responses.
-		if (($this->uuid ?? null) !== null) {
+		// A schema's own `id` property is data and stays; it is never the identifier.
+		if (($this->uuid ?? null) !== null && array_key_exists('id', $object) === false) {
 			$object['id'] = $this->uuid;
 		}
 
@@ -2245,7 +2246,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
-	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
+	public function unlock(IUserSession $userSession, string|null $runUuid = null, bool $break = false): bool {
 		if ($break === true) {
 			if ($this->isLocked() === true) {
 				$this->setLocked(null);

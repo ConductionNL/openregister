@@ -146,7 +146,7 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @return boolean|null True for a form, false for another object, null when the schema or register could not be read.
 	 */
-	private function isForm(ObjectEntity $object): ?bool {
+	private function isForm(ObjectEntity $object): bool|null {
 		$schema = $this->schemaSlug(object: $object);
 		if (self::isOther(slug: $schema, expected: self::SCHEMA) === true) {
 			return false;

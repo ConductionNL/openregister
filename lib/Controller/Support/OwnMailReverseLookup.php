@@ -116,7 +116,7 @@ final class OwnMailReverseLookup {
 	 *
 	 * @return int|null The account id.
 	 */
-	private function mailAccountOf(string $entityId): ?int {
+	private function mailAccountOf(string $entityId): int|null {
 		$parts = explode('/', $entityId, 2);
 		if (count($parts) !== 2 || ctype_digit($parts[0]) === false || ctype_digit($parts[1]) === false) {
 			return null;

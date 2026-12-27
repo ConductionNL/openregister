@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
@@ -52,7 +52,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 * Constructor.
 	 *
 	 * @param TaskServiceInterface             $tasks    Imports a task through the engine's trusted path.
-	 * @param TaskMapper                       $mapper   Reads, completes and deletes task rows.
+	 * @param TaskMapperInterface              $mapper   Reads, completes and deletes task rows.
 	 * @param TaskAuditMapperInterface         $audit    Appends the claim to a task's audit.
 	 * @param TaskCalendarCopyRemoverInterface $calendar Removes the copy of a task in a user's calendar.
 	 * @param FlowRunSeeds                     $runs     Puts a new task in the slot of the run that waits on it.
@@ -62,7 +62,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	public function __construct(
 		private readonly TaskServiceInterface $tasks,
-		TaskMapper $mapper,
+		TaskMapperInterface $mapper,
 		TaskAuditMapperInterface $audit,
 		TaskCalendarCopyRemoverInterface $calendar,
 		private readonly FlowRunSeeds $runs,

@@ -98,25 +98,39 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 *
 	 * @return string|null
 	 */
-	private static function sharedCalendar(array $schemas): ?string {
+	private static function sharedCalendar(array $schemas): string|null {
 		$shared = null;
 		foreach ($schemas as $schema) {
-			if ($schema instanceof SchemaInterface === false) {
+			$slug = self::calendarSlugOf(schema: $schema);
+			if ($slug === null || ($shared !== null && $shared !== $slug)) {
 				return null;
 			}
 
-			$slug = ($schema->getConfiguration() ?? [])[RecordTypeCalendars::CONFIGURATION_KEY] ?? null;
-			if (is_string($slug) === false || trim($slug) === '') {
-				return null;
-			}
-
-			if ($shared !== null && $shared !== trim($slug)) {
-				return null;
-			}
-
-			$shared = trim($slug);
+			$shared = $slug;
 		}
 
 		return $shared;
 	}//end sharedCalendar()
+
+	/**
+	 * The trimmed calendar slug a schema declares, or null when it is no schema or declares none.
+	 *
+	 * @param mixed $schema The schema.
+	 *
+	 * @return string|null The calendar slug.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 */
+	private static function calendarSlugOf(mixed $schema): string|null {
+		if ($schema instanceof SchemaInterface === false) {
+			return null;
+		}
+
+		$slug = ($schema->getConfiguration() ?? [])[RecordTypeCalendars::CONFIGURATION_KEY] ?? null;
+		if (is_string($slug) === false || trim($slug) === '') {
+			return null;
+		}
+
+		return trim($slug);
+	}//end calendarSlugOf()
 }//end class

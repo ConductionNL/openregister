@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -103,10 +103,10 @@ class SurveyRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The registers, schemas and object tables.
+	 * @param RegisterSchemaCatalogInterface $catalog The registers, schemas and object tables.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 

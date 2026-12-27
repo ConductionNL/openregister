@@ -653,7 +653,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return bool
 	 */
-	private function editedLocally(?SyncRecord $previous, mixed $local): bool {
+	private function editedLocally(SyncRecord|null $previous, mixed $local): bool {
 		if ($previous === null) {
 			return false;
 		}

@@ -480,7 +480,7 @@ class ToolRegistryFacade {
 	 *
 	 * @return ToolInterface|null The owning tool, or null when no descriptor matches.
 	 */
-	private function findOwningTool(string $toolId): ?ToolInterface {
+	private function findOwningTool(string $toolId): ToolInterface|null {
 		foreach ($this->resolveRegisteredTools() as $tool) {
 			foreach ($tool->getFunctions() as $function) {
 				$matchesName = (($function['name'] ?? '') === $toolId);

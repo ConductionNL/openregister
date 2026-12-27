@@ -782,4 +782,28 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node()->validateConfig($config);
 	}
+
+	public function testEveryTextFieldOfTheFormCarriesItsLabelAndHelp(): void {
+		$fields = array_column($this->node()->configForm(), null, 'key');
+
+		$this->assertSame(
+			[
+				'key'      => 'message',
+				'label'    => 'Note',
+				'type'     => 'text',
+				'help'     => 'The text of the note. It can use fields of the item, such as {{body}}.',
+				'required' => true,
+			],
+			$fields['message']
+		);
+		$this->assertSame(
+			['key' => 'sourceSystem', 'label' => 'Source system', 'type' => 'text', 'help' => 'Optional. The name of the system the note is copied from.'],
+			$fields['sourceSystem']
+		);
+		foreach (['uuid', 'externalId', 'author', 'sourceUrl', 'sourceVersion'] as $key) {
+			$this->assertSame('text', $fields[$key]['type'], $key);
+			$this->assertNotSame('', $fields[$key]['help'], $key);
+			$this->assertArrayNotHasKey('required', $fields[$key], $key);
+		}
+	}
 }

@@ -166,7 +166,7 @@ final class SearchScopes {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function narrowSchemas(array $schemas): array {
-		if ($this->schemas === [] && $this->registers === [] && $this->apps === []) {
+		if ($this->isUnscoped() === true) {
 			return array_values(array_map(static fn (array $row): int => (int)$row['id'], $schemas));
 		}
 
@@ -179,6 +179,17 @@ final class SearchScopes {
 
 		return array_values(array_unique($kept));
 	}//end narrowSchemas()
+
+	/**
+	 * Whether no schema, register or app scope is set, so every schema is kept.
+	 *
+	 * @return bool True when unscoped.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 */
+	private function isUnscoped(): bool {
+		return $this->schemas === [] && $this->registers === [] && $this->apps === [];
+	}//end isUnscoped()
 
 	/**
 	 * Whether a schema row is named by a schema, register or app scope.
@@ -195,12 +206,24 @@ final class SearchScopes {
 	 * @return boolean True when the row is kept.
 	 */
 	private function keeps(array $schema): bool {
-		$bySchema = ($this->schemas !== [] && in_array(strtolower((string)$schema['slug']), $this->schemas, true) === true);
-		$byRegister = ($this->registers !== [] && in_array(strtolower((string)$schema['register']), $this->registers, true) === true);
+		$bySchema = self::listed(list: $this->schemas, value: (string)($schema['slug'] ?? ''));
+		$byRegister = self::listed(list: $this->registers, value: (string)($schema['register'] ?? ''));
 		$byApp = ($this->apps !== [] && array_intersect(array_map('strtolower', ($schema['apps'] ?? [])), $this->apps) !== []);
 
 		return $bySchema === true || $byRegister === true || $byApp === true;
 	}//end keeps()
+
+	/**
+	 * Whether a scope list names the value; an empty list names nothing.
+	 *
+	 * @param array<int, string> $list  The scope list, lower-cased.
+	 * @param string             $value The value.
+	 *
+	 * @return bool True when the list holds the value.
+	 */
+	private static function listed(array $list, string $value): bool {
+		return $list !== [] && in_array(strtolower($value), $list, true) === true;
+	}//end listed()
 
 	/**
 	 * The scopes as a client reads them back.

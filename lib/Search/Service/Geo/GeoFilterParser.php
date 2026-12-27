@@ -86,7 +86,7 @@ class GeoFilterParser implements GeoFilterParserInterface {
 	 *
 	 * @throws InvalidArgumentException When only one of the pair is given, or geo.near is not two values.
 	 */
-	private function nearFilter(array $params, ?string $property): ?GeoFilter {
+	private function nearFilter(array $params, string|null $property): GeoFilter|null {
 		$hasNear = $this->isGiven(value: ($params['geo.near'] ?? null));
 		if (($hasNear xor $this->isGiven(value: ($params['geo.radius'] ?? null))) === true) {
 			throw new InvalidArgumentException('geo.near and geo.radius MUST be used together — neither is meaningful alone');

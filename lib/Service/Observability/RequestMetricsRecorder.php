@@ -294,7 +294,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		$rows = [];
 		foreach ($taken as $key => $value) {
 			$counter = new MetricCounter(key: $key, value: $value);
-			if (($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3) {
+			if (self::isRequestCounter(counter: $counter) === true) {
 				self::addRequestRow(rows: $rows, counter: $counter);
 				continue;
 			}
@@ -307,6 +307,17 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * Whether a counter is a per-request count or time: kind `r` or `t`, with three key parts.
+	 *
+	 * @param MetricCounter $counter The counter.
+	 *
+	 * @return bool
+	 */
+	private static function isRequestCounter(MetricCounter $counter): bool {
+		return ($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3;
+	}//end isRequestCounter()
 
 	/**
 	 * The store row of a plain count counter.

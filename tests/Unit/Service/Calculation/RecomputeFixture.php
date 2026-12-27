@@ -60,6 +60,13 @@ final class RecomputeFixture {
 	public array $saved = [];
 
 	/**
+	 * The title whose calculation fails to evaluate, if any.
+	 *
+	 * @var string|null
+	 */
+	public ?string $failOn = null;
+
+	/**
 	 * The register.
 	 *
 	 * @var Register
@@ -131,7 +138,13 @@ final class RecomputeFixture {
 		$evaluator = $test->getMockBuilder(CalculationEvaluator::class)->disableOriginalConstructor()->getMock();
 		$evaluator->method('expressionUsesSequence')->willReturn(false);
 		$evaluator->method('evaluate')->willReturnCallback(
-			static fn (array $payload, $expression) => strtoupper((string) ($payload['title'] ?? ''))
+			function (array $payload, $expression) {
+				if ($this->failOn !== null && ($payload['title'] ?? null) === $this->failOn) {
+					throw new \RuntimeException('cannot evaluate '.$this->failOn);
+				}
+
+				return strtoupper((string) ($payload['title'] ?? ''));
+			}
 		);
 
 		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();

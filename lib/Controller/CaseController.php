@@ -207,11 +207,11 @@ class CaseController extends Controller {
 	#[NoAdminRequired]
 	public function create(
 		string $objectUuid,
-		?int $register = null,
-		?int $schema = null,
-		?array $definition = null,
-		?string $flowUuid = null,
-		?int $flowVersion = null,
+		int|null $register = null,
+		int|null $schema = null,
+		array|null $definition = null,
+		string|null $flowUuid = null,
+		int|null $flowVersion = null,
 	): JSONResponse {
 		$anchor = new CaseAnchor(objectUuid: $objectUuid, registerId: $register, schemaId: $schema);
 		$provenance = new CasePlanProvenance(flowUuid: $flowUuid, flowVersion: $flowVersion);

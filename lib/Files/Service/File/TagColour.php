@@ -61,7 +61,7 @@ final class TagColour {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function applyIfUncoloured(ISystemTag $tag, ?string $color): void {
+	public function applyIfUncoloured(ISystemTag $tag, string|null $color): void {
 		if ($color === null || $color === '' || (string)$tag->getColor() !== '') {
 			return;
 		}

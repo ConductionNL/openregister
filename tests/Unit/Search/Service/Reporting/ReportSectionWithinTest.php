@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
  */
 
 declare(strict_types=1);
@@ -71,6 +71,8 @@ final class ReportSectionWithinTest extends TestCase {
 			'a cycle'            => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b'], ['key' => 'b', 'groupBy' => 'x', 'within' => 'a']], 'remove the cycle'],
 			'itself'             => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'a']], 'remove the cycle'],
 			'previous year'      => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'compareWithPreviousYear' => true], ['key' => 'b', 'groupBy' => 'x']], 'compareWithPreviousYear'],
+			'previous period'    => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'compareWithPreviousPeriod' => true], ['key' => 'b', 'groupBy' => 'x']], 'compareWithPreviousPeriod'],
+			'several years'      => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'years' => 3], ['key' => 'b', 'groupBy' => 'x']], '`years`'],
 		];
 	}//end unmet()
 

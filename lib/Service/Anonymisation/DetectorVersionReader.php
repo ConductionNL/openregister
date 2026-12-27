@@ -99,7 +99,7 @@ final class DetectorVersionReader {
 	 *
 	 * @return string
 	 */
-	private function appVersion(?string $appId): string {
+	private function appVersion(string|null $appId): string {
 		if ($appId === null) {
 			return DetectorVersion::UNKNOWN;
 		}

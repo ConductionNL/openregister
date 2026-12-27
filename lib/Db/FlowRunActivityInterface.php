@@ -22,42 +22,32 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use DateTime;
+
 /**
  * Per flow: the latest run and how many runs started since a moment.
+ *
+ * The two reads behind a flow summary; {@see FlowRun\FlowRunActivitySummary}
+ * puts them together.
  *
  * A role of {@see FlowRunMapperInterface}, which extends it.
  */
 interface FlowRunActivityInterface {
 
 	/**
-	 * Per flow: its most recent run and how many runs started since a moment.
-	 *
-	 * The read behind a flow list's "last run" and "runs this week" columns.
-	 * Both halves apply the same visibility rule as {@see findAllRuns}, so the
-	 * numbers a list shows never count a run its history would hide. Every
-	 * requested flow gets an entry, a flow with no visible run included, so a
-	 * caller can tell "never ran" from "not asked".
-	 *
-	 * @param FlowActivityWindow $window The flows to summarise and the moment to count from.
-	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
-	 *
-	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> Keyed by flow id.
-	 *
-	 * @spec openspec/specs/flow-run-summary/spec.md
-	 */
-	public function summarizeByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array;
-
-	/**
 	 * How many visible runs each flow started since a moment.
 	 *
-	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
-	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
+	 * The count half of a flow summary ({@see FlowRun\FlowRunActivitySummary}).
+	 *
+	 * @param array<int, string> $flowIds The flows to count.
+	 * @param DateTime           $since   The moment to count from.
+	 * @param FlowRunViewer      $viewer  The caller and the flows they own; a null requester means no scoping.
 	 *
 	 * @return array<string, int> Run count keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
-	public function countSinceByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array;
+	public function countSinceByFlow(array $flowIds, DateTime $since, FlowRunViewer $viewer): array;
 
 	/**
 	 * The newest visible run of each flow, without its log or marking.

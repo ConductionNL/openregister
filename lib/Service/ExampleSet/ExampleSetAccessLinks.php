@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkService;
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -349,10 +349,10 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	/**
 	 * The link service.
 	 *
-	 * @return AccessLinkService
+	 * @return AccessLinkServiceInterface
 	 */
-	private function links(): AccessLinkService {
-		return $this->container->get(AccessLinkService::class);
+	private function links(): AccessLinkServiceInterface {
+		return $this->container->get(AccessLinkServiceInterface::class);
 	}//end links()
 
 	/**

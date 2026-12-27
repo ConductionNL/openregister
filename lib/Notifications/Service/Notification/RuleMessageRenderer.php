@@ -108,7 +108,7 @@ final class RuleMessageRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function openInApp(string $app, ?string $locale): string {
+	private function openInApp(string $app, string|null $locale): string {
 		if ($this->l10n !== null && $locale !== null && $locale !== '') {
 			try {
 				return $this->l10n->get('openregister', $locale)->t('Open in %s.', [$app]);

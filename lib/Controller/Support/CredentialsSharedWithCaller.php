@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
@@ -83,8 +83,8 @@ final class CredentialsSharedWithCaller {
 	private function credentialsWithoutRbac(): array {
 		// Register/schema come from the setter context, as in index().
 		$this->services->vault->objectService
-			->setRegister(CredentialBrokerService::REGISTER)
-			->setSchema(CredentialBrokerService::SCHEMA);
+			->setRegister(CredentialBrokerStoreInterface::REGISTER)
+			->setSchema(CredentialBrokerStoreInterface::SCHEMA);
 
 		return $this->services->vault->objectService->findAll(_rbac: false);
 	}//end credentialsWithoutRbac()

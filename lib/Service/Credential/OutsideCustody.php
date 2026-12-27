@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -254,7 +255,7 @@ final class OutsideCustody {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				_rbac: false,
 				_multitenancy: false
 			));
@@ -338,7 +339,7 @@ final class OutsideCustody {
 		$this->sources->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				uuid: $stored->getUuid()
 			),
 			_rbac: false,

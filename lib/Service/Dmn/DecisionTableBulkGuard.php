@@ -250,7 +250,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 			$value = $value->getId();
 		}
 
-		if ($value === null || $value === '' || $value === 0 || $value === '0') {
+		if (in_array($value, [null, '', 0, '0'], true) === true) {
 			return null;
 		}
 

@@ -146,7 +146,7 @@ final class ArchivalContainment {
 	 *
 	 * @return string|null The text.
 	 */
-	private static function firstText(array $value, array $keys): ?string {
+	private static function firstText(array $value, array $keys): string|null {
 		foreach ($keys as $key) {
 			$found = ($value[$key] ?? null);
 			if (is_int($found) === true || (is_string($found) === true && trim($found) !== '')) {

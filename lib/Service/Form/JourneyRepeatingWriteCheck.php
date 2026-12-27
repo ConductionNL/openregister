@@ -148,6 +148,17 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
+		return self::targetMap(targets: $targets);
+	}//end targetsOf()
+
+	/**
+	 * The targets keyed by their value as text, a target that is no array read as none.
+	 *
+	 * @param array<mixed> $targets The targets, keyed by value.
+	 *
+	 * @return array<string, array<mixed>> The targets.
+	 */
+	private static function targetMap(array $targets): array {
 		$out = [];
 		foreach ($targets as $value => $target) {
 			$out[(string)$value] = [];
@@ -157,7 +168,7 @@ final class JourneyRepeatingWriteCheck {
 		}
 
 		return $out;
-	}//end targetsOf()
+	}//end targetMap()
 
 	/**
 	 * Whether a write repeats: it names a list answer in `forEach`.

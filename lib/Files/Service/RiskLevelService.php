@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IMetadataValueWrapper;
@@ -76,18 +76,18 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 	 * @var array<string, string>
 	 */
 	private const ENTITY_RISK_MAP = [
-		EntityRecognitionHandler::ENTITY_TYPE_SSN => self::RISK_VERY_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_EMAIL => self::RISK_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_IBAN => self::RISK_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_PERSON => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_PHONE => self::RISK_MEDIUM,
+		EntityVocabulary::ENTITY_TYPE_SSN => self::RISK_VERY_HIGH,
+		EntityVocabulary::ENTITY_TYPE_EMAIL => self::RISK_HIGH,
+		EntityVocabulary::ENTITY_TYPE_IBAN => self::RISK_HIGH,
+		EntityVocabulary::ENTITY_TYPE_PERSON => self::RISK_MEDIUM,
+		EntityVocabulary::ENTITY_TYPE_PHONE => self::RISK_MEDIUM,
 		// A plate identifies a person through the RDW register, like a phone number.
-		EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_ADDRESS => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_LOCATION => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_DATE => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_IP_ADDRESS => self::RISK_LOW,
+		EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE => self::RISK_MEDIUM,
+		EntityVocabulary::ENTITY_TYPE_ADDRESS => self::RISK_MEDIUM,
+		EntityVocabulary::ENTITY_TYPE_LOCATION => self::RISK_LOW,
+		EntityVocabulary::ENTITY_TYPE_ORGANIZATION => self::RISK_LOW,
+		EntityVocabulary::ENTITY_TYPE_DATE => self::RISK_LOW,
+		EntityVocabulary::ENTITY_TYPE_IP_ADDRESS => self::RISK_LOW,
 	];
 
 	/**

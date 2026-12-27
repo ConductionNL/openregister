@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
+use OCA\OpenRegister\Db\ContactLink\PartyLinkPresence;
 use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 
 /**
@@ -54,6 +56,7 @@ final class IntegrationsMapperBindings {
 		ConsumerMapperInterface::class        => ConsumerMapper::class,
 		ContactLinkMapperInterface::class     => ContactLinkMapper::class,
 		ObjectPartyLinksInterface::class      => ContactLinkMapper::class,
+		PartyLinkPresenceInterface::class     => PartyLinkPresence::class,
 		CospendLinkMapperInterface::class     => CospendLinkMapper::class,
 		DeckLinkMapperInterface::class        => DeckLinkMapper::class,
 		EmailLinkMapperInterface::class       => EmailLinkMapper::class,

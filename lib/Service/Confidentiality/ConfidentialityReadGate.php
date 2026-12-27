@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Confidentiality;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,11 +58,11 @@ final class ConfidentialityReadGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher Evaluates the derived match conditions.
+	 * @param ConditionMatcherInterface $matcher Evaluates the derived match conditions.
 	 * @param LoggerInterface  $logger  Records a block that fails closed.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

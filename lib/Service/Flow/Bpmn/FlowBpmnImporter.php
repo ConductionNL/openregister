@@ -259,7 +259,7 @@ class FlowBpmnImporter {
 	 *
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
-	private function graphOf(BpmnImportPass $pass, ?DOMNode $process): array {
+	private function graphOf(BpmnImportPass $pass, DOMNode|null $process): array {
 		$nodes    = [];
 		$edges    = [];
 		$gateways = [];

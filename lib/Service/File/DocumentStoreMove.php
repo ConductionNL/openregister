@@ -689,7 +689,7 @@ class DocumentStoreMove {
 	 *
 	 * @return File|null
 	 */
-	private function verifiedCopy(File $file, DocumentCopyInto $into): ?File {
+	private function verifiedCopy(File $file, DocumentCopyInto $into): File|null {
 		$row = ($into->run->rows[DocumentCopyRun::key(kind: DocumentMove::KIND_FILE, oldId: (int)$file->getId())] ?? null);
 		if ($row === null || $row->getState() !== DocumentMove::STATE_VERIFIED || $row->getNewId() === null) {
 			return null;

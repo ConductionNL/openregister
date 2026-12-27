@@ -335,16 +335,27 @@ class ForcedChannelPolicy {
 
 		$channels = [];
 		foreach ($value as $channel) {
-			if (is_string($channel) === false) {
-				continue;
-			}
-
-			$channel = trim($channel);
-			if ($channel !== '' && in_array($channel, $channels, true) === false) {
-				$channels[] = $channel;
+			$name = self::channelName(channel: $channel);
+			if ($name !== '' && in_array($name, $channels, true) === false) {
+				$channels[] = $name;
 			}
 		}
 
 		return $channels;
 	}//end channelsOf()
+
+	/**
+	 * A channel entry as a trimmed name; empty for anything that is not a string.
+	 *
+	 * @param mixed $channel The entry.
+	 *
+	 * @return string The name, or the empty string.
+	 */
+	private static function channelName(mixed $channel): string {
+		if (is_string($channel) === false) {
+			return '';
+		}
+
+		return trim($channel);
+	}//end channelName()
 }//end class

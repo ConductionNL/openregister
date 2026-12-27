@@ -67,7 +67,7 @@ final class NearDuplicateScope {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
-	public function readableFileIds(array $objectIds, ?int $folderId, array $fileIds): array {
+	public function readableFileIds(array $objectIds, int|null $folderId, array $fileIds): array {
 		$given = (int) ($objectIds !== []) + (int) ($folderId !== null) + (int) ($fileIds !== []);
 		if ($given !== 1) {
 			throw new InvalidArgumentException('Give exactly one scope: objectIds, folderId or fileIds');

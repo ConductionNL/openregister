@@ -110,7 +110,7 @@ class BreakerRegistry {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
-	public static function connectionOf(string $key): ?string {
+	public static function connectionOf(string $key): string|null {
 		$name = $key;
 		if (str_starts_with($key, 'outbound:') === true) {
 			$name = substr($key, strlen('outbound:'));
@@ -209,21 +209,31 @@ class BreakerRegistry {
 	 */
 	public function breaker(): CircuitBreaker {
 		if ($this->breaker === null) {
-			[$cache, $shared] = $this->resolveCache();
-			$this->breaker    = new CircuitBreaker(
-				cache: $cache,
-				thresholds: $this->thresholds(),
-				clock: $this->clock,
-				logger: $this->logger,
-				shared: $shared,
-				onChange: function (string $key, bool $open, int $coolDown): void {
-					$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
-				}
-			);
+			$this->breaker = $this->buildBreaker();
 		}
 
 		return $this->breaker;
 	}//end breaker()
+
+	/**
+	 * A new breaker over the resolved cache, reporting every transition.
+	 *
+	 * @return CircuitBreaker The breaker.
+	 */
+	private function buildBreaker(): CircuitBreaker {
+		[$cache, $shared] = $this->resolveCache();
+
+		return new CircuitBreaker(
+			cache: $cache,
+			thresholds: $this->thresholds(),
+			clock: $this->clock,
+			logger: $this->logger,
+			shared: $shared,
+			onChange: function (string $key, bool $open, int $coolDown): void {
+				$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
+			}
+		);
+	}//end buildBreaker()
 
 	/**
 	 * The thresholds the breakers trip and back off by, read from app config.

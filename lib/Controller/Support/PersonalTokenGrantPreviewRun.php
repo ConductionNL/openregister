@@ -82,7 +82,7 @@ final class PersonalTokenGrantPreviewRun {
 	 *
 	 * @return array<string, mixed>|null The preview.
 	 */
-	private function previewOf(TokenGrant $grant, ObjectRef $ref): ?array {
+	private function previewOf(TokenGrant $grant, ObjectRef $ref): array|null {
 		$object = $this->readableObject(ref: $ref);
 		if ($object === null || $this->services->previewing->schemas === null || $this->services->previewing->preview === null) {
 			return null;
@@ -104,7 +104,7 @@ final class PersonalTokenGrantPreviewRun {
 	 *
 	 * @return ObjectRef|null The reference, or null when a part is missing.
 	 */
-	private function objectRef(IRequest $request): ?ObjectRef {
+	private function objectRef(IRequest $request): ObjectRef|null {
 		$parts = [];
 		foreach (['register', 'schema', 'object'] as $name) {
 			$value = $request->getParam($name);

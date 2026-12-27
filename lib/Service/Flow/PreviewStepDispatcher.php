@@ -89,11 +89,11 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$nodeId = (string)($step['id'] ?? $type);
+		$config = (array)($step['config'] ?? []);
 
 		return $this->route(
 			node: $node,
-			step: $step,
-			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
+			dryRunStep: new DryRunStep(nodeId: $nodeId, config: $config, items: $items, context: $context, step: $step)
 		);
 	}//end dispatch()
 
@@ -131,17 +131,16 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * Perform a step that only reads, simulate a writer, describe any other.
 	 *
 	 * @param IFlowNode  $node       The step's node.
-	 * @param array      $step       The step as the engine hands it.
-	 * @param DryRunStep $dryRunStep The node id, configuration, input items and run context.
+	 * @param DryRunStep $dryRunStep The node id, configuration, input items, run context and the step as the engine hands it.
 	 *
 	 * @return array The output items.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
-	private function route(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+	private function route(IFlowNode $node, DryRunStep $dryRunStep): array {
 		if ($node instanceof IFlowSideEffectFree || $node instanceof IFlowReadOnly) {
 			$this->previews[$dryRunStep->nodeId] = ['performed' => true, 'summary' => $node->getDisplayName()];
-			return $this->perform(node: $node, step: $step, dryRunStep: $dryRunStep);
+			return $this->perform(node: $node, dryRunStep: $dryRunStep);
 		}
 
 		if ($node instanceof IFlowWriteSimulation) {
@@ -154,18 +153,17 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	/**
 	 * Perform a step that has no effect or only reads.
 	 *
-	 * @param IFlowNode $node The step's node.
-	 * @param array $step The step as the engine hands it.
-	 * @param DryRunStep $dryRunStep The node id, configuration, input items and run context.
+	 * @param IFlowNode  $node       The step's node.
+	 * @param DryRunStep $dryRunStep The node id, configuration, input items, run context and the step as the engine hands it.
 	 *
 	 * @return array The node's output items.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
-	private function perform(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+	private function perform(IFlowNode $node, DryRunStep $dryRunStep): array {
 		$context = array_replace($dryRunStep->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
 		if ($this->performer !== null) {
-			return $this->performer->dispatch(step: $step, items: $dryRunStep->items, context: $context);
+			return $this->performer->dispatch(step: $dryRunStep->step, items: $dryRunStep->items, context: $context);
 		}
 
 		$call = new DryRunStep(nodeId: $dryRunStep->nodeId, config: $dryRunStep->config, items: $dryRunStep->items, context: $context);

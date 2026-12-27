@@ -252,7 +252,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 
 		$this->assertSame(
 			in_array('other-org', $expected, true),
-			$this->searchHandler()->organisationBoundaryWaivedByRbac(
+			$this->searchHandler()->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(
 				schema: $this->schema(read: $read, inherit: $inherit)
 			)
 		);

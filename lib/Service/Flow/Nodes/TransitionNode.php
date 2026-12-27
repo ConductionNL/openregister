@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -79,11 +79,11 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine     $engine       The lifecycle engine.
+	 * @param TransitionEngineInterface     $engine       The lifecycle engine.
 	 * @param FlowNodePresentation $presentation Translations and the URL generator for the palette icon.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		FlowNodePresentation $presentation,
 	) {
 		$this->l10n = $presentation->l10n;

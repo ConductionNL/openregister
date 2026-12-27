@@ -286,19 +286,32 @@ final class ConfidentialityRule {
 			return false;
 		}
 
-		$value = ($object[$this->releaseAtProperty] ?? null);
-		if (is_string($value) === false || trim($value) === '') {
-			return false;
-		}
-
-		try {
-			$releaseAt = new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$releaseAt = self::moment(value: ($object[$this->releaseAtProperty] ?? null));
+		if ($releaseAt === null) {
 			return false;
 		}
 
 		return $releaseAt <= $now;
 	}//end isReleased()
+
+	/**
+	 * A stored release moment as a date; null when it is missing, blank or not a date.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private static function moment(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($value);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end moment()
 
 	/**
 	 * The object's tier value, null when it carries none.

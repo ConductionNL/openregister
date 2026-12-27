@@ -176,6 +176,22 @@ final class TextGroups {
 	 * @return list<array{0: int, 1: int}> The pairs.
 	 */
 	private function candidatePairs(array $files): array {
+		$pairs = [];
+		foreach (self::buckets(files: $files) as $members) {
+			$pairs = self::withPairsOf(members: $members, pairs: $pairs);
+		}
+
+		return array_values($pairs);
+	}//end candidatePairs()
+
+	/**
+	 * The file ids per band key of their signatures.
+	 *
+	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files The signed files, by file id.
+	 *
+	 * @return array<string, list<int>>
+	 */
+	private static function buckets(array $files): array {
 		$buckets = [];
 		foreach ($files as $fileId => $file) {
 			foreach (self::bandKeys(signature: $file['signature']) as $key) {
@@ -183,19 +199,28 @@ final class TextGroups {
 			}
 		}
 
-		$pairs = [];
-		foreach ($buckets as $members) {
-			sort($members);
-			$count = count($members);
-			for ($i = 0; $i < $count; $i++) {
-				for ($j = $i + 1; $j < $count; $j++) {
-					$pairs[$members[$i].':'.$members[$j]] = [$members[$i], $members[$j]];
-				}
+		return $buckets;
+	}//end buckets()
+
+	/**
+	 * Add every pair of one bucket's members, lower id first, keyed so a pair found in two buckets is kept once.
+	 *
+	 * @param list<int>                         $members The file ids in the bucket.
+	 * @param array<string, array{0: int, 1: int}> $pairs   The pairs so far.
+	 *
+	 * @return array<string, array{0: int, 1: int}>
+	 */
+	private static function withPairsOf(array $members, array $pairs): array {
+		sort($members);
+		$count = count($members);
+		for ($i = 0; $i < $count; $i++) {
+			for ($j = $i + 1; $j < $count; $j++) {
+				$pairs[$members[$i].':'.$members[$j]] = [$members[$i], $members[$j]];
 			}
 		}
 
-		return array_values($pairs);
-	}//end candidatePairs()
+		return $pairs;
+	}//end withPairsOf()
 
 	/**
 	 * The bucket key of each band of a signature.

@@ -139,7 +139,7 @@ final class LifecycleStateValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}>|null The errors, or null to go on validating.
 	 */
-	private static function statesShapeErrors(mixed $states, ?array $enumSet): ?array {
+	private static function statesShapeErrors(mixed $states, array|null $enumSet): array|null {
 		if ($states === null) {
 			return [];
 		}

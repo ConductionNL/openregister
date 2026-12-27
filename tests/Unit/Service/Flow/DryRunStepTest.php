@@ -35,4 +35,19 @@ final class DryRunStepTest extends TestCase {
 		self::assertSame(['field' => 'x'], $call->config);
 		self::assertSame(['dryRun' => true], $call->context);
 	}//end testNodeCallCarriesTheStepInput()
+
+	/**
+	 * The engine's step travels along when given and is empty otherwise.
+	 *
+	 * @return void
+	 */
+	public function testCarriesTheEnginesStepWhenGiven(): void {
+		$engineStep = ['id' => 'n1', 'type' => 'read', 'config' => ['field' => 'x']];
+
+		$with = new DryRunStep(nodeId: 'n1', config: ['field' => 'x'], items: [], context: [], step: $engineStep);
+		$without = new DryRunStep(nodeId: 'n1', config: [], items: [], context: []);
+
+		self::assertSame($engineStep, $with->step);
+		self::assertSame([], $without->step);
+	}//end testCarriesTheEnginesStepWhenGiven()
 }//end class

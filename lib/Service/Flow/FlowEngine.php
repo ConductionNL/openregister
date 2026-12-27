@@ -589,7 +589,7 @@ class FlowEngine {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowResumeState is a stateless helper over its arguments; there is nothing to inject.
 	 * FlowStepRetry is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function attemptState(FlowWalkHop|FlowStreamHop $hop): ?FlowResumeState {
+	private function attemptState(FlowWalkHop|FlowStreamHop $hop): FlowResumeState|null {
 		$pass = $hop->pass;
 		$state = ($pass->context[FlowResumeState::CONTEXT_KEY] ?? null);
 		if ($state instanceof FlowResumeState) {
@@ -855,7 +855,7 @@ class FlowEngine {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function failOnStream(FlowStreamHop $hop, Throwable $error): ?array {
+	private function failOnStream(FlowStreamHop $hop, Throwable $error): array|null {
 		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: $this->attemptState(hop: $hop));
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
 			$hop->pass->log[] = $hop->onStream(entry: $failure->entry);

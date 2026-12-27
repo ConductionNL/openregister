@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Command\Support\ApprovalRollbackRun;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskStateRules;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
@@ -62,11 +62,11 @@ class RollbackApprovalMigrationCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Reads the step rows and writes the decisions back.
-	 * @param TaskMapper $tasks Reads the migrated tasks.
+	 * @param TaskMapperInterface $tasks Reads the migrated tasks.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 		parent::__construct();
 	}//end __construct()

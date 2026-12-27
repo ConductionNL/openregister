@@ -51,7 +51,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCP\Files\Folder;
 use OCP\Share\IShare;
 use Throwable;
 
@@ -322,7 +321,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
 		$kind = new FolderShareKind(type: self::GRANTABLE_TYPES[$request->type], permissions: $permissions);
-		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind), admittedAs: $admittedAs);
+		$folderShares = new ObjectFolderShares(shares: $this->shares, context: $this->context);
+		$share        = $folderShares->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind), admittedAs: $admittedAs);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
 		$this->applyTerms(share: $share, terms: $request->terms);
@@ -509,7 +509,11 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array {
 		$created = $this->createProtectedShare(object: $object, invitation: $invitation);
 
-		$this->context->auditor?->recordGrant(object: $object, grant: $this->linkGrant(created: $created, sharedWith: null), admittedAs: null);
+		$this->context->auditor?->recordGrant(
+			object: $object,
+			grant: (new LinkShareRecords())->grant(created: $created, sharedWith: null),
+			admittedAs: null
+		);
 
 		return [
 			'id' => $created->getFullId(),
@@ -554,30 +558,12 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$this->context->auditor?->recordGrant(
 			object: $object,
-			grant: array_replace($this->linkGrant(created: $created, sharedWith: $created->getSharedWith()), ['type' => 'email']),
+			grant: array_replace((new LinkShareRecords())->grant(created: $created, sharedWith: $created->getSharedWith()), ['type' => 'email']),
 			admittedAs: null
 		);
 
-		return self::emailInvitation(created: $created);
+		return (new LinkShareRecords())->emailInvitation(created: $created);
 	}//end inviteByEmail()
-
-	/**
-	 * An e-mail invitation as it is returned: its address and token, never its password.
-	 *
-	 * @param IShare $created The created share.
-	 *
-	 * @return array<string, mixed> The invitation.
-	 */
-	private static function emailInvitation(IShare $created): array {
-		return [
-			'id' => $created->getFullId(),
-			'type' => 'email',
-			'sharedWith' => $created->getSharedWith(),
-			'token' => $created->getToken(),
-			'permissions' => $created->getPermissions(),
-			'expiration' => $created->getExpirationDate()?->format('c'),
-		];
-	}//end emailInvitation()
 
 	/**
 	 * Build an owner-checked link-style share on the object's folder, protect it, and create it.
@@ -595,7 +581,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$permissions = $this->withoutReshare(permissions: $invitation->permissions);
 		$kind = new FolderShareKind(type: $invitation->shareType(), permissions: $permissions);
-		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind));
+		$folderShares = new ObjectFolderShares(shares: $this->shares, context: $this->context);
+		$share        = $folderShares->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind));
 		$share->setPermissions($permissions);
 		if ($invitation->recipient !== null) {
 			$share->setSharedWith(trim($invitation->recipient));
@@ -605,123 +592,6 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		return $this->shares->shareManager->createShare($share);
 	}//end createProtectedShare()
-
-	/**
-	 * A link-style share as the audit trail records it: no verbs, never its token.
-	 *
-	 * @param IShare      $created    The created share.
-	 * @param string|null $sharedWith The address it is shared with, or null for a public link.
-	 *
-	 * @return array{id: string, type: string, sharedWith: string|null, permissions: int, verbs: array} The grant.
-	 */
-	private function linkGrant(IShare $created, ?string $sharedWith): array {
-		return [
-			'id' => $created->getFullId(),
-			'type' => 'link',
-			'sharedWith' => $sharedWith,
-			'permissions' => $created->getPermissions(),
-			'verbs' => [],
-		];
-	}//end linkGrant()
-
-	/**
-	 * A new share of one type on the object's folder, shared by the caller.
-	 *
-	 * The caller is given a view of the folder first ({@see SharerFolderAccess}),
-	 * since core lets a user share a node only as far as they reach it.
-	 *
-	 * A caller admitted by the special right to manage grants alone is not
-	 * admitted to the record (REQ-OWN-007), so it gets no view: its share is
-	 * made in the name of the folder's own account, capped by what the
-	 * schema's rules give the holder ({@see GrantHolderCeiling}). The audit
-	 * row still names the caller and how it was admitted.
-	 *
-	 * @param FolderShareAsk $ask        The object, which the caller may share, the core share type and the permissions.
-	 * @param string         $admittedAs How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
-	 *
-	 * @throws InvalidArgumentException When the folder cannot be resolved.
-	 * @throws NotAuthorizedException   When there is no user session, or the share asks for more than the caller holds.
-	 *
-	 * @return IShare The unsaved share.
-	 *
-	 * @spec openspec/specs/object-ownership/spec.md
-	 */
-	private function shareOnFolder(FolderShareAsk $ask, string $admittedAs = GrantManageGuard::AS_OWNER): IShare {
-		$caller = new FolderCaller(folder: $this->folderToShare(object: $ask->object), uid: $this->requireCallerUid());
-		$sharer = $caller->uid;
-		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
-			$sharer = $this->holderSharer(ask: $ask, caller: $caller);
-		}
-
-		// The folder's own account needs no view; ensureFor() returns at once for it.
-		if ($sharer === $caller->uid) {
-			$this->shares->sharerAccess->ensureFor(object: $ask->object, folder: $caller->folder, uid: $sharer, permissions: $ask->kind->permissions);
-		}
-
-		return $this->newFolderShare(shareType: $ask->kind->type, by: new FolderSharer(caller: $caller, account: $sharer));
-	}//end shareOnFolder()
-
-	/**
-	 * The object's folder, to share.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @throws InvalidArgumentException When the folder cannot be resolved.
-	 *
-	 * @return Folder The folder.
-	 */
-	private function folderToShare(ObjectEntity $object): Folder {
-		return ($this->resolveFolder(object: $object)
-			?? throw new InvalidArgumentException('Could not resolve the object folder to share'));
-	}//end folderToShare()
-
-	/**
-	 * The caller's uid, which a share needs as its sharer.
-	 *
-	 * @throws NotAuthorizedException When there is no user session.
-	 *
-	 * @return string The uid.
-	 */
-	private function requireCallerUid(): string {
-		return ($this->callerUid() ?? throw new NotAuthorizedException(message: 'No user session'));
-	}//end requireCallerUid()
-
-	/**
-	 * The account a holder of the right to manage grants shares in the name of, capped by the schema's rules.
-	 *
-	 * @param FolderShareAsk $ask    The object and the core permissions the share will carry.
-	 * @param FolderCaller   $caller The object's folder and the caller.
-	 *
-	 * @throws NotAuthorizedException When the share asks for more than the caller holds.
-	 *
-	 * @return string The sharer.
-	 */
-	private function holderSharer(FolderShareAsk $ask, FolderCaller $caller): string {
-		$ceiling = ($this->shares->holderCeiling
-			?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
-		return $ceiling->sharerFor(object: $ask->object, folder: $caller->folder, uid: $caller->uid, permissions: $ask->kind->permissions);
-	}//end holderSharer()
-
-	/**
-	 * A new, unsaved share of one type on a folder, by a sharer.
-	 *
-	 * @param int          $shareType Core share type.
-	 * @param FolderSharer $by        The folder, the caller and the account the share is made in the name of.
-	 *
-	 * @return IShare The unsaved share.
-	 */
-	private function newFolderShare(int $shareType, FolderSharer $by): IShare {
-		$share = $this->shares->shareManager->newShare();
-		$share->setNode($by->caller->folder);
-		$share->setShareType($shareType);
-		$share->setSharedBy($by->account);
-		if ($by->account !== $by->caller->uid) {
-			// Core mails an unset share by default: "openregister shared <uuid> with you", from no person.
-			$share->setMailSend(false);
-		}
-
-		return $share;
-	}//end newFolderShare()
 
 	/**
 	 * Revoke one grant.
@@ -768,7 +638,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @return IShare The share.
 	 */
 	private function shareOnObject(ObjectEntity $object, string $shareId): IShare {
-		$folder = ($this->resolveFolder(object: $object)
+		$folder = ((new ObjectFolderShares(shares: $this->shares, context: $this->context))->resolveFolder(object: $object)
 			?? throw new InvalidArgumentException('Could not resolve the object folder'));
 		try {
 			$share = $this->shares->shareManager->getShareById($shareId);
@@ -798,30 +668,6 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		return (string)$label;
 	}//end typeLabel()
-
-	/**
-	 * Resolve the object's NC folder, creating it if it has none.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return Folder|null The folder, or null when it cannot be resolved.
-	 */
-	private function resolveFolder(ObjectEntity $object): ?Folder {
-		try {
-			$folder = $this->shares->folders->getObjectFolder($object);
-			if (($folder instanceof Folder) === true) {
-				return $folder;
-			}
-
-			return null;
-		} catch (Throwable $e) {
-			$this->context->logger->warning(
-				message: '[ObjectSharingService] Could not resolve an object folder',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end resolveFolder()
 
 	/**
 	 * Require that the caller owns the object, or is an administrator.
