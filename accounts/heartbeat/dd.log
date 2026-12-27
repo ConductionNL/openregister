@@ -1345,3 +1345,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T06:42:13Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:49:04Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:00:53Z dd-2 end ConductionNL/openregister#16984 12 ExcessiveClassComplexity slices ready for review (#18520-#18553), FileSidebarService in draft #18560, one review approved (#18238)
+- 2026-12-27T07:00:53Z dd-2 run-end 42m reason:other: 45-minute budget near, draft #18560 continues next run stories:ConductionNL/openregister#16984
