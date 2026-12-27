@@ -130,7 +130,16 @@ class ShapesSource
 	private function provider(?string $providerId): SchemaProvider {
 		if ($providerId === null) {
 			return new SchemaProvider(
-				record: ['id' => 'url', 'preset' => null, 'kind' => 'url', 'dialect' => 'rdf', 'title' => 'URL', 'enabled' => true, 'config' => [], 'license' => []]
+				record: [
+					'id' => 'url',
+					'preset' => null,
+					'kind' => 'url',
+					'dialect' => 'rdf',
+					'title' => 'URL',
+					'enabled' => true,
+					'config' => [],
+					'license' => [],
+				]
 			);
 		}
 
