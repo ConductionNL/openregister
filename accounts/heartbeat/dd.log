@@ -1374,3 +1374,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T09:49:29Z dd-1 end ConductionNL/decidiq#3238 five coverage slices (#3403-#3407); reviewed 14 PRs (13 approve, 1 changes); fixed promotion decidiq#3269 (psalm baseline)
 - 2026-12-27T09:49:29Z dd-1 run-end 35m reason:other: reviews and coverage slices done, wrap-up stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3269
 2026-12-27T09:49:17Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
