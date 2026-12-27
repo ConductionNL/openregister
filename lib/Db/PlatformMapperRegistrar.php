@@ -54,6 +54,6 @@ final class PlatformMapperRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: PlatformMapperBindings::BINDINGS);
+		ServiceAliases::bind(context: $context, bindings: PlatformMapperBindings::BINDINGS);
 	}//end register()
 }//end class
