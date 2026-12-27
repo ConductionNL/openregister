@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
 use OCP\Share\Exceptions\AlreadySharedException;
@@ -53,7 +54,7 @@ use Throwable;
  * acts on: what the user may do with the files and whether they may still share. Splitting it would put the
  * open and the end of one view in different places.
  */
-class SharerFolderAccess {
+class SharerFolderAccess implements SharerViewsEndingInterface {
 
 	/**
 	 * The share types a sharer can create on an object's folder.
@@ -213,6 +214,7 @@ class SharerFolderAccess {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function allViews(string $owner): array {
 		return array_values(
 			array_filter(
@@ -232,6 +234,7 @@ class SharerFolderAccess {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endStaleViews(?ObjectEntity $object, array $views): int {
 		$ended = 0;
 		foreach ($views as $view) {
@@ -279,6 +282,7 @@ class SharerFolderAccess {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endAllViewsOf(string $uid): int {
 		$views = array_values(
 			array_filter(
