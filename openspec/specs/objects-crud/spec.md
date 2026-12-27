@@ -413,6 +413,7 @@ conflicted.
 - **GIVEN** a refused write
 - **WHEN** the object's audit trail is read
 - **THEN** it holds an entry naming the expected version, the current version and the actor
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Controller\Support\ConflictTrailRefusalRowTest::testARefusedWriteLeavesARowNamingBothVersionsAndTheActor (a stale `_expectedUpdated` answers 409 and stores one `refused` row on the object whose `changed` names `expectedUpdated` and `currentUpdated`, attributed to the signed-in user by id and display name)
 
 ### Requirement: A write can create or update by a declared key in one call
 
