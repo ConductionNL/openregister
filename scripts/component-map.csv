@@ -6894,3 +6894,6 @@ Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
+Service/File/UploadDeclarationReader.php,,Service,,,,,Files
+Search/Service/ViewEditApplier.php,,Search,,,,,Search
+Search/Service/ViewPresentationRules.php,,Search,,,,,Search
