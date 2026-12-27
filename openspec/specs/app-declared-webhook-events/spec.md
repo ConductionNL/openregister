@@ -44,6 +44,7 @@ method returning no array, MUST NOT be delivered.
 - GIVEN a declared event and a webhook subscribed to its class
 - WHEN the app dispatches the event
 - THEN the webhook service receives the event class and exactly the app's payload
+- @e2e exclude delivery inside the event listener, which no screen shows; asserted by phpunit:Event\AppWebhookEventsTest::testTheListenerDeliversADeclaredEventWithItsOwnPayload (the webhook service is called once with the event class and the declared method's array, unchanged)
 
 ### Requirement: The event catalogue lists declared events
 
@@ -56,3 +57,4 @@ description, category, type `after` and properties `["payload"]`.
 - GIVEN an app declared one event
 - WHEN the catalogue is requested
 - THEN it holds the built-in events followed by the declared one, and `total` counts both
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Event\AppWebhookEventsTest::testTheEventsEndpointAppendsDeclaredEventsToTheBuiltInOnes (the built-in list is unchanged at the front, the declared event follows with its class and name, and `total` is one more)

@@ -86,3 +86,4 @@ OpenRegister MUST offer a dry run that reports, per opted-in schema, how many ob
 #### Scenario: a dry run before switching the sweep on
 - **WHEN** an administrator runs `occ openregister:expiry:sweep --dry-run`
 - **THEN** the counts per schema are printed and no object changes
+- @e2e exclude an occ command with no screen of its own; asserted by phpunit:Command\ExpirySweepCommandTest::testADryRunWritesNothing (the command exits 0, prints the per-schema counts and "Dry run: nothing was changed.", and the store never deletes, anonymises or audits)

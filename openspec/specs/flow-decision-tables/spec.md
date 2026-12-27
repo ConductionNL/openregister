@@ -253,3 +253,4 @@ The `openregister.decision-table` step MUST accept `tableRef` as an alternative 
 - **AND** a step configured with `tableRef: parcel-carrier`
 - **WHEN** the step runs on an item
 - **THEN** the item MUST carry the table's outcome, as with an inline table
+- @e2e exclude engine-internal step execution with no screen of its own; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeStoredTableTest::testAStepDecidesWithAStoredTable (a step with `tableRef: parcel-carrier` and a 7 kg parcel gives the item carrier `freight`, matched rule `heavy` and the table key)
