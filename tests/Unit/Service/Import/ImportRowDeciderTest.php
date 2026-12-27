@@ -252,7 +252,10 @@ class ImportRowDeciderTest extends TestCase {
 	 */
 	public function testARowWithUnmatchableProvenanceHasNoCandidates(): void {
 		$this->resolver->expects($this->never())->method('matchesOf');
-		$row = ['row' => 1, 'data' => ['email' => 'a@x.nl', Provenance::ROW_KEY => ['provider' => 'redmine', 'sourceIdentifier' => '5', 'matchable' => false]]];
+		$row = [
+			'row'  => 1,
+			'data' => ['email' => 'a@x.nl', Provenance::ROW_KEY => ['provider' => 'redmine', 'sourceIdentifier' => '5', 'matchable' => false]],
+		];
 
 		$decision = $this->decider()->decide($row, $this->importRun(ConflictPolicy::UPSERT));
 
