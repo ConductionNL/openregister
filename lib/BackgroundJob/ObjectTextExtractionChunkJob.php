@@ -99,11 +99,11 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	}//end runDeferred()
 
 	/**
-	 * Extract the text of every object the chunk names.
+	 * Extract the text of every entry's object.
 	 *
-	 * @param array<int, array<string, mixed>> $entries The chunk's entries.
+	 * @param array<int, array<string, mixed>> $entries The chunk's entries, each with the object id.
 	 *
-	 * @return int How many objects were extracted.
+	 * @return int How many objects had their text extracted.
 	 */
 	private function extractAll(array $entries): int {
 		$extracted = 0;

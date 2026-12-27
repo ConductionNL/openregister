@@ -1246,38 +1246,28 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private static function asRelationReferenceItems(object $itemsSchema): object {
-		// Transform to accept both UUID strings and objects with id field.
-		// Remove all object-specific properties.
-		unset($itemsSchema->properties, $itemsSchema->required, $itemsSchema->{'$ref'});
-
-		// UUID pattern for string validation.
-		$uuidPattern = self::UUID_REFERENCE_PATTERN;
-
-		// Accept either a UUID string or an object with an id field.
-		// This allows flexibility in how related objects are submitted.
-		unset($itemsSchema->type);
-		$itemsSchema->oneOf = [
-			(object)[
-				'type' => 'string',
-				'pattern' => $uuidPattern,
-				'description' => 'UUID reference to a related object',
-			],
-			(object)[
-				'type' => 'object',
-				'description' => 'Object with id field referencing a related object',
-				'properties' => (object)[
-					'id' => (object)[
-						'type' => 'string',
-						'pattern' => $uuidPattern,
-					],
-				],
-				'required' => ['id'],
-				'additionalProperties' => true,
-			],
-		];
+		// Accept either a UUID string or an object with an id field, so related objects can be
+		// submitted either way; every object-specific keyword goes.
+		unset($itemsSchema->properties, $itemsSchema->required, $itemsSchema->{'$ref'}, $itemsSchema->type);
+		$itemsSchema->oneOf       = [self::uuidReference(), self::idObjectReference()];
 		$itemsSchema->description = 'UUID reference or object with id field';
 		return $itemsSchema;
 	}//end asRelationReferenceItems()
+
+	/**
+	 * The schema of an object whose `id` references a related object; other fields are allowed.
+	 *
+	 * @return object The schema.
+	 */
+	private static function idObjectReference(): object {
+		return (object)[
+			'type' => 'object',
+			'description' => 'Object with id field referencing a related object',
+			'properties' => (object)['id' => (object)['type' => 'string', 'pattern' => self::UUID_REFERENCE_PATTERN]],
+			'required' => ['id'],
+			'additionalProperties' => true,
+		];
+	}//end idObjectReference()
 
 	/**
 	 * The `handling` of an items schema's objectConfiguration, given as an array or an object.

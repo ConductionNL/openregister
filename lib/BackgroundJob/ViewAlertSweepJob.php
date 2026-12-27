@@ -111,10 +111,7 @@ class ViewAlertSweepJob extends TimedJob {
 	#[\Override]
 	protected function run($argument): void {
 		try {
-			$crossed = $this->sweep(now: new DateTime());
-			if ($crossed > 0) {
-				$this->platform->logger->info('[ViewAlertSweepJob] {count} view alerts crossed', ['count' => $crossed]);
-			}
+			$this->sweep();
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[ViewAlertSweepJob] The pass failed; the watermark stands: {error}',
@@ -124,13 +121,12 @@ class ViewAlertSweepJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Evaluate the alerts of one batch of views.
+	 * Evaluate one batch of views with alerts and log how many crossed.
 	 *
-	 * @param DateTime $now The moment of this pass.
-	 *
-	 * @return int How many alerts crossed their threshold.
+	 * @return void
 	 */
-	private function sweep(DateTime $now): int {
+	private function sweep(): void {
+		$now     = new DateTime();
 		$crossed = 0;
 		foreach ($this->sources->views->findWithAlerts(limit: self::BATCH) as $view) {
 			if ($this->evaluate(view: $view, now: $now) === true) {
@@ -138,7 +134,9 @@ class ViewAlertSweepJob extends TimedJob {
 			}
 		}
 
-		return $crossed;
+		if ($crossed > 0) {
+			$this->platform->logger->info('[ViewAlertSweepJob] {count} view alerts crossed', ['count' => $crossed]);
+		}
 	}//end sweep()
 
 	/**

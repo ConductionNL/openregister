@@ -68,6 +68,14 @@ class OriginalRetentionJob extends TimedJob {
 	private const RETAIN_PERMANENTLY_ALIASES = ['retain_permanently', 'bewaren', 'blijvend_bewaren'];
 
 	/**
+	 * The status a row closes with per outcome; a failed delete keeps it scheduled.
+	 */
+	private const CLOSING_STATUS = [
+		'gone'    => OriginalCustody::STATUS_GONE,
+		'deleted' => OriginalCustody::STATUS_DELETED,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OriginalRetentionReads  $reads  The clock, the custody rows, the objects and the root folder.
@@ -142,42 +150,40 @@ class OriginalRetentionJob extends TimedJob {
 			return ['outcome' => 'held', 'entry' => $entry + ['reason' => $held]];
 		}
 
-		$file = $this->originalFile(fileId: $row->getOriginalFileId());
-		if ($file === null) {
-			$this->close(row: $row, status: OriginalCustody::STATUS_GONE, now: $now, reason: null);
-			return ['outcome' => 'gone', 'entry' => $entry];
+		$result = $this->deleteOriginal(row: $row, object: $object);
+		$status = (self::CLOSING_STATUS[$result['outcome']] ?? null);
+		if ($status !== null) {
+			// A failed delete is left scheduled: the next run tries again.
+			$this->close(row: $row, status: $status, now: $now, reason: null);
 		}
 
-		return $this->deleteOriginal(row: $row, file: $file, object: $object, now: $now);
+		return ['outcome' => $result['outcome'], 'entry' => $entry + $result['entry']];
 	}//end handle()
 
 	/**
-	 * Delete one original that is due, then audit it and close its custody row.
-	 *
-	 * A failed delete leaves the row scheduled, so the next run tries again.
+	 * Delete one original that may go, and audit the delete.
 	 *
 	 * @param OriginalCustody   $row    The custody row.
-	 * @param File              $file   The original file.
-	 * @param ObjectEntity|null $object The object, or null when it could not be read.
-	 * @param DateTime          $now    The run's moment.
+	 * @param ObjectEntity|null $object The object the original belongs to.
 	 *
-	 * @return array{outcome: string, entry: array<string, int|string>}
+	 * @return array{outcome: string, entry: array<string, string>} Gone, failed or deleted, with the error when it failed.
 	 */
-	private function deleteOriginal(OriginalCustody $row, File $file, ?ObjectEntity $object, DateTime $now): array {
-		$entry = ['originalFileId' => $row->getOriginalFileId()];
-		try {
-			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
-		} catch (Throwable $error) {
-			return ['outcome' => 'failed', 'entry' => $entry + ['error' => $error->getMessage()]];
+	private function deleteOriginal(OriginalCustody $row, ObjectEntity|null $object): array {
+		$file = $this->originalFile(fileId: $row->getOriginalFileId());
+		if ($file === null) {
+			return ['outcome' => 'gone', 'entry' => []];
 		}
 
-		if ($deleted === false) {
-			return ['outcome' => 'failed', 'entry' => $entry];
+		try {
+			if ($this->writes->deleter->deleteFile(file: $file, object: $object) === false) {
+				return ['outcome' => 'failed', 'entry' => []];
+			}
+		} catch (Throwable $error) {
+			return ['outcome' => 'failed', 'entry' => ['error' => $error->getMessage()]];
 		}
 
 		$this->writeAudit(row: $row, object: $object);
-		$this->close(row: $row, status: OriginalCustody::STATUS_DELETED, now: $now, reason: null);
-		return ['outcome' => 'deleted', 'entry' => $entry];
+		return ['outcome' => 'deleted', 'entry' => []];
 	}//end deleteOriginal()
 
 	/**

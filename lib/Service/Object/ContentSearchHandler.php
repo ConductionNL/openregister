@@ -644,16 +644,31 @@ class ContentSearchHandler {
 	 * @return ObjectEntity[] The resolved, UUID-deduplicated owners in hit order.
 	 */
 	private function resolveCandidates(ContentSearchWidening $widening, ContentSearchGuards $guards): array {
-		$term   = (string)$widening->searchTerm();
-		$groups = $widening->termGroups;
-		$key    = json_encode([$term, $groups, $guards->rbac, $guards->multitenancy]);
+		$key = json_encode([(string)$widening->searchTerm(), $widening->termGroups, $guards->rbac, $guards->multitenancy]);
 		if (is_string($key) === true && array_key_exists($key, $this->candidateCache) === true) {
 			return $this->candidateCache[$key];
 		}
 
-		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $groups)
-		);
+		$candidates = $this->freshCandidates(widening: $widening, guards: $guards);
+		if (is_string($key) === true) {
+			$this->candidateCache[$key] = $candidates;
+		}
+
+		return $candidates;
+	}//end resolveCandidates()
+
+	/**
+	 * The distinct owners of the chunks matching the search term, read through the guards; not cached.
+	 *
+	 * @param ContentSearchWidening $widening The search being widened.
+	 * @param ContentSearchGuards   $guards   The RBAC and multitenancy guards.
+	 *
+	 * @return array<int, ObjectEntity> The candidate owners.
+	 */
+	private function freshCandidates(ContentSearchWidening $widening, ContentSearchGuards $guards): array {
+		$term      = (string)$widening->searchTerm();
+		$search    = new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $widening->termGroups);
+		$chunkHits = $this->chunkMapper->searchByKeyword(search: $search);
 
 		$owners = [];
 		foreach ($chunkHits as $hit) {
@@ -662,14 +677,8 @@ class ContentSearchHandler {
 			$this->rememberMatchedFile(hit: $hit, owner: $owner);
 		}
 
-		$candidates = self::distinctOwners(owners: $owners);
-
-		if (is_string($key) === true) {
-			$this->candidateCache[$key] = $candidates;
-		}
-
-		return $candidates;
-	}//end resolveCandidates()
+		return self::distinctOwners(owners: $owners);
+	}//end freshCandidates()
 
 	/**
 	 * Remember which file, and which archive member, a chunk-found owner was found through.
