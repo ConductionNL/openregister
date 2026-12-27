@@ -6616,6 +6616,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CorrectionWrite[.]php$'
         - type: directory
+          value: 'lib/Service/Quality/QualityAuditDefinitionCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditPassRunner[.]php$'
