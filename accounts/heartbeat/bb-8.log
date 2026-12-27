@@ -19,3 +19,4 @@
 2026-12-27T07:32:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:09:29Z bb-8 end ConductionNL/.github#1174 tables#3420: CSV import into a json column tested (unit 79deb79, live import) and column-json.spec.ts green live after a toast selector fix (851622f); two import findings in insights/3420.md; review openregister#18166 APPROVE; rest of review queue claimed by siblings
 - 2026-12-27T08:09:29Z bb-8 run-end 39m reason:other: one review, then #3420 advanced to its last item (JSON Schema fragment, own PR); claim kept stories:ConductionNL/.github#1174
+2026-12-27T21:31:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
