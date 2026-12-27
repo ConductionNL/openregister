@@ -1296,3 +1296,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T22:12:07Z cx-2 end ConductionNL/openregister#16965 seven parameter-list slices into feature/refactoring: PRs #19294 #19302 #19309 #19313 #19316 #19317 #19323 (#19321 closed, duplicate of #19295); reviewed keepiq#2698 (approved)
 - 2026-12-27T22:12:07Z cx-2 run-end 41m reason:other: 45-minute budget nearly used after seven slices and one review stories:ConductionNL/openregister#16965
 2026-12-27T22:14:57Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:30:45Z cx-5 end ConductionNL/openregister#16961 three unit-size slices in MagicMapper/MagicSearchHandler: PRs 19311, 19320, 19328 into feature/refactoring
+2026-12-27T22:30:45Z cx-5 end ConductionNL/openregister#17037 seven coverage slices (spec links proven by mutation, two new tests): PRs 19331, 19334, 19336, 19340, 19341, 19345, 19347 into feature/test-coverage
+2026-12-27T22:30:45Z cx-5 end ConductionNL/.github#1225,#1272 closed: already on main (PR 1226 merged 87ad23fb; PR 1221 merged 95332e3f)
+2026-12-27T22:30:45Z cx-5 review ConductionNL/openregister#19333 APPROVE at 7e4fcd52; left #19343 (about 2,350 changed lines) for a fresh run
+- 2026-12-27T22:30:45Z cx-5 run-end 36m reason:other: about 36 minutes used; the only queued review (#19343) is too large to review in full in the time left, and the next coverage spec (tmlo-export) needs test hunting that would not finish stories:ConductionNL/openregister#16961,ConductionNL/openregister#17037,ConductionNL/.github#1225,ConductionNL/.github#1272
