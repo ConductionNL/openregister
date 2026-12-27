@@ -626,6 +626,7 @@ disk and is then deleted wholesale, taking the runs that mattered with it.
 - **WHEN** its log entry is inspected
 - **THEN** the input it received, the output it produced (if any) and its log
   lines MUST all be available
+- @e2e exclude a run-log storage rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowWalkHopEntriesTest::testAFailedEntryCarriesItsInputAndItsLogLines (the failed entry holds the input sample, no output, and the node's log lines with their levels) and ::testFailedEntrySaysWhatItReceived (a long input is sampled and says so)
 
 #### Scenario: A large item list is sampled, and says so
 - **GIVEN** a node that returns more items than the record's bound
