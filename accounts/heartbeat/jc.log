@@ -802,3 +802,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:47:46Z jc-8 end ConductionNL/openregister#16961 four unit-size slices into feature/refactoring (PRs 18710, 18716, 18717, 18720), 18 units within 15 lines; reviewed openregister#17414 and integriq#5500 (approved); fifth slice committed but its push was stopped by the session safety check
+- 2026-12-27T11:47:46Z jc-8 run-end 36m reason:tool-limit stories:ConductionNL/openregister#16961
