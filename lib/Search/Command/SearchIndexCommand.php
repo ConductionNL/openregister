@@ -138,18 +138,30 @@ class SearchIndexCommand extends Command {
 		$run = new IndexMaintenanceRun(input: $input, output: $output);
 
 		try {
-			return match ($action) {
-				'rebuild' => $this->rebuild(run: $run),
-				'snapshot' => $this->snapshot(run: $run),
-				'restore' => $this->restore(run: $run),
-				'status' => $this->status(output: $output),
-				default => $this->unknownAction(output: $output, action: $action),
-			};
+			return $this->dispatch(action: $action, run: $run);
 		} catch (Throwable $exception) {
 			$output->writeln('<error>' . $exception->getMessage() . '</error>');
 			return 1;
 		}
 	}//end execute()
+
+	/**
+	 * Run the named action.
+	 *
+	 * @param string              $action The action argument.
+	 * @param IndexMaintenanceRun $run    The command's input and output.
+	 *
+	 * @return int The exit code.
+	 */
+	private function dispatch(string $action, IndexMaintenanceRun $run): int {
+		return match ($action) {
+			'rebuild' => $this->rebuild(run: $run),
+			'snapshot' => $this->snapshot(run: $run),
+			'restore' => $this->restore(run: $run),
+			'status' => $this->status(output: $run->output),
+			default => $this->unknownAction(output: $run->output, action: $action),
+		};
+	}//end dispatch()
 
 	/**
 	 * Rebuild the indexes, reporting each one as it goes.
@@ -161,11 +173,7 @@ class SearchIndexCommand extends Command {
 	private function rebuild(IndexMaintenanceRun $run): int {
 		$output = $run->output;
 		$apply  = $run->apply();
-		$report = $this->maintenance->rebuild(
-			registerId: $run->registerId(),
-			pass: new SearchIndexPass(apply: $apply, progress: $this->progressPrinter(output: $output))
-		);
-
+		$report = $this->rebuildReport(run: $run, apply: $apply);
 		if (($report['state'] ?? '') === 'refused') {
 			$output->writeln('<error>' . ($report['reason'] ?? 'Refused.') . '</error>');
 			return 1;
@@ -180,6 +188,20 @@ class SearchIndexCommand extends Command {
 
 		return $this->rebuildOutcome(output: $output, report: $report);
 	}//end rebuild()
+
+	/**
+	 * Rebuild the indexes of the run's register (or all), printing progress per table and index.
+	 *
+	 * @param IndexMaintenanceRun $run   The command's input and output.
+	 * @param bool                $apply Whether to rebuild, or only report what would be rebuilt.
+	 *
+	 * @return array<string, mixed> The maintenance report.
+	 */
+	private function rebuildReport(IndexMaintenanceRun $run, bool $apply): array {
+		$pass = new SearchIndexPass(apply: $apply, progress: $this->progressPrinter(output: $run->output));
+
+		return $this->maintenance->rebuild(registerId: $run->registerId(), pass: $pass);
+	}//end rebuildReport()
 
 	/**
 	 * The progress callback that prints each index as the rebuild reaches it.
@@ -273,9 +295,8 @@ class SearchIndexCommand extends Command {
 	 */
 	private function restore(IndexMaintenanceRun $run): int {
 		$output = $run->output;
-		$path   = $run->file();
+		$path   = self::restorePath(run: $run);
 		if ($path === null) {
-			$output->writeln('<error>restore needs --file.</error>');
 			return 1;
 		}
 
@@ -290,6 +311,22 @@ class SearchIndexCommand extends Command {
 
 		return $this->restoreOutcome(output: $output, report: $report);
 	}//end restore()
+
+	/**
+	 * The snapshot file to restore from; null, with the error written, when --file is missing.
+	 *
+	 * @param IndexMaintenanceRun $run The command's input and output.
+	 *
+	 * @return string|null The path.
+	 */
+	private static function restorePath(IndexMaintenanceRun $run): ?string {
+		$path = $run->file();
+		if ($path === null) {
+			$run->output->writeln('<error>restore needs --file.</error>');
+		}
+
+		return $path;
+	}//end restorePath()
 
 	/**
 	 * Report an applied restore's failures: 1 when any index failed, else 0.
