@@ -1408,3 +1408,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T10:49:05Z dd-1 run-end 35m reason:other: 45-minute budget used (review queue empty; #3454 slices built and pushed) stories:ConductionNL/.github#1179,ConductionNL/openregister#17024
 2026-12-27T10:51:31Z dd-1 ConductionNL/.github#1179 tables#3454 icon field per action (878fdc8); tables#118 head 878fdc8
 - 2026-12-27T10:51:31Z dd-1 run-end 37m reason:other: run budget used; the run-end line above was written early and this one replaces it stories:ConductionNL/.github#1179,ConductionNL/openregister#17024
+2026-12-27T10:57:37Z dd-2 end ConductionNL/openregister#16982 PropertyRbacHandler slice finished, ready as #18677 (overlaps #18645, noted); #17024 FlowMapper already fixed by #17374, released pending QUESTION
+- 2026-12-27T10:57:37Z dd-2 run-end 40m reason:other: remaining classes on #16982/#16983 already have PRs or slice names stories:ConductionNL/openregister#16982,ConductionNL/openregister#17024
