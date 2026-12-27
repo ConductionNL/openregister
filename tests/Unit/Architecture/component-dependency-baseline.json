@@ -408,7 +408,6 @@
   "lib/Service/Configuration/RegisterBundleEntryRules.php -> lib/Service/Rbac/CrossOrganisationMarkerChange.php",
   "lib/Service/ContractBindings.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/SettingsServiceInterface.php",
-  "lib/Service/Credential/CredentialBrokerService.php -> lib/Service/Sharing/SharePrincipalDeriver.php",
   "lib/Service/Decision/DecisionRun.php -> lib/Db/EntityRelation.php",
   "lib/Service/Decision/DecisionVisibility.php -> lib/Db/EntityRelation.php",
   "lib/Service/Decision/DecisionVisibilityInterface.php -> lib/Db/EntityRelation.php",
