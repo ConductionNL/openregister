@@ -33,6 +33,8 @@ use Throwable;
 
 /**
  * Refuses or stamps a trigger's delegation at save time.
+ *
+ * @spec openspec/specs/delegation-grants/spec.md
  */
 class FlowTriggerDelegationCheck {
 

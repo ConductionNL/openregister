@@ -36,20 +36,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Db\AfterCommitQueue;
+use OCA\OpenRegister\Db\FlowRun;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Queues a flow run for every flow wired to a fired event.
+ *
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 class FlowTriggerService implements FlowTriggerServiceInterface {
-
-	/**
-	 * The events whose trigger nodes can narrow with a filter.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FILTERED_EVENTS = ['object.transitioned', 'object.updated', 'object.noteAdded'];
 
 	/**
 	 * Finds flows wired to an event.
@@ -59,11 +56,11 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	private readonly FlowLocator $resolvers;
 
 	/**
-	 * Queues one flow's run and defers its inline execution.
+	 * Queues the runs.
 	 *
-	 * @var FlowTriggerRunQueue
+	 * @var FlowRunServiceInterface
 	 */
-	private readonly FlowTriggerRunQueue $runQueue;
+	private readonly FlowRunServiceInterface $runner;
 
 	/**
 	 * The logger.
@@ -80,6 +77,13 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	private readonly FlowTriggerFilter $filter;
 
 	/**
+	 * Runs a just-queued `sync` flow inside the triggering call.
+	 *
+	 * @var FlowInlineRun
+	 */
+	private readonly FlowInlineRun $inline;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowExecution                    $execution The locator, run service and logger.
@@ -90,9 +94,10 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		private readonly ?FlowPublishedGraphInterface $published=null,
 	) {
 		$this->resolvers = $execution->resolvers;
-		$this->runQueue  = new FlowTriggerRunQueue(execution: $execution);
+		$this->runner    = $execution->runner;
 		$this->logger    = $execution->logger;
 		$this->filter    = new FlowTriggerFilter(locator: $execution->resolvers);
+		$this->inline    = new FlowInlineRun(resolvers: $execution->resolvers, runner: $execution->runner);
 	}//end __construct()
 
 	/**
@@ -164,7 +169,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 			// whole fan-out, so the one broken flow silenced every healthy
 			// flow wired to the same event. Log it against the flow and
 			// keep queuing the rest.
-			if ($this->queueAccepted(flowId: $flowId, trigger: $trigger) === true) {
+			if ($this->queueOne(flowId: $flowId, trigger: $trigger) === true) {
 				$queued++;
 			}
 		}
@@ -173,20 +178,6 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		return $queued;
 
 	}//end queueAll()
-
-	/**
-	 * Queue the flow's run when its published triggers accept the firing.
-	 *
-	 * @param string      $flowId  The flow.
-	 * @param FlowTrigger $trigger The firing.
-	 *
-	 * @return bool Whether a run was queued.
-	 */
-	private function queueAccepted(string $flowId, FlowTrigger $trigger): bool {
-		return $this->acceptedBy(flowId: $flowId, trigger: $trigger) === true
-			&& $this->runQueue->queueOne(flowId: $flowId, trigger: $trigger) === true;
-
-	}//end queueAccepted()
 
 	/**
 	 * Record how many runs a firing queued.
@@ -221,6 +212,95 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	}//end flowsFor()
 
 	/**
+	 * Queue one flow's run for the firing, and defer its inline execution.
+	 *
+	 * @param string      $flowId  The flow.
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return bool Whether a run was queued.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares
+	 * by design; an injected instance would split it.
+	 */
+	private function queueOne(string $flowId, FlowTrigger $trigger): bool {
+		if ($this->acceptedBy(flowId: $flowId, trigger: $trigger) === false) {
+			return false;
+		}
+
+		$run = $this->queueRunFor(flowId: $flowId, trigger: $trigger);
+		if ($run === null) {
+			return false;
+		}
+
+		// A `sync` flow runs inside the call that triggered it, so its
+		// effects are done before the caller's save returns. It is still
+		// queued first and executed second — one persistence path means
+		// history, retry and resume treat it exactly like a drained run.
+		// A sync flow that suspends is simply left for the worker; the
+		// inline call never blocks on a wait.
+		//
+		// Its OWN catch, separate from the queue's: by this point the
+		// run EXISTS and the worker will drain it, so an inline failure
+		// neither uncounts this flow's run nor skips its siblings.
+		//
+		// Held until the save's transaction commits: the engine claims
+		// its places outside any transaction, and the subject is only
+		// readable once committed. Outside a save this runs at once.
+		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
+		return true;
+
+	}//end queueOne()
+
+	/**
+	 * Queue the flow's run; a refusal is logged against that flow and yields null.
+	 *
+	 * @param string      $flowId  The flow.
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return FlowRun|null The queued run, or null when this flow refused.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	private function queueRunFor(string $flowId, FlowTrigger $trigger): ?FlowRun {
+		try {
+			return $this->runner->queueRun(flowId: $flowId, options: $trigger->queueOptions());
+		} catch (Throwable $one) {
+			$this->logger->error(
+				message: '[FlowTriggerService] Failed to queue a flow run for an event; '
+					. 'the event\'s other flows still queue: ' . $one->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId]
+			);
+			return null;
+		}
+
+	}//end queueRunFor()
+
+	/**
+	 * Run a sync flow inline; a failure is logged and the queued run left to the worker.
+	 *
+	 * @param FlowRun     $run     The run just queued.
+	 * @param string      $flowId  The flow's id.
+	 * @param FlowTrigger $trigger The event that queued it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md
+	 */
+	private function runInlineLogged(FlowRun $run, string $flowId, FlowTrigger $trigger): void {
+		try {
+			$this->inline->runInline(run: $run, flowId: $flowId, subject: $trigger->subject);
+		} catch (Throwable $inline) {
+			$this->logger->error(
+				message: '[FlowTriggerService] Inline execution of a sync flow failed; '
+					. 'the run stays queued and the worker takes over: ' . $inline->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId, 'run' => $run->getUuid()]
+			);
+		}
+	}//end runInlineLogged()
+
+	/**
 	 * Whether the flow's published object triggers accept this firing's context.
 	 *
 	 * Only `object.transitioned`, `object.updated` and `object.noteAdded`
@@ -241,9 +321,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 			return true;
 		}
 
-		if (in_array($trigger->event, self::FILTERED_EVENTS, true) === false
-			&& trim((string)($trigger->context[FlowFiringOrigin::FLOW] ?? '')) === ''
-		) {
+		if ($this->filter->needsGraph(event: $trigger->event, context: $trigger->context) === false) {
 			return true;
 		}
 

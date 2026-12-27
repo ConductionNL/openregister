@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\ObjectFolderConflictException;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Files\NotFoundException;
 
 /**
@@ -44,6 +45,23 @@ class ObjectFolderUploads {
 		private readonly ObjectFolderBrowser $browser,
 	) {
 	}//end __construct()
+
+	/**
+	 * Store a batch of uploads in a folder of an object the caller may change.
+	 *
+	 * @param ObjectEntity $object The object, already known to be changeable.
+	 * @param array       $batch  The `path` (relative to the object folder) and the `uploads`, as PHP received them.
+	 *
+	 * @return array{stored: list<array<string, mixed>>, rejected: list<array{name: string, error: string, conflict: bool}>} The outcome.
+	 *
+	 * @throws InvalidArgumentException When the path could leave the object folder.
+	 * @throws NotFoundException        When the path is not a folder of the object.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function uploadInto(ObjectEntity $object, array $batch): array {
+		return $this->uploadAll(folder: new ObjectFolderPath(object: $object, path: $batch['path']), uploads: $batch['uploads']);
+	}//end uploadInto()
 
 	/**
 	 * Store a batch of uploaded files in a folder of the object, one by one.

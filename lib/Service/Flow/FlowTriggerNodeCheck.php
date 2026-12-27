@@ -27,6 +27,8 @@ use UnexpectedValueException;
 
 /**
  * Asks one trigger node whether it accepts its config.
+ *
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowTriggerNodeCheck {
 

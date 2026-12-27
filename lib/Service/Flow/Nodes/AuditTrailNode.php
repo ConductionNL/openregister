@@ -37,22 +37,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCP\IUser;
-use OCP\IUserManager;
 use RuntimeException;
 use UnexpectedValueException;
 
 /**
  * Puts an object's audit trail, or one entry of it, on each item.
+ *
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 class AuditTrailNode extends ObjectNodeBase implements
 	IFlowNode,
@@ -77,25 +76,15 @@ class AuditTrailNode extends ObjectNodeBase implements
 	private const DEFAULT_OUTPUT_KEY = 'auditTrail';
 
 	/**
-	 * Reads the trail of the object an item names.
-	 *
-	 * @var AuditTrailReader
-	 */
-	private readonly AuditTrailReader $reader;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing) and the audit-trail read.
-	 * @param IUserManager              $userManager  Resolves the acting identity.
-	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param AuditTrailReader     $reader       Reads the trail as the run's acting identity.
+	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 */
 	public function __construct(
-		ObjectOperationsInterface $objects,
-		private readonly IUserManager $userManager,
+		private readonly AuditTrailReader $reader,
 		private readonly FlowNodePresentation $presentation,
 	) {
-		$this->reader = new AuditTrailReader(objects: $objects, presentation: $presentation);
 	}//end __construct()
 
 	/**
@@ -280,13 +269,13 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 * @throws RuntimeException When the run has no usable acting identity, or the object or entry does not resolve.
 	 */
 	private function readTrails(FlowNodeCall $call): array {
-		$owner  = $this->resolveOwner(context: $call->context);
+		$owner  = $this->reader->owner(context: $call->context);
 		$output = $this->outputKey(config: $call->config);
 
 		$out = [];
 		foreach ($call->items as $index => $item) {
 			$json          = (array)($item[FlowItems::JSON] ?? []);
-			$json[$output] = $this->reader->trailOf(owner: $owner, call: ['config' => $call->config, 'json' => $json]);
+			$json[$output] = $this->reader->trailFor(owner: $owner, target: $this->target(config: $call->config, json: $json));
 			$out[]         = FlowItems::item(
 				json: $json,
 				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index)
@@ -295,6 +284,28 @@ class AuditTrailNode extends ObjectNodeBase implements
 
 		return $out;
 	}//end readTrails()
+
+	/**
+	 * The object, and the entry if one is configured, rendered against one item.
+	 *
+	 * @param array $config The step configuration.
+	 * @param array $json   The item's record.
+	 *
+	 * @return AuditTrailTarget The target of the read.
+	 *
+	 * @throws RuntimeException When a configured template renders empty or leaves a placeholder unresolved.
+	 */
+	private function target(array $config, array $json): AuditTrailTarget {
+		$object = $this->render(template: (string)$config['object'], json: $json, key: 'object');
+		if (trim((string)($config['entry'] ?? '')) === '') {
+			return new AuditTrailTarget(object: $object);
+		}
+
+		return new AuditTrailTarget(
+			object: $object,
+			entry: $this->render(template: (string)$config['entry'], json: $json, key: 'entry')
+		);
+	}//end target()
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -307,6 +318,37 @@ class AuditTrailNode extends ObjectNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
+
+	/**
+	 * Render a config template against the item, refusing an empty result.
+	 *
+	 * An identifier that renders empty would read a different object than the
+	 * author meant — or none — and report success either way.
+	 *
+	 * @param string $template The template.
+	 * @param array  $json     The item's record.
+	 * @param string $key      The config key, for the message.
+	 *
+	 * @return string The rendered identifier.
+	 *
+	 * @throws RuntimeException When the template renders empty or leaves a placeholder unresolved.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function render(string $template, array $json, string $key): string {
+		$rendered = FlowValueTemplate::renderTracked(value: $template, json: $json);
+		$value    = trim((string)$rendered['value']);
+		if ($rendered['unresolved'] !== [] || $value === '') {
+			throw new RuntimeException(
+				$this->presentation->l10n->t(
+					'The audit-trail step\'s %s could not be rendered from this item.',
+					[$key]
+				)
+			);
+		}
+
+		return $value;
+	}//end render()
 
 	/**
 	 * The item key the result lands under.
@@ -323,48 +365,4 @@ class AuditTrailNode extends ObjectNodeBase implements
 
 		return $key;
 	}//end outputKey()
-
-	/**
-	 * The run's acting identity, whose rights bound the read.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return IUser The acting identity.
-	 *
-	 * @throws RuntimeException When the run names no usable, enabled account.
-	 */
-	private function resolveOwner(array $context): IUser {
-		$uid  = $this->runAsUid(context: $context);
-		$user = $this->userManager->get($uid);
-		if ($user === null || $user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not an enabled user account; the audit-trail read is refused.',
-					[$uid]
-				)
-			);
-		}
-
-		return $user;
-	}//end resolveOwner()
-
-	/**
-	 * The uid the run acts as, trimmed.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return string The uid.
-	 *
-	 * @throws RuntimeException When the run names no acting identity.
-	 */
-	private function runAsUid(array $context): string {
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('This flow run has no acting identity (runAs); an audit-trail read must be attributable.')
-			);
-		}
-
-		return trim($uid);
-	}//end runAsUid()
 }//end class

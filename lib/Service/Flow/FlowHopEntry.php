@@ -35,6 +35,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The audit entry of a hop: identifiers and counts, no run values.
  *
+ * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
+ *
  * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the id generator every audit writer uses.
  */
 class FlowHopEntry {
@@ -49,6 +51,8 @@ class FlowHopEntry {
 	 * @param FlowRunStep $step The hop's step row.
 	 *
 	 * @return AuditEntry The entry.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
 	public function entryFor(FlowRun $run, FlowRunStep $step): AuditEntry {
 		return new AuditEntry(

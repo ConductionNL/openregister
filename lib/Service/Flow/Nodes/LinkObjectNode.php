@@ -39,15 +39,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Exception\HandoffException;
-use OCA\OpenRegister\Service\Flow\FlowItemOptions;
-use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -55,8 +54,6 @@ use UnexpectedValueException;
 
 /**
  * Creates a related object, or runs a declared handoff, per item.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() is the stateless item builder every node uses.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
@@ -80,19 +77,32 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	public const NOT_AVAILABLE = 'not-available';
 
 	/**
+	 * Creates and links, or hands over, per item.
+	 *
+	 * @var ObjectLinking
+	 */
+	private readonly ObjectLinking $linking;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LinkObjectWriter       $writer   Creates the object and writes the relation.
-	 * @param ObjectHandoffInterface $handoffs The handoff engine.
-	 * @param IL10N                  $l10n     Translations.
-	 * @param IURLGenerator          $urls     For the palette icon.
+	 * @param ObjectOperationsInterface $objects  The object write path.
+	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
+	 * @param IL10N                     $l10n     Translations.
+	 * @param IURLGenerator             $urls     For the palette icon.
+	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
 	 */
 	public function __construct(
-		private readonly LinkObjectWriter $writer,
-		private readonly ObjectHandoffInterface $handoffs,
+		ObjectOperationsInterface $objects,
+		ObjectHandoffInterface $handoffs,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
+		LookupReadInterface $lookups,
 	) {
+		$this->linking = new ObjectLinking(
+			subjects: new LinkSubjects(l10n: $l10n, lookups: $lookups),
+			ports: new LinkPorts(objects: $objects, handoffs: $handoffs)
+		);
 	}//end __construct()
 
 	/**
@@ -280,120 +290,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 		$config = $call->config;
 		$this->validateConfig(config: $config);
 
-		return $this->linkEach(items: $items, config: $config);
+		return $this->linking->linkEach(items: $items, config: $config);
 	}//end execute()
 
-	/**
-	 * Create and link, or hand over, for every item in order.
-	 *
-	 * @param array $items  The input items.
-	 * @param array $config The validated step configuration.
-	 *
-	 * @return array The items, each carrying what was linked under `linked`.
-	 */
-	private function linkEach(array $items, array $config): array {
-		$out = [];
-		foreach ($items as $index => $item) {
-			$json = (array)($item[FlowItems::JSON] ?? []);
-
-			$handoff = trim((string)($config['handoff'] ?? ''));
-			$json['linked'] = match ($handoff) {
-				'' => $this->createAndLink(json: $json, config: $config),
-				default => $this->handOver(json: $json, handoff: $handoff),
-			};
-
-			$out[] = FlowItems::item(json: $json, options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: $index));
-		}
-
-		return $out;
-	}//end linkEach()
-
-	/**
-	 * Run a declared handoff on the item's object.
-	 *
-	 * @param array<string, mixed> $json    The item's record.
-	 * @param string               $handoff The declared handoff key.
-	 *
-	 * @return array<string, mixed> The handoff's answer.
-	 *
-	 * @throws RuntimeException `not-available` when the implementer is absent.
-	 */
-	private function handOver(array $json, string $handoff): array {
-		$subject = $this->subjectOf(json: $json);
-
-		try {
-			return $this->handoffs->execute(
-				register: $subject['register'],
-				schema: $subject['schema'],
-				id: $subject['uuid'],
-				handoffId: $handoff
-			);
-		} catch (HandoffException $e) {
-			throw self::stepFailure(refusal: $e);
-		}
-	}//end handOver()
-
-	/**
-	 * The step failure for a handoff refusal: `not-available` when the implementer is absent,
-	 * otherwise the refusal's own message.
-	 *
-	 * @param HandoffException $refusal The handoff engine's refusal.
-	 *
-	 * @return RuntimeException
-	 */
-	private static function stepFailure(HandoffException $refusal): RuntimeException {
-		$message = $refusal->getMessage();
-		if ($refusal->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
-			$message = self::NOT_AVAILABLE . ': ' . $message;
-		}
-
-		return new RuntimeException($message, 0, $refusal);
-	}//end stepFailure()
-
-	/**
-	 * Create the configured object and write its uuid into the relation.
-	 *
-	 * @param array<string, mixed> $json   The item's record.
-	 * @param array<string, mixed> $config The step configuration.
-	 *
-	 * @return array<string, mixed> The created object.
-	 *
-	 * @throws RuntimeException When the object to link from no longer exists.
-	 */
-	private function createAndLink(array $json, array $config): array {
-		$created = $this->writer->create(json: $json, config: $config);
-
-		$relation = trim((string)($config['relation'] ?? ''));
-		if ($relation !== '') {
-			$subject = $this->subjectOf(json: $json);
-			if ($this->writer->linkInto(sourceUuid: $subject['uuid'], link: new RelationLink(relation: $relation, uuid: $created['uuid'])) === false) {
-				throw new RuntimeException($this->l10n->t('The object to link to no longer exists.'));
-			}
-		}
-
-		return $created['object'];
-	}//end createAndLink()
-
-	/**
-	 * The uuid, register and schema of the object an item is about.
-	 *
-	 * @param array<string, mixed> $json The item's record.
-	 *
-	 * @return array{uuid: string, register: string, schema: string} The subject.
-	 *
-	 * @throws RuntimeException When the item names no object.
-	 */
-	private function subjectOf(array $json): array {
-		$self = (array)($json['@self'] ?? []);
-		$uuid = trim((string)($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? ''))));
-		if ($uuid === '') {
-			throw new RuntimeException($this->l10n->t('The link step could not tell which object the item is.'));
-		}
-
-		return [
-			'uuid' => $uuid,
-			'register' => (string)($self['register'] ?? ''),
-			'schema' => (string)($self['schema'] ?? ''),
-		];
-	}//end subjectOf()
 }//end class

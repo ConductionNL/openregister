@@ -1,7 +1,11 @@
 <?php
 
 /**
- * Reads the audit trail of the object an audit-trail step names, as the run's acting identity.
+ * Reads an object's audit trail as a flow run's acting identity.
+ *
+ * The read half of the audit-trail step: who the run acts as, the RBAC-enforcing
+ * object read that resolves the uuid, and the trail or one entry of it as plain
+ * records. An object or entry that does not resolve fails the step.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,97 +27,76 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use JsonSerializable;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IUser;
 use RuntimeException;
 use Throwable;
 
 /**
- * The trail read of the audit-trail step.
+ * The audit-trail read of an object, bounded by the run's acting identity.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::renderTracked() is the stateless renderer every node uses.
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
-class AuditTrailReader {
+class AuditTrailReader
+{
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects      The RBAC-enforcing object read and the trail read.
-	 * @param FlowNodePresentation      $presentation Translations for the step's refusals.
+	 * @param AuditTrailServices   $services     Object reads (RBAC-enforcing), the audit-trail read and the account lookup.
+	 * @param FlowNodePresentation $presentation Translations for the refusals.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
+		private readonly AuditTrailServices $services,
 		private readonly FlowNodePresentation $presentation,
 	) {
 	}//end __construct()
 
 	/**
-	 * The trail, or the one configured entry, of the object an item names, read as the acting identity.
+	 * The run's acting identity, whose rights bound the read.
 	 *
-	 * @param IUser $owner The acting identity.
-	 * @param array $call  `config`: the step configuration; `json`: the item's record.
+	 * @param array $context Run-level metadata.
 	 *
-	 * @return array The trail as a list of entries, or the one entry.
+	 * @return IUser The acting identity.
 	 *
-	 * @throws RuntimeException When a template does not render, or the object or entry does not resolve.
+	 * @throws RuntimeException When the run names no usable, enabled account.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
-	public function trailOf(IUser $owner, array $call): array {
-		return $this->trailFor(owner: $owner, target: $this->target(call: $call));
-	}//end trailOf()
-
-	/**
-	 * The object, and the entry if one is configured, rendered against one item.
-	 *
-	 * @param array $call `config`: the step configuration; `json`: the item's record.
-	 *
-	 * @return AuditTrailTarget The target of the read.
-	 *
-	 * @throws RuntimeException When a configured template renders empty or leaves a placeholder unresolved.
-	 */
-	private function target(array $call): AuditTrailTarget {
-		$object = $this->render(call: $call, key: 'object');
-		if (trim((string)($call['config']['entry'] ?? '')) === '') {
-			return new AuditTrailTarget(object: $object);
-		}
-
-		return new AuditTrailTarget(
-			object: $object,
-			entry: $this->render(call: $call, key: 'entry')
-		);
-	}//end target()
-
-	/**
-	 * Render a config template against the item, refusing an empty result.
-	 *
-	 * An identifier that renders empty would read a different object than the
-	 * author meant — or none — and report success either way.
-	 *
-	 * @param array  $call `config`: the step configuration; `json`: the item's record.
-	 * @param string $key  The config key holding the template, also named in the message.
-	 *
-	 * @return string The rendered identifier.
-	 *
-	 * @throws RuntimeException When the template renders empty or leaves a placeholder unresolved.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)
-	 */
-	private function render(array $call, string $key): string {
-		$rendered = FlowValueTemplate::renderTracked(value: (string)$call['config'][$key], json: $call['json']);
-		$value    = trim((string)$rendered['value']);
-		if ($rendered['unresolved'] !== [] || $value === '') {
+	public function owner(array $context): IUser {
+		$uid  = $this->runAsUid(context: $context);
+		$user = $this->services->userManager->get($uid);
+		if ($user === null || $user->isEnabled() === false) {
 			throw new RuntimeException(
 				$this->presentation->l10n->t(
-					'The audit-trail step\'s %s could not be rendered from this item.',
-					[$key]
+					'This flow run\'s acting identity "%s" (runAs) is not an enabled user account; the audit-trail read is refused.',
+					[$uid]
 				)
 			);
 		}
 
-		return $value;
-	}//end render()
+		return $user;
+	}//end owner()
+
+	/**
+	 * The uid the run acts as, trimmed.
+	 *
+	 * @param array $context Run-level metadata.
+	 *
+	 * @return string The uid.
+	 *
+	 * @throws RuntimeException When the run names no acting identity.
+	 */
+	private function runAsUid(array $context): string {
+		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
+		if (is_string($uid) === false || trim($uid) === '') {
+			throw new RuntimeException(
+				$this->presentation->l10n->t('This flow run has no acting identity (runAs); an audit-trail read must be attributable.')
+			);
+		}
+
+		return trim($uid);
+	}//end runAsUid()
 
 	/**
 	 * The trail of one object, or one entry of it, read as the acting identity.
@@ -127,7 +110,7 @@ class AuditTrailReader {
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
-	private function trailFor(IUser $owner, AuditTrailTarget $target): array {
+	public function trailFor(IUser $owner, AuditTrailTarget $target): array {
 		$entries = $this->readEntries(owner: $owner, target: $target);
 		if ($target->entry === null) {
 			return $entries;
@@ -158,13 +141,13 @@ class AuditTrailReader {
 	 */
 	private function readEntries(IUser $owner, AuditTrailTarget $target): array {
 		try {
-			$logs = $this->objects->runAs(
+			$logs = $this->services->objects->runAs(
 				$owner,
 				function () use ($target): array {
 					// A lookup, not a person opening the record: read without an audit row.
-					$found = $this->objects->findSilent(id: $target->object);
+					$found = $this->services->objects->findSilent(id: $target->object);
 
-					return $this->objects->getLogs(uuid: (string)$found->getUuid(), filters: $target->filters());
+					return $this->services->objects->getLogs(uuid: (string)$found->getUuid(), filters: $target->filters());
 				}
 			);
 		} catch (Throwable $e) {

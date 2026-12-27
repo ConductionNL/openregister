@@ -37,7 +37,11 @@
 		"objectType: object\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens and are never translated.",
 		"myapp": "Literal example app id shown inside a code sample; an identifier, not prose, so Latvian leaves it as written.",
 		"{property} - {other}": "Two placeholders joined by a hyphen; there is no translatable text in this value at all.",
-		"Id": "Identifier acronym in the casing the source uses; invariant in Latvian, and every finished locale keeps this casing rather than diverging on it alone."
+		"Id": "Identifier acronym in the casing the source uses; invariant in Latvian, and every finished locale keeps this casing rather than diverging on it alone.",
+		"beta": "Release-stage label; written identically in this language.",
+		"JSON Schema URL": "File-format name plus URL initialism; both invariant here.",
+		"Licence": "Latvian \"licence\" is the standard term and is spelled identically.",
+		"Objecttypen API": "Proper name of the Dutch VNG Objecttypen API standard; product and standard names are not translated."
 	},
 	"corrections": {
 		"Add schema titles, descriptions, and register information to provide richer context for search": "Pre-existing formal (jūs) value; corrected to the informal register measured from core lv — see registerEvidence.",
@@ -344,6 +348,9 @@
 		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"External images and content are blocked to protect your privacy.": "REGISTER: formal jūsu -> tavu (#14269 slipped; lv prose is informal)"
+		"External images and content are blocked to protect your privacy.": "REGISTER: formal jūsu -> tavu (#14269 slipped; lv prose is informal)",
+		"Choose a flow export file. You see what the import does before anything is written.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register.",
+		"Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register.",
+		"New draft version {version}. The published version keeps running until you publish the draft.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register."
 	}
 }

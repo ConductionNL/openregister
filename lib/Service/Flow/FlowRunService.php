@@ -82,6 +82,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	private const DEFAULT_MAX_RUNTIME_MINUTES = 60;
 
 	/**
+	 * Minutes a running run must go untouched before cancel treats its process as gone;
+	 * the worker's stale reaper reads the same setting.
+	 */
+	private const DEFAULT_STALE_MINUTES = 15;
+
+	/**
 	 * The notification a flow's owner gets when its schedule is switched off;
 	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED (pinned by a test).
 	 *
@@ -1013,18 +1019,25 @@ class FlowRunService implements FlowRunServiceInterface {
 
 
 	/**
-	 * Cancel a queued or suspended run.
+	 * Cancel a queued or suspended run, or a running run whose process is gone.
+	 *
+	 * Gone means untouched for the instance's `flow_run_stale_minutes` (15 by default).
 	 *
 	 * @param FlowRun $run         The run.
 	 * @param string  $cancelledBy Who cancels it.
 	 *
-	 * @return FlowRun|null The stopped run, or null when it is running or finished.
+	 * @return FlowRun|null The stopped run, or null when it is still running or finished.
 	 *
-	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 * @spec openspec/changes/flow-run-list-and-gone-runs/specs/flow-stale-runs/spec.md
 	 */
 	#[\Override]
 	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
-		return (new FlowRunCancellation(mapper: $this->stores->mapper))->cancel(run: $run, actor: $cancelledBy);
+		$goneMinutes = self::DEFAULT_STALE_MINUTES;
+		if ($this->walk->appConfig !== null) {
+			$goneMinutes = (int)$this->walk->appConfig->getValueString('openregister', 'flow_run_stale_minutes', (string)self::DEFAULT_STALE_MINUTES);
+		}
+
+		return (new FlowRunCancellation(mapper: $this->stores->mapper, goneMinutes: $goneMinutes))->cancel(run: $run, actor: $cancelledBy);
 	}//end cancel()
 
 	/**

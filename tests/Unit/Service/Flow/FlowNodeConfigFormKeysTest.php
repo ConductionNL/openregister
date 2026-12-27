@@ -43,6 +43,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
@@ -53,7 +54,6 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
@@ -224,11 +224,13 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'passesPerRun' => ['number', false, null],
 				'maxSecondsPerRun' => ['number', false, null],
 				'collect' => ['boolean', false, null],
+				'replaySafe' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
+				'keepItems' => ['boolean', false, null],
 			]],
 			'edit fields keeps its field maps in the JSON pane' => [$nodes . 'SetFieldsNode', [
 				'keepOnlySet' => ['boolean', false, null],

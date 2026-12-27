@@ -68,6 +68,9 @@ final class ObjectFileCarrierTest extends TestCase {
 		(new ObjectFileCarrier(files: $files, malwareCheck: $check))->attach('uuid-1', null, 'eicar.com', 'X5O!');
 	}
 
+	/**
+	 * @e2e file-actions::no-scanner-no-upload
+	 */
 	public function testWithoutAScannerNothingIsWritten(): void {
 		$files = $this->createMock(ObjectFilesInterface::class);
 		$files->expects($this->never())->method('addFile');

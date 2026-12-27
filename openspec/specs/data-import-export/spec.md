@@ -137,6 +137,7 @@ When an import completes with errors, the system MUST provide a detailed error r
 - **WHEN** the import completes
 - **THEN** the `errors` array MUST be empty
 - **AND** the response MUST NOT include an `errorReportUrl`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl
 
 ### Requirement: Import MUST support duplicate detection and upsert (idempotent import)
 
@@ -149,6 +150,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **THEN** the 50 matching objects MUST be updated with the CSV data
 - **AND** the remaining 150 rows MUST create new objects
 - **AND** the summary MUST report `created: 150, updated: 50`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testRowsWithAMatchingIdAreUpdatedAndTheRestCreated (a row carrying an existing id reaches the bulk save with that id and lands in `updated`, id-less rows land in `created`, the counts add up to `found`)
 
 #### Scenario: Detect duplicates by unique schema property
 - **GIVEN** schema `medewerkers` with property `personeelsnummer` marked as unique in the schema definition
@@ -170,6 +172,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import processes this row
 - **THEN** the object MUST NOT be updated (no unnecessary write)
 - **AND** the row MUST be counted in the `unchanged` array
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testIdenticalRowsAreCountedUnchangedAndNotWritten (rows the save step reports unchanged land in `unchanged` and in neither `created` nor `updated`)
 
 ### Requirement: Import MUST support progress tracking for large datasets
 
@@ -963,6 +966,7 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** a large import payload is processed
 - **THEN** objects are persisted in bounded chunks (multiple save operations)
 - **AND** the whole payload is not buffered before a single save
+- @e2e exclude a PHP write path with no screen of its own; asserted by phpunit:Service\Import\ImportPreviewServiceTest::testALargeImportIsSavedInBoundedBatches
 
 #### Scenario: Oversized file skips extraction
 
@@ -2068,6 +2072,7 @@ The preview SHALL run as a background job with progress.
 - @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAMigrationIsInspectedBeforeItLands (phpunit)
 
 #### Scenario: a changed file is refused
+@e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAChangedFileIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** a preview taken of one file
 - **WHEN** the write is requested with a different file
