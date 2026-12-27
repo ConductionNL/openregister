@@ -104,32 +104,66 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 			return;
 		}
 
-		$changed = 0;
-		$organisations = 0;
 		try {
-			foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $right) {
-				$answer = $this->specialRights->openToEveryoneInEveryOrganisation(right: $right);
-				$changed += $answer['changed'];
-				$organisations = $answer['organisations'];
-			}
+			[$changed, $organisations] = $this->openEveryRight();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$output->warning('Special rights were not opened in every organisation: ' . $e->getMessage());
+			$this->reportUnfinished(output: $output, error: $e);
 			return;
 		}
 
 		$this->appConfig->setValueBool('openregister', self::DONE_KEY, true);
-
-		$output->info(
-			sprintf(
-				'Wrote "*" (every signed-in user) under %d special right list(s) across %d organisation(s). '
-				. 'Take "*" out of a list to narrow that right to its groups.',
-				$changed,
-				$organisations
-			)
-		);
+		$output->info($this->summary(changed: $changed, organisations: $organisations));
 	}//end run()
+
+	/**
+	 * Open every right that is open by default to everyone, in every organisation.
+	 *
+	 * @return array{0: int, 1: int} The lists written to, and the organisations the last right was opened in.
+	 *
+	 * @throws Throwable When opening a right fails; the rights before it stay open.
+	 */
+	private function openEveryRight(): array {
+		$changed       = 0;
+		$organisations = 0;
+		foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $right) {
+			$answer         = $this->specialRights->openToEveryoneInEveryOrganisation(right: $right);
+			$changed       += $answer['changed'];
+			$organisations  = $answer['organisations'];
+		}
+
+		return [$changed, $organisations];
+	}//end openEveryRight()
+
+	/**
+	 * Log and report a run that did not open every right; the done flag stays unset.
+	 *
+	 * @param IOutput   $output The repair output.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportUnfinished(IOutput $output, Throwable $error): void {
+		$this->logger->warning(
+			message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$output->warning('Special rights were not opened in every organisation: ' . $error->getMessage());
+	}//end reportUnfinished()
+
+	/**
+	 * The line the repair reports after opening the rights.
+	 *
+	 * @param integer $changed       The lists written to.
+	 * @param integer $organisations The organisations.
+	 *
+	 * @return string
+	 */
+	private function summary(int $changed, int $organisations): string {
+		return sprintf(
+			'Wrote "*" (every signed-in user) under %d special right list(s) across %d organisation(s). '
+			. 'Take "*" out of a list to narrow that right to its groups.',
+			$changed,
+			$organisations
+		);
+	}//end summary()
 }//end class
