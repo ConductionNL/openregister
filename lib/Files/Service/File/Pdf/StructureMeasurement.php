@@ -113,13 +113,18 @@ final class StructureMeasurement {
 			);
 		}
 
-		$lossReasons = [];
-		if ($this->tagCountAfter !== $this->tagCountBefore || $this->structureIntactAfter === false) {
-			$lossReasons[] = StructurePreservation::LOSS_REASON_STRUCTTREEROOT_DROPPED;
-		} elseif ($streamsModified > 0) {
-			$lossReasons[] = StructurePreservation::LOSS_REASON_MARKED_CONTENT_BROKEN;
-		}
+		return $this->taggedResult(lossReasons: $this->lossReasons(streamsModified: $streamsModified));
 
+	}//end attest()
+
+	/**
+	 * The result block for a tagged input with preservation requested: preserved when nothing was lost.
+	 *
+	 * @param array<int, string> $lossReasons Machine-readable loss reasons.
+	 *
+	 * @return StructurePreservation The result block.
+	 */
+	private function taggedResult(array $lossReasons): StructurePreservation {
 		return new StructurePreservation(
 			requested: true,
 			preserved: (count($lossReasons) === 0),
@@ -128,7 +133,26 @@ final class StructureMeasurement {
 			lossReasons: $lossReasons
 		);
 
-	}//end attest()
+	}//end taggedResult()
+
+	/**
+	 * Why a tagged input lost its structure: the tree dropped, else marked content broken, else none.
+	 *
+	 * @param int $streamsModified Count of content streams the replacement touched.
+	 *
+	 * @return array<int, string> Machine-readable loss reasons, empty when preserved.
+	 */
+	private function lossReasons(int $streamsModified): array {
+		if ($this->tagCountAfter !== $this->tagCountBefore || $this->structureIntactAfter === false) {
+			return [StructurePreservation::LOSS_REASON_STRUCTTREEROOT_DROPPED];
+		}
+
+		if ($streamsModified > 0) {
+			return [StructurePreservation::LOSS_REASON_MARKED_CONTENT_BROKEN];
+		}
+
+		return [];
+	}//end lossReasons()
 
 	/**
 	 * A not-preserved result block with these counts.

@@ -66,33 +66,60 @@ final class ArchiveContainers {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
 	 */
 	public function openNested(string $path): void {
-		$source = $this->outer->getStream($path);
-		if ($source === false) {
+		$copy = $this->copyOut(path: $path);
+		if ($copy === null) {
 			return;
 		}
-
-		$copy = tempnam(sys_get_temp_dir(), 'or-archive-');
-		if ($copy === false) {
-			fclose($source);
-			return;
-		}
-
-		$this->copies[] = $copy;
-		$target         = fopen($copy, 'w');
-		if ($target === false) {
-			fclose($source);
-			return;
-		}
-
-		stream_copy_to_stream($source, $target);
-		fclose($source);
-		fclose($target);
 
 		$inner = new ZipArchive();
 		if ($inner->open($copy, ZipArchive::RDONLY) === true) {
 			$this->nested[$path] = $inner;
 		}
 	}//end openNested()
+
+	/**
+	 * Copy a member of the outer archive to a temporary file, remembered for clean-up.
+	 *
+	 * @param string $path The member's listed path.
+	 *
+	 * @return string|null The temporary file, or null when the member or the file could not be opened.
+	 */
+	private function copyOut(string $path): ?string {
+		$source = $this->outer->getStream($path);
+		if ($source === false) {
+			return null;
+		}
+
+		$copy = $this->writeTemporary(source: $source);
+		fclose($source);
+
+		return $copy;
+	}//end copyOut()
+
+	/**
+	 * Write a stream to a new temporary file, remembered for clean-up.
+	 *
+	 * @param resource $source The open member stream; the caller closes it.
+	 *
+	 * @return string|null The temporary file, or null when it could not be created or opened.
+	 */
+	private function writeTemporary($source): ?string {
+		$copy = tempnam(sys_get_temp_dir(), 'or-archive-');
+		if ($copy === false) {
+			return null;
+		}
+
+		$this->copies[] = $copy;
+		$target         = fopen($copy, 'w');
+		if ($target === false) {
+			return null;
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($target);
+
+		return $copy;
+	}//end writeTemporary()
 
 	/**
 	 * The bytes of a listed member.

@@ -106,21 +106,29 @@ class NoteTriggerContext {
 			return [];
 		}
 
-		return array_values(
-			array_filter(
-				$uids,
-				static function (string $uid) use ($audience, $groups): bool {
-					foreach ($audience as $group) {
-						if ($groups->isInGroup($uid, $group) === true) {
-							return true;
-						}
-					}
+		$inAudience = static fn (string $uid): bool => self::inAnyGroup(groups: $groups, uid: $uid, audience: $audience);
 
-					return false;
-				}
-			)
-		);
+		return array_values(array_filter($uids, $inAudience));
 	}//end withinAudience()
+
+	/**
+	 * Whether the user is in at least one of the audience's groups.
+	 *
+	 * @param IGroupManager      $groups   The group manager.
+	 * @param string             $uid      The user.
+	 * @param array<int, string> $audience The note's groups.
+	 *
+	 * @return bool
+	 */
+	private static function inAnyGroup(IGroupManager $groups, string $uid, array $audience): bool {
+		foreach ($audience as $group) {
+			if ($groups->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inAnyGroup()
 
 	/**
 	 * The groups a stored note is for; none when it names none or cannot be read.
