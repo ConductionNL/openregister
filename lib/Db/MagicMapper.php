@@ -8635,47 +8635,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end discoverMagicTables()
 
 	/**
-	 * Find all soft-deleted objects across ALL magic tables.
+	 * Find the soft-deleted objects of every magic table the caller may read, newest first.
 	 *
 	 * Objects live in per-register/schema magic tables, so there is no single
 	 * table to query for `/api/deleted`. This scans every magic table for rows
-	 * whose `_deleted` marker is set and returns them newest-first. Replaces the
-	 * broken register/schema-less `searchObjectsPaginated()` path which always
-	 * fell through to an empty result.
-	 *
-	 * Each table is narrowed IN THE QUERY to the rows the caller may read, with
-	 * the same organisation and RBAC filters the object list applies
-	 * ({@see MagicSearchHandler::applyAccessControlToQuery()}), so a trashed
-	 * object is never shown to someone who could not read it before it was
-	 * deleted, and the total the count answers matches the pages this returns
-	 * (openregister#4078). A table whose schema cannot be resolved is skipped:
-	 * whether the caller may read it cannot be answered, and the answer is no.
-	 *
-	 * @param int|null $limit Maximum rows to return.
-	 * @param int|null $offset Rows to skip (pagination).
-	 * @param bool $_rbac Apply the schema's read rules for the caller (false only for an admin or system caller).
-	 * @param bool $_multitenancy Apply the organisation boundary for the caller.
-	 * @param DeletedFilter|null $filter Only this register, schema and deletion window; null reads the whole bin.
-	 *
-	 * @return ObjectEntity[] Soft-deleted objects across all magic tables.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
-	 */
-	#[\Override]
-	public function findDeletedAcrossAllMagicTables(
-		?int $limit = null,
-		?int $offset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		?DeletedFilter $filter = null,
-	): array {
-		$page = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset);
-		return $this->findDeletedAcross(page: $page, _rbac: $_rbac, _multitenancy: $_multitenancy, filter: $filter);
-	}//end findDeletedAcrossAllMagicTables()
-
-	/**
-	 * Find the soft-deleted objects of every magic table the caller may read, newest first (see findDeletedAcrossAllMagicTables()).
+	 * whose `_deleted` marker is set. Each table is narrowed IN THE QUERY to the
+	 * rows the caller may read, with the same organisation and RBAC filters the
+	 * object list applies ({@see MagicSearchHandler::applyAccessControlToQuery()}),
+	 * so a trashed object is never shown to someone who could not read it before
+	 * it was deleted, and the total the count answers matches the pages this
+	 * returns (openregister#4078). A table whose schema cannot be resolved is
+	 * skipped: whether the caller may read it cannot be answered, and the answer is no.
 	 *
 	 * @param ListQuery $page          The limit (unbounded for all) and offset, applied after the merge.
 	 * @param bool      $_rbac         Whether to apply RBAC.
@@ -8688,6 +8658,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
+	#[\Override]
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
 		return $this->newestFirstPage(
 			items: $this->deletedItemsAcross(access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy], filter: ($filter ?? new DeletedFilter())),
@@ -8698,7 +8669,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * One page of the soft-deleted objects the caller may read, with how many there are in all, from one walk.
 	 *
-	 * The page is exactly what findDeletedAcrossAllMagicTables() answers. The
+	 * The page is exactly what findDeletedAcross() answers. The
 	 * total is the number of objects that walk found before it took the page,
 	 * so it never counts a row the listing would not return; the trash list
 	 * reads both with one scan of the magic tables instead of two.
@@ -8768,7 +8739,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->scanDeletedRows(scan: $scan, filter: $filter);
 		} catch (\Exception $e) {
 			$this->logger->debug(
-				message: '[MagicMapper] findDeletedAcrossAllMagicTables: skipping table',
+				message: '[MagicMapper] findDeletedAcross: skipping table',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scan->bareName(), 'error' => $e->getMessage()]
 			);
 			return [];
@@ -9201,7 +9172,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Count all soft-deleted objects across ALL magic tables.
 	 *
-	 * Narrowed per table exactly as {@see findDeletedAcrossAllMagicTables()}
+	 * Narrowed per table exactly as {@see findDeletedAcross()}
 	 * is, so the total never counts a row the listing would not return.
 	 *
 	 * @param bool $_rbac Apply the schema's read rules for the caller (false only for an admin or system caller).
