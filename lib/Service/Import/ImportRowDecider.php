@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use Throwable;
 
 /**
@@ -223,12 +225,12 @@ final class ImportRowDecider {
 	 */
 	private function provenanceCandidates(ImportRowFrame $frame): array {
 		if ($this->matching->provenance === null) {
-			throw new MatchLookupFailedException('The provenance ledger is not available.');
+			throw new MatchLookupFailedException(message: 'The provenance ledger is not available.');
 		}
 
 		$candidates = $this->matching->provenance->candidatesFor(preview: $frame->run->preview, provenance: $frame->provenance);
 		if ($candidates === null) {
-			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+			throw new MatchLookupFailedException(message: 'The match key @provenance needs a migration record with a provider and a source identifier.');
 		}
 
 		return $candidates;

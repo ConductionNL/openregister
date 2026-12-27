@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Fires due calendar moments through the run queue.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarService {
 
@@ -107,7 +107,7 @@ class FlowCalendarService {
 	 *
 	 * @return list<string> The runs queued.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-reminder-a-month-before-the-contract-ends
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-reminder-a-month-before-the-contract-ends
 	 */
 	public function fireDue(DateTimeInterface $now): array {
 		$enabled = $this->noteEnabling(now: $now);
@@ -151,7 +151,7 @@ class FlowCalendarService {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function skippedBeforeEnabling(string $flowUuid, string $nodeId): int {
 		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . self::key(flowUuid: $flowUuid, nodeId: $nodeId), '0');

@@ -1,0 +1,36 @@
+{
+  "change": "flow-object-read-pages",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17007,
+  "feature_branch": "feature/17007/flow-object-read-pages",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `paged` config key, form field and boolean validation on `openregister.object-read`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Offset = `iteration.index * limit` on a paged read; 0 otherwise. `ObjectReadQuery` carries it to `findAll`.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 A paged read starts at its pass; an unpaged read ignores the pass; a non-boolean flag is refused.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 Fifty thousand synthetic objects are read one page of 100 at a time (501 calls, at most 100 items per call).",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 integriq `atlassian-jira-tempo`: `jira-reconcile` and `tempo-reconcile` page the stored objects (lane iafc-reconcile-chunked).",
+      "status": "pending"
+    }
+  ]
+}

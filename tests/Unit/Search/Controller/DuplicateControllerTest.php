@@ -145,6 +145,9 @@ class DuplicateControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testIndexPassesThresholdThrough()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-pagination-over-candidate-pairs
+	 */
 	public function testIndexPaginatesCandidatePairs(): void {
 		$this->request->method('getParam')->willReturnMap(
 			[

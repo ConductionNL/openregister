@@ -1,0 +1,86 @@
+{
+  "change": "consolidate-organisation-on-or",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16996,
+  "feature_branch": "feature/16996/consolidate-organisation-on-or",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Add the identity facet columns (`type`, `summary`, `oin`, `tooi`,",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Add the relationship facet columns (`registration_status`,",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Add the missing tenancy columns (`groups`, `storage_quota`,",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 Add the `oin` and `merged_into` indexes.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 Keep every step additive and re-runnable (`hasColumn` / `hasIndex`).",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.1 Declare the facet properties with their accessors.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.2 Key `_fieldTypes` by PROPERTY name so the declared casts execute.",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.3 Add `isMerged()` and include the facets in `jsonSerialize()`.",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "3.1 Implement `OrganisationMapper::resolveMergeTarget()` — bounded,",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "3.2 Implement `findByUuidFollowingMerge()` as the read counterpart.",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "3.3 Call the resolver from the live tenant-resolution path. Both entries",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.1 Pin the field-type keys by property name.",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "4.2 Prove `fromRow()` hydrates the datetime columns into `DateTime` —",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "5.1 DECIDED and built: `openregister:organisations:adopt`. The uuid is",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "5.2 Point the leaf apps at the OR organisation, then retire their",
+      "status": "pending"
+    }
+  ]
+}
