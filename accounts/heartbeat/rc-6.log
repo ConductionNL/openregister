@@ -175,3 +175,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T12:11:05Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T12:51:08Z rc-6 end ConductionNL/larpinq#1453 eleven coverage slices (PRs 1518-1521, 1528-1532, 1534, 1536), story larpinq#1533; accepted integriq 5518/5519/5521 and larpinq 1531; reviewed and approved openregister 18747/18759/18760, portaliq 5585, stackiq 3275, planninq 1817, larpinq 1523, versioniq 1281/1282/1283, keepiq 2635, opencatalogi 4001, pipelinq 6113/6115/6123; fixed and handed back pipelinq 6102
 - 2026-12-27T12:51:08Z rc-6 run-end 40m reason:other: ladder worked, review queue empty, eleven coverage slices opened and the clock budget used stories:ConductionNL/larpinq#1453
+- 2026-12-27T12:53:33Z rc-6 end additional reviews approved: planninq 1823, 1824; larpinq#1531 accepted
+- 2026-12-27T12:53:33Z rc-6 run-end 43m reason:other: review queue empty after the last review; eleven coverage slices opened and 19 reviews posted stories:ConductionNL/larpinq#1453
