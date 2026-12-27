@@ -254,6 +254,8 @@ final class BagAddressRecord {
 	 * @param mixed $value The value.
 	 *
 	 * @return string|null The text.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function text(mixed $value): ?string {
 		if (is_scalar($value) === false) {

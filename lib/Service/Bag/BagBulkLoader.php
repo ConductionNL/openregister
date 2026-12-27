@@ -350,7 +350,8 @@ class BagBulkLoader {
 	 */
 	private static function sameAddress(array $stored, array $address): bool {
 		foreach (self::PROPERTIES as $property) {
-			if ((string) BagAddressRecord::text(value: ($stored[$property] ?? null)) !== (string) BagAddressRecord::text(value: ($address[$property] ?? null))) {
+			$was = (string) BagAddressRecord::text(value: ($stored[$property] ?? null));
+			if ($was !== (string) BagAddressRecord::text(value: ($address[$property] ?? null))) {
 				return false;
 			}
 		}
