@@ -20,9 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Confidentiality;
 
-use DateTimeImmutable;
 use DateTimeInterface;
-use Throwable;
 
 /**
  * Turns an `x-openregister-confidentiality` block into read conditions.
@@ -286,7 +284,7 @@ final class ConfidentialityRule {
 			return false;
 		}
 
-		$releaseAt = self::moment(value: ($object[$this->releaseAtProperty] ?? null));
+		$releaseAt = (new ReleaseMoment())->of(value: ($object[$this->releaseAtProperty] ?? null));
 		if ($releaseAt === null) {
 			return false;
 		}
@@ -294,24 +292,6 @@ final class ConfidentialityRule {
 		return $releaseAt <= $now;
 	}//end isReleased()
 
-	/**
-	 * A stored release moment as a date; null when it is missing, blank or not a date.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return DateTimeImmutable|null The moment.
-	 */
-	private static function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end moment()
 
 	/**
 	 * The object's tier value, null when it carries none.
