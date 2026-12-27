@@ -1478,13 +1478,9 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
-		$url = $this->postedSourceUrl(data: $this->request->getParams());
-		$fetched = $this->urlSource()->fetch(url: $url, fileName: $posted->fileName);
+		$fetched = $this->urlSource()->fetch(url: $this->postedSourceUrl(data: $this->request->getParams()), fileName: $posted->fileName);
 		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
-		$file = $this->fileService->addFile(
-			target: new FileTarget(object: $object),
-			upload: new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags)
-		);
+		$file    = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $this->fetchedUpload(posted: $posted, fetched: $fetched));
 		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->guards->access->fileAuditHandler?->logFileAction(
@@ -1497,6 +1493,18 @@ class FilesController extends Controller {
 		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
+
+	/**
+	 * The upload of a fetched file: the posted name, share and tags with the fetched bytes.
+	 *
+	 * @param FileUpload  $posted  What was posted, its content not used.
+	 * @param FetchedFile $fetched The fetched file.
+	 *
+	 * @return FileUpload The upload to store.
+	 */
+	private function fetchedUpload(FileUpload $posted, FetchedFile $fetched): FileUpload {
+		return new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags);
+	}//end fetchedUpload()
 
 	/**
 	 * The URL file source, when this instance can fetch files from a URL.
