@@ -54,6 +54,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiVersion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\UploadCeilingInterface;
+use OCA\OpenRegister\Support\PhpSizeShorthand;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\IAppConfig;
@@ -65,18 +67,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service\ApiVersion
  */
-class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
-
-	/**
-	 * The bytes a PHP shorthand size suffix stands for (no suffix: bytes).
-	 *
-	 * @var array<string, int>
-	 */
-	private const BYTE_MULTIPLIERS = [
-		'k' => 1024,
-		'm' => (1024 * 1024),
-		'g' => (1024 * 1024 * 1024),
-	];
+class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface, UploadCeilingInterface {
 
 	/**
 	 * The app the operational switches live under.
@@ -264,7 +255,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	}//end uploadCeilingBytes()
 
 	/**
-	 * Parse a PHP size shorthand such as `512M` into bytes.
+	 * Parse a PHP size shorthand such as `512M` into bytes; the Kernel PhpSizeShorthand does it.
 	 *
 	 * @param string $value The directive value.
 	 *
@@ -273,18 +264,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
 	public static function toBytes(string $value): ?int {
-		$trimmed = trim($value);
-		if ($trimmed === '') {
-			return null;
-		}
-
-		$matched = [];
-		if (preg_match('/^(-?[0-9]+)\s*([KMGkmg]?)/', $trimmed, $matched) !== 1) {
-			return null;
-		}
-
-		return ((int)$matched[1] * (self::BYTE_MULTIPLIERS[strtolower($matched[2])] ?? 1));
-
+		return PhpSizeShorthand::toBytes(value: $value);
 	}//end toBytes()
 
 	/**

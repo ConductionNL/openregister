@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "d76278e4f92c",
+ "generated_on": "c3ae72fc14cf",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -437,7 +437,6 @@
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/DangerousFileExtensions.php",
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/ExecutableContentDetector.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Db/EntityRelation.php",
-  "lib/Service/File/UrlFileSource.php -> lib/Service/ApiVersion/ApiCapabilitiesService.php",
   "lib/Service/FileService.php -> lib/Service/File/FolderAccessCheck.php",
   "lib/Service/FileService.php -> lib/Service/File/ObjectFolderOptions.php",
   "lib/Service/Flow/FlowConsentParking.php -> lib/Service/Delegation/DelegationService.php",
@@ -456,7 +455,6 @@
   "lib/Service/Form/FormSubmitKeeping.php -> lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Form/FormSubmitRefusals.php -> lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php -> lib/Db/MagicMapper/MagicObjectSearchInterface.php",
-  "lib/Service/Hardening/HardeningReportService.php -> lib/Service/ApiVersion/ApiCapabilitiesService.php",
   "lib/Service/Import/ImportValueCaster.php -> lib/Db/ObjectHandling.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingRead.php",

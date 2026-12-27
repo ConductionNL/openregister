@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Support\PhpSizeShorthand;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use Psr\Log\LoggerInterface;
@@ -165,7 +165,7 @@ class UrlFileSource {
 	public static function ceilingBytes(): int {
 		$candidates = [];
 		foreach (['upload_max_filesize', 'post_max_size'] as $directive) {
-			$bytes = ApiCapabilitiesService::toBytes(value: (string)ini_get($directive));
+			$bytes = PhpSizeShorthand::toBytes(value: (string)ini_get($directive));
 			if ($bytes !== null && $bytes > 0) {
 				$candidates[] = $bytes;
 			}

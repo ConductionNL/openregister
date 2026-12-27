@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Five callers outside Core reach Core through a Kernel port instead of naming a Core class.
+ * Seven callers outside Core reach Core through a Kernel port instead of naming a Core class.
  *
  * - The view alert sweep (Search) parses an alert through ViewAlertsInterface and
  *   holds it as ViewAlertInterface, so it no longer names Core's ViewAlert.
@@ -9,6 +9,9 @@
  *   which Core's RetentionClockService implements and is bound to.
  * - The URL file fetcher (Files) checks an address with the Kernel SafeFetchUrl
  *   guard that SecurityService only delegated to.
+ * - The URL file source (Files) parses size shorthands with the Kernel
+ *   PhpSizeShorthand, and the hardening report (Compliance) reads the upload
+ *   ceiling through UploadCeilingInterface.
  * - The audit row writer (Compliance) owns its sealed-window size instead of
  *   reading it off Core's RevealFlusher, which never used it.
  * - The required-when write listener (Processes) asks RequiredWhenRefusalsInterface,
@@ -57,6 +60,8 @@ final class CoreCallersOnKernelPortsTest extends TestCase {
 			'AvgRetentionService' => ['lib/Service/AvgRetentionService.php', 'OCA\\OpenRegister\\Service\\Deletion\\RetentionClockService'],
 			'UrlFileFetcher' => ['lib/Service/File/UrlFileFetcher.php', 'OCA\\OpenRegister\\Service\\SecurityService'],
 			'RequiredWhenListener' => ['lib/Listener/RequiredWhenListener.php', 'OCA\\OpenRegister\\Service\\Schemas\\RequiredWhenDeclaration'],
+			'UrlFileSource' => ['lib/Service/File/UrlFileSource.php', 'OCA\\OpenRegister\\Service\\ApiVersion\\ApiCapabilitiesService'],
+			'HardeningReportService' => ['lib/Service/Hardening/HardeningReportService.php', 'OCA\\OpenRegister\\Service\\ApiVersion\\ApiCapabilitiesService'],
 			'AuditRowWriter' => ['lib/Service/Rbac/AuditRowWriter.php', 'OCA\\OpenRegister\\Service\\Rbac\\RevealFlusher'],
 		];
 	}//end callers()
@@ -108,6 +113,23 @@ final class CoreCallersOnKernelPortsTest extends TestCase {
 			actual: CoreServiceBindings::BINDINGS[RequiredWhenRefusalsInterface::class] ?? null
 		);
 	}//end testTheRequiredWhenPortIsBoundToCoresImplementation()
+
+	/**
+	 * The upload ceiling port is bound to the API capabilities, and the Kernel size parser reads shorthands.
+	 *
+	 * @return void
+	 */
+	public function testTheUploadCeilingPortAndTheSizeParser(): void {
+		$this->assertSame(
+			expected: \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class,
+			actual: CoreServiceBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\UploadCeilingInterface::class] ?? null
+		);
+		$this->assertSame(expected: (512 * 1024 * 1024), actual: \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes(value: '512M'));
+		$this->assertSame(expected: 2048, actual: \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes(value: '2k'));
+		$this->assertSame(expected: 100, actual: \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes(value: '100'));
+		$this->assertNull(actual: \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes(value: ''));
+		$this->assertNull(actual: \OCA\OpenRegister\Support\PhpSizeShorthand::toBytes(value: 'none'));
+	}//end testTheUploadCeilingPortAndTheSizeParser()
 
 	/**
 	 * The alert port answers isDue the way Core's alert does: never evaluated, or the interval passed.
