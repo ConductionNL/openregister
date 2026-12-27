@@ -462,19 +462,25 @@ class MagicSearchHandler {
 	/**
 	 * Constructor for MagicSearchHandler
 	 *
-	 * @param MagicSearchCore          $core     The connection, logger and value converters
-	 * @param MagicSearchAccess        $access   What limits the search to the rows the caller may see
-	 * @param MagicSearchColumns|null  $columns  Languages, metadata columns and the property search profile;
-	 *                                           none sorts and matches without them
-	 * @param MagicSearchSettings|null $settings Accent folding, stemmed text search and the probe cache;
-	 *                                           none folds wherever the database can and probes every request
+	 * @param MagicSearchCore                $core                 The connection, logger and value converters
+	 * @param MagicSearchAccess              $access               What limits the search to the rows the caller may see
+	 * @param MagicSearchColumns|null        $columns              Languages, metadata columns and the property search
+	 *                                                             profile; none sorts and matches without them
+	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
+	 *                                                             cache; none folds wherever the database can and
+	 *                                                             probes every request
+	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
+	 *                                                             reads, so both share one state; none creates them
+	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
+		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
+		$this->organisationBoundary = $organisationBoundary;
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1309,10 +1315,11 @@ class MagicSearchHandler {
 	/**
 	 * The organisation boundary decisions this handler's reads take.
 	 *
-	 * MagicMapper and the aggregation runner ask it the same questions the
-	 * handler's own SQL is built from, so both read one decision.
+	 * The handler's own SQL is built from these decisions. MagicMapper
+	 * creates the rules and passes them in, so it reads the same decision
+	 * without going through this handler.
 	 *
-	 * @return OrganisationBoundaryRules The rules, created on first use.
+	 * @return OrganisationBoundaryRules The rules, given or created on first use.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
