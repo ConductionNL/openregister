@@ -130,7 +130,7 @@ class RowsPdfSection {
 			return var_export($value, true);
 		}
 
-		if (is_array($value) === true && array_is_list($value) === true) {
+		if (self::isList(value: $value) === true) {
 			return implode(', ', array_map(fn (mixed $item): string => (string) $this->cellText(value: $item), $value));
 		}
 
@@ -140,6 +140,17 @@ class RowsPdfSection {
 
 		return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 	}//end cellText()
+
+	/**
+	 * Whether a cell value is a list, which prints as its entries joined by commas.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return bool
+	 */
+	private static function isList(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === true;
+	}//end isList()
 
 	/**
 	 * The value a row holds for a column key
