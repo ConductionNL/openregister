@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Import;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCP\BackgroundJob\IJobList;
+use InvalidArgumentException;
 
 /**
  * Opens a base import job and puts it on the background runner.
