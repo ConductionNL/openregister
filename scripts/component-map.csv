@@ -6443,6 +6443,7 @@ Service/Rbac/SchemaAuthorizationRules.php,,Service,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ConsentPropertyWrite.php,,Kernel,,,,,Core
 Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
