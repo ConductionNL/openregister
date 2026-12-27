@@ -155,7 +155,7 @@ class DashboardService {
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
-		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
+		if ($this->pairsCoverTheWholeScope(scope: $scope) === true) {
 			return $this->sumAuditPairs(keep: static fn (): bool => true);
 		}
 
@@ -163,19 +163,44 @@ class DashboardService {
 			return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $scope));
 		}
 
-		$perSchema = ($this->auditPairTotals[(string) $scope->registerId] ?? []);
-		if ($scope->schemaId !== null) {
-			return ($perSchema[(string) $scope->schemaId] ?? self::ZERO_TOTALS);
+		return self::registerTotals(perSchema: ($this->auditPairTotals[(string) $scope->registerId] ?? []), schemaId: $scope->schemaId);
+	}//end auditTotals()
+
+	/**
+	 * Whether the grouped pair totals cover every pair and the scope asks for all of them.
+	 *
+	 * @param AuditStatisticsScope $scope The scope.
+	 *
+	 * @return bool
+	 */
+	private function pairsCoverTheWholeScope(AuditStatisticsScope $scope): bool {
+		return $this->auditPairTotals !== null
+			&& $this->auditPairsCoverAll === true
+			&& $scope->registerId === null
+			&& $scope->schemaId === null;
+	}//end pairsCoverTheWholeScope()
+
+	/**
+	 * One register's totals from its per-schema pair totals: one schema's, or the sum over all its schemas.
+	 *
+	 * @param array<string, array{total: int, size: int}> $perSchema The register's totals per schema id.
+	 * @param int|null                                    $schemaId  The schema asked for, or null for all.
+	 *
+	 * @return array{total: int, size: int}
+	 */
+	private static function registerTotals(array $perSchema, int|null $schemaId): array {
+		if ($schemaId !== null) {
+			return ($perSchema[(string) $schemaId] ?? self::ZERO_TOTALS);
 		}
 
 		$totals = self::ZERO_TOTALS;
 		foreach ($perSchema as $pair) {
 			$totals['total'] += $pair['total'];
-			$totals['size'] += $pair['size'];
+			$totals['size']  += $pair['size'];
 		}
 
 		return $totals;
-	}//end auditTotals()
+	}//end registerTotals()
 
 	/**
 	 * Read the audit totals of every stored pair in one grouped query, which then
