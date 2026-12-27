@@ -133,3 +133,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-27T04:04:18Z ag-6 run-end 15m reason:account week usage 96% and PAT expires today, stopped after reviews and one slice stories:ConductionNL/planninq#1741
 - 2026-12-27T04:03:01Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T04:21:04Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T04:21:16Z ag-1 budget-stop n/a/98
+- 2026-12-27T04:21:16Z ag-1 run-end 1m reason:other: budget-stop, account week usage 98% stories:none
