@@ -140,11 +140,11 @@ class LogServiceAccessGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function tableAnswers(mixed $withDeleted, mixed $liveOnly): void {
-		$this->objectMapper->method('findInRegisterSchemaTable')->willReturnCallback(
+		$this->objectMapper->method('findInTable')->willReturnCallback(
 			function (...$args) use ($withDeleted, $liveOnly): ObjectEntity {
-				$this->calls[] = ['table', [$args[0], $args[3], $args[4], $args[5]]];
+				$this->calls[] = ['table', [$args[1]->identifier, $args[2], $args[3], $args[1]->includeDeleted]];
 				$answer = $liveOnly;
-				if ($args[5] === true) {
+				if ($args[1]->includeDeleted === true) {
 					$answer = $withDeleted;
 				}
 
@@ -273,7 +273,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 	 */
 	public function testMissingRegisterFallsBackToCrossTableLookup(): void {
 		$this->registerMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
-		$this->objectMapper->expects($this->never())->method('findInRegisterSchemaTable');
+		$this->objectMapper->expects($this->never())->method('findInTable');
 		$this->objectMapper->expects($this->once())->method('findAcross')
 			->willReturnCallback(function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
 				$this->assertSame(['old-1', true, false, false, null], [$find->identifier, $find->includeDeleted, $_rbac, $_multitenancy, $find->registerIdScope]);
@@ -309,7 +309,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 	public function testOtherScopeFailurePropagatesWithoutFallback(): void {
 		$this->registerMapper->method('find')->willThrowException(new RuntimeException('db down'));
 		$this->objectMapper->expects($this->never())->method('findAcross');
-		$this->objectMapper->expects($this->never())->method('findInRegisterSchemaTable');
+		$this->objectMapper->expects($this->never())->method('findInTable');
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
 
 		$this->expectException(RuntimeException::class);

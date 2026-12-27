@@ -243,7 +243,7 @@ final class LockHandlerAccessGoldenTest extends TestCase {
 		$magic->method('findAcross')->willReturn(
 			['object' => $object, 'register' => new Register(), 'schema' => new Schema()]
 		);
-		$magic->method('unlockObjectEntity')->willReturn($object);
+		$magic->method('unlockIn')->willReturn($object);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn ($uid): bool => $uid === self::ADMIN);

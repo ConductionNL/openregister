@@ -296,6 +296,15 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	/**
 	 * One palette entry: the node's metadata, role, taxonomy and config surface.
 	 *
+	 * The keys keep their order: id, displayName, description, icon, role,
+	 * kind, category, aliases, requiresRight, then the config surface. Role,
+	 * kind and category come from the taxonomy resolver and are always present.
+	 * `aliases` are the ids that used to mean this node: an editor resolving a
+	 * stored flow looks its types up here, so without them a flow saved before
+	 * a rename shows a raw type id where its name should be. `requiresRight` is
+	 * the right an author needs to place the step, or null; it is advice only,
+	 * as FlowNodeRightsGuard applies the administrator's map and checks every save.
+	 *
 	 * @param IFlowNode  $node The node.
 	 * @param int|string $id   Its type id, as the catalogue keys it.
 	 *
@@ -304,43 +313,16 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 * @throws \Throwable Whatever the node's metadata throws; palette() drops and logs that node.
 	 */
 	private function paletteEntry(IFlowNode $node, int|string $id): array {
-		$entry = [
-			'id' => $id,
-			'displayName' => $node->getDisplayName(),
-			'description' => $node->getDescription(),
-			'icon' => $this->iconFor(node: $node, type: $id),
-			// ALWAYS present, and always one of trigger/step/end. An
-			// editor that had to infer this fell back to matching the
-			// id against a naming convention, which mis-labels every
-			// node another app contributes under a name that does not
-			// fit the pattern. The engine knows; it says so.
-			'role' => $this->taxonomy->roleOf(node: $node),
-			// ALWAYS present, both of them, defaulted here rather than
-			// on the interface. 43 of 64 step types on a measured
-			// instance come from other repositories on their own
-			// release cycles, so a required declaration would mean
-			// either breaking those apps or guessing their semantics —
-			// and a guessed `serviceTask` in a BPMN export is a wrong
-			// answer wearing the appearance of a right one. An honest
-			// `other` in the palette is visible and gets fixed.
-			'kind' => $this->taxonomy->kindOf(node: $node),
-			'category' => $this->taxonomy->categoryOf(node: $node),
-			// Ids that used to mean this node. An editor resolving a
-			// STORED flow looks its types up in this catalogue, so
-			// without the aliases a flow saved before a rename shows a
-			// raw type id where its name should be — the engine
-			// resolves it perfectly well through RENAMED and only the
-			// display breaks, which is the sort of half-failure nobody
-			// files. Published rather than duplicated in each editor,
-			// so the map has one home.
-			'aliases' => $this->aliasesFor(type: $id),
-			// The right an author needs to place this step, as the node
-			// declares it for a step with no configuration; null when it
-			// needs none. The administrator's map and the caller's `locked`
-			// are applied by FlowNodeRightsGuard, which also checks every
-			// save, so this is advice and never the control.
-			'requiresRight' => $this->requiredRightOf(node: $node),
-		];
+		$entry = array_merge(
+			[
+				'id' => $id,
+				'displayName' => $node->getDisplayName(),
+				'description' => $node->getDescription(),
+				'icon' => $this->iconFor(node: $node, type: $id),
+			],
+			$this->taxonomy->entryOf(node: $node),
+			['aliases' => $this->aliasesFor(type: $id), 'requiresRight' => $this->requiredRightOf(node: $node)]
+		);
 
 		return $this->withConfigSurface(node: $node, entry: $entry);
 	}//end paletteEntry()

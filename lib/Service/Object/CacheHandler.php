@@ -468,7 +468,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Resolve which organisations' names the current caller may see (SEC-CTRL-2 step 2).
 	 *
-	 * Mirrors Db\MultiTenancyTrait::applyOrganisationFilter() so a name is never
+	 * Mirrors Db\MultiTenancyTrait::applyOrganisationScope() so a name is never
 	 * resolvable for an object the caller could not have read in the first place:
 	 *
 	 * - multitenancy switched off in config  -> unrestricted (null)
@@ -1023,7 +1023,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function findForPreload(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
+	private function findForPreload(array $identifiers, int|null $registerId, array|null $schemaIds = null): array {
 		if ($schemaIds === null || $schemaIds === []) {
 			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
 		}

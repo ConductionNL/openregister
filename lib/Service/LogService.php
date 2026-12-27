@@ -284,7 +284,7 @@ class LogService {
 	/**
 	 * The object whose history is asked for, looked up within the register and schema of the route.
 	 *
-	 * The lookup is the one the object routes use (`MagicMapper::findInRegisterSchemaTable()`):
+	 * The lookup is the one the object routes use (`MagicMapper::findInTable()`):
 	 * an id, uuid or slug of THIS register and schema, an exact id/uuid match winning over a
 	 * slug, a slug two objects hold refused as ambiguous. Before #4037 the history was looked
 	 * up across all tables and the register/schema check was swallowed, so a slug URL could

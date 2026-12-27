@@ -36,6 +36,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\RunLockRegistry
@@ -120,8 +122,8 @@ final class RunLockRegistryReleaseTraceTest extends TestCase {
 		$this->magic->expects($this->once())->method('findAcross')
 			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'o-1' && $find->includeDeleted === true), false, false)
 			->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')
-			->with($object, $register, $schema, null, true)
+		$this->magic->expects($this->once())->method('unlockIn')
+			->with(new RegisterSchema($register, $schema), new MagicObjectUnlock($object, null, true))
 			->willReturn($after);
 		$this->audit->expects($this->once())->method('recordChange')->with(
 			$this->callback(

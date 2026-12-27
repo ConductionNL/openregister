@@ -215,7 +215,7 @@ class RunLockRegistryFailureTest extends TestCase {
 		$this->registry->method('findByRun')->with('r-1')->willReturn([$this->row(run: 'r-1', object: 'o-1')]);
 		$this->registry->expects($this->once())->method('forgetRun')->with('r-1');
 		$this->magic->method('findAcross')->willThrowException(new RuntimeException('no table'));
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->logger->expects($this->once())->method('warning')->with('[RunLockRegistry] Could not release a run lock');
 
 		$this->assertSame(0, $this->locks()->releaseRunLocks(runUuid: 'r-1'));
