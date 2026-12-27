@@ -252,7 +252,6 @@
   "lib/Db/DecisionMetadataChange.php -> lib/Db/EntityRelation.php",
   "lib/Db/DecisionMetadataEdit.php -> lib/Db/EntityRelation.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/EntityRelation.php",
-  "lib/Db/FeedbackMapper.php -> lib/Notifications/Db/Message.php",
   "lib/Db/PlatformMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/ProcessesMapperBindings.php -> lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/ProcessesMapperRegistrar.php -> lib/Db/DbRegistrar.php",
