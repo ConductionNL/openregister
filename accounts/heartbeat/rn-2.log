@@ -153,3 +153,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:48:13Z rn-2 run-end 15m reason:other: slow tools, closed-then-reopened openregister#17699 after misreading duplicate; no builds or reviews completed stories:ConductionNL/openregister#17699
 - 2026-12-27T02:41:06Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:44:41Z rn-2 end ConductionNL/openregister#18073 PR 18084 opened
+- 2026-12-27T02:44:41Z rn-2 run-end 25m reason:story-done-next-taken stories:ConductionNL/openregister#18073

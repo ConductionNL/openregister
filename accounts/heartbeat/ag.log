@@ -255,8 +255,20 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T02:29:36Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:31:23Z ag-6 end ConductionNL/keepiq#2458 slices #2551 #2552 #2553; ConductionNL/hermiq#2604 #2735 #2736; ConductionNL/larpinq#1453 #1493 #1494 #1495 #1497 #1498 #1499; 11 PRs reviewed and approved
 - 2026-12-27T02:32:49Z ag-6 run-end 36m reason:other: review queue empty, remaining free coverage slices need a spec decision or UI tests; stories:ConductionNL/keepiq#2458,ConductionNL/hermiq#2604,ConductionNL/larpinq#1453,ConductionNL/stackiq#3027
+2026-12-27T02:36:37Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:51:18Z ag-8 end ConductionNL/openregister#16957 PR #18053 (last 32 frontend units under the bounds; reviews: decidiq#3354, shillinq#4396, integriq#5429 approved)
+2026-12-27T02:51:18Z ag-8 end ConductionNL/openregister#18055 PR #18058 (new story: request-token check on SearchSideBar favourite PATCH)
+2026-12-27T02:51:18Z ag-8 end ConductionNL/openregister#16961 PRs #18078 (19 BackgroundJob units) and #18089 (5 more); 33 units left in lib/BackgroundJob
+- 2026-12-27T02:51:18Z ag-8 run-end 40m reason:other: about 45 minutes used, slices pushed stories:ConductionNL/openregister#16957,ConductionNL/openregister#18055,ConductionNL/openregister#16961
 2026-12-27T02:40:19Z ag-7 end ConductionNL/keepiq#2456 staff handover form browser tests in keepiq#2554 (4 pass on a seeded NC 35); claim kept for the remaining e2e scenarios
 2026-12-27T02:40:19Z ag-7 end ConductionNL/openregister#16957 all 16 EditSchemaProperty.vue units within bounds in #18049
 2026-12-27T02:40:19Z ag-7 end ConductionNL/openregister#16961 31 units outside lib/Service within 15 lines in #18060 #18064 #18067 #18074
 2026-12-27T02:40:19Z ag-7 end ConductionNL/portaliq#5268 merged main into portaliq#5437 (conflict) and posted FIXED; story to status:in-review
 - 2026-12-27T02:40:19Z ag-7 run-end 38m reason:other: ladder worked to the time limit, cleanup slices continue next run stories:ConductionNL/portaliq#5136,ConductionNL/hydra#860,ConductionNL/portaliq#5268,ConductionNL/keepiq#2456,ConductionNL/openregister#16957,ConductionNL/openregister#16961
+2026-12-27T03:00:21Z ag-7 note after run-end: kept working to the time limit; ConductionNL/openregister#18074 grew to 16 lib/AppHost units; this account's PAT reports expires=2026-12-27
+2026-12-27T03:03:27Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:16:00Z ag-3 end ConductionNL/portaliq#5441 PR #5508 adds the three missing @uses lines for the red PHPUnit check on the promotion; claim kept
+2026-12-27T03:16:00Z ag-3 end ConductionNL/portaliq#5084 eight slice PRs into feature/test-coverage (#5509 #5510 #5511 #5512 #5515 #5516 #5517 #5518 #5519), each linked scenario seen failing with its code broken where noted
+2026-12-27T03:16:00Z ag-3 end ConductionNL/decidiq#3238 three slice PRs (#3374 #3375 #3377)
+2026-12-27T03:16:00Z ag-3 note reviews: learniq#3670 FIXED (restored an overwritten test), filinq#3248 #3245 dossiq#10518 #10513 larpinq#1496 buildiq#2699 APPROVED, integriq#5416 FIXED (4 anchors); integriq#5423: two anchors fixed on the branch (19c55bed) but the FIXED review post was refused by auto mode, review released, PR needs a new review
+- 2026-12-27T03:16:00Z ag-3 run-end 40m reason:other: ladder worked to time, review queue empty at the end, coverage slices continue next run stories:ConductionNL/portaliq#5441,ConductionNL/portaliq#5084,ConductionNL/decidiq#3238
