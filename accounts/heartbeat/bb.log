@@ -769,3 +769,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:06Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:51:13Z bb-6 end ConductionNL/humaniq#1748 PRs humaniq#1849 and #1850, hermiq#2791 (coverage slices); 12 reviews approved (keepiq 2632 2633, stackiq 3269 3270 3271 3272, filinq 3280 3284 3286 3287 3290 3291 3292, shillinq 4589 4590 4591, learniq 3747)
+- 2026-12-27T11:51:13Z bb-6 run-end 34m reason:other: review queue empty and no free slice buildable without a UI stack stories:ConductionNL/humaniq#1748,ConductionNL/hermiq#2604
+2026-12-27T11:49:54Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
