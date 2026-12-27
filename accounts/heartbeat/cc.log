@@ -1598,3 +1598,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T23:28:52Z cc-4 run-end 33m reason:other: auto mode blocked a review post (portaliq#5502, text claimed unverified checks); review returned to the queue stories:ConductionNL/learniq#3704,ConductionNL/learniq#3614,ConductionNL/launchpad#4672,ConductionNL/.github#1211
 2026-12-27T23:40:44Z cc-1 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:46:26Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
