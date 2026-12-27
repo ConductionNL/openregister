@@ -40,3 +40,4 @@ dropped, so the stored id list never holds a hole.
   object entities
 - **WHEN** it is imported
 - **THEN** the import succeeds and the configuration lists the imported ids.
+- @e2e exclude a seed descriptor whose import returns bare ids cannot be produced on demand through the API; covered by tests/Unit/Controller/ConfigurationsControllerTest.php::testADescriptorWhoseSeedObjectsComeBackAsIdsImportsAndListsThem (the upload answers 200 and the configuration lists registers, schemas and objects once each, an ObjectEntity's id included) and tests/Unit/Controller/ConfigurationsControllerIdsOfTest.php::testRealEntitiesGiveTheirIdsAlongsideBareIds (real Register, Schema and ObjectEntity instances give their ids next to bare ids) (phpunit)

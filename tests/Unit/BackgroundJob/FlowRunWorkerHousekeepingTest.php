@@ -283,7 +283,7 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 
 	public function testAFlowThatCannotBeResolvedFailsTheReapedRun(): void {
 		$flows = $this->createMock(FlowLocatorInterface::class);
-		$flows->expects($this->once())->method('resolveFlow')->with('flow-r-1')->willThrowException(new RuntimeException('gone'));
+		$flows->expects($this->exactly(2))->method('resolveFlow')->with('flow-r-1')->willThrowException(new RuntimeException('gone'));
 
 		$this->assertSame([FlowRun::STATUS_FAILED, true], $this->reapedRun($flows, []));
 	}//end testAFlowThatCannotBeResolvedFailsTheReapedRun()

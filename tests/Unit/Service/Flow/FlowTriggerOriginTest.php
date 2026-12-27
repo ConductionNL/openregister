@@ -185,7 +185,7 @@ final class FlowTriggerOriginTest extends TestCase {
 	public function testANoteFiresNoteAddedOnItsObject(): void {
 		$fired = [];
 
-		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', 'public'));
+		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', 'public', [], 'Please check the quote'));
 
 		$this->assertSame([[
 			'event' => 'object.noteAdded',
@@ -195,6 +195,7 @@ final class FlowTriggerOriginTest extends TestCase {
 				'actorType' => 'users',
 				'actorId' => 'anna',
 				'visibility' => 'public',
+				'message' => 'Please check the quote',
 				FlowFiringOrigin::RUN => 'run-1',
 				FlowFiringOrigin::FLOW => self::INBOUND,
 			],

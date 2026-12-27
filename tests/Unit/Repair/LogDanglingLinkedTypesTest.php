@@ -181,6 +181,25 @@ class LogDanglingLinkedTypesTest extends TestCase {
 	}//end testDanglingTypeIsReportedWithTheSchemaSlugAndId()
 
 	/**
+	 * Mid-rollout: both leaf ids are unregistered, each is named in its own warning, and the
+	 * schema's linkedTypes are left exactly as saved.
+	 *
+	 * @return void
+	 */
+	public function testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact(): void {
+		$this->registry->method('listIds')->willReturn(['files', 'notes', 'tasks', 'tags', 'audit-trail']);
+
+		$schema   = $this->schema('contactmoment', 12, ['mail', 'calendar']);
+		$warnings = $this->runCollectingWarnings($this->stepReturning([$schema]));
+
+		$this->assertCount(2, $warnings);
+		$this->assertStringContainsString('"mail"', $warnings[0]);
+		$this->assertStringContainsString('"calendar"', $warnings[1]);
+		$this->assertStringContainsString('"contactmoment"', $warnings[0]);
+		$this->assertSame(['mail', 'calendar'], $schema->getConfiguration()['linkedTypes']);
+	}//end testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact()
+
+	/**
 	 * Fail-closed control: a schema whose linkedTypes are all registered must
 	 * produce no warning at all, so the test above cannot pass by the step
 	 * simply warning about everything.
