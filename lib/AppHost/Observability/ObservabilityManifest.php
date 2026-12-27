@@ -145,27 +145,46 @@ final class ObservabilityManifest {
 		}
 
 		$diagnostics = [];
-		$health = self::parseHealth(health: ($block['health'] ?? null), diagnostics: $diagnostics);
+		$health      = self::parseHealth(health: ($block['health'] ?? null), diagnostics: $diagnostics);
+		$probes      = new ObservabilityProbes(
+			checks: self::healthChecksOf(health: $health, manifest: $manifest),
+			metrics: self::parseMetrics(rawMetrics: ($block['metrics'] ?? []), diagnostics: $diagnostics)
+		);
 
-		// If the health block was malformed enough to lose checks, fall back to default health.
-		$checks = $health['checks'];
-		if ($health['valid'] === false || $checks === []) {
-			$checks = self::defaultChecks(manifest: $manifest);
+		return new self(appId: $appId, probes: $probes, response: self::responsePolicyOf(health: $health), diagnostics: $diagnostics);
+	}//end fromManifest()
+
+	/**
+	 * The parsed checks, or the default ones when the health block was malformed
+	 * enough to lose checks.
+	 *
+	 * @param array<string, mixed> $health   The parsed health block.
+	 * @param array<string, mixed> $manifest The app manifest.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function healthChecksOf(array $health, array $manifest): array {
+		if ($health['valid'] === false || $health['checks'] === []) {
+			return self::defaultChecks(manifest: $manifest);
 		}
 
-		$metrics = self::parseMetrics(rawMetrics: ($block['metrics'] ?? []), diagnostics: $diagnostics);
+		return $health['checks'];
+	}//end healthChecksOf()
 
-		return new self(
-			appId: $appId,
-			probes: new ObservabilityProbes(checks: $checks, metrics: $metrics),
-			response: new HealthResponsePolicy(
-				statusCodePolicy: $health['statusCodePolicy'],
-				cors: $health['cors'],
-				upFollowsHealth: $health['upFollowsHealth']
-			),
-			diagnostics: $diagnostics
+	/**
+	 * The response policy of the parsed health block.
+	 *
+	 * @param array<string, mixed> $health The parsed health block.
+	 *
+	 * @return HealthResponsePolicy
+	 */
+	private static function responsePolicyOf(array $health): HealthResponsePolicy {
+		return new HealthResponsePolicy(
+			statusCodePolicy: $health['statusCodePolicy'],
+			cors: $health['cors'],
+			upFollowsHealth: $health['upFollowsHealth']
 		);
-	}//end fromManifest()
+	}//end responsePolicyOf()
 
 	/**
 	 * Read the health section: status code policy, CORS flag and checks.
@@ -290,20 +309,37 @@ final class ObservabilityManifest {
 
 		$metrics = [];
 		foreach ($rawMetrics as $index => $rawMetric) {
-			if (is_array($rawMetric) === false) {
-				$diagnostics[] = sprintf('Metric #%d is not an object.', $index);
-				continue;
-			}
-
-			try {
-				$metrics[] = MetricDescriptor::fromArray(raw: $rawMetric);
-			} catch (ObservabilityValidationException $e) {
-				$diagnostics[] = $e->getMessage();
+			$metric = self::parseMetric(index: (int)$index, rawMetric: $rawMetric, diagnostics: $diagnostics);
+			if ($metric !== null) {
+				$metrics[] = $metric;
 			}
 		}
 
 		return $metrics;
 	}//end parseMetrics()
+
+	/**
+	 * One declared metric, or null with a diagnostic when it is not valid.
+	 *
+	 * @param int           $index       The metric's position.
+	 * @param mixed         $rawMetric   The declared metric.
+	 * @param array<string> $diagnostics Collected diagnostics (by reference).
+	 *
+	 * @return MetricDescriptor|null
+	 */
+	private static function parseMetric(int $index, mixed $rawMetric, array &$diagnostics): ?MetricDescriptor {
+		if (is_array($rawMetric) === false) {
+			$diagnostics[] = sprintf('Metric #%d is not an object.', $index);
+			return null;
+		}
+
+		try {
+			return MetricDescriptor::fromArray(raw: $rawMetric);
+		} catch (ObservabilityValidationException $e) {
+			$diagnostics[] = $e->getMessage();
+			return null;
+		}
+	}//end parseMetric()
 
 	/**
 	 * Build the default config for an app with no (or an unusable)

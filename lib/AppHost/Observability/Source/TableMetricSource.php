@@ -212,24 +212,47 @@ class TableMetricSource implements MetricSourceInterface {
 		try {
 			return $this->counts->samples(descriptor: $descriptor, groupBy: $groupBy);
 		} catch (DbException $e) {
-			if ($e->getReason() === DbException::REASON_DATABASE_OBJECT_NOT_FOUND) {
-				// Dropped since a recent request saw it: the same zero emission as a missing table.
-				$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
-				return [];
-			}
-
-			$this->logger->warning(
-				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->onDbFailure(appId: $appId, descriptor: $descriptor, error: $e);
 			return [];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warnFailed(appId: $appId, descriptor: $descriptor, error: $e);
 			return [];
 		}
 	}//end countedSamples()
+
+	/**
+	 * A table dropped since a recent request saw it gets the same zero emission as a
+	 * missing table; any other database failure is logged.
+	 *
+	 * @param string           $appId      The app the metric belongs to.
+	 * @param MetricDescriptor $descriptor The metric.
+	 * @param DbException      $error      The failure.
+	 *
+	 * @return void
+	 */
+	private function onDbFailure(string $appId, MetricDescriptor $descriptor, DbException $error): void {
+		if ($error->getReason() === DbException::REASON_DATABASE_OBJECT_NOT_FOUND) {
+			$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
+			return;
+		}
+
+		$this->warnFailed(appId: $appId, descriptor: $descriptor, error: $error);
+	}//end onDbFailure()
+
+	/**
+	 * Log a count that failed; the metric then emits nothing.
+	 *
+	 * @param string           $appId      The app the metric belongs to.
+	 * @param MetricDescriptor $descriptor The metric.
+	 * @param Throwable        $error      The failure.
+	 *
+	 * @return void
+	 */
+	private function warnFailed(string $appId, MetricDescriptor $descriptor, Throwable $error): void {
+		$this->logger->warning(
+			message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $error->getMessage()),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnFailed()
 
 }//end class
