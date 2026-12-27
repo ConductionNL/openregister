@@ -173,14 +173,24 @@ class AutoTransitionJob extends ActorForwardedJob {
 			return true;
 		}
 
+		$this->logUnusableActor(userId: $userId);
+		return false;
+	}//end actorIsUsable()
+
+	/**
+	 * Log that the queued moves are skipped because their user is gone or disabled.
+	 *
+	 * @param string $userId The captured acting user id.
+	 *
+	 * @return void
+	 */
+	private function logUnusableActor(string $userId): void {
 		$this->logger->warning(
 			message: '[AutoTransitionJob] The captured user is gone or disabled — queued automatic '
 				. 'transitions skipped rather than applied under another identity',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
 		);
-
-		return false;
-	}//end actorIsUsable()
+	}//end logUnusableActor()
 
 	/**
 	 * Whether the object still stands as it did when the move was decided.
@@ -261,13 +271,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[AutoTransitionJob] A queued automatic transition was refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'action' => $action,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => $action, 'error' => $e->getMessage()]
 			);
 		}
 	}//end attemptTransition()
