@@ -169,17 +169,29 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventFilterRun::targetOf reads the written object off the event.
 	 */
 	private function route(Event $event, array $subscriptions): void {
 		if ($subscriptions === []) {
 			return;
 		}
 
-		$start = $this->tracer->dispatch();
-		$target = ObjectEventFilterRun::targetOf(event: $event);
+		$start      = $this->tracer->dispatch();
+		$listenerNs = $this->invokeWanted(event: $event, subscriptions: $subscriptions);
+		$this->tracer->totals(start: $start, listenerNs: $listenerNs);
+	}//end route()
 
+	/**
+	 * Invoke each subscription that wants the written object, until one stops propagation.
+	 *
+	 * @param Event $event The dispatched event.
+	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
+	 *
+	 * @return float The nanoseconds spent in the invoked listeners.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventFilterRun::targetOf reads the written object off the event.
+	 */
+	private function invokeWanted(Event $event, array $subscriptions): float {
+		$target     = ObjectEventFilterRun::targetOf(event: $event);
 		$listenerNs = 0.0;
 		foreach ($subscriptions as $subscription) {
 			if ($this->wants(subscription: $subscription, target: $target) === false) {
@@ -195,9 +207,8 @@ final class ObjectEventProxyListener implements IEventListener {
 			}
 		}
 
-		$this->tracer->totals(start: $start, listenerNs: $listenerNs);
-
-	}//end route()
+		return $listenerNs;
+	}//end invokeWanted()
 
 	/**
 	 * Invoke one subscription that wants the written object.
