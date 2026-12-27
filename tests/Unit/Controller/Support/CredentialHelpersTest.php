@@ -28,7 +28,6 @@ use OCA\OpenRegister\Controller\Support\CredentialHelpers;
 use OCA\OpenRegister\Controller\Support\CredentialListing;
 use OCA\OpenRegister\Controller\Support\CredentialManagementGuard;
 use OCA\OpenRegister\Controller\Support\CredentialMints;
-use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
 use OCA\OpenRegister\Controller\Support\CredentialShareRequest;
 use OCA\OpenRegister\Controller\Support\CredentialsSharedWithCaller;
 use OCA\OpenRegister\Controller\Support\CredentialUpdates;
@@ -90,7 +89,6 @@ class CredentialHelpersTest extends TestCase {
 			'deletion'         => ['deletion', CredentialDeletion::class, true],
 			'shareRequest'     => ['shareRequest', CredentialShareRequest::class, true],
 			'listing'          => ['listing', CredentialListing::class, true],
-			'providerListings' => ['providerListings', CredentialProviderListings::class, false],
 			'sharedWithCaller' => ['sharedWithCaller', CredentialsSharedWithCaller::class, false],
 		];
 	}//end accessors()

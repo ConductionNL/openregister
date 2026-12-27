@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
 use OCA\OpenRegister\Controller\Support\CredentialHelpers;
+use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\AppFramework\Controller;
@@ -142,7 +143,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(['results' => $this->helpers()->providerListings()->all()]);
+		return new JSONResponse(['results' => (new CredentialProviderListings(services: $this->services))->all()]);
 	}//end providers()
 
 	/**

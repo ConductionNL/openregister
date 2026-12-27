@@ -29,13 +29,10 @@ use OCP\IRequest;
  *
  * Every accessor returns a fresh helper bound to the controller's services
  * and the current request, exactly as the controller built them itself before.
- * Keeping the construction here keeps the controller's coupling to the HTTP
- * surface and this one collaborator.
+ * Keeping the construction here keeps the controller's coupling under the
+ * phpmd limit; the provider listings stay in the controller itself.
  *
  * @spec openspec/specs/credential-broker/spec.md
- *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One accessor per helper the controller's endpoints use; splitting
- *                                               them would move the coupling back into the controller.
  */
 final class CredentialHelpers {
 	/**
@@ -123,15 +120,6 @@ final class CredentialHelpers {
 	public function listing(): CredentialListing {
 		return new CredentialListing(services: $this->services, request: $this->request);
 	}//end listing()
-
-	/**
-	 * The listing of the credential providers.
-	 *
-	 * @return CredentialProviderListings The provider listings.
-	 */
-	public function providerListings(): CredentialProviderListings {
-		return new CredentialProviderListings(services: $this->services);
-	}//end providerListings()
 
 	/**
 	 * The listing of the credentials shared with the caller.
