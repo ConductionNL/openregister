@@ -171,6 +171,8 @@ export default {
 		/**
 		 * Names the query editor after its visible label, for screen readers.
 		 *
+		 * @spec openspec/specs/admin-query-console/spec.md
+		 *
 		 * @return {Array<object>} The editor extensions
 		 */
 		queryExtensions() {
@@ -179,6 +181,8 @@ export default {
 
 		/**
 		 * Names the variables editor after its visible label, for screen readers.
+		 *
+		 * @spec openspec/specs/admin-query-console/spec.md
 		 *
 		 * @return {Array<object>} The editor extensions
 		 */
