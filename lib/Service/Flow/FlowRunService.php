@@ -32,14 +32,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunStep;
-use OCA\OpenRegister\Service\Delegation\DelegationRefused;
-use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The durable half of flow execution.
@@ -64,38 +59,20 @@ use Throwable;
  */
 class FlowRunService implements FlowRunServiceInterface {
 	/**
-	 * Minutes a running run must go untouched before cancel treats its process as gone;
-	 * the worker's stale reaper reads the same setting.
-	 */
-	private const DEFAULT_STALE_MINUTES = 15;
-
-	/**
 	 * The notification a flow's owner gets when its schedule is switched off;
-	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED (pinned by a test).
+	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED and to
+	 * FlowUnattributedRecorder's (both pinned by tests).
 	 *
 	 * @var string
 	 */
-	public const SUBJECT_SCHEDULE_DISABLED = FlowUnattributedRecorder::SUBJECT_SCHEDULE_DISABLED;
+	public const SUBJECT_SCHEDULE_DISABLED = 'flow_schedule_disabled';
 
 	/**
-	 * The acting-identity scope handed to every dispatcher this service builds.
+	 * The service's parts, once made; see {@see kit()}.
 	 *
-	 * Resolved lazily from the container and cached — see {@see identityScope()}.
-	 *
-	 * @var FlowRunAsScope|null
+	 * @var FlowRunKit|null
 	 */
-	private ?FlowRunAsScope $runAsScope = null;
-
-	/**
-	 * Whether the lazy resolution above has been attempted.
-	 *
-	 * A separate flag because null is ALSO a valid outcome: a harness container
-	 * that cannot build the scope answers null once rather than being asked on
-	 * every step.
-	 *
-	 * @var boolean
-	 */
-	private bool $runAsScopeResolved = false;
+	private ?FlowRunKit $kit = null;
 
 	/**
 	 * Constructor.
@@ -116,99 +93,17 @@ class FlowRunService implements FlowRunServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The dispatchers and the walk's start, with this service's acting-identity scope.
+	 * The service's parts: records, dispatch and graph.
 	 *
-	 * @return FlowRunStartBuilder The builder.
+	 * @return FlowRunKit The kit.
 	 */
-	private function starts(): FlowRunStartBuilder {
-		return new FlowRunStartBuilder(registry: $this->walk->registry, scope: $this->identityScope());
-	}//end starts()
+	private function kit(): FlowRunKit {
+		if ($this->kit === null) {
+			$this->kit = new FlowRunKit(stores: $this->stores, walk: $this->walk, logger: $this->logger, container: $this->container);
+		}
 
-	/**
-	 * The run's status writes.
-	 *
-	 * @return FlowRunRowWriter The writer.
-	 */
-	private function rows(): FlowRunRowWriter {
-		return new FlowRunRowWriter(mapper: $this->stores->mapper);
-	}//end rows()
-
-	/**
-	 * The flow's own state table, bound to the run context.
-	 *
-	 * Made on demand rather than injected: the binding needs nothing this
-	 * service was not already given, and holds no state of its own.
-	 *
-	 * @return FlowStateBinding The binding.
-	 */
-	private function flowState(): FlowStateBinding {
-		return new FlowStateBinding(stateMapper: $this->stores->stateMapper, logger: $this->logger);
-	}//end flowState()
-
-	/**
-	 * The run's step history — its numbering, and its recording.
-	 *
-	 * Made on demand rather than injected: it holds no state beyond the
-	 * collaborators this service already has.
-	 *
-	 * @return FlowStepHistory The history recorder.
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
-	 */
-	private function stepHistory(): FlowStepHistory {
-		return new FlowStepHistory(steps: $this->stores->steps, logger: $this->logger, hopAudit: $this->walk->hopAudit);
-	}//end stepHistory()
-
-	/**
-	 * The write-back of a walk's result onto its run and flow.
-	 *
-	 * Made on demand rather than injected: it needs nothing this service was not
-	 * already given, and holds no state of its own.
-	 *
-	 * @return FlowRunResultWriter The writer.
-	 */
-	private function resultWriter(): FlowRunResultWriter {
-		return new FlowRunResultWriter(stores: $this->stores, history: $this->stepHistory(), logger: $this->logger, container: $this->container);
-	}//end resultWriter()
-
-	/**
-	 * Which published step a direct-invoke run names, and the caller's config it accepts.
-	 *
-	 * @return FlowNodeCallerConfig The lookup.
-	 */
-	private function callerConfig(): FlowNodeCallerConfig {
-		return new FlowNodeCallerConfig(registry: $this->walk->registry, logger: $this->logger);
-	}//end callerConfig()
-
-	/**
-	 * Builds each pass's run guard, with the flow's runtime ceiling.
-	 *
-	 * @return FlowRunGuardFactory The factory.
-	 */
-	private function guards(): FlowRunGuardFactory {
-		return new FlowRunGuardFactory(mapper: $this->stores->mapper, logger: $this->logger, appConfig: $this->walk->appConfig);
-	}//end guards()
-
-	/**
-	 * Builds the context a node is dispatched with.
-	 *
-	 * @return FlowNodeContext The builder.
-	 */
-	private function nodeContext(): FlowNodeContext {
-		return new FlowNodeContext(history: $this->stepHistory(), state: $this->flowState());
-	}//end nodeContext()
-
-	/**
-	 * The stream walk for this pass, or null when the service was built without stream persistence.
-	 *
-	 * @param FlowRunPass            $pass    The pass.
-	 * @param FlowStreamAdvance|null $advance The branch advance, when this pass advances one stream.
-	 *
-	 * @return FlowStreamWalk|null The walk.
-	 */
-	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
-		return (new FlowStreamWalkFactory(streams: $this->stores->streams))->walkFor(pass: $pass, advance: $advance);
-	}//end streamWalkFor()
+		return $this->kit;
+	}//end kit()
 
 	/**
 	 * Advance ONE stream of a run in the calling request, within a budget.
@@ -232,29 +127,29 @@ class FlowRunService implements FlowRunServiceInterface {
 	#[\Override]
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
 		if ($advance->firings() === 0) {
-			return $this->rows()->requeue(run: $pass->run);
+			return $this->kit()->records()->rows()->requeue(run: $pass->run);
 		}
 
 		// 🔴 THE RUN'S PIN OUTRANKS THE CALLER'S DOCUMENT, here as in execute():
 		// a completion that lands a week after the run started must continue
 		// the graph the run was pinned to, not the one its author has since
 		// edited. An unpinned (draft test) run passes its document through.
-		$pinned = $this->pinned(pass: $pass);
+		$pinned = $this->kit()->graph()->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->rows()->failUnresolvableVersion(run: $pass->run);
+			return $this->kit()->records()->rows()->failUnresolvableVersion(run: $pass->run);
 		}
 
 		// Resume-after-human-answer must see the subject as it stands: the
 		// answer the task asked for landed on the OBJECT, and the stored items
 		// still hold the trigger-time snapshot of it.
-		(new FlowRunSubjectRefresh())->refresh(run: $pass->run, subject: $pass->subject);
+		$this->kit()->graph()->refreshSubject(run: $pass->run, subject: $pass->subject);
 
 		return $this->advancePinnedBranch(pinned: $pinned, advance: $advance);
 	}//end advanceBranch()
 
 	/**
-	 * Walk the completing branch of a pinned run, or leave the whole run queued when
-	 * there is no stream layer to scope the walk to.
+	 * Walk the completing branch of a pinned run from its stored items and persist the result,
+	 * or leave the whole run queued when there is no stream layer to scope the walk to.
 	 *
 	 * @param FlowRunPass       $pinned  The run and the graph it is pinned to.
 	 * @param FlowStreamAdvance $advance The completing branch and its budget.
@@ -262,103 +157,24 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @return FlowRun The advanced or requeued run.
 	 */
 	private function advancePinnedBranch(FlowRunPass $pinned, FlowStreamAdvance $advance): FlowRun {
-		$walk = $this->streamWalkFor(pass: $pinned, advance: $advance);
+		$walk = $this->kit()->graph()->streamWalkFor(pass: $pinned, advance: $advance);
 		if ($walk === null) {
 			// Without the stream layer there is no branch to scope to; the
 			// queue advances the whole run on its next pass.
-			return $this->rows()->requeue(run: $pinned->run);
+			return $this->kit()->records()->rows()->requeue(run: $pinned->run);
 		}
 
-		return $this->advanceWalk(pinned: $pinned, walk: $walk);
-	}//end advancePinnedBranch()
-
-	/**
-	 * Walk the completing branch of a running run from its stored items and persist the result.
-	 *
-	 * @param FlowRunPass    $pinned The run, its pinned flow document and subject.
-	 * @param FlowStreamWalk $walk   The stream walk scoped to the completing branch.
-	 *
-	 * @return FlowRun The run as it stands after the advance.
-	 */
-	private function advanceWalk(FlowRunPass $pinned, FlowStreamWalk $walk): FlowRun {
 		$run = $pinned->run;
-		$this->rows()->setRunning(run: $run);
+		$this->kit()->records()->rows()->setRunning(run: $run);
 
-		$start = $this->contextualStart(pass: $pinned, resuming: true);
+		$start = $this->kit()->startParts()->contextualStart(pass: $pinned, resuming: true);
 		$result = $this->walk->engine->run(
 			start: $start->withStreams(streams: $walk),
 			origin: new FlowRunOrigin(items: ($run->getItems() ?? []))
 		);
 
-		return $this->resultWriter()->persist(run: $run, result: $result);
-	}//end advanceWalk()
-
-	/**
-	 * The engine's starting point for a pass with the run's node context attached.
-	 *
-	 * @param FlowRunPass $pass     The run, its pinned flow document and subject.
-	 * @param bool        $resuming Whether the run resumes rather than starts.
-	 *
-	 * @return FlowRunStart The start, before its streams are attached.
-	 */
-	private function contextualStart(FlowRunPass $pass, bool $resuming): FlowRunStart {
-		$guard = $this->guards()->guardFor(run: $pass->run, flow: $pass->flow);
-		$context = $this->nodeContext()->forNode(run: $pass->run, guard: $guard);
-		$context['resuming'] = $resuming;
-
-		return $this->starts()->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
-	}//end contextualStart()
-
-	/**
-	 * The pass over the graph the run is pinned to, or null when that version cannot be resolved.
-	 *
-	 * An unpinned (draft test) run passes the caller's document through.
-	 *
-	 * @param FlowRunPass $pass The run and the caller's (live) flow document.
-	 *
-	 * @return FlowRunPass|null The pinned pass.
-	 */
-	private function pinned(FlowRunPass $pass): ?FlowRunPass {
-		$flow = (new FlowPublishedGraph($this->container))->overlayOnto(run: $pass->run, live: $pass->flow);
-		if ($flow === null) {
-			return null;
-		}
-
-		return $pass->withFlow(flow: $flow);
-	}//end pinned()
-
-	/**
-	 * The acting-identity scope for the dispatchers this service builds.
-	 *
-	 * Resolved from the container rather than the constructor so adding it
-	 * breaks no existing construction site, and LAZILY because most of what
-	 * this service does (queueing, listing, signalling) never dispatches a
-	 * node. A container that cannot build one — the unit harness — answers
-	 * null, and the dispatcher then runs nodes bare, which is the harness's
-	 * existing contract; every production container can build it.
-	 *
-	 * @return FlowRunAsScope|null The scope, or null when the container cannot build one.
-	 *
-	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-contributed-node-executes-under-the-runs-acting-identity
-	 */
-	private function identityScope(): ?FlowRunAsScope {
-		if ($this->runAsScopeResolved === true) {
-			return $this->runAsScope;
-		}
-
-		$this->runAsScopeResolved = true;
-
-		try {
-			$scope = $this->container->get(FlowRunAsScope::class);
-			if ($scope instanceof FlowRunAsScope === true) {
-				$this->runAsScope = $scope;
-			}
-		} catch (Throwable $e) {
-			$this->runAsScope = null;
-		}
-
-		return $this->runAsScope;
-	}//end identityScope()
+		return $this->kit()->records()->resultWriter()->persist(run: $run, result: $result);
+	}//end advancePinnedBranch()
 
 	/**
 	 * Queue a run without executing it.
@@ -373,21 +189,15 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The queued run.
 	 *
-	 * @throws FlowLifecycleRefused When the flow has no sound published version (trigger other than `test`).
-	 * @throws FlowDeadEnd          When a node has no outgoing edge and does not end the flow.
-	 * @throws FlowUnattributed     When nothing names the identity the run would execute as.
-	 * @throws DelegationRefused    When the trigger asserts a delegation that is no longer live.
+	 * Throws what FlowRunServiceInterface::queueRun() declares: a lifecycle refusal when the flow
+	 * has no sound published version, a dead end, an unattributed run, or a refused delegation.
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 * @spec openspec/specs/delegated-identity/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
 	 */
 	#[\Override]
 	public function queueRun(string $flowId, FlowRunQueueOptions $options): FlowRun {
-		$queuer = new FlowRunQueuer(runs: $this->stores->mapper, container: $this->container, logger: $this->logger);
-
-		return $queuer->queue(flowId: $flowId, options: $options);
+		return $this->kit()->records()->queuer()->queue(flowId: $flowId, options: $options);
 	}//end queueRun()
 
 	/**
@@ -424,12 +234,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	#[\Override]
 	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
-		$goneMinutes = self::DEFAULT_STALE_MINUTES;
-		if ($this->walk->appConfig !== null) {
-			$goneMinutes = (int)$this->walk->appConfig->getValueString('openregister', 'flow_run_stale_minutes', (string)self::DEFAULT_STALE_MINUTES);
-		}
-
-		return (new FlowRunCancellation(mapper: $this->stores->mapper, goneMinutes: $goneMinutes))->cancel(run: $run, actor: $cancelledBy);
+		return $this->kit()->records()->cancellation()->cancel(run: $run, actor: $cancelledBy);
 	}//end cancel()
 
 	/**
@@ -500,7 +305,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	#[\Override]
 	public function signal(FlowRun $run, array $payload = []): ?FlowRun {
-		return (new FlowRunSignalInbox(mapper: $this->stores->mapper, logger: $this->logger))->deliver(run: $run, payload: $payload);
+		return $this->kit()->signals()->deliver(run: $run, payload: $payload);
 	}//end signal()
 
 	/**
@@ -534,9 +339,9 @@ class FlowRunService implements FlowRunServiceInterface {
 		// the exact defect versioning exists to remove. Enforcing it HERE covers
 		// all four, so the next caller inherits the rule instead of becoming the
 		// fifth exception.
-		$pinned = $this->pinned(pass: $pass);
+		$pinned = $this->kit()->graph()->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->rows()->failUnresolvableVersion(run: $pass->run);
+			return $this->kit()->records()->rows()->failUnresolvableVersion(run: $pass->run);
 		}
 
 		return $this->walk(pass: $pinned, origin: $origin);
@@ -564,19 +369,10 @@ class FlowRunService implements FlowRunServiceInterface {
 			$origin = new FlowRunOrigin(items: ($run->getItems() ?? []), startAt: null);
 		}
 
-		$begin = $this->contextualStart(pass: $pass, resuming: $resuming);
-		$walk = $this->streamWalkFor(pass: $pass, advance: null);
+		$begin = $this->kit()->startParts()->contextualStart(pass: $pass, resuming: $resuming);
+		$walk = $this->kit()->graph()->streamWalkFor(pass: $pass, advance: null);
 
-		try {
-			$result = $this->walk->engine->run(start: $begin->withStreams(streams: $walk), origin: $origin);
-		} catch (Throwable $e) {
-
-			$failure = new FlowWalkFailure(rows: $this->rows(), logger: $this->logger);
-			$failure->releaseWalk(walk: $walk);
-			return $failure->failWalk(run: $run, error: $e);
-		}//end try
-
-		return $this->resultWriter()->persist(run: $run, result: $result);
+		return $this->kit()->walkAttempt()->walk(run: $run, start: $begin, origin: $origin, walk: $walk);
 	}//end walk()
 
 	/**
@@ -593,10 +389,10 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function markRunning(FlowRun $run, object $subject): bool {
 		$resuming = ($run->getStatus() === FlowRun::STATUS_SUSPENDED);
 		if ($resuming === true) {
-			(new FlowRunSubjectRefresh())->refresh(run: $run, subject: $subject);
+			$this->kit()->graph()->refreshSubject(run: $run, subject: $subject);
 		}
 
-		$this->rows()->setRunning(run: $run);
+		$this->kit()->records()->rows()->setRunning(run: $run);
 
 		return $resuming;
 	}//end markRunning()
@@ -648,9 +444,9 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $run;
 		}
 
-		$pinned = $this->pinned(pass: $pass);
+		$pinned = $this->kit()->graph()->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->rows()->failUnresolvableVersion(run: $run);
+			return $this->kit()->records()->rows()->failUnresolvableVersion(run: $run);
 		}
 
 		return $this->runPinnedNode(pinned: $pinned, config: $config);
@@ -667,15 +463,15 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function runPinnedNode(FlowRunPass $pinned, array $config): FlowRun {
 		$run = $pinned->run;
 		$nodeId = $this->nodeIdOf(run: $run);
-		$step = $this->callerConfig()->stepById(pinned: $pinned->flow, nodeId: $nodeId);
+		$step = $this->kit()->callerConfig()->stepById(pinned: $pinned->flow, nodeId: $nodeId);
 		if ($step === null) {
-			return $this->rows()->failMissingNode(run: $run, nodeId: $nodeId);
+			return $this->kit()->records()->rows()->failMissingNode(run: $run, nodeId: $nodeId);
 		}
 
-		$this->rows()->setRunning(run: $run);
-		$this->invokeNode(pinned: $pinned, step: $this->callerConfig()->withCallerConfig(step: $step, config: $config));
+		$this->kit()->records()->rows()->setRunning(run: $run);
+		$this->invokeNode(pinned: $pinned, step: $this->kit()->callerConfig()->withCallerConfig(step: $step, config: $config));
 
-		return $this->rows()->save(run: $run);
+		return $this->kit()->records()->rows()->save(run: $run);
 	}//end runPinnedNode()
 
 	/**
@@ -699,10 +495,9 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	private function invokeNode(FlowRunPass $pinned, array $step): void {
 		$run = $pinned->run;
-		$guard = $this->guards()->guardFor(run: $run, flow: $pinned->flow);
-		$invoker = new FlowDirectNodeCall(dispatchers: $this->starts(), history: $this->stepHistory(), logger: $this->logger);
-		$context = $this->nodeContext()->forNode(run: $run, guard: $guard);
-		$invoker->invoke(run: $run, subject: $pinned->subject, step: $step, guard: $guard, context: $context);
+		$guard = $this->kit()->records()->guards()->guardFor(run: $run, flow: $pinned->flow);
+		$context = $this->kit()->startParts()->nodeContext()->forNode(run: $run, guard: $guard);
+		$this->kit()->startParts()->directNodeCall()->invoke(run: $run, subject: $pinned->subject, step: $step, guard: $guard, context: $context);
 	}//end invokeNode()
 
 	/**
@@ -712,13 +507,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The well-formed items.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Moved here with the call from FlowTestRunController:
-	 * FlowItems::normalise is a pure value-normaliser with no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) Moved here with the call from FlowTestRunController; FlowRunKit::seedItems wraps
+	 * FlowItems::normalise, a pure value-normaliser with no state to inject, and needs no instance.
 	 *
 	 * @spec openspec/specs/flow-partial-run/spec.md
 	 */
 	#[\Override]
 	public function seedItemsFrom(mixed $value): array {
-		return FlowItems::normalise(value: $value);
+		return FlowRunKit::seedItems(value: $value);
 	}//end seedItemsFrom()
 }//end class
