@@ -31,6 +31,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\LockTerms;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -101,9 +102,8 @@ class LockHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC bypass flag follows established API patterns.
 	 */
 	private function findObjectWithContext(string $identifier, bool $_rbacBypass = false): array {
-		$result = $this->stores->magicMapper->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: false,
+		$result = $this->stores->magicMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier),
 			_rbac: ($_rbacBypass === false),
 			_multitenancy: ($_rbacBypass === false)
 		);
