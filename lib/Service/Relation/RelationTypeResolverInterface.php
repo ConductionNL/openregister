@@ -38,6 +38,20 @@ interface RelationTypeResolverInterface {
 	public const DIRECTION_OUTGOING = 'outgoing';
 
 	/**
+	 * What the far side reads when the referencing property declares nothing.
+	 *
+	 * @var string
+	 */
+	public const FALLBACK_INVERSE_LABEL = 'referenced by';
+
+	/**
+	 * The row travels from another object towards the object being read.
+	 *
+	 * @var string
+	 */
+	public const DIRECTION_INCOMING = 'incoming';
+
+	/**
 	 * Every relation descriptor a schema declares, keyed by property name.
 	 *
 	 * Every `$ref` property gets a descriptor, annotated or not, because a

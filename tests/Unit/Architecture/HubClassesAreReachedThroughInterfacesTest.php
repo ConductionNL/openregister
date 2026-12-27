@@ -111,6 +111,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		OrganisationMapper::class => OrganisationMapperInterface::class,
 		OrganisationService::class => OrganisationServiceInterface::class,
 		RegisterMapper::class => RegisterMapperInterface::class,
+		\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class => \OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface::class,
 		RetentionService::class => RetentionServiceInterface::class,
 		SchemaMapper::class => SchemaMapperInterface::class,
 		SettingsService::class => SettingsServiceInterface::class,

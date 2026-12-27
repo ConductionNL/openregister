@@ -51,20 +51,6 @@ use OCA\OpenRegister\Db\Schema;
  */
 class RelationTypeResolver implements RelationTypeResolverInterface {
 	/**
-	 * What the far side reads when the referencing property declares nothing.
-	 *
-	 * @var string
-	 */
-	public const FALLBACK_INVERSE_LABEL = 'referenced by';
-
-	/**
-	 * The row travels from another object towards the object being read.
-	 *
-	 * @var string
-	 */
-	public const DIRECTION_INCOMING = 'incoming';
-
-	/**
 	 * Descriptor sets already resolved this request, keyed by schema and language.
 	 *
 	 * @var array<string, array<string, array<string, mixed>>>
