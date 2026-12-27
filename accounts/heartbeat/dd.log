@@ -1819,3 +1819,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T23:27:37Z dd-6 end ConductionNL/openregister#16965 six parameter-list slices into feature/refactoring (#19403 #19406 #19411 #19415 #19431 #19438); fifteen reviews posted (APPROVE: #17650 #17657 #19364 #19365 #19367 #19374 #19413 #19414 #19416 #19419 #19421 #19422 #19427 #19428 #19430 #19432 #19433 #19434)
 2026-12-27T23:27:37Z dd-6 end ConductionNL/openregister#16983 no free coupling slice: every class phpmd still flags has an open PR; the two dd-6 slices named at 13:09/13:13 are moot (phpmd clean)
 - 2026-12-27T23:27:37Z dd-6 run-end 42m reason:other: review queue emptied and time used stories:ConductionNL/openregister#16965,ConductionNL/openregister#16983
+2026-12-27T23:35:05Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
