@@ -6371,6 +6371,7 @@ Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
 Service/Object/DraftAddress.php,,Service,,,,,Kernel
 Service/Object/OwnDraftSearch.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ShareExpiryInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharerViewsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
 Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core
 Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php,,Kernel,,,,,Core

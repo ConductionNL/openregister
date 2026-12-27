@@ -635,6 +635,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
 			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
 		ObjectSharingServiceInterface::class => ObjectSharingService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsInterface::class
+			=> \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		OrganisationSpecialRightsInterface::class => OrganisationSpecialRights::class,
 		PermissionCatalogueInterface::class => PermissionCatalogue::class,
 		PermissionReportScopeInterface::class => PermissionReportScope::class,

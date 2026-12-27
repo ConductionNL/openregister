@@ -1237,7 +1237,6 @@
   "lib/Service/Rbac/RevealFlusher.php",
   "lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Service/Rbac/SettingsChangeAuditor.php",
-  "lib/Service/Rbac/SharerFolderAccess.php",
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/Rbac/TokenGrantSource.php",
   "lib/Service/Rbac/ViewShareResolver.php",
@@ -1324,10 +1323,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17045,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
+  "Integrations": 2031,
+  "Kernel": 14159,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2134,7 +2133,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17004,
+ "total_loc": 602495,
  "violation_degree": 0.0018
 }

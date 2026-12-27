@@ -17,7 +17,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Folder;
@@ -38,13 +38,13 @@ use RuntimeException;
 #[UsesClass(StatisticsScope::class)]
 #[UsesClass(ListQuery::class)]
 final class SharerAccessSweepJobTest extends TestCase {
-	private SharerFolderAccess&MockObject $sharerAccess;
+	private SharerViewsInterface&MockObject $sharerAccess;
 	private FolderManagementHandler&MockObject $folders;
 	private ObjectReaderInterface&MockObject $objects;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
-		$this->sharerAccess = $this->createMock(SharerFolderAccess::class);
+		$this->sharerAccess = $this->createMock(SharerViewsInterface::class);
 		$this->folders = $this->createMock(FolderManagementHandler::class);
 		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
