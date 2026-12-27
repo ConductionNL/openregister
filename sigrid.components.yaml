@@ -588,6 +588,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicSlugScanInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugStoreInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugTable[.]php"
+      - ".*/lib/Db/MagicMapper/MagicSqliteUpsertStatement[.]php"
       - ".*/lib/Db/MagicMapper/MagicStatisticsHandler[.]php"
       - ".*/lib/Db/MagicMapper/MagicStatisticsInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableAlreadyExists[.]php"
