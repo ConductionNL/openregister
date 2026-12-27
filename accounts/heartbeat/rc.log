@@ -931,3 +931,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T14:37:00Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:40:36Z rc-6 end ConductionNL/shillinq#4222 slices lease-exemptions, inventory-cogs-posting, ccm-rule-engine, wbso-sno (PRs 4604-4607); ConductionNL/dossiq#10354 slices zaakportaal (10604-10607) and vth-module (10608-10613); 11 reviews approved, 1 hand-back accepted
 - 2026-12-27T14:40:36Z rc-6 run-end 38m reason:other: coverage slices ran to the end of the time window stories:ConductionNL/shillinq#4222,ConductionNL/dossiq#10354
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4225 8.6c5 postDirect on the booking journal, PR #4618 (Refs; 8.5c2e waits on Ruben)
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4222 slice bookkeeping-journal-entries, PR #4614
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4619 red unit suite on main (3 tests) fixed, PR #4620
+- 2026-12-27T14:48:32Z rc-7 run-end 41m reason:other: time used, two features and a red-main fix opened stories:ConductionNL/shillinq#4225,ConductionNL/shillinq#4222,ConductionNL/shillinq#4619
