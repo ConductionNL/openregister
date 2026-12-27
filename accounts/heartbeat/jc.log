@@ -819,3 +819,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T12:02:40Z jc-7 end ConductionNL/openregister#16961 slice: four units under the size limit in openregister#18739 (into feature/refactoring)
 2026-12-27T12:02:40Z jc-7 reviews: approved humaniq#1847, buildiq#2711, hermiq#2789
 - 2026-12-27T12:02:40Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/portaliq#5104,ConductionNL/shillinq#4592,ConductionNL/openregister#16961
+2026-12-27T12:10:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
