@@ -83,23 +83,57 @@ class DocumentStoreStatusCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$separate = 'no, it is on the instance\'s primary storage';
-		if ($store['separate'] === true) {
-			$separate = 'yes, it is separate from the instance\'s primary storage';
-		}
+		$this->report(store: $store, output: $output);
 
-		$free = 'not reported by the storage';
-		if ($store['freeBytes'] !== null) {
-			$free = sprintf('%d bytes', $store['freeBytes']);
-		}
+		return Command::SUCCESS;
+	}//end execute()
 
+	/**
+	 * Print the document store's root, backend, storage, mount point, whether it is separate and its free space.
+	 *
+	 * @param array<string, mixed> $store  The store as DocumentStore::describe() answers it.
+	 * @param OutputInterface      $output Console output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function report(array $store, OutputInterface $output): void {
 		$output->writeln(messages: sprintf('Root:        %s', $store['root']));
 		$output->writeln(messages: sprintf('Backend:     %s (%s)', $store['backend'], $store['backendName']));
 		$output->writeln(messages: sprintf('Storage:     %s', $store['storageId']));
 		$output->writeln(messages: sprintf('Mount point: %s', $store['mountPoint']));
-		$output->writeln(messages: sprintf('Separate:    %s', $separate));
-		$output->writeln(messages: sprintf('Free space:  %s', $free));
+		$output->writeln(messages: sprintf('Separate:    %s', self::separateLabel(separate: $store['separate'] === true)));
+		$output->writeln(messages: sprintf('Free space:  %s', self::freeLabel(freeBytes: $store['freeBytes'])));
+	}//end report()
 
-		return Command::SUCCESS;
-	}//end execute()
+	/**
+	 * Whether the store is separate from the instance's primary storage, in words.
+	 *
+	 * @param bool $separate Whether it is separate.
+	 *
+	 * @return string The answer.
+	 */
+	private static function separateLabel(bool $separate): string {
+		if ($separate === true) {
+			return 'yes, it is separate from the instance\'s primary storage';
+		}
+
+		return 'no, it is on the instance\'s primary storage';
+	}//end separateLabel()
+
+	/**
+	 * The store's free space, in words.
+	 *
+	 * @param int|null $freeBytes The free bytes, or null when the storage does not report them.
+	 *
+	 * @return string The answer.
+	 */
+	private static function freeLabel(?int $freeBytes): string {
+		if ($freeBytes === null) {
+			return 'not reported by the storage';
+		}
+
+		return sprintf('%d bytes', $freeBytes);
+	}//end freeLabel()
 }//end class
