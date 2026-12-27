@@ -5809,17 +5809,7 @@ class MagicSearchHandler {
 			return false;
 		}
 
-		$whens = [];
-		$position = 0;
-		foreach (array_keys($recentViews) as $uuid) {
-			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string)$uuid).' THEN '.$position;
-			$position++;
-		}
-
-		$qb->addOrderBy(
-			$qb->createFunction('CASE t._uuid '.implode(' ', $whens).' ELSE '.$position.' END'),
-			'ASC'
-		);
+		$qb->addOrderBy($qb->createFunction('CASE t._uuid '.$this->rankBranches(qb: $qb, values: array_keys($recentViews))), 'ASC');
 
 		// A stable tie-break for anything the history did not place.
 		$qb->addOrderBy('t._id', 'ASC');
@@ -6951,18 +6941,29 @@ class MagicSearchHandler {
 
 		$qb = $term->qb;
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
-		$whens = [];
-		foreach ($enum as $position => $value) {
-			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
-		}
-
-		$qb->addOrderBy(
-			$qb->createFunction('CASE '.$column.' '.implode(' ', $whens).' ELSE '.count($whens).' END'),
-			$term->direction
-		);
+		$qb->addOrderBy($qb->createFunction('CASE '.$column.' '.$this->rankBranches(qb: $qb, values: $enum)), $term->direction);
 
 		return true;
 	}//end applyRankedEnumOrder()
+
+	/**
+	 * The branches of a rank CASE: each value its position in the list, anything else after the last.
+	 *
+	 * The values are bound as named parameters, never written into the SQL.
+	 *
+	 * @param IQueryBuilder     $qb     The query the parameters are bound on.
+	 * @param array<int, mixed> $values The values in rank order.
+	 *
+	 * @return string `WHEN :a THEN 0 WHEN :b THEN 1 ELSE 2 END`.
+	 */
+	private function rankBranches(IQueryBuilder $qb, array $values): string {
+		$whens = [];
+		foreach (array_values($values) as $position => $value) {
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
+		}
+
+		return implode(' ', $whens).' ELSE '.count($whens).' END';
+	}//end rankBranches()
 
 	/**
 	 * The ranked enum of a property, in rank order, or null when it is not a non-empty ranked enum
@@ -7084,28 +7085,60 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	private function applyReferenceOrder(SortRequest $sort, FieldOrder $term): bool {
-		$field = $term->field;
+		$path = $this->referencePath(sort: $sort, field: $term->field);
+		if ($path === null) {
+			return false;
+		}
+
+		$referenceOrder = $this->requireReferenceOrder(sort: $sort, field: $term->field);
+		$sort->referenceAliases++;
+		$expression = $referenceOrder($path[0], $path[1], 'ro'.$sort->referenceAliases);
+		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
+
+		return true;
+	}//end applyReferenceOrder()
+
+	/**
+	 * The property and the referenced field of an order key such as `owner.name`, when the
+	 * property is one of the schema's; null for a plain key or an `@self` key.
+	 *
+	 * @param SortRequest $sort  The schema being ordered.
+	 * @param string      $field The order key.
+	 *
+	 * @return array{0: string, 1: string}|null The property and the referenced field.
+	 */
+	private function referencePath(SortRequest $sort, string $field): ?array {
 		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
-			return false;
+			return null;
 		}
 
-		[$property, $referencedField] = explode('.', $field, 2);
-		if (array_key_exists($property, $sort->schema->getProperties()) === false) {
-			return false;
+		$path = explode('.', $field, 2);
+		if (array_key_exists($path[0], $sort->schema->getProperties()) === false) {
+			return null;
 		}
 
+		return [$path[0], $path[1]];
+	}//end referencePath()
+
+	/**
+	 * The reference order of the search; a search that names no register cannot order on a reference.
+	 *
+	 * @param SortRequest $sort  The sort request.
+	 * @param string      $field The order key, for the refusal.
+	 *
+	 * @return \Closure The reference order expression builder.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the search names no register.
+	 */
+	private function requireReferenceOrder(SortRequest $sort, string $field): \Closure {
 		if ($sort->referenceOrder === null) {
 			throw new RelatedRowFilterNotSupportedException(
 				message: sprintf('_order[%s] cannot be ordered on here: this search does not name a register.', $field)
 			);
 		}
 
-		$sort->referenceAliases++;
-		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
-		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
-
-		return true;
-	}//end applyReferenceOrder()
+		return $sort->referenceOrder;
+	}//end requireReferenceOrder()
 
 	/**
 	 * The relevance order of a search: similarity of the name to the search term.
@@ -7479,8 +7512,7 @@ class MagicSearchHandler {
 		$qb             = $term->qb;
 		$columnName     = $this->sanitizeColumnName(name: $term->field);
 		$propertyConfig = $sort->schema->getProperties()[$term->field];
-		$isText = $this->isTextProperty(propertyConfig: $propertyConfig);
-		if ($isText === true) {
+		if ($this->isTextProperty(propertyConfig: $propertyConfig) === true) {
 			// Text orders without regard to case, as OpenRegister's own lists
 			// do: "Leverancier accreditatie" before "Leverancier IBAN-wijziging"
 			// (cloud check, 9 October 2026). LOWER() exists on PostgreSQL,
@@ -7494,11 +7526,23 @@ class MagicSearchHandler {
 			return "t.{$columnName}";
 		}
 
+		return $this->nullsAsCreated(qb: $qb, columnName: $columnName);
+	}//end buildPropertySortExpression()
+
+	/**
+	 * A date column's sort expression that orders a missing date as the object's creation.
+	 *
+	 * @param IQueryBuilder $qb         The query (used for identifier quoting).
+	 * @param string        $columnName The sanitised column name.
+	 *
+	 * @return IQueryFunction `COALESCE(t.<column>, t._created)`.
+	 */
+	private function nullsAsCreated(IQueryBuilder $qb, string $columnName): IQueryFunction {
 		$propertyColumn = $qb->getColumnName($columnName, 't');
-		$createdColumn = $qb->getColumnName('_created', 't');
+		$createdColumn  = $qb->getColumnName('_created', 't');
 
 		return $qb->createFunction("COALESCE({$propertyColumn}, {$createdColumn})");
-	}//end buildPropertySortExpression()
+	}//end nullsAsCreated()
 
 	/**
 	 * Whether a sort column's real type is a date or timestamp, so it may fall back to `_created` for nulls.
@@ -7613,25 +7657,34 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
 	private function convertRowToObjectEntity(array $row, TableSearch $search): ?ObjectEntity {
-		$register  = $search->table->register;
-		$schema    = $search->table->schema;
-		$tableName = $search->tableName;
 		try {
-			$objectEntity = new ObjectEntity();
-			$columns      = $this->splitRowColumns(row: $row, schema: $schema);
-
-			$this->applyRowMetadata(entity: $objectEntity, metadata: $columns['metadata']);
-			$objectEntity->setRegister((string)$register->getId());
-			$objectEntity->setSchema((string)$schema->getId());
-			$objectEntity->setObject($columns['object']);
-
-			return $objectEntity;
+			return $this->rowEntity(row: $row, search: $search);
 		} catch (\Exception $e) {
-			$this->logUnconvertedRow(e: $e, context: ['tableName' => $tableName, 'columns' => array_keys($row)]);
+			$this->logUnconvertedRow(e: $e, context: ['tableName' => $search->tableName, 'columns' => array_keys($row)]);
 
 			return null;
-		}//end try
+		}
 	}//end convertRowToObjectEntity()
+
+	/**
+	 * Build the ObjectEntity of one magic-table row: its metadata, its register and schema, its values.
+	 *
+	 * @param array       $row    The database row.
+	 * @param TableSearch $search The register, schema and table the row came from.
+	 *
+	 * @return ObjectEntity The entity.
+	 */
+	private function rowEntity(array $row, TableSearch $search): ObjectEntity {
+		$objectEntity = new ObjectEntity();
+		$columns      = $this->splitRowColumns(row: $row, schema: $search->table->schema);
+
+		$this->applyRowMetadata(entity: $objectEntity, metadata: $columns['metadata']);
+		$objectEntity->setRegister((string)$search->table->register->getId());
+		$objectEntity->setSchema((string)$search->table->schema->getId());
+		$objectEntity->setObject($columns['object']);
+
+		return $objectEntity;
+	}//end rowEntity()
 
 	/**
 	 * Log a row that could not be turned into an ObjectEntity.
@@ -7669,30 +7722,37 @@ class MagicSearchHandler {
 	 */
 	private function splitRowColumns(array $row, Schema $schema): array {
 		$schemaMaps          = $this->getSchemaColumnMaps(schema: $schema);
-		$propertyFormats     = ($schemaMaps['formats'] ?? []);
 		$columnToPropertyMap = $schemaMaps['columns'];
-		$metadata            = [];
-		$object = [];
+		$split = ['metadata' => [], 'object' => []];
 
 		foreach ($row as $column => $value) {
 			$metadataField = $this->columnRoles->field(column: $column, columnToPropertyMap: $columnToPropertyMap);
 			if ($metadataField !== null) {
-				$metadata[$metadataField] = $value;
+				$split['metadata'][$metadataField] = $value;
 				continue;
 			}
 
 			$propertyName          = $columnToPropertyMap[$column] ?? $this->columnNameToPropertyName(columnName: $column);
-			$object[$propertyName] = $this->convertRowValue(
-				value: $value,
-				property: [
-					'type'   => ($schemaMaps['types'][$propertyName] ?? $this->propertyReadType(definition: null)),
-					'format' => ($propertyFormats[$propertyName] ?? null),
-				]
-			);
+			$split['object'][$propertyName] = $this->convertRowValue(value: $value, property: $this->readShape(name: $propertyName, maps: $schemaMaps));
 		}
 
-		return ['metadata' => $metadata, 'object' => $object];
+		return $split;
 	}//end splitRowColumns()
+
+	/**
+	 * The type and format a property's column value is read as; an undeclared property reads as text.
+	 *
+	 * @param string               $name The property name.
+	 * @param array<string, mixed> $maps The schema's column maps (`types`, `formats`).
+	 *
+	 * @return array{type: mixed, format: mixed} The read shape.
+	 */
+	private function readShape(string $name, array $maps): array {
+		return [
+			'type'   => ($maps['types'][$name] ?? $this->propertyReadType(definition: null)),
+			'format' => ($maps['formats'][$name] ?? null),
+		];
+	}//end readShape()
 
 	/**
 	 * A column value as its schema property type and format read it.
