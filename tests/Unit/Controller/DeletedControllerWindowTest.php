@@ -144,7 +144,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
 			fn (ListQuery $page, array $access = [], $filter = null): array => [
-				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
@@ -219,7 +219,7 @@ final class DeletedControllerWindowTest extends TestCase {
 	 */
 	public function testTheTrashListingNamesTheDateAndTheDaysRemaining(): void {
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$this->trashed()]);
+		$this->objectMapper->method('findDeletedAcross')->willReturn([$this->trashed()]);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(1);
 		$this->windows->method('windowOf')->willReturn($this->window(30));
 

@@ -114,18 +114,30 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		try {
 			$this->dispatchEntry(entry: $entry, object: $object);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => ($entry['uuid'] ?? null),
-					'trigger' => ($entry['trigger'] ?? null),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 		}
 	}//end dispatchSafely()
+
+	/**
+	 * Log a dispatch that failed for one entry.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry.
+	 * @param \Throwable           $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
+			context: [
+				'file'    => __FILE__,
+				'line'    => __LINE__,
+				'uuid'    => ($entry['uuid'] ?? null),
+				'trigger' => ($entry['trigger'] ?? null),
+				'error'   => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
 
 	/**
 	 * Mirror the inline AnnotationNotificationListener dispatch semantics.
