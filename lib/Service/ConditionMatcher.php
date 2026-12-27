@@ -22,7 +22,7 @@
  *
  * @since 2.0.0 Extracted from PropertyRbacHandler
  *
- * @spec openspec/specs/actions/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
  */
 
 declare(strict_types=1);
@@ -228,7 +228,7 @@ class ConditionMatcher {
 	 *
 	 * @return array Filtered match conditions
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
 	 */
 	public function filterOrganisationMatchForCreate(array $match): array {
 		$organisationKeys = ['_organisation', 'organisation'];
@@ -258,7 +258,7 @@ class ConditionMatcher {
 	 *
 	 * @return bool True if the condition is satisfied
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-condition-syntax-must-support-mongodb-style-operators-for-match-expressions
 	 */
 	private function conditionMet(mixed $objectValue, mixed $value): bool {
 		// Resolve dynamic variables in the match value.
@@ -536,7 +536,7 @@ class ConditionMatcher {
 	 *
 	 * @return string|null The active organisation UUID or null
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-rls-rules-must-support-dynamic-variable-resolution-in-match-conditions
 	 */
 	private function getActiveOrganisationUuid(): ?string {
 		// Keyed by the subject, because the subject can change within a request:
