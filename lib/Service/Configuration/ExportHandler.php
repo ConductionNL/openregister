@@ -26,11 +26,11 @@
 namespace OCA\OpenRegister\Service\Configuration;
 
 use Exception;
+use JsonSerializable;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -83,14 +83,14 @@ class ExportHandler {
 	 * Constructor for ExportHandler.
 	 *
 	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
-	 * @param MappingMapper              $mappingMapper   The mapping mapper.
+	 * @param MappingLookupInterface     $mappingMapper   The mappings, through the Integrations port.
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
-		private readonly MappingMapper $mappingMapper,
+		private readonly MappingLookupInterface $mappingMapper,
 		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
@@ -554,8 +554,8 @@ class ExportHandler {
 		$mappings = [];
 		foreach ($configuration->getMappings() ?? [] as $mappingId) {
 			try {
-				$mapping = $this->mappingMapper->find($mappingId);
-				$mappings[$mapping->getSlug()] = $this->portableMapping(mapping: $mapping);
+				$mapping = $this->portableMapping(mapping: $this->mappingMapper->find(id: $mappingId));
+				$mappings[(string) ($mapping['slug'] ?? '')] = $mapping;
 			} catch (Exception $e) {
 				$this->logMappingFailure(mappingId: $mappingId, error: $e);
 			}
@@ -567,12 +567,18 @@ class ExportHandler {
 	/**
 	 * A mapping without its instance fields (id, uuid, organisation, configurations, timestamps).
 	 *
-	 * @param Mapping $mapping The mapping.
+	 * @param object $mapping The mapping entity, as the lookup port returns it.
 	 *
-	 * @return array<string, mixed> The portable mapping.
+	 * @return array<string, mixed> The portable mapping, with its slug.
+	 *
+	 * @throws Exception When the lookup did not return a serialisable mapping.
 	 */
-	private function portableMapping(Mapping $mapping): array {
-		$mappingArray = $mapping->jsonSerialize();
+	private function portableMapping(object $mapping): array {
+		if ($mapping instanceof JsonSerializable === false) {
+			throw new Exception('The mapping lookup returned no serialisable mapping.');
+		}
+
+		$mappingArray = (array) $mapping->jsonSerialize();
 		unset(
 			$mappingArray['id'],
 			$mappingArray['uuid'],
