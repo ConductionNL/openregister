@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
+use OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\UploadSettingsValues;
 use OCP\IAppConfig;
@@ -23,6 +24,9 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @covers \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
@@ -43,9 +47,9 @@ final class FileSettingsHandlerValueEdgesTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $method, array $args): mixed {
-		$handler = new FileSettingsHandler($this->createMock(IAppConfig::class), rules: new FileSettingRules());
+		$form = new AnonymisationSettingsForm(rules: new FileSettingRules(), stored: []);
 
-		return (new ReflectionMethod(FileSettingsHandler::class, $method))->invokeArgs($handler, $args);
+		return (new ReflectionMethod(AnonymisationSettingsForm::class, $method))->invokeArgs($form, $args);
 	}//end call()
 
 	/**
