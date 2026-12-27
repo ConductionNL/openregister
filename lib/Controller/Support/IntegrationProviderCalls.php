@@ -85,7 +85,7 @@ final class IntegrationProviderCalls {
 	 * ({@see DeclaresListExtraKeys}) gets exactly those passed through,
 	 * unchanged, next to the envelope; every other key is dropped.
 	 *
-	 * @param object               $provider        The provider that lists them.
+	 * @param IntegrationProvider $provider        The provider that lists them.
 	 * @param ObjectRef            $ref             The object listed for.
 	 * @param string               $integrationId   The leaf being listed.
 	 * @param array<string, mixed> $filters         Filter and pagination params of the request.
@@ -149,7 +149,7 @@ final class IntegrationProviderCalls {
 	/**
 	 * Fetch one linked thing.
 	 *
-	 * @param object    $provider The resolved provider.
+	 * @param IntegrationProvider $provider The resolved provider.
 	 * @param ObjectRef $ref      The object.
 	 * @param string    $entityId Linked-thing id.
 	 *
@@ -164,7 +164,7 @@ final class IntegrationProviderCalls {
 	/**
 	 * Update one linked thing.
 	 *
-	 * @param object               $provider The resolved provider.
+	 * @param IntegrationProvider $provider The resolved provider.
 	 * @param ObjectRef            $ref      The object.
 	 * @param string               $entityId Linked-thing id.
 	 * @param array<string, mixed> $payload  The update payload.
@@ -180,7 +180,7 @@ final class IntegrationProviderCalls {
 	/**
 	 * Delete one linked thing.
 	 *
-	 * @param object    $provider The resolved provider.
+	 * @param IntegrationProvider $provider The resolved provider.
 	 * @param ObjectRef $ref      The object.
 	 * @param string    $entityId Linked-thing id.
 	 *
@@ -195,7 +195,7 @@ final class IntegrationProviderCalls {
 	/**
 	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
 	 *
-	 * @param object               $provider      The resolved provider.
+	 * @param IntegrationProvider $provider      The resolved provider.
 	 * @param string               $integrationId Integration id.
 	 * @param ObjectRef            $ref           The object.
 	 * @param array<string, mixed> $payload       The create payload.
