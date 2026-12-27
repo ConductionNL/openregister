@@ -127,15 +127,26 @@ class SealAuditBacklogJob extends TimedJob {
 		}
 
 		$this->logger->info(
-			message: sprintf(
-				'[SealAuditBacklogJob] Sealed %d audit row(s) in %d window(s); stopped: %s; '
-				. '%d unsealed row(s) lie before the newest sealed row.',
-				$result['rowsSealed'],
-				$result['windowsProcessed'],
-				$result['stoppedBy'],
-				$result['unsealedBehindChain']
-			),
+			message: self::reportOf(result: $result),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister']
 		);
 	}//end drainAndReport()
+
+	/**
+	 * The log line of a drain that sealed or abandoned something.
+	 *
+	 * @param array<string, int|string> $result The drain result.
+	 *
+	 * @return string The message.
+	 */
+	private static function reportOf(array $result): string {
+		return sprintf(
+			'[SealAuditBacklogJob] Sealed %d audit row(s) in %d window(s); stopped: %s; '
+			. '%d unsealed row(s) lie before the newest sealed row.',
+			$result['rowsSealed'],
+			$result['windowsProcessed'],
+			$result['stoppedBy'],
+			$result['unsealedBehindChain']
+		);
+	}//end reportOf()
 }//end class

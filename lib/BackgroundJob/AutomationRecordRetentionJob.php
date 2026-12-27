@@ -102,16 +102,7 @@ class AutomationRecordRetentionJob extends TimedJob {
 		$cutoff = new DateTime('@' . ($this->time->getTime() - ($days * 86400)));
 		$cutoff->setTimezone(new DateTimeZone('UTC'));
 
-		try {
-			$deleted = $this->records->deleteOlderThan(cutoff: $cutoff);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[AutomationRecordRetention] Sweep failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
+		$deleted = $this->deleteOlderThan(cutoff: $cutoff);
 		if ($deleted > 0) {
 			$this->logger->info(
 				message: '[AutomationRecordRetention] Deleted ' . $deleted . ' expired automation record(s).',
@@ -119,4 +110,23 @@ class AutomationRecordRetentionJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Delete the records older than the cutoff; a failure is logged and deletes nothing.
+	 *
+	 * @param DateTime $cutoff The oldest moment kept.
+	 *
+	 * @return int How many records were deleted.
+	 */
+	private function deleteOlderThan(DateTime $cutoff): int {
+		try {
+			return $this->records->deleteOlderThan(cutoff: $cutoff);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[AutomationRecordRetention] Sweep failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return 0;
+		}
+	}//end deleteOlderThan()
 }//end class

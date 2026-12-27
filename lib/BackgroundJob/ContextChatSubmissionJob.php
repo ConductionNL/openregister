@@ -116,18 +116,30 @@ class ContextChatSubmissionJob extends QueuedJob {
 			try {
 				$this->handleEntry(entry: $entry, uuid: $uuid);
 			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[ContextChatSubmissionJob] Context Chat update failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => $uuid,
-						'error' => $e->getMessage(),
-					]
-				);
+				$this->logEntryFailure(uuid: $uuid, error: $e);
 			}
 		}//end foreach
 	}//end runDeferred()
+
+	/**
+	 * Log a Context Chat update that failed for one entry.
+	 *
+	 * @param string    $uuid  The object the entry names.
+	 * @param Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logEntryFailure(string $uuid, Throwable $error): void {
+		$this->logger->warning(
+			message: '[ContextChatSubmissionJob] Context Chat update failed for entry',
+			context: [
+				'file'  => __FILE__,
+				'line'  => __LINE__,
+				'uuid'  => $uuid,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logEntryFailure()
 
 	/**
 	 * Submit the live object, or remove the content of a gone one.
