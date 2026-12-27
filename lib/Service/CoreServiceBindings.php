@@ -418,6 +418,7 @@ final class CoreServiceBindings {
 	 */
 	public const BINDINGS = [
 		ConditionMatcherInterface::class => ConditionMatcher::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
