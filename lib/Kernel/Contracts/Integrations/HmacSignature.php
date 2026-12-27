@@ -131,9 +131,20 @@ final class HmacSignature {
 			return null;
 		}
 
+		return $this->decoded(value: $given);
+	}//end decodedGiven()
+
+	/**
+	 * A trimmed, non-empty signature decoded by the scheme's encoding.
+	 *
+	 * @param string $value The signature as given, trimmed and non-empty.
+	 *
+	 * @return string|null The raw bytes, or null for an unknown encoding, bad input or nothing decoded.
+	 */
+	private function decoded(string $value): ?string {
 		$decoded = match ($this->scheme->encoding) {
-			'hex' => self::fromHex(value: $given),
-			'base64' => base64_decode($given, true),
+			'hex' => self::fromHex(value: $value),
+			'base64' => base64_decode($value, true),
 			default => false,
 		};
 		if ($decoded === false || $decoded === '') {
@@ -141,7 +152,7 @@ final class HmacSignature {
 		}
 
 		return $decoded;
-	}//end decodedGiven()
+	}//end decoded()
 
 	/**
 	 * Hex to bytes, false when the value is not hex.

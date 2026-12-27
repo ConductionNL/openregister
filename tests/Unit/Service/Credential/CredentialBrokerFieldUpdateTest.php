@@ -378,6 +378,26 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	}
 
 	/**
+	 * Valid JSON that is not an object (a list, a string, a number) is refused just like a plain secret.
+	 */
+	public function testJsonThatIsNotAnObjectIsNotTurnedIntoADocument(): void {
+		foreach (['["a","b"]', '"just-a-string"', '42'] as $stored) {
+			$this->vault = ['alice|cred-1' => $stored];
+
+			try {
+				$this->broker('alice', self::injectOnly())->updateInjectableFields(
+					new InjectableSecretRequest('cred-1', 'integriq'),
+					new CredentialFieldChanges(set: ['a' => 1])
+				);
+				$this->fail('the stored JSON ' . $stored . ' was overwritten');
+			} catch (CredentialAccessDeniedException $refused) {
+				$this->assertSame('The credential does not hold a JSON object, so its fields cannot be updated.', $refused->getMessage());
+				$this->assertSame(['alice|cred-1' => $stored], $this->vault);
+			}
+		}
+	}
+
+	/**
 	 * An app not on the allowed list, a proxy credential and a token set are refused, and nothing changes.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-update-fields

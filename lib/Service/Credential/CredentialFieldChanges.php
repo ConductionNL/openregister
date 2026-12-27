@@ -145,16 +145,32 @@ final class CredentialFieldChanges {
 			return new stdClass();
 		}
 
-		try {
-			$decoded = json_decode($document, false, 512, JSON_THROW_ON_ERROR);
-		} catch (JsonException) {
-			$decoded = null;
-		}
-
-		if ($decoded instanceof stdClass === false) {
+		$decoded = self::jsonObject(document: $document);
+		if ($decoded === null) {
 			throw new CredentialAccessDeniedException(message: 'The credential does not hold a JSON object, so its fields cannot be updated.');
 		}
 
 		return $decoded;
 	}//end decode()
+
+	/**
+	 * A document as a JSON object, or null when it is no valid JSON or not an object.
+	 *
+	 * @param string $document The stored document, not blank.
+	 *
+	 * @return stdClass|null The object.
+	 */
+	private static function jsonObject(#[\SensitiveParameter] string $document): ?stdClass {
+		try {
+			$decoded = json_decode($document, false, 512, JSON_THROW_ON_ERROR);
+		} catch (JsonException) {
+			return null;
+		}
+
+		if ($decoded instanceof stdClass === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end jsonObject()
 }//end class
