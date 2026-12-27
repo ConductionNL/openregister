@@ -55,6 +55,19 @@ class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
 
 	/**
+	 * The version info fields an app info block may give, with the value each takes when it gives none.
+	 *
+	 * @var array<string, string>
+	 */
+	private const VERSION_INFO_DEFAULTS = [
+		'version'     => 'unknown',
+		'name'        => 'OpenRegister',
+		'description' => '',
+		'author'      => 'Conduction',
+		'licence'     => 'EUPL-1.2',
+	];
+
+	/**
 	 * The JSON settings sections and the default of every key in them.
 	 *
 	 * Multitenancy is enabled by default, for proper data isolation.
@@ -548,12 +561,7 @@ class ConfigurationSettingsHandler {
 			return;
 		}
 
-		$groups = [];
-		foreach ($audit['readEventsVisibleTo'] as $group) {
-			if (is_string($group) === true && trim($group) !== '') {
-				$groups[] = trim($group);
-			}
-		}
+		$groups = self::groupNames(values: $audit['readEventsVisibleTo']);
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
@@ -561,6 +569,24 @@ class ConfigurationSettingsHandler {
 			(string)json_encode(array_values(array_unique($groups)))
 		);
 	}//end storeAuditSettings()
+
+	/**
+	 * The non-empty group names in a list, trimmed.
+	 *
+	 * @param array<int|string, mixed> $values The submitted values.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function groupNames(array $values): array {
+		$groups = [];
+		foreach ($values as $group) {
+			if (is_string($group) === true && trim($group) !== '') {
+				$groups[] = trim($group);
+			}
+		}
+
+		return $groups;
+	}//end groupNames()
 
 	/**
 	 * Get focused RBAC settings only
@@ -862,14 +888,15 @@ class ConfigurationSettingsHandler {
 	 * @return array Version info with name, version, description, author, licence, timestamp, and date.
 	 */
 	private static function versionInfoOf(?array $appInfo): array {
-		return [
-			'version' => ($appInfo['version'] ?? null) ?? 'unknown',
-			'name' => ($appInfo['name'] ?? null) ?? 'OpenRegister',
-			'description' => ($appInfo['description'] ?? null) ?? '',
-			'author' => ($appInfo['author'] ?? null) ?? 'Conduction',
-			'licence' => ($appInfo['licence'] ?? null) ?? 'EUPL-1.2',
-			'timestamp' => time(),
-			'date' => date('Y-m-d H:i:s'),
-		];
+		$given = array_filter(
+			array: array_intersect_key((array) $appInfo, self::VERSION_INFO_DEFAULTS),
+			callback: static fn (mixed $value): bool => $value !== null
+		);
+
+		return array_merge(
+			self::VERSION_INFO_DEFAULTS,
+			$given,
+			['timestamp' => time(), 'date' => date('Y-m-d H:i:s')]
+		);
 	}//end versionInfoOf()
 }//end class

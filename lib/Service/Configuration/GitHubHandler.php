@@ -823,19 +823,32 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function configurationFileEntry(array $item, array $configData): array {
-		$info = $configData['info'] ?? [];
-		$xReg = $configData['x-openregister'] ?? [];
 		return [
 			'path' => $item['path'], 'sha' => $item['sha'] ?? null, 'url' => $item['html_url'] ?? null,
-			'config' => [
-				'title' => $info['title'] ?? $xReg['title'] ?? basename($item['path']),
-				'description' => $info['description'] ?? $xReg['description'] ?? '',
-				'version' => $info['version'] ?? $xReg['version'] ?? '1.0.0',
-				'app' => $xReg['app'] ?? null,
-				'type' => $xReg['type'] ?? 'manual',
-			],
+			'config' => self::configurationSummary(configData: $configData, path: $item['path']),
 		];
 	}//end configurationFileEntry()
+
+	/**
+	 * The title, description, version, app and type a configuration file declares, with their defaults.
+	 *
+	 * @param array<string, mixed> $configData The decoded configuration file.
+	 * @param string               $path       The file's path, which names it when it has no title.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function configurationSummary(array $configData, string $path): array {
+		$info = $configData['info'] ?? [];
+		$xReg = $configData['x-openregister'] ?? [];
+
+		return [
+			'title' => $info['title'] ?? $xReg['title'] ?? basename($path),
+			'description' => $info['description'] ?? $xReg['description'] ?? '',
+			'version' => $info['version'] ?? $xReg['version'] ?? '1.0.0',
+			'app' => $xReg['app'] ?? null,
+			'type' => $xReg['type'] ?? 'manual',
+		];
+	}//end configurationSummary()
 
 	/**
 	 * Parse and validate a configuration file
@@ -1710,18 +1723,57 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
 	 */
 	private function stripIssueFields(array $issue): array {
+		$text = self::textFields(source: $issue, names: ['title', 'body', 'html_url', 'created_at', 'updated_at']);
+
 		return [
 			'number' => (int)($issue['number'] ?? 0),
-			'title' => (string)($issue['title'] ?? ''),
-			'body' => (string)($issue['body'] ?? ''),
-			'html_url' => (string)($issue['html_url'] ?? ''),
-			'user' => ['login' => (string)($issue['user']['login'] ?? ''), 'avatar_url' => (string)($issue['user']['avatar_url'] ?? '')],
-			'reactions' => ['total_count' => (int)($issue['reactions']['total_count'] ?? 0), '+1' => (int)($issue['reactions']['+1'] ?? 0)],
-			'created_at' => (string)($issue['created_at'] ?? ''),
-			'updated_at' => (string)($issue['updated_at'] ?? ''),
+			'title' => $text['title'],
+			'body' => $text['body'],
+			'html_url' => $text['html_url'],
+			'user' => self::textFields(source: ($issue['user'] ?? []), names: ['login', 'avatar_url']),
+			'reactions' => self::reactionCounts(reactions: ($issue['reactions'] ?? [])),
+			'created_at' => $text['created_at'],
+			'updated_at' => $text['updated_at'],
 			'labels' => self::issueLabels(labels: ($issue['labels'] ?? [])),
 		];
 	}//end stripIssueFields()
+
+	/**
+	 * Named fields of a GitHub payload as text; a missing field, or a payload
+	 * that is not an array, reads as ''.
+	 *
+	 * @param mixed              $source The payload.
+	 * @param array<int, string> $names  The fields to read.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function textFields(mixed $source, array $names): array {
+		if (is_array($source) === false) {
+			$source = [];
+		}
+
+		$text = [];
+		foreach ($names as $name) {
+			$text[$name] = (string)($source[$name] ?? '');
+		}
+
+		return $text;
+	}//end textFields()
+
+	/**
+	 * An issue's reaction counts: the total and the thumbs up.
+	 *
+	 * @param mixed $reactions The raw reactions block.
+	 *
+	 * @return array{total_count: int, '+1': int}
+	 */
+	private static function reactionCounts(mixed $reactions): array {
+		if (is_array($reactions) === false) {
+			$reactions = [];
+		}
+
+		return ['total_count' => (int)($reactions['total_count'] ?? 0), '+1' => (int)($reactions['+1'] ?? 0)];
+	}//end reactionCounts()
 
 	/**
 	 * An issue's labels, reduced to their name and color; anything that is not a label is dropped.

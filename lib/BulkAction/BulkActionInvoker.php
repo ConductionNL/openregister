@@ -67,6 +67,20 @@ final class BulkActionInvoker {
 			return $action->apply($step->object, $step->parameters, $step->commit, $step->actor);
 		}
 
+		return $this->applyUndeclared(action: $action, step: $step);
+	}//end apply()
+
+	/**
+	 * Run the apply() of an action that implements neither form's interface, in the form its signature takes.
+	 *
+	 * @param BulkActionInterface $action The action.
+	 * @param BulkStep            $step   The step.
+	 *
+	 * @return BulkActionResult
+	 *
+	 * @throws RuntimeException When the action declares no apply().
+	 */
+	private function applyUndeclared(BulkActionInterface $action, BulkStep $step): BulkActionResult {
 		if (method_exists($action, 'apply') === false) {
 			throw new RuntimeException(sprintf('Bulk action %s declares no apply().', $action::class));
 		}
@@ -77,5 +91,5 @@ final class BulkActionInvoker {
 		}
 
 		return $apply($step->object, $step->parameters, $step->commit, $step->actor);
-	}//end apply()
+	}//end applyUndeclared()
 }//end class

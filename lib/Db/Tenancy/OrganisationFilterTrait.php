@@ -25,7 +25,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 
 /**
- * The read-scoping half of MultiTenancyTrait, behind applyOrganisationFilter().
+ * The read-scoping half of MultiTenancyTrait, behind applyOrganisationScope().
  *
  * Composed only by MultiTenancyTrait; a mapper uses that trait, never this one.
  * Deliberately without strict_types, like the trait it was split from, so the

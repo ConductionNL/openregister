@@ -271,13 +271,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function bucketOf(int $durationMs): string {
-		foreach (self::DURATION_BUCKETS_MS as $bound) {
-			if ($durationMs <= $bound) {
-				return (string) $bound;
-			}
-		}
-
-		return self::BUCKET_INF;
+		return (new RequestMetricKeyPart())->bucket(durationMs: $durationMs);
 	}//end bucketOf()
 
 	/**
@@ -294,7 +288,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		$rows = [];
 		foreach ($taken as $key => $value) {
 			$counter = new MetricCounter(key: $key, value: $value);
-			if (($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3) {
+			if (self::isRequestCounter(counter: $counter) === true) {
 				self::addRequestRow(rows: $rows, counter: $counter);
 				continue;
 			}
@@ -307,6 +301,17 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * Whether a counter is a per-request count or time: kind `r` or `t`, with three key parts.
+	 *
+	 * @param MetricCounter $counter The counter.
+	 *
+	 * @return bool
+	 */
+	private static function isRequestCounter(MetricCounter $counter): bool {
+		return ($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3;
+	}//end isRequestCounter()
 
 	/**
 	 * The store row of a plain count counter.
@@ -463,11 +468,6 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return string
 	 */
 	private static function clean(string $value): string {
-		$value = (string) preg_replace('/[|\s]+/', '_', $value);
-		if ($value === '') {
-			return 'unknown';
-		}
-
-		return substr($value, 0, 64);
+		return (new RequestMetricKeyPart())->clean(value: $value);
 	}//end clean()
 }//end class

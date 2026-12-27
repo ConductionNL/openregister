@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\AuthorizationAssignment;
-use OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
@@ -241,7 +240,6 @@ final class ObjectDenyWriterTest extends TestCase {
 				inheritedGrants: $this->createMock(InheritedGrantLister::class)
 			),
 			context: new ObjectSharingContext(userSession: $session, groupManager: $groups, logger: new NullLogger(), auditor: $auditor),
-			validator: new AuthorizationDenyValidator(denyResolver: new DenyResolver()),
 			denies: new DenyResolver(),
 			users: $userManager
 		);

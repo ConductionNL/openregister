@@ -3,7 +3,7 @@
 /**
  * A test double for Core's mapper tenancy port that records the organisation filter.
  *
- * Mapper tests used to override `applyOrganisationFilter()` on an anonymous
+ * Mapper tests used to override `applyOrganisationScope()` on an anonymous
  * subclass of the mapper. A mapper that takes Core's MapperTenancyInterface
  * never calls such an override, so those tests hand the mapper this double
  * instead. It records every organisation-filter call (strict or allow-null)
@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use ArrayObject;
 use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
@@ -95,28 +96,19 @@ final class RecordingMapperTenancy implements MapperTenancyInterface {
 	}//end forTable()
 
 	/**
-	 * Record the call and run the callback instead of building SQL.
+	 * Record the filter instead of applying it.
 	 *
-	 * @param IQueryBuilder $qb                  The query.
-	 * @param string        $columnName          The organisation column.
-	 * @param bool          $allowNullOrg        Whether rows without an organisation are visible.
-	 * @param string        $tableAlias          The table alias.
-	 * @param bool          $multiTenancyEnabled Whether multi-tenancy applies.
+	 * @param IQueryBuilder             $qb      The query.
+	 * @param OrganisationFilterOptions $options The column, NULL-organisation, alias and on/off settings.
 	 *
 	 * @return void
 	 */
-	public function applyOrganisationFilter(
-		IQueryBuilder $qb,
-		string $columnName = 'organisation',
-		bool $allowNullOrg = false,
-		string $tableAlias = '',
-		bool $multiTenancyEnabled = true,
-	): void {
-		$this->filtered[] = ($allowNullOrg === true ? 'allow-null' : 'strict');
+	public function applyOrganisationScope(IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
+		$this->filtered[] = ($options->allowNullOrg === true ? 'allow-null' : 'strict');
 		if ($this->onFilter !== null) {
-			($this->onFilter)($qb, $allowNullOrg);
+			($this->onFilter)($qb, $options->allowNullOrg);
 		}
-	}//end applyOrganisationFilter()
+	}//end applyOrganisationScope()
 
 	/**
 	 * Delegate to the inner port, if any.

@@ -61,7 +61,6 @@ use Psr\Log\LoggerInterface;
  * @link     https://OpenRegister.app
  * @version  2.0.0
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex faceting logic with multiple strategies
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)

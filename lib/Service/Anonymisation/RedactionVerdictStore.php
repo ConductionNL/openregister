@@ -72,6 +72,25 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public static function publicForm(array $verification): array {
+		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
+
+		return [
+			'verdict' => $verdict,
+			'mayBePublished' => ($verdict === RedactionIrreversibilityVerifier::CLEAN && ($verification['mayBePublished'] ?? false) === true),
+			'outputMode' => (string)($verification['outputMode'] ?? ''),
+			'routesChecked' => array_values(array_map('strval', (array)($verification['routesChecked'] ?? []))),
+			'findings' => self::publicFindings(verification: $verification),
+		];
+	}//end publicForm()
+
+	/**
+	 * The findings of a verification as route and count pairs; an entry that is not an array is dropped.
+	 *
+	 * @param array<string, mixed> $verification The verification result.
+	 *
+	 * @return array<int, array{route: string, count: int}> The findings.
+	 */
+	private static function publicFindings(array $verification): array {
 		$findings = [];
 		foreach (($verification['findings'] ?? []) as $finding) {
 			if (is_array($finding) === false) {
@@ -81,16 +100,8 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			$findings[] = ['route' => (string)($finding['route'] ?? ''), 'count' => (int)($finding['count'] ?? 0)];
 		}
 
-		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
-
-		return [
-			'verdict' => $verdict,
-			'mayBePublished' => ($verdict === RedactionIrreversibilityVerifier::CLEAN && ($verification['mayBePublished'] ?? false) === true),
-			'outputMode' => (string)($verification['outputMode'] ?? ''),
-			'routesChecked' => array_values(array_map('strval', (array)($verification['routesChecked'] ?? []))),
-			'findings' => $findings,
-		];
-	}//end publicForm()
+		return $findings;
+	}//end publicFindings()
 
 	/**
 	 * Keep the verdict on the written copy.

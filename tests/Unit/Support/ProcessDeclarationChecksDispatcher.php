@@ -47,6 +47,7 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * Contributes the declaration checks the areas add, as the app does; every other event is recorded and dropped.
@@ -154,7 +155,7 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	public static function listeners(LoggerInterface $logger, ContainerInterface $container): array {
 		return [
 			new SchemaDeclarationChecksListener(logger: $logger, container: $container),
-			new ArchivalDeclarationChecksListener(logger: $logger),
+			new ArchivalDeclarationChecksListener(logger: $logger, retention: new RetentionAnnotationValidator()),
 			new HandoffDeclarationChecksListener(),
 			new NotificationDeclarationCheckListener(logger: $logger),
 			new McpDeclarationChecksListener(),

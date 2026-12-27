@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
@@ -221,13 +219,11 @@ class DeclaredDateCalendars {
 	 * @return array<int, array<string, mixed>> The results.
 	 */
 	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape);
 		$results = [];
 		foreach ($events->events as $event) {
 			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null
-				|| $this->matchesPattern(vevent: $result['objects'][0], pattern: $query->pattern) === false
-				|| $this->withinTimerange(vevent: $result['objects'][0], events: $events, options: $query->options) === false
-			) {
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], events: $events, query: $query) === false) {
 				continue;
 			}
 
@@ -238,76 +234,6 @@ class DeclaredDateCalendars {
 	}//end matchingResults()
 
 	/**
-	 * Whether an event's summary contains the pattern ('' matches every event).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param string               $pattern The pattern.
-	 *
-	 * @return bool True on a match.
-	 */
-	private function matchesPattern(array $vevent, string $pattern): bool {
-		if ($pattern === '') {
-			return true;
-		}
-
-		$summary = ($vevent['SUMMARY'][0] ?? '');
-
-		return is_string($summary) === true && stripos($summary, $pattern) !== false;
-	}//end matchesPattern()
-
-	/**
-	 * Whether an event overlaps the search timerange (every event does when none is given).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param ObjectDateEvents     $events  The generated events, for their zone.
-	 * @param array<string, mixed> $options The search options.
-	 *
-	 * @return bool True when the event is in range.
-	 */
-	private function withinTimerange(array $vevent, ObjectDateEvents $events, array $options): bool {
-		$timerange = ($options['timerange'] ?? null);
-		if (is_array($timerange) === false || $timerange === []) {
-			return true;
-		}
-
-		$span = $this->shape->span(vevent: $vevent, timeZone: $events->timeZone);
-		if ($span === null) {
-			return false;
-		}
-
-		$from  = $this->bound(value: ($timerange['start'] ?? null));
-		$until = $this->bound(value: ($timerange['end'] ?? null));
-
-		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end withinTimerange()
-
-	/**
-	 * A timerange bound as an instant, or null when absent or unreadable.
-	 *
-	 * @param mixed $value The bound.
-	 *
-	 * @return DateTimeImmutable|null The instant.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface is the PHP conversion.
-	 */
-	private function bound(mixed $value): DateTimeImmutable|null {
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $unreadable) {
-			unset($unreadable);
-			return null;
-		}
-	}//end bound()
-
-	/**
 	 * The views the principal may see, listed as the principal; none (logged) on a failure.
 	 *
 	 * @param IUser $user The principal.
@@ -316,16 +242,9 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->userScope->run(
-				$user,
-				fn () => $this->views->ownedBy(userId: $user->getUID())
-			);
+			$views = $this->userScope->run($user, fn () => $this->views->ownedBy(userId: $user->getUID()));
 		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
-			return [];
+			return $this->noViews(failure: $failure);
 		}
 
 		if (is_array($views) === false) {
@@ -334,6 +253,21 @@ class DeclaredDateCalendars {
 
 		return $views;
 	}//end visibleViews()
+
+	/**
+	 * Log views that could not be listed, and list none.
+	 *
+	 * @param Throwable $failure Why they could not be listed.
+	 *
+	 * @return array<int, mixed> No views.
+	 */
+	private function noViews(Throwable $failure): array {
+		$this->logger->warning(
+			'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
+			['exception' => $failure]
+		);
+		return [];
+	}//end noViews()
 
 	/**
 	 * Whether a saved view is presented as a calendar.
@@ -357,18 +291,11 @@ class DeclaredDateCalendars {
 	 * @return ObjectDateCalendar The calendar.
 	 */
 	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
-		$presentation = (array)$view->presentation;
-		$calendar     = ($presentation['calendar'] ?? []);
-		$color        = null;
-		if (is_array($calendar) === true) {
-			$color = ($calendar['color'] ?? null);
-		}
-
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
 				key: self::VIEW_KEY_PREFIX . $view->id,
 				displayName: $this->nameOr(candidate: $view->name),
-				color: $this->colorOr(candidate: $color),
+				color: $this->colorOr(candidate: self::declaredColor(view: $view)),
 				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
 				scopeId: (string)$view->id,
 				principalUri: $principalUri
@@ -376,6 +303,22 @@ class DeclaredDateCalendars {
 			source: $this
 		);
 	}//end viewCalendar()
+
+	/**
+	 * The colour a calendar view declares in its presentation, or null.
+	 *
+	 * @param SavedView $view The view.
+	 *
+	 * @return mixed The declared colour, unchecked.
+	 */
+	private static function declaredColor(SavedView $view): mixed {
+		$calendar = (((array)$view->presentation)['calendar'] ?? []);
+		if (is_array($calendar) === false) {
+			return null;
+		}
+
+		return ($calendar['color'] ?? null);
+	}//end declaredColor()
 
 	/**
 	 * The user a principal URI names, or null when it names no known user.

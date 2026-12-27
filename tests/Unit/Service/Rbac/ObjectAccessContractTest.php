@@ -179,6 +179,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler
+ * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowValues
  * @uses   \OCA\OpenRegister\Service\Rbac\DerivedGrantResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\DerivedGrantStore
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal

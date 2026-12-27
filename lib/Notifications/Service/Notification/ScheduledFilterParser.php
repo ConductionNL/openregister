@@ -422,15 +422,10 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
-		$diagnosis = sprintf(
-			' uses operator "%s" and therefore requires an ISO-8601 duration (e.g. "P7D", "PT24H"); got %s.',
-			(string) $spec['operator'],
-			var_export($operand, true)
-		);
 		return [
 			$position->failure(
 				code: 'notification-scheduled-bad-filter-duration',
-				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+				finding: $this->operandFinding(spec: $spec, requires: 'an ISO-8601 duration (e.g. "P7D", "PT24H")')
 			),
 		];
 
@@ -452,20 +447,36 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
-		$diagnosis = sprintf(
-			' uses operator "%s" and therefore requires "now", an ISO-8601 '
-			.'date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past); got %s.',
-			(string) $spec['operator'],
-			var_export($operand, true)
-		);
 		return [
 			$position->failure(
 				code: 'notification-scheduled-bad-filter-instant',
-				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+				finding: $this->operandFinding(
+					spec: $spec,
+					requires: '"now", an ISO-8601 date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past)'
+				)
 			),
 		];
 
 	}//end validateInstantOperand()
+
+	/**
+	 * The finding for an operand its operator cannot use: the operand, and what the operator requires instead.
+	 *
+	 * @param array<string, mixed> $spec     The operator object.
+	 * @param string               $requires What the operator requires, as the diagnosis names it.
+	 *
+	 * @return array{suffix: string, value: mixed, diagnosis: string} The finding.
+	 */
+	private function operandFinding(array $spec, string $requires): array {
+		$diagnosis = sprintf(
+			' uses operator "%s" and therefore requires %s; got %s.',
+			(string) $spec['operator'],
+			$requires,
+			var_export($spec['value'], true)
+		);
+		return ['suffix' => '.value', 'value' => $spec['value'], 'diagnosis' => $diagnosis];
+
+	}//end operandFinding()
 
 	/**
 	 * Check a scalar operand is not an array.

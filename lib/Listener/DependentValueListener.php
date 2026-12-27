@@ -125,6 +125,17 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			return [];
 		}
 
+		return self::asViolations(violations: $violations);
+	}//end check()
+
+	/**
+	 * The dependent-value violations in the save checks' shape.
+	 *
+	 * @param list<array{property: mixed, message: mixed}> $violations The violations found.
+	 *
+	 * @return list<array{property: string, message: string, rule: string}>
+	 */
+	private static function asViolations(array $violations): array {
 		return array_map(
 			static fn (array $violation): array => [
 				'property' => (string)$violation['property'],
@@ -133,7 +144,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			],
 			$violations
 		);
-	}//end check()
+	}//end asViolations()
 
 	/**
 	 * Validate one write against every table its schema declares.

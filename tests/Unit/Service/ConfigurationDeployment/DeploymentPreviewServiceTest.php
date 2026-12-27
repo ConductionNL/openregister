@@ -88,8 +88,9 @@ final class DeploymentPreviewServiceTest extends TestCase {
 		$draftService->method('requiresFourEyes')->willReturn($fourEyes);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $layerRef, string $configKey) use ($liveByKey): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($liveByKey): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				return ($liveByKey[$configKey] ?? ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $layerRef, $configKey)));
 			}
 		);

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -55,6 +56,24 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	];
 
 	/**
+	 * Policy field => column, in the order rowOf() returns them.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ROW_COLUMNS = [
+		'id'        => 'id',
+		'state'     => 'state',
+		'attempts'  => 'attempts',
+		'sendAt'    => 'send_at',
+		'claimedAt' => 'claimed_at',
+		'source'    => 'source',
+		'path'      => 'path',
+		'body'      => 'body',
+		'headers'   => 'headers',
+		'messageId' => 'message_id',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database.
@@ -85,8 +104,18 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit));
 
-		$result = $qb->executeQuery();
-		$rows   = [];
+		return self::openRows(result: $qb->executeQuery());
+	}//end open()
+
+	/**
+	 * The open rows of an executed query, in the policy's shape plus their channel and bound object.
+	 *
+	 * @param IResult $result The executed query; its cursor is closed here.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function openRows(IResult $result): array {
+		$rows = [];
 		while (($row = $result->fetch()) !== false) {
 			$rows[] = self::rowOf(row: $row) + [
 				'channel' => (string)($row['channel'] ?? ''),
@@ -97,7 +126,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 		$result->closeCursor();
 
 		return $rows;
-	}//end open()
+	}//end openRows()
 
 	/**
 	 * Write the claim only when id, state and attempts still match.
@@ -151,21 +180,8 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	#[\Override]
 	public function insert(array $message): string {
-		$now = gmdate('Y-m-d H:i:s');
-		$values = [
-			'channel' => (string)($message['channel'] ?? ''),
-			'source' => (string)($message['source'] ?? ''),
-			'path' => (string)($message['path'] ?? ''),
-			'body' => (string)json_encode(($message['body'] ?? [])),
-			'headers' => (string)json_encode(($message['headers'] ?? [])),
-			'object_uuid' => ($message['objectUuid'] ?? null),
-			'author' => ($message['author'] ?? null),
-			'send_at' => (string)($message['sendAt'] ?? ''),
-			'state' => ScheduledMessagePolicy::PENDING,
-			'attempts' => 0,
-			'created' => $now,
-			'updated' => $now,
-		];
+		$now    = gmdate('Y-m-d H:i:s');
+		$values = self::columnsOf(message: $message) + ['created' => $now, 'updated' => $now];
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE);
@@ -177,6 +193,28 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return (string)$qb->getLastInsertId();
 	}//end insert()
+
+	/**
+	 * The row a new message is stored as, pending and not yet tried, without its timestamps.
+	 *
+	 * @param array<string, mixed> $message channel, source, path, body, headers, objectUuid, author, sendAt.
+	 *
+	 * @return array<string, mixed> Column => value.
+	 */
+	private static function columnsOf(array $message): array {
+		return [
+			'channel' => (string)($message['channel'] ?? ''),
+			'source' => (string)($message['source'] ?? ''),
+			'path' => (string)($message['path'] ?? ''),
+			'body' => (string)json_encode(($message['body'] ?? [])),
+			'headers' => (string)json_encode(($message['headers'] ?? [])),
+			'object_uuid' => ($message['objectUuid'] ?? null),
+			'author' => ($message['author'] ?? null),
+			'send_at' => (string)($message['sendAt'] ?? ''),
+			'state' => ScheduledMessagePolicy::PENDING,
+			'attempts' => 0,
+		];
+	}//end columnsOf()
 
 	/**
 	 * The messages bound to one object, newest first.
@@ -284,18 +322,20 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function rowOf(array $row): array {
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'state' => (string)($row['state'] ?? ScheduledMessagePolicy::PENDING),
-			'attempts' => (int)($row['attempts'] ?? 0),
-			'sendAt' => (string)($row['send_at'] ?? ''),
-			'claimedAt' => (string)($row['claimed_at'] ?? ''),
-			'source' => (string)($row['source'] ?? ''),
-			'path' => (string)($row['path'] ?? ''),
-			'body' => self::decoded(json: $row['body'] ?? null),
-			'headers' => self::decoded(json: $row['headers'] ?? null),
-			'messageId' => (string)($row['message_id'] ?? ''),
-		];
+		// A null column reads as missing; a missing state is pending, missing attempts are none.
+		$row = array_filter($row, static fn (mixed $value): bool => $value !== null) + ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0];
+
+		$shaped = [];
+		foreach (self::ROW_COLUMNS as $field => $column) {
+			$shaped[$field] = (string)($row[$column] ?? '');
+		}
+
+		$shaped['attempts'] = (int)$row['attempts'];
+		foreach (['body', 'headers'] as $json) {
+			$shaped[$json] = self::decoded(json: $shaped[$json]);
+		}
+
+		return $shaped;
 	}//end rowOf()
 
 	/**

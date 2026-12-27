@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
@@ -267,8 +268,8 @@ class ReadFileHandlerAccessGoldenTest extends TestCase {
 
 	public function testFilesOfAStringObjectAreLookedUpWithoutRbacOrTenancy(): void {
 		$entity = new ObjectEntity();
-		$this->objects->expects($this->once())->method('findAcrossAllSources')
-			->with('uuid-1', false, false, false)
+		$this->objects->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'uuid-1' && $find->includeDeleted === false), false, false)
 			->willReturn(['object' => $entity]);
 		$this->fileService->expects($this->once())->method('getFilesForEntity')
 			->with($entity, false)
