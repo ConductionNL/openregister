@@ -85,22 +85,46 @@ class DetectorEvaluationService {
 			throw new InvalidArgumentException('No backend is called "' . $method . '".');
 		}
 
-		$detections = [];
-		foreach ($corpus->documents as $document) {
-			$detections[$document['id']] = $this->recognition->detectInText(text: $document['text'], method: $method);
-		}
-
 		$evaluation = DetectorEvaluation::score(
 			corpus: $corpus,
-			detections: $detections,
-			measured: new DetectorMeasurement(
-				method: $method,
-				detector: ($backend->detector ?? new DetectorVersion(fields: []))->jsonSerialize(),
-				measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
-			)
+			detections: $this->detectionsOver(corpus: $corpus, method: $method),
+			measured: $this->measurementOf(method: $method, backend: $backend)
 		);
 		(new DetectorEvaluationStore(appConfig: $this->appConfig))->save(evaluation: $evaluation);
 
 		return $evaluation;
 	}//end evaluate()
+
+	/**
+	 * What the backend detects in each document of the corpus.
+	 *
+	 * @param EvaluationCorpus $corpus The corpus.
+	 * @param string           $method The backend method.
+	 *
+	 * @return array<string, mixed> Document id => its detections.
+	 */
+	private function detectionsOver(EvaluationCorpus $corpus, string $method): array {
+		$detections = [];
+		foreach ($corpus->documents as $document) {
+			$detections[$document['id']] = $this->recognition->detectInText(text: $document['text'], method: $method);
+		}
+
+		return $detections;
+	}//end detectionsOver()
+
+	/**
+	 * The method, the detector version and the moment of this measurement.
+	 *
+	 * @param string      $method  The backend method.
+	 * @param BackendInfo $backend The backend's availability record.
+	 *
+	 * @return DetectorMeasurement
+	 */
+	private function measurementOf(string $method, BackendInfo $backend): DetectorMeasurement {
+		return new DetectorMeasurement(
+			method: $method,
+			detector: ($backend->detector ?? new DetectorVersion(fields: []))->jsonSerialize(),
+			measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
+		);
+	}//end measurementOf()
 }//end class

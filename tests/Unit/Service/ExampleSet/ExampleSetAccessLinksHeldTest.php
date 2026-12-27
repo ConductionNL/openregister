@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -80,7 +82,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 			AccessLinkMapperInterface::class => $this->mapper,
 			ExampleSetActingAs::class        => $this->actingAs,
 			AccessLinkServiceInterface::class         => $this->service,
-			AccessLinkMintGuard::class       => $this->guard,
+			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->guard, links: $this->service),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $served[$id]);
