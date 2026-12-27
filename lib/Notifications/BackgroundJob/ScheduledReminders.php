@@ -43,7 +43,7 @@ final class ScheduledReminders {
 	/**
 	 * Constructor.
 	 *
-	 * @param ScheduledObjectSources        $sources  The filter evaluator and the working calendars.
+	 * @param ScheduledObjectSources $sources The filter evaluator and the working calendars.
 	 * @param ScheduledNotificationDelivery $delivery The dispatcher, the dedupe state and the logger.
 	 */
 	public function __construct(
@@ -55,97 +55,225 @@ final class ScheduledReminders {
 	/**
 	 * Run the reminder of the fire's rule for one object the rule matched.
 	 *
-	 * @param ScheduledFire $fire   The rule's fire, carrying the `reminder` block.
-	 * @param ObjectEntity  $object The object.
+	 * @param ScheduledFire $fire The rule's fire, carrying the `reminder` block.
+	 * @param ObjectEntity $object The object.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function onMatch(ScheduledFire $fire, ObjectEntity $object): void {
-		$uuid = (string)$object->getUuid();
-		if ($uuid === '') {
+		$evaluated = $this->evaluate(fire: $fire, object: $object);
+		if ($evaluated === null) {
 			return;
 		}
 
-		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requireBusinessTime());
-		$key  = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: $uuid);
-		$data = (array)($object->getObject());
-
-		try {
-			$stored   = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $key));
-			$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
-			$decision = $plan->decide(anchorValue: ($data[$plan->anchor()] ?? null), stored: $stored, now: $fire->nowDt, calendar: $calendar);
-		} catch (\Throwable $e) {
-			$this->delivery->logger->warning(
-				sprintf('[ScheduledNotificationJob] reminder "%s" on object %s not evaluated: %s', $fire->name, $uuid, $e->getMessage())
-			);
-			return;
-		}
-
+		[$plan, $stored, $decision] = $evaluated;
 		if ($decision->kind === ReminderDecision::DUE) {
 			$this->due(fire: $fire, object: $object, plan: $plan, decision: $decision);
 			return;
 		}
 
-		// Not due: keep a stored row seen, so the retention sweep never forgets
-		// a reminder that was sent or stopped and lets it fire again.
-		if ($decision->progress !== null && ($stored !== null || $decision->rearmed === true)) {
-			$this->record(key: $key, fire: $fire, progress: $decision->progress, dispatched: false);
-		}
+		$this->keepSeen(fire: $fire, object: $object, decision: $decision, stored: $stored);
 	}//end onMatch()
+
+	/**
+	 * Build the plan, read the stored progress and decide what the reminder does now.
+	 *
+	 * Null when the object has no uuid or the reminder could not be evaluated (logged).
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{0: ReminderPlan, 1: ReminderProgress|null, 2: ReminderDecision}|null Plan, stored progress, decision.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function evaluate(ScheduledFire $fire, ObjectEntity $object): ?array {
+		if ((string)$object->getUuid() === '') {
+			return null;
+		}
+
+		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requireBusinessTime());
+		try {
+			$stored = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $this->keyFor(fire: $fire, object: $object)));
+			return [$plan, $stored, $this->decide(fire: $fire, object: $object, plan: $plan, stored: $stored)];
+		} catch (\Throwable $e) {
+			$this->warnNotEvaluated(fire: $fire, object: $object, error: $e);
+			return null;
+		}
+	}//end evaluate()
+
+	/**
+	 * Log that the reminder could not be evaluated for the object.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param \Throwable $error Why it could not be evaluated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function warnNotEvaluated(ScheduledFire $fire, ObjectEntity $object, \Throwable $error): void {
+		$this->delivery->logger->warning(
+			sprintf(
+				'[ScheduledNotificationJob] reminder "%s" on object %s not evaluated: %s',
+				$fire->name,
+				(string)$object->getUuid(),
+				$error->getMessage()
+			)
+		);
+	}//end warnNotEvaluated()
+
+	/**
+	 * The plan's decision for the object, against its anchor value and the organisation's calendar.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param ReminderPlan $plan The plan.
+	 * @param ReminderProgress|null $stored The progress stored before this sweep.
+	 *
+	 * @return ReminderDecision The decision.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function decide(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ?ReminderProgress $stored): ReminderDecision {
+		$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
+		$data = (array)($object->getObject());
+		return $plan->decide(anchorValue: ($data[$plan->anchor()] ?? null), stored: $stored, now: $fire->nowDt, calendar: $calendar);
+	}//end decide()
+
+	/**
+	 * Not due: keep a stored row seen, so the retention sweep never forgets
+	 * a reminder that was sent or stopped and lets it fire again.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param ReminderDecision $decision The decision that was not due.
+	 * @param ReminderProgress|null $stored The progress stored before this sweep.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function keepSeen(ScheduledFire $fire, ObjectEntity $object, ReminderDecision $decision, ?ReminderProgress $stored): void {
+		if ($decision->progress !== null && ($stored !== null || $decision->rearmed === true)) {
+			$this->record(key: $this->keyFor(fire: $fire, object: $object), fire: $fire, progress: $decision->progress, dispatched: false);
+		}
+	}//end keepSeen()
 
 	/**
 	 * Evaluate the stop condition, then send the due reminder or record the stop.
 	 *
-	 * @param ScheduledFire    $fire     The fire.
-	 * @param ObjectEntity     $object   The object.
-	 * @param ReminderPlan     $plan     The plan.
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param ReminderPlan $plan The plan.
 	 * @param ReminderDecision $decision The due decision.
 	 *
 	 * @return void
 	 */
 	private function due(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderDecision $decision): void {
-		$key      = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
 		$progress = $decision->progress;
 		if ($progress === null) {
 			return;
 		}
 
-		$stopWhen = $plan->stopWhen();
-		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
-		if ($stopWhen !== null && $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true) {
-			$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
-			$this->record(key: $key, fire: $fire, progress: $stopped, dispatched: false);
-			$fire->deduplicated++;
+		if ($this->stopConditionHolds(fire: $fire, object: $object, plan: $plan) === true) {
+			$this->recordStop(fire: $fire, object: $object, plan: $plan, progress: $progress);
 			return;
 		}
 
+		if ($this->dispatchReminder(fire: $fire, object: $object, sequence: $decision->sequence()) === true) {
+			$sent = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $decision->sequence());
+			$this->record(key: $this->keyFor(fire: $fire, object: $object), fire: $fire, progress: $sent, dispatched: true);
+			$fire->dispatched++;
+		}
+	}//end due()
+
+	/**
+	 * Whether the plan's stop condition holds for the object now.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param ReminderPlan $plan The plan.
+	 *
+	 * @return bool True when the reminder must stop instead of being sent.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function stopConditionHolds(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan): bool {
+		$stopWhen = $plan->stopWhen();
+		if ($stopWhen === null) {
+			return false;
+		}
+
+		$target = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
+		return $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true;
+	}//end stopConditionHolds()
+
+	/**
+	 * Record that the reminder stopped, keeping how many were sent.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param ReminderPlan $plan The plan, which names the stop reason.
+	 * @param ReminderProgress $progress The progress the stop builds on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function recordStop(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderProgress $progress): void {
+		$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
+		$this->record(key: $this->keyFor(fire: $fire, object: $object), fire: $fire, progress: $stopped, dispatched: false);
+		$fire->deduplicated++;
+	}//end recordStop()
+
+	/**
+	 * Send the reminder; a failed send is logged and leaves the progress as it was.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 * @param int $sequence Which reminder of the plan this is.
+	 *
+	 * @return bool True when the reminder was handed to the dispatcher.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function dispatchReminder(ScheduledFire $fire, ObjectEntity $object, int $sequence): bool {
 		try {
-			$this->delivery->dispatcher->dispatch(
-				$object,
-				'scheduled',
-				['notificationName' => $fire->name, 'reminderSequence' => $decision->sequence()]
-			);
+			$this->delivery->dispatcher->dispatch($object, 'scheduled', ['notificationName' => $fire->name, 'reminderSequence' => $sequence]);
+			return true;
 		} catch (\Throwable $e) {
 			$this->delivery->logger->warning(
-				sprintf('[ScheduledNotificationJob] reminder "%s" dispatch failed for object %s: %s', $fire->name, $key->objectUuid, $e->getMessage())
+				sprintf('[ScheduledNotificationJob] reminder "%s" dispatch failed for object %s: %s', $fire->name, (string)$object->getUuid(), $e->getMessage())
 			);
-			return;
+			return false;
 		}
+	}//end dispatchReminder()
 
-		$sent = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $decision->sequence());
-		$this->record(key: $key, fire: $fire, progress: $sent, dispatched: true);
-		$fire->dispatched++;
-	}//end due()
+	/**
+	 * The dedupe triple of the fire's rule and the object.
+	 *
+	 * @param ScheduledFire $fire The fire.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return NotificationDedupeKey The key.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function keyFor(ScheduledFire $fire, ObjectEntity $object): NotificationDedupeKey {
+		return new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
+	}//end keyFor()
 
 	/**
 	 * Store the reminder's progress; a lost write is logged, not escalated.
 	 *
-	 * @param NotificationDedupeKey $key        The triple.
-	 * @param ScheduledFire         $fire       The fire.
-	 * @param ReminderProgress      $progress   The progress.
-	 * @param boolean               $dispatched Whether this sweep sent a reminder.
+	 * @param NotificationDedupeKey $key The triple.
+	 * @param ScheduledFire $fire The fire.
+	 * @param ReminderProgress $progress The progress.
+	 * @param boolean $dispatched Whether this sweep sent a reminder.
 	 *
 	 * @return void
 	 */

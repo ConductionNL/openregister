@@ -30,13 +30,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -64,9 +62,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineVisibilityPlatform   $platform          The schema mapper, the caller's session and the logger.
-	 * @param PermissionCheckInterface     $permissionHandler Canonical RBAC verdict.
-	 * @param ObjectAuditRecorderInterface $auditTrailMapper  Writes the audit entry on a change.
+	 * @param TimelineVisibilityPlatform $platform The schema mapper, the caller's session and the logger.
+	 * @param PermissionCheckInterface $permissionHandler Canonical RBAC verdict.
+	 * @param ObjectAuditRecorderInterface $auditTrailMapper Writes the audit entry on a change.
 	 *
 	 * @return void
 	 */
@@ -167,7 +165,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * Ask the canonical RBAC handler for one action on one object.
 	 *
 	 * @param ObjectEntity|null $object The object being acted on.
-	 * @param string            $action The permission asked for.
+	 * @param string $action The permission asked for.
 	 *
 	 * @return boolean True when the caller holds it.
 	 *
@@ -178,34 +176,41 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
+		$schema = $this->schemaOf(object: $object, action: $action);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $this->platform->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
+		);
+	}//end holds()
+
+	/**
+	 * The object's schema, or null (logged) when it cannot be resolved, which refuses the action.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string $action The action the schema is needed for, named in the log.
+	 *
+	 * @return Schema|null The schema, or null when it cannot be resolved.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			$schema = $this->platform->schemaMapper->find(
-				id: (string)$object->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->platform->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[TimelineVisibilityService] Schema for object ' . (string)$object->getUuid()
 					. ' could not be resolved; refusing ' . $action,
 				['exception' => $e]
 			);
-			return false;
+			return null;
 		}
-
-		$userId = null;
-		$user = $this->platform->userSession->getUser();
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $userId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
-		);
-	}//end holds()
+	}//end schemaOf()
 
 	/**
 	 * The filter a read actually gets, whatever it asked for.
@@ -215,8 +220,8 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * cannot be bypassed by omitting it. A caller with `update` gets the
 	 * filter it asked for, and no filter when it asked for none.
 	 *
-	 * @param ObjectEntity|null $object    The object whose timeline is read.
-	 * @param string|null       $requested The `visibility` query parameter, when given.
+	 * @param ObjectEntity|null $object The object whose timeline is read.
+	 * @param string|null $requested The `visibility` query parameter, when given.
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
@@ -252,8 +257,8 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * Rows are read through {@see normalise()}, so a row that never declared a
 	 * flag counts as internal here too.
 	 *
-	 * @param array<int,array<string,mixed>> $rows   Timeline rows.
-	 * @param string|null                    $filter The effective filter, or null for everything.
+	 * @param array<int,array<string,mixed>> $rows Timeline rows.
+	 * @param string|null $filter The effective filter, or null for everything.
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
@@ -318,8 +323,8 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * is logged loudly and answers false: the flag has already been written, and
 	 * losing the trail entry must not lose the change itself.
 	 *
-	 * @param ObjectEntity       $object The object the note hangs on.
-	 * @param NoteVisibilityMove $move   The note and its values before and after.
+	 * @param ObjectEntity $object The object the note hangs on.
+	 * @param NoteVisibilityMove $move The note and its values before and after.
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
@@ -351,8 +356,8 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * A failed write is logged and answers false; it never throws, so losing the trail
 	 * entry never loses the change it records.
 	 *
-	 * @param ObjectEntity         $object  The object the entry hangs on.
-	 * @param string               $action  The audit action.
+	 * @param ObjectEntity $object The object the entry hangs on.
+	 * @param string $action The audit action.
 	 * @param array<string, mixed> $context The audit context.
 	 *
 	 * @return boolean True when an audit entry was written.

@@ -46,10 +46,10 @@ class RecipientKindAnswer {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface                  $schemaMapper The schemas that declare notifications.
-	 * @param NotificationPreferenceServiceInterface $preferences  The preference merge.
-	 * @param ForcedChannelPolicy                    $policy       The administrator's layer above it.
-	 * @param LoggerInterface                        $logger       The logger.
+	 * @param SchemaMapperInterface $schemaMapper The schemas that declare notifications.
+	 * @param NotificationPreferenceServiceInterface $preferences The preference merge.
+	 * @param ForcedChannelPolicy $policy The administrator's layer above it.
+	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -63,10 +63,10 @@ class RecipientKindAnswer {
 	 * The answer for one user and one notification, or null when no schema
 	 * with that slug declares that notification.
 	 *
-	 * @param string             $userId          The recipient's user id.
-	 * @param string             $schemaSlug      The schema that declares the notification.
-	 * @param string             $notificationKey The notification's key in `x-openregister-notifications`.
-	 * @param array<int, string> $scopes          Scopes to read the preference in, narrowest first.
+	 * @param string $userId The recipient's user id.
+	 * @param string $schemaSlug The schema that declares the notification.
+	 * @param string $notificationKey The notification's key in `x-openregister-notifications`.
+	 * @param array<int, string> $scopes Scopes to read the preference in, narrowest first.
 	 *
 	 * @return array<string, mixed>|null The answer (user, schema, notification, enabled, channels, layer,
 	 *                                   forced, reason, internalOnly, refusal, layers), or null.
@@ -79,22 +79,47 @@ class RecipientKindAnswer {
 			return null;
 		}
 
-		$effective = $this->preferences->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $declaration,
-				userId: $userId,
-				topic: new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes)
-			)
-		);
+		$topic = new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes);
+		$effective = $this->effectivePreference(userId: $userId, topic: $topic, declaration: $declaration);
 		$decision = $this->policy->decide(
 			preference: new KindPreference(resolved: $effective, declaration: $declaration),
 			audience: RecipientAudience::Internal
 		);
 
+		return ['user' => $userId, 'schema' => $schemaSlug, 'notification' => $notificationKey]
+			+ $this->verdict(decision: $decision, declaration: $declaration, effective: $effective);
+	}//end answer()
+
+	/**
+	 * The recipient's preference for the kind, resolved over every layer.
+	 *
+	 * @param string $userId The recipient.
+	 * @param PreferenceTopic $topic The schema, notification and scopes asked about.
+	 * @param array<string, mixed> $declaration The schema's declaration of the notification.
+	 *
+	 * @return array<string, mixed> The resolved preference, with its `layers`.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+	 */
+	private function effectivePreference(string $userId, PreferenceTopic $topic, array $declaration): array {
+		return $this->preferences->resolve(
+			resolution: new PreferenceResolution(schemaDefault: $declaration, userId: $userId, topic: $topic)
+		);
+	}//end effectivePreference()
+
+	/**
+	 * What the recipient gets for the kind, and why.
+	 *
+	 * @param array<string, mixed> $decision The forced-channel policy's decision.
+	 * @param array<string, mixed> $declaration The schema's declaration of the notification.
+	 * @param array<string, mixed> $effective The resolved preference.
+	 *
+	 * @return array<string, mixed> The verdict fields of the answer.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+	 */
+	private function verdict(array $decision, array $declaration, array $effective): array {
 		return [
-			'user' => $userId,
-			'schema' => $schemaSlug,
-			'notification' => $notificationKey,
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
@@ -104,12 +129,12 @@ class RecipientKindAnswer {
 			'refusal' => $decision['refusal'],
 			'layers' => ($effective['layers'] ?? []),
 		];
-	}//end answer()
+	}//end verdict()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.
 	 *
-	 * @param string $schemaSlug      The schema slug.
+	 * @param string $schemaSlug The schema slug.
 	 * @param string $notificationKey The notification key.
 	 *
 	 * @return array<string, mixed>|null The declaration, or null.
