@@ -787,3 +787,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T10:31:59Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:38:45Z jc-2 end ConductionNL/stackiq#3028 PR #3263 sync factories split
 - 2026-12-27T10:38:45Z jc-2 run-end 17m reason:other: scheduled run stopped after one slice stories:ConductionNL/stackiq#3028
+2026-12-27T10:51:34Z jc-3 end ConductionNL/shillinq#4223 slice PR #4583 (wbso manifest scenarios); pipelinq#6075 premise false, released with QUESTION
+- 2026-12-27T10:51:34Z jc-3 run-end 40m reason:tool-limit stories:ConductionNL/shillinq#4223,ConductionNL/pipelinq#6075
