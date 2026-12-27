@@ -703,3 +703,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T04:56:28Z rc-8 run-end 40m reason:other: about 45 minutes used, reviews and coverage slices until the end stories:ConductionNL/learniq#3614,ConductionNL/filinq#3084,ConductionNL/opencatalogi#3895,ConductionNL/launchpad#4672
 2026-12-27T04:55:23Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T05:02:43Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:11:23Z rc-6 end ConductionNL/launchpad#4672 slice PR #4840; reviewed launchpad#4826 (approve)
+- 2026-12-27T05:11:23Z rc-6 run-end 33m reason:other: context of ladder exhausted for reachable slices stories:ConductionNL/launchpad#4672
