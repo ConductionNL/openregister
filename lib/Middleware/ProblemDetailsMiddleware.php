@@ -178,16 +178,25 @@ class ProblemDetailsMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = $this->problems->build(
-			statement: new ProblemStatement(
-				status: $status,
-				title: (self::TITLES[$status] ?? 'Error'),
-				description: new ProblemDescription(detail: $this->detailOf(data: $data), instance: $this->instance())
-			)
-		);
-
+		$problem = $this->problems->build(statement: $this->statementFor(data: $data, status: $status));
 		return array_merge($problem, $data);
 	}//end problemFor()
+
+	/**
+	 * The problem statement of an error body: its status, the status's title, and the body's explanation.
+	 *
+	 * @param array<array-key, mixed> $data   The error body.
+	 * @param int                     $status The response status.
+	 *
+	 * @return ProblemStatement
+	 */
+	private function statementFor(array $data, int $status): ProblemStatement {
+		return new ProblemStatement(
+			status: $status,
+			title: (self::TITLES[$status] ?? 'Error'),
+			description: new ProblemDescription(detail: $this->detailOf(data: $data), instance: $this->instance())
+		);
+	}//end statementFor()
 
 	/**
 	 * The explanation an error body already gives, from `message` or else `error`.
