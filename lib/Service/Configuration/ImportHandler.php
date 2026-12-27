@@ -192,9 +192,9 @@ class ImportHandler {
 	/**
 	 * Points a seed object at the register and schema another app's configuration names.
 	 *
-	 * @var ExternalSeedTarget
+	 * @var ExternalSeedTarget|null
 	 */
-	private readonly ExternalSeedTarget $externalSeedTarget;
+	private ?ExternalSeedTarget $externalSeedTarget = null;
 
 	/**
 	 * Object mapper instance for handling object operations.
@@ -503,11 +503,6 @@ class ImportHandler {
 		$schemaSteps = $services->schemaSteps;
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
-		$this->externalSeedTarget = new ExternalSeedTarget(
-			registerMapper: $this->registerMapper,
-			schemaMapper: $this->schemaMapper,
-			logger: $services->logger
-		);
 		$this->objectEntityMapper = $catalog->tables();
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
@@ -529,6 +524,20 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The ExternalSeedTarget, made on first use.
+	 *
+	 * @return ExternalSeedTarget
+	 */
+	private function externalSeedTarget(): ExternalSeedTarget {
+		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
+			registers: $this->registerMapper,
+			schemas: $this->schemaMapper,
+			tables: $this->objectEntityMapper
+		);
+		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $catalog, logger: $this->logger);
+	}//end externalSeedTarget()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -6827,7 +6836,7 @@ class ImportHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function importSeedObject(SeedImport $seed, SeedDataObject $object): void {
-		$this->externalSeedTarget->resolve(seed: $seed, object: $object);
+		$this->externalSeedTarget()->resolve(seed: $seed, object: $object);
 		$object->slug = $object->data['slug'] ?? $object->data['title'] ?? null;
 		if ($object->slug === null) {
 			$this->logger->error(

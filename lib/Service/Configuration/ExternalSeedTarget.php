@@ -23,9 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
 
@@ -47,13 +46,11 @@ final class ExternalSeedTarget
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Finds the named register.
-	 * @param SchemaMapperInterface   $schemaMapper   Finds the named schema.
-	 * @param LoggerInterface         $logger         The logger.
+	 * @param RegisterSchemaCatalogInterface $catalog Finds the named register and schema.
+	 * @param LoggerInterface                $logger  The logger.
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger
 	) {
 	}//end __construct()
@@ -166,7 +163,7 @@ final class ExternalSeedTarget
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function externalSeedRegister(string $slug): ?Register {
-		$slugToIdMap = $this->registerMapper->getSlugToIdMap();
+		$slugToIdMap = $this->catalog->registers()->getSlugToIdMap();
 		if (isset($slugToIdMap[$slug]) === false) {
 			$this->logger->warning(
 				message: '[ImportHandler] External register not found - using default',
@@ -175,7 +172,7 @@ final class ExternalSeedTarget
 			return null;
 		}
 
-		return $this->registerMapper->find(id: $slugToIdMap[$slug], _rbac: false, _multitenancy: false);
+		return $this->catalog->registers()->find(id: $slugToIdMap[$slug], _rbac: false, _multitenancy: false);
 	}//end externalSeedRegister()
 
 	/**
@@ -239,7 +236,8 @@ final class ExternalSeedTarget
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function externalSeedSchema(SeedImport $seed, string $slug): ?Schema {
-		$externalSchemas = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 1, offset: 0), _multitenancy: false, _rbac: false);
+		$query = new ListQuery(limit: 1, offset: 0);
+		$externalSchemas = $this->catalog->schemas()->findBySlug(slug: $slug, query: $query, _multitenancy: false, _rbac: false);
 		if (empty($externalSchemas) === true) {
 			$this->logger->warning(
 				message: '[ImportHandler] External schema not found - using current schema',

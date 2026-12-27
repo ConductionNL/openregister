@@ -20,9 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Configuration\ExternalSeedTarget;
 use OCA\OpenRegister\Service\Configuration\SeedDataObject;
@@ -42,6 +44,7 @@ use RuntimeException;
 #[CoversClass(ExternalSeedTarget::class)]
 #[UsesClass(SeedDataObject::class)]
 #[UsesClass(SeedImport::class)]
+#[UsesClass(SchemaCatalog::class)]
 final class ExternalSeedTargetTest extends TestCase
 {
 
@@ -65,7 +68,14 @@ final class ExternalSeedTargetTest extends TestCase
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->target = new ExternalSeedTarget(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $this->logger);
+		$this->target = new ExternalSeedTarget(
+			catalog: new SchemaCatalog(
+				registers: $this->registerMapper,
+				schemas: $this->schemaMapper,
+				tables: $this->createMock(MagicMapperInterface::class)
+			),
+			logger: $this->logger
+		);
 
 		$result = [];
 		$this->seed = new SeedImport(configData: [], result: $result);
