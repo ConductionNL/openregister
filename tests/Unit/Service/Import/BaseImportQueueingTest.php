@@ -54,9 +54,8 @@ final class BaseImportQueueingTest extends TestCase {
 		);
 
 		$job = (new BaseImportQueueing(records: $records, jobList: $jobs))->open(
-			plan: ['format' => 'baserow', 'tables' => ['a' => 5, 'b' => 1000]],
 			upload: new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload),
-			options: new BaseImportOptions(overrides: [], policy: null, trial: true, views: true)
+			request: ['plan' => ['format' => 'baserow', 'tables' => ['a' => 5, 'b' => 1000]], 'options' => new BaseImportOptions(overrides: [], policy: null, trial: true, views: true)]
 		);
 		@unlink($opened['selection']['path']);
 		unlink($upload);
@@ -84,9 +83,8 @@ final class BaseImportQueueingTest extends TestCase {
 		);
 
 		(new BaseImportQueueing(records: $records, jobList: $this->createMock(IJobList::class)))->open(
-			plan: ['format' => 'baserow', 'tables' => ['a' => 500]],
 			upload: new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload),
-			options: new BaseImportOptions()
+			request: ['plan' => ['format' => 'baserow', 'tables' => ['a' => 500]], 'options' => new BaseImportOptions()]
 		);
 		@unlink($opened['selection']['path']);
 		unlink($upload);
@@ -103,9 +101,8 @@ final class BaseImportQueueingTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		(new BaseImportQueueing(records: $records, jobList: $jobs))->open(
-			plan: ['format' => 'baserow', 'tables' => []],
 			upload: new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: '/nonexistent/upload.json'),
-			options: new BaseImportOptions()
+			request: ['plan' => ['format' => 'baserow', 'tables' => []], 'options' => new BaseImportOptions()]
 		);
 	}//end testAnUploadThatCannotBeStagedIsRefusedAndNothingIsQueued()
 }//end class

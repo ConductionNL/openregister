@@ -149,7 +149,7 @@ class BaseImportRun {
 	public function queue(BaseImportUpload $upload, BaseImportOptions $options): array {
 		$plan = $this->planner->plan(format: $upload->format, filePath: $upload->filePath);
 
-		return $this->queueing->open(plan: $plan, upload: $upload, options: $options);
+		return $this->queueing->open(upload: $upload, request: ['plan' => $plan, 'options' => $options]);
 	}//end queue()
 
 

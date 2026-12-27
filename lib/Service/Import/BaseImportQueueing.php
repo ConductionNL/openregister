@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCP\BackgroundJob\IJobList;
@@ -50,9 +49,8 @@ class BaseImportQueueing {
 	/**
 	 * Stage the upload, open the job and queue it.
 	 *
-	 * @param array<string, mixed> $plan    What the planner read: its tables and format.
-	 * @param BaseImportUpload     $upload  The administrator confirming and the uploaded export's temp path.
-	 * @param BaseImportOptions    $options The administrator's choices.
+	 * @param BaseImportUpload                                              $upload  The administrator confirming and the uploaded export's temp path.
+	 * @param array{plan: array<string, mixed>, options: BaseImportOptions} $request The planner's tables and format, and the administrator's choices.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
@@ -60,11 +58,12 @@ class BaseImportQueueing {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public function open(array $plan, BaseImportUpload $upload, BaseImportOptions $options): array {
-		$tables = self::queuedTables(tables: $plan['tables'], trial: $options->trial);
+	public function open(BaseImportUpload $upload, array $request): array {
+		$plan   = $request['plan'];
+		$tables = self::queuedTables(tables: $plan['tables'], trial: $request['options']->trial);
 		$staged = self::stage(filePath: $upload->filePath);
 		$job    = $this->records->open(
-			self::jobRecord(format: (string) $plan['format'], options: $options) + [
+			self::jobRecord(format: (string) $plan['format'], options: $request['options']) + [
 				'selection' => ['path' => $staged, 'tables' => $tables],
 				'state'     => RunRecordsInterface::STATE_RUNNING,
 				'total'     => array_sum($tables),
