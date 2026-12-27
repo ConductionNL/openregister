@@ -2448,6 +2448,8 @@ class ObjectsController extends Controller implements
 	 * @param mixed|null $schemaEntity The schema, or null when unknown.
 	 *
 	 * @return EmptyValueStripper
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) arrayPropertyNames() is a pure helper over the schema properties; nothing to inject.
 	 */
 	private function emptyValueStripper(mixed $schemaEntity): EmptyValueStripper {
 		if (is_object($schemaEntity) === false || method_exists($schemaEntity, 'getProperties') === false) {
