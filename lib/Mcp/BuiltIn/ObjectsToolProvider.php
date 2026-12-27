@@ -109,22 +109,14 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
 	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
 	 *     this provider serves one tool.
 	 */
 	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
-		$registerId = $arguments['register'] ?? null;
-		$schemaId = $arguments['schema'] ?? null;
-
-		if ($registerId === null || $schemaId === null) {
-			throw new InvalidArgumentException(
-				'Both register and schema IDs are required for object operations'
-			);
-		}
-
-		$this->objectService->setRegister($registerId);
-		$this->objectService->setSchema($schemaId);
+		$this->scopeTo(arguments: $arguments);
 
 		$action = $arguments['action'] ?? null;
 
@@ -137,6 +129,28 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 			default => throw new InvalidArgumentException('Unknown action: ' . $action),
 		};
 	}//end invokeTool()
+
+	/**
+	 * Point the object service at the register and schema the arguments name.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments, with register and schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function scopeTo(array $arguments): void {
+		$registerId = $arguments['register'] ?? null;
+		$schemaId   = $arguments['schema'] ?? null;
+		if ($registerId === null || $schemaId === null) {
+			throw new InvalidArgumentException(
+				'Both register and schema IDs are required for object operations'
+			);
+		}
+
+		$this->objectService->setRegister($registerId);
+		$this->objectService->setSchema($schemaId);
+	}//end scopeTo()
 
 	/**
 	 * List objects.
