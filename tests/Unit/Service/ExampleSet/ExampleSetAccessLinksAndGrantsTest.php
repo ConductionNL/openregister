@@ -57,6 +57,8 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
@@ -162,12 +164,13 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->users = $this->createMock(IUserManager::class);
 		$this->users->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($this->accounts->userExists(uid: $uid) === true ? $this->user(uid: $uid) : null));
 
-		$mapper = $this->linkMapper();
+		$mapper      = $this->linkMapper();
+		$linkService = $this->linkService(mapper: $mapper);
 		$this->services = [
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
-			AccessLinkServiceInterface::class    => $this->linkService(mapper: $mapper),
-			AccessLinkMintGuard::class  => $this->mintGuard(),
+			AccessLinkServiceInterface::class    => $linkService,
+			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->mintGuard(), links: $linkService),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
