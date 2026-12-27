@@ -6439,7 +6439,9 @@ class ImportHandler {
 		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->seedObjectUuids = [];
 		$this->startSeedImport(seed: $seed);
-		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
+		if ($this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration) === false) {
+			return;
+		}
 
 		$this->logger->debug(
 			message: '[ImportHandler] Importing seed data objects',
@@ -6523,15 +6525,18 @@ class ImportHandler {
 	 * returns, so reading it here gave "register 0" and every seed object
 	 * failed. The configuration's recorded registers are the fallback, for the
 	 * re-import where the map is empty but the configuration is populated.
+	 * Each recorded id is tried in order, so a stale id (a register deleted
+	 * since the configuration was recorded) is skipped with a warning instead
+	 * of dropping every seed object.
 	 *
 	 * @param SeedImport    $seed          The seed pass.
 	 * @param Configuration $configuration The configuration entity.
 	 *
-	 * @return void
+	 * @return boolean False when recorded registers exist but none still resolves, so no seed object is written.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): void {
+	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): bool {
 		$freshRegisters = array_values($this->registersMap);
 		$seed->targetRegister = ($freshRegisters[0] ?? null);
 		$registerIds = [];
@@ -6539,11 +6544,29 @@ class ImportHandler {
 			$registerIds = $configuration->getRegisters();
 		}
 
-		if (empty($registerIds) === false) {
-			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
+		foreach ($registerIds as $registerId) {
+			try {
+				$seed->targetRegister = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+				break;
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->logger->warning(
+					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'register_id' => $registerId]
+				);
+			}
+		}
+
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$seed->targetRegisterId = 0;
+			$this->logger->warning(
+				message: '[ImportHandler] No register found for seedData - no seed object is written',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
+			);
+			return false;
 		}
 
 		$this->logSeedTargetRegister(seed: $seed);
+		return true;
 	}//end resolveSeedTargetRegister()
 
 	/**
