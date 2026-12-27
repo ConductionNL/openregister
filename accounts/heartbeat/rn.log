@@ -383,3 +383,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T09:02:27Z rn-4 end ConductionNL/learniq#3528,pipelinq#5512 approved two dependency PRs; openregister#17492 accept refused (not the author worker)
 - 2026-12-27T09:02:27Z rn-4 run-end 8m reason:tool-limit (accept as another worker and a story build were blocked by the safety check) stories:none
 2026-12-27T09:15:53Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:18:25Z rn-2 end ConductionNL/openregister reviewed 14 PRs (13 approved; integriq#5030 and versioniq#1234 changes requested for the PHPUnit 13 bump); opened ConductionNL/.github#1276
+- 2026-12-27T09:18:25Z rn-2 run-end 39m reason:other: tool contention on review claims; queue still has refactoring PRs stories:ConductionNL/.github#1276
