@@ -128,3 +128,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T04:24:06Z rn-6 run-end 33m reason:other: no further method above the complexity threshold found by phpmd in a quick scan; review queue empty stories:ConductionNL/openregister#16963
 2026-12-27T11:24:56Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:14:59Z rn-6 end ConductionNL/shillinq#4559 duplicate of sibling run's gate-122 fix, dropped mine; approved pipelinq#6093
+- 2026-12-27T12:14:59Z rn-6 run-end 50m reason:other: shillinq#4559 gate fix was done in parallel by a sibling run, mine dropped stories:ConductionNL/shillinq#4559,ConductionNL/pipelinq#6093
