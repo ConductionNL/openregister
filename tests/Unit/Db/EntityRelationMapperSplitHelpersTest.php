@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionRules;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -28,7 +29,7 @@ use ReflectionMethod;
 class EntityRelationMapperSplitHelpersTest extends TestCase
 {
 	/**
-	 * Call a private static helper of the mapper.
+	 * Call a private helper of the mapper or of its decision rules.
 	 *
 	 * @param string $name The method.
 	 * @param array  $args The named arguments.
@@ -36,6 +37,12 @@ class EntityRelationMapperSplitHelpersTest extends TestCase
 	 * @return mixed The result.
 	 */
 	private static function call(string $name, array $args): mixed {
+		if (method_exists(EntityRelationDecisionRules::class, $name) === true) {
+			// The decision rules moved to their own class, as instance methods.
+			$method = new ReflectionMethod(EntityRelationDecisionRules::class, $name);
+			return $method->invoke(new EntityRelationDecisionRules(), ...$args);
+		}
+
 		$method = new ReflectionMethod(EntityRelationMapper::class, $name);
 		return $method->invoke(null, ...$args);
 	}//end call()
