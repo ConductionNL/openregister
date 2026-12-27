@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
@@ -207,7 +208,7 @@ class ObjectsSharedWithMeController extends Controller {
 		}
 
 		try {
-			$found = $this->objects->findAcrossAllSources(identifier: $uuid, registerIdScope: $scope);
+			$found = $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $uuid, registerIdScope: $scope));
 		} catch (Throwable) {
 			// Not readable as the caller (outside the organisation, revoked meanwhile, gone).
 			return null;
