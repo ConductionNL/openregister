@@ -949,6 +949,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T15:05:04Z rc-3 run-end 33m reason:other: push to openregister#18458 refused by the session safety check stories:ConductionNL/pipelinq#5957,ConductionNL/hermiq#2806
 2026-12-27T15:09:58Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:16:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:34:38Z rc-6 end ConductionNL/pipelinq#5604 two coverage slices: PRs #6199 (pos-product-catalogue) and #6200 (renames-keep-stored-data)
+- 2026-12-27T15:34:38Z rc-6 run-end 33m reason:other: story claims and open reviews were taken by siblings first; two coverage slices built stories:ConductionNL/pipelinq#5604
 2026-12-27T15:28:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:54:55Z rc-1 end ConductionNL/portaliq#5380 log block built on draft PR #5632; thematiq#3757 slices #3900-#3904
 2026-12-27T15:34:22Z rc-2 start
