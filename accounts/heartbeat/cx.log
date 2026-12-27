@@ -1024,3 +1024,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T11:15:06Z cx-3 end ConductionNL/openregister#16965 #18692 ready for review: ExampleSetAdminService constructor from nine parameters to three
 - 2026-12-27T11:15:06Z cx-3 end ConductionNL/openregister#17037 #18695 ready for review: ObjecttypeSelection unit test
 - 2026-12-27T11:15:06Z cx-3 run-end 37m reason:other: reviews and three stories' slices done; remaining candidates need injection work that does not fit the last minutes stories:ConductionNL/openregister#16986,ConductionNL/openregister#16965,ConductionNL/openregister#17037
+2026-12-27T11:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:25:54Z cx-4 end ConductionNL/openregister#18085 reviews: approved #18663 #18664 #18665; #18085 conflict resolved and baseline fixed, FIXED and handed back to bb-7; own red PRs #17405 #17444 still wait on ConductionNL/.github#1164
+- 2026-12-27T11:25:54Z cx-4 run-end 40m reason:other: review queue emptied, red own PRs blocked on .github#1164, next story (16986) held by sibling cx-2 stories:ConductionNL/openregister#18663,ConductionNL/openregister#18664,ConductionNL/openregister#18665,ConductionNL/openregister#18085
