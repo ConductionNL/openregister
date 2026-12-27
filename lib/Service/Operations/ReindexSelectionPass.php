@@ -28,9 +28,7 @@ namespace OCA\OpenRegister\Service\Operations;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -55,21 +53,32 @@ final class ReindexSelectionPass
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface      $objects   Resolves and loads the selection, as the administrator who started it.
-	 * @param TextExtractionServiceInterface $extractor Re-extracts an object's and a file's text.
-	 * @param ObjectFileRecordsInterface     $files     The files attached to an object.
+	 * @param ObjectOperationsInterface $objects    Resolves and loads the selection, as the administrator who started it.
+	 * @param ReindexObjectExtraction   $extraction Re-extracts one object's text and its files' text.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly TextExtractionServiceInterface $extractor,
-		private readonly ObjectFileRecordsInterface $files,
+		private readonly ReindexObjectExtraction $extraction,
 	) {
 	}//end __construct()
 
 	/**
-	 * Reindex every object the selection holds now, as the given account.
+	 * Run a reindex as the given account, so the selection is read with that account's rights.
 	 *
-	 * @param IUser            $user       The administrator who started the run.
+	 * @param IUser    $user    The administrator who started the run.
+	 * @param callable $reindex The reindex to run, returning its progress.
+	 *
+	 * @return ReindexProgress The counts at the end.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 */
+	public function runAs(IUser $user, callable $reindex): ReindexProgress {
+		return $this->objects->runAs($user, $reindex);
+	}//end runAs()
+
+	/**
+	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.
+	 *
 	 * @param ReindexSelection $selection  The selection.
 	 * @param callable         $onProgress Called with the progress details at the start and after each batch.
 	 *
@@ -77,28 +86,13 @@ final class ReindexSelectionPass
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
-	public function runAs(IUser $user, ReindexSelection $selection, callable $onProgress): ReindexProgress {
-		return $this->objects->runAs(
-			$user,
-			fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
-		);
-	}//end runAs()
-
-	/**
-	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.
-	 *
-	 * @param ReindexSelection $selection  The selection.
-	 * @param callable         $onProgress Called with the progress details.
-	 *
-	 * @return ReindexProgress The counts at the end.
-	 */
-	private function reindexAll(ReindexSelection $selection, callable $onProgress): ReindexProgress {
+	public function reindexAll(ReindexSelection $selection, callable $onProgress): ReindexProgress {
 		$uuids = array_slice($this->uuidsOf(selection: $selection), 0, ReindexSelectionServiceInterface::MAX_OBJECTS);
 		$progress = new ReindexProgress(total: count($uuids));
 		$onProgress($progress->toArray());
 
 		foreach (array_chunk($uuids, self::PROGRESS_EVERY) as $batch) {
-			$this->reindexBatch(batch: $batch, selection: $selection, progress: $progress);
+			$this->reindexBatch(found: $this->batchOf(batch: $batch, selection: $selection), progress: $progress);
 			$onProgress($progress->toArray());
 		}
 
@@ -107,26 +101,37 @@ final class ReindexSelectionPass
 	}//end reindexAll()
 
 	/**
-	 * Reindex one batch, counting each object as done or failed with its reason.
+	 * Each uuid of a batch, in order, with its loaded object or null when it did not load.
 	 *
 	 * @param array<int, string> $batch     The uuids of the batch.
 	 * @param ReindexSelection   $selection The selection, whose register and schema scope the read.
-	 * @param ReindexProgress    $progress  The counts.
+	 *
+	 * @return array<int, array{0: string, 1: ObjectEntity|null}> The uuid and object pairs.
+	 */
+	private function batchOf(array $batch, ReindexSelection $selection): array {
+		$objects = $this->load(uuids: $batch, selection: $selection);
+
+		return array_map(static fn ($uuid): array => [$uuid, ($objects[$uuid] ?? null)], $batch);
+
+	}//end batchOf()
+
+	/**
+	 * Reindex one batch, counting each object as done or failed with its reason.
+	 *
+	 * @param array<int, array{0: string, 1: ObjectEntity|null}> $found    The batch's uuids with their objects.
+	 * @param ReindexProgress                                    $progress The counts.
 	 *
 	 * @return void
 	 */
-	private function reindexBatch(array $batch, ReindexSelection $selection, ReindexProgress $progress): void {
-		$objects = $this->load(uuids: $batch, selection: $selection);
-
-		foreach ($batch as $uuid) {
-			$object = ($objects[$uuid] ?? null);
+	private function reindexBatch(array $found, ReindexProgress $progress): void {
+		foreach ($found as [$uuid, $object]) {
 			if ($object === null) {
 				$progress->failedOn(id: $uuid, reason: 'The object was not found, or is no longer readable.');
 				continue;
 			}
 
 			try {
-				$this->reindexObject(object: $object);
+				$this->extraction->reindex(object: $object);
 				$progress->succeeded();
 			} catch (Throwable $failure) {
 				$progress->failedOn(id: $uuid, reason: substr($failure->getMessage(), 0, 300));
@@ -134,26 +139,6 @@ final class ReindexSelectionPass
 		}
 
 	}//end reindexBatch()
-
-	/**
-	 * Re-extract one object's text and the text of every file attached to it.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable Whatever an extraction threw.
-	 */
-	private function reindexObject(ObjectEntity $object): void {
-		$uuid = (string)$object->getUuid();
-		$this->extractor->extractObject(objectId: (int)$object->getId(), forceReExtract: true);
-
-		$fileIds = ($this->files->getFileIdsForObjects(uuids: [$uuid])[$uuid] ?? []);
-		foreach ($fileIds as $fileId) {
-			$this->extractor->reextractFile(fileId: (int)$fileId);
-		}
-
-	}//end reindexObject()
 
 	/**
 	 * The uuids a selection resolves to now, one more than the ceiling at most.

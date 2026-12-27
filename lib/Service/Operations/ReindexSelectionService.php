@@ -143,7 +143,10 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
 			$selection = ReindexSelection::fromArray(stored: $stored);
 
-			return $this->pass->runAs(user: $user, selection: $selection, onProgress: $onProgress);
+			return $this->pass->runAs(
+				user: $user,
+				reindex: fn (): ReindexProgress => $this->pass->reindexAll(selection: $selection, onProgress: $onProgress)
+			);
 		} finally {
 			$this->config->deleteKey(app: AppIdentity::APP_ID, key: $key);
 		}

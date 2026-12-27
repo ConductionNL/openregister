@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
+use OCA\OpenRegister\Service\Operations\ReindexObjectExtraction;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionPass;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexSelectionPass::class)]
 #[UsesClass(ReindexSelection::class)]
+#[UsesClass(ReindexObjectExtraction::class)]
 #[UsesClass(SearchOptions::class)]
 #[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -59,8 +61,10 @@ final class ReindexSelectionPassLoadTest extends TestCase {
 
 		$service = new ReindexSelectionPass(
 			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class)
+			new ReindexObjectExtraction(
+				$this->createMock(TextExtractionServiceInterface::class),
+				$this->createMock(ObjectFileRecordsInterface::class)
+			)
 		);
 
 		$loaded = (new \ReflectionMethod(ReindexSelectionPass::class, 'load'))->invoke(
@@ -83,8 +87,10 @@ final class ReindexSelectionPassLoadTest extends TestCase {
 
 		$service = new ReindexSelectionPass(
 			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class)
+			new ReindexObjectExtraction(
+				$this->createMock(TextExtractionServiceInterface::class),
+				$this->createMock(ObjectFileRecordsInterface::class)
+			)
 		);
 
 		$loaded = (new \ReflectionMethod(ReindexSelectionPass::class, 'load'))->invoke(
@@ -110,8 +116,10 @@ final class ReindexSelectionPassLoadTest extends TestCase {
 			->willReturn([$hit, 'not-an-entity']);
 		$pass = new ReindexSelectionPass(
 			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class)
+			new ReindexObjectExtraction(
+				$this->createMock(TextExtractionServiceInterface::class),
+				$this->createMock(ObjectFileRecordsInterface::class)
+			)
 		);
 
 		$this->assertSame(['a', 'b'], $pass->uuidsOf(selection: new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['a', 'b'])));

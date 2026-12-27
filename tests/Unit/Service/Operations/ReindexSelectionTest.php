@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
+use OCA\OpenRegister\Service\Operations\ReindexObjectExtraction;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionPass;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
 use OCP\BackgroundJob\IJobList;
@@ -51,6 +52,7 @@ use RuntimeException;
 
 #[CoversClass(ReindexSelectionService::class)]
 #[CoversClass(ReindexSelectionPass::class)]
+#[CoversClass(ReindexObjectExtraction::class)]
 #[CoversClass(ReindexSelection::class)]
 #[CoversClass(ReindexProgress::class)]
 #[CoversClass(ReindexRefusedException::class)]
@@ -82,7 +84,7 @@ final class ReindexSelectionTest extends TestCase {
 
 	private function service(): ReindexSelectionService {
 		return new ReindexSelectionService(
-			new ReindexSelectionPass($this->objects, $this->extractor, $this->files),
+			new ReindexSelectionPass($this->objects, new ReindexObjectExtraction($this->extractor, $this->files)),
 			$this->config,
 			$this->jobs,
 			$this->users
