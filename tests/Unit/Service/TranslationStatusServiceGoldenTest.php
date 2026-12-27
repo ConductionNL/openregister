@@ -198,6 +198,23 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 	}//end testCompletenessCountsOnlyTheTranslatableProperties()
 
 	/**
+	 * Four translatable properties and three register languages: every property in Dutch, three in English, one in German.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-object-level-translation-completeness
+	 *
+	 * @return void
+	 */
+	public function testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage(): void {
+		$this->handler->method('getTranslatableProperties')->willReturn(['naam', 'omschrijving', 'titel', 'toelichting']);
+		$this->mapper->method('getCompletenessByObject')->with('u1')->willReturn(['nl' => 4, 'en' => 3, 'de' => 1]);
+
+		$completeness = $this->service->completenessForObject('u1', new Schema());
+
+		$percentages = array_map(fn (array $entry): int => (int) round($entry['ratio'] * 100), $completeness);
+		$this->assertSame(['nl' => 100, 'en' => 75, 'de' => 25], $percentages);
+	}//end testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage()
+
+	/**
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	public function testCompletenessOfManyObjectsEqualsTheAnswerPerObject(): void {

@@ -37,7 +37,7 @@ use Throwable;
  * The third crash of one slice fails the stream and the run with a reason that
  * names the slice. Every other claim is left to the reaper's usual path.
  *
- * @spec openspec/changes/flow-resume-crashed-slice/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 final class CrashedSliceRecovery {
 
@@ -48,7 +48,7 @@ final class CrashedSliceRecovery {
 	 * @param FlowStreamMapperInterface $streams The stream store.
 	 * @param FlowLocatorInterface      $flows   Resolves a run's flow definition.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
@@ -64,7 +64,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return bool True when this handled the claim, false when the reaper's usual path must.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	public function recover(AbandonedFlowClaim $abandoned): bool {
 		$run = $this->runs->findByUuid(uuid: $abandoned->runUuid);
@@ -92,7 +92,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return CrashedSliceResume|null The decision.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function decisionFor(FlowRun $run, string $transition): ?CrashedSliceResume {
 		if ($transition === '') {
@@ -122,7 +122,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function park(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: null);
@@ -141,7 +141,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function fail(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: (string)$run->getError());
@@ -159,7 +159,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function writeStream(AbandonedFlowClaim $abandoned, ?string $error): void {
 		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
