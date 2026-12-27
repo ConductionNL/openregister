@@ -649,3 +649,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T02:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:19:16Z jc-5 end ConductionNL/decidiq#3237 slice agenda-item-crud in PR 3365; opened stories decidiq#3367 and #3368; 8 reviews approved
 2026-12-27T02:19:16Z jc-5 run-end 30m reason:other: review queue empty and no free buildable story left this run; ladder reached coverage slice stories:ConductionNL/decidiq#3237
+2026-12-27T02:07:27Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:12:36Z jc-3 end ConductionNL/dossiq#10354 slice PR #10511 (woo-delivered-set, user-preferences, woo-parties, metrics content type, remedy-lodging, tenant-isolation runbook, retention card); 17 reviews approved
+- 2026-12-27T02:12:36Z jc-3 run-end 40m reason:other: review queue emptied and the story slices used up; coverage slices continue next run stories:ConductionNL/dossiq#10354
+2026-12-27T02:13:27Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

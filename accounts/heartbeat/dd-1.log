@@ -1,3 +1,4 @@
 2026-12-27T01:14:17Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:48:27Z dd-1 end ConductionNL/openregister#16962 nine U10 PRs (#17957 #17962 #17966 #17971 #17973 #17976 #17980 #17982 #17985), 28 units from McCabe 6 to 5 or less; reviewed and approved #17892
 - 2026-12-27T01:48:27Z dd-1 run-end 40m reason:other: time used, cleanup slices pushed and two reviews stories:ConductionNL/openregister#16962,ConductionNL/openregister#17892,ConductionNL/openregister#17954
+2026-12-27T02:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
