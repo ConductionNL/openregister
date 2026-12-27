@@ -1410,3 +1410,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T10:51:31Z dd-1 run-end 37m reason:other: run budget used; the run-end line above was written early and this one replaces it stories:ConductionNL/.github#1179,ConductionNL/openregister#17024
 2026-12-27T10:57:37Z dd-2 end ConductionNL/openregister#16982 PropertyRbacHandler slice finished, ready as #18677 (overlaps #18645, noted); #17024 FlowMapper already fixed by #17374, released pending QUESTION
 - 2026-12-27T10:57:37Z dd-2 run-end 40m reason:other: remaining classes on #16982/#16983 already have PRs or slice names stories:ConductionNL/openregister#16982,ConductionNL/openregister#17024
+2026-12-27T11:03:28Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:09:12Z dd-3 end ConductionNL/openregister#16982 two slices ready for review: #18663 WebhookMapper (29 methods/54 complexity to clean), #18679 MagicStatisticsHandler (33 to under 25 methods); reviews: #18647 FIXED (phpmd StaticAccess), #18676 APPROVE, #18684 APPROVE, #18685 APPROVE, #18683 FIXED (missing carrier test)
+- 2026-12-27T11:09:12Z dd-3 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16982
+2026-12-27T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
