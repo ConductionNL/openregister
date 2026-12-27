@@ -4956,6 +4956,7 @@ Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/MapperTenancyInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/DelegationVerdictsInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
