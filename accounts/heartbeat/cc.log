@@ -115,3 +115,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T15:20:14Z cc-6 end ConductionNL/openregister#17087 released, waits on #17043 and the replacement for #17045 (nothing to document on main yet)
 - 2026-12-27T15:20:14Z cc-6 run-end 15m reason:other: auto mode blocked posting a review on a PR whose author worker shares my GitHub login; no buildable story found stories:ConductionNL/openregister#17087
 2026-12-27T15:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:33:35Z cc-4 end ConductionNL/integriq#5159,#5160 coverage slices: 17 PRs (#5531-#5551) linking tests to scenarios, 4 new tests, story #5545 opened
+- 2026-12-27T15:33:35Z cc-4 run-end 33m reason:other: coverage slices of integriq#5159/#5160 done, review queue empty of other accounts' PRs, remaining unlinked scenarios need spec decisions (see integriq#5545) stories:ConductionNL/integriq#5159,ConductionNL/integriq#5160,ConductionNL/integriq#5545
