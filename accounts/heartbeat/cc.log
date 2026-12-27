@@ -91,3 +91,12 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T14:54:26Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:12:30Z cc-3 end stackiq#3285 PR 3294; versioniq#1207 PRs 1286 1287 1288 1289; closed openregister#18092 (already done on base); closed dossiq PR 10253 (superseded)
 - 2026-12-27T15:12:30Z cc-3 run-end 20m reason:other: review queue always claimed by siblings first, coverage slices done stories:ConductionNL/stackiq#3285,ConductionNL/versioniq#1207,ConductionNL/openregister#18092
+2026-12-27T15:09:21Z cc-7 end ConductionNL/.github#1185 burndown measured for 2026-12-27 (16/20 green, 276 open changes) with new bin/burndown-measure.py; claim released
+2026-12-27T15:09:21Z cc-7 end ConductionNL/openregister#18065 BulkController coupling 36->under 13 in #18873 (on hold: component map, see PR), stale baseline lines in #18891
+2026-12-27T15:09:21Z cc-7 end reviews: accepted #16900; approved filinq#3315 portaliq#5616 dossiq#10610 dossiq#10611 openregister#18880 pipelinq#6193 stackiq#3290 hermiq#2807 launchpad#4892; fixed dossiq#10613; merged main into #16924 and #17057
+- 2026-12-27T15:09:21Z cc-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/.github#1185,ConductionNL/openregister#18065
+2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
+- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
+2026-12-27T15:01:38Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -871,12 +871,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T14:15:22Z bb-1 end ConductionNL/dossiq#10354 PR #10602 direct unit tests for seven classes
 2026-12-27T14:15:22Z bb-1 end ConductionNL/keepiq#2458 PR #2646 guard, listener and setup controller tests
 - 2026-12-27T14:15:22Z bb-1 run-end 30m reason:other: coverage slices pushed, review queue empty, remaining uncovered lines need refactors or an openregister checkout stories:ConductionNL/pipelinq#5603,ConductionNL/dossiq#10354,ConductionNL/keepiq#2458
-<<<<<<< HEAD
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:28:42Z bb-3 end ConductionNL/portaliq#5084 reviewed 14 PRs (approved), PR #5614 licencePlate test slice
 - 2026-12-27T14:28:42Z bb-3 run-end 34m reason:other: review queue emptied, one coverage slice opened, remaining time too short for another stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
-=======
->>>>>>> cc59e4567063893d24c228a6189e8a0300ede1bd
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:33:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -888,11 +885,22 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:33:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:58:28Z bb-8 end ConductionNL/openregister#17011 PR #18788 slice: MappingMapper no longer exposed (head ae97507a, 35,516 exposed lines); review queue and own PRs empty at start
+- 2026-12-27T14:58:28Z bb-8 run-end 41m reason:other: 45 minutes nearly used, next slice needs a Search port stories:ConductionNL/openregister#17011
 - 2026-12-27T14:36:13Z bb-3 end ConductionNL/portaliq#5084 approved 19 PRs (openregister 18498, 18506, 18493, 16502; pipelinq 6174, 6176, 6186, 6189; portaliq 5606, 5607, 5612; shillinq 4602, 4614; stackiq 3282, 3283; opencatalogi 4017; integriq 5499; dossiq 10603, 10609), opened portaliq#5614 and #5616 (licencePlate.js, helpStrings.js test slices), fixed labels on openregister#18804
 - 2026-12-27T14:36:13Z bb-3 run-end 38m reason:other: review queue emptied twice, two coverage slices opened, no more time for a third item stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
 - 2026-12-27T14:43:21Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:50:29Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:52:55Z bb-6 end ConductionNL/openregister#17037 three coverage slices: #18880 WebhookPayloadBuilder, #18889 ImportRowDecider, #18896 FlowStepCondition
 - 2026-12-27T14:52:55Z bb-6 run-end 34m reason:other: ladder worked (4 reviews approved, 1 FIXED on openregister#16502, 1 story closed as already done, 3 coverage slices); the next review-queue item was claimed by another worker stories:ConductionNL/openregister#17037,ConductionNL/openregister#18859
 2026-12-27T14:57:05Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:04:07Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:03:21Z bb-2 end ConductionNL/openregister#18092 already merged (PR 18105), closed; launchpad#4670 progress comment, claim released
+- 2026-12-27T15:03:21Z bb-2 run-end 24m reason:other: review queue fully claimed by siblings, coverage name-scans of stackiq, larpinq, hermiq, buildiq, opencatalogi and pipelinq showed no untested class, claim lock races cost minutes stories:ConductionNL/openregister#18092,ConductionNL/launchpad#4670
+2026-12-27T15:02:54Z bb-7 end ConductionNL/buildiq#2604 automations-rbac and business-rules fixed (PR #2705, 340197b6); opened openregister#18902 for SQLite bulk upsert; wizard specs hit the 10-apps-an-hour limit, next run restarts the server
+- 2026-12-27T15:02:54Z bb-7 run-end 37m reason:other: continuing story, claim kept stories:ConductionNL/buildiq#2604,ConductionNL/openregister#18902
+2026-12-27T15:11:34Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
