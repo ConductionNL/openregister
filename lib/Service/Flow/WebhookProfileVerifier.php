@@ -68,7 +68,7 @@ class WebhookProfileVerifier {
 	 * @return bool False for a malformed profile, no identity, and everything {@see verify()} refuses for every credential.
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
-	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
 	 */
 	public function admits(array $config, WebhookCall $call): bool {
 		try {

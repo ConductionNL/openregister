@@ -182,6 +182,7 @@ Running MUST be refused. The guard MUST sit in `FlowRunService::queue()`, which 
 The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does not stop later due flows from firing.
 
 #### Scenario: A dead-ended flow is stored, then refused at run time
+<!-- @e2e exclude covered by PHPUnit FlowNodePreflight golden fixtures (save carries node-dead-end), FlowRunVersionPinGoldenTest::testATestRunOfADeadEndedDraftIsRefused (refused before any run is queued, flow set to error naming the node), FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError and FlowControllerCrudRefusalsTest::testRunningADeadEndFlowNamesTheNodes (phpunit). -->
 - **GIVEN** a flow whose node `forgotten` is a dead end
 - **WHEN** it is saved
 - **THEN** the save MUST succeed and the response MUST carry a `node-dead-end` warning naming `forgotten`
@@ -2488,12 +2489,15 @@ OpenRegister SHALL offer background callers (occ, cron, a scheduled flow) a look
 - **GIVEN** a flow of organisation `org-a` and no session
 - **WHEN** the flow is looked up in `org-a`
 - **THEN** the flow SHALL be answered
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
 
 #### Scenario: another organisation's flow
 - **GIVEN** the same flow
 - **WHEN** it is looked up in `org-b`
 - **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
 
 #### Scenario: a missing flow
 - **WHEN** a uuid that names no flow is looked up
 - **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
