@@ -1551,7 +1551,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T21:45:24Z cc-5 end ConductionNL/learniq#3614 slices: standalone provider + example-sets links (PRs 3772-3779); hermiq main-green PR 2843; reviewed openregister#19262
 - 2026-12-27T21:45:24Z cc-5 run-end 37m reason:other: CI queue for hermiq#2843 still running, nothing left I could finish in the time stories:ConductionNL/learniq#3614,ConductionNL/hermiq main-green
 2026-12-27T21:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:51:59Z cc-7 end ConductionNL/portaliq#5329 shownWhen gate (maintenance hidden for self-hosted), release notes on the apps card and a Playwright test pushed to portaliq#5663; Refs until CI runs the e2e green
+2026-12-27T21:51:59Z cc-7 end ConductionNL/thematiq#3820 closed, PR #3934 merged into feature/test-coverage
+- 2026-12-27T21:51:59Z cc-7 run-end 40m reason:other: run time used, story continued on its branch stories:ConductionNL/portaliq#5329,ConductionNL/thematiq#3820
 2026-12-27T21:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:40:03Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:47:04Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:53:51Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
