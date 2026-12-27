@@ -801,3 +801,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T08:44:23Z rc-7 run-end 33m reason:other: time used; review queue fully claimed by sibling workers, continued own claimed story stories:ConductionNL/integriq#5177
 2026-12-27T08:55:58Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T08:59:56Z rc-8 end reviews: openregister#18198,18490,18491,18495,18539,18540,18541,18421,18427,18440,18150,18561 and keepiq#2619 approve; no changes requested
+- 2026-12-27T08:59:56Z rc-8 run-end 43m reason:other: review queue worked for the whole run (13 approvals); several claims lost or timed out on the state-branch lock stories:none
