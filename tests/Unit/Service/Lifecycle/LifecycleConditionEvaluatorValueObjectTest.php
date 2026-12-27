@@ -63,19 +63,19 @@ class LifecycleConditionEvaluatorValueObjectTest extends TestCase {
 		);
 	}//end evaluator()
 
-	private function attempt(array $object): TransitionAttempt {
+	private function runAttempt(array $object): TransitionAttempt {
 		return new TransitionAttempt(
 			write: new LifecycleWrite(newData: $object, oldData: ['reason' => 'old'], schemaSlug: 'case', field: 'status'),
 			move: new TransitionMove(action: 'decide', from: 'open', to: 'closed')
 		);
-	}//end attempt()
+	}//end runAttempt()
 
 	public function testDocumentOfNamesTheCaller(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$evaluator = $this->evaluator($user);
 
-		$document = $evaluator->documentOf($this->attempt(['reason' => 'yes']));
+		$document = $evaluator->documentOf($this->runAttempt(['reason' => 'yes']));
 
 		$this->assertSame(
 			[
@@ -89,7 +89,7 @@ class LifecycleConditionEvaluatorValueObjectTest extends TestCase {
 	}//end testDocumentOfNamesTheCaller()
 
 	public function testNoSessionGivesAnEmptyCaller(): void {
-		$document = $this->evaluator(null)->documentOf($this->attempt([]));
+		$document = $this->evaluator(null)->documentOf($this->runAttempt([]));
 
 		$this->assertSame(['uid' => '', 'groups' => []], $document['user']);
 	}//end testNoSessionGivesAnEmptyCaller()
