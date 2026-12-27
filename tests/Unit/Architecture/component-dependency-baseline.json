@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -418,11 +418,6 @@
   "lib/Service/Edepot/AuditRecording.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Edepot/TransferAuditLog.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Edepot/TransferStores.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Db/AccessLink.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Service/Sharing/AccessLinkMintGuard.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Service/Sharing/AccessLinkServiceInterface.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Service/Sharing/AccessLinkTerms.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Service/Sharing/LinkMintRequest.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLink.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLinkMapperInterface.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/AccessLinkServiceInterface.php",
