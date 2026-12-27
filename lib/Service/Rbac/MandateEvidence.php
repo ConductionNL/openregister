@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\MandateSubject;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -88,31 +89,29 @@ class MandateEvidence implements MandateEvidenceInterface {
 	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The subject's register, if known.
-	 * @param int|null    $schemaId   The schema when there is no subject.
+	 * @param string         $verb    The verb asked.
+	 * @param string         $uid     The person.
+	 * @param MandateSubject $subject The subject object, its register, and the schema when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
-	public function evidence(string $verb, string $uid, string|null $objectUuid, int|null $registerId, int|null $schemaId): array|null {
+	public function evidence(string $verb, string $uid, MandateSubject $subject): array|null {
 		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;
 		}
 
-		$object = $this->subjectOf(uuid: $objectUuid, registerId: $registerId, schemaId: $schemaId);
-		$schema = $this->schemaOf(schemaId: $schemaId, object: $object);
+		$object = $this->subjectOf(uuid: $subject->objectUuid, registerId: $subject->registerId, schemaId: $subject->schemaId);
+		$schema = $this->schemaOf(schemaId: $subject->schemaId, object: $object);
 		if ($schema === null) {
 			return null;
 		}
 
 		$ask = (new PermissionAsk(schema: $schema, action: $verb))
 			->askedBy(userId: $uid, objectOwner: null)
-			->about(object: $object, register: $this->registerOf(object: $object, registerId: $registerId));
+			->about(object: $object, register: $this->registerOf(object: $object, registerId: $subject->registerId));
 
 		return $this->evidenceFor(ask: $ask);
 	}//end evidence()

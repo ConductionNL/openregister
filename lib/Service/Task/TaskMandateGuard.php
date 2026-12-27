@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Task;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskMandateRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\MandateSubject;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -176,9 +177,7 @@ class TaskMandateGuard {
 		return $this->mandates->evidence(
 			verb: $verb,
 			uid: $uid,
-			objectUuid: $subject,
-			registerId: $task->getRegisterId(),
-			schemaId: $task->getSchemaId()
+			subject: new MandateSubject(objectUuid: $subject, registerId: $task->getRegisterId(), schemaId: $task->getSchemaId())
 		);
 	}//end evidence()
 }//end class
