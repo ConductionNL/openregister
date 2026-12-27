@@ -199,19 +199,34 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
-		$target = $argument['target_url'] ?? null;
-		$hasTarget = is_string($target) === true && $target !== '';
-		if ($hasTarget === false && $webhook->deliversPerTarget() === false) {
+		$target = self::targetUrlOf(argument: $argument);
+		if (($target !== null) !== $webhook->deliversPerTarget()) {
+			$this->logMismatchedTarget(argument: $argument, webhook: $webhook);
+			return null;
+		}
+
+		if ($target === null) {
 			return $webhook;
 		}
 
-		if ($hasTarget === true && $webhook->deliversPerTarget() === true) {
-			return $webhook->forTarget(url: $target);
+		return $webhook->forTarget(url: $target);
+	}//end targetOf()
+
+	/**
+	 * The job's target URL, or null when it names none.
+	 *
+	 * @param array<string, mixed> $argument Validated job arguments
+	 *
+	 * @return string|null The target URL.
+	 */
+	private static function targetUrlOf(array $argument): ?string {
+		$target = ($argument['target_url'] ?? null);
+		if (is_string($target) === true && $target !== '') {
+			return $target;
 		}
 
-		$this->logMismatchedTarget(argument: $argument, webhook: $webhook);
 		return null;
-	}//end targetOf()
+	}//end targetUrlOf()
 
 	/**
 	 * Log a dropped delivery whose target does not match the webhook.
