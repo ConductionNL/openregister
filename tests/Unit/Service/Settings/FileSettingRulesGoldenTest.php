@@ -34,6 +34,8 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
+ * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
  * @covers \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator

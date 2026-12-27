@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * Review before anonymised output is released is off unless an administrator stored `true`.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
+ * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
  */
 final class RequireReviewSettingTest extends TestCase {
 
