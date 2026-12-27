@@ -442,8 +442,6 @@
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Service/Rules/RuleTargets.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/Service/ScheduledReportRun.php -> lib/Notifications/Db/ScheduledReport.php",
-  "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReport.php",
   "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/ScheduledReportStores.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/SettingsService.php -> lib/Service/SettingsServiceInterface.php",
