@@ -1,22 +1,17 @@
 <?php
 
 /**
- * Tests for the row a new task sequence starts as.
+ * Unit tests for TaskSequenceRows: the row a new task sequence opens with.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Task
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://www.OpenRegister.nl
+ * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
@@ -26,79 +21,79 @@ use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\SequenceProvenance;
 use OCA\OpenRegister\Service\Task\TaskSequenceRows;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Uuid;
 
 /**
- * TaskSequenceRows opens a running sequence from the chain's template, its anchor and its provenance.
+ * @covers \OCA\OpenRegister\Service\Task\TaskSequenceRows
+ * @uses   \OCA\OpenRegister\Service\Task\ResolvedChain
+ * @uses   \OCA\OpenRegister\Service\Task\SequenceAnchor
+ * @uses   \OCA\OpenRegister\Service\Task\SequenceProvenance
  */
 final class TaskSequenceRowsTest extends TestCase {
 
 	/**
-	 * A template with a schema, a version and two positions.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function template(): array {
-		return [
-			'templateId'      => 'intake',
-			'templateVersion' => 3,
-			'schemaId'        => '12',
-			'name'            => 'intake-chain',
-			'positions'       => [['order' => 2, 'title' => 'Check'], ['order' => 3, 'title' => 'Decide']],
-		];
-	}//end template()
-
-	/**
-	 * The template, the anchor and the provenance are copied onto a running sequence.
+	 * A sequence opened from a full template carries the template, the anchor and the run that started it.
 	 *
 	 * @return void
 	 */
 	public function testOpenCopiesTheTemplateAnchorAndProvenance(): void {
-		$sequence = (new TaskSequenceRows())->open(
-			chain: new ResolvedChain(template: self::template()),
-			anchor: new SequenceAnchor(
-				objectUuid: 'obj-1',
-				requesterId: 'anna',
-				registerId: 5,
-				provenance: new SequenceProvenance(runUuid: 'run-1', nodeId: 'node-1')
-			)
-		);
+		$template = [
+			'templateId' => 'tpl-1',
+			'templateVersion' => 3,
+			'schemaId' => '7',
+			'name' => 'intake',
+			'positions' => [['order' => 2], ['order' => 3]],
+		];
+		$anchor   = new SequenceAnchor('obj-1', 'alice', 5, new SequenceProvenance('run-1', 'node-1'));
 
-		self::assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: (string) $sequence->getUuid());
-		self::assertSame(expected: 'intake', actual: $sequence->getTemplateId());
-		self::assertSame(expected: 3, actual: $sequence->getTemplateVersion());
-		self::assertSame(expected: self::template(), actual: $sequence->getTemplateSnapshot());
-		self::assertSame(expected: 12, actual: $sequence->getSchemaId());
-		self::assertSame(expected: 'intake-chain', actual: $sequence->getChainKey());
-		self::assertNull(actual: $sequence->getResolvedTier());
-		self::assertSame(expected: 2, actual: $sequence->getPositionCursor());
-		self::assertSame(expected: 'obj-1', actual: $sequence->getAnchorObjectUuid());
-		self::assertSame(expected: 5, actual: $sequence->getRegisterId());
-		self::assertSame(expected: 'anna', actual: $sequence->getRequesterId());
-		self::assertSame(expected: 'run-1', actual: $sequence->getRunUuid());
-		self::assertSame(expected: 'node-1', actual: $sequence->getNodeId());
-		self::assertSame(expected: TaskSequence::STATUS_RUNNING, actual: $sequence->getStatus());
-		self::assertNotNull(actual: $sequence->getOpenedAt());
+		$sequence = (new TaskSequenceRows())->open(new ResolvedChain($template), $anchor);
+
+		$this->assertTrue(Uuid::isValid((string)$sequence->getUuid()));
+		$this->assertSame('tpl-1', $sequence->getTemplateId());
+		$this->assertSame(3, $sequence->getTemplateVersion());
+		$this->assertSame($template, $sequence->getTemplateSnapshot());
+		$this->assertSame(7, $sequence->getSchemaId());
+		$this->assertSame('intake', $sequence->getChainKey());
+		$this->assertNull($sequence->getResolvedTier());
+		$this->assertSame(2, $sequence->getPositionCursor());
+		$this->assertSame('obj-1', $sequence->getAnchorObjectUuid());
+		$this->assertSame(5, $sequence->getRegisterId());
+		$this->assertSame('alice', $sequence->getRequesterId());
+		$this->assertSame('run-1', $sequence->getRunUuid());
+		$this->assertSame('node-1', $sequence->getNodeId());
+		$this->assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
+		$this->assertNotNull($sequence->getOpenedAt());
 	}//end testOpenCopiesTheTemplateAnchorAndProvenance()
 
 	/**
-	 * Tier positions win over the template's, and a bare template falls back to the defaults.
+	 * A tier's positions are recorded and set the cursor; a bare template falls back to its defaults.
 	 *
 	 * @return void
 	 */
-	public function testTierPositionsAndDefaults(): void {
-		$tiered = (new TaskSequenceRows())->open(
-			chain: new ResolvedChain(template: self::template(), tierPositions: [['order' => 7]]),
-			anchor: new SequenceAnchor(objectUuid: 'obj-2')
-		);
-		self::assertSame(expected: ['positions' => [['order' => 7]]], actual: $tiered->getResolvedTier());
-		self::assertSame(expected: 7, actual: $tiered->getPositionCursor());
+	public function testTierPositionsWinAndABareTemplateTakesTheDefaults(): void {
+		$chain = new ResolvedChain(['positions' => [['order' => 9]]], [['order' => 4]]);
 
-		$bare = (new TaskSequenceRows())->open(chain: new ResolvedChain(template: []), anchor: new SequenceAnchor(objectUuid: 'obj-3'));
-		self::assertSame(expected: '', actual: $bare->getTemplateId());
-		self::assertSame(expected: 1, actual: $bare->getTemplateVersion());
-		self::assertNull(actual: $bare->getSchemaId());
-		self::assertSame(expected: 1, actual: $bare->getPositionCursor());
-		self::assertNull(actual: $bare->getRunUuid());
-		self::assertNull(actual: $bare->getNodeId());
-	}//end testTierPositionsAndDefaults()
+		$sequence = (new TaskSequenceRows())->open($chain, new SequenceAnchor('obj-2'));
+
+		$this->assertSame(['positions' => [['order' => 4]]], $sequence->getResolvedTier());
+		$this->assertSame(4, $sequence->getPositionCursor());
+		$this->assertSame('', $sequence->getTemplateId());
+		$this->assertSame(1, $sequence->getTemplateVersion());
+		$this->assertNull($sequence->getSchemaId());
+		$this->assertSame('', $sequence->getChainKey());
+		$this->assertNull($sequence->getRunUuid());
+		$this->assertNull($sequence->getNodeId());
+		$this->assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
+	}//end testTierPositionsWinAndABareTemplateTakesTheDefaults()
+
+	/**
+	 * A chain without positions starts at the first position.
+	 *
+	 * @return void
+	 */
+	public function testAChainWithoutPositionsStartsAtOne(): void {
+		$sequence = (new TaskSequenceRows())->open(new ResolvedChain([]), new SequenceAnchor('obj-3'));
+
+		$this->assertSame(1, $sequence->getPositionCursor());
+	}//end testAChainWithoutPositionsStartsAtOne()
 }//end class

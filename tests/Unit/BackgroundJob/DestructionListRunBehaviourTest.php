@@ -535,6 +535,11 @@ runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInte
 		$this->assertArrayNotHasKey('archiefstatus', $this->objects['nominated']->getRetention());
 	}
 
+	/**
+	 * An object on an approved list that is held at execution time is skipped, re-checked by the run itself.
+	 *
+	 * @spec openspec/specs/orphan-auth-remediation/spec.md#scenario-legal-hold-destruction-guard-survives-removal-of-the-pre-flight-duplicate
+	 */
 	public function testHeldObjectIsNeitherAuditedNorDeletedAndArchivistsAreNotified(): void {
 		$this->listObject('approved', [['uuid' => 'held'], ['uuid' => 'free']]);
 		$this->object('held');

@@ -1,22 +1,17 @@
 <?php
 
 /**
- * Tests for the read check a report figure passes first.
+ * Unit tests for ReportReadGuard: a figure is only computed over a schema and fields the user may read.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://www.OpenRegister.nl
+ * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
@@ -29,78 +24,90 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * ReportReadGuard refuses a figure over a schema or a property the reader may not read.
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard
+ * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
  */
 final class ReportReadGuardTest extends TestCase {
 
 	/**
-	 * A guard whose schema check throws the given error (or nothing) and whose property rules deny the given names.
+	 * A guard whose property rules allow only the listed properties.
 	 *
-	 * @param \Throwable|null $schemaRefusal What the schema check throws, null to pass.
-	 * @param string[]        $hidden        The properties the reader may not read.
+	 * @param SchemaPermissionCheckInterface $permissions The schema check.
+	 * @param array<int, string>             $readable    The properties the user may read.
 	 *
-	 * @return ReportReadGuard
+	 * @return ReportReadGuard The guard.
 	 */
-	private function guard(?\Throwable $schemaRefusal=null, array $hidden=[]): ReportReadGuard {
-		$permissions = $this->createMock(originalClassName: SchemaPermissionCheckInterface::class);
-		if ($schemaRefusal !== null) {
-			$permissions->method('checkPermission')->willThrowException($schemaRefusal);
-		}
-
-		$rules = $this->createMock(originalClassName: PropertyReadRulesInterface::class);
-		$rules->method('couldReadProperty')->willReturnCallback(
-			static fn ($schema, string $property): bool => in_array(needle: $property, haystack: $hidden, strict: true) === false
-		);
-
-		return new ReportReadGuard(permissions: $permissions, propertyRbac: $rules);
+	private function guard(SchemaPermissionCheckInterface $permissions, array $readable): ReportReadGuard {
+		$rules = $this->createMock(PropertyReadRulesInterface::class);
+		$rules->method('couldReadProperty')->willReturnCallback(static fn (Schema $schema, string $property): bool => in_array($property, $readable, true));
+		return new ReportReadGuard($permissions, $rules);
 	}//end guard()
 
 	/**
-	 * Readable properties and metadata columns pass, whatever the property rules say about the metadata.
+	 * A readable schema and readable fields pass, and the schema is checked for read.
 	 *
 	 * @return void
 	 */
-	public function testReadableFieldsAndMetadataPass(): void {
-		$this->guard(hidden: ['@self.owner', '_created'])->assertReadable(schema: new Schema(), fields: ['title', '@self.owner', '_created']);
-		$this->addToAssertionCount(count: 1);
-	}//end testReadableFieldsAndMetadataPass()
+	public function testReadableSchemaAndFieldsPass(): void {
+		$schema      = new Schema();
+		$permissions = $this->createMock(SchemaPermissionCheckInterface::class);
+		$permissions->expects($this->once())->method('checkPermission')->with($schema, 'read');
+
+		$this->guard($permissions, ['amount', 'status'])->assertReadable($schema, ['amount', 'status']);
+	}//end testReadableSchemaAndFieldsPass()
 
 	/**
-	 * A property the reader may not read refuses the figure and names the property.
+	 * A field the user may not read refuses the figure and names the field.
 	 *
 	 * @return void
 	 */
-	public function testAHiddenPropertyIsRefused(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'This figure reads salary, which you may not read, so it cannot be computed for you.');
+	public function testAnUnreadableFieldRefusesTheFigure(): void {
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('This figure reads salary, which you may not read, so it cannot be computed for you.');
 
-		$this->guard(hidden: ['salary'])->assertReadable(schema: new Schema(), fields: ['title', 'salary']);
-	}//end testAHiddenPropertyIsRefused()
+		$this->guard($this->createMock(SchemaPermissionCheckInterface::class), ['amount'])->assertReadable(new Schema(), ['amount', 'salary']);
+	}//end testAnUnreadableFieldRefusesTheFigure()
 
 	/**
-	 * A schema refusal passes through as is.
+	 * A metadata column is readable without a property rule.
 	 *
 	 * @return void
 	 */
-	public function testASchemaRefusalPassesThrough(): void {
-		$refusal = new NotAuthorizedException(message: 'No read on this schema');
+	public function testMetadataColumnsNeedNoPropertyRule(): void {
+		$this->guard($this->createMock(SchemaPermissionCheckInterface::class), [])->assertReadable(new Schema(), ['@self.created']);
+		$this->addToAssertionCount(1);
+	}//end testMetadataColumnsNeedNoPropertyRule()
+
+	/**
+	 * A refused schema read is passed on as it was thrown.
+	 *
+	 * @return void
+	 */
+	public function testARefusedSchemaIsPassedOn(): void {
+		$refusal     = new NotAuthorizedException(message: 'no read on this schema');
+		$permissions = $this->createMock(SchemaPermissionCheckInterface::class);
+		$permissions->method('checkPermission')->willThrowException($refusal);
+
 		try {
-			$this->guard(schemaRefusal: $refusal)->assertReadable(schema: new Schema(), fields: []);
-			self::fail(message: 'The schema refusal was not thrown.');
+			$this->guard($permissions, ['amount'])->assertReadable(new Schema(), ['amount']);
+			$this->fail('The schema refusal was not passed on.');
 		} catch (NotAuthorizedException $e) {
-			self::assertSame(expected: $refusal, actual: $e);
+			$this->assertSame($refusal, $e);
 		}
-	}//end testASchemaRefusalPassesThrough()
+	}//end testARefusedSchemaIsPassedOn()
 
 	/**
-	 * Any other failure of the schema check becomes a refusal with the same message.
+	 * Any other failure of the schema check fails closed, as a refusal with the same message.
 	 *
 	 * @return void
 	 */
-	public function testAnyOtherSchemaFailureBecomesARefusal(): void {
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'permission store down');
+	public function testAFailingSchemaCheckFailsClosed(): void {
+		$permissions = $this->createMock(SchemaPermissionCheckInterface::class);
+		$permissions->method('checkPermission')->willThrowException(new RuntimeException('lookup failed'));
 
-		$this->guard(schemaRefusal: new RuntimeException('permission store down'))->assertReadable(schema: new Schema(), fields: ['title']);
-	}//end testAnyOtherSchemaFailureBecomesARefusal()
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('lookup failed');
+
+		$this->guard($permissions, ['amount'])->assertReadable(new Schema(), ['amount']);
+	}//end testAFailingSchemaCheckFailsClosed()
 }//end class
