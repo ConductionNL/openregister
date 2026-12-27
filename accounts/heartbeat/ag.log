@@ -265,3 +265,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T02:40:19Z ag-7 end ConductionNL/openregister#16961 31 units outside lib/Service within 15 lines in #18060 #18064 #18067 #18074
 2026-12-27T02:40:19Z ag-7 end ConductionNL/portaliq#5268 merged main into portaliq#5437 (conflict) and posted FIXED; story to status:in-review
 - 2026-12-27T02:40:19Z ag-7 run-end 38m reason:other: ladder worked to the time limit, cleanup slices continue next run stories:ConductionNL/portaliq#5136,ConductionNL/hydra#860,ConductionNL/portaliq#5268,ConductionNL/keepiq#2456,ConductionNL/openregister#16957,ConductionNL/openregister#16961
+2026-12-27T03:00:21Z ag-7 note after run-end: kept working to the time limit; ConductionNL/openregister#18074 grew to 16 lib/AppHost units; this account's PAT reports expires=2026-12-27
