@@ -30,6 +30,8 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
@@ -109,7 +111,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\HumanTaskFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\LockFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\MessagingFlowNodes
@@ -138,7 +142,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 			core: new CoreFlowNodes(
 				itemHandling: new ItemHandlingFlowNodes(dataShaping: new DataShapingFlowNodes(
 					fields: new FieldFlowNodes(setFields: $mock(SetFieldsNode::class), actionInputs: $mock(ActionInputsNode::class)),
-					itemList: new ItemListFlowNodes(explode: $mock(ExplodeNode::class), filter: $mock(FilterNode::class), aggregate: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class), antiJoin: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class), join: $mock(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class), collect: $mock(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)),
+					itemList: new ItemListFlowNodes(explode: $mock(ExplodeNode::class), filter: $mock(FilterNode::class), combine: new ItemCombineFlowNodes(aggregate: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class), joins: new JoinFlowNodes(antiJoin: $mock(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class), join: $mock(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class))), collect: $mock(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)),
 				), waitAndBranch: new WaitAndBranchFlowNodes(
 					wait: new WaitFlowNodes(wait: $mock(WaitNode::class), awaitSignal: $mock(AwaitSignalNode::class)),
 					branch: new BranchFlowNodes(switch: $mock(SwitchNode::class), end: $mock(EndNode::class)),

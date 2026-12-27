@@ -33,6 +33,8 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
@@ -121,7 +123,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 		$core = new CoreFlowNodes(
 			new ItemHandlingFlowNodes(new DataShapingFlowNodes(
 				new FieldFlowNodes($this->node(SetFieldsNodeInterface::class), $this->node(ActionInputsNodeInterface::class)),
-				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
+				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class), new ItemCombineFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 			), new WaitAndBranchFlowNodes(
 				new WaitFlowNodes($this->node(WaitNodeInterface::class), $this->node(AwaitSignalNodeInterface::class)),
 				new BranchFlowNodes($this->node(SwitchNodeInterface::class), $this->node(EndNodeInterface::class)),
