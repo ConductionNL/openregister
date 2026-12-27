@@ -89,11 +89,7 @@ class DocxTextReplacer {
 			ARRAY_FILTER_USE_KEY
 		);
 
-		$zip = new ZipArchive();
-		if ($zip->open($path) !== true) {
-			throw new RuntimeException('The document is not a readable DOCX package');
-		}
-
+		$zip = self::openPackage(path: $path);
 		try {
 			foreach ($this->textParts(zip: $zip) as $part) {
 				$this->replaceInPart(zip: $zip, part: $part);
@@ -102,6 +98,24 @@ class DocxTextReplacer {
 			$zip->close();
 		}
 	}//end replaceInFile()
+
+	/**
+	 * The DOCX package at a path, opened.
+	 *
+	 * @param string $path Path of the DOCX file.
+	 *
+	 * @return ZipArchive
+	 *
+	 * @throws RuntimeException When the package cannot be opened.
+	 */
+	private static function openPackage(string $path): ZipArchive {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The document is not a readable DOCX package');
+		}
+
+		return $zip;
+	}//end openPackage()
 
 	/**
 	 * Names of the text-bearing parts in the package.

@@ -221,18 +221,29 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 */
 	private function crossesImplicitly(mixed $rule): bool {
 		$tenancy = new ReadRuleTenancy();
-		if (is_array($rule) === false || array_key_exists(MatrixRowKeys::CROSS_ORGANISATION_KEY, $rule) === true || isset($rule['user']) === true) {
-			return false;
-		}
-
-		$group = ($rule['group'] ?? null);
-		if (is_string($group) === false || in_array($group, ['', 'public', 'authenticated'], true) === true) {
+		if (self::isUnmarkedGroupRule(rule: $rule) === false) {
 			return false;
 		}
 
 		return $tenancy->pinsCallerOrganisation(value: ($rule['match']['_organisation'] ?? null)) === false
 			&& $tenancy->bindsFieldToCallerTenancy(rule: $rule) === true;
 	}//end crossesImplicitly()
+
+	/**
+	 * Whether a rule is an unmarked rule for a named group, not for a user, public or every signed-in user.
+	 *
+	 * @param mixed $rule The rule as written.
+	 *
+	 * @return bool
+	 */
+	private static function isUnmarkedGroupRule(mixed $rule): bool {
+		if (is_array($rule) === false || array_key_exists(MatrixRowKeys::CROSS_ORGANISATION_KEY, $rule) === true || isset($rule['user']) === true) {
+			return false;
+		}
+
+		$group = ($rule['group'] ?? null);
+		return is_string($group) === true && in_array($group, ['', 'public', 'authenticated'], true) === false;
+	}//end isUnmarkedGroupRule()
 
 	/**
 	 * Whether a rule read other organisations' rows before and keeps the

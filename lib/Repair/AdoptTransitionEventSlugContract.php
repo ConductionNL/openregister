@@ -84,13 +84,22 @@ class AdoptTransitionEventSlugContract implements IRepairStep {
 		}
 
 		$this->appConfig->setValueString('openregister', $key, TransitionEventScope::SLUG_CONTRACT_DEFAULT);
-		$output->info(
-			sprintf(
-				'ObjectTransitionedEvent now carries register and schema slugs (%s=yes). '
-				. 'Listeners that filter on slugs start running. To keep the ids: occ config:app:set openregister %s --value=no',
-				$key,
-				$key
-			)
-		);
+		$output->info(self::adoptedNotice(key: $key));
 	}//end run()
+
+	/**
+	 * The notice for an install that now carries slugs, with the command that keeps the ids.
+	 *
+	 * @param string $key The app config key of the slug contract.
+	 *
+	 * @return string
+	 */
+	private static function adoptedNotice(string $key): string {
+		return sprintf(
+			'ObjectTransitionedEvent now carries register and schema slugs (%s=yes). '
+			. 'Listeners that filter on slugs start running. To keep the ids: occ config:app:set openregister %s --value=no',
+			$key,
+			$key
+		);
+	}//end adoptedNotice()
 }//end class

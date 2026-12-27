@@ -25,7 +25,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 
 /**
  * The schema that declares a relation property, the stored path, and the direction it is read in.
@@ -35,11 +35,11 @@ use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 final class RelationLink {
 
 	/**
-	 * One of RelationTypeResolver::DIRECTION_*; outgoing unless switched with incoming().
+	 * One of RelationTypeResolverInterface::DIRECTION_*; outgoing unless switched with incoming().
 	 *
 	 * @var string
 	 */
-	public string $direction = RelationTypeResolver::DIRECTION_OUTGOING;
+	public string $direction = RelationTypeResolverInterface::DIRECTION_OUTGOING;
 
 	/**
 	 * Constructor.
@@ -63,7 +63,7 @@ final class RelationLink {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function incoming(): self {
-		$this->direction = RelationTypeResolver::DIRECTION_INCOMING;
+		$this->direction = RelationTypeResolverInterface::DIRECTION_INCOMING;
 		return $this;
 	}//end incoming()
 }//end class

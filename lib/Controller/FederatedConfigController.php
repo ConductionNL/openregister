@@ -31,7 +31,9 @@ use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -686,7 +688,9 @@ class FederatedConfigController extends Controller {
 		// store credential when they have one; otherwise it is anonymous.
 		$credentialId = $this->optionalStoredCredential();
 
-		return new JSONResponse(['results' => $this->services->service->discover(topic: $topic, credentialId: $credentialId)]);
+		$access = new GitHubReadAccess(credentialId: $credentialId, identity: BrokerIdentity::of());
+
+		return new JSONResponse(['results' => $this->services->service->discover(topic: $topic, access: $access)]);
 	}//end discover()
 
 	/**
