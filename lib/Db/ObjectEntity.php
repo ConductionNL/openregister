@@ -30,6 +30,7 @@ use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
+use OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
 use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
@@ -1821,78 +1822,18 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end filterAsRecord()
 
 	/**
-	 * Merge the transient, render-layer-populated `@self` fields: fuzzy
-	 * search relevance, the RFC 8141 URN, per-language translation
-	 * completeness, the effective archival retention decision, the
-	 * registry subscription state (`registry-subscriptions`, finding B22), the
-	 * reader's own follow marker plus the follower count (`object-watchers`),
-	 * and the reader's unread marker plus the tab badge counts
-	 * (`object-read-state`).
-	 * Each is optional and omitted entirely when unset — none of these are
-	 * persisted on this entity; they are populated by RenderObject at read
-	 * time.
-	 *
-	 * Extracted out of {@see getObjectArray()} to keep that method under
-	 * this repo's PHPMD line-count threshold.
+	 * Merge the transient, render-layer-populated `@self` fields; see ObjectTransientFields.
 	 *
 	 * @param array<string, mixed> $objectArray The array built so far.
 	 *
 	 * @return array<string, mixed> The array with any set transient fields merged in.
 	 */
 	private function mergeTransientRenderFields(array $objectArray): array {
-		// Every transient render field, keyed by the name it takes in @self.
-		// Each is set by the render layer and left null otherwise, and a null
-		// one is omitted rather than written as null, because "not rendered"
-		// and "rendered as nothing" are different claims to a client.
-		//
-		// - relevance: only when a search ran with _fuzzy=true.
-		// - urn: RenderObject populates it via UrnService::buildForObject, so a
-		//   raw entity that never went through the renderer has none.
-		// - translationCompleteness: absent when the schema has no translatable
-		//   properties, or the object has not been rendered.
-		// - _retention: the effective archival retention decision.
-		// - _clocks: both retention clocks, each naming its rule, never flattened
-		//   into one date.
-		// - registry: the registry subscription state, absent for an object
-		//   that never requested one.
-		// - fieldRules: what the object's lifecycle state hides, freezes and
-		//   demands for this reader, absent when the schema declares none.
-		// - key: the identity values joined in declared order, absent when the
-		//   schema declares no identity (`modelling-composite-identity`).
-		// - confidentiality: the resolved tier, ground, releaseAt and released,
-		//   absent when the schema declares no confidentiality annotation
-		//   (`confidentiality-classification-primitive`).
-		// - watching, watcherCount: the reader's own follow state and the size
-		//   of the audience (`object-watchers`).
-		// - unread: whether the reader has seen this object since it last
-		//   changed (`object-read-state`). Absent for an anonymous read, where
-		//   there is no "you" to answer for.
-		// - watchNotify: whether the reader's follow notifies them, present only
-		//   when they follow (`merge-follow-and-favourites`).
-		// - favourite: DEPRECATED, `watching` under its old name for one
-		//   release, so a client that still reads the star keeps working.
-		// - viewedAt: when the reader last opened this object, on a
-		//   `_recent=true` page only (`read-history-on-audit-trail`).
-		// - parentHidden: true on a `_roots=true` page for an object whose
-		//   parent the reader may not read (`records-tree-view`).
-		//
-		// This is a map rather than a chain of ifs because the chain grew one
-		// branch per feature and ran past the complexity budget.
-		$transient = array_merge($this->renderedFields(), $this->readerFields());
-
-		foreach ($transient as $key => $value) {
-			if ($value !== null) {
-				$objectArray[$key] = $value;
-			}
-		}
-
-		// The tab badges, as one map. Omitted when there is nothing to badge,
-		// because an empty map and "no badges here" are the same claim.
-		if ($this->unreadCounts !== null && $this->unreadCounts !== []) {
-			$objectArray['unreadCounts'] = $this->unreadCounts;
-		}
-
-		return $objectArray;
+		return (new ObjectTransientFields())->merge(
+			objectArray: $objectArray,
+			fields: array_merge($this->renderedFields(), $this->readerFields()),
+			unreadCounts: $this->unreadCounts
+		);
 	}//end mergeTransientRenderFields()
 
 	/**
@@ -1958,7 +1899,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @var string
 	 */
-	public const LOCK_KIND_RUN = 'run';
+	public const LOCK_KIND_RUN = ObjectLocking::KIND_RUN;
 
 	/**
 	 * Holder kind for a lock taken by a person.
@@ -1970,7 +1911,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @var string
 	 */
-	public const LOCK_KIND_USER = 'user';
+	public const LOCK_KIND_USER = ObjectLocking::KIND_USER;
 
 	/**
 	 * Whether the live lock on this object is held AGAINST the given caller.
@@ -2012,77 +1953,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return false;
 		}
 
-		$lock = (array)$this->locked;
-		if (self::isRunLock(lock: $lock) === true) {
-			return self::isRunLockHeldAgainst(lock: $lock, runUuid: $runUuid);
-		}
-
-		return $this->isUserLockHeldAgainst(userId: $userId, runUuid: $runUuid);
+		return (new ObjectLocking())->heldAgainst(lock: (array)$this->locked, userId: $userId, runUuid: $runUuid);
 	}//end isLockedBySomeoneElse()
-
-	/**
-	 * Whether the live USER lock is held against this caller.
-	 *
-	 * @param string|null $userId  The caller's user id, or null when anonymous.
-	 * @param string|null $runUuid The caller's flow-run uuid, when the caller is a run.
-	 *
-	 * @return bool True when the caller must be refused.
-	 */
-	private function isUserLockHeldAgainst(?string $userId, ?string $runUuid): bool {
-		// A USER lock and a caller acting for a run: different holders, so the
-		// lock is held against it. The kinds are compared BEFORE the user id
-		// because they are what distinguishes the holders — a run under
-		// `alice` matching a lock alice took is exactly the confusion that let
-		// a flow take over a person's lock.
-		if (self::isBlank(value: $runUuid) === false) {
-			return true;
-		}
-
-		return (($this->locked['user'] ?? null) !== $userId);
-	}//end isUserLockHeldAgainst()
-
-	/**
-	 * Whether a lock payload is a RUN lock; a payload without a kind is a user lock.
-	 *
-	 * @param array<string, mixed> $lock The lock payload.
-	 *
-	 * @return bool
-	 */
-	private static function isRunLock(array $lock): bool {
-		return (($lock['kind'] ?? self::LOCK_KIND_USER) === self::LOCK_KIND_RUN);
-	}//end isRunLock()
-
-	/**
-	 * Whether a live RUN lock is held against a caller presenting this run uuid.
-	 *
-	 * Only the recorded run is admitted; a run lock that recorded no run uuid
-	 * admits nobody (a malformed lock fails closed).
-	 *
-	 * @param array<string, mixed> $lock    The live lock payload.
-	 * @param string|null          $runUuid The caller's flow-run uuid, if any.
-	 *
-	 * @return bool True when the caller must be refused.
-	 */
-	private static function isRunLockHeldAgainst(array $lock, ?string $runUuid): bool {
-		$holder = ($lock['runUuid'] ?? null);
-		if (is_string($holder) === false || trim($holder) === '') {
-			// Malformed run lock: admit nobody.
-			return true;
-		}
-
-		return ($runUuid === null || trim($runUuid) !== trim($holder));
-	}//end isRunLockHeldAgainst()
-
-	/**
-	 * Whether a value is null or only whitespace.
-	 *
-	 * @param string|null $value The value.
-	 *
-	 * @return bool
-	 */
-	private static function isBlank(?string $value): bool {
-		return ($value === null || trim($value) === '');
-	}//end isBlank()
 
 	/**
 	 * Describe the live lock's holder for a refusal message.
@@ -2101,7 +1973,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		$lock = (array)$this->locked;
-		if (self::isRunLock(lock: $lock) === false) {
+		if ((new ObjectLocking())->isRunLock(lock: $lock) === false) {
 			return (string)($lock['user'] ?? 'another user');
 		}
 
