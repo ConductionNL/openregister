@@ -2755,6 +2755,7 @@ components:
       - ".*/lib/Service/Configuration/MockImportTarget[.]php"
       - ".*/lib/Service/Configuration/ObjectChangePreview[.]php"
       - ".*/lib/Service/Configuration/ObjectPreviewTargets[.]php"
+      - ".*/lib/Service/Configuration/OwnUnlinkedSchemas[.]php"
       - ".*/lib/Service/Configuration/PendingSchemaBaseline[.]php"
       - ".*/lib/Service/Configuration/PreviewHandler[.]php"
       - ".*/lib/Service/Configuration/ProposedDefinition[.]php"
