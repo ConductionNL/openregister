@@ -1039,3 +1039,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T20:38:28Z jc-3 start
 2026-12-27T20:38:28Z jc-3 budget-stop n/a/99%
 - 2026-12-27T20:38:28Z jc-3 run-end 1m reason:other: budget-stop week 99% stories:
+2026-12-27T20:41:44Z jc-7 end ConductionNL/.github#1179 #3455 done (round-trip test, keyboard pass), #3456 started (settings, storage, list page type); 9 reviews
+- 2026-12-27T20:41:44Z jc-7 run-end 35m reason:other: 45-minute run used stories:ConductionNL/.github#1179,ConductionNL/dossiq#10692
