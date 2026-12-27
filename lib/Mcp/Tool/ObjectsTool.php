@@ -23,14 +23,14 @@
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\WriteCause;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Objects Tool
@@ -145,8 +145,8 @@ class ObjectsTool extends AbstractTool {
 	 * Call the function's method, by parameter name when the model sent
 	 * named arguments.
 	 *
-	 * @param string       $functionName The snake_case function name
-	 * @param array<mixed> $parameters   The parameters the model sent
+	 * @param string $functionName The snake_case function name
+	 * @param array<mixed> $parameters The parameters the model sent
 	 *
 	 * @return array The method's result
 	 */
@@ -177,7 +177,7 @@ class ObjectsTool extends AbstractTool {
 		// throws on a parameter the method does not declare, and a model
 		// volunteering an extra hint should not be a fatal.
 		$methodName = $this->functionMethod(functionName: $functionName);
-		$known      = [];
+		$known = [];
 		foreach ($this->bindingTarget(methodName: $methodName)->getParameters() as $parameter) {
 			$known[$parameter->getName()] = true;
 		}
@@ -360,25 +360,34 @@ class ObjectsTool extends AbstractTool {
 	}//end createObject()
 
 	/**
+	 * What a create or an update answers about the object it wrote.
+	 *
+	 * @param ObjectEntity $object The object as saved.
+	 *
+	 * @return array<string, mixed> Its id, uuid, register, schema and data.
+	 */
+	private static function writtenObject(ObjectEntity $object): array {
+		return [
+			'id' => $object->getId(),
+			'uuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'data' => $object->getObject(),
+		];
+	}//end writtenObject()
+
+	/**
 	 * Save a new object in a register and schema.
 	 *
 	 * @param array<string, string> $scope The register and schema identifiers.
-	 * @param array                 $data  Object data
+	 * @param array $data Object data
 	 *
 	 * @return (mixed|string|true)[] Result with created object
 	 *
 	 * @psalm-return array{success: true, message: string, data: mixed}
 	 */
 	private function saveNew(array $scope, array $data): array {
-		$objectData = array_merge(
-			$data,
-			[
-				'@self' => [
-					'register' => $scope['register'],
-					'schema' => $scope['schema'],
-				],
-			]
-		);
+		$objectData = array_merge($data, ['@self' => ['register' => $scope['register'], 'schema' => $scope['schema']]]);
 
 		$object = $this->objectService->saveObject(
 			object: $objectData,
@@ -388,13 +397,7 @@ class ObjectsTool extends AbstractTool {
 		);
 
 		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
+			data: self::writtenObject(object: $object),
 			message: 'Object created successfully'
 		);
 	}//end saveNew()
@@ -420,10 +423,7 @@ class ObjectsTool extends AbstractTool {
 		$existingObject = (new WriteCause())->asLookup(fn () => $this->objectService->find($id));
 
 		// Merge new data with existing data.
-		$mergedData = array_merge(
-			$existingObject->getObject(),
-			$data
-		);
+		$mergedData = array_merge($existingObject->getObject(), $data);
 
 		// Update object.
 		$object = $this->objectService->saveObject(
@@ -435,13 +435,7 @@ class ObjectsTool extends AbstractTool {
 		);
 
 		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
+			data: self::writtenObject(object: $object),
 			message: 'Object updated successfully'
 		);
 	}//end updateObject()

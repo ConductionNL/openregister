@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Exception\OfficeOpenRefusedException;
 use OCP\App\IAppManager;
-use OCP\IAppConfig;
-use OCP\IConfig;
 use OCP\IURLGenerator;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -80,10 +78,10 @@ class OfficeSessionService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager           $appManager   Tells whether Office is enabled.
-	 * @param ContainerInterface    $container    Resolves the richdocuments services lazily.
-	 * @param IURLGenerator         $urlGenerator Builds the server host and the WOPI source.
-	 * @param OfficeSessionSettings $settings     The instance config and the app config.
+	 * @param IAppManager $appManager Tells whether Office is enabled.
+	 * @param ContainerInterface $container Resolves the richdocuments services lazily.
+	 * @param IURLGenerator $urlGenerator Builds the server host and the WOPI source.
+	 * @param OfficeSessionSettings $settings The instance config and the app config.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -132,7 +130,7 @@ class OfficeSessionService {
 	 * The Office frame URL for the file's MIME type.
 	 *
 	 * @param array<string, object> $services The richdocuments token manager, permission manager and WOPI mapper.
-	 * @param OfficeOpenRequest     $request  The open request.
+	 * @param OfficeOpenRequest $request The open request.
 	 *
 	 * @return string
 	 *
@@ -154,7 +152,7 @@ class OfficeSessionService {
 	 * Refuse an editor Office does not let use it.
 	 *
 	 * @param array<string, object> $services The richdocuments token manager, permission manager and WOPI mapper.
-	 * @param OfficeOpenRequest     $request  The open request.
+	 * @param OfficeOpenRequest $request The open request.
 	 *
 	 * @return void
 	 *
@@ -173,7 +171,7 @@ class OfficeSessionService {
 	 * Issue the WOPI token; a failure is a refusal carrying the cause.
 	 *
 	 * @param array<string, object> $services The richdocuments token manager, permission manager and WOPI mapper.
-	 * @param OfficeTokenGrant      $grant    The request and the token's write right.
+	 * @param OfficeTokenGrant $grant The request and the token's write right.
 	 *
 	 * @return object The richdocuments Wopi token row.
 	 *
@@ -194,8 +192,8 @@ class OfficeSessionService {
 	/**
 	 * Ask richdocuments for a WOPI token owned by OpenRegister and naming the editor.
 	 *
-	 * @param object           $wopiMapper The richdocuments WOPI mapper.
-	 * @param OfficeTokenGrant $grant      The request and the token's write right.
+	 * @param object $wopiMapper The richdocuments WOPI mapper.
+	 * @param OfficeTokenGrant $grant The request and the token's write right.
 	 *
 	 * @return object The richdocuments Wopi token row.
 	 */
@@ -234,13 +232,8 @@ class OfficeSessionService {
 	 * @throws OfficeOpenRefusedException 409 when Office or one of its services is missing.
 	 */
 	private function richdocuments(): array {
-		$unavailable = new OfficeOpenRefusedException(
-			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
-			message: 'Nextcloud Office is not available on this instance.'
-		);
-
 		if ($this->isAvailable() === false) {
-			throw $unavailable;
+			throw self::unavailable();
 		}
 
 		$wanted = [
@@ -251,21 +244,47 @@ class OfficeSessionService {
 
 		$services = [];
 		foreach ($wanted as $key => [$class, $method]) {
-			try {
-				$service = $this->container->get($class);
-			} catch (Throwable $e) {
-				throw $unavailable;
-			}
-
-			if (is_object($service) === false || method_exists($service, $method) === false) {
-				throw $unavailable;
-			}
-
-			$services[$key] = $service;
+			$services[$key] = $this->richdocumentsService(class: $class, method: $method);
 		}
 
 		return $services;
 	}//end richdocuments()
+
+	/**
+	 * One Nextcloud Office service, which must exist and offer the method this app calls.
+	 *
+	 * @param string $class The service class.
+	 * @param string $method The method the service must have.
+	 *
+	 * @return object The service.
+	 *
+	 * @throws OfficeOpenRefusedException When the service is missing or lacks the method (Office unavailable).
+	 */
+	private function richdocumentsService(string $class, string $method): object {
+		try {
+			$service = $this->container->get($class);
+		} catch (Throwable $e) {
+			throw self::unavailable();
+		}
+
+		if (is_object($service) === false || method_exists($service, $method) === false) {
+			throw self::unavailable();
+		}
+
+		return $service;
+	}//end richdocumentsService()
+
+	/**
+	 * The refusal for an instance where Nextcloud Office is not available.
+	 *
+	 * @return OfficeOpenRefusedException The refusal.
+	 */
+	private static function unavailable(): OfficeOpenRefusedException {
+		return new OfficeOpenRefusedException(
+			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
+			message: 'Nextcloud Office is not available on this instance.'
+		);
+	}//end unavailable()
 
 	/**
 	 * The page that opens a file of an object in Nextcloud Office, or null when
@@ -274,9 +293,9 @@ class OfficeSessionService {
 	 * themselves; this is only the address a list offers.
 	 *
 	 * @param string $register The register, as the route names it.
-	 * @param string $schema   The schema, as the route names it.
+	 * @param string $schema The schema, as the route names it.
 	 * @param string $objectId The object's id.
-	 * @param int    $fileId   The file's id.
+	 * @param int $fileId The file's id.
 	 * @param string $mimeType The file's MIME type.
 	 *
 	 * @return string|null
