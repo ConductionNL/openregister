@@ -267,10 +267,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 */
 	public static function errorTypeOf(Throwable $exception): string {
 		for ($current = $exception; $current !== null; $current = $current->getPrevious()) {
-			if ($current instanceof \OCP\DB\Exception
-				|| $current instanceof \Doctrine\DBAL\Exception
-				|| $current instanceof DatabaseConstraintException
-			) {
+			if (self::isDatabaseError(exception: $current) === true) {
 				return 'database';
 			}
 		}
@@ -281,6 +278,19 @@ class RequestMetricsMiddleware extends Middleware {
 
 		return 'other';
 	}//end errorTypeOf()
+
+	/**
+	 * Whether one exception, not its previous ones, is a database error.
+	 *
+	 * @param Throwable $exception The exception.
+	 *
+	 * @return bool
+	 */
+	private static function isDatabaseError(Throwable $exception): bool {
+		return $exception instanceof \OCP\DB\Exception
+			|| $exception instanceof \Doctrine\DBAL\Exception
+			|| $exception instanceof DatabaseConstraintException;
+	}//end isDatabaseError()
 
 	/**
 	 * The route key: Nextcloud's route name without the app prefix, else `<controller>.<method>`.

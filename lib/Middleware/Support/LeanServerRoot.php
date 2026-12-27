@@ -132,8 +132,8 @@ final class LeanServerRoot {
 			return null;
 		}
 
-		$next = self::nextSignificant(tokens: $tokens, from: ($start + 1));
-		if ($next === null || $tokens[$next]->is(T_DOUBLE_COLON) === false) {
+		$next = self::doubleColonAfter(tokens: $tokens, start: $start);
+		if ($next === null) {
 			return null;
 		}
 
@@ -145,6 +145,23 @@ final class LeanServerRoot {
 
 		return null;
 	}//end serverRootEnd()
+
+	/**
+	 * The `::` token that follows a token, skipping whitespace and comments.
+	 *
+	 * @param list<\PhpToken> $tokens The tokens.
+	 * @param int             $start  The token before it.
+	 *
+	 * @return int|null The index of the `::` token, or null when the next significant token is something else.
+	 */
+	private static function doubleColonAfter(array $tokens, int $start): ?int {
+		$next = self::nextSignificant(tokens: $tokens, from: ($start + 1));
+		if ($next === null || $tokens[$next]->is(T_DOUBLE_COLON) === false) {
+			return null;
+		}
+
+		return $next;
+	}//end doubleColonAfter()
 
 	/**
 	 * Whether a token names the `OC` class, with or without a leading backslash.

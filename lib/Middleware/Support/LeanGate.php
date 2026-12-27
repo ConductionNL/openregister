@@ -108,6 +108,17 @@ final class LeanGate {
 			}
 		}
 
+		return self::authorizationHeader(headers: $headers);
+	}//end authorization()
+
+	/**
+	 * The Authorization header among the SAPI's request headers, whatever its case.
+	 *
+	 * @param array<string, string> $headers The request headers the SAPI reports.
+	 *
+	 * @return string The header value, '' when there is none.
+	 */
+	private static function authorizationHeader(array $headers): string {
 		foreach ($headers as $name => $value) {
 			if (strcasecmp((string)$name, 'Authorization') === 0) {
 				return (string)$value;
@@ -115,7 +126,7 @@ final class LeanGate {
 		}
 
 		return '';
-	}//end authorization()
+	}//end authorizationHeader()
 
 	/**
 	 * Decide.

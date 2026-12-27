@@ -118,8 +118,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->refusedHere = false;
-		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
-		if ($onApi === false || $this->userSession->getUser() !== null) {
+		if ($this->isAnonymousApiRequest() === false) {
 			return;
 		}
 
@@ -132,6 +131,23 @@ class ConsumerCredentialMiddleware extends Middleware {
 		$this->refusedHere = true;
 		$this->throttle->holdBack(address: $this->request->getRemoteAddress());
 
+		$this->authenticateCountingRefusals(jwt: $jwt, apiKey: $apiKey);
+
+		$this->refusedHere = false;
+	}//end beforeController()
+
+	/**
+	 * Authenticate the credential, counting a refusal against the caller's address.
+	 *
+	 * @param string|null $jwt    The bearer JWT, if any.
+	 * @param string      $apiKey The API key header, '' when absent.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException When the credential is refused.
+	 * @throws TokenRateLimitExceededException When the consumer's grant is over its limit.
+	 */
+	private function authenticateCountingRefusals(?string $jwt, string $apiKey): void {
 		try {
 			$this->authenticate(jwt: $jwt, apiKey: $apiKey);
 		} catch (TokenRateLimitExceededException $overLimit) {
@@ -141,9 +157,21 @@ class ConsumerCredentialMiddleware extends Middleware {
 			$this->throttle->countRefusal(address: $this->request->getRemoteAddress());
 			throw $refused;
 		}
+	}//end authenticateCountingRefusals()
 
-		$this->refusedHere = false;
-	}//end beforeController()
+	/**
+	 * Whether the request is an API call without a signed-in user.
+	 *
+	 * @return bool True on an `/api/` path with no session user.
+	 */
+	private function isAnonymousApiRequest(): bool {
+		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
+		if ($onApi === false) {
+			return false;
+		}
+
+		return $this->userSession->getUser() === null;
+	}//end isAnonymousApiRequest()
 
 	/**
 	 * Answer this middleware's own refusals; rethrow everything else.
