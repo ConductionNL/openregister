@@ -261,13 +261,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[AutoTransitionJob] A queued automatic transition was refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'action' => $action,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => $action, 'error' => $e->getMessage()]
 			);
 		}
 	}//end attemptTransition()

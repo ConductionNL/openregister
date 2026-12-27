@@ -161,10 +161,7 @@ class BulkJobRunner extends QueuedJob {
 		try {
 			$more = $this->bulkJobService->processBatch(job: $job, batchSize: $batchSize);
 		} catch (\Throwable $exception) {
-			$this->logger->error(
-				message: '[BulkJobRunner] Batch failed',
-				context: ['job_id' => $jobId, 'error' => $exception->getMessage()]
-			);
+			$this->logger->error(message: '[BulkJobRunner] Batch failed', context: ['job_id' => $jobId, 'error' => $exception->getMessage()]);
 			$this->markFailed(job: $job, exception: $exception);
 			return;
 		}

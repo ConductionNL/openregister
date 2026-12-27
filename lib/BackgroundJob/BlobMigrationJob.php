@@ -220,15 +220,25 @@ class BlobMigrationJob extends TimedJob {
 
 		[$register, $schema] = $pair;
 		$run->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
-		$objects = array_map(fn (array $row): array => $this->blobRowToObjectArray(row: $row), $group->rows);
-		$table   = new RegisterSchema(register: $register, schema: $schema);
-		$saved   = count($run->magicMapper->saveObjectsToRegisterSchemaTable(table: $table, objects: $objects));
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$saved = count($run->magicMapper->saveObjectsToRegisterSchemaTable(table: $table, objects: $this->objectsOf(group: $group)));
 
 		$context = ['file' => __FILE__, 'line' => __LINE__] + $group->ids() + ['count' => $saved];
 		$run->logger->info(message: '[BlobMigrationJob] Migrated group to magic table', context: $context);
 		$this->deleteBlobRows(db: $run->db, rows: $group->rows);
 		$run->migrated += $saved;
 	}//end migrateGroup()
+
+	/**
+	 * A group's blob rows as object arrays for its magic table.
+	 *
+	 * @param BlobGroup $group Rows of one register and schema
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function objectsOf(BlobGroup $group): array {
+		return array_map(fn (array $row): array => $this->blobRowToObjectArray(row: $row), $group->rows);
+	}//end objectsOf()
 
 	/**
 	 * The register and schema of a group, or null (with a warning) when either cannot be loaded.
