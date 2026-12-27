@@ -6797,3 +6797,4 @@ Service/UserMigration/ExportValues.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Mcp/Listener/ContextChatAudience.php,,Mcp,,,,,Integrations
+Mcp/Listener/ContextChatContentWriter.php,,Mcp,,,,,Integrations
