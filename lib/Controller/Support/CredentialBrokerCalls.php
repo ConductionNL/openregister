@@ -162,8 +162,33 @@ final class CredentialBrokerCalls {
 			return $nonces->required() === false;
 		}
 
-		return $nonces->verify(appId: $appId, nonce: $nonce);
+		$admitted = $nonces->verify(appId: $appId, nonce: $nonce);
+		if ($admitted === false) {
+			$this->logRefusal(appId: $appId);
+		}
+
+		return $admitted;
 	}//end appNonceAdmits()
+
+	/**
+	 * Write the audit line for a session call refused by its nonce; never the nonce itself.
+	 *
+	 * @param string $appId The app id the refused call named.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function logRefusal(string $appId): void {
+		$this->services->session->logger->warning(
+			'[CredentialBroker] session request refused: the per-app nonce does not admit the app',
+			[
+				'credential' => (string)$this->request->getParam('id', ''),
+				'app'        => $appId,
+				'user'       => $this->services->session->userSession->getUser()?->getUID(),
+			]
+		);
+	}//end logRefusal()
 
 	/**
 	 * Read the non-secret connection metadata a create request may carry.

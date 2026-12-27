@@ -1118,7 +1118,7 @@ class CredentialControllerTest extends TestCase {
 		$nonces = $this->hermiqNonce(required: true);
 		$other = (string)$nonces->mint(appId: 'dossiq');
 		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
-		$params = ['appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister', 'appNonce' => $other];
+		$params = ['id' => 'cred-1', 'appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister', 'appNonce' => $other];
 
 		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
