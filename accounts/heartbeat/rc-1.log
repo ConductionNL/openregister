@@ -238,3 +238,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T20:28:00Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:01:14Z rc-1 end ConductionNL/shillinq#4373 slice 2 built on feature/4373/budget-reserve-provision (head 20b813ad), waits for #4724 to merge; closed filinq#3143 and stackiq#3140 as already fixed; PRs portaliq#5678, pipelinq#6256, planninq#1842; reviewed 7 PRs, 1 FIXED (stackiq#3363)
 - 2026-12-27T21:01:14Z rc-1 run-end 34m reason:other: no free review left (the last one is held by other reviewers), ready stories mostly claimed by other accounts stories:shillinq#4373,portaliq#5395,pipelinq#5852,planninq#1741
+2026-12-27T21:27:39Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:31:17Z rc-1 run-end 10m reason:other: stopped after one story, budget of this session stories:ConductionNL/openregister#19257
