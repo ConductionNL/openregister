@@ -34,11 +34,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
-use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
@@ -167,6 +164,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly TransitionSave $transitionSave;
 
 	/**
+	 * Finds a transition subject the caller can see.
+	 *
+	 * @var TransitionSubjectLookup
+	 */
+	private readonly TransitionSubjectLookup $subjectLookup;
+
+	/**
 	 * The graph-mode forms, side moves and reopen.
 	 *
 	 * @var GraphMoveCatalogue
@@ -223,6 +227,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->subjectLookup = new TransitionSubjectLookup(objectService: $subjects->objectService);
 		$this->transitionSave = new TransitionSave(
 			writeBoundary: $dispatch->writeBoundary,
 			objectService: $subjects->objectService,
@@ -433,7 +438,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * only transitionAsSystem() sets; two copies of this method would drift.
 	 */
 	private function resolveTransitionSubject(string $objectId, bool $asSystem = false): array {
-		$object = $this->findVisibleSubject(objectId: $objectId, asSystem: $asSystem);
+		$object = $this->subjectLookup->find(objectId: $objectId, asSystem: $asSystem);
 		$schema = $this->requireSchema(object: $object);
 
 		// Per-object RBAC: a transition mutates the lifecycle field, so the
@@ -510,61 +515,6 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return $annotation;
 	}//end requireLifecycleAnnotation()
-
-	/**
-	 * Load the object a lifecycle call acts on, as the CALLER sees it.
-	 *
-	 * `ObjectService::find()` is RBAC-filtered and refuses an object the caller
-	 * may not read in two ways: the id-only cross-table lookup drops the row
-	 * and throws OCP's `DoesNotExistException`, and a schema-level read denial
-	 * throws `NotAuthorizedException`. Neither is a `RuntimeException`, so the
-	 * first escaped `TransitionController` as an HTTP 500 and the second
-	 * answered 403, confirming the object exists.
-	 *
-	 * Both now read as "not found", exactly like an object that is not there.
-	 * That is what `GET /api/objects/{register}/{schema}/{id}` answers for an
-	 * object the caller cannot see (404 for both, deliberately, so existence
-	 * does not leak), and the lifecycle endpoints must not leak what the read
-	 * endpoint hides. The `update` denial on an object the caller CAN see stays
-	 * a 403 in {@see resolveTransitionSubject()}.
-	 *
-	 * @param string $objectId Object id/uuid/slug.
-	 * @param bool $asSystem True on the system path: read without RBAC and the organisation filter.
-	 *
-	 * @return ObjectEntity The object, readable by the caller (or by the system, on the system path).
-	 *
-	 * @throws LifecycleSubjectNotFoundException When the object does not exist
-	 *                                           or the caller may not read it.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function findVisibleSubject(string $objectId, bool $asSystem = false): ObjectEntity {
-		$notFound = sprintf('Object "%s" not found.', $objectId);
-
-		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $objectId,
-				_rbac: ($asSystem === false),
-				_multitenancy: ($asSystem === false)
-			));
-		} catch (DoesNotExistException | NotAuthorizedException $e) {
-			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
-		}
-
-		if ($object === null) {
-			// A distinct type, still a RuntimeException: the write endpoint has
-			// to tell "this object is gone" (404) apart from "this move was
-			// refused" (422) and "the provider broke" (502), and those first two
-			// shared a status code until this type existed.
-			throw new LifecycleSubjectNotFoundException(message: $notFound);
-		}
-
-		return $object;
-	}//end findVisibleSubject()
 
 	/**
 	 * Apply a named transition, without the automatic-transition boundary.
@@ -999,7 +949,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	#[\Override]
 	public function availableActions(string $objectId): array {
-		$object = $this->findVisibleSubject(objectId: $objectId);
+		$object = $this->subjectLookup->find(objectId: $objectId);
 
 		$schema = $this->loadSchema(object: $object);
 		if ($schema === null) {
