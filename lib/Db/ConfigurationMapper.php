@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
@@ -157,7 +158,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 
 		// Apply organisation filter unless explicitly disabled.
 		if ($_multitenancy === true) {
-			$this->applyOrganisationFilter(qb: $qb);
+			$this->applyOrganisationScope(qb: $qb);
 		}
 
 		return $this->findEntity(query: $qb);
@@ -204,7 +205,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	#[\Override]
 	public function findByAppInOrganisation(string $app, ListQuery $query): array {
 		$qb = $this->appQuery(app: $app, query: $query);
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findByAppInOrganisation()
@@ -295,7 +296,12 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		// Apply organisation filter unless this is a system lookup — see the
 		// note on findByApp(): the app configuration is a global record, and
 		// org-scoping the import lookup produced duplicate rows (#2072).
-		$this->applyOrganisationFilter(qb: $qb, multiTenancyEnabled: ($systemLookup === false));
+		$this->applyOrganisationScope(
+			qb: $qb,
+			options: new OrganisationFilterOptions(
+				multiTenancyEnabled: ($systemLookup === false)
+			)
+		);
 
 		try {
 			return $this->findEntity(query: $qb);
@@ -337,7 +343,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			->setFirstResult($offset);
 
 		// Apply organisation filter.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findBySyncEnabled()
@@ -625,7 +631,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		$this->applyPage(qb: $qb, query: $query);
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 		if ($_multitenancy === true) {
-			$this->applyOrganisationFilter(qb: $qb);
+			$this->applyOrganisationScope(qb: $qb);
 		}
 
 		return $qb;

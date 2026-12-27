@@ -115,8 +115,12 @@ final class ConfigurationServiceFactories {
 		'setGroupManager' => ['OCP\IGroupManager', 'IGroupManager'],
 		'setUserManager' => ['OCP\IUserManager', 'IUserManager'],
 		'setGroupProvisioner' => [
-			\OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class,
 			'GroupProvisioner',
+		],
+		'setGroupCollector' => [
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class,
+			'RbacGroupCollector',
 		],
 		// Restores product-owned groups' rights at the end of every import (REQ-RAH-003).
 		'setGroupReconciler' => [
@@ -548,7 +552,8 @@ final class ConfigurationServiceFactories {
 			mappingMapper: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
 			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: $container->get('Psr\Log\LoggerInterface'),
-			readableObjects: $container->get(ReadableExportObjects::class)
+			readableObjects: $container->get(ReadableExportObjects::class),
+			groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
 		);
 
 		return $exportHandler;

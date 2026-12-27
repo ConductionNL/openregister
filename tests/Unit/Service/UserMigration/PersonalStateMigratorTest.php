@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\IConfig;
@@ -99,15 +100,16 @@ final class PersonalStateMigratorTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$stores = new PersonalStateStores(
+			reader: $this->reader,
+			references: $this->references,
+			follows: $this->watchers
+		);
+
 		return new PersonalStateMigrator(
-			stores: new PersonalStateStores(
-				reader: $this->reader,
-				references: $this->references,
-				follows: $this->watchers
-			),
-			views: $this->views,
-			l10n: $l10n,
-			config: $config
+			stores: $stores,
+			restore: new PersonalStateRestore(stores: $stores, views: $this->views, config: $config),
+			l10n: $l10n
 		);
 	}//end migrator()
 

@@ -79,32 +79,38 @@ class RecipientKindAnswer {
 			return null;
 		}
 
-		$effective = $this->preferences->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $declaration,
-				userId: $userId,
-				topic: new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes)
-			)
-		);
-		$decision = $this->policy->decide(
-			preference: new KindPreference(resolved: $effective, declaration: $declaration),
-			audience: RecipientAudience::Internal
-		);
+		$topic      = new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes);
+		$resolution = new PreferenceResolution(schemaDefault: $declaration, userId: $userId, topic: $topic);
+		$preference = new KindPreference(resolved: $this->preferences->resolve(resolution: $resolution), declaration: $declaration);
+
+		return $this->decided(resolution: $resolution, preference: $preference);
+	}//end answer()
+
+	/**
+	 * The forced-channel policy's decision for an internal recipient, laid out as the answer array.
+	 *
+	 * @param PreferenceResolution $resolution Who and what was asked about.
+	 * @param KindPreference       $preference The merged preference and the notification's declaration.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function decided(PreferenceResolution $resolution, KindPreference $preference): array {
+		$decision = $this->policy->decide(preference: $preference, audience: RecipientAudience::Internal);
 
 		return [
-			'user' => $userId,
-			'schema' => $schemaSlug,
-			'notification' => $notificationKey,
+			'user' => $resolution->userId,
+			'schema' => $resolution->topic->schemaSlug,
+			'notification' => $resolution->topic->notificationKey,
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
 			'forced' => $decision['forced'],
 			'reason' => $decision['reason'],
-			'internalOnly' => (($declaration[ForcedChannelPolicy::INTERNAL_ONLY] ?? false) === true),
+			'internalOnly' => (($preference->declaration[ForcedChannelPolicy::INTERNAL_ONLY] ?? false) === true),
 			'refusal' => $decision['refusal'],
-			'layers' => ($effective['layers'] ?? []),
+			'layers' => ($preference->resolved['layers'] ?? []),
 		];
-	}//end answer()
+	}//end decided()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.
