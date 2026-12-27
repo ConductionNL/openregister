@@ -4,7 +4,9 @@
 			<NcLoadingIcon v-if="busy" :size="20" />
 			<slot v-else name="icon" />
 		</template>
-		<slot />
+		<template #default>
+			<slot />
+		</template>
 	</NcButton>
 </template>
 

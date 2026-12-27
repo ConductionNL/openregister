@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Who is calling a webhook route and what they may manage.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookAccess {
 

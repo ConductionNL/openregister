@@ -232,6 +232,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolve(int $registerId, int $schemaId): ?DeepLinkRegistration {
 		if (empty(self::$registrations) === true) {
 			$this->requestRegistrations();
@@ -347,34 +348,6 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 		return $registration?->icon;
 	}//end resolveIcon()
 
-	/**
-	 * Resolve the display name for a registered (register, schema) pair.
-	 *
-	 * Returns the registration's explicit `displayName` when set, falling
-	 * back to its `appId` for a claimed pair, and `null` for an unclaimed
-	 * pair. Used by the unified search provider to label results per owning
-	 * app.
-	 *
-	 * @param int $registerId The register database ID
-	 * @param int $schemaId The schema database ID
-	 *
-	 * @return string|null The display name, the app id, or null if unclaimed
-	 *
-	 * @spec openspec/specs/deep-link-registry/spec.md
-	 */
-	#[\Override]
-	public function resolveDisplayName(int $registerId, int $schemaId): ?string {
-		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
-		if ($registration === null) {
-			return null;
-		}
-
-		if ($registration->displayName !== null && $registration->displayName !== '') {
-			return $registration->displayName;
-		}
-
-		return $registration->appId;
-	}//end resolveDisplayName()
 
 	/**
 	 * Every registration, one per claimed (register, schema) combination.
@@ -396,21 +369,6 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 
 	}//end registrations()
 
-	/**
-	 * The app that claimed a register and schema.
-	 *
-	 * @param int $registerId The register's id.
-	 * @param int $schemaId   The schema's id.
-	 *
-	 * @return string|null The claiming app's id, or null when no app claimed the pair.
-	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 */
-	#[\Override]
-	public function resolveAppId(int $registerId, int $schemaId): ?string {
-		return $this->resolve(registerId: $registerId, schemaId: $schemaId)?->appId;
-
-	}//end resolveAppId()
 
 	/**
 	 * Ask the apps for their deep links, once per process.

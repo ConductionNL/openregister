@@ -24,7 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Sync\HarvestTombstonePass;
@@ -43,8 +44,8 @@ use RuntimeException;
  */
 class HarvestTombstonePassTest extends TestCase {
 
-	/** @var SyncRecordMapperInterface&MockObject */
-	private SyncRecordMapperInterface $records;
+	/** @var SyncRecordTombstonesInterface&MockObject */
+	private SyncRecordTombstonesInterface $records;
 
 	/** @var ObjectOperationsInterface&MockObject */
 	private ObjectOperationsInterface $objects;
@@ -55,7 +56,7 @@ class HarvestTombstonePassTest extends TestCase {
 	private HarvestTombstonePass $pass;
 
 	protected function setUp(): void {
-		$this->records = $this->createMock(SyncRecordMapperInterface::class);
+		$this->records = $this->createMock(SyncRecordTombstonesInterface::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->pass    = new HarvestTombstonePass(records: $this->records, objects: $this->objects, logger: $this->logger);
@@ -78,7 +79,7 @@ class HarvestTombstonePassTest extends TestCase {
 
 	public function testFlagTombstonesAndDeletesNothing(): void {
 		$this->records->expects($this->once())->method('markTombstones')
-			->with(7, ['a' => true], $this->isInstanceOf(\DateTime::class))
+			->with($this->callback(static fn (TombstoneMoment $m): bool => $m->sourceId === 7), ['a' => true])
 			->willReturn(2);
 		$this->records->expects($this->never())->method('objectUuidsTombstonedAt');
 		$this->objects->expects($this->never())->method('deleteObject');
@@ -96,16 +97,16 @@ class HarvestTombstonePassTest extends TestCase {
 	public function testSoftDeleteRemovesTheTombstonedObjectsNotPermanently(): void {
 		$at = null;
 		$this->records->method('markTombstones')->willReturnCallback(
-			function (int $sourceId, array $seen, \DateTime $when) use (&$at): int {
-				$at = $when;
+			function (TombstoneMoment $moment, array $seen) use (&$at): int {
+				$at = $moment;
 				return 2;
 			}
 		);
 		$this->records->expects($this->once())->method('objectUuidsTombstonedAt')
 			->willReturnCallback(
-				function (int $sourceId, \DateTime $when) use (&$at): array {
-					$this->assertSame(7, $sourceId);
-					$this->assertSame($at, $when);
+				function (TombstoneMoment $moment) use (&$at): array {
+					$this->assertSame(7, $moment->sourceId);
+					$this->assertSame($at, $moment);
 					return ['u-1', 'u-2'];
 				}
 			);

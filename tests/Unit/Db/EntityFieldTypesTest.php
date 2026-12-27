@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\EntityFieldTables;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,9 +63,9 @@ final class EntityFieldTypesTest extends TestCase {
 	private const TRANSIENT_FIELDS = [
 		'ObjectEntity' => [
 			'relevance', 'urn', 'translationCompleteness', 'archivalRetention', 'retentionClocks', 'registryState',
-			'fieldRules', 'readOnlyProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
+			'fieldRules', 'readOnlyProperties', 'droppedProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
 			'unread', 'unreadCounts', 'watchNotify', 'viewedAt', 'childCount', 'parentHidden', 'matchedFile',
-			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId',
+			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId', 'droppedProperties',
 		],
 		'Organisation' => ['children', 'roles'],
 	];
@@ -87,18 +88,7 @@ final class EntityFieldTypesTest extends TestCase {
 	 * @return array<string, array{0: class-string, 1: class-string}>
 	 */
 	public static function fieldTables(): array {
-		$tables = [];
-		foreach (glob(__DIR__.'/../../../lib/Db/*/*FieldTypes.php') as $file) {
-			$entity = basename(dirname($file));
-			$table  = basename($file, '.php');
-
-			$tables[$entity] = [
-				'OCA\\OpenRegister\\Db\\'.$entity,
-				'OCA\\OpenRegister\\Db\\'.$entity.'\\'.$table,
-			];
-		}
-
-		return $tables;
+		return EntityFieldTables::all();
 	}//end fieldTables()
 
 	/**

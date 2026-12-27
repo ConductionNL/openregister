@@ -161,6 +161,24 @@
 				"subAdmins": [
 					"pieter"
 				]
+			},
+			{
+				"key": "dossiq-medewerkers",
+				"gid": "dossiq-medewerkers",
+				"displayName": "Dossiq medewerkers",
+				"$comment": "Dossiq's staff group: the permits team works the cases."
+			},
+			{
+				"key": "behandelaars",
+				"gid": "behandelaars",
+				"displayName": "Behandelaars",
+				"$comment": "Dossiq's handlers group: the permits team handles assigned cases."
+			},
+			{
+				"key": "sales",
+				"gid": "sales",
+				"displayName": "Sales",
+				"$comment": "Pipelinq's staff group: the permits team works the customer side too."
 			}
 		],
 		"people": [
@@ -716,7 +734,10 @@
 				"department": "Vergunningen",
 				"groups": [
 					"medewerkers",
-					"woo-en-informatie"
+					"woo-en-informatie",
+					"dossiq-medewerkers",
+					"behandelaars",
+					"sales"
 				],
 				"function": "Woo-coördinator",
 				"roles": ["Woo-coördinator"]
@@ -733,10 +754,33 @@
 				"department": "Vergunningen",
 				"groups": [
 					"medewerkers",
-					"vergunningen"
+					"vergunningen",
+					"dossiq-medewerkers",
+					"behandelaars",
+					"sales"
 				],
 				"function": "Teamleider Vergunningen",
 				"$comment": "The team lead of Vergunningen, the account launchpad's zuiddrecht boards log in with (uid marieke): the department page's My cases card lists her own open cases. Not Marieke Visser (key marieke), the application manager."
+			},
+			{
+				"key": "sannecollega",
+				"uid": "sanne",
+				"displayName": "Sanne de Vries",
+				"givenName": "Sanne",
+				"prefix": "de",
+				"familyName": "Vries",
+				"email": "sanne@zuiddrecht.example",
+				"role": "employee",
+				"department": "Publiekszaken",
+				"groups": [
+					"medewerkers",
+					"publiekszaken",
+					"dossiq-medewerkers",
+					"behandelaars",
+					"sales"
+				],
+				"function": "Medewerker Publiekszaken",
+				"$comment": "The colleague launchpad's zuiddrecht boards log in with (uid sanne), declared here so the set creates her with the run password and gives her the permits team's case and customer groups. Not the resident Sanne de Vries (key sanne, uid sanne.devries)."
 			},
 			{
 				"key": "hannabos",
@@ -2732,5 +2776,11 @@
 				"destructionListSchema": "{{schema:destruction-lists/destructionList}}"
 			}
 		}
-	]
+	],
+	"registration": {
+		"group": "demo-bezoekers",
+		"displayName": "Demo visitors",
+		"emailVerification": true,
+		"adminApproval": false
+	}
 }

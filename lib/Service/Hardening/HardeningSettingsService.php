@@ -46,6 +46,13 @@ use Throwable;
 class HardeningSettingsService implements HardeningSettingsServiceInterface {
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HardeningFloorGuard $guard   Refuses a change that would weaken a control.
@@ -57,6 +64,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 		private readonly HardeningFloorGuard $guard,
 		private readonly HardeningPosture $posture,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -280,7 +288,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 */
 	#[\Override]
 	public function setFloor(string $control, int $floor): int {
-		if (HardeningPolicy::isKnown(control: $control) === false) {
+		if ($this->catalogue->isKnown(control: $control) === false) {
 			throw new InvalidArgumentException('This instance does not report ' . $control . '.');
 		}
 
@@ -402,7 +410,12 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	private function record(HardeningChange $change, ?string $refusal = null): void {
 		try {
 			$this->posture->store->auditRecorder->recordHardeningChange(
-				change: new HardeningAuditChange(control: $change->control, before: $change->before, after: $change->after, refusal: ($refusal ?? '')),
+				change: new HardeningAuditChange(
+					control: $change->control,
+					before: $change->before,
+					after: $change->after,
+					refusal: ($refusal ?? '')
+				),
 				accepted: $refusal === null
 			);
 		} catch (Throwable $failure) {

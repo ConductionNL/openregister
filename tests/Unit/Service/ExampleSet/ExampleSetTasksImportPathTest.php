@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
  * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses   \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery

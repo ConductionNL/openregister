@@ -58,8 +58,19 @@ class ObjectNoteAdoptionTest extends TestCase {
 	}
 
 	public function testAShortNoteDoesNotMatchALongerCommentThatStartsWithIt(): void {
-		$stored = str_repeat('x', ObjectNoteAdoption::TRUNCATED_AT - 1);
+		$stored = str_repeat('x', ObjectNoteAdoption::TRUNCATED_AT - ObjectNoteAdoption::CUT_SLACK - 1);
 		$this->assertSame([], (new ObjectNoteAdoption())->matches([3 => $stored], $stored . ' tail'));
+	}
+
+	public function testANoteCutWithinTheSlackMatchesALongerCommentThatStartsWithIt(): void {
+		$stored = str_repeat('x', ObjectNoteAdoption::TRUNCATED_AT - ObjectNoteAdoption::CUT_SLACK);
+		$this->assertSame([3], (new ObjectNoteAdoption())->matches([3 => $stored], $stored . ' tail'));
+	}
+
+	public function testTheMarkerACutAddedIsIgnored(): void {
+		$cut = str_repeat('x', ObjectNoteAdoption::TRUNCATED_AT);
+		$this->assertSame([3], (new ObjectNoteAdoption())->matches([3 => $cut . ' [...]'], $cut . ' and the rest'));
+		$this->assertSame([4], (new ObjectNoteAdoption())->matches([4 => $cut . '…'], $cut . ' and the rest'));
 	}
 
 	public function testALongNoteDoesNotMatchACommentThatMerelyContainsIt(): void {

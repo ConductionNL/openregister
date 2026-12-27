@@ -144,9 +144,9 @@ SPDX-License-Identifier: EUPL-1.2
 				<table v-if="comparisons[draft.key]" class="drafts-tab__compare">
 					<thead>
 						<tr>
-							<th>{{ t('openregister', 'Field') }}</th>
-							<th>{{ t('openregister', 'Published') }}</th>
-							<th>{{ t('openregister', 'Draft') }}</th>
+							<th scope="col">{{ t('openregister', 'Field') }}</th>
+							<th scope="col">{{ t('openregister', 'Published') }}</th>
+							<th scope="col">{{ t('openregister', 'Draft') }}</th>
 						</tr>
 					</thead>
 					<tbody>

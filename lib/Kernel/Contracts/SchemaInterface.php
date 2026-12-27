@@ -538,24 +538,6 @@ interface SchemaInterface extends JsonSerializable {
 	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void;
 
 	/**
-	 * Whether a hydrated authorization block waits for the Core check.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	public function authorizationUnchecked(): bool;
-
-	/**
-	 * Record that the Core check accepted the authorization block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	public function acceptCheckedAuthorization(): void;
-
-	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.
 	 *
 	 * @return array<string, mixed> The annotation as stored.

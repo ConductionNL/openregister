@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
+use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
@@ -35,6 +36,13 @@ use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
  */
 final class HardeningControllerServices {
+	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
 	/**
 	 * Bundle the services.
 	 *
@@ -51,6 +59,7 @@ final class HardeningControllerServices {
 		public readonly HardeningFloorsInterface $policy,
 		public readonly ElevationServiceInterface $elevation,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 	}//end __construct()
 
 	/**
@@ -66,8 +75,8 @@ final class HardeningControllerServices {
 		$baselines = [];
 		$comparators = [];
 		foreach (array_keys($floors) as $control) {
-			$baselines[$control] = $this->policy::baseline(control: $control);
-			$comparators[$control] = $this->policy::comparator(control: $control);
+			$baselines[$control] = $this->catalogue->baseline(control: $control);
+			$comparators[$control] = $this->catalogue->comparator(control: $control);
 		}
 
 		return [
@@ -99,7 +108,10 @@ final class HardeningControllerServices {
 		}
 
 		if (array_key_exists('addressAllowlists', $body) === true && is_array($body['addressAllowlists']) === true) {
-			$answer['addressAllowlists'] = $this->appliedAddressAllowlists(requested: $body['addressAllowlists'], requesterAddress: $requesterAddress);
+			$answer['addressAllowlists'] = $this->appliedAddressAllowlists(
+				requested: $body['addressAllowlists'],
+				requesterAddress: $requesterAddress
+			);
 		}
 
 		return $answer;

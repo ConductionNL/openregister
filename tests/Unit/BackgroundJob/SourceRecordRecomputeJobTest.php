@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
@@ -183,12 +185,11 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		$this->runJob(
 			job: $this->job(
 				recompute: new ObjectWrites(
-					mapper: $this->createMock(MagicObjectWriterInterface::class),
-					saver: $this->createMock(SaveObjectWriterInterface::class),
-					validator: $this->createMock(ObjectValidatorInterface::class),
-					runLocks: $this->createMock(RunLockReleaseInterface::class),
-					masters: new MasterRecomputeService(objectService: $objects, logger: $logger)
-				)
+mapper: $this->createMock(MagicObjectWriterInterface::class),
+saver: $this->createMock(SaveObjectWriterInterface::class),
+checks: new ObjectWriteChecks(validator: $this->createMock(ObjectValidatorInterface::class)),
+runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInterface::class), masters: new MasterRecomputeService(objectService: $objects, logger: $logger))
+)
 			),
 			userId: null,
 			entries: [['masterUuid' => 'm-gone'], ['masterUuid' => 'm-live']]

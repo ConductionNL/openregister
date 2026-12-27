@@ -1,0 +1,58 @@
+name: SBOM
+
+# The committed sbom.cdx.json must list exactly what composer.lock and package-lock.json hold.
+# scripts/regen-sbom.sh builds it with the fleet recipe (the `sbom` job of ConductionNL/.github
+# quality.yml: CycloneDX 1.5, without dev or plugin packages) and, with --check, fails when the
+# committed file is missing or stale. It runs only when a manifest, a lock file or the SBOM
+# itself changes; the fix is `bash scripts/regen-sbom.sh` and committing the result.
+
+on:
+  push:
+    branches: [main, master, 'stable*']
+    paths:
+      - composer.json
+      - composer.lock
+      - package.json
+      - package-lock.json
+      - sbom.cdx.json
+      - scripts/regen-sbom.sh
+      - .github/workflows/sbom.yml
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, master, 'stable*']
+    paths:
+      - composer.json
+      - composer.lock
+      - package.json
+      - package-lock.json
+      - sbom.cdx.json
+      - scripts/regen-sbom.sh
+      - .github/workflows/sbom.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  current:
+    # A draft pull request runs no CI (ADR-144).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          tools: composer
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: The committed SBOM matches the lock files
+        run: bash scripts/regen-sbom.sh --check .

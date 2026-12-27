@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use OCA\OpenRegister\Db\ObjectRelationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -49,7 +50,7 @@ class ObjectRelationServiceDeclarationTest extends TestCase {
 			}
 		);
 
-		return new ObjectRelationService(
+		return ObjectRelationServices::make(
 			stores: new ObjectRelationStores(
 				mapper: $this->createMock(ObjectRelationMapper::class),
 				schemaMapper: $schemas,

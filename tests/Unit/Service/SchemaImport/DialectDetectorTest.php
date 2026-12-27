@@ -65,6 +65,15 @@ class DialectDetectorTest extends TestCase {
 		$this->assertSame(DialectDetector::DIALECT_GGM, $this->detector->detect($doc));
 	}
 
+	public function testDetectsObjecttypenVersionRecord(): void {
+		$doc = ['url' => 'https://ot.example.nl/api/v2/objecttypes/x/versions/1', 'objectType' => 'https://ot.example.nl/api/v2/objecttypes/x', 'jsonSchema' => ['type' => 'object', 'properties' => []]];
+		$this->assertSame(DialectDetector::DIALECT_OBJECTTYPEN, $this->detector->detect($doc));
+	}
+
+	public function testJsonSchemaWithoutObjectTypeKeyIsNotObjecttypen(): void {
+		$this->assertSame(DialectDetector::DIALECT_JSON_SCHEMA, $this->detector->detect(['$schema' => 'http://json-schema.org/draft-07/schema#', 'jsonSchema' => ['type' => 'object']]));
+	}
+
 	public function testUndetectableReturnsNull(): void {
 		$doc = ['foo' => 'bar', 'baz' => 42];
 		$this->assertNull($this->detector->detect($doc));
@@ -72,7 +81,7 @@ class DialectDetectorTest extends TestCase {
 
 	public function testSupportedDialectsList(): void {
 		$this->assertSame(
-			['json-schema', 'openapi', 'schema.org', 'ggm'],
+			['json-schema', 'openapi', 'schema.org', 'ggm', 'objecttypen'],
 			DialectDetector::supportedDialects()
 		);
 	}

@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each case is a template before and after keepUnknown().
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md#requirement-the-mapping-language-closes-twigs-traps
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md#requirement-the-mapping-language-closes-twigs-traps
  */
 class MappingTemplateEscapesTest extends TestCase {
 

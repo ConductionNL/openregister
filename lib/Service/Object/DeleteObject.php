@@ -35,7 +35,6 @@ namespace OCA\OpenRegister\Service\Object;
 use Closure;
 use Exception;
 use JsonSerializable;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -140,13 +139,6 @@ class DeleteObject {
 	private readonly ObjectSoftRemoval $softRemoval;
 
 	/**
-	 * Audit trail mapper
-	 *
-	 * @var AuditTrailMapperInterface
-	 */
-	private AuditTrailMapperInterface $auditTrailMapper;
-
-	/**
 	 * Logger interface
 	 *
 	 * @var LoggerInterface
@@ -175,7 +167,6 @@ class DeleteObject {
 		$this->removal         = new ObjectRemoval($store, $recording, $delegates);
 		$this->softRemoval     = new ObjectSoftRemoval($store, $recording, $delegates);
 		$this->externalDelete  = new ExternalObjectDelete($recording, $delegates);
-		$this->auditTrailMapper = $recording->audit->trail;
 		$this->logger           = $recording->audit->logger;
 	}//end __construct()
 
@@ -823,7 +814,11 @@ class DeleteObject {
 
 		return $this->delete(
 			object: $run->object(),
-			options: new RemovalOptions(cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis), permanent: $permanent, table: $run->table())
+			options: new RemovalOptions(
+				cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis),
+				permanent: $permanent,
+				table: $run->table()
+			)
 		);
 	}//end applyIntegrityAndDeleteRoot()
 

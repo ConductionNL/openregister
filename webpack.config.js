@@ -105,6 +105,16 @@ if (!isDev) {
 					&& !selfContainedEntries.includes(entry.name),
 			)
 
+	// A lazy chunk loaded by one of the library's builtin integration
+	// descriptors (integrations/builtin/*.js): the cards and widgets the
+	// Dashboard tile, the sidebar and detail pages render.
+	const isIntegrationCard = (chunk) =>
+		[...chunk.groupsIterable].some((group) =>
+			group.origins.some((origin) =>
+				/[\\/]integrations[\\/]builtin[\\/]/.test(origin.module?.resource ?? ''),
+			),
+		)
+
 	// Vendor code is split per combination of entries that use it, NOT into one
 	// named chunk: a single `openregister-vendor` chunk held the node_modules of
 	// EVERY entry (22 MB), and the small mail and files sidebar entries, which
@@ -123,6 +133,23 @@ if (!isDev) {
 					&& !isLeanInitial(chunk),
 				priority: 10,
 				reuseExistingChunk: true,
+			},
+			// Every integration card is its own lazy chunk. Left to the default
+			// async split, each card kept its own copy of the library code the
+			// cards share (CnCardNotices and ~90 more modules): 24 copies of
+			// 120-700 KB, about ten of them fetched at once by the Dashboard
+			// tile. They now share one chunk, fetched once. `enforce` because
+			// the default limits left the modules where they were.
+			integrationCards: {
+				test: /[\\/]node_modules[\\/]/,
+				chunks: (chunk) =>
+					!chunk.canBeInitial()
+					&& sharesChunks(chunk)
+					&& isIntegrationCard(chunk),
+				name: 'integration-cards-shared',
+				minChunks: 2,
+				priority: 20,
+				enforce: true,
 			},
 		},
 	}
@@ -555,6 +582,23 @@ const globalConfig = {
 		clean: { keep: (asset) => !isGlobalScriptAsset(asset) },
 		uniqueName: 'openregisterGlobal',
 		chunkFilename: appId + '-global-[name].js?v=[contenthash]',
+	},
+	// `@nextcloud/axios` resolves to a shim that applies axiosDefaults' setting
+	// itself, so the entry needs no axios import and axios goes to the lazy
+	// vendor chunk (only the lazy tabs and cards send requests).
+	resolve: {
+		...webpackConfig.resolve,
+		alias: {
+			...webpackConfig.resolve.alias,
+			'@nextcloud/axios$': path.resolve(
+				__dirname,
+				'src/shims/nextcloud-axios-global.js',
+			),
+			'@nextcloud/axios-actual$': path.resolve(
+				__dirname,
+				'node_modules/@nextcloud/axios/dist/index.js',
+			),
+		},
 	},
 	// Without the entrypoints manifest: the global script is one file, added
 	// by IntegrationGlobalScriptListener with Util::addInitScript.

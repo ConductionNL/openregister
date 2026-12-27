@@ -391,6 +391,21 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_QUEUED, $status);
 	}//end testAnEnabledUnclaimedFiringLeavesTheRunQueuedNeverCompleted()
 
+	/**
+	 * A waited sub-flow its caller walks stays running where an unheld run would read as queued,
+	 * so the flow worker never takes it up beside its caller.
+	 *
+	 * @return void
+	 */
+	public function testARunItsCallerHoldsStaysRunningWhereItWouldBeQueued(): void {
+		$this->stream('s1', '0001', 'j#e1');
+		$this->row->setContext([\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::HELD_BY_CALLER => true]);
+
+		$status = $this->commit->end(run: $this->row, ending: new FlowRunEnding(owner: 'me', enabled: true, forcedTerminal: null, endedAt: new DateTime()));
+
+		$this->assertSame(FlowRun::STATUS_RUNNING, $status);
+	}//end testARunItsCallerHoldsStaysRunningWhereItWouldBeQueued()
+
 	public function testAllParkedReadsSuspendedWithTheEarliestNonNullWake(): void {
 		// One stream waits on a signal (null), one on a timer: a plain MIN
 		// would hide the due timer behind the null.
