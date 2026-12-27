@@ -122,20 +122,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private readonly ?DetectionPolicyInterface $policy;
 
 	/**
-	 * The register of officials a person's capacity is read from (REQ-DKP-001).
-	 *
-	 * @var OfficialsDirectory|null
-	 */
-	private readonly ?OfficialsDirectory $officials;
-
-	/**
-	 * The persons and place registers a person is matched against (REQ-DKP-003).
-	 *
-	 * @var PersonRegisterMatcher|null
-	 */
-	private readonly ?PersonRegisterMatcher $personRegisters;
-
-	/**
 	 * The HTTP client for the external detection services.
 	 *
 	 * @var AnalyzeServiceClient
@@ -178,6 +164,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private DetectionMarker $marker;
 
 	/**
+	 * The person register and capacity lookups for detected persons.
+	 *
+	 * @var PersonDetectionLookups
+	 */
+	private PersonDetectionLookups $people;
+
+	/**
 	 * Finds or creates the catalogue entity a detection belongs to.
 	 *
 	 * @var DetectedEntityStore
@@ -202,21 +195,26 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->fileSettings    = $rules->fileSettings;
 		$this->patternSets     = $rules->patternSets;
 		$this->policy          = $rules->policy;
-		$this->officials       = $rules->people->officials;
-		$this->personRegisters = $rules->people->personRegisters;
-		$this->wireAnalyzeCollaborators();
+		$this->wireAnalyzeCollaborators(people: $rules->people);
 	}//end __construct()
 
 	/**
 	 * Build the collaborators that reach and translate for the external detection services.
 	 *
+	 * @param EntityRecognitionPeople $people The officials and the person registers.
+	 *
 	 * @return void
 	 */
-	private function wireAnalyzeCollaborators(): void {
+	private function wireAnalyzeCollaborators(EntityRecognitionPeople $people): void {
 		$this->analyzeClient  = new AnalyzeServiceClient(backends: $this->backends, logger: $this->logger);
 		$this->analyzeMapping = new AnalyzeEntityMapping();
 		$this->regexDetector  = new RegexEntityDetector();
 		$this->marker         = new DetectionMarker(logger: $this->logger);
+		$this->people         = new PersonDetectionLookups(
+			fileSettings: $this->fileSettings,
+			people: $people,
+			logger: $this->logger
+		);
 		$this->presidio       = new PresidioDetector(
 			backends: $this->backends,
 			logger: $this->logger,
@@ -561,8 +559,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 */
 	private function storeDetectedEntities(array $detectedEntities, ChunkEntityScan $scan): array {
 		$storedEntities = [];
-		$capacity = $this->capacityRun(detectedEntities: $detectedEntities);
-		$registers = $this->personRegisterRun(detectedEntities: $detectedEntities);
+		$capacity = $this->people->capacityRun(detectedEntities: $detectedEntities);
+		$registers = $this->people->registerRun(detectedEntities: $detectedEntities);
 
 		foreach ($detectedEntities as $detected) {
 			// REQ-DKP-003: matched against the registers before it is stored, whatever method detected it.
@@ -574,7 +572,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			}//end try
 		}//end foreach
 
-		$this->logPersonRegisterRun(run: $registers, scan: $scan);
+		$this->people->logRegisterRun(run: $registers, scan: $scan);
 
 		return self::storedSummary(storedEntities: $storedEntities, registers: $registers);
 	}//end storeDetectedEntities()
@@ -621,62 +619,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	}//end logStoreFailure()
 
 	/**
-	 * The persons and place registers for one batch of detections, read once;
-	 * a run that changes nothing when no person was detected or no register is configured.
-	 *
-	 * @param array $detectedEntities The detected entities.
-	 *
-	 * @return PersonRegisterRun
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
-	 */
-	private function personRegisterRun(array $detectedEntities): PersonRegisterRun {
-		if ($this->personRegisters === null || $this->fileSettings === null || $this->hasPerson(detectedEntities: $detectedEntities) === false) {
-			return PersonRegisterRun::notConfigured();
-		}
-
-		return $this->personRegisters->run(
-			personRegister: $this->fileSettings->personRegister(),
-			boost: $this->fileSettings->personRegisterBoost(),
-			placeRegister: $this->fileSettings->placeRegister()
-		);
-	}//end personRegisterRun()
-
-	/**
-	 * Record a run's persons register, purpose and number of lookups (REQ-DKP-003).
-	 *
-	 * @param PersonRegisterRun $run  The run.
-	 * @param ChunkEntityScan   $scan The chunk scanned.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
-	 */
-	private function logPersonRegisterRun(PersonRegisterRun $run, ChunkEntityScan $scan): void {
-		$this->logger->info(
-			message: '[EntityRecognitionHandler] Persons register lookup',
-			context: ['chunk_id' => $scan->chunk->getId(), 'method' => $scan->method] + $run->summary()
-		);
-	}//end logPersonRegisterRun()
-
-	/**
-	 * Whether a batch of detections holds a PERSON.
-	 *
-	 * @param array $detectedEntities The detected entities.
-	 *
-	 * @return boolean
-	 */
-	private function hasPerson(array $detectedEntities): bool {
-		foreach ($detectedEntities as $detected) {
-			if (($detected['type'] ?? null) === self::ENTITY_TYPE_PERSON) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasPerson()
-
-	/**
 	 * Store one detected entity and the relation linking it to the chunk.
 	 *
 	 * @param array           $detected One detected entity.
@@ -700,7 +642,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->entityStore->scrubUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
-		$this->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
+		$this->people->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
 		$this->marker->mark(relation: $relation, detected: $detected);
 		$this->storeRelation(relation: $relation, chunk: $chunk);
 
@@ -819,75 +761,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			)
 		);
 	}//end alreadyStored()
-
-	/**
-	 * The capacity policy and the officials for one batch of detections, read once; null when no person was detected.
-	 *
-	 * @param array $detectedEntities The detected entities.
-	 *
-	 * @return array{policy: CapacityPolicy, officials: list<array<string, string>>}|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
-	 */
-	private function capacityRun(array $detectedEntities): ?array {
-		if ($this->hasPerson(detectedEntities: $detectedEntities) === false) {
-			return null;
-		}
-
-		$policy = CapacityPolicy::fromStored(stored: null);
-		$source = null;
-		if ($this->fileSettings !== null) {
-			$policy = $this->fileSettings->capacityPolicy();
-			$source = $this->fileSettings->officialsSource();
-		}
-
-		return ['policy' => $policy, 'officials' => $this->officialsOf(source: $source)];
-	}//end capacityRun()
-
-	/**
-	 * The officials of the configured source, none when no directory is wired.
-	 *
-	 * @param mixed $source The officials source from the file settings, null for the default.
-	 *
-	 * @return array The officials.
-	 */
-	private function officialsOf(mixed $source): array {
-		if ($this->officials === null) {
-			return [];
-		}
-
-		return $this->officials->officials(source: $source);
-	}//end officialsOf()
-
-	/**
-	 * Put the suggested capacity and its source on a PERSON relation (REQ-DKP-001).
-	 *
-	 * The suggestion never sets skipAnonymization: an unconfirmed suggestion is
-	 * anonymised like any other occurrence until a reviewer confirms it (REQ-DKP-002).
-	 *
-	 * @param EntityRelation $relation The relation being built.
-	 * @param array          $detected The detected entity.
-	 * @param string         $context  The text around the occurrence.
-	 * @param array|null     $capacity The capacity policy and officials (capacityRun()), null when no person was detected.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
-	 */
-	private function suggestCapacity(EntityRelation $relation, array $detected, string $context, ?array $capacity): void {
-		if ($capacity === null || ($detected['type'] ?? null) !== self::ENTITY_TYPE_PERSON) {
-			return;
-		}
-
-		$suggestion = (new CapacitySuggester())->suggest(
-			name: (string) ($detected['value'] ?? ''),
-			context: $context,
-			officials: $capacity['officials'],
-			policy: $capacity['policy']
-		);
-		$relation->setCapacity($suggestion['capacity']);
-		$relation->setCapacitySource($suggestion['capacitySource']);
-	}//end suggestCapacity()
 
 	/**
 	 * The archive member path a chunk belongs to, cut to the stored length; null outside an archive.
