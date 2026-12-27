@@ -56,3 +56,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:37:31Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:44:27Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:59:19Z cb-8 end ConductionNL/launchpad#4758 PR #4960 (UsesClass for 32 risky tests that turn promotion #4755 PHPUnit red), awaiting review
+2026-12-27T21:59:19Z cb-8 end ConductionNL/nextcloud-vue#3697 PR #3726 (bucket.relativeWindow); launchpad template on branch feature/3697/commercial-forecast-per-month, PR after the library release
+- 2026-12-27T21:59:19Z cb-8 run-end 37m reason:other: review queue empty, two stories built to PR stories:ConductionNL/launchpad#4758,ConductionNL/nextcloud-vue#3697 reviews:larpinq#1559,hermiq#2846,larpinq#1560,learniq#3774,keepiq#2688
