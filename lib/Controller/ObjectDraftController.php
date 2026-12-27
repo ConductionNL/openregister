@@ -207,21 +207,31 @@ class ObjectDraftController extends Controller {
 	private function readableDraft(ObjectLinkRoute $route): ?array {
 		try {
 			$registerEntity = $this->registers->find(id: $route->register, _rbac: false, _multitenancy: false);
-			$schemaEntity = $this->schemas->find(id: $route->schema, _rbac: false, _multitenancy: false);
-			$readable = $this->objects->find(
-				id: $route->id,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			);
+			$schemaEntity   = $this->schemas->find(id: $route->schema, _rbac: false, _multitenancy: false);
+			$options        = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+			if ($this->isReadable(id: $route->id, options: $options) === false) {
+				return null;
+			}
 		} catch (Throwable) {
-			return null;
-		}
-
-		if (($readable instanceof ObjectEntity) === false) {
 			return null;
 		}
 
 		return ['register' => $registerEntity, 'schema' => $schemaEntity, 'id' => $route->id];
 	}//end readableDraft()
+
+	/**
+	 * Whether the caller can read the object, unrendered and without an audit entry.
+	 *
+	 * @param string            $id      The object id.
+	 * @param ObjectFindOptions $options The register, schema and read options.
+	 *
+	 * @return bool True when the find answers an object.
+	 *
+	 * @throws Throwable When the find fails.
+	 */
+	private function isReadable(string $id, ObjectFindOptions $options): bool {
+		return $this->objects->find(id: $id, options: $options) instanceof ObjectEntity;
+	}//end isReadable()
 
 	/**
 	 * The property values the body lays over the stored draft; none when it sends no object.
