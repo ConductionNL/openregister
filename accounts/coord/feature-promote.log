@@ -1735,3 +1735,29 @@
 2026-12-27T06:34:27Z launchpad feature/test-coverage #4756 red told on launchpad#4654 (story #4757)
 2026-12-27T06:34:54Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-27T06:35:11Z planninq feature/refactoring #1769 held: new red: Hydra Gates Quality Report;
+2026-12-27T07:29:41Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-27T07:31:01Z integriq feature/refactoring #5224 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T07:31:47Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T07:32:20Z portaliq feature/refactoring #4846 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T07:33:12Z thematiq feature/refactoring #3773 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T07:33:46Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T07:34:29Z keepiq feature/refactoring #2509 held: needs-review: needs a reviewer (author coordinator, head da86dcba)
+2026-12-27T07:35:13Z opencatalogi feature/refactoring #3942 held: needs-review: needs a reviewer (author coordinator, head 09c92304)
+2026-12-27T07:35:48Z hermiq feature/refactoring #2666 held: new red: PHP Quality (psalm);
+2026-12-27T07:36:31Z stackiq feature/refactoring #3094 held: changes: changes requested by rn-8 on head 3f3a2031
+2026-12-27T07:37:00Z launchpad feature/refactoring #4755 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T07:37:05Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-27T07:37:53Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T07:38:18Z planninq feature/refactoring #1769 held: new red: Hydra Gates Quality Report;
+2026-12-27T08:29:28Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-27T08:30:21Z integriq feature/refactoring #5224 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T08:31:04Z portaliq feature/refactoring #4846 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T08:31:38Z thematiq feature/refactoring #3773 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T08:32:00Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T08:32:30Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T08:32:58Z opencatalogi feature/refactoring #3942 held: needs-review: needs a reviewer (author coordinator, head 09c92304)
+2026-12-27T08:33:56Z stackiq feature/refactoring #3094 held: changes: changes requested by rn-8 on head 3f3a2031
+2026-12-27T08:34:20Z launchpad feature/refactoring #4755 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T08:34:22Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-27T08:34:54Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T08:35:12Z planninq feature/refactoring #1769 held: new red: Hydra Gates Quality Report;
