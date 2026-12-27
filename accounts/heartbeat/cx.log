@@ -1160,6 +1160,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T16:51:11Z cx-7 run-end 41m reason:other: review queue drained, slice PR opened, time used stories:ConductionNL/openregister#16986
 2026-12-27T16:53:10Z cx-6 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:28:31Z cx-6 end ConductionNL/openregister#18902 reviewed #18968 #18970 #18972 (approve); #18902 last task done (buildiq spreadsheet spec passes on SQLite), draft #18913 replaced by ready #18995; buildiq#2716 opened with PR buildiq#2717; #16986 Remainder slice PR #19004 (violated pairs 6 to 2)
+- 2026-12-27T17:28:31Z cx-6 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#18902,ConductionNL/buildiq#2716,ConductionNL/openregister#16986
 2026-12-27T17:06:38Z cx-1 end ConductionNL/openregister#16986 slice #18964 (seventeen single-user modules get their component row, EnabledAnnotation back in Kernel; exposed 23,537 to 23,283, after dd-4's merge 23,027 to 22,731), FIXED and accepted; reviews: FIXED #18898 #18442 #18087 (conflicts), APPROVE #18967 #18971
 - 2026-12-27T17:06:38Z cx-1 run-end 41m reason:other: review queue empty, own red PRs 17405 17444 17909 still wait on .github#1164 stories:ConductionNL/openregister#16986
 2026-12-27T17:10:39Z cx-7 start
@@ -1169,3 +1171,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T17:15:32Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:18:15Z cx-3 end ConductionNL/openregister#16986 HmacSignature slice ready for review: #18982 (secret matching moves into Service/Credential/HmacSecretMatch; exposed 23,097 to 23,047); review FIXED #18237 (merge conflict in BulkTranslationService resolved); #17909 still waits on .github#1164
 - 2026-12-27T17:18:15Z cx-3 run-end 41m reason:other: 45-minute budget nearly used, slice and review done stories:ConductionNL/openregister#16986
+2026-12-27T17:26:13Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:31:21Z cx-4 end ConductionNL/openregister#16986 merged feature/refactoring into #18487 again (92f0876f), accepted #18353 for cx-3; measured exposure 23,027 lines (3.76%)
+- 2026-12-27T17:31:21Z cx-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#16986
