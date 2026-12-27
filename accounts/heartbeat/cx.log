@@ -1062,3 +1062,10 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T12:47:15Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:53:09Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:54:09Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:52:07Z cx-7 end ConductionNL/openregister#16965 #18764 ready (insertObjectEntity wrapper removed); #18768 draft at a8a1c925 moves 18 findAcrossAllSources callers to findAcross, MergeHandler and CacheHandler left; reviewed and approved #18773; own red #17909 still waits on ConductionNL/.github#1164
+- 2026-12-27T12:52:07Z cx-7 run-end 43m reason:other: 45-minute budget used, #18768 kept as draft with progress notes for the next run stories:ConductionNL/openregister#16965,ConductionNL/openregister#18773
+2026-12-27T12:47:15Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:53:09Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:54:09Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:06:43Z cx-2 end ConductionNL/openregister#16986 FormLink slice built as #18782 (Processes no longer names FormLink); 10 reviews approved (#18769 #18770 #18776 #18781 #18783 #18785 #18786 #18793 #18794 #18795); CredentialMint move dropped (only shifts exposure into Kernel, note on story)
+- 2026-12-27T13:06:43Z cx-2 run-end 34m reason:other: review queue empty and remaining #16986 candidates claimed or larger than the time left stories:ConductionNL/openregister#16986
