@@ -229,15 +229,17 @@ final class IterationSlice {
 	 * @return int|null The number.
 	 */
 	private static function wholeNumber(mixed $value): ?int {
-		if (is_string($value) === true && ctype_digit($value) === true) {
-			$value = (int)$value;
+		if (is_int($value) === false && is_string($value) === false) {
+			return null;
 		}
 
-		if (is_int($value) === true && $value > 0) {
-			return $value;
+		$number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+		if (is_int($number) === false) {
+			return null;
 		}
 
-		return null;
+		return $number;
 	}//end wholeNumber()
 
 	/**
