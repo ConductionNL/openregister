@@ -90,34 +90,56 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 */
 	#[\Override]
 	public function listForObject(string $objectUuid, int|string|null $schemaId): array {
-		$results = [];
-		$byRole = [];
-		$primary = null;
+		$listing = $this->linkListing(objectUuid: $objectUuid);
+		$configuration = $this->schemaOf(schemaId: $schemaId)?->getConfiguration();
+		$vocabulary = new VocabularyEntries();
+
+		return [
+			'results' => $listing['results'],
+			'total' => count($listing['results']),
+			'byRole' => $listing['byRole'],
+			'kinds' => $vocabulary->configuredVocabulary(configuration: $configuration, config: 'partyKinds'),
+			'roles' => $vocabulary->configuredVocabulary(configuration: $configuration, config: 'linkRoles'),
+			'primary' => $listing['primary'],
+		];
+	}//end listForObject()
+
+	/**
+	 * An object's party links as rows, grouped by role, with the primary party's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array{results: list<array<string, mixed>>, byRole: array<string, list<array<string, mixed>>>, primary: ?string}
+	 */
+	private function linkListing(string $objectUuid): array {
+		$listing = ['results' => [], 'byRole' => [], 'primary' => null];
 		foreach ($this->records->links->findPartiesForObject(objectUuid: $objectUuid) as $link) {
 			$row = $link->jsonSerialize();
-			$results[] = $row;
-			$role = (string)($link->getRole() ?? '');
-			if ($role === '') {
-				$role = 'other';
-			}
-
-			$byRole[$role][] = $row;
+			$listing['results'][] = $row;
+			$listing['byRole'][$this->roleOf(link: $link)][] = $row;
 			if ($link->getPrimaryParty() === true) {
-				$primary = $link->getPartyUuid();
+				$listing['primary'] = $link->getPartyUuid();
 			}
 		}
 
-		$schema = $this->schemaOf(schemaId: $schemaId);
+		return $listing;
+	}//end linkListing()
 
-		return [
-			'results' => $results,
-			'total' => count($results),
-			'byRole' => $byRole,
-			'kinds' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema?->getConfiguration(), config: 'partyKinds'),
-			'roles' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema?->getConfiguration(), config: 'linkRoles'),
-			'primary' => $primary,
-		];
-	}//end listForObject()
+	/**
+	 * A link's role, `other` when it has none.
+	 *
+	 * @param ContactLink $link The party link.
+	 *
+	 * @return string
+	 */
+	private function roleOf(ContactLink $link): string {
+		$role = (string)($link->getRole() ?? '');
+		if ($role === '') {
+			return 'other';
+		}
+
+		return $role;
+	}//end roleOf()
 
 	/**
 	 * Give a party a role on an object.
