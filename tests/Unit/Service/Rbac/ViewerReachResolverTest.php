@@ -250,7 +250,7 @@ class ViewerReachResolverTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->groupManager->method('isInGroup')->willThrowException(new RuntimeException('LDAP is down'));
 
-		$refused = $this->resolver->alertRecipients()->refusedRecipients(
+		$refused = $this->alertRecipients()->refusedRecipients(
 			reached: new ReachedView(
 				view: ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read']]],
 				reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)
@@ -339,7 +339,19 @@ class ViewerReachResolverTest extends TestCase {
 		$notAList = new AlertRecipientChange(alert: ['recipients' => 'user:pieter'], previous: []);
 		$noAlert = new AlertRecipientChange(alert: null, previous: []);
 
-		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $notAList));
-		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $noAlert));
+		$this->assertSame([], $this->alertRecipients()->refusedRecipients(reached: $reached, change: $notAList));
+		$this->assertSame([], $this->alertRecipients()->refusedRecipients(reached: $reached, change: $noAlert));
 	}//end testRecipientsThatAreNotAListNameNobody()
+
+	/**
+	 * The alert recipient rules for the caller this test signs in, as the resolver builds them.
+	 *
+	 * @return \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
+	 */
+	private function alertRecipients(): \OCA\OpenRegister\Service\Rbac\AlertRecipientReach {
+		return new \OCA\OpenRegister\Service\Rbac\AlertRecipientReach(
+			caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($this->userSession, $this->groupManager),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class)
+		);
+	}//end alertRecipients()
 }//end class

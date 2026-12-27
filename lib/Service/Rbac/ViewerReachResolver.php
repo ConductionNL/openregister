@@ -292,7 +292,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
-	public function alertRecipients(): AlertRecipientReach {
+	private function alertRecipients(): AlertRecipientReach {
 		return $this->recipients ??= new AlertRecipientReach(caller: $this->caller, logger: $this->logger);
 	}//end alertRecipients()
 }//end class

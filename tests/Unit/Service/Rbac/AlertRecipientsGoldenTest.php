@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Rbac\AlertRecipientChange;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Service\Rbac\AlertRecipientReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -55,12 +56,12 @@ class AlertRecipientsGoldenTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'root');
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $gid): bool => $uid === 'piet' && $gid === 'sales');
-		$resolver = new ViewerReachResolver(
+		$rules = new AlertRecipientReach(
 			caller: new CallerContext($this->createMock(IUserSession::class), $groups),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		return $resolver->alertRecipients()->refusedRecipients(
+		return $rules->refusedRecipients(
 			reached: new ReachedView(
 				view: ['owner' => 'anna', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read'], ['group' => 'hr', 'mode' => 'write']]],
 				reach: $reach

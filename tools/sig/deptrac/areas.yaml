@@ -3876,6 +3876,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaPopulationRunsFactory[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'

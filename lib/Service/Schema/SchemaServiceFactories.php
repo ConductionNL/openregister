@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
-use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -53,13 +50,13 @@ final class SchemaServiceFactories {
 			SchemaVersioningService::class,
 			static fn (ContainerInterface $container): SchemaVersioningService => new SchemaVersioningService(
 				changelog: $container->get(SchemaChangelogRecorderInterface::class),
-				runs: self::runs(container: $container)
+				runs: (new SchemaPopulationRunsFactory())->build(container: $container)
 			)
 		);
 		$context->registerService(
 			SchemaRevalidationService::class,
 			static fn (ContainerInterface $container): SchemaRevalidationService => new SchemaRevalidationService(
-				runs: self::runs(container: $container),
+				runs: (new SchemaPopulationRunsFactory())->build(container: $container),
 				validateObject: $container->get(ObjectValidatorInterface::class)
 			)
 		);
@@ -67,26 +64,8 @@ final class SchemaServiceFactories {
 			SchemaMigrationService::class,
 			static fn (ContainerInterface $container): SchemaMigrationService => new SchemaMigrationService(
 				planner: $container->get(SchemaMigrationPlanner::class),
-				runs: self::runs(container: $container)
+				runs: (new SchemaPopulationRunsFactory())->build(container: $container)
 			)
 		);
 	}//end register()
-
-	/**
-	 * The population-run bundle every schema run service takes.
-	 *
-	 * @param ContainerInterface $container The app container.
-	 *
-	 * @return SchemaPopulationRuns The run mappers, the schema mapper and the object source.
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md
-	 */
-	private static function runs(ContainerInterface $container): SchemaPopulationRuns {
-		return new SchemaPopulationRuns(
-			runMapper: $container->get(SchemaRunMapperInterface::class),
-			runEntryMapper: $container->get(SchemaRunEntryMapperInterface::class),
-			schemaMapper: $container->get(SchemaMapperInterface::class),
-			objectSource: $container
-		);
-	}//end runs()
 }//end class
