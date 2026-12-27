@@ -152,6 +152,9 @@ class UnitCoverageConfigurationTest extends TestCase {
 	/**
 	 * Runs PHPUnit in a child process with the same PHP binary.
 	 *
+	 * The child boots without Nextcloud: where the suite runs from a copy of the app (the Newman job)
+	 * a booted server also autoloads the installed app's tests, so a test class is declared twice.
+	 *
 	 * @param list<string> $arguments The PHP options followed by the PHPUnit arguments.
 	 *
 	 * @return array{0: int, 1: string} The exit code and the combined output.
@@ -159,7 +162,8 @@ class UnitCoverageConfigurationTest extends TestCase {
 	private static function runPhpunit(array $arguments): array {
 		$root = dirname(__DIR__, 3);
 		$command = array_merge([PHP_BINARY], $arguments);
-		$process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, $root);
+		$environment = array_merge(getenv(), ['OPENREGISTER_TEST_SKIP_NC' => '1']);
+		$process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, $root, $environment);
 		$output = (string)stream_get_contents($pipes[1]);
 		fclose($pipes[1]);
 		return [proc_close($process), $output];
