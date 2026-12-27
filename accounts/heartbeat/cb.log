@@ -13,3 +13,5 @@
 2026-12-27T20:36:18Z cb-4 end ConductionNL/openregister#16984 eight phpmd complexity slices (#19190 #19191 #19193 #19194 #19197 #19198 #19199 #19208) into feature/refactoring; accepted four handed-back reviews; added component-map rows
 - 2026-12-27T20:36:18Z cb-4 run-end 43m reason:other: ladder worked (accepted handed-back PRs, cleanup slices), time used stories:ConductionNL/openregister#16984,ConductionNL/versioniq#1207
 2026-12-27T20:37:28Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:48:35Z cb-5 end ConductionNL/openregister#17056 fixed maintainability gate (47d6006b); approved stackiq#3367 #3368, openregister#19203 #19205 #19214, launchpad#4956 #4958, thematiq#3937, portaliq#5662
+- 2026-12-27T20:48:35Z cb-5 run-end 43m reason:other: ladder worked through reviews, one claim released unreviewed (openregister#19212) stories:none
