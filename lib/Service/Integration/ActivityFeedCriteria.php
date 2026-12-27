@@ -42,22 +42,10 @@ final class ActivityFeedCriteria {
 	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function fromQuery(array $query, ?string $visibility): ActivityFeedOptions {
-		$kinds = array_values(
-			array_intersect(
-				array_map('trim', explode(',', (string)($query['kinds'] ?? ''))),
-				ActivityFeedMerge::KINDS
-			)
-		);
-
-		$limit = ($query['limit'] ?? ActivityFeedMerge::DEFAULT_PAGE_SIZE);
-		if (is_numeric($limit) === false) {
-			$limit = ActivityFeedMerge::DEFAULT_PAGE_SIZE;
-		}
-
 		return new ActivityFeedOptions(
 			criteria: [
-				'pageSize' => (int)$limit,
-				'kinds' => $kinds,
+				'pageSize' => self::pageSizeOf(query: $query),
+				'kinds' => self::kindsOf(query: $query),
 				'includeReads' => in_array(strtolower((string)($query['reads'] ?? '')), ['1', 'true', 'yes'], true),
 				'actor' => trim((string)($query['actor'] ?? '')),
 				'visibility' => $visibility,
@@ -67,6 +55,38 @@ final class ActivityFeedCriteria {
 			]
 		);
 	}//end fromQuery()
+
+	/**
+	 * The known kinds the comma-separated `kinds` parameter names, in its order; unknown ones are dropped.
+	 *
+	 * @param array<string,mixed> $query The query parameters.
+	 *
+	 * @return list<string>
+	 */
+	private static function kindsOf(array $query): array {
+		return array_values(
+			array_intersect(
+				array_map('trim', explode(',', (string)($query['kinds'] ?? ''))),
+				ActivityFeedMerge::KINDS
+			)
+		);
+	}//end kindsOf()
+
+	/**
+	 * The page size the `limit` parameter asks for, or the default when it is absent or not a number.
+	 *
+	 * @param array<string,mixed> $query The query parameters.
+	 *
+	 * @return int
+	 */
+	private static function pageSizeOf(array $query): int {
+		$limit = ($query['limit'] ?? ActivityFeedMerge::DEFAULT_PAGE_SIZE);
+		if (is_numeric($limit) === false) {
+			return ActivityFeedMerge::DEFAULT_PAGE_SIZE;
+		}
+
+		return (int)$limit;
+	}//end pageSizeOf()
 
 	/**
 	 * A moment: epoch seconds or an ISO 8601 string.

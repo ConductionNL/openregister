@@ -14,6 +14,7 @@
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
@@ -152,7 +153,7 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			$entity->setOwner($owner);
 		}
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		return $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 
 	// =========================================================================

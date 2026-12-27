@@ -284,20 +284,34 @@ class CaseRealisationService {
 	private function realiseAsRun(CaseItem $item, string $actor): void {
 		$run = $this->runs->runs->queueRun(
 			flowId: self::flowOf(item: $item),
-			options: new FlowRunQueueOptions(
-				subject: [
-					'uuid' => (string)$item->getObjectUuid(),
-					'register' => (string)$item->getRegisterId(),
-					'schema' => (string)$item->getSchemaId(),
-				],
-				trigger: self::RUN_TRIGGER,
-				context: ['caseItem' => (string)$item->getUuid()],
-				user: $this->runUser(actor: $actor)
-			)
+			options: $this->runOptions(item: $item, actor: $actor)
 		);
 		$item->setRealisationKind(CaseItem::REALISATION_RUN);
 		$item->setRealisationUuid($run->getUuid());
 	}//end realiseAsRun()
+
+	/**
+	 * The queue options of the run that realises an item: its subject, trigger, context and user.
+	 *
+	 * @param CaseItem $item  The case item.
+	 * @param string   $actor The acting user id.
+	 *
+	 * @return FlowRunQueueOptions The options.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-human-plan-item-is-realised-by-a-task-and-a-stage-may-be-realised-by-a-flow-run
+	 */
+	private function runOptions(CaseItem $item, string $actor): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: [
+				'uuid' => (string)$item->getObjectUuid(),
+				'register' => (string)$item->getRegisterId(),
+				'schema' => (string)$item->getSchemaId(),
+			],
+			trigger: self::RUN_TRIGGER,
+			context: ['caseItem' => (string)$item->getUuid()],
+			user: $this->runUser(actor: $actor)
+		);
+	}//end runOptions()
 
 	/**
 	 * The flow the plan's settings name for this item, '' when none.

@@ -152,12 +152,7 @@ class OfficeDocumentSanitizer {
 
 		$this->logger->info(
 			message: '[OfficeDocumentSanitizer] Document sanitised',
-			context: [
-				'fileId' => $fileId,
-				'mimeType' => $mimeType,
-				'strategy' => $strategy::class,
-				'counts' => $report->jsonSerialize(),
-			]
+			context: ['fileId' => $fileId, 'mimeType' => $mimeType, 'strategy' => $strategy::class, 'counts' => $report->jsonSerialize()]
 		);
 
 		return new SanitizationResult(path: $tempPath, report: $report);

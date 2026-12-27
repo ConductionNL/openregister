@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -85,8 +86,18 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit));
 
-		$result = $qb->executeQuery();
-		$rows   = [];
+		return self::openRows(result: $qb->executeQuery());
+	}//end open()
+
+	/**
+	 * The open rows of an executed query, in the policy's shape plus their channel and bound object.
+	 *
+	 * @param IResult $result The executed query; its cursor is closed here.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function openRows(IResult $result): array {
+		$rows = [];
 		while (($row = $result->fetch()) !== false) {
 			$rows[] = self::rowOf(row: $row) + [
 				'channel' => (string)($row['channel'] ?? ''),
@@ -97,7 +108,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 		$result->closeCursor();
 
 		return $rows;
-	}//end open()
+	}//end openRows()
 
 	/**
 	 * Write the claim only when id, state and attempts still match.
@@ -151,21 +162,8 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	#[\Override]
 	public function insert(array $message): string {
-		$now = gmdate('Y-m-d H:i:s');
-		$values = [
-			'channel' => (string)($message['channel'] ?? ''),
-			'source' => (string)($message['source'] ?? ''),
-			'path' => (string)($message['path'] ?? ''),
-			'body' => (string)json_encode(($message['body'] ?? [])),
-			'headers' => (string)json_encode(($message['headers'] ?? [])),
-			'object_uuid' => ($message['objectUuid'] ?? null),
-			'author' => ($message['author'] ?? null),
-			'send_at' => (string)($message['sendAt'] ?? ''),
-			'state' => ScheduledMessagePolicy::PENDING,
-			'attempts' => 0,
-			'created' => $now,
-			'updated' => $now,
-		];
+		$now    = gmdate('Y-m-d H:i:s');
+		$values = self::columnsOf(message: $message) + ['created' => $now, 'updated' => $now];
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE);
@@ -177,6 +175,28 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return (string)$qb->getLastInsertId();
 	}//end insert()
+
+	/**
+	 * The row a new message is stored as, pending and not yet tried, without its timestamps.
+	 *
+	 * @param array<string, mixed> $message channel, source, path, body, headers, objectUuid, author, sendAt.
+	 *
+	 * @return array<string, mixed> Column => value.
+	 */
+	private static function columnsOf(array $message): array {
+		return [
+			'channel' => (string)($message['channel'] ?? ''),
+			'source' => (string)($message['source'] ?? ''),
+			'path' => (string)($message['path'] ?? ''),
+			'body' => (string)json_encode(($message['body'] ?? [])),
+			'headers' => (string)json_encode(($message['headers'] ?? [])),
+			'object_uuid' => ($message['objectUuid'] ?? null),
+			'author' => ($message['author'] ?? null),
+			'send_at' => (string)($message['sendAt'] ?? ''),
+			'state' => ScheduledMessagePolicy::PENDING,
+			'attempts' => 0,
+		];
+	}//end columnsOf()
 
 	/**
 	 * The messages bound to one object, newest first.

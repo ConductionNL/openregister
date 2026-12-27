@@ -46,7 +46,6 @@ use OCP\IL10N;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use ZipArchive;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest;
@@ -531,7 +530,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->runProfile = $request->options->profile;
 		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
 
-		$result = $this->emlRedactor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
+		$result = $this->attachmentRedactions()->redactorFor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
 		$this->markStepRan(step: PipelineSteps::ANONYMISER);
 
 		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
@@ -540,6 +539,18 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $result;
 	}//end anonymizeEmlStructured()
+
+	/**
+	 * The redactor of e-mail attachments, running each through this handler's document redactor.
+	 *
+	 * @return EmlAttachmentRedactions
+	 */
+	private function attachmentRedactions(): EmlAttachmentRedactions {
+		return new EmlAttachmentRedactions(
+			replaceDocument: fn (DocumentReplacement $job): File => $this->replaceDocument(job: $job),
+			logger: $this->logger
+		);
+	}//end attachmentRedactions()
 
 	/**
 	 * The e-mail parser.
@@ -570,134 +581,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->markAnonymized(fileId: $fileId);
 		}
 	}//end markAnonymizedWhenReplaced()
-
-	/**
-	 * The redactor of one e-mail message: its parts and headers take the map, its
-	 * Word and PDF attachments go through the existing redactor.
-	 *
-	 * @param File                  $message      The message file the attachments are materialised beside.
-	 * @param array<string, string> $replacements The value-to-placeholder map.
-	 *
-	 * @return EmlRedactor The redactor.
-	 */
-	private function emlRedactor(File $message, array $replacements): EmlRedactor {
-		return new EmlRedactor(
-			replacements: $replacements,
-			documents: fn (EmlAttachment $attachment, int $index): ?string => $this->redactAttachmentBytes(
-				message: $message,
-				attachment: $attachment,
-				replacements: $replacements,
-				index: $index
-			),
-			logger: $this->logger
-		);
-	}//end emlRedactor()
-
-	/**
-	 * Run one Word or PDF attachment through the existing redactor and hand back its bytes.
-	 *
-	 * The decoded bytes are written beside the message under a unique name,
-	 * redacted to a second file, read and both files removed, whatever happens.
-	 *
-	 * @param File                  $message      The message the attachment came from.
-	 * @param EmlAttachment         $attachment   The attachment.
-	 * @param array<string, string> $replacements The message's map.
-	 * @param int                   $index        The attachment's position.
-	 *
-	 * @return string|null The redacted bytes, or null when there are none.
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
-		$extension = $this->attachmentExtension(attachment: $attachment);
-		$stem      = self::attachmentStem(message: $message, index: $index);
-		$source = null;
-		$output = null;
-		try {
-			$source = $message->getParent()->newFile($stem . '.' . $extension, $attachment->content);
-			$output = $this->replaceDocument(
-				job: (new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension))
-					->withPdfOptions(strict: true, preserveStructure: null)
-			);
-
-			return self::stringContentOf(file: $output);
-		} finally {
-			$this->removeTemporaryAttachmentFiles(files: [$output, $source], index: $index);
-		}
-	}//end redactAttachmentBytes()
-
-	/**
-	 * The unique hidden name stem for one attachment's temporary files beside its message.
-	 *
-	 * @param File $message The message the attachment came from.
-	 * @param int  $index   The attachment's position.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private static function attachmentStem(File $message, int $index): string {
-		return '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
-	}//end attachmentStem()
-
-	/**
-	 * A file's content when it reads as a string, else null.
-	 *
-	 * @param File $file The file.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private static function stringContentOf(File $file): ?string {
-		$content = $file->getContent();
-		if (is_string($content) === false) {
-			return null;
-		}
-
-		return $content;
-	}//end stringContentOf()
-
-	/**
-	 * The extension an attachment is redacted under: its own, else docx for a Word type, else pdf.
-	 *
-	 * @param EmlAttachment $attachment The attachment.
-	 *
-	 * @return string The extension.
-	 */
-	private function attachmentExtension(EmlAttachment $attachment): string {
-		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
-		if ($extension !== '') {
-			return $extension;
-		}
-
-		if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
-			return 'docx';
-		}
-
-		return 'pdf';
-	}//end attachmentExtension()
-
-	/**
-	 * Remove the temporary files of one attachment, logging any that cannot be removed.
-	 *
-	 * @param array<int, File|null> $files The files; null where none was written.
-	 * @param int                   $index The attachment's position.
-	 *
-	 * @return void
-	 */
-	private function removeTemporaryAttachmentFiles(array $files, int $index): void {
-		foreach ($files as $temporary) {
-			try {
-				$temporary?->delete();
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
-					context: ['index' => $index, 'error' => $e::class]
-				);
-			}
-		}
-	}//end removeTemporaryAttachmentFiles()
 
 	/**
 	 * Whether a node is an e-mail message: its MIME type, else its `.eml` extension.
@@ -1066,21 +949,34 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return;
 		}
 
+		$burn = static fn (): string => $images->burnEmbeddedImages(
+			bytes: (string)$output->getContent(),
+			mimeType: (string)$source->getMimeType(),
+			regions: $regions,
+			fileName: $source->getName()
+		);
+		$output->putContent(self::burnedOrDeleted(output: $output, burn: $burn));
+		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
+	}//end burnEmbeddedImages()
+
+	/**
+	 * The burned bytes, or the output deleted and the refusal rethrown, so no half-redacted copy is left behind.
+	 *
+	 * @param File                  $output The `_anonymized` output the bytes are for.
+	 * @param \Closure(): string    $burn   Burns the regions and returns the new bytes.
+	 *
+	 * @throws ImageRegionNotBurnableException When a region cannot be burned.
+	 *
+	 * @return string
+	 */
+	private static function burnedOrDeleted(File $output, \Closure $burn): string {
 		try {
-			$burned = $images->burnEmbeddedImages(
-				bytes: (string)$output->getContent(),
-				mimeType: (string)$source->getMimeType(),
-				regions: $regions,
-				fileName: $source->getName()
-			);
+			return $burn();
 		} catch (ImageRegionNotBurnableException $e) {
 			$output->delete();
 			throw $e;
 		}
-
-		$output->putContent($burned);
-		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
-	}//end burnEmbeddedImages()
+	}//end burnedOrDeleted()
 
 	/**
 	 * The decided regions to burn into a file's embedded images, after placing a scan's text findings.
@@ -1743,7 +1639,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->replaceWordsInWordDocument(job: $job->withSanitizedSource(path: $result->path));
 		}
 
-		return $this->replaceWordsInOfficeContainer(job: $job->withSanitizedSource(path: $result->path));
+		return $this->officeContainers()->replace(job: $job->withSanitizedSource(path: $result->path));
 	}//end anonymizeSanitizableDocument()
 
 	/**
@@ -1804,128 +1700,16 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end sanitiserStep()
 
 	/**
-	 * The text-bearing parts of an Office container, in package order.
+	 * The replacement of words in a sanitised Office container.
 	 *
-	 * @param ZipArchive $zip The open container.
-	 *
-	 * @return list<string> The part names.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-3.2
+	 * @return OfficeContainerReplacement
 	 */
-	private static function containerTextParts(ZipArchive $zip): array {
-		$parts = [];
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = (string)$zip->getNameIndex($index);
-			if (in_array($name, ['content.xml', 'styles.xml', 'xl/sharedStrings.xml'], true) === true
-				|| preg_match('#^(xl/worksheets/sheet|ppt/slides/slide)[0-9]+\.xml$#', $name) === 1
-			) {
-				$parts[] = $name;
-			}
-		}
-
-		return $parts;
-	}//end containerTextParts()
-
-	/**
-	 * Replace words inside a sanitised Office ZIP container's text parts.
-	 *
-	 * Used for the ODT path: the sanitised derivative is a valid ODT ZIP, so
-	 * entity replacement is applied to the textual content parts in-place and
-	 * the container is written to the original file's parent folder. This
-	 * avoids the legacy raw-string-on-ZIP corruption path.
-	 *
-	 * @param DocumentReplacement $job The run; its sanitised source path is the ZIP container.
-	 *
-	 * @throws Exception If replacement fails.
-	 *
-	 * @return File The anonymised document.
-	 *
-	 * @spec openspec/specs/office-document-sanitization/spec.md
-	 */
-	private function replaceWordsInOfficeContainer(DocumentReplacement $job): File {
-		self::rewriteContainer(job: $job);
-
-		$this->removeExistingOutput(job: $job);
-
-		$newFile = self::writeContainerCopy(job: $job);
-
-		$this->logger->info(
-			message: '[DocumentProcessingHandler] Office container anonymised',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
+	private function officeContainers(): OfficeContainerReplacement {
+		return new OfficeContainerReplacement(
+			removeExistingOutput: fn (DocumentReplacement $job) => $this->removeExistingOutput(job: $job),
+			logger: $this->logger
 		);
-
-		return $newFile;
-	}//end replaceWordsInOfficeContainer()
-
-	/**
-	 * Apply the replacements to the sanitised container in place.
-	 *
-	 * ODT text content lives in content.xml; styles/headers may also carry
-	 * visible text. A spreadsheet's text is in its shared strings and, as
-	 * inline strings, in its sheets; a presentation's is in its slides.
-	 * Apply replacements to the text-bearing parts.
-	 *
-	 * @param DocumentReplacement $job The replacement job, with its sanitised source.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the container cannot be opened.
-	 */
-	private static function rewriteContainer(DocumentReplacement $job): void {
-		$zip = new ZipArchive();
-		if ($zip->open((string)$job->sanitizedSourcePath()) !== true) {
-			throw new Exception('Failed to open sanitised Office container');
-		}
-
-		self::replaceInContainerParts(zip: $zip, replacements: $job->replacements);
-		$zip->close();
-	}//end rewriteContainer()
-
-	/**
-	 * Write the rewritten container next to the source, as the job's output.
-	 *
-	 * @param DocumentReplacement $job The replacement job, with its rewritten sanitised source.
-	 *
-	 * @return File The new file.
-	 *
-	 * @throws Exception When the container cannot be read.
-	 */
-	private static function writeContainerCopy(DocumentReplacement $job): File {
-		$outputStream = fopen((string)$job->sanitizedSourcePath(), 'r');
-		if ($outputStream === false) {
-			throw new Exception('Failed to read sanitised Office container');
-		}
-
-		return $job->node->getParent()->newFile(path: $job->outputName, content: $outputStream);
-	}//end writeContainerCopy()
-
-	/**
-	 * Apply a substitution map, case-insensitively, to every text-bearing part of an open container.
-	 *
-	 * @param ZipArchive            $zip          The open container.
-	 * @param array<string, string> $replacements The substitution map.
-	 *
-	 * @return void
-	 */
-	private static function replaceInContainerParts(ZipArchive $zip, array $replacements): void {
-		foreach (self::containerTextParts(zip: $zip) as $part) {
-			$xml = $zip->getFromName($part);
-			if ($xml === false) {
-				continue;
-			}
-
-			foreach ($replacements as $original => $replacement) {
-				$xml = str_ireplace((string)$original, $replacement, $xml);
-			}
-
-			$zip->addFromString($part, $xml);
-		}
-	}//end replaceInContainerParts()
+	}//end officeContainers()
 
 	/**
 	 * Delete an existing file with the run's output name next to the source.

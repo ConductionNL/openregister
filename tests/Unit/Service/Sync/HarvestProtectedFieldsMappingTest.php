@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -85,7 +86,7 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 				mappingMapper: $mappings,
 				mappingService: new MappingService($mappings, $cache, $this->createMock(LoggerInterface::class)),
 				objectService: $this->createMock(ObjectOperationsInterface::class),
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

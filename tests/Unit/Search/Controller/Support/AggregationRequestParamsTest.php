@@ -134,6 +134,36 @@ class AggregationRequestParamsTest extends TestCase {
 	}
 
 	/**
+	 * A comparison reads the trimmed register and schema and both periods, and is null when any of them is missing.
+	 *
+	 * @return void
+	 */
+	public function testComparison(): void {
+		$complete = [
+			'register' => ' finance ',
+			'schema'   => 'invoices',
+			'period1'  => ['from' => '2026-01-01', 'to' => '2026-01-31'],
+			'period2_from' => '2026-02-01',
+			'period2_to'   => '2026-02-28',
+		];
+		$this->assertSame(
+			[
+				'register' => 'finance',
+				'schema'   => 'invoices',
+				'periods'  => [
+					'period1' => ['from' => '2026-01-01', 'to' => '2026-01-31'],
+					'period2' => ['from' => '2026-02-01', 'to' => '2026-02-28'],
+				],
+			],
+			$this->params($complete)->comparison()
+		);
+		$this->assertNull($this->params(array_merge($complete, ['register' => '  ']))->comparison());
+		$this->assertNull($this->params(array_diff_key($complete, ['schema' => true]))->comparison());
+		$this->assertNull($this->params(array_diff_key($complete, ['period2_to' => true]))->comparison());
+		$this->assertNull($this->params(array_diff_key($complete, ['period1' => true]))->comparison());
+	}
+
+	/**
 	 * The primary metric is the first of a list, else metric/field from the request (count by default).
 	 *
 	 * @return void

@@ -135,30 +135,9 @@ class ExampleSetAppConfig {
 		$entry = ['app' => $target->app, 'key' => $target->key, 'had' => $prior['had'], 'old' => $prior['old'], 'new' => $target->value];
 		$entry += ['generated' => false, 'type' => $target->type];
 
-		return self::markedForKind(target: $target, entry: $entry);
+		return (new ExampleSetEntryMark())->marked(target: $target, entry: $entry);
 	}//end writeEntry()
 
-	/**
-	 * Mark a written entry for its kind: a secret keeps only a fingerprint, a floor says so.
-	 *
-	 * @param ExampleSetConfigValue $target The value that was written.
-	 * @param array<string, mixed>  $entry  The entry so far.
-	 *
-	 * @return array<string, mixed> The entry, marked.
-	 */
-	private static function markedForKind(ExampleSetConfigValue $target, array $entry): array {
-		if ($target->kind === ExampleSetConfigValue::KIND_SECRET) {
-			// The record never holds the run password: a fingerprint tells the written value from a later one.
-			$entry['new']         = '';
-			$entry['secret']      = true;
-			$entry['fingerprint'] = hash('sha256', $target->value);
-		}
-		if ($target->kind === ExampleSetConfigValue::KIND_FLOOR) {
-			$entry['atLeast'] = true;
-		}
-
-		return $entry;
-	}//end markedForKind()
 
 	/**
 	 * Generate a value, store it as sensitive, and describe it without the value.

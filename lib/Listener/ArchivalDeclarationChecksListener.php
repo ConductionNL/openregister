@@ -23,6 +23,7 @@ use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -44,9 +45,11 @@ final class ArchivalDeclarationChecksListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger the archival check reports unknown keys to.
+	 * @param RetentionDeclarationCheckInterface $retention Core's check of the `x-openregister-retention` declaration.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly RetentionDeclarationCheckInterface $retention,
 	) {
 	}//end __construct()
 
@@ -76,7 +79,7 @@ final class ArchivalDeclarationChecksListener implements IEventListener {
 	 * @return array<int, Closure>
 	 */
 	private function checks(): array {
-		$refusals = new ArchivalDeclarationRefusals(logger: $this->logger);
+		$refusals = new ArchivalDeclarationRefusals(logger: $this->logger, retention: $this->retention);
 		return [
 			SchemaDeclarationOrder::MDTO_MAPPING => static fn (Schema $schema) => $refusals->checkMdtoMapping(schema: $schema),
 			SchemaDeclarationOrder::ARCHIVAL => static function (Schema $schema) use ($refusals): void {

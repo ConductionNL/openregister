@@ -84,24 +84,60 @@ class FileTextReader implements FileTextReaderInterface {
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	#[\Override]
-	public function readFileText(File $file): ?string {
+	public function readFileText(File $file): string|null {
 		$mimeType  = strtolower((string)$file->getMimeType());
 		$extension = strtolower(pathinfo((string)$file->getName(), PATHINFO_EXTENSION));
 
-		if ($mimeType === 'application/pdf' || $extension === 'pdf') {
+		if (self::isPdf(mimeType: $mimeType, extension: $extension) === true) {
 			return $this->pdfExtractor->extract(file: $file);
 		}
 
-		if (in_array($mimeType, self::WORD_MIME_TYPES, true) === true || in_array($extension, self::WORD_EXTENSIONS, true) === true) {
+		if (self::isWord(mimeType: $mimeType, extension: $extension) === true) {
 			return $this->wordExtractor->extract(file: $file);
 		}
 
-		if (str_starts_with($mimeType, 'text/') === true || in_array($extension, self::TEXT_EXTENSIONS, true) === true) {
+		if (self::isText(mimeType: $mimeType, extension: $extension) === true) {
 			return self::nonEmpty(text: (string)$file->getContent());
 		}
 
 		return null;
 	}//end readFileText()
+
+	/**
+	 * Whether a file is a PDF, by MIME type or extension.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased extension.
+	 *
+	 * @return bool
+	 */
+	private static function isPdf(string $mimeType, string $extension): bool {
+		return $mimeType === 'application/pdf' || $extension === 'pdf';
+	}//end isPdf()
+
+	/**
+	 * Whether a file is a Word document, by MIME type or extension.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased extension.
+	 *
+	 * @return bool
+	 */
+	private static function isWord(string $mimeType, string $extension): bool {
+		return in_array($mimeType, self::WORD_MIME_TYPES, true) === true || in_array($extension, self::WORD_EXTENSIONS, true) === true;
+	}//end isWord()
+
+	/**
+	 * Whether a file is plain text, by MIME type or extension.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased extension.
+	 *
+	 * @return bool
+	 */
+	private static function isText(string $mimeType, string $extension): bool {
+		return str_starts_with($mimeType, 'text/') === true || in_array($extension, self::TEXT_EXTENSIONS, true) === true;
+	}//end isText()
 
 	/**
 	 * The text, or null when it holds only white space.

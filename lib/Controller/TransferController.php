@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\TransferControllerServices;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRejection;
@@ -122,17 +123,28 @@ class TransferController extends Controller {
 
 		$results = [];
 		foreach ($retention->findEligibleForTransfer(excludeUuids: $onActiveLists) as $object) {
-			$results[] = [
-				'uuid'      => $object->getUuid(),
-				'name'      => $object->getName(),
-				'register'  => $object->getRegister(),
-				'schema'    => $object->getSchema(),
-				'retention' => ($object->getRetention() ?? []),
-			];
+			$results[] = self::eligibleRow(object: $object);
 		}
 
 		return new JSONResponse(data: ['results' => $results, 'total' => count($results), 'available' => true]);
 	}//end eligible()
+
+	/**
+	 * One object eligible for transfer, as the list answers it.
+	 *
+	 * @param ObjectEntity $object The eligible object.
+	 *
+	 * @return array<string, mixed> Its uuid, name, register, schema and retention.
+	 */
+	private static function eligibleRow(ObjectEntity $object): array {
+		return [
+			'uuid'      => $object->getUuid(),
+			'name'      => $object->getName(),
+			'register'  => $object->getRegister(),
+			'schema'    => $object->getSchema(),
+			'retention' => ($object->getRetention() ?? []),
+		];
+	}//end eligibleRow()
 
 	/**
 	 * Get a specific durable transfer list.

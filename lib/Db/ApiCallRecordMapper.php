@@ -183,6 +183,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			return [];
 		}
 
+		$qb = $this->callersQuery(prefixes: $prefixes, from: $from);
+		$qb->setMaxResults(max(1, $limit));
+
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return array_map(static fn (array $row): array => self::caller(row: $row), $rows);
+	}//end findCallersOfRoutes()
+
+	/**
+	 * The query summing each principal's calls to the prefixes since a moment, most calls first.
+	 *
+	 * @param array<int, string> $prefixes The route prefixes, at least one.
+	 * @param DateTime           $from     The earliest last call.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function callersQuery(array $prefixes, DateTime $from): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('principal')
 			->selectAlias($qb->func()->sum('call_count'), 'calls')
@@ -192,22 +211,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->andWhere($this->routeMatches(qb: $qb, prefixes: $prefixes))
 			->groupBy('principal')
 			->orderBy('calls', 'DESC')
-			->addOrderBy('principal', 'ASC')
-			->setMaxResults(max(1, $limit));
+			->addOrderBy('principal', 'ASC');
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
+		return $qb;
+	}//end callersQuery()
 
-		return array_map(
-			static fn (array $row): array => [
-				'principal' => (string)($row['principal'] ?? ''),
-				'calls' => (int)($row['calls'] ?? 0),
-				'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
-			],
-			$rows
-		);
-	}//end findCallersOfRoutes()
+	/**
+	 * One caller as the gate shows it, from one summed row.
+	 *
+	 * @param array<string, mixed> $row The row: principal, calls and last_call.
+	 *
+	 * @return array{principal: string, calls: int, lastSeen: string|null}
+	 */
+	private static function caller(array $row): array {
+		return [
+			'principal' => (string)($row['principal'] ?? ''),
+			'calls' => (int)($row['calls'] ?? 0),
+			'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
+		];
+	}//end caller()
 
 	/**
 	 * How many principals called any of the given route prefixes since a moment.

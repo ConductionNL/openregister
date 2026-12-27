@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
-use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -210,9 +209,7 @@ class MagicMapperDelegationAndGuardTest extends TestCase {
 		$rules->expects($this->once())->method('organisationBoundaryHasCrossOrganisationBranch')->with($schema)->willReturn(true);
 		$rules->expects($this->once())->method('organisationBoundaryWaivedByRbac')->with($schema)->willReturn(false);
 		$rules->expects($this->once())->method('organisationlessRowsAdmittedByRbac')->with($schema)->willReturn(true);
-		$handler = $this->createMock(MagicSearchHandler::class);
-		$handler->method('getOrganisationBoundary')->willReturn($rules);
-		$this->inject($mapper, 'searchHandler', $handler);
+		$this->inject($mapper, 'organisationBoundary', $rules);
 
 		self::assertTrue($mapper->organisationBoundaryHasCrossOrganisationBranch($schema));
 		self::assertFalse($mapper->organisationBoundaryWaivedByRbac($schema));

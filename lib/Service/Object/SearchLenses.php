@@ -131,8 +131,7 @@ final class SearchLenses {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function withoutOwnerLensForAnonymous(array $query): array {
-		$uid = $this->userSession?->getUser()?->getUID();
-		if ($uid !== null && $uid !== '') {
+		if ($this->isAnonymous() === false) {
 			return $query;
 		}
 
@@ -151,6 +150,16 @@ final class SearchLenses {
 
 		return $query;
 	}//end withoutOwnerLensForAnonymous()
+
+	/**
+	 * Whether no user is signed in for this request.
+	 *
+	 * @return bool
+	 */
+	private function isAnonymous(): bool {
+		$uid = $this->userSession?->getUser()?->getUID();
+		return $uid === null || $uid === '';
+	}//end isAnonymous()
 
 	/**
 	 * Narrow a query to the objects the calling user follows.

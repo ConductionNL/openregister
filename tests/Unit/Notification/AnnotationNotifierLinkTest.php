@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notification;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
@@ -343,8 +344,8 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['project' => 'p-42', 'title' => 'Paint the fence', 'tags' => ['a']]);
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->expects($this->once())->method('findAcrossAllSources')
-			->with('t-1', false, true, true, 7)
+		$objects->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 't-1' && $find->includeDeleted === false && $find->registerIdScope === 7))
 			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
 
 		$this->makeNotifier($this->makePropertyRouteRegistry(), $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
@@ -358,7 +359,7 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['project' => 'p-42']);
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->expects($this->once())->method('findAcrossAllSources')
+		$objects->expects($this->once())->method('findAcross')
 			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
 
 		$notifier = $this->makeNotifier($this->makePropertyRouteRegistry(), $objects);
@@ -370,7 +371,7 @@ class AnnotationNotifierLinkTest extends TestCase {
 
 	public function testAnUnreadableObjectFallsBackToTheObjectViewNotALiteralPlaceholder(): void {
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+		$objects->method('findAcross')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->makeNotifier($this->makePropertyRouteRegistry(), $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
 
@@ -389,7 +390,7 @@ class AnnotationNotifierLinkTest extends TestCase {
 			registration: new DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'pipelinq', schemaSlug: 'client', urlTemplate: '/apps/pipelinq/clients/{uuid}')
 		);
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->expects($this->never())->method('findAcrossAllSources');
+		$objects->expects($this->never())->method('findAcross');
 
 		$this->makeNotifier($registry, $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
 

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
@@ -146,7 +147,7 @@ final class ObjectReadNodeTest extends TestCase {
 
 		$this->node = new ObjectReadNode(
 			new ObjectNodeSources($this->objects, $registers, $schemas),
-			$users,
+			new ObjectReadOwner(users: $users, presentation: new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 

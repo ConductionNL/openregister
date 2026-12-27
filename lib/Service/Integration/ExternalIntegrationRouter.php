@@ -671,34 +671,13 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-a-call-may-be-recorded-without-its-bodies
 	 */
 	private function dispatch($source, UpstreamRequest $request) {
-		$method  = $request->method;
-		$options = $request->options;
-		$withholdBodies = (($options['withholdBodies'] ?? false) === true);
-		unset($options['withholdBodies']);
-
+		$call        = $this->connectorCall(source: $source, request: $request);
 		$callService = $this->container->get($this->callServiceClass());
-		$this->assertCanWithholdBodies(callService: $callService, withholdBodies: $withholdBodies);
+		$this->assertCanWithholdBodies(callService: $callService, withholdBodies: $call['withhold']);
 
-		$options = $this->connectorOptions(options: $options);
-		$path = $this->connectorEndpoint(source: $source, path: $request->path);
-
-		if (method_exists($callService, 'call') === true) {
-			$named = self::withholdArguments(withholdBodies: $withholdBodies);
-
-			$response = $callService->call($source, $path, $method, $options, ...$named);
-			$this->assertUpstreamOk(response: $response);
-			return $response;
-		}
-
-		if (method_exists($callService, 'request') === true && $withholdBodies === false) {
-			$response = $callService->request($source, $method, $path, $options);
-			$this->assertUpstreamOk(response: $response);
-			return $response;
-		}
-
-		throw new RuntimeException(
-			'The connector CallService does not expose a known call/request method.'
-		);
+		$response = $this->callConnector(callService: $callService, call: $call);
+		$this->assertUpstreamOk(response: $response);
+		return $response;
 	}//end dispatch()
 
 	/**
@@ -722,21 +701,6 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 			);
 		}
 	}//end assertCanWithholdBodies()
-
-	/**
-	 * The named arguments that ask the connector to withhold bodies, when asked.
-	 *
-	 * @param bool $withholdBodies Whether the call must be recorded without its bodies.
-	 *
-	 * @return array<string, bool>
-	 */
-	private static function withholdArguments(bool $withholdBodies): array {
-		if ($withholdBodies === true) {
-			return ['withholdBodies' => true];
-		}
-
-		return [];
-	}//end withholdArguments()
 
 	/**
 	 * Treat a >= 400 upstream status (carried on the CallLog OpenConnector
