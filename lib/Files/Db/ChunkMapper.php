@@ -497,7 +497,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
@@ -575,7 +575,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 */
@@ -612,7 +612,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			$params['sourceType'] = $search->sourceType();
 		}
 
-		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, position_reference, '
+		$sql = 'SELECT id, source_type, source_id, source_uuid, text_content, chunk_index, position_reference, '
 			. $rank . ' AS score '
 			. 'FROM *PREFIX*openregister_chunks '
 			. 'WHERE ' . implode(' AND ', $where) . ' '
@@ -773,15 +773,17 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * A chunk of an archive member carries the member's path in `metadata.member`,
 	 * so a hit can say which file inside the archive matched; any other chunk has
-	 * empty metadata.
+	 * empty metadata. An object's chunk stamped with the object's uuid carries it
+	 * in `entity_uuid`.
 	 *
 	 * @param array $row   The chunk row.
 	 * @param float $score The hit's score.
 	 *
 	 * @return array{entity_type: string, entity_id: string, score: float,
-	 *               chunk_text: string|null, chunk_index: int, metadata: array}
+	 *               chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -790,7 +792,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			$metadata['member'] = $member;
 		}
 
-		return [
+		$hit = [
 			'entity_type' => (string)($row['source_type'] ?? 'file'),
 			'entity_id' => (string)$row['source_id'],
 			'score' => $score,
@@ -798,6 +800,14 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			'chunk_index' => (int)$row['chunk_index'],
 			'metadata' => $metadata,
 		];
+
+		// An object's chunk names its owner by uuid too: the numeric id may name another table's object.
+		$uuid = ($row['source_uuid'] ?? null);
+		if (is_string($uuid) === true && $uuid !== '') {
+			$hit['entity_uuid'] = $uuid;
+		}
+
+		return $hit;
 	}//end keywordHit()
 
 	/**
@@ -838,14 +848,14 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function searchByKeywordUnranked(KeywordChunkSearch $search): array {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('id', 'source_type', 'source_id', 'text_content', 'chunk_index', 'position_reference')
+		$qb->select('id', 'source_type', 'source_id', 'source_uuid', 'text_content', 'chunk_index', 'position_reference')
 			->from($this->getTableName())
 			->where($this->containsTerm(qb: $qb, search: $search))
 			->orderBy('id', 'ASC')

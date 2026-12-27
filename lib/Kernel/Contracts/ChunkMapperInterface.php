@@ -133,7 +133,7 @@ interface ChunkMapperInterface {
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
