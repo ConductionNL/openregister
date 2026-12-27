@@ -6021,38 +6021,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	// ==================================================================================.
 
 	/**
-	 * Find object in register+schema table by identifier (ID, UUID, slug, or URI).
-	 *
-	 * This method provides ObjectEntity compatibility for the public find() method.
-	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $_rbac Whether to apply RBAC.
-	 * @param bool $_multitenancy Whether to apply multi-tenancy.
-	 * @param bool $includeDeleted Whether to include soft-deleted objects.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
-	 *
-	 * @return ObjectEntity The found object.
-	 */
-	#[\Override]
-	public function findInRegisterSchemaTable(
-		string|int $identifier,
-		Register $register,
-		Schema $schema,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $includeDeleted = false,
-	): ObjectEntity {
-		$find = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted);
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		return $this->findInTable(table: $table, find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
-	}//end findInRegisterSchemaTable()
-
-	/**
-	 * Find an object in a register+schema table by identifier, under the same access filters as the list path (see findInRegisterSchemaTable()).
+	 * Find an object in a register+schema table by identifier, under the same access filters as the list path.
 	 *
 	 * @param RegisterSchema      $table         The register and schema whose table to search.
 	 * @param MagicIdentifierFind $find          The identifier and whether deleted objects count.
@@ -6942,7 +6911,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Find objects by a list of uuids within ONE register+schema table.
 	 *
-	 * The batched counterpart of {@see findInRegisterSchemaTable()}: one indexed
+	 * The batched counterpart of {@see findInTable()}: one indexed
 	 * `IN` query answers "which of these uuids already exist here" for a whole
 	 * batch, where the single-object method answers it one round trip at a time.
 	 *
@@ -10696,10 +10665,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $change->oldEntity;
 		}
 
-		return $this->findInRegisterSchemaTable(
-			identifier: $change->entity->getUuid(),
-			register: $table->register,
-			schema: $table->schema,
+		return $this->findInTable(
+			table: $table,
+			find: new MagicIdentifierFind(identifier: $change->entity->getUuid()),
 			// Internal pre-update read of the existing row: bypass
 			// access-control filtering (authorization for the update is
 			// enforced upstream by the lock/permission guards).
@@ -13674,13 +13642,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		if ($table !== null) {
-			$entity = $this->findInRegisterSchemaTable(
-				identifier: $find->identifier,
-				register: $table->register,
-				schema: $table->schema,
+			$entity = $this->findInTable(
+				table: $table,
+				find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
 				_rbac: $_rbac,
-				_multitenancy: $_multitenancy,
-				includeDeleted: $find->includeDeleted
+				_multitenancy: $_multitenancy
 			);
 			$entity->setSource('orm');
 			return $entity;

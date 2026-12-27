@@ -55,7 +55,7 @@ ObjectEntity-compatible methods added to MagicMapper for UnifiedObjectMapper int
 **Location:** 'lib/Db/MagicMapper.php'
 
 **New Methods:**
-- 'findInRegisterSchemaTable()' - Find by identifier (ID/UUID/slug/URI)
+- 'findInTable()' - Find by identifier (ID/UUID/slug/URI)
 - 'findAllInRegisterSchemaTable()' - Find all with filtering and pagination
 - 'insertObjectEntity()' - Insert ObjectEntity into magic table
 - 'updateObjectEntity()' - Update ObjectEntity in magic table
