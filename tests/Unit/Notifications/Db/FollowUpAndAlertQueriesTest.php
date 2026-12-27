@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -155,7 +155,8 @@ class FollowUpAndAlertQueriesTest extends TestCase {
 		$mapper = new ViewMapper(
 			$this->database(),
 			new ViewMapperAccess(
-				new TenancyServices(
+				new MapperTenancy(
+					$this->createMock(IDBConnection::class),
 					$this->createMock(OrganisationMapper::class),
 					$this->createMock(IUserSession::class),
 					$this->createMock(IGroupManager::class)

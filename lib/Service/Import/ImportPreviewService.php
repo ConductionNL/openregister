@@ -44,7 +44,6 @@ namespace OCA\OpenRegister\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
-use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchKey;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\CauseFrame;

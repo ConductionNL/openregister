@@ -326,16 +326,25 @@ class ReportTemplateGenerator {
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => $data,
-		];
+		$widget = ['title' => (string)($section['title'] ?? $section['key'] ?? ''), 'subtitle' => $subtitle];
+
+		return ['widget' => $widget + $this->widgetSource(source: $source, section: $section), 'data' => $data];
 	}//end resolvedSection()
+
+	/**
+	 * The part of a section's widget that says what it shows and where its data comes from.
+	 *
+	 * @param ReportSectionSource  $source  The register and schema the section reads.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array{type: string, dataSource: array{mode: string, register: mixed, schema: mixed}}
+	 */
+	private function widgetSource(ReportSectionSource $source, array $section): array {
+		return [
+			'type' => (string)($section['type'] ?? 'grouped'),
+			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+		];
+	}//end widgetSource()
 
 
 
