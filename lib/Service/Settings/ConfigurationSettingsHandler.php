@@ -45,7 +45,6 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Configuration management requires comprehensive settings methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex configuration validation and transformation logic
  */
 class ConfigurationSettingsHandler {
