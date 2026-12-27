@@ -89,6 +89,17 @@ class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterf
 			return;
 		}
 
+		$this->copy(object: $object);
+	}//end handle()
+
+	/**
+	 * Copy the flow into the flow table; a failed copy is logged and the next upgrade retries it.
+	 *
+	 * @param ObjectEntity $object The written register flow.
+	 *
+	 * @return void
+	 */
+	private function copy(ObjectEntity $object): void {
 		try {
 			$tally = $this->copier->copyOne(object: $object);
 		} catch (Throwable $e) {
@@ -102,7 +113,7 @@ class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterf
 				. ' is in the register but not in the flow table; the next upgrade retries it.'
 			);
 		}
-	}//end handle()
+	}//end copy()
 
 	/**
 	 * The object the event wrote, or null for any other event.
