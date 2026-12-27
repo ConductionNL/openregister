@@ -8,6 +8,10 @@ covers the work. A flow that arrives through a configuration import is authored
 by the importing user for this purpose, and a delegation stamp it carries is
 never trusted.
 
+The check MUST happen at the moment the work runs, not only when it was
+authored. A grant revoked after a flow was saved MUST stop that flow from
+executing.
+
 #### Scenario: An ungranted identity is refused
 
 - **WHEN** work names an identity its author holds no grant for
