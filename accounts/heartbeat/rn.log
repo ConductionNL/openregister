@@ -431,3 +431,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T08:38:55Z rn-6 run-end 34m reason:other: review claims slow and contested at the end, remaining queue taken by siblings stories:ConductionNL/.github#1274
 2026-12-27T08:40:11Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:55:05Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T08:57:22Z rn-7 end reviews 19 approved (learniq#3529 pipelinq#5935,5937,5943,6019,6021,6029,6030,6037 portaliq#5556 openregister#18361,18106,18127,18150 hermiq#2617 shillinq#4491 stackiq#3203,3201 thematiq#3884); opened stackiq#3262
+- 2026-12-27T08:57:22Z rn-7 run-end 43m reason:other: review queue worked for the whole run stories:ConductionNL/stackiq#3262
