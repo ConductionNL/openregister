@@ -18,6 +18,8 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/schema-configuration-paths/spec.md
  */
 
 declare(strict_types=1);
@@ -58,6 +60,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * The publiccode shape: fallbacks that are paths into an object property.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#scenario-opencatalogis-publiccode-schema-imports
 	 */
 	public function testAFallbackOfPathsIntoAnObjectPropertyIsAccepted(): void {
 		$refusal = $this->refusalOf(['objectNameField' => 'name', 'objectDescriptionField' => 'description.nl.longDescription | description.en.longDescription']);
@@ -70,6 +74,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * A single path into an object property is accepted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#scenario-opencatalogis-publiccode-schema-imports
 	 */
 	public function testASinglePathIntoAnObjectPropertyIsAccepted(): void {
 		$refusal = $this->refusalOf(['objectDescriptionField' => 'description.en.longDescription']);
@@ -83,6 +89,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * property the schema does not have is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#scenario-a-path-into-a-property-the-schema-does-not-have-is-refused
 	 */
 	public function testASinglePathIntoAPropertyTheSchemaDoesNotHaveIsRefused(): void {
 		$refusal = $this->refusalOf(['objectDescriptionField' => 'summary.en.longDescription']);
@@ -112,6 +120,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * Control: a path whose first segment is no property is still refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#scenario-a-path-into-a-property-the-schema-does-not-have-is-refused
 	 */
 	public function testAPathIntoAPropertyTheSchemaDoesNotHaveIsRefused(): void {
 		$this->expectException(Exception::class);
