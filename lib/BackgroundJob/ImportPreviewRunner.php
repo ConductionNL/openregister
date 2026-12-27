@@ -108,20 +108,22 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
-		$this->services->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
-
 		$this->runTracked(preview: $preview, argument: $argument);
 	}//end run()
 
 	/**
-	 * Run the phase and close its progress record, with the failure when it failed.
+	 * Run the preview or commit phase between the tracker's open and close; a failure is closed and logged.
 	 *
 	 * @param ImportPreview $preview  The preview.
 	 * @param mixed         $argument The job argument.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
 	private function runTracked(ImportPreview $preview, mixed $argument): void {
+		$this->services->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
+
 		try {
 			$this->runPhase(preview: $preview, argument: $argument);
 			$this->services->tracker?->close(preview: $preview);
@@ -151,24 +153,23 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
-		$this->runAsStarter(base: $this->base, job: $job);
+		$this->runAsStarter(job: $job);
 	}//end runBase()
 
 	/**
-	 * Run the base job as the administrator who started it, signed out again afterwards.
+	 * Run a base import job as the administrator who started it, signing them out again afterwards.
 	 *
-	 * @param BaseImportJobServices $base The base import services.
-	 * @param array<string, mixed>  $job  The runnable job.
+	 * @param array<string, mixed> $job The runnable job.
 	 *
 	 * @return void
 	 */
-	private function runAsStarter(BaseImportJobServices $base, array $job): void {
-		$user = $base->userManager?->get((string) $job['startedBy']);
-		$base->userSession?->setUser($user);
+	private function runAsStarter(array $job): void {
+		$user = $this->base?->userManager?->get((string) $job['startedBy']);
+		$this->base?->userSession?->setUser($user);
 		try {
-			$base->baseRun->run(job: $job, user: $user);
+			$this->base?->baseRun->run(job: $job, user: $user);
 		} finally {
-			$base->userSession?->setUser(null);
+			$this->base?->userSession?->setUser(null);
 		}
 	}//end runAsStarter()
 

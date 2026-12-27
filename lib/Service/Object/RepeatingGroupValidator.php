@@ -49,10 +49,6 @@ use OCA\OpenRegister\Db\Schema;
  * half of Opis here would leave two answers to the same question and no rule
  * about which one wins.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The complexity is one refusal per rule and one
- *              arm per checked type, each in its own method and each well under the method
- *              thresholds. Splitting the six-arm type match into a class of its own would move the
- *              number without making anything easier to read, and it is the only thing left to move.
  */
 class RepeatingGroupValidator {
 

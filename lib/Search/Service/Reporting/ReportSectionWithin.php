@@ -166,11 +166,8 @@ final class ReportSectionWithin {
 			return null;
 		}
 
-		$named = null;
-		if (is_string($within) === true) {
-			$named = ($walk['byKey'][$within] ?? null);
-		}
-		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
+		$named = self::positionOfKey(walk: $walk, key: $within);
+		if (self::isGroupedAt(walk: $walk, position: $named) === false || self::isGrouped(section: $section) === false) {
 			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
@@ -179,6 +176,34 @@ final class ReportSectionWithin {
 
 		return $named;
 	}//end namedPosition()
+
+	/**
+	 * The position of the section a `within` names, or null when it names none.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk The sections and their positions by key.
+	 * @param mixed                                                                         $key  The `within` value.
+	 *
+	 * @return int|null The named section's position.
+	 */
+	private static function positionOfKey(array $walk, mixed $key): ?int {
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		return ($walk['byKey'][$key] ?? null);
+	}//end positionOfKey()
+
+	/**
+	 * Whether the section at a position exists and is grouped.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int|null                                                                    $position The position, null when none.
+	 *
+	 * @return bool
+	 */
+	private static function isGroupedAt(array $walk, ?int $position): bool {
+		return $position !== null && self::isGrouped(section: $walk['sections'][$position]) === true;
+	}//end isGroupedAt()
 
 	/**
 	 * Refuse a `within` section that also asks for a comparison or several years.

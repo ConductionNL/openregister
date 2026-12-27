@@ -104,7 +104,7 @@ class NamedConditionEvaluator {
 	 * @throws ConditionRefusedException When a reference cannot be resolved.
 	 */
 	private function evaluate(mixed $node, ConditionEvaluation $evaluation): bool {
-		if (is_array($node) === false || $node === []) {
+		if ($this->isLeaf(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
@@ -118,12 +118,34 @@ class NamedConditionEvaluator {
 
 		// A node with no reference inside goes to the dialect whole: composition costs nothing
 		// on the common case, and the two evaluators cannot disagree about ordinary nodes.
-		if ($this->library->referencesIn(node: $node) === [] && self::containsRelativeTime(node: $node) === false) {
+		if ($this->composesNothing(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
 		return $this->holdsBranch(node: $node, evaluation: $evaluation);
 	}//end evaluate()
+
+	/**
+	 * Whether a node is not a non-empty array, so the dialect reads it whole.
+	 *
+	 * @param mixed $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function isLeaf(mixed $node): bool {
+		return is_array($node) === false || $node === [];
+	}//end isLeaf()
+
+	/**
+	 * Whether an array node has no reference and no relative time inside, so the dialect can take it whole.
+	 *
+	 * @param array<mixed> $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function composesNothing(array $node): bool {
+		return $this->library->referencesIn(node: $node) === [] && self::containsRelativeTime(node: $node) === false;
+	}//end composesNothing()
 
 	/**
 	 * Whether a `$age` node holds now (task 1.2b, design question 2).

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Sync\HarvestClaimLookup;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -61,7 +62,7 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);

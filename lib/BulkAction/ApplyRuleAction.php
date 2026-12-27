@@ -250,12 +250,24 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 			return BulkActionResult::skipped(reason: 'The object already carries the value this rule derives.');
 		}
 
+		return $this->rehearseOrWrite(step: $step, patch: [$key => $value]);
+	}//end replay()
+
+	/**
+	 * On a rehearsal, report that the rule would write; on a commit, write what it derives.
+	 *
+	 * @param BulkStep             $step  The member, rehearsal or commit, and the actor.
+	 * @param array<string, mixed> $patch The derived value under the rule's key.
+	 *
+	 * @return BulkActionResult What happened, or what would happen.
+	 */
+	private function rehearseOrWrite(BulkStep $step, array $patch): BulkActionResult {
 		if ($step->commit === false) {
 			return BulkActionResult::applied();
 		}
 
-		return $this->write(step: $step, patch: [$key => $value]);
-	}//end replay()
+		return $this->write(step: $step, patch: $patch);
+	}//end rehearseOrWrite()
 
 	/**
 	 * Write the derived value onto one object.

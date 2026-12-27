@@ -91,6 +91,21 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 			return;
 		}
 
+		$extracted = $this->extractAll(entries: $entries);
+		$this->logger->info(
+			message: '[ObjectTextExtractionChunkJob] Chunk processed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'entries' => count($entries), 'extracted' => $extracted]
+		);
+	}//end runDeferred()
+
+	/**
+	 * Extract the text of every entry's object.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The chunk's entries, each with the object id.
+	 *
+	 * @return int How many objects had their text extracted.
+	 */
+	private function extractAll(array $entries): int {
 		$extracted = 0;
 		foreach ($entries as $entry) {
 			$objectId = (int)($entry['id'] ?? 0);
@@ -99,11 +114,8 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 			}
 		}
 
-		$this->logger->info(
-			message: '[ObjectTextExtractionChunkJob] Chunk processed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'entries' => count($entries), 'extracted' => $extracted]
-		);
-	}//end runDeferred()
+		return $extracted;
+	}//end extractAll()
 
 	/**
 	 * Extract one object; a failure is logged and reported as false.

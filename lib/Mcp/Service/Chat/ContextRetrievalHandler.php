@@ -49,7 +49,6 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex RAG context retrieval with multiple search strategies
  */
 class ContextRetrievalHandler {
 
@@ -507,12 +506,7 @@ class ContextRetrievalHandler {
 			return [];
 		}
 
-		$allowed = [];
-		foreach ($found as $object) {
-			$allowed[] = $object->getUuid();
-		}
-
-		return $allowed;
+		return array_values(array_map(static fn ($object) => $object->getUuid(), $found));
 	}//end foundUuids()
 
 	/**

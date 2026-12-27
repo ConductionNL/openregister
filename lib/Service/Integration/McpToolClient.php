@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -72,14 +72,14 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClientService          $clients The app's outbound client service (administered proxy).
-	 * @param CredentialBrokerService $broker  Resolves or proxies the call's credential.
+	 * @param IClientService            $clients The app's outbound client service (administered proxy).
+	 * @param CredentialBrokerInterface $broker  Resolves or proxies the call's credential.
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function __construct(
 		private readonly IClientService $clients,
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerInterface $broker,
 	) {
 	}//end __construct()
 
