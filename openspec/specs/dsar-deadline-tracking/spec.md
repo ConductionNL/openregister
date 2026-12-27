@@ -19,14 +19,17 @@ available on every case read without a service round-trip.
 #### Scenario: Days-remaining and overdue reflect the effective deadline
 - **WHEN** a case has `dueAt` set (and no extension) and the reference date is before it
 - **THEN** `daysRemaining` MUST be positive and `isOverdue` MUST be false
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testDaysRemainingAndOverdueReflectTheEffectiveDeadline (phpunit)
 
 #### Scenario: Extension moves the effective deadline
 - **WHEN** a case has an `extendedUntil` later than its `dueAt`
 - **THEN** `daysRemaining` and `isOverdue` MUST be computed against `extendedUntil`, not `dueAt`
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testExtensionMovesTheEffectiveDeadline (phpunit)
 
 #### Scenario: Escalation tier is derived from days remaining
 - **WHEN** the effective deadline has passed
 - **THEN** `isOverdue` MUST be true and `escalationTier` MUST be `breached`
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testEscalationTierIsDerivedFromDaysRemaining (phpunit)
 
 ### Requirement: Case-count aggregations for the tracking surface
 OpenRegister SHALL expose cross-case counts as declarative `x-openregister-aggregations` on the
@@ -38,6 +41,7 @@ app-local aggregation service that loops objects (ADR-031 anti-pattern).
 #### Scenario: Open and overdue counts are available declaratively
 - **WHEN** a steward requests the case-count aggregations for the register/schema
 - **THEN** the response MUST include an open-case count and an overdue-case count derived from the cases' status and effective deadline
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testOpenAndOverdueCountsAreAvailableDeclaratively (phpunit)
 
 #### Scenario: Aggregations respect RBAC and tenant scope
 - **WHEN** two tenants hold cases under the same schema
