@@ -135,26 +135,35 @@ class DescriptorParts {
 	public function unflatten(array $parts): array {
 		$descriptor = [];
 		foreach ($parts as $path => $value) {
-			$segments = explode(self::SEPARATOR, (string)$path);
-			$cursor = &$descriptor;
-			foreach ($segments as $index => $segment) {
-				if ($index === (count($segments) - 1)) {
-					$cursor[$segment] = $value;
-					continue;
-				}
-
-				if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
-					$cursor[$segment] = [];
-				}
-
-				$cursor = &$cursor[$segment];
-			}
-
-			unset($cursor);
+			self::setAt(descriptor: $descriptor, segments: explode(self::SEPARATOR, (string)$path), value: $value);
 		}
 
 		return $descriptor;
 	}//end unflatten()
+
+	/**
+	 * Set a value at a path of keys, making the arrays on the way and replacing a scalar in the way.
+	 *
+	 * @param array             $descriptor The descriptor being built, changed in place.
+	 * @param array<int,string> $segments   The keys of the path, outermost first.
+	 * @param mixed             $value      The value to set.
+	 *
+	 * @return void
+	 */
+	private static function setAt(array &$descriptor, array $segments, mixed $value): void {
+		$last   = array_pop($segments);
+		$cursor = &$descriptor;
+		foreach ($segments as $segment) {
+			if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
+				$cursor[$segment] = [];
+			}
+
+			$cursor = &$cursor[$segment];
+		}
+
+		$cursor[$last] = $value;
+		unset($cursor);
+	}//end setAt()
 
 	/**
 	 * A value in the shape two of them are compared in.
