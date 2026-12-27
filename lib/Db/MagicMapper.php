@@ -85,6 +85,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
@@ -4556,11 +4557,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
+		$trgm    = $this->trgmProbe();
 		$indexer = new MagicTableIndexer(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			trgm: $trgm,
+			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
 		);
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
@@ -4582,11 +4584,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
+		$trgm    = $this->trgmProbe();
 		$indexer = new MagicTableIndexer(
 			db: $this->db,
 			logger: $this->logger,
-			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			trgm: $trgm,
+			postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $trgm, textSearchConfig: $this->textSearch?->active())
 		);
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
