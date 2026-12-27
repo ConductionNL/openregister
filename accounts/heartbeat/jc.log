@@ -871,3 +871,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T13:15:54Z jc-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/portaliq#5104,ConductionNL/filinq#3303,ConductionNL/humaniq#1842
 2026-12-27T13:24:38Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:40:08Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:40:54Z jc-1 run-end 17m reason:other: a review post was refused by the session safety check; stories:ConductionNL/stackiq#3028
+2026-12-27T13:44:00Z jc-2 end ConductionNL/stackiq#3028 five units split in PR #3282
+- 2026-12-27T13:44:00Z jc-2 run-end 15m reason:context-and-tool-friction stories:ConductionNL/stackiq#3028
+2026-12-27T13:40:08Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:40:54Z jc-1 run-end 17m reason:other: a review post was refused by the session safety check; stories:ConductionNL/stackiq#3028
+- 2026-12-27T13:49:42Z jc-3 end ConductionNL/pipelinq#5603 slice Social/MeteredRead unit test, PR #6178; approved promotions keepiq#2509, opencatalogi#3942
+- 2026-12-27T13:49:42Z jc-3 run-end 28m reason:other: lean run, remaining classes in pipelinq have no testable code stories:ConductionNL/pipelinq#5603
