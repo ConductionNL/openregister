@@ -226,7 +226,20 @@ class LifecycleEdgeVerdicts {
 	 */
 	private function publishedShape(string $field, array $input): array {
 		$published = ['field' => $field, 'required' => (($input['required'] ?? false) === true)];
-		$label     = trim((string)($input['label'] ?? ''));
+
+		return $this->withLabelAndOptions(published: $published, input: $input);
+	}//end publishedShape()
+
+	/**
+	 * A published input with the answered label and options added, when they are given.
+	 *
+	 * @param array<string, mixed> $published The published field and required flag.
+	 * @param array<string, mixed> $input     The answered input.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withLabelAndOptions(array $published, array $input): array {
+		$label = trim((string)($input['label'] ?? ''));
 		if ($label !== '') {
 			$published['label'] = $label;
 		}
@@ -237,7 +250,7 @@ class LifecycleEdgeVerdicts {
 		}
 
 		return $published;
-	}//end publishedShape()
+	}//end withLabelAndOptions()
 
 	/**
 	 * The usable options of an answered input, each labelled by its value when it has no label.

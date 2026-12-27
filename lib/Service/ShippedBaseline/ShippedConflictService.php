@@ -45,13 +45,13 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @param SchemaMapperInterface     $schemas   Reads and writes the schema.
 	 * @param ShippedBaselineStore      $baselines The baseline and the pending conflicts.
-	 * @param ShippedConfigurationGuard $guard     Puts the decision on the trail.
+	 * @param ShippedAuditTrail         $trail     Puts the decision on the trail.
 	 * @param IUserSession              $session   Who is deciding.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ShippedBaselineStore $baselines,
-		private readonly ShippedConfigurationGuard $guard,
+		private readonly ShippedAuditTrail $trail,
 		private readonly IUserSession $session,
 	) {
 	}//end __construct()
@@ -105,7 +105,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 		$leaf = new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: ($conflict['shipped'] ?? null));
 		$from = $this->applyLeaf(entity: $entity, leaf: $leaf);
 		$this->settle(slug: $outcome['schema'], leaf: $leaf, record: (array)$record);
-		$this->guard->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $path, from: $from, to: $leaf->to));
+		$this->trail->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $path, from: $from, to: $leaf->to));
 
 		return array_merge($outcome, ['applied' => true, 'from' => $from, 'to' => $leaf->to]);
 	}//end accept()

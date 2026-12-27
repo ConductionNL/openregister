@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectRoute;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\File\FetchedFile;
@@ -218,7 +219,7 @@ class FilesControllerUnrunBranchesTest extends TestCase {
 		$office = $this->createMock(OfficeSessionService::class);
 		$office->expects($this->once())
 			->method('officePageUrl')
-			->with('reg', 'schema', 'obj-1', 5, 'text/plain')
+			->with(new OfficeFileAddress(register: 'reg', schema: 'schema', objectId: 'obj-1', fileId: 5), 'text/plain')
 			->willReturn('/office/5');
 
 		$page = $this->call(

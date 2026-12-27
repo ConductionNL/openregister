@@ -26,8 +26,6 @@
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use DateInterval;
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -66,6 +64,8 @@ use Psr\Log\LoggerInterface;
  * @version GIT: <git_id>
  *
  * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	/**
@@ -75,7 +75,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @var string Cache table name
 	 */
-	private const CACHE_TABLE = 'openregister_schema_cache';
+	private const CACHE_TABLE = SchemaCacheTable::TABLE;
 
 	/**
 	 * Default cache TTL in seconds
@@ -85,17 +85,6 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 * @var int Default cache TTL in seconds (3600 = 1 hour)
 	 */
 	private const DEFAULT_TTL = 3600;
-
-	/**
-	 * Maximum cache TTL for office environments
-	 *
-	 * Maximum time-to-live for cached schema data (8 hours in seconds).
-	 * This prevents indefinite cache buildup while maintaining performance
-	 * during business hours.
-	 *
-	 * @var int Maximum cache TTL in seconds (28800 = 8 hours)
-	 */
-	private const MAX_CACHE_TTL = 28800;
 
 	/**
 	 * Cache key for schema object data
@@ -136,6 +125,20 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	private static array $memoryCache = [];
 
 	/**
+	 * The rows of the cache table.
+	 *
+	 * @var SchemaCacheTable
+	 */
+	private readonly SchemaCacheTable $table;
+
+	/**
+	 * The cached form of a schema.
+	 *
+	 * @var SchemaCacheCodec
+	 */
+	private readonly SchemaCacheCodec $codec;
+
+	/**
 	 * Constructor
 	 *
 	 * Initializes handler with database connection, schema mapper, and logger
@@ -152,6 +155,8 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->table = new SchemaCacheTable(db: $db);
+		$this->codec = new SchemaCacheCodec();
 	}//end __construct()
 
 	/**
@@ -193,7 +198,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 */
 	private function schemaFromDatabaseCache(int $schemaId, string $cacheKey): ?Schema {
-		$cachedData = $this->getCachedData(schemaId: $schemaId, cacheKey: self::CACHE_KEY_SCHEMA);
+		$cachedData = $this->table->read(slot: new SchemaCacheSlot(schemaId: $schemaId, cacheKey: self::CACHE_KEY_SCHEMA));
 		if ($cachedData === null) {
 			return null;
 		}
@@ -305,10 +310,10 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 */
 	public function cacheSchema(Schema $schema, int $ttl = self::DEFAULT_TTL): void {
 		$schemaId = $schema->getId();
-		$schemaData = $this->serializeSchemaForCache(schema: $schema);
+		$schemaData = $this->codec->encode(schema: $schema);
 
 		$slot = new SchemaCacheSlot(schemaId: $schemaId, cacheKey: self::CACHE_KEY_SCHEMA);
-		$this->setCachedData(row: $this->cacheRow(slot: $slot, data: $schemaData), ttl: $ttl);
+		$this->table->write(slot: $slot, data: $schemaData, ttl: $ttl);
 
 		// Store in memory cache.
 		$cacheKey = $this->buildCacheKey(schemaId: $schemaId, cacheKey: self::CACHE_KEY_SCHEMA);
@@ -334,7 +339,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	public function cacheSchemaConfiguration(Schema $schema, int $ttl = self::DEFAULT_TTL): void {
 		$configuration = $schema->getConfiguration();
 		$slot          = new SchemaCacheSlot(schemaId: $schema->getId(), cacheKey: self::CACHE_KEY_CONFIGURATION);
-		$this->setCachedData(row: $this->cacheRow(slot: $slot, data: $configuration), ttl: $ttl);
+		$this->table->write(slot: $slot, data: $configuration, ttl: $ttl);
 	}//end cacheSchemaConfiguration()
 
 	/**
@@ -352,7 +357,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	public function cacheSchemaProperties(Schema $schema, int $ttl = self::DEFAULT_TTL): void {
 		$properties = $schema->getProperties();
 		$slot       = new SchemaCacheSlot(schemaId: $schema->getId(), cacheKey: self::CACHE_KEY_PROPERTIES);
-		$this->setCachedData(row: $this->cacheRow(slot: $slot, data: $properties), ttl: $ttl);
+		$this->table->write(slot: $slot, data: $properties, ttl: $ttl);
 	}//end cacheSchemaProperties()
 
 	/**
@@ -522,12 +527,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	public function cleanExpiredEntries(): int {
 		$startTime = microtime(true);
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::CACHE_TABLE)
-			->where($qb->expr()->isNotNull('expires'))
-			->andWhere($qb->expr()->lt('expires', $qb->createNamedParameter(new DateTime(), 'datetime')));
-
-		$deletedCount  = $qb->executeStatement();
+		$deletedCount  = $this->table->deleteExpired();
 		$executionTime = $this->elapsedSince(startTime: $startTime);
 
 		if ($deletedCount > 0) {
@@ -550,7 +550,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	#[\Override]
 	public function getCacheStatistics(): array {
 		$startTime = microtime(true);
-		$result    = $this->countRows();
+		$result    = $this->table->count();
 		$queryTime = $this->elapsedSince(startTime: $startTime);
 
 		return [
@@ -562,22 +562,6 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 			'timestamp'         => time(),
 		];
 	}//end getCacheStatistics()
-
-	/**
-	 * How many cache rows there are, and how many of them expire.
-	 *
-	 * @return mixed The `total_entries` and `entries_with_ttl` row.
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs.
-	 */
-	private function countRows(): mixed {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('id', 'total_entries'))
-			->addSelect($qb->func()->count('expires', 'entries_with_ttl'))
-			->from(self::CACHE_TABLE);
-
-		return $qb->executeQuery()->fetch();
-	}//end countRows()
 
 	/**
 	 * Build cache key for a schema and cache type
@@ -627,253 +611,16 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	}//end schemaContext()
 
 	/**
-	 * Get cached data from database
-	 *
-	 * @param int $schemaId The schema ID
-	 * @param string $cacheKey The cache key type
-	 *
-	 * @return mixed|null The cached data or null if not found/expired
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 */
-	private function getCachedData(int $schemaId, string $cacheKey): mixed {
-		$result = $this->fetchCacheRow(schemaId: $schemaId, cacheKey: $cacheKey);
-		if ($result === false || $result === null) {
-			return null;
-		}
-
-		// Check if expired.
-		if ($result['expires'] !== null && new DateTime($result['expires']) <= new DateTime()) {
-			// Cache expired, remove it.
-			$this->removeCachedData(schemaId: $schemaId, cacheKey: $cacheKey);
-			return null;
-		}
-
-		return json_decode($result['cache_data'], true);
-	}//end getCachedData()
-
-	/**
-	 * The stored row of one schema and cache key.
-	 *
-	 * @param int    $schemaId The schema ID.
-	 * @param string $cacheKey The cache key type.
-	 *
-	 * @return mixed The `cache_data` and `expires` row, or false/null when there is none.
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 */
-	private function fetchCacheRow(int $schemaId, string $cacheKey): mixed {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('cache_data', 'expires')
-			->from(self::CACHE_TABLE)
-			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId)))
-			->andWhere($qb->expr()->eq('cache_key', $qb->createNamedParameter($cacheKey)));
-
-		return $qb->executeQuery()->fetch();
-	}//end fetchCacheRow()
-
-	/**
-	 * The row that holds one piece of cached data, stamped with the time of writing.
-	 *
-	 * @param SchemaCacheSlot $slot The schema and cache key the data is cached under.
-	 * @param mixed           $data The data to cache.
-	 *
-	 * @return array<string, mixed> The row: schema_id, cache_key, cache_data and now.
-	 */
-	private function cacheRow(SchemaCacheSlot $slot, mixed $data): array {
-		return [
-			'schema_id'  => $slot->schemaId,
-			'cache_key'  => $slot->cacheKey,
-			'cache_data' => json_encode($data),
-			'now'        => new DateTime(),
-		];
-	}//end cacheRow()
-
-	/**
-	 * Set cached data in database
-	 *
-	 * @param array<string, mixed> $row The row from cacheRow().
-	 * @param int                  $ttl Cache TTL in seconds
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Database upsert logic with conditional insert/update
-	 * Insert alternative when update returns zero rows
-	 */
-	private function setCachedData(array $row, int $ttl): void {
-		// Enforce maximum cache TTL for office environments.
-		$row['expires'] = $this->expiresAt(now: $row['now'], ttl: min($ttl, self::MAX_CACHE_TTL));
-
-		// First, try to update existing record; if no rows updated, insert new record.
-		if ($this->updateCacheRow(row: $row) === 0) {
-			$this->insertCacheRow(row: $row);
-		}
-	}//end setCachedData()
-
-	/**
-	 * When an entry written now expires.
-	 *
-	 * @param DateTime $now The write time.
-	 * @param int      $ttl The TTL in seconds; 0 or less never expires.
-	 *
-	 * @return DateTime|null The expiry, or null for none.
-	 */
-	private function expiresAt(DateTime $now, int $ttl): ?DateTime {
-		if ($ttl <= 0) {
-			return null;
-		}
-
-		return (clone $now)->add(new DateInterval("PT{$ttl}S"));
-	}//end expiresAt()
-
-	/**
-	 * Update the cache row of one schema and key.
-	 *
-	 * @param array{schema_id: int, cache_key: string, cache_data: string|false, now: DateTime, expires: DateTime|null} $row The row.
-	 *
-	 * @return int The number of rows updated.
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 */
-	private function updateCacheRow(array $row): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update(self::CACHE_TABLE)
-			->set('cache_data', $qb->createNamedParameter($row['cache_data']))
-			->set('updated', $qb->createNamedParameter($row['now'], 'datetime'))
-			->set('expires', $qb->createNamedParameter($row['expires'], 'datetime'))
-			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($row['schema_id'])))
-			->andWhere($qb->expr()->eq('cache_key', $qb->createNamedParameter($row['cache_key'])));
-
-		return $qb->executeStatement();
-	}//end updateCacheRow()
-
-	/**
-	 * Insert the cache row of one schema and key.
-	 *
-	 * @param array{schema_id: int, cache_key: string, cache_data: string|false, now: DateTime, expires: DateTime|null} $row The row.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 */
-	private function insertCacheRow(array $row): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert(self::CACHE_TABLE)
-			->values(
-				values: [
-					'schema_id'  => $qb->createNamedParameter($row['schema_id']),
-					'cache_key'  => $qb->createNamedParameter($row['cache_key']),
-					'cache_data' => $qb->createNamedParameter($row['cache_data']),
-					'created'    => $qb->createNamedParameter($row['now'], 'datetime'),
-					'updated'    => $qb->createNamedParameter($row['now'], 'datetime'),
-					'expires'    => $qb->createNamedParameter($row['expires'], 'datetime'),
-				]
-			);
-		$qb->executeStatement();
-	}//end insertCacheRow()
-
-	/**
-	 * Remove cached data from database
-	 *
-	 * @param int $schemaId The schema ID
-	 * @param string $cacheKey The cache key type
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 */
-	private function removeCachedData(int $schemaId, string $cacheKey): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::CACHE_TABLE)
-			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId)))
-			->andWhere($qb->expr()->eq('cache_key', $qb->createNamedParameter($cacheKey)));
-		$qb->executeStatement();
-	}//end removeCachedData()
-
-	/**
-	 * Serialize schema object for caching
-	 *
-	 * @param Schema $schema The schema to serialize
-	 *
-	 * @return (array|int|mixed|null|string)[] Serialized schema data
-	 *
-	 * @psalm-return array{
-	 *     id: int,
-	 *     uuid: null|string,
-	 *     title: null|string,
-	 *     version: null|string,
-	 *     description: null|string,
-	 *     summary: null|string,
-	 *     required: array|null,
-	 *     properties: array|null,
-	 *     archive: array|null,
-	 *     configuration: array|null,
-	 *     source: null|string,
-	 *     organisation: null|string,
-	 *     owner: null|string,
-	 *     created: null|string,
-	 *     updated: null|string
-	 * }
-	 */
-	private function serializeSchemaForCache(Schema $schema): array {
-		// Only fields Schema actually declares. `tags` and `register` used to
-		// be read here and neither is a property of Schema, so both calls fell
-		// through Entity::__call into "is not a valid attribute" and every
-		// cache write threw. The test could not see it: its Schema double
-		// declared both with addMethods(), which invents the accessor on the
-		// mock instead of consulting the class.
-		return array_merge(
-			[
-				'id'          => $schema->getId(),
-				'uuid'        => $schema->getUuid(),
-				'title'       => $schema->getTitle(),
-				'version'     => $schema->getVersion(),
-				'description' => $schema->getDescription(),
-				'summary'     => $schema->getSummary(),
-			],
-			$this->serializeSchemaBody(schema: $schema)
-		);
-	}//end serializeSchemaForCache()
-
-	/**
-	 * The cached fields of a schema after its identity and texts.
-	 *
-	 * @param Schema $schema The schema to serialize.
-	 *
-	 * @return array<string, mixed> The fields, in cache order.
-	 */
-	private function serializeSchemaBody(Schema $schema): array {
-		return [
-			'required'      => $schema->getRequired(),
-			'properties'    => $schema->getProperties(),
-			'archive'       => $schema->getArchive(),
-			'configuration' => $schema->getConfiguration(),
-			'source'        => $schema->getSource(),
-			'organisation'  => $schema->getOrganisation(),
-			'owner'         => $schema->getOwner(),
-			'created'       => $schema->getCreated()?->format('Y-m-d H:i:s'),
-			'updated'       => $schema->getUpdated()?->format('Y-m-d H:i:s'),
-		];
-	}//end serializeSchemaBody()
-
-	/**
 	 * Reconstruct schema object from cached data
 	 *
 	 * @param array<string, mixed> $cachedData The cached schema data
 	 *
 	 * @return Schema|null The reconstructed schema or null if reconstruction fails
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple property assignments from cache data
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Multiple conditional property assignments
 	 */
 	private function reconstructSchemaFromCache(array $cachedData): ?Schema {
 		try {
-			$schema = new Schema();
-			$this->applyCachedFields(schema: $schema, cachedData: $cachedData);
-			$this->applyCachedDates(schema: $schema, cachedData: $cachedData);
-			return $schema;
+			return $this->codec->decode(cachedData: $cachedData);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[SchemaCacheHandler] Failed to reconstruct schema from cache',
@@ -882,50 +629,4 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 			return null;
 		}
 	}//end reconstructSchemaFromCache()
-
-	/**
-	 * Set the scalar and array fields of a cached schema.
-	 *
-	 * @param Schema               $schema     The schema being rebuilt.
-	 * @param array<string, mixed> $cachedData The cached schema data.
-	 *
-	 * @return void
-	 */
-	private function applyCachedFields(Schema $schema, array $cachedData): void {
-		$schema->setId($cachedData['id']);
-			$schema->setUuid($cachedData['uuid']);
-			$schema->setTitle($cachedData['title']);
-			$schema->setVersion($cachedData['version']);
-			$schema->setDescription($cachedData['description']);
-			$schema->setSummary($cachedData['summary']);
-			$schema->setRequired($cachedData['required']);
-			$schema->setProperties($cachedData['properties']);
-			$schema->setArchive($cachedData['archive']);
-			$schema->setConfiguration($cachedData['configuration']);
-			$schema->setSource($cachedData['source']);
-			$schema->setOrganisation($cachedData['organisation']);
-			$schema->setOwner($cachedData['owner']);
-	}//end applyCachedFields()
-
-	/**
-	 * Set the created and updated dates of a cached schema, when the cache holds them.
-	 *
-	 * @param Schema               $schema     The schema being rebuilt.
-	 * @param array<string, mixed> $cachedData The cached schema data.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When a cached date does not parse.
-	 */
-	private function applyCachedDates(Schema $schema, array $cachedData): void {
-		$createdValue = $cachedData['created'] ?? null;
-		if ($createdValue !== null && $createdValue !== '') {
-			$schema->setCreated(new DateTime($createdValue));
-		}
-
-		$updatedValue = $cachedData['updated'] ?? null;
-		if ($updatedValue !== null && $updatedValue !== '') {
-			$schema->setUpdated(new DateTime($cachedData['updated']));
-		}
-	}//end applyCachedDates()
 }//end class

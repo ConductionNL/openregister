@@ -40,6 +40,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 #[CoversClass(ReferrerRecipients::class)]
 #[CoversClass(NotificationRecipientResolver::class)]
@@ -106,10 +108,10 @@ class NotificationRecipientResolverReferrersTest extends TestCase {
 		});
 
 		$relations = $this->createMock(MagicRelationReaderInterface::class);
-		$relations->method('findByRelationBatchInSchema')->willReturnCallback(
-			function (array $uuids, int $schemaId, int $registerId, string $fieldName) use ($rowsByUuid): array {
-				$this->asked[] = [$uuids, $schemaId, $registerId, $fieldName];
-				return ($rowsByUuid[$uuids[0]] ?? []);
+		$relations->method('findByRelationBatchIn')->willReturnCallback(
+			function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($rowsByUuid): array {
+				$this->asked[] = [$lookup->uuids, $ref->schema, $ref->register, $lookup->fieldName];
+				return ($rowsByUuid[$lookup->uuids[0]] ?? []);
 			}
 		);
 
