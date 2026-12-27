@@ -1566,13 +1566,11 @@ class ObjectsController extends Controller implements
 		SyncWatermark $watermark,
 		ObjectOperationsInterface $objectService
 	): JSONResponse|StreamedTextResponse {
-		$params = $this->request->getParams();
-
 		// A field term (`behandelaar:me`) is resolved against this schema's
 		// property names while the query is built; an ambiguous or misplaced
 		// one is refused the way a malformed term is.
 		try {
-			if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+			if (ListingSyncParams::wantsJsonLines(params: $this->request->getParams()) === true) {
 				return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
 			}
 
@@ -1581,14 +1579,26 @@ class ObjectsController extends Controller implements
 			return $this->searchSyntaxRefusal(exception: $exception);
 		}
 
+		return $this->stampedListingPage(page: $page, watermark: $watermark);
+	}//end listingResponse()
+
+	/**
+	 * The listing page with its sync watermark, its next cursor when it pages by cursor, and the former-slug signal.
+	 *
+	 * @param JSONResponse  $page      The listing page.
+	 * @param SyncWatermark $watermark Taken before the query ran.
+	 *
+	 * @return JSONResponse
+	 */
+	private function stampedListingPage(JSONResponse $page, SyncWatermark $watermark): JSONResponse {
 		$response = $watermark->stamp(response: $page);
-		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
+		if (ListingSyncParams::pagesByCursor(params: $this->request->getParams()) === true) {
 			$response = $this->withNextCursor(response: $response);
 		}
 
 		// A schema named by a slug it has since given up still answers, and says where to go.
 		return FormerSlugSignal::apply(response: $response, headers: $this->formerSlugHeaders);
-	}//end listingResponse()
+	}//end stampedListingPage()
 
 	/**
 	 * Refuse a search the index cannot answer truthfully.
@@ -5875,19 +5885,13 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	public function canDelete(
-		string $id,
-		string $register,
-		string $schema,
-		ObjectHandlerAccessInterface $objectService,
-	): JSONResponse {
+	public function canDelete(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		try {
 			$objectService->setRegister(register: $register);
 			$objectService->setSchema(schema: $schema);
 
-			return $this->deletionAnalysisResponse(
-				route: new ObjectDeleteRoute(id: $id, register: $register, schema: $schema, objectService: $objectService)
-			);
+			$route = new ObjectDeleteRoute(id: $id, register: $register, schema: $schema, objectService: $objectService);
+			return $this->deletionAnalysisResponse(route: $route);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $exception) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {
@@ -7703,19 +7707,13 @@ class ObjectsController extends Controller implements
 	 */
 	public function validate(): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'error' => 'Validating every object of a schema is for administrators.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::refusedValidation(error: 'Validating every object of a schema is for administrators.', status: Http::STATUS_FORBIDDEN);
 		}
 
 		try {
 			$window = new ValidationWindow(request: $this->request);
 			if ($window->isComplete() === false) {
-				return new JSONResponse(
-					data: ['success' => false, 'error' => 'Register and schema parameters are required'],
-					statusCode: 400
-				);
+				return self::refusedValidation(error: 'Register and schema parameters are required', status: 400);
 			}
 
 			return $this->validationResponse(window: $window, result: $this->validatedChunk(window: $window));
@@ -7723,6 +7721,18 @@ class ObjectsController extends Controller implements
 			return $this->validationFailureResponse(failure: $e);
 		}
 	}//end validate()
+
+	/**
+	 * The refusal of a bulk validation, in the `{success: false, error}` shape its client reads.
+	 *
+	 * @param string $error  Why it was refused.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function refusedValidation(string $error, int $status): JSONResponse {
+		return new JSONResponse(data: ['success' => false, 'error' => $error], statusCode: $status);
+	}//end refusedValidation()
 
 	/**
 	 * Validate and save one chunk of a schema's objects, logging start and end.
