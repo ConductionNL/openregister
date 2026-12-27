@@ -1,0 +1,135 @@
+<?php
+
+/**
+ * Purge one soft-deleted object whose recovery window has run out
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Deletion
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Deletion;
+
+use DateTimeImmutable;
+use Exception;
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ChangeWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+
+/**
+ * The purge of one expired row, in the order `deleted#destroy` uses: ask the
+ * destruction refusals (destroy right, retention clocks, legal hold), carry
+ * out the declared scope, write the destruction record, write the
+ * `system.purge` audit row, and only then delete the row. A crash after the
+ * records leaves an over-recorded purge, never an unrecorded one.
+ *
+ * A refused row stays where it is and is reported; the purge never skips it
+ * silently.
+ *
+ * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+ */
+class ExpiredDeletionPurge {
+	/**
+	 * The audit action a purged object's row carries.
+	 */
+	public const AUDIT_ACTION = 'system.purge';
+
+	/**
+	 * The rule a purge's destruction record names.
+	 */
+	public const DESTRUCTION_RULE = 'retention-purge';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectDestructionInterface $destruction The refusals, the scope and the destruction record.
+	 * @param ChangeWriterInterface      $auditTrail  Writes the system.purge row.
+	 * @param MagicMapper                $objects     Deletes the row.
+	 */
+	public function __construct(
+		private readonly ObjectDestructionInterface $destruction,
+		private readonly ChangeWriterInterface $auditTrail,
+		private readonly MagicMapper $objects,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether a soft-deleted row's purge date has passed.
+	 *
+	 * @param ObjectEntity      $object The row.
+	 * @param DateTimeImmutable $now    The moment of the sweep.
+	 *
+	 * @return bool False for a live row, a row without a purge date, or one whose date is unreadable or still ahead.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+	 */
+	public function isDue(ObjectEntity $object, DateTimeImmutable $now): bool {
+		$purgeDate = ($object->getDeleted()['purgeDate'] ?? null);
+		if (is_string($purgeDate) === false || $purgeDate === '') {
+			return false;
+		}
+
+		try {
+			return new DateTimeImmutable($purgeDate) <= $now;
+		} catch (Exception) {
+			return false;
+		}
+	}//end isDue()
+
+	/**
+	 * Purge one row when it is due and nothing refuses it.
+	 *
+	 * @param ObjectEntity      $object The soft-deleted row.
+	 * @param Schema|null       $schema Its schema, when it resolves.
+	 * @param DateTimeImmutable $now    The moment of the sweep.
+	 *
+	 * @return string `purged`, `not-due`, or `refused: <reason>`.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+	 */
+	public function purge(ObjectEntity $object, ?Schema $schema, DateTimeImmutable $now): string {
+		if ($this->isDue(object: $object, now: $now) === false) {
+			return 'not-due';
+		}
+
+		$refusal = $this->destruction->destructionRefusal(object: $object, schema: $schema);
+		if ($refusal !== null) {
+			return 'refused: ' . $refusal->getMessage();
+		}
+
+		try {
+			$scope = $this->destruction->destroyScope(object: $object, schema: $schema);
+			$this->destruction->recordDestruction(
+				command: new RecordDestructionCommand(
+					object: $object,
+					scope: $scope,
+					rule: self::DESTRUCTION_RULE,
+					context: ['purgeDate' => ($object->getDeleted()['purgeDate'] ?? null)]
+				)
+			);
+		} catch (DestructionRefusedException $e) {
+			return 'refused: ' . $e->getMessage();
+		}
+
+		$this->auditTrail->createAuditTrail(old: $object, new: null, action: self::AUDIT_ACTION);
+		$this->objects->delete($object);
+
+		return 'purged';
+	}//end purge()
+}//end class
