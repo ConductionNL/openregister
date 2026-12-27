@@ -35,7 +35,6 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
-use OCA\OpenRegister\Exception\FlowRunExpired;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use Psr\Container\ContainerInterface;
@@ -210,31 +209,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
 		return (new FlowStreamWalkFactory(streams: $this->stores->streams))->walkFor(pass: $pass, advance: $advance);
 	}//end streamWalkFor()
-
-	/**
-	 * Release the claims a failed walk still holds, so a pass that died inside
-	 * the engine does not leave its branches locked until the reaper's cutoff.
-	 * Best-effort: the run is being failed anyway, and the reaper remains the
-	 * backstop for a release that itself fails.
-	 *
-	 * @param FlowStreamWalk|null $walk The walk, when there was one.
-	 *
-	 * @return void
-	 */
-	private function releaseWalk(?FlowStreamWalk $walk): void {
-		if ($walk === null) {
-			return;
-		}
-
-		try {
-			$walk->finalize(enabled: false, forcedTerminal: FlowRun::STATUS_FAILED);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowRunService] Could not release a failed walk\'s claims; the reaper will',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $walk->run()->getUuid(), 'error' => $e->getMessage()]
-			);
-		}
-	}//end releaseWalk()
 
 	/**
 	 * Advance ONE stream of a run in the calling request, within a budget.
@@ -597,68 +571,13 @@ class FlowRunService implements FlowRunServiceInterface {
 			$result = $this->walk->engine->run(start: $begin->withStreams(streams: $walk), origin: $origin);
 		} catch (Throwable $e) {
 
-			$this->releaseWalk(walk: $walk);
-			return $this->failWalk(run: $run, error: $e);
+			$failure = new FlowWalkFailure(rows: $this->rows(), logger: $this->logger);
+			$failure->releaseWalk(walk: $walk);
+			return $failure->failWalk(run: $run, error: $e);
 		}//end try
 
 		return $this->resultWriter()->persist(run: $run, result: $result);
 	}//end walk()
-
-	/**
-	 * Fail a run whose walk threw: a run that stopped at its runtime ceiling is
-	 * logged as a warning, anything else as an error.
-	 *
-	 * The caller has already released the walk's claims.
-	 *
-	 * @param FlowRun   $run   The run.
-	 * @param Throwable $error What the walk threw.
-	 *
-	 * @return FlowRun The failed run.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function failWalk(FlowRun $run, Throwable $error): FlowRun {
-		if ($error instanceof FlowRunExpired) {
-			// The run stopped ITSELF at a checkpoint, having used its budget.
-			// Recorded as a first-class outcome rather than folded into the crash
-			// path below: nothing went wrong with the work, and the message has to
-			// say so or every timed-out import reads as a broken flow.
-			$this->logExpired(run: $run, error: $error);
-
-			return $this->rows()->failWith(run: $run, error: $error);
-		}
-
-		// The engine itself failing (rather than a step) is not something
-		// the run should be left `running` for — that status would make it
-		// look claimed by a worker forever.
-		$this->logger->error(
-			message: '[FlowRunService] Flow run failed outside the walk',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $run->getUuid(), 'error' => $error->getMessage()]
-		);
-
-		return $this->rows()->failWith(run: $run, error: $error);
-	}//end failWalk()
-
-	/**
-	 * Log a run that stopped at its runtime ceiling, as a warning.
-	 *
-	 * @param FlowRun        $run   The run.
-	 * @param FlowRunExpired $error The expiry.
-	 *
-	 * @return void
-	 */
-	private function logExpired(FlowRun $run, FlowRunExpired $error): void {
-		$this->logger->warning(
-			message: '[FlowRunService] Flow run stopped at its runtime ceiling',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $run->getUuid(),
-				'flow' => $run->getFlowId(),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logExpired()
 
 	/**
 	 * Mark a run as running, refreshing the subject's fields on a resumed run's items.
