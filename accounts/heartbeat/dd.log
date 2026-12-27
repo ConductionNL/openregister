@@ -1316,3 +1316,13 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T05:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:31:12Z dd-7 end ConductionNL/openregister#16958 two U06 PRs ready for review (#18357 four units, #18366 three units); reviews: openregister#17055 APPROVE, #17443 APPROVE, #17539 APPROVE, #17460 FIXED (id change logged), #17504 FIXED (ExampleSetLinkMint tests), #17533 FIXED (keywords ending in digits)
 - 2026-12-27T05:31:12Z dd-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#16958
+- 2026-12-27T05:34:58Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:42:07Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:49:00Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:49:32Z dd-8 end ConductionNL/openregister#16983 two coupling slices ready for review: #18401 (PdfTextReplacer) and #18470 (FilesRegistrar)
+- 2026-12-27T05:49:32Z dd-8 run-end 48m reason:other: 45 minutes used stories:ConductionNL/openregister#16983
+2026-12-27T06:00:39Z dd-1 end ConductionNL/openregister#16983 ObjectFilesArchiveController coupling 18 to 12 in #18484; conflict on #17813 resolved at 47779fdc
+- 2026-12-27T06:00:39Z dd-1 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#16982
+2026-12-27T06:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:06:39Z dd-2 end ConductionNL/openregister#17037 nine slice PRs into feature/test-coverage (#18454 #18457 #18460 #18463 #18465 #18468 #18471 #18474 #18478): every migration without a test now has one; Migration suite 1495 green together, full unit suite not finished within 9 min
+- 2026-12-27T06:06:39Z dd-2 run-end 45m reason:other: time used, all migration slices done stories:ConductionNL/openregister#17037
