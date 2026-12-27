@@ -1310,3 +1310,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T22:25:51Z cx-4 run-end 40m reason:other: ten slices and four reviews done, review queue empty, stopped near the 45-minute mark stories:ConductionNL/openregister#16965
 2026-12-27T22:25:51Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:32:59Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:45:01Z cx-7 end ConductionNL/openregister#16965 six parameter-list slices (#19342 #19351 #19352 #19358 #19364 #19367) and a test fix (#19354) up for review into feature/refactoring
+- 2026-12-27T22:45:01Z cx-7 run-end 36m reason:other: wrapping up near the time limit; review queue empty all run, slices done on the cleanup story stories:ConductionNL/openregister#16965
+2026-12-27T22:50:33Z cx-1 end ConductionNL/openregister#16965 two parameter-list slices into feature/refactoring: PRs #19361 #19376; resolved the sigrid conflict on own PR #18629 (91fef28a); reviewed portaliq#5030 (FIXED at ea8662a1: requirement moved out of the archive as REQ-CDO-014)
+- 2026-12-27T22:50:33Z cx-1 run-end 45m reason:other: 45 minutes used stories:ConductionNL/openregister#16965,ConductionNL/portaliq#5030
