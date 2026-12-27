@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ObjectFavouriteControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Db\Watcher;
@@ -123,22 +124,43 @@ class ObjectFavouriteController extends Controller {
 			return $object;
 		}
 
-		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
-			object: $object,
-			register: (string)$ref->register,
-			schema: (string)$ref->schema
-		));
-		$favourite = $this->endpoint->run(operation: $star, context: 'star');
+		$favourite = $this->endpoint->run(operation: fn (): Watcher => $this->starObject(object: $object, ref: $ref), context: 'star');
 		if ($favourite instanceof JSONResponse) {
 			return $favourite;
 		}
 
+		return $this->starredResponse(favourite: $favourite, ref: $ref);
+	}//end starForObject()
+
+	/**
+	 * Star the object for the current user, which also makes them watch it.
+	 *
+	 * @param ObjectEntity $object The resolved object.
+	 * @param ObjectRef    $ref    Its register, schema and id as addressed.
+	 *
+	 * @return Watcher The favourite.
+	 */
+	private function starObject(ObjectEntity $object, ObjectRef $ref): Watcher {
+		return $this->services->favourites->star(
+			target: new AddressedObject(object: $object, register: (string)$ref->register, schema: (string)$ref->schema)
+		);
+	}//end starObject()
+
+	/**
+	 * The answer to a star: the favourite, flagged as favourite and watching, with the deprecation headers.
+	 *
+	 * @param Watcher   $favourite The favourite.
+	 * @param ObjectRef $ref       The object as addressed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function starredResponse(Watcher $favourite, ObjectRef $ref): JSONResponse {
 		$body = array_merge($favourite->jsonSerialize(), ['favourite' => true, 'watching' => true]);
 		return $this->deprecated(
 			response: new JSONResponse($body),
 			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
 		);
-	}//end starForObject()
+	}//end starredResponse()
 
 	/**
 	 * Remove the calling user's star from an object.

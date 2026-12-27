@@ -157,16 +157,8 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		try {
-			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
-		} catch (ExampleSetException $e) {
-			$output->writeln('<error>'.$e->getMessage().'</error>');
-			return self::FAILURE;
-		}
-
-		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
-		if ($busy !== null) {
-			$output->writeln('<error>'.$busy.'</error>');
+		$plan = $this->planOrError(input: $input, output: $output);
+		if ($plan === null) {
 			return self::FAILURE;
 		}
 
@@ -180,6 +172,31 @@ class ExampleSetInstallCommand extends Command {
 
 		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
 	}//end execute()
+
+	/**
+	 * The named set's install plan, or null after writing why it cannot be installed now.
+	 *
+	 * @param InputInterface  $input  Console input, with the set.
+	 * @param OutputInterface $output Console output, for the error.
+	 *
+	 * @return array<string, mixed>|null The plan; null when the set is unknown or another admin action is busy.
+	 */
+	private function planOrError(InputInterface $input, OutputInterface $output): ?array {
+		try {
+			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
+		} catch (ExampleSetException $e) {
+			$output->writeln('<error>'.$e->getMessage().'</error>');
+			return null;
+		}
+
+		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
+		if ($busy !== null) {
+			$output->writeln('<error>'.$busy.'</error>');
+			return null;
+		}
+
+		return $plan;
+	}//end planOrError()
 
 	/**
 	 * Name the set and the apps its fragments come from, and each app skipped because it is not enabled.
