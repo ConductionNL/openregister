@@ -31,6 +31,8 @@
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
@@ -42,8 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -295,9 +296,9 @@ class ImportHandler {
 	/**
 	 * Mapping mapper instance for handling mapping operations.
 	 *
-	 * @var MappingMapperInterface The mapping mapper instance.
+	 * @var MappingImportStoreInterface The mapping mapper instance.
 	 */
-	private readonly MappingMapperInterface $mappingMapper;
+	private readonly MappingImportStoreInterface $mappingMapper;
 
 	/**
 	 * OpenConnector configuration service for optional integration.
@@ -496,6 +497,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Finds the importing app's own schema by slug, made on first use.
+	 *
+	 * @var AppSchemaBySlug|null
+	 */
+	private ?AppSchemaBySlug $appSchemaBySlug = null;
+
+	/**
 	 * Finds the Configuration an app import updates.
 	 *
 	 * @var StoredAppConfiguration|null
@@ -568,6 +576,15 @@ class ImportHandler {
 		);
 		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $catalog, logger: $this->logger);
 	}//end externalSeedTarget()
+
+	/**
+	 * The AppSchemaBySlug, made on first use.
+	 *
+	 * @return AppSchemaBySlug
+	 */
+	private function appSchemaBySlug(): AppSchemaBySlug {
+		return $this->appSchemaBySlug ??= new AppSchemaBySlug(schemaMapper: $this->schemaMapper, logger: $this->logger);
+	}//end appSchemaBySlug()
 
 	/**
 	 * The StoredAppConfiguration, made on first use.
@@ -892,30 +909,43 @@ class ImportHandler {
 		}
 
 		$this->groupProvisioner->provision(groups: $declared, declaredBy: ($appId ?? 'unknown'));
-		$this->recordDeclaredGroups(declared: $declared, appId: $appId, data: $data);
+		if ($appId === null) {
+			return;
+		}
+
+		$this->recordDeclaredGroups(appId: $appId, declared: $declared);
+		$this->recordDeclaredGroupRights(appId: $appId, data: $data);
 	}//end provisionGroupsOf()
 
 	/**
-	 * Persist an app's declared groups and the rights it gives them, so the reconciler can restore both later.
+	 * Persist an app's declared groups, so the reconciler can restore them later.
 	 *
-	 * @param string[]             $declared The declared group ids.
-	 * @param string|null          $appId    The declaring app id; nothing is recorded without one.
-	 * @param array<string, mixed> $data     The decoded configuration document.
+	 * @param string   $appId    The declaring app id.
+	 * @param string[] $declared The declared group ids.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
-	private function recordDeclaredGroups(array $declared, ?string $appId, array $data): void {
-		if ($appId === null) {
-			return;
-		}
-
+	private function recordDeclaredGroups(string $appId, array $declared): void {
 		$this->appConfig->setValueString(
 			'openregister',
 			"declared_groups_{$appId}",
 			json_encode(array_values($declared))
 		);
+	}//end recordDeclaredGroups()
+
+	/**
+	 * Persist the rights an app's configuration gives its declared groups, when rights are tracked.
+	 *
+	 * @param string               $appId The declaring app id.
+	 * @param array<string, mixed> $data  The decoded configuration document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 */
+	private function recordDeclaredGroupRights(string $appId, array $data): void {
 		if ($this->declaredGroupRights === null) {
 			return;
 		}
@@ -925,7 +955,7 @@ class ImportHandler {
 			DeclaredGroupRightsInterface::PREFIX . $appId,
 			json_encode($this->declaredGroupRights->fromDocument(document: $data))
 		);
-	}//end recordDeclaredGroups()
+	}//end recordDeclaredGroupRights()
 
 	/**
 	 * Resolve the acting user for import-time object/folder operations.
@@ -1357,13 +1387,13 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map, configuration, version and force flag.
 	 * @param array     $data The mapping data from the JSON config.
 	 *
-	 * @return Mapping|null The imported mapping entity or null if skipped.
+	 * @return (Entity&JsonSerializable)|null The imported mapping entity or null if skipped.
 	 *
 	 * @throws Exception If import fails.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function importMapping(ImportRun $run, array $data): ?Mapping {
+	private function importMapping(ImportRun $run, array $data): (Entity&JsonSerializable)|null {
 		$slug = $this->importedMappingSlug(data: $data);
 		if ($slug === null) {
 			return null;
@@ -1383,14 +1413,14 @@ class ImportHandler {
 	 * An existing mapping, updated from the import unless it is current and the import is not forced.
 	 *
 	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Mapping   $existing The stored mapping.
+	 * @param Entity&JsonSerializable $existing The stored mapping.
 	 * @param array     $data     The mapping data with the run's defaults.
 	 *
-	 * @return Mapping
+	 * @return Entity&JsonSerializable
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function updatedMapping(ImportRun $run, Mapping $existing, array $data): Mapping {
+	private function updatedMapping(ImportRun $run, Entity&JsonSerializable $existing, array $data): Entity&JsonSerializable {
 		// Version check: only update if imported version is higher.
 		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
 			return $existing;
@@ -1443,9 +1473,9 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map.
 	 * @param string    $slug The mapping's slug (or name).
 	 *
-	 * @return Mapping|null
+	 * @return (Entity&JsonSerializable)|null
 	 */
-	private function existingMappingFor(ImportRun $run, string $slug): ?Mapping {
+	private function existingMappingFor(ImportRun $run, string $slug): (Entity&JsonSerializable)|null {
 		if (isset($run->slugsAndIdsMap[$slug]) === false) {
 			return null;
 		}
@@ -1469,15 +1499,15 @@ class ImportHandler {
 	/**
 	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
 	 *
-	 * @param Mapping $existing The stored mapping.
+	 * @param Entity&JsonSerializable $existing The stored mapping.
 	 * @param array   $data     The imported mapping data, its version settled.
 	 *
 	 * @return bool
 	 */
-	private function mappingIsCurrent(Mapping $existing, array $data): bool {
+	private function mappingIsCurrent(Entity&JsonSerializable $existing, array $data): bool {
 		$slug            = $data['slug'] ?? $data['name'];
 		$importedVersion = $data['version'];
-		$existingVersion = $existing->getVersion() ?? '0.0.0';
+		$existingVersion = ($existing->jsonSerialize()['version'] ?? null) ?? '0.0.0';
 
 		if (version_compare($importedVersion, $existingVersion, '<=') === false) {
 			return false;
@@ -1530,7 +1560,7 @@ class ImportHandler {
 
 		$appId = $lookup->options->appId;
 		if ($appId !== null && $appId !== '') {
-			return $this->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
+			return $this->appSchemaBySlug()->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
 		}
 
 		return $this->resolveSchemaGlobally(data: $lookup->data, options: $lookup->options);
@@ -1719,77 +1749,6 @@ class ImportHandler {
 
 		return $best;
 	}//end newerSchema()
-
-	/**
-	 * Application-scoped fallback: resolve via
-	 * `SchemaMapper::findByApplicationAndSlug()`. Used only when the caller
-	 * has no register context for this slug (see
-	 * {@see resolveExistingSchemaForImport()}).
-	 *
-	 * @param array $data The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The app-owned schema, or null (create a new one).
-	 */
-	private function resolveSchemaByApplication(array $data, string $appId): ?Schema {
-		$existingSchema = $this->schemaMapper->findByApplicationAndSlug(slug: $data['slug'], application: $appId);
-		if ($existingSchema !== null) {
-			return $existingSchema;
-		}
-
-		$this->warnIfSlugOwnedByAnotherApp(data: $data, appId: $appId);
-		return null;
-	}//end resolveSchemaByApplication()
-
-	/**
-	 * Visibility: if the importing app owns none but a DIFFERENT app already owns the slug,
-	 * surface the collision instead of silently forking. The caller still (correctly) creates its own schema.
-	 *
-	 * @param array  $data  The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return void
-	 */
-	private function warnIfSlugOwnedByAnotherApp(array $data, string $appId): void {
-		$foreignApp = $this->owningAppOfSlug(slug: $data['slug']);
-		if ($foreignApp !== null && $foreignApp !== '' && $foreignApp !== $appId) {
-			$this->logger->warning(
-				message: sprintf(
-					"[ImportHandler] Schema slug '%s' is already owned by app '%s'; "
-					. "app '%s' will create its OWN schema to avoid a cross-app collision.",
-					$data['slug'],
-					$foreignApp,
-					$appId
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $data['slug']]
-			);
-		}
-	}//end warnIfSlugOwnedByAnotherApp()
-
-	/**
-	 * The app owning the pre-existing schema with a slug; null when it has none or there is no unambiguous row.
-	 *
-	 * @param mixed $slug The schema slug.
-	 *
-	 * @return string|null The owning app.
-	 */
-	private function owningAppOfSlug(mixed $slug): ?string {
-		try {
-			// Stays global: a diagnostic on the app-scoped path, reached only when the import has no register
-			// schema ids.
-			return $this->schemaMapper->find($slug, _multitenancy: false)->getApplication();
-		} catch (\Throwable $ignore) {
-			// No pre-existing schema (or ambiguous) — nothing to warn about.
-			$this->logger->debug(
-				message: '[ImportHandler] No unambiguous pre-existing schema to check the owning app of',
-				context: [
-					'slug' => $slug,
-					'exception' => $ignore->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end owningAppOfSlug()
 
 	/**
 	 * Historical global (organisation-scoped) fallback: resolve via
@@ -2579,7 +2538,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array,
@@ -4697,7 +4656,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array
@@ -5091,7 +5050,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array

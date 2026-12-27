@@ -103,7 +103,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\FileUpload
  * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
  * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
- * @uses \OCA\OpenRegister\Support\ContentDisposition
+ * @uses \OCA\OpenRegister\Files\Service\File\ContentDisposition
  * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses \OCA\OpenRegister\Service\File\FileOverwrite
