@@ -25,7 +25,6 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -63,7 +62,6 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ElevationAttributionInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
-use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowNamingDocumentsInterface;
@@ -113,7 +111,6 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartySearchInterface;
 use OCA\OpenRegister\Service\Party\PartySearchService;
-use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
 use OCA\OpenRegister\Service\SequenceService;
 use OCA\OpenRegister\Service\SequenceServiceInterface;
@@ -121,10 +118,7 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
-use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
-use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
-use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaInterface;
@@ -253,10 +247,7 @@ final class FlowWiring {
 		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		self::registerLifecycleState(context: $context);
-		self::registerTaskServices(context: $context);
-
-		// The flow tasks the searcher would see in their inbox (flow-task-search-provider).
-		$context->registerSearchProvider(FlowTasksProvider::class);
+		(new FlowTaskWiring())->register(context: $context);
 	}//end register()
 
 	/**
@@ -419,35 +410,6 @@ final class FlowWiring {
 	}//end registerLifecycleState()
 
 	/**
-	 * Register the task services that are built by hand.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
-	 */
-	private static function registerTaskServices(IRegistrationContext $context): void {
-		// The task inbox and the portal party resolver read the object store
-		// through AbstractObjectMapper, which the autowirer cannot build (it is
-		// abstract) and would silently default to null: an inbox row without
-		// subject context, and a portal task that can match nobody. Both are
-		// wired to the MagicMapper explicitly for that reason.
-		$context->registerService(TaskInboxService::class, self::buildTaskInboxService(...));
-
-		$context->registerService(
-			PortalPartyResolver::class,
-			function (ContainerInterface $container) {
-				return new PortalPartyResolver(
-					objects: $container->get(ObjectReaderInterface::class)
-				);
-			}
-		);
-
-		$context->registerService(TaskService::class, self::buildTaskService(...));
-	}//end registerTaskServices()
-
-	/**
 	 * Build the AutoTransitionPass service.
 	 *
 	 * @param ContainerInterface $container The container.
@@ -460,95 +422,4 @@ final class FlowWiring {
 				logger: $container->get(LoggerInterface::class)
 			);
 	}//end buildAutoTransitionPass()
-
-	/**
-	 * Build the TaskInboxService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxService
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private static function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
-			return new TaskInboxService(
-				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapperInterface::class),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				subjects: self::buildTaskInboxSubjects(container: $container),
-				flags: self::buildTaskInboxRowFlags(container: $container)
-			);
-	}//end buildTaskInboxService()
-
-	/**
-	 * Build where the inbox reads a row's subject context and delivery state from.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxSubjectSources
-	 */
-	private static function buildTaskInboxSubjects(ContainerInterface $container): TaskInboxSubjectSources {
-			return new TaskInboxSubjectSources(
-				objects: $container->get(ObjectReaderInterface::class),
-				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
-				// Reads a located task's subject from its own table instead
-				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)
-			);
-	}//end buildTaskInboxSubjects()
-
-	/**
-	 * Build what answers the derived flags of an inbox row.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxRowFlags
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private static function buildTaskInboxRowFlags(ContainerInterface $container): TaskInboxRowFlags {
-			return new TaskInboxRowFlags(
-				// Answers which blockers are still open, for the derived
-				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
-				// Without it every row read blocked: false.
-				blockers: $container->get(\OCA\OpenRegister\Db\TaskBlockerMapperInterface::class),
-				// The per-row `can` list (record-tasks-tab D-4), asked of the
-				// same authorization service every verb's endpoint asks.
-				verbs: $container->get(\OCA\OpenRegister\Service\Task\TaskVerbList::class),
-				// Marks rows whose user assignee is away (assigneeAbsent,
-				// absentUntil), tasks-delegation-and-substitution task 3.4.
-				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
-			);
-	}//end buildTaskInboxRowFlags()
-
-	/**
-	 * Build the TaskService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskService
-	 */
-	private static function buildTaskService(ContainerInterface $container): TaskService {
-			// The write-back gate is resolved lazily and best-effort: without
-			// it a PROJECTED VTODO's update is refused (fail closed), and
-			// standalone VTODOs are unaffected either way.
-			$gate = null;
-			try {
-				$gate = $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
-			} catch (\Throwable $e) {
-				$container->get('Psr\Log\LoggerInterface')->debug(
-					'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
-				);
-			}
-
-			return new TaskService(
-				calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
-				userSession: $container->get('OCP\IUserSession'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				urlGenerator: $container->get('OCP\IURLGenerator'),
-				gate: $gate,
-				userManager: $container->get('OCP\IUserManager')
-			);
-	}//end buildTaskService()
 }//end class
