@@ -5628,6 +5628,8 @@ Controller/Support/EndpointsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations
+Controller/Support/ObjectIntegrationGuard.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
 Controller/Support/ContactLinkActions.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsServicesBuilder.php,,Controller,,,,,Integrations
@@ -6199,6 +6201,7 @@ Controller/Support/FlowWebhookTargets.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookRunning.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookControllerServices.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAdmission.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookCall.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookLiveTarget.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAnswers.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookQueueing.php,,Controller,,,,,Processes
