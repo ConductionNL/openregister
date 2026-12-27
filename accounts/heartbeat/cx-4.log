@@ -13,3 +13,4 @@
 - 2026-12-27T16:19:18Z cx-4 run-end 32m reason:other: time used stories:ConductionNL/openregister#17414,ConductionNL/openregister#18929,ConductionNL/openregister#18875,ConductionNL/openregister#17937,ConductionNL/openregister#18487
 2026-12-27T16:25:48Z cx-4 end after the early end line: FIXED #17924 (ce027e2a), #18165 (4ecd8bfa) and #18429 (ec487feb); approved #18943
 - 2026-12-27T16:25:48Z cx-4 run-end 39m reason:other: time used stories:ConductionNL/openregister#17414,ConductionNL/openregister#18929,ConductionNL/openregister#18875,ConductionNL/openregister#17937,ConductionNL/openregister#17924,ConductionNL/openregister#18165,ConductionNL/openregister#18429,ConductionNL/openregister#18943
+2026-12-27T18:47:19Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
