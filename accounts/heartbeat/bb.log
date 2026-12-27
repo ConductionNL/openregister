@@ -782,3 +782,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T12:07:35Z bb-7 note: correction to the end line, 18 reviews in all: 14 approved, 4 FIXED
 2026-12-27T12:09:32Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:12:37Z bb-8 end ConductionNL/.github#1174 tables#3424 prototype done (search index, aggregate and application rounds, tables#131 at 38051b3); tables#3423 path 3 started (tables#136, file column export fixed); reviewed hermiq#2794 #2800 #2801 #2802, integriq#5522, openregister#18748, humaniq#1861, filinq#3296
+- 2026-12-27T12:12:37Z bb-8 run-end 40m reason:other: run time used, claim kept on .github#1174 stories:ConductionNL/.github#1174
