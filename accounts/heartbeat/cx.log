@@ -771,3 +771,12 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T00:24:40Z cx-6 run-end 31m reason:story-done-next-taken stories:ConductionNL/openregister#17864,ConductionNL/openregister#17212,ConductionNL/openregister#17806,ConductionNL/openregister#17593
 2026-12-27T00:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:28:54Z cx-6 end ConductionNL/openregister#17806 #17807 #17808 built as #17891 #17899 #17895; #17805 folded into #17887 (run continued after the run-end line above, until ~37m)
+2026-12-27T00:32:54Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:47:03Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17878 built: seeded DSAR packs word every denial ground, ready for review as #17883
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17907 built: a DSAR case records closedAt on its first final state, ready for review as #17909
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17913 built: a refused undecidable access question names the object, ready for review as #17918
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17037 slice #17894 links twelve scenarios (DSAR, search-index, flow-mcp, permission bypasses); claim released
+2026-12-27T00:48:24Z cx-7 end ConductionNL/pipelinq#5776 #5778 conflicts resolved (base tests kept), FIXED; pipelinq#5886 #5885 #5883 approved
+2026-12-27T00:48:24Z cx-7 end ConductionNL/.github#1164 QUESTION to Ruben: hand-merge the 2.257.0 schema vendor that holds gate 53 red; red explained on openregister#17404 #17405 #17444 #17294
+- 2026-12-27T00:48:24Z cx-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17037,ConductionNL/openregister#17878,ConductionNL/openregister#17907,ConductionNL/openregister#17913,ConductionNL/pipelinq#5602
