@@ -624,3 +624,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:43:00Z rc-2 end ConductionNL/learniq#3614 two coverage slices (#3693, #3695), story #3694 opened
 - 2026-12-27T01:43:00Z rc-2 run-end 15m reason:stopped-early-unreliable-clock stories:ConductionNL/learniq#3614
+2026-12-27T01:50:28Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
