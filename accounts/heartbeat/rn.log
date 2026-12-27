@@ -563,3 +563,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T17:08:57Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:16:14Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:22:37Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:29:38Z rn-5 end ConductionNL/buildiq#2704 PR 2720 lock sync; also reviewed keepiq#2509 decidiq#3450 learniq#3761 pipelinq#6234
+- 2026-12-27T17:29:38Z rn-5 run-end 30m reason:other: the review queue stayed contended and the harness ended the session; 7 reviews, 2 fix PRs stories:ConductionNL/stackiq#3284,ConductionNL/buildiq#2704
+2026-12-27T17:34:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
