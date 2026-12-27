@@ -376,7 +376,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function migrateFromVault(string $uuid, string $scope = 'personal'): ?string {
+	private function migrateFromVault(string $uuid, string $scope = 'personal'): string|null {
 		if ($scope !== self::SCOPE_ORGANISATION && $this->userSession->getUser() === null) {
 			return null;
 		}
