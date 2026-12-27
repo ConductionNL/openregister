@@ -1398,3 +1398,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T09:42:34Z dd-8 end ConductionNL/openregister#16984 RequiredWhenDeclaration slice in draft #18614; 15 reviews approved (18279 18304 18312 18359 18367 18368 18370 18369 18548 18594 18598 18601 18600 18537 18605)
 - 2026-12-27T09:42:34Z dd-8 run-end 40m reason:other: review queue emptied, then a coverage-stream slice pushed as a draft at the time limit stories:ConductionNL/openregister#16984
 2026-12-27T09:42:14Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:49:29Z dd-1 end ConductionNL/decidiq#3238 five coverage slices (#3403-#3407); reviewed 14 PRs (13 approve, 1 changes); fixed promotion decidiq#3269 (psalm baseline)
+- 2026-12-27T09:49:29Z dd-1 run-end 35m reason:other: reviews and coverage slices done, wrap-up stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3269
