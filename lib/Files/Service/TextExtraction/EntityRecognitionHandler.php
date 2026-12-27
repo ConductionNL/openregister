@@ -242,8 +242,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			backends: $this->backends,
 			logger: $this->logger,
 			client: $this->analyzeClient,
-			mapping: $this->analyzeMapping,
-			regex: $this->regexDetector
+			mapping: $this->analyzeMapping
 		);
 		$this->openAnonymiser = new OpenAnonymiserClient(
 			backends: $this->backends,

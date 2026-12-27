@@ -25,7 +25,6 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEntityMapping;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\PresidioDetector;
-use OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
@@ -72,8 +71,7 @@ class PresidioDetectorTest extends TestCase {
 			backends: new EntityRecognitionBackends(settingsService: $this->settings, anonymiser: $this->createMock(AnonymisationInterface::class)),
 			logger: $this->createMock(LoggerInterface::class),
 			client: $this->client,
-			mapping: new AnalyzeEntityMapping(),
-			regex: new RegexEntityDetector()
+			mapping: new AnalyzeEntityMapping()
 		);
 	}//end detector()
 
