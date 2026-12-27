@@ -77,10 +77,12 @@ final class CapacityPolicyTest extends TestCase {
 	public function testAWithholdWithoutAGroundTakesTheDefaultGround(): void {
 		$policy = CapacityPolicy::fromStored(stored: [
 			CapacityPolicy::PUBLIC_OFFICE => ['decision' => 'withhold', 'ground' => '  '],
+			CapacityPolicy::PROFESSIONAL  => ['decision' => 'withhold'],
 			CapacityPolicy::PRIVATE       => ['decision' => 'withhold', 'ground' => ' 5.1.1d '],
 		]);
 
 		self::assertSame(expected: ['decision' => 'withhold', 'ground' => null], actual: $policy->ruleFor(capacity: CapacityPolicy::PUBLIC_OFFICE));
+		self::assertSame(expected: ['decision' => 'withhold', 'ground' => '5.1.2e'], actual: $policy->ruleFor(capacity: CapacityPolicy::PROFESSIONAL));
 		self::assertSame(expected: ['decision' => 'withhold', 'ground' => '5.1.1d'], actual: $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
 	}//end testAWithholdWithoutAGroundTakesTheDefaultGround()
 
