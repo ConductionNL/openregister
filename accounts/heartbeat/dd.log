@@ -1416,6 +1416,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:20:23Z dd-5 end ConductionNL/openregister#16983 reviewed and approved 19 PRs (18653 18655 18657 18658 18661 18660 18659 18667 18666 18670 18671 18672 18675 18680 18681 18683 18685 18684 18689); started FileSettingsHandler coupling slice, plan posted, no code pushed
 - 2026-12-27T11:20:23Z dd-5 run-end 39m reason:other: 45-minute budget used; review queue emptied, slice started stories:ConductionNL/openregister#16983
 2026-12-27T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:44:25Z dd-1 end ConductionNL/.github#1179 tables#3454: widget actions (route, cleanup, buttons, editor), repair step; tables#118 at 5f21b2c, 7/7 page action specs pass, insight stays partial (import of actions left)
+- 2026-12-27T11:44:25Z dd-1 run-end 37m reason:other: run budget used after the #3454 widget-action and repair slices stories:ConductionNL/.github#1179
 2026-12-27T11:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:36:26Z dd-8 end ConductionNL/openregister#16983 TransitionEngine coupling 37->22, complexity 143->70 in draft #18648 (99a40782); review queue was fully claimed by other workers
 - 2026-12-27T11:36:26Z dd-8 run-end 34m reason:other: run budget nearly used after five refactor steps, slice continues in draft #18648 stories:ConductionNL/openregister#16983
@@ -1433,3 +1435,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:38:57Z dd-8 review ConductionNL/openregister#18707 APPROVE (head 7e39d4e2); #18709 taken by another worker, #18714 (about 1,800 lines) left for a fresh run
 - 2026-12-27T11:38:57Z dd-8 run-end 37m reason:other: run budget used after the refactor steps and one review; the run-end line above was written early and this one replaces it stories:ConductionNL/openregister#16983
 2026-12-27T11:42:16Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:45:57Z dd-1 ConductionNL/.github#1179 tables#3454 open page actions on application import (253754c); tables#118 head 253754c
+- 2026-12-27T11:45:57Z dd-1 run-end 32m reason:other: run budget used; replaces the run-end line above, which was written before the import slice stories:ConductionNL/.github#1179
+2026-12-27T11:47:49Z dd-1 ConductionNL/.github#1179 tables#3454 widget actions on import (c007dd1); tables#118 head c007dd1
+- 2026-12-27T11:48:22Z dd-1 run-end 37m reason:other: run budget used; replaces the earlier run-end lines of this run (widget actions, repair step, import of open page actions done; scheme import left as a question in the insight) stories:ConductionNL/.github#1179
+2026-12-27T11:49:06Z dd-6 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

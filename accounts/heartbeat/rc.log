@@ -858,3 +858,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T11:40:43Z rc-2 run-end 14m reason:other: review queue empty and own PRs all approved; three coverage slices, then stopped early on context cost stories:ConductionNL/shillinq#4222
 2026-12-27T11:41:54Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:51:43Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T11:55:03Z rc-4 end ConductionNL/hermiq#2795 PR #2798 keeps the write error after reload
+- 2026-12-27T11:55:03Z rc-4 run-end 12m reason:other: one small story built; run cut short by this session stopping early stories:ConductionNL/hermiq#2795
