@@ -367,7 +367,7 @@ class SyncConfigurationsJobTest extends TestCase {
 
 		$this->configurationService->expects($this->once())
 			->method('importApp')
-			->with(AppImportArgs::matching('urlapp', $this->isType('array'), '2.0.0', true));
+			->with(AppImportArgs::matching('urlapp', $this->isArray(), '2.0.0', true));
 
 		$this->runJob(null);
 	}

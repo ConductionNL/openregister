@@ -144,7 +144,7 @@ final class HexIconCompositeTest extends TestCase {
 
 	public function testBadgeIsTheWhiteGlyphOnTransparencyAndIsCachedUnderTheBadgeKey(): void {
 		$this->makeApp('myapp', self::SQUARE_GLYPH);
-		$this->folder->expects($this->once())->method('newFile')->with('myapp-badge.png', $this->isType('string'));
+		$this->folder->expects($this->once())->method('newFile')->with('myapp-badge.png', $this->isString());
 
 		$badge = $this->service()->getBadge('myapp');
 

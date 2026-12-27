@@ -71,7 +71,7 @@ class AggregationCacheTest extends TestCase {
 		$this->cache->expects($this->once())
 			->method('set')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->callback(fn ($v) => is_string($v) && json_decode($v, true) === ['value' => 5]),
 				AggregationCache::TTL
 			);

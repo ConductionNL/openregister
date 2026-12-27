@@ -217,7 +217,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$this->enricher->expects($this->once())
 			->method('enrich')
-			->with($this->isType('array'), ['_mail' => 0])
+			->with($this->isArray(), ['_mail' => 0])
 			->willReturn(['_mail' => [['messageId' => 'm-1']]]);
 
 		$rendered = $this->render()->renderEntity(entity: $this->entity(), _extend: ['_mail']);

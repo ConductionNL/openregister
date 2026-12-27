@@ -158,7 +158,7 @@ class ScheduleManifestLoaderTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
-			->with('[AppHost\\Scheduling] Failed to enumerate installed apps: db down', $this->isType('array'));
+			->with('[AppHost\\Scheduling] Failed to enumerate installed apps: db down', $this->isArray());
 		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $logger);
 
 		$this->assertSame([], $loader->loadAllOnDisk());
