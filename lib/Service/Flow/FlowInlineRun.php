@@ -26,15 +26,13 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use Psr\Log\LoggerInterface;
 use stdClass;
-use Throwable;
 
 /**
  * Executes a queued run inline when its flow asked to be synchronous.
  *
- * Built by {@see FlowTriggerService} in its constructor; its log lines keep
- * that service's prefix, since that is the class an operator knows.
+ * Built by {@see FlowTriggerService} in its constructor, which logs a failed
+ * inline run and leaves it queued for the worker.
  *
  * @spec openspec/specs/flow-execution-mode/spec.md
  */
@@ -52,39 +50,14 @@ final class FlowInlineRun {
 	 *
 	 * @param FlowLocator             $resolvers Resolves the flow and the subject object.
 	 * @param FlowRunServiceInterface $runner    Executes the run.
-	 * @param LoggerInterface         $logger    Records an inline failure.
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
 	public function __construct(
 		private readonly FlowLocator $resolvers,
 		private readonly FlowRunServiceInterface $runner,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Run a sync flow inline; a failure is logged and the queued run left to the worker.
-	 *
-	 * @param FlowRun     $run     The run just queued.
-	 * @param string      $flowId  The flow's id.
-	 * @param FlowTrigger $trigger The event that queued it.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-execution-mode/spec.md
-	 */
-	public function runLogged(FlowRun $run, string $flowId, FlowTrigger $trigger): void {
-		try {
-			$this->runInline(run: $run, flowId: $flowId, subject: $trigger->subject);
-		} catch (Throwable $inline) {
-			$this->logger->error(
-				message: '[FlowTriggerService] Inline execution of a sync flow failed; '
-					. 'the run stays queued and the worker takes over: ' . $inline->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId, 'run' => $run->getUuid()]
-			);
-		}
-	}//end runLogged()
 
 	/**
 	 * Execute a just-queued run inline when its flow asked to be synchronous.
@@ -105,7 +78,7 @@ final class FlowInlineRun {
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
-	private function runInline(FlowRun $run, string $flowId, array $subject): void {
+	public function runInline(FlowRun $run, string $flowId, array $subject): void {
 		$flow = $this->syncFlow(flowId: $flowId);
 		if ($flow === null) {
 			return;

@@ -97,7 +97,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		$this->runner    = $execution->runner;
 		$this->logger    = $execution->logger;
 		$this->filter    = new FlowTriggerFilter(locator: $execution->resolvers);
-		$this->inline    = new FlowInlineRun(resolvers: $execution->resolvers, runner: $execution->runner, logger: $execution->logger);
+		$this->inline    = new FlowInlineRun(resolvers: $execution->resolvers, runner: $execution->runner);
 	}//end __construct()
 
 	/**
@@ -248,7 +248,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		// Held until the save's transaction commits: the engine claims
 		// its places outside any transaction, and the subject is only
 		// readable once committed. Outside a save this runs at once.
-		(new AfterCommitQueue())->defer(fn () => $this->inline->runLogged(run: $run, flowId: $flowId, trigger: $trigger));
+		(new AfterCommitQueue())->defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
 		return true;
 
 	}//end queueOne()
@@ -276,6 +276,29 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		}
 
 	}//end queueRunFor()
+
+	/**
+	 * Run a sync flow inline; a failure is logged and the queued run left to the worker.
+	 *
+	 * @param FlowRun     $run     The run just queued.
+	 * @param string      $flowId  The flow's id.
+	 * @param FlowTrigger $trigger The event that queued it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md
+	 */
+	private function runInlineLogged(FlowRun $run, string $flowId, FlowTrigger $trigger): void {
+		try {
+			$this->inline->runInline(run: $run, flowId: $flowId, subject: $trigger->subject);
+		} catch (Throwable $inline) {
+			$this->logger->error(
+				message: '[FlowTriggerService] Inline execution of a sync flow failed; '
+					. 'the run stays queued and the worker takes over: ' . $inline->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId, 'run' => $run->getUuid()]
+			);
+		}
+	}//end runInlineLogged()
 
 	/**
 	 * Whether the flow's published object triggers accept this firing's context.
