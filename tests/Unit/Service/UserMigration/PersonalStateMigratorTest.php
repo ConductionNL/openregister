@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -52,6 +53,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\PortableViews
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateImport
  * @uses \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
@@ -110,7 +113,7 @@ final class PersonalStateMigratorTest extends TestCase {
 				references: $this->references,
 				follows: $this->watchers
 			),
-			views: new PortableViews(views: $this->views),
+			views: new PersonalStateViewTransfer(views: new PortableViews(views: $this->views), references: $this->references),
 			l10n: $l10n,
 			config: $config
 		);
