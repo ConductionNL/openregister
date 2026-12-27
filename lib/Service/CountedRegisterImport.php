@@ -267,21 +267,27 @@ class CountedRegisterImport {
 	 * @return string The fingerprint.
 	 */
 	private function schemaFingerprint(Schema $schema): string {
-		return hash(
-			algo: 'xxh128',
-			data: (string)json_encode(
-				[
-					$schema->getVersion(),
-					$schema->getTitle(),
-					$schema->getDescription(),
-					$schema->getProperties(),
-					$schema->getRequired(),
-					$schema->getAuthorization(),
-					$schema->getConfiguration(),
-				]
-			)
-		);
+		return hash(algo: 'xxh128', data: (string)json_encode(self::fingerprintParts(schema: $schema)));
 	}//end schemaFingerprint()
+
+	/**
+	 * The parts of a schema that a change to would make an import count again, in a fixed order.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, mixed> Version, title, description, properties, required, authorization and configuration.
+	 */
+	private static function fingerprintParts(Schema $schema): array {
+		return [
+			$schema->getVersion(),
+			$schema->getTitle(),
+			$schema->getDescription(),
+			$schema->getProperties(),
+			$schema->getRequired(),
+			$schema->getAuthorization(),
+			$schema->getConfiguration(),
+		];
+	}//end fingerprintParts()
 
 	/**
 	 * How many entries were created, updated and left unchanged.

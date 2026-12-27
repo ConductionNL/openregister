@@ -32,12 +32,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -74,12 +74,12 @@ class AuditQueryService implements AuditQueryServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Cross-schema object search (audit entries ARE objects).
-	 * @param SchemaCatalogInterface    $catalog       Register and schema lookup + register/schema relationship helpers.
+	 * @param RegisterSchemaCatalogInterface    $catalog       Register and schema lookup + register/schema relationship helpers.
 	 * @param RowCreationWindow         $creation      Filters and sorts the collected rows by creation instant.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly RowCreationWindow $creation = new RowCreationWindow(),
 	) {
 	}//end __construct()
