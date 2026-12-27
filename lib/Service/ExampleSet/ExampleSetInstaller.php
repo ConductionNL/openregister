@@ -554,7 +554,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$refusals = [];
 		foreach ($run->fragment['changes'] as $change) {
 			$change   = $this->withObjectJsonFields(change: $change, fragment: $run->fragment);
-			$resolved = $this->writers->changes->resolve(change: $change, context: $context);
+			$resolved = $this->resolvedChange(change: $change, scope: new ExampleSetResolveScope(context: $context, planned: $run->planned));
 			$refusals = array_merge(
 				$refusals,
 				$this->checkChange(run: $run, change: new ExampleSetResolvedObject(object: $change, resolved: $resolved))
@@ -770,10 +770,22 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return;
 		}
 
-		$name = $run->fragment['app'].'/'.$object['key'];
-		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $made['id']];
+		$this->rememberObject(run: $run, object: array_merge($object, ['id' => $made['id']]));
 		$this->recordCreated(run: $run, created: $created);
 	}//end createObject()
+
+	/**
+	 * Note a written object in the set's record, under its fragment's app and its key.
+	 *
+	 * @param ExampleSetInstallRun $run    The install; its record grows.
+	 * @param array<string, mixed> $object The declared object with the `id` it was written as.
+	 *
+	 * @return void
+	 */
+	private function rememberObject(ExampleSetInstallRun $run, array $object): void {
+		$name = $run->fragment['app'].'/'.$object['key'];
+		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $object['id']];
+	}//end rememberObject()
 
 	/**
 	 * Create a resolved object as the set's organisation; a refused one is not written.
@@ -784,19 +796,17 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array{id: string, error: string} The created id, or '' and why not.
 	 */
 	private function writeObject(ExampleSetInstallRun $run, ExampleSetResolvedObject $declared): array {
-		$object   = $declared->object;
-		$resolved = $declared->resolved;
-		if ($resolved['refusal'] !== '') {
-			return ['id' => '', 'error' => $resolved['refusal']];
+		if ($declared->resolved['refusal'] !== '') {
+			return ['id' => '', 'error' => $declared->resolved['refusal']];
 		}
 
 		return $this->forSetOrganisation(
 			run: $run,
 			write: fn (): array => $this->objects->store->create(
-				register: $object['register'],
-				schema: $object['schema'],
-				data: $resolved['sent'],
-				owner: $resolved['owner']
+				register: $declared->object['register'],
+				schema: $declared->object['schema'],
+				data: $declared->resolved['sent'],
+				owner: $declared->resolved['owner']
 			)
 		);
 	}//end writeObject()
@@ -1140,13 +1150,41 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$name   = $run->fragment['app'].'/'.$change['key'];
 		$run->report['changes'][$name] = 'kept';
 		if (isset($run->record['changes'][$name]) === true) {
-			$made = $this->writers->changes->follow(change: $change, entry: $run->record['changes'][$name], context: $run->context, refresh: $run->refresh());
+			$context = $this->withLookups(object: $change, scope: new ExampleSetResolveScope(context: $run->context))['context'];
+			$made    = $this->writers->changes->follow(change: $change, entry: $run->record['changes'][$name], context: $context, refresh: $run->refresh());
 			$this->hold(run: $run, followed: new ExampleSetFollowedEntry(part: 'changes', name: $name, made: $made));
 			return;
 		}
 
 		$this->applyChange(run: $run, change: $change);
 	}//end installChange()
+
+	/**
+	 * Resolve a change with its lookups found first, so its `where`, `set` and `append` may quote `{{lookup:<name>}}`.
+	 *
+	 * A lookup that finds nothing refuses the change; when the change is marked `optional: true` and no row
+	 * matched, the refusal is skippable, as for an optional object.
+	 *
+	 * @param array<string, mixed>   $change The declared change.
+	 * @param ExampleSetResolveScope $scope  The context and the objects a check declared earlier.
+	 *
+	 * @return array<string, mixed> What ExampleSetChanges::resolve() answers.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	private function resolvedChange(array $change, ExampleSetResolveScope $scope): array {
+		$lookups = $this->withLookups(object: $change, scope: $scope);
+		if ($lookups['refused'] !== null) {
+			$refused = ['refusal' => $lookups['refused']['refusal'], 'row' => [], 'merged' => [], 'set' => [], 'append' => []];
+			if ($lookups['refused']['skippable'] === true) {
+				$refused['skippable'] = true;
+			}
+
+			return $refused;
+		}
+
+		return $this->writers->changes->resolve(change: $change, context: $lookups['context']);
+	}//end resolvedChange()
 
 	/**
 	 * Resolve and apply a change the record does not hold yet; an optional change whose object is
@@ -1159,7 +1197,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function applyChange(ExampleSetInstallRun $run, array $change): void {
 		$name     = $run->fragment['app'].'/'.$change['key'];
-		$resolved = $this->writers->changes->resolve(change: $change, context: $run->context);
+		$resolved = $this->resolvedChange(change: $change, scope: new ExampleSetResolveScope(context: $run->context));
 		if (($resolved['skippable'] ?? false) === true) {
 			unset($run->report['changes'][$name]);
 			$run->report['skipped'][] = $run->fragment['file'].': change "'.$change['key'].'": '.$resolved['refusal'];

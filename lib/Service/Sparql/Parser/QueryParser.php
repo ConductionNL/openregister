@@ -253,8 +253,10 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function dataOrModify(): array {
-		$next = $this->tokens->peek(ahead: 1)->value;
-		if ($this->tokens->sees(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
+		$next        = $this->tokens->peek(ahead: 1)->value;
+		$deleteWhere = ($this->tokens->sees(value: 'DELETE') === true && $next === 'WHERE');
+		$data        = ($this->tokens->sees(value: 'WITH') === false && $next === 'DATA');
+		if ($data === true || $deleteWhere === true) {
 			$keyword = $this->tokens->next()->value;
 			$this->tokens->next();
 			$quads = $this->quadPattern();
@@ -279,10 +281,17 @@ final class QueryParser {
 			$modify['with'] = $this->iri()['value'];
 		}
 
+		$clauses = 0;
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
 				$modify[$key] = $this->quadPattern();
+				$clauses++;
 			}
+		}
+
+		if ($clauses === 0) {
+			// The grammar needs a DELETE or an INSERT clause before USING and WHERE.
+			throw $this->tokens->error(expected: 'DELETE or INSERT');
 		}
 
 		$modify['using'] = $this->usingClauses();
@@ -1097,7 +1106,7 @@ final class QueryParser {
 	}//end triplesSameSubject()
 
 	/**
-	 * `verb objects (; verb objects)*` for one subject.
+	 * `verb objects (; verb objects?)*` for one subject; the first verb is required.
 	 *
 	 * @param array<string,mixed> $subject The subject term.
 	 *
@@ -1105,12 +1114,14 @@ final class QueryParser {
 	 */
 	private function propertyList(array $subject): array {
 		$triples = [];
+		$first   = true;
 		do {
-			if ($this->endsPropertyList() === true) {
+			if ($first === false && $this->endsPropertyList() === true) {
 				continue;
 			}
 
-			$verb = $this->verb();
+			$first = false;
+			$verb  = $this->verb();
 			do {
 				$object    = $this->node(triples: $triples, role: 'object');
 				$triples[] = [self::plain(term: $subject), $verb, self::plain(term: $object)];
@@ -1295,11 +1306,15 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh), 'anonymous' => true];
-		if ($this->tokens->accept(value: ']') === false) {
-			$triples = array_merge($triples, $this->propertyList(subject: $node));
-			$this->tokens->expect(value: ']');
+		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh)];
+		if ($this->tokens->accept(value: ']') === true) {
+			// `[]` is a plain blank node: as a subject it still needs a predicate.
+			return $node;
 		}
+
+		$triples = array_merge($triples, $this->propertyList(subject: $node));
+		$this->tokens->expect(value: ']');
+		$node['anonymous'] = true;
 
 		return $node;
 	}//end node()
