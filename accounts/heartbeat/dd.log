@@ -1444,3 +1444,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T11:57:37Z dd-3 end ConductionNL/openregister#16983 FileSettingsHandler coupling 25 to 18 ready for review in #18721
 - 2026-12-27T11:57:37Z dd-3 end ConductionNL/openregister#17037 four scenarios linked (tag-preserving-redaction x3, anonymisation-disclosure x1) in #18731; draft story #18740 for the download audit gap; partial review of #17536 (tokeniser part) posted and unclaimed
 - 2026-12-27T11:57:37Z dd-3 run-end 41m reason:other: 45-minute budget nearly used; review queue held only own-account PRs and large parts, slices done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
+2026-12-27T11:56:36Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
