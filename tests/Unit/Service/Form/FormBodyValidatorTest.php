@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\ContextDataInfo
  * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyWriteTargetFindings
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator

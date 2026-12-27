@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FixedValue
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyWriteTargetFindings
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
  * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings

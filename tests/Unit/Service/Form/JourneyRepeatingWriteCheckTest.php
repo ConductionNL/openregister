@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * `parkeerzaak` has `kenteken`, `afvalzaak` does not; both hold `product` and `bundel`.
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyWriteTargetFindings
  * @covers \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
  * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @covers \OCA\OpenRegister\Service\Form\JourneyListField
