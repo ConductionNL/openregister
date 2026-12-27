@@ -1403,3 +1403,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T10:49:09Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:49:05Z dd-1 end ConductionNL/.github#1179 tables#3454: target cleanup, Q2 read-only refusal, editor fields for set value and create row, dialog save fix; draft PR tables#118 at 2b1b587, insight stays partial
 - 2026-12-27T10:49:05Z dd-1 run-end 35m reason:other: 45-minute budget used (review queue empty; #3454 slices built and pushed) stories:ConductionNL/.github#1179,ConductionNL/openregister#17024
+2026-12-27T10:51:31Z dd-1 ConductionNL/.github#1179 tables#3454 icon field per action (878fdc8); tables#118 head 878fdc8
+- 2026-12-27T10:51:31Z dd-1 run-end 37m reason:other: run budget used; the run-end line above was written early and this one replaces it stories:ConductionNL/.github#1179,ConductionNL/openregister#17024
