@@ -3066,7 +3066,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+	private function unionBatchTotal(int|null $sum, int|null $batchTotal): int|null {
 		if ($sum === null || $batchTotal === null) {
 			return null;
 		}
@@ -13677,7 +13677,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string
 	 */
-	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+	private function timedTableName(RegisterSchema|null $table, ObjectEntity|null $entity=null): string {
 		if ($table === null && $entity !== null) {
 			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
 			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
@@ -13698,7 +13698,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return RegisterSchema|null The pair, or null.
 	 */
-	private function registerSchemaOrNull(?Register $register, ?Schema $schema): ?RegisterSchema {
+	private function registerSchemaOrNull(Register|null $register, Schema|null $schema): RegisterSchema|null {
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -14150,7 +14150,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception When neither the table nor the entity names a register and schema.
 	 */
-	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
+	private function insertTargetOf(MagicObjectInsert $insert, RegisterSchema|null $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -16361,7 +16361,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	#[\Override]
-	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
+	public function countAll(array|null $_filters = null, Schema|null $schema = null, Register|null $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
 			return $this->countObjectsInRegisterSchemaTable(
