@@ -66,7 +66,9 @@ class FlowRunRetentionIsNotPersonalTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppDeclaresNoPersonalSettings(): void {
-		$info = simplexml_load_file(self::root() . '/appinfo/info.xml');
+		// Read the file first: under Nextcloud's bootstrap libxml's external loader is disabled,
+		// so simplexml_load_file() cannot open it (Nextcloud's own InfoParser reads it the same way).
+		$info = simplexml_load_string((string)file_get_contents(self::root() . '/appinfo/info.xml'));
 		$this->assertNotFalse(condition: $info);
 
 		$settings = $info->settings;
