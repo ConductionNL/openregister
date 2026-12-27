@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUser;
@@ -124,8 +125,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator, decision: $decision),
 			comparator: $comparator,
-			audit: $audit,
-			session: $session,
+			trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()

@@ -41,8 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ShippedBaseline;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,14 +59,14 @@ class ShippedConfigurationGuard {
 	 *
 	 * @var string
 	 */
-	public const ACTION_RESET = 'configuration.baseline.reset';
+	public const ACTION_RESET = ShippedAuditTrail::ACTION_RESET;
 
 	/**
 	 * The audit action an accepted conflict carries.
 	 *
 	 * @var string
 	 */
-	public const ACTION_DECIDED = 'configuration.conflict.decided';
+	public const ACTION_DECIDED = ShippedAuditTrail::ACTION_DECIDED;
 
 	/**
 	 * The guard's answer, after the definition, when the guard could not run: unguarded and recording nothing.
@@ -102,16 +100,14 @@ class ShippedConfigurationGuard {
 	 * @param ShippedBaselineStore   $baselines  Where the shipped definitions are kept.
 	 * @param GuardedDescriptorMerge $merge      The per-part merge.
 	 * @param DivergenceComparator   $comparator The four states.
-	 * @param RowStoreInterface      $audit      The hash-chained trail.
-	 * @param IUserSession           $session    Who is acting.
+	 * @param ShippedAuditTrail      $trail      What the guard's acts put on the audit trail, and who acts.
 	 * @param LoggerInterface        $logger     The logger.
 	 */
 	public function __construct(
 		private readonly ShippedBaselineStore $baselines,
 		private readonly GuardedDescriptorMerge $merge,
 		private readonly DivergenceComparator $comparator,
-		private readonly RowStoreInterface $audit,
-		private readonly IUserSession $session,
+		private readonly ShippedAuditTrail $trail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -218,12 +214,10 @@ class ShippedConfigurationGuard {
 	private function recordMergeOutcome(SchemaUpgradeRun $run, array $result): void {
 		$upgrade = $run->upgrade;
 		$this->recordReplaced(upgrade: $upgrade, roots: $result['replacedLocal']);
-		$this->recordAppliedAuthorization(run: $run, result: $result);
+		$this->trail->recordAppliedAuthorization(run: $run, result: $result);
 		$this->recordBaseline(run: $run, definition: $result['baseline']);
 		$this->logKeptLocal(slug: $upgrade->slug, conflicts: $result['conflicts']);
-		foreach ($run->options->decisions as $path) {
-			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$path));
-		}
+		$this->trail->recordUpstream(upgrade: $upgrade, paths: $run->options->decisions);
 	}//end recordMergeOutcome()
 
 	/**
@@ -338,48 +332,6 @@ class ShippedConfigurationGuard {
 	}//end withAuthorizationOf()
 
 	/**
-	 * Record, on the audit trail, the authorization blocks an upgrade took from the app because only the app changed them.
-	 *
-	 * An explicit decision is recorded by recordReplaced(); this is the other
-	 * way a block changes under an instance, and who widened access is what
-	 * the trail has to be able to answer. Roots already on the trail (replaced
-	 * locally, or an administrator's decision) are not recorded twice.
-	 *
-	 * @param SchemaUpgradeRun     $run    The upgrade in progress.
-	 * @param array<string, mixed> $result The merge result: `applied` and `replacedLocal`.
-	 *
-	 * @return void
-	 */
-	private function recordAppliedAuthorization(SchemaUpgradeRun $run, array $result): void {
-		$recorded = array_merge($result['replacedLocal'], $run->options->decisions);
-		foreach ($this->authorizationRoots(applied: $result['applied']) as $root) {
-			if (in_array($root, $recorded, true) === false) {
-				$this->recordDecision(upgrade: $run->upgrade, decision: new UpstreamDecision(path: $root, kind: 'applied-shipped'));
-			}
-		}
-	}//end recordAppliedAuthorization()
-
-	/**
-	 * The authorization block roots (schema or property level) the applied paths fall under.
-	 *
-	 * @param array<int, string> $applied The paths the merge took from upstream.
-	 *
-	 * @return array<int, string> Each root once, in first-seen order.
-	 */
-	private function authorizationRoots(array $applied): array {
-		$roots = [];
-		$sep = preg_quote(DescriptorParts::SEPARATOR, '/');
-		$pattern = '/^(authorization|properties' . $sep . '[^' . $sep . ']+' . $sep . 'authorization)(?:' . $sep . '|$)/';
-		foreach ($applied as $path) {
-			if (preg_match($pattern, (string)$path, $matches) === 1) {
-				$roots[$matches[1]] = true;
-			}
-		}
-
-		return array_map('strval', array_keys($roots));
-	}//end authorizationRoots()
-
-	/**
 	 * Record what an app shipped for a schema, with the release that shipped it.
 	 *
 	 * @param string            $slug    The schema slug.
@@ -426,14 +378,7 @@ class ShippedConfigurationGuard {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordAcceptedConflict(string $slug, PartReset $accepted): void {
-		$changed = [
-			'schema' => $slug,
-			'path' => $accepted->path,
-			'decision' => 'accepted-shipped',
-			'from' => $accepted->from,
-			'to' => $accepted->to,
-		];
-		$this->record(action: self::ACTION_DECIDED, changed: $changed);
+		$this->trail->recordAcceptedConflict(slug: $slug, accepted: $accepted);
 	}//end recordAcceptedConflict()
 
 	/**
@@ -682,8 +627,7 @@ class ShippedConfigurationGuard {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function resetToBaseline(string $slug, array $live, string $path, bool $record = true): array {
-		$user = $this->session->getUser();
-		if ($user === null) {
+		if ($this->trail->hasActor() === false) {
 			return self::refusedWithoutActor(live: $live);
 		}
 
@@ -762,8 +706,7 @@ class ShippedConfigurationGuard {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordPartReset(string $slug, PartReset $reset): void {
-		$changed = ['schema' => $slug, 'path' => $reset->path, 'from' => $reset->from, 'to' => $reset->to];
-		$this->record(action: self::ACTION_RESET, changed: $changed);
+		$this->trail->recordPartReset(slug: $slug, reset: $reset);
 	}//end recordPartReset()
 
 	/**
@@ -779,50 +722,8 @@ class ShippedConfigurationGuard {
 	 */
 	private function recordReplaced(SchemaUpgrade $upgrade, array $roots): void {
 		$via = (string)$this->merge->decidedVia();
-		foreach ($roots as $root) {
-			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$root, via: $via));
-		}
+		$this->trail->recordUpstream(upgrade: $upgrade, paths: $roots, via: $via);
 
 		$this->merge->noteReplaced(slug: $upgrade->slug, roots: $roots);
 	}//end recordReplaced()
-
-	/**
-	 * Record that a conflicting part was taken from upstream.
-	 *
-	 * @param SchemaUpgrade    $upgrade  The upgrade: the schema slug and the app.
-	 * @param UpstreamDecision $decision The part, the kind of decision and what decided it.
-	 *
-	 * @return void
-	 */
-	private function recordDecision(SchemaUpgrade $upgrade, UpstreamDecision $decision): void {
-		$changed = [
-			'schema' => $upgrade->slug,
-			'path' => $decision->path,
-			'app' => $upgrade->incoming->app,
-			'decision' => $decision->kind,
-		];
-		if ($decision->via !== '') {
-			$changed['via'] = $decision->via;
-		}
-
-		$this->record(action: self::ACTION_DECIDED, changed: $changed);
-	}//end recordDecision()
-
-	/**
-	 * One row on the trail. Never throws.
-	 *
-	 * @param string               $action  The action.
-	 * @param array<string, mixed> $changed What changed.
-	 *
-	 * @return void
-	 */
-	private function record(string $action, array $changed): void {
-		try {
-			$this->audit->insertAuditTrails(entries: [ShippedAuditRow::of(action: $action, changed: $changed, user: $this->session->getUser())]);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'[ShippedConfigurationGuard] the act happened but was not recorded: ' . $e->getMessage()
-			);
-		}
-	}//end record()
 }//end class

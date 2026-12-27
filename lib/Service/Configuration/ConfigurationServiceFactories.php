@@ -71,6 +71,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
@@ -714,8 +715,11 @@ final class ConfigurationServiceFactories {
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
 			comparator: $comparator,
-			audit: $container->get(RowStoreInterface::class),
-			session: $container->get('OCP\IUserSession'),
+			trail: new ShippedAuditTrail(
+				audit: $container->get(RowStoreInterface::class),
+				session: $container->get('OCP\IUserSession'),
+				logger: $container->get('Psr\Log\LoggerInterface')
+			),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
 	}//end buildShippedConfigurationGuard()

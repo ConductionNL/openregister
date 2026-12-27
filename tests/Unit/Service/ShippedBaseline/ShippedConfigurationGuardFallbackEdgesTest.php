@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\PartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ResetRequest;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUserSession;
@@ -85,8 +86,7 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 			baselines: $this->store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
 			comparator: $comparator,
-			audit: $this->audit,
-			session: $session,
+			trail: new ShippedAuditTrail(audit: $this->audit, session: $session, logger: $this->logger),
 			logger: $this->logger
 		);
 	}
