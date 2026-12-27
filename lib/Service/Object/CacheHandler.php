@@ -1022,7 +1022,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function findForPreload(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
+	private function findForPreload(array $identifiers, int|null $registerId, array|null $schemaIds = null): array {
 		if ($schemaIds === null || $schemaIds === []) {
 			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
 		}
