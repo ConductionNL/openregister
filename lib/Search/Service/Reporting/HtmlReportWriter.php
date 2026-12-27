@@ -235,7 +235,7 @@ CSS;
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: (string)($group['key'] ?? $group['label'] ?? ''));
+			$key = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
 			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}

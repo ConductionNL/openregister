@@ -636,7 +636,7 @@ class CacheSettingsHandler {
 	}//end warmupNamesCache()
 
 	/**
-	 * Warm the names cache and report how many names it loaded, how long it took, and the statistics either side.
+	 * Clear and warm the names cache and report how many names it loaded, how long it took, and the statistics either side.
 	 *
 	 * @param ObjectCacheMaintenanceInterface $cache     The object cache.
 	 * @param float                           $startTime When the warm-up was asked for.
@@ -646,6 +646,8 @@ class CacheSettingsHandler {
 	private function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
 		$beforeStats = $cache->getStats();
 
+		// A manual warm-up starts empty, so names of objects deleted since the last warm-up do not survive it.
+		$cache->clearNameCache();
 		$loadedCount = $cache->warmupNameCache();
 
 		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
