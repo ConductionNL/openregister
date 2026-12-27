@@ -998,6 +998,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T18:21:35Z bb-1 run-end 36m reason:other: queue empty, 36 of 45 minutes used (nothing left to review; next unnamed slices would need a rendered page) stories:opencatalogi#4011,shillinq#4222
 2026-12-27T18:18:43Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T18:24:36Z bb-1 accepted shillinq#4716 (jc-7 fix)
+2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
+- 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
+2026-12-27T18:25:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
 - 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
 - 2026-12-27T18:24:36Z bb-1 accepted shillinq#4716 (jc-7 fix)
