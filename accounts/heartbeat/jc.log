@@ -786,3 +786,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
 - 2026-12-27T05:11:59Z jc-6 end ConductionNL/integriq#5159 four slice PRs (#5476 #5478 #5479 #5480), three reviews posted (learniq#3727 #3721, launchpad#4834)
 - 2026-12-27T05:11:59Z jc-6 run-end 14m reason:other: review queue empty, four coverage slices pushed; stopped by own judgement before 45m stories:ConductionNL/integriq#5159
 2026-12-27T05:06:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:40:32Z jc-7 end ConductionNL/openregister#16962 six complexity PRs into feature/refactoring (#18429 #18436 #18441 #18443 #18447 #18451 #18456 minus none; 47 units); #16981 PdfTextReplacer #18408 closed as duplicate of #18401; accepted dossiq#10529 #10530 and openregister#16878; hydra#860 and portaliq#5245 set to depends-on and unassigned
+- 2026-12-27T05:40:32Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#16962,ConductionNL/openregister#16981,ConductionNL/hydra#860,ConductionNL/portaliq#5245
