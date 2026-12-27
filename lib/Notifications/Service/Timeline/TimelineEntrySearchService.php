@@ -207,32 +207,36 @@ class TimelineEntrySearchService {
 			return null;
 		}
 
-		if (array_key_exists($objectUuid, $this->resolved) === true) {
-			$known = $this->resolved[$objectUuid];
-			if ($known === false) {
-				return null;
-			}
-
-			return $known;
+		if (array_key_exists($objectUuid, $this->resolved) === false) {
+			$this->resolved[$objectUuid] = ($this->readObject(objectUuid: $objectUuid) ?? false);
 		}
 
+		$known = $this->resolved[$objectUuid];
+		if ($known === false) {
+			return null;
+		}
+
+		return $known;
+	}//end objectFor()
+
+	/**
+	 * Read one object under the caller's own access; a read that throws is a
+	 * refusal, logged at debug level and answered with null.
+	 *
+	 * @param string $objectUuid The object a hit sits on.
+	 *
+	 * @return ObjectEntity|null The object, or null when the caller may not read it.
+	 */
+	private function readObject(string $objectUuid): ObjectEntity|null {
 		try {
-			$object = $this->objects->find(
-				id: $objectUuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: true,
-				_multitenancy: true
-			);
+			$options = new ObjectFindOptions(render: false, audit: false);
+			return $this->objects->find(id: $objectUuid, options: $options, _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[TimelineEntrySearchService] Entry hit on object '.$objectUuid
 					.' dropped; the searcher may not read it'
 			);
-			$object = null;
+			return null;
 		}
-
-		$this->resolved[$objectUuid] = ($object ?? false);
-
-		return $object;
-	}//end objectFor()
+	}//end readObject()
 }//end class
