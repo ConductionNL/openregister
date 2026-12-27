@@ -790,5 +790,15 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T05:11:59Z jc-6 end ConductionNL/integriq#5159 four slice PRs (#5476 #5478 #5479 #5480), three reviews posted (learniq#3727 #3721, launchpad#4834)
 - 2026-12-27T05:11:59Z jc-6 run-end 14m reason:other: review queue empty, four coverage slices pushed; stopped by own judgement before 45m stories:ConductionNL/integriq#5159
 2026-12-27T05:06:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:40:32Z jc-7 end ConductionNL/openregister#16962 six complexity PRs into feature/refactoring (#18429 #18436 #18441 #18443 #18447 #18451 #18456 minus none; 47 units); #16981 PdfTextReplacer #18408 closed as duplicate of #18401; accepted dossiq#10529 #10530 and openregister#16878; hydra#860 and portaliq#5245 set to depends-on and unassigned
+- 2026-12-27T05:40:32Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#16962,ConductionNL/openregister#16981,ConductionNL/hydra#860,ConductionNL/portaliq#5245
 2026-12-27T05:13:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:39:42Z jc-8 end ConductionNL/openregister#16981 NotificationPreferenceService coupling 15 to 12 in #18444; #16962 two units McCabe 8 to 4 (#18450) and 6 to 4 (#18452)
+- 2026-12-27T05:39:42Z jc-8 run-end 29m reason:other: every remaining CBO and complexity unit found in the touched dirs already has an open PR, review queue empty stories:ConductionNL/openregister#16981,ConductionNL/openregister#16962
 - 2026-12-27T05:24:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:49:24Z jc-1 end launchpad#4810,pipelinq#5945/5946 slices: PRs launchpad#4842/4843/4844, pipelinq#5998/6000/6002 (Refs, into feature/refactoring)
+- 2026-12-27T05:49:24Z jc-1 run-end 31m reason:other: no reviewable PR for this account and no ready feature story fit; spent on refactoring slices, stopped after the slices that fit stories:ConductionNL/launchpad#4810,ConductionNL/pipelinq#5945,ConductionNL/pipelinq#5946
+2026-12-27T05:31:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:35:23Z jc-2 end openregister#16887,#16888,#17230 reds were main drift (Newman fix waits on #17875); updated branches
+- 2026-12-27T05:35:23Z jc-2 run-end 12m reason:short-run stories:ConductionNL/openregister#16887,16888,17230
+2026-12-27T05:46:16Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

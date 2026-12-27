@@ -712,3 +712,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T05:19:03Z rc-4 run-end 35m reason:other: review queue empty and the shared coverage story worked in slices stories:ConductionNL/shillinq#4222
 2026-12-27T05:17:15Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T05:27:18Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:41:49Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:47:30Z rc-7 end ConductionNL/pipelinq#5824 #5994 fixes the last five gate-122 findings (0 with all open slices); reviewed pipelinq#5899 #5921 #5948 #5949 #5950 #5951 #5952, shillinq#4411 #4409, portaliq#5365 #5411, fixed conflict on portaliq#5403; opened portaliq#5546
+- 2026-12-27T05:47:30Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/pipelinq#5824,ConductionNL/portaliq#5546
+2026-12-27T05:50:06Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
