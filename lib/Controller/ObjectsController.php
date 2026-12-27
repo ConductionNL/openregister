@@ -4018,20 +4018,29 @@ class ObjectsController extends Controller implements
 		}
 
 		$row = $this->rowWithoutRules(show: $show, read: $read);
-		if ($row === null) {
-			return null;
-		}
-
-		$ask = (new PermissionAsk(schema: $schema, action: 'read'))
-			->askedBy(userId: null, objectOwner: $row->getOwner())
-			->about(object: $row, register: null);
-		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
-		if ($permissions->hasPermission(ask: $ask) === true) {
+		if ($row !== null && $this->mayReadRow(schema: $schema, row: $row) === true) {
 			return $row;
 		}
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * Whether the signed-in user may read the row under the schema's rules, as its owner sees it.
+	 *
+	 * @param Schema       $schema The schema whose rules apply.
+	 * @param ObjectEntity $row    The row read without rules.
+	 *
+	 * @return bool True when the permission handler allows the read.
+	 */
+	private function mayReadRow(Schema $schema, ObjectEntity $row): bool {
+		$ask = (new PermissionAsk(schema: $schema, action: 'read'))
+			->askedBy(userId: null, objectOwner: $row->getOwner())
+			->about(object: $row, register: null);
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+
+		return $permissions->hasPermission(ask: $ask);
+	}//end mayReadRow()
 
 	/**
 	 * The schema of a scoped show when it declares record-level grants, or null.
@@ -4705,11 +4714,24 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity, bool $update): ?JSONResponse {
-		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		if ($update === false) {
+			$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 			return self::sampleCreateRefusal(permissions: $permissions, schemaEntity: $schemaEntity);
 		}
 
+		return $this->sampleUpdateRefusal(ref: $ref, schemaEntity: $schemaEntity);
+	}//end sampleRefusal()
+
+	/**
+	 * The refusal of a sample that would update an object, or null when the caller may update it.
+	 *
+	 * @param ObjectRef $ref          The register, schema and the object the sample updates.
+	 * @param mixed     $schemaEntity The resolved schema.
+	 *
+	 * @return JSONResponse|null 404 when the object cannot be read, 403 when it may not be updated.
+	 */
+	private function sampleUpdateRefusal(ObjectRef $ref, mixed $schemaEntity): ?JSONResponse {
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		$object = $this->presenceObjectOrRefusal(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
@@ -4724,7 +4746,7 @@ class ObjectsController extends Controller implements
 		}
 
 		return new JSONResponse(data: ['message' => 'You may not update this object.'], statusCode: 403);
-	}//end sampleRefusal()
+	}//end sampleUpdateRefusal()
 
 	/**
 	 * Why a sample for a new object may not be validated, or null when the caller may create one.
@@ -7763,12 +7785,7 @@ class ObjectsController extends Controller implements
 		} catch (\InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (\Exception $exception) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Internal server error',
-				],
-				statusCode: 500
-			);
+			return new JSONResponse(data: ['error' => 'Internal server error'], statusCode: 500);
 		}//end try
 	}//end migrate()
 
