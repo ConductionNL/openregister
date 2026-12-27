@@ -409,7 +409,11 @@ class ObjectFollowNode implements
 
 		$this->restore(userId: $userId, follow: $follow);
 
-		return ['outcome' => ($present === true ? 'present' : 'followed')];
+		if ($present === true) {
+			return ['outcome' => 'present'];
+		}
+
+		return ['outcome' => 'followed'];
 	}//end followReadable()
 
 	/**
