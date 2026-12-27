@@ -377,6 +377,7 @@ when the continuation did not finish.
 - **WHEN** its task is completed
 - **THEN** the task MUST remain completed
 - **AND** the completing caller MUST be told the task was accepted
+- @e2e exclude the failing downstream step is an engine fault, not a screen; covered by FlowTaskBridgeTest::testAFailedContinuationLeavesTheRunDueAndDoesNotThrow (phpunit)
 
 ### Requirement: A task whose run or branch has died is terminated, not orphaned
 

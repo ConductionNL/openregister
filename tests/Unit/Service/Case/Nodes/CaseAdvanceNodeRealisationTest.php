@@ -85,4 +85,40 @@ class CaseAdvanceNodeRealisationTest extends TestCase
 
         $this->assertSame(['item' => 'review', 'state' => CaseItem::STATE_COMPLETED], $out[0][FlowItems::JSON]['case']);
     }//end testTheLiveRealisationOfTheKeyIsAdvanced()
+
+    /**
+     * Spec scenario: a run's case-advance step completes an available milestone, acting as the run's identity.
+     *
+     * The transition carries the run-as identity as its actor; the state machine writes that actor on the
+     * item's audit row (CasePlanStateMachineTest::testActivationRealisesAuditsAndAnnouncesAfterCommit).
+     *
+     * @spec openspec/specs/flow-cases/spec.md#scenario-a-flow-reaches-a-milestone
+     */
+    public function testAFlowCompletesAMilestoneAsTheRunsIdentity(): void
+    {
+        $plans = $this->createMock(CasePlanService::class);
+        $plans->method('getPlan')->with('obj-1', 'flow-runner')->willReturn(
+            ['items' => [['key' => 'besluit-genomen', 'uuid' => 'milestone-1', 'isTerminal' => false, 'state' => CaseItem::STATE_AVAILABLE]]]
+        );
+        $moved = new CaseItem();
+        $moved->setState(CaseItem::STATE_COMPLETED);
+        $plans->expects($this->once())
+            ->method('transition')
+            ->with(new CaseItemTransition(itemUuid: 'milestone-1', to: CaseItem::STATE_COMPLETED, actor: 'flow-runner'))
+            ->willReturn($moved);
+        $scope = $this->createMock(FlowRunAsScope::class);
+        $scope->method('call')->willReturnCallback(static fn(array $context, callable $operation): mixed => $operation());
+        $node = new CaseAdvanceNode(
+            new CaseStepRunner(plans: $plans, scope: $scope, session: $this->createMock(IUserSession::class)),
+            new \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation($this->createMock(IL10N::class), $this->createMock(IURLGenerator::class))
+        );
+
+        $out = $node->execute(new FlowNodeCall(
+            items: [[FlowItems::JSON => ['uuid' => 'obj-1']]],
+            config: ['item' => 'besluit-genomen', 'to' => CaseItem::STATE_COMPLETED],
+            context: [FlowRunService::RUN_AS_CONTEXT_KEY => 'flow-runner']
+        ));
+
+        $this->assertSame(['item' => 'besluit-genomen', 'state' => CaseItem::STATE_COMPLETED], $out[0][FlowItems::JSON]['case']);
+    }//end testAFlowCompletesAMilestoneAsTheRunsIdentity()
 }//end class

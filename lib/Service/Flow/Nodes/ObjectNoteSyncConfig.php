@@ -69,6 +69,7 @@ final class ObjectNoteSyncConfig {
 
 		$this->validateVisibilityMap(map: (array) ($config['visibilityMap'] ?? []));
 		$this->validateAdopt(config: $config);
+		$this->validateSync(config: $config);
 		if (is_array($config['metadata'] ?? []) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"metadata" is a map of names to templates.'));
 		}
@@ -111,6 +112,26 @@ final class ObjectNoteSyncConfig {
 			throw new UnexpectedValueException($this->l10n->t('A note step that adopts existing notes skips by source id: set "dedupe" to "externalId".'));
 		}
 	}//end validateAdopt()
+
+	/**
+	 * Refuse a `sync` that is not a boolean, or one without skipping by source id.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the note step cannot sync.
+	 */
+	private function validateSync(array $config): void {
+		$sync = ($config['sync'] ?? false);
+		if (is_bool($sync) === false) {
+			throw new UnexpectedValueException($this->l10n->t('"sync" is true or false.'));
+		}
+
+		if ($sync === true && ($config['dedupe'] ?? 'none') !== 'externalId') {
+			throw new UnexpectedValueException($this->l10n->t('A note step that syncs notes skips by source id: set "dedupe" to "externalId".'));
+		}
+	}//end validateSync()
 
 	/**
 	 * The adoption mode a configuration asks for: true, `only`, false, or null for none of these.

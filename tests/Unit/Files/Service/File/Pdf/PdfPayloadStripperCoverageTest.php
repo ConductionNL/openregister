@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
  * Active content is found through indirection, and broken structure is skipped, not fatal.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass

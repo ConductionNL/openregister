@@ -97,6 +97,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyMessage
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class NotificationRunRecordTest extends TestCase {
 
 	/**

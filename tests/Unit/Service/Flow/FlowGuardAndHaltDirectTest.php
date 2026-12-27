@@ -36,7 +36,7 @@ class FlowGuardAndHaltDirectTest extends TestCase
         $guard = new FlowRunGuard(
             $this->createMock(FlowRunMapperInterface::class),
             $this->createMock(LoggerInterface::class),
-            new FlowRunGuardClock(runUuid: 'r', startedAt: (microtime(true) - 90.0), budget: 0)
+            new FlowRunGuardClock(runUuid: 'r', startedAt: (FlowRunGuardClock::now() - 90.0), budget: 0)
         );
 
         self::assertGreaterThanOrEqual(90.0, $guard->elapsed());
@@ -51,7 +51,7 @@ class FlowGuardAndHaltDirectTest extends TestCase
         $guard = new FlowRunGuard(
             $mapper,
             $this->createMock(LoggerInterface::class),
-            new FlowRunGuardClock(runUuid: 'run-1', startedAt: microtime(true), budget: 0, minInterval: 3600)
+            new FlowRunGuardClock(runUuid: 'run-1', startedAt: FlowRunGuardClock::now(), budget: 0, minInterval: 3600)
         );
 
         $guard->beat();
@@ -67,7 +67,7 @@ class FlowGuardAndHaltDirectTest extends TestCase
         $guard = new FlowRunGuard(
             $mapper,
             $this->createMock(LoggerInterface::class),
-            new FlowRunGuardClock(runUuid: 'run-1', startedAt: microtime(true), budget: 0, minInterval: 0)
+            new FlowRunGuardClock(runUuid: 'run-1', startedAt: FlowRunGuardClock::now(), budget: 0, minInterval: 0)
         );
 
         $guard->beat();
@@ -84,7 +84,7 @@ class FlowGuardAndHaltDirectTest extends TestCase
             self::callback(static fn (array $context): bool => $context['run'] === 'run-2')
         );
 
-        (new FlowRunGuard($mapper, $logger, new FlowRunGuardClock(runUuid: 'run-2', startedAt: microtime(true), budget: 0)))->beat();
+        (new FlowRunGuard($mapper, $logger, new FlowRunGuardClock(runUuid: 'run-2', startedAt: FlowRunGuardClock::now(), budget: 0)))->beat();
     }
 
     public function testAHaltRequestTrimsEveryField(): void

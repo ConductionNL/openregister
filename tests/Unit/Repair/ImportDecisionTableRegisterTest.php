@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\ImportDecisionTableRegister;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\App\IAppManager;
@@ -95,8 +96,8 @@ class ImportDecisionTableRegisterTest extends TestCase {
 	 */
 	public function testTheShippedDescriptorIsImported(): void {
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('openregister.decision-tables'),
 				$this->callback(
 					static function (array $data): bool {
@@ -106,7 +107,7 @@ class ImportDecisionTableRegisterTest extends TestCase {
 				),
 				$this->equalTo('1.0.0'),
 				$this->equalTo(false)
-			);
+			));
 		$this->output->expects($this->once())->method('info');
 
 		$step = $this->step(appPath: (string)realpath(__DIR__ . '/../../..'));
@@ -122,7 +123,7 @@ class ImportDecisionTableRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingDescriptorWarnsAndImportsNothing(): void {
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 		$this->output->expects($this->once())->method('warning')
 			->with($this->stringContains('not found'));
 
@@ -140,7 +141,7 @@ class ImportDecisionTableRegisterTest extends TestCase {
 		mkdir($root . '/lib/Settings', 0777, true);
 		file_put_contents($root . '/lib/Settings/decision_table_register.json', '{not json');
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 		$this->output->expects($this->once())->method('warning')
 			->with($this->stringContains('not valid JSON'));
 
@@ -161,7 +162,7 @@ class ImportDecisionTableRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingImportIsReportedNotThrown(): void {
-		$this->configurationService->method('importFromApp')->willThrowException(new RuntimeException('database gone'));
+		$this->configurationService->method('importApp')->willThrowException(new RuntimeException('database gone'));
 		$this->output->expects($this->once())->method('warning')
 			->with($this->stringContains('database gone'));
 

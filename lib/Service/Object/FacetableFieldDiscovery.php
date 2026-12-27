@@ -175,6 +175,7 @@ final class FacetableFieldDiscovery {
 
 	/**
 	 * File a described property under the aggregated or non-aggregated fields; one that is not facetable is left out.
+	 * An aggregated date facet offers a monthly histogram by default.
 	 *
 	 * @param array<string, mixed> $fields The fields so far.
 	 * @param array<string, mixed> $facet  The described property with its field and schema id.
@@ -182,6 +183,7 @@ final class FacetableFieldDiscovery {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
+	 * @spec openspec/specs/faceting-configuration/spec.md#scenario-discover-facetable-fields-for-a-single-schema
 	 */
 	private function addField(array $fields, array $facet): array {
 		if ($facet['facetConfig'] === null) {
@@ -196,7 +198,12 @@ final class FacetableFieldDiscovery {
 			return $fields;
 		}
 
-		$fields['object_fields'][$facet['field']] = ['type' => $facet['facetType'], 'title' => $facet['title']] + $shared + $control;
+		$type = ['type' => $facet['facetType']];
+		if ($facet['facetType'] === 'date_histogram') {
+			$type['default_interval'] = 'month';
+		}
+
+		$fields['object_fields'][$facet['field']] = $type + ['title' => $facet['title']] + $shared + $control;
 		return $fields;
 	}//end addField()
 

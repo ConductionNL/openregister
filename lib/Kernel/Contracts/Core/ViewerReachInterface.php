@@ -112,28 +112,6 @@ interface ViewerReachInterface {
 	public function assertMayNameRecipients(ReachedView $reached, array $data): void;
 
 	/**
-	 * An object answer for a caller who is not signed in: rows lose their withheld `@self` fields.
-	 *
-	 * @param mixed $data The answer the controller produced.
-	 *
-	 * @return mixed The same answer, redacted for an anonymous reader.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function redact(mixed $data): mixed;
-
-	/**
-	 * A register or schema answer for a caller who is not signed in: rows lose owner and authorization.
-	 *
-	 * @param mixed $data The answer the controller produced.
-	 *
-	 * @return mixed The same answer, redacted for an anonymous reader.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function redactConfiguration(mixed $data): mixed;
-
-	/**
 	 * Whether a recipient, a `user:<uid>` or a group id, may read the view.
 	 *
 	 * @param array<string, mixed> $view      The view.

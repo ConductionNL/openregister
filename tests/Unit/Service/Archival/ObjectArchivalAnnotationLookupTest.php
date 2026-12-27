@@ -153,4 +153,57 @@ class ObjectArchivalAnnotationLookupTest extends TestCase {
 		$this->assertSame($first, $again);
 		$this->assertSame($first, $other);
 	}//end testOneObjectCostsOneLookup()
+
+	/**
+	 * A schema that declares the three MDTO facts hands all three to the row's evaluation, the
+	 * temporal coverage resolved from the row's own properties.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-declare-the-archival-facts-mdto-asks-for
+	 */
+	public function testASchemaDeclaringTheThreeFactsCarriesThemResolvedFromTheRow(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(
+			[
+				'x-openregister-archival' => [
+					'retention' => ['default' => 'P10Y'],
+					'aggregationLevel' => 'Dossier',
+					'useRestriction' => ['type' => 'Geen beperking'],
+					'temporalCoverage' => ['type' => 'Looptijd', 'startProperty' => 'opened', 'endProperty' => 'closed'],
+				],
+			]
+		);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+		$object = $this->object();
+		$object->setObject(['title' => 'Besluit', 'opened' => '2021-03-04T10:00:00+00:00', 'closed' => '2024-05-06']);
+
+		$facts = $this->annotation(schemas: $schemas)->forObject($object);
+
+		$this->assertSame('Dossier', $facts['aggregationLevel']);
+		$this->assertSame(['type' => 'Geen beperking'], $facts['useRestriction']);
+		$this->assertSame(['type' => 'Looptijd', 'start' => '2021-03-04', 'end' => '2024-05-06'], $facts['temporalCoverage']);
+	}//end testASchemaDeclaringTheThreeFactsCarriesThemResolvedFromTheRow()
+
+	/**
+	 * A schema that declares none of the three facts leaves them out of the evaluation entirely.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-declare-the-archival-facts-mdto-asks-for
+	 */
+	public function testAnUndeclaredFactIsAbsentNotDefaulted(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-archival' => ['retention' => ['default' => 'P10Y']]]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+
+		$facts = $this->annotation(schemas: $schemas)->forObject($this->object());
+
+		$this->assertNotSame([], $facts);
+		$this->assertArrayNotHasKey('aggregationLevel', $facts);
+		$this->assertArrayNotHasKey('useRestriction', $facts);
+		$this->assertArrayNotHasKey('temporalCoverage', $facts);
+	}//end testAnUndeclaredFactIsAbsentNotDefaulted()
 }//end class

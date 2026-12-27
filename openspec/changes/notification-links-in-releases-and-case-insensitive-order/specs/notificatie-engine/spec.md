@@ -24,6 +24,7 @@ actions only: an action added with `addAction()` never reached the client.
 - **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
 - **THEN** the notification link is the absolute URL of `/apps/pipelinq/clients/c-1`
 - **AND** the View action links there too and is returned by the notifications API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: an unclaimed schema links to OpenRegister
 
@@ -50,9 +51,11 @@ placeholder remains visible.
 - **GIVEN** a crmTask whose translatable `subject` is `{"nl": "Bel klant", "en": "Call client"}`
 - **WHEN** an English-speaking recipient gets "Task changed: {{subject}}"
 - **THEN** the subject reads "Task changed: Call client"
+- @e2e exclude covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php::testALanguageMapFillsThePlaceholderInTheRecipientsLanguage (phpunit; 'Task changed: {{subject}}' renders 'Task changed: Call client' for an English recipient)
 
 #### Scenario: a recipient language the map lacks
 
 - **GIVEN** a register whose default language is `nl`
 - **WHEN** a French-speaking recipient gets a subject naming a translatable field that has `en` and `nl`
 - **THEN** the field renders in Dutch
+- @e2e exclude covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php::testTheDispatcherFallsBackToTheRegistersDefaultLanguage (phpunit; a recipient whose language the map lacks reads the register's default language)

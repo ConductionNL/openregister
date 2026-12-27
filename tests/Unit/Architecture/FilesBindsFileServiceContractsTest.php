@@ -109,7 +109,7 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 	 */
 	public function testFilesRegistrarRegistersTheMap(): void {
 		$source = (string) file_get_contents(__DIR__ . '/../../../lib/Files/FilesRegistrar.php');
-		$this->assertStringContainsString('FilesServiceBindings::register(context: $context);', $source);
+		$this->assertStringContainsString('(new FilesServiceBindings())->register(context: $context);', $source);
 	}//end testFilesRegistrarRegistersTheMap()
 
 	/**

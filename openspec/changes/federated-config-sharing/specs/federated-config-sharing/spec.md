@@ -15,6 +15,7 @@ objects and for app-specific storage alike.
 - **GIVEN** an app registers an `IShareableConfigType` on the event
 - **WHEN** the shareable-type catalogue is read
 - **THEN** the type appears with its topic and display metadata
+- @e2e exclude a type catalogue with no screen of its own; asserted by phpunit:Service\Config\ShareableConfigTypeRegistryLoadTest::testTypesAListenerRegistersThroughTheEventAreServed (a type registered on RegisterShareableConfigTypesEvent is served) and phpunit:Service\Config\FederatedConfigServiceTest::testTypesListsTheRegisteredTypes (the catalogue lists it with name and topic)
 
 #### Scenario: A non-OpenRegister-object type works
 
@@ -74,6 +75,7 @@ a later hardening.)
 - **GIVEN** an organisation with an allowlist of GitHub sources
 - **WHEN** a user tries to install from a source not on the allowlist
 - **THEN** the install is refused
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallFromANonAllowlistedSourceIsRefused (phpunit) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testInstallTrustFailuresAreForbidden (phpunit; the allowlist refusal answers 403)
 
 #### Scenario: A config cannot widen its own grant
 
@@ -109,6 +111,7 @@ SHALL be a declared entry in the schema configuration vocabulary, so it survives
 - **WHEN** the shareable-type catalogue is read
 - **THEN** a type appears for that schema's objects with no per-app code
 - **AND** a pinned `{id, topic}` in the marker is honoured (preserving an existing published corpus)
+- @e2e exclude covered by tests/Unit/Service/Config/SchemaShareableConfigScannerTest.php::testBooleanMarkerDerivesDefaults and tests/Unit/Service/Config/SchemaShareableConfigScannerTest.php::testObjectMarkerRefinesIdentity (phpunit; a pinned id and topic in the marker are kept)
 
 ### Requirement: Published bundles are signed and verified (REQ-FCS-007)
 
@@ -131,30 +134,35 @@ be judged against the person who asked for it.
 - **GIVEN** a published, signed bundle whose contents are altered after signing
 - **WHEN** a user installs it
 - **THEN** the install is refused for a bad signature
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesATamperedSignature (phpunit; signed but not valid is refused naming the signature)
 
 #### Scenario: Nothing vouches for a bundle
 
 - **GIVEN** an organisation with an empty trusted-keys allowlist and no `allowUnverifiedBundles`
 - **WHEN** an unsigned bundle, or one signed by any key, is installed
 - **THEN** the install is refused with 403
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesABundleNothingVouchesFor (phpunit; unsigned, signed by any key, and a non-true allowance are refused as untrusted before the type registry is read) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testInstallTrustFailuresAreForbidden (phpunit; an untrusted refusal answers 403)
 
 #### Scenario: An administrator allows unverified bundles
 
 - **GIVEN** the same organisation, where an administrator set `allowUnverifiedBundles` to `true`
 - **WHEN** an unsigned bundle is installed
 - **THEN** the install goes ahead
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testAnAdministratorMayAllowUnverifiedBundles (phpunit)
 
 #### Scenario: A bundle lets a rule cross organisations
 
 - **GIVEN** a caller who may install but is not an administrator
 - **WHEN** the bundle's schema holds a rule with `crossOrganisation: true`, as an array or as JSON text
 - **THEN** the install is refused with 403 and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Config/BundleCrossingGuardTest.php::testAPlainUserCannotInstallAMarkedBundle (phpunit; the marker as an array and as JSON text) and tests/Unit/Controller/FederatedConfigControllerBundleGateTest.php::testAnInstallRefusedForACrossingRuleIsAForbidden (phpunit; 403)
 
 #### Scenario: Signing enforcement pins publishers
 
 - **GIVEN** an organisation with a non-empty trusted-keys allowlist
 - **WHEN** a bundle signed by a key not on the list (or unsigned) is installed
 - **THEN** the install is refused as untrusted
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigServiceTest.php::testInstallRefusesAnUntrustedPublisher and tests/Unit/Service/Config/FederatedConfigServiceTest.php::testTheAllowanceDoesNotOverruleATrustedKeysList (phpunit)
 
 ### Requirement: Per-organisation role gating for publish and install (REQ-FCS-008)
 
@@ -168,6 +176,7 @@ signed-in user may act); admins are always allowed.
 - **GIVEN** an org whose publish-groups list is set and does not include the user's groups
 - **WHEN** the non-admin user publishes
 - **THEN** the action is refused
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigAccessTest.php::testUserOutsideTheGroupsIsDenied (phpunit) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testPublishRefusedByTheGate (phpunit; 403, no credential read)
 
 ### Requirement: A whole configuration set is shareable as one type (REQ-FCS-009)
 

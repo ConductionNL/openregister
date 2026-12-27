@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
+use OCA\OpenRegister\Controller\Support\RegisterLanguageCodes;
 use OCA\OpenRegister\Controller\Support\RegisterDownloads;
 use OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher;
 use OCA\OpenRegister\Controller\Support\RegistersControllerServices;
@@ -73,6 +74,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -330,6 +332,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
 		$params = $this->request->getParams();
@@ -682,6 +685,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
 			return $this->shownRegister(id: $id);
@@ -776,7 +780,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return JSONResponse JSON response with created register or error
 	 *
 	 * @psalm-return JSONResponse<201, Register,
-	 *     array{}>|JSONResponse<403|409|500, array{error: string},
+	 *     array{}>|JSONResponse<400|403|409|500, array{error: string},
 	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
@@ -790,6 +794,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		}
 
 		$data = $this->createFields();
+
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($data['languages'] ?? null));
+		if ($invalid !== []) {
+			return new JSONResponse(
+				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
+				statusCode: 400
+			);
+		}
 
 		try {
 			return new JSONResponse(data: $this->createRegister(data: $data), statusCode: 201);
@@ -920,6 +932,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	private function updateRefusal(Register $existing, array $document): ?JSONResponse {
 		if ($this->checkRegisterManagePermission(register: $existing) === false) {
 			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
+		}
+
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($document['languages'] ?? null));
+		if ($invalid !== []) {
+			return new JSONResponse(
+				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
+				statusCode: 400
+			);
 		}
 
 		return $this->grantCeilingRefusal(existing: $existing, document: $document)

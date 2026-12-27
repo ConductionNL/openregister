@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\OpenRegister\Service\SettingsService
  * @uses   \OCA\OpenRegister\Service\MassValidationRun
+ * @uses \OCA\OpenRegister\Service\MassValidationOutcome
+ * @uses \OCA\OpenRegister\Service\MassValidationLog
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\MassValidationRequest
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget

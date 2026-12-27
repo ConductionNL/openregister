@@ -109,6 +109,38 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end testTheSelectorPicksTheKeyOutOfAStoredDocument()
 
 	/**
+	 * A reference that is a credential's name resolves to the one credential of that name the
+	 * acting identity may use; the uuid keeps working; the secret is never logged.
+	 *
+	 * @return void
+	 */
+	public function testANameResolvesToTheCredentialTheIdentityMayUse(): void {
+		$broker = $this->fixture->broker(test: $this);
+		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME)));
+		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, actingUserId: 'bob')));
+		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN)));
+		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, given: hash_hmac('sha256', self::MESSAGE, 'guessed'))));
+		$this->assertSecretNeverLogged();
+	}//end testANameResolvesToTheCredentialTheIdentityMayUse()
+
+	/**
+	 * A name two usable credentials share, and a name no credential has, are refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAmbiguousOrUnknownNameIsRefused(): void {
+		$broker = $this->fixture->broker(test: $this);
+		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::TWIN_NAME)));
+		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: 'no-such-credential')));
+		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: 'other-app-secret')));
+		foreach ($this->auditLines() as $line) {
+			$this->assertStringContainsString('"result":"refused', $line);
+		}
+
+		$this->assertSecretNeverLogged();
+	}//end testAnAmbiguousOrUnknownNameIsRefused()
+
+	/**
 	 * A check against PLAIN for openregister as alice, signed with the secret unless told otherwise.
 	 *
 	 * @param string      $credentialId The credential.

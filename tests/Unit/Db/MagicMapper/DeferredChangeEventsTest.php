@@ -189,6 +189,7 @@ class DeferredChangeEventsTest extends TestCase {
 		$off = $this->events(setting: '');
 		self::assertFalse($off->updated(new: $this->object('u-1'), old: $this->object('u-1'), table: $this->table(), inline: $this->inline()));
 		self::assertFalse($this->events(header: 'Sync')->deleted(object: $this->object('u-1'), table: $this->table(), inline: $this->inline()));
+		self::assertFalse($this->events(header: 'Sync')->updated(new: $this->object('u-1'), old: $this->object('u-1-old'), table: $this->table(), inline: $this->inline()), 'a caller that waits gets the update event inline');
 
 		self::assertSame([], $this->trail);
 	}//end testWithoutTheSettingOrWithTheSyncHeaderNothingIsDeferred()

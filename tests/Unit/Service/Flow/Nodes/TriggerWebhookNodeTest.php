@@ -72,6 +72,26 @@ class TriggerWebhookNodeTest extends TestCase {
 		$this->node()->validateConfig(['runAs' => 'nobody']);
 	}//end testAnUnknownActingIdentityIsRefused()
 
+	public function testADisabledFlowMayCarryTheTriggerWithoutAnActingIdentity(): void {
+		$this->node()->validateConfigWhileDisabled(['runAs' => '']);
+		$this->node()->validateConfigWhileDisabled([]);
+		$this->addToAssertionCount(2);
+	}//end testADisabledFlowMayCarryTheTriggerWithoutAnActingIdentity()
+
+	public function testADisabledFlowStillRefusesAnUnknownActingIdentity(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"nobody", which is not an existing user account');
+
+		$this->node()->validateConfigWhileDisabled(['runAs' => 'nobody']);
+	}//end testADisabledFlowStillRefusesAnUnknownActingIdentity()
+
+	public function testADisabledFlowStillRefusesAnUnknownAuthentication(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"authentication"');
+
+		$this->node()->validateConfigWhileDisabled(['authentication' => 'carrier-pigeon']);
+	}//end testADisabledFlowStillRefusesAnUnknownAuthentication()
+
 	public function testTheFormNeverAsksForTheSecret(): void {
 		$keys = array_column($this->node()->configForm(), 'key');
 

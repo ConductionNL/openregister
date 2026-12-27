@@ -193,6 +193,33 @@ class SourceRecordChangeListenerTest extends TestCase {
 	}//end testReassignmentDefersBothOldAndNewMaster()
 
 	/**
+	 * An edit to a source's mapped attributes, under the same master, defers that master's recompute once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-editing-a-source-refreshes-its-masters-golden-record
+	 */
+	public function testAnEditedSourceDefersItsMastersRecompute(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->masterSchema()]);
+		$this->schemaMapper->method('find')->willReturn($this->schemaWith('sourceRecord'));
+
+		$deferred = [];
+		$this->deferral->expects($this->once())
+			->method('defer')
+			->willReturnCallback(
+				function (string $jobClass, array $entry) use (&$deferred): void {
+					$deferred[] = [$jobClass, $entry['masterUuid']];
+				}
+			);
+
+		$new = $this->source('106', ['currentMasterEntity' => 'master-1', 'mappedAttributes' => ['name' => 'Acme Holding']]);
+		$old = $this->source('106', ['currentMasterEntity' => 'master-1', 'mappedAttributes' => ['name' => 'Acme']]);
+		$this->listener(true)->handle(new ObjectUpdatedEvent($new, $old));
+
+		$this->assertSame([[SourceRecordRecomputeJob::class, 'master-1']], $deferred);
+	}//end testAnEditedSourceDefersItsMastersRecompute()
+
+	/**
 	 * With the kill switch at `inline`, the recompute runs in-request again.
 	 *
 	 * @return void

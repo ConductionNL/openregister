@@ -276,7 +276,8 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **WHEN** the bulk delete is executed
 - **THEN** `deleteObjects()` MUST call `DeleteObject::deleteObject()` for each person
 - **AND** all persons AND their 20 related orders MUST be soft-deleted
-- **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
+- **AND** the response MUST include `cascade_count: 20` and the 10 persons in `deleted_uuids`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'several deleted with cascades' (one DeleteObject::deleteObject per uuid, cascade_count the sum of each delete's cascades) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext (the cascaded order is soft-deleted and audited)}
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
 - **GIVEN** 5 persons are selected for bulk deletion
@@ -292,6 +293,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **WHEN** the bulk delete is executed
 - **THEN** each object's integrity check and cascade MUST run within its own transaction scope
 - **AND** a failure on object #50 MUST NOT roll back deletions of objects #1-#49
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\Object\DeletionIntegrityAtomicallyTest (each DeleteObject::deleteObject runs its integrity actions and root delete in its own DeletionIntegrity::atomically transaction: false rolls back, true commits) and Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'handler fails' (b's failed delete is reported in skipped_uuids with DELETE_FAILED while a stays in deleted_uuids)}
 
 ### Requirement: Referential integrity actions MUST be audited
 Each integrity action MUST produce an audit trail entry via `ReferentialIntegrityService::logIntegrityAction()` and `AuditTrailMapper::createAuditTrail()`. The audit trail MUST distinguish user-initiated deletions from system-triggered integrity actions.
@@ -318,8 +320,10 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 
 #### Scenario: Audit trail expiry
 - **GIVEN** an integrity action audit entry is created
-- **THEN** the entry MUST have `expires` set to 30 days from creation
+- **THEN** the entry's `expires` MUST follow the retention of the object it describes (not a flat 30 days, or#4101),
+  and an entry whose object cannot be found MUST have no `expires` (it is kept)
 - **AND** expired entries SHALL be eligible for cleanup per the deletion-audit-trail spec
+- @e2e exclude {an audit row's expiry with no screen of its own; asserted by phpunit:Service\Object\IntegrityAndFileAuditExpiryTest::testASetNullRowFollowsTheObjectsRetention (a P10Y object gives a set_null row an expiry beyond nine years) and ::testARowWhoseObjectCannotBeFoundIsKept (no object, no expiry)}
 
 ### Requirement: API _extend parameter MUST support lazy and eager reference resolution
 The API MUST support an `_extend` query parameter that controls whether referenced objects are resolved inline (eager) or returned as UUIDs (lazy, default). `RelationHandler::bulkLoadRelationshipsBatched()` handles bulk resolution.

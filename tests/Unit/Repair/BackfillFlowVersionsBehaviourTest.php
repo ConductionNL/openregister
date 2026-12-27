@@ -95,6 +95,7 @@ class BackfillFlowVersionsBehaviourTest extends TestCase {
 		$flow->setOwner('alice');
 		$flow->setOrganisation('org-1');
 		$flow->setNodes([['id' => 'n1']]);
+		$flow->setEnabled(true);
 
 		return $flow;
 	}
@@ -145,6 +146,25 @@ class BackfillFlowVersionsBehaviourTest extends TestCase {
 		$this->assertSame(FlowVersion::STATUS_PUBLISHED, $flow->getLifecycleStatus());
 		$this->assertSame(
 			['Flow versions: published version 1 for 1 flow(s), 0 already versioned, pinned 3 in-flight run(s).'],
+			$this->info
+		);
+	}
+
+	public function testADisabledDraftFlowIsNeverPublished(): void {
+		$flow = $this->flow('f-imported');
+		$flow->setEnabled(false);
+		$this->flows->method('findAllFlows')->willReturn([$flow]);
+		$this->versions->expects($this->never())->method('highestVersion');
+		$this->pin->expects($this->never())->method('pin');
+		$this->flows->expects($this->never())->method('update');
+		$this->versions->method('deleteOrphaned')->willReturn(0);
+
+		$this->step()->run($this->output);
+
+		$this->assertSame([], $this->inserted);
+		$this->assertSame(FlowVersion::STATUS_DRAFT, $flow->getLifecycleStatus());
+		$this->assertSame(
+			['Flow versions: published version 1 for 0 flow(s), 1 already versioned, pinned 0 in-flight run(s).'],
 			$this->info
 		);
 	}

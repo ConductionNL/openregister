@@ -138,6 +138,8 @@ class FlowEngineAttributionTest extends TestCase {
 
 	/**
 	 * Each step sees its OWN node id and its own step number.
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-nodes-own-write-is-attributed
 	 */
 	public function testEachStepSeesItsOwnFrame(): void {
 		$dispatcher = new AttributionSamplingDispatcher(context: $this->context);
@@ -172,6 +174,8 @@ class FlowEngineAttributionTest extends TestCase {
 	 *
 	 * Delete the `finally` in FlowEngine and this is the assertion that goes
 	 * red. Every other test in this file still passes.
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-does-not-survive-the-step-that-established-it
 	 */
 	public function testNothingIsAttributedAfterASuccessfulRun(): void {
 		$dispatcher = new AttributionSamplingDispatcher(context: $this->context);
@@ -190,6 +194,8 @@ class FlowEngineAttributionTest extends TestCase {
 	 *
 	 * The failure path is the one where a success-path pop would have been
 	 * skipped, so this is where a leak would actually happen in production.
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-does-not-survive-the-step-that-established-it
 	 */
 	public function testAThrowingStepStillClearsItsFrame(): void {
 		$dispatcher = new AttributionSamplingDispatcher(
@@ -225,6 +231,8 @@ class FlowEngineAttributionTest extends TestCase {
 	 * 🔴 A suspended run leaves nothing behind either — and this is the one that
 	 * matters most in practice, because a suspended run is precisely the one
 	 * whose process goes on to do other things.
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-does-not-survive-the-step-that-established-it
 	 */
 	public function testASuspendedRunClearsItsFrame(): void {
 		$dispatcher = new AttributionSamplingDispatcher(
@@ -243,6 +251,8 @@ class FlowEngineAttributionTest extends TestCase {
 	/**
 	 * Two runs walked in sequence — as FlowRunWorker does — attribute to
 	 * themselves and not to their predecessor.
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-two-runs-writing-the-same-object-are-separately-attributed
 	 */
 	public function testASecondRunIsNotAttributedToTheFirst(): void {
 		$first = new AttributionSamplingDispatcher(context: $this->context);

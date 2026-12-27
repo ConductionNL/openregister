@@ -110,6 +110,7 @@ A validator with no production caller SHALL be removed rather than kept.
 
 - **WHEN** a caller issues a grant naming a verb they do not themselves hold
 - **THEN** issuance is refused naming that verb
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\PersonalTokenGrantsControllerTest::testATokenGrantBeyondTheIssuersRightsIsRefused (a grant naming delete the issuer does not hold answers 403 grant-exceeds-granter naming the delete action, nothing stored)
 
 ### Requirement: An app can ask one question instead of guessing
 

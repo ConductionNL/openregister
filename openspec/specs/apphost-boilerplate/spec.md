@@ -124,6 +124,7 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 
 - **WHEN** an anonymous request hits `getPreference`/`setPreference`
 - **THEN** it is rejected with HTTP 401, and the controller never reads a userId or object id from request input — the userId is always the active session user, so a user can only read/write their OWN preferences (no IDOR)
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericPreferencesControllerTest.php::testAnonymousCallerGets401 (phpunit; get and set answer 401 without reading config) and tests/Unit/AppHost/Controller/GenericPreferencesControllerTest.php::testGetPreferenceReadsSessionUserUnderLeafAppNamespace and tests/Unit/AppHost/Controller/GenericPreferencesControllerTest.php::testSetPreferenceStoresValueForSessionUser (phpunit; the user id is the session user's)
 
 #### Scenario: Bootstrap full-options resolution
 

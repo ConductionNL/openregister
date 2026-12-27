@@ -36,6 +36,11 @@ use RuntimeException;
  * The public address of an incoming-webhook trigger: a signed call queues one
  * run; every refusal answers the same 404 and queues nothing.
  *
+ * @covers \OCA\OpenRegister\Controller\FlowWebhookController
+ * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookAdmission
+ * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookQueueing
+ * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookAnswers
+ *
  * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
  */
 class FlowWebhookControllerTest extends TestCase {
@@ -183,6 +188,7 @@ class FlowWebhookControllerTest extends TestCase {
 				$flow->setUuid($uuid);
 				$flow->setEnabled($this->enabled);
 				$flow->setOwner('admin');
+				$flow->setApp('integriq');
 				$flow->setNodes($this->nodes ?? [['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => (['runAs' => 'betalingen', 'token' => ($this->nodeToken ?? self::TOKEN)] + $this->config)]]);
 				return $flow;
 			}
@@ -630,6 +636,7 @@ class FlowWebhookControllerTest extends TestCase {
 			$this->callback(static fn (array $c): bool => ($c['verification']['credentialRef'] ?? null) === 'cred-1'),
 			$this->callback(
 				static fn (WebhookCall $call): bool => $call->raw === self::BODY && ($call->headers['x-sig'] ?? null) === 'abc' && $call->actingUserId === 'betalingen'
+					&& $call->appId === 'integriq'
 			)
 		)->willReturn(true);
 		$this->verifier = $verifier;

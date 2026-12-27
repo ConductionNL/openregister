@@ -723,10 +723,11 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - @e2e exclude covered by tests/Unit/Service/ViewServiceSaveGoldenTest.php::testUpdateGivenFieldsReplace (phpunit)
 
 #### Scenario: Delete is access-controlled
-- **GIVEN** a view the caller does not own and that is not public
-- **WHEN** `delete(id, owner)` is called
-- **THEN** the access-controlled `find()` MUST throw before any deletion occurs
-- **AND** an owned-or-public view MUST be deleted via `ViewMapper::delete()`
+- **GIVEN** a view the caller does not own, whether private or public
+- **WHEN** `delete(id, reach)` is called by a non-administrator
+- **THEN** the service MUST throw `DoesNotExistException` before any deletion occurs
+- **AND** a view the caller owns, or any view when the caller is an administrator, MUST be deleted via `ViewMapper::delete()` (owner-only delete, archived change 2026-10-30-saved-view-delete-owner-only)
+- @e2e exclude covered by tests/Unit/Search/Service/ViewServiceTest.php::testDeleteThrowsForPublicViewOfOtherUser (phpunit)
 
 ### Requirement: `_content_search` opt-in flag widens `searchObjectsPaginated` to include document body text (ZKN-CONTENT-001)
 
@@ -977,6 +978,7 @@ its meaning.
 - **GIVEN** an ARInvoice schema whose object property `dunning` holds `currentStage`, two invoices at stage 1 and 2, and one without a stage
 - **WHEN** a client lists `ARInvoice?dunning.currentStage[isnull]=false`
 - **THEN** the two invoices with a stage are returned, and the total is 2
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testOperatorsApplyInsideThePath (phpunit; dunning.currentStage[isnull]=false becomes IS NOT NULL at that path)
 
 #### Scenario: the same filter from PHP
 
@@ -1046,12 +1048,14 @@ write. `@self.lastUserActivity` SHALL be filterable with the same operators as
 - **GIVEN** the same case
 - **WHEN** a signed-in user saves it through the API
 - **THEN** its `@self.lastUserActivity` is the time of that save
+- @e2e exclude covered by tests/Unit/Service/Object/UserActivityStamperTest.php::testASignedInUsersWebRequestIsAUserWrite and tests/Unit/Service/Object/UserActivityStamperTest.php::testStampSetsNowOnAUserWrite (phpunit; a signed-in user's API save is a user write and stamps lastUserActivity with now) and tests/Unit/Service/Object/UserActivityStamperTest.php::testTheObjectSerialisesItUnderSelf (phpunit)
 
 #### Scenario: stalled cases are found by filter
 
 - **GIVEN** cases last written by a person before and after 1 October
 - **WHEN** a caller searches with `@self[lastUserActivity][lt]=2026-10-01T00:00:00`
 - **THEN** only the cases a person last wrote before 1 October are returned
+- @e2e exclude covered by tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheQueryBuilderPath and tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheUnionPath (phpunit; @self[lastUserActivity][lt] becomes _last_user_activity < the date on both search paths)
 
 ### Requirement: A filter can match one element of an array property
 
@@ -1072,6 +1076,7 @@ encrypted property SHALL refuse; a query across several schemas SHALL refuse `_e
 - **GIVEN** a case answers pd-7 with "80" and pd-8 with "120"
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
 - **THEN** the case is not listed
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/ArrayElementFilterTest.php::testPostgresMatchesOneElementOnEveryField (phpunit; one EXISTS over the array elements with every field of the block ANDed, so the fields must hold on the same element)
 
 ### Requirement: The search index status reads index names in bulk
 
@@ -1080,6 +1085,7 @@ The search index status SHALL read the index names of all tables in scope in one
 #### Scenario: Three tables
 - WHEN the status is read for three tables
 - THEN one pg_indexes query runs and each table lists its index names
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testIndexNamesOfManyTablesAreReadInOneQuery
 
 ### Requirement: The search index status names how many rows it covers
 
@@ -1139,6 +1145,7 @@ The search system MUST operate exclusively on the database (Magic-Tables) backen
 - **WHEN** the save completes
 - **THEN** the object MUST be persisted to its magic table only
 - **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNoClassDeclaresAnExternalIndexingStep (phpunit)
 
 #### Scenario: Search backend report names the database
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1155,6 +1162,7 @@ Matching terms in search results MUST be visually highlightable. The database ba
 - **WHEN** search results are returned
 - **THEN** the `_highlights` field MUST be absent or empty
 - **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNothingEmitsAHighlightsKey (phpunit)
 
 #### Scenario: Multiple field highlighting
 - **GIVEN** a search term matches in both `title` and `description` of an object
@@ -1177,6 +1185,7 @@ The system MUST provide configurable performance optimizations including: facet 
 - **GIVEN** a search query is executed
 - **WHEN** `MagicMapper.searchObjectsPaginated()` completes
 - **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchObjectsPaginatedTest::testSearchTakesTheRecordedRoute (every paginated answer carries metrics.search_ms and metrics.count_ms as measured numbers)
 
 #### Scenario: Separate count and search queries
 - **GIVEN** a paginated search request
@@ -1224,11 +1233,13 @@ SHALL be refused, never ignored.
 - AND beschikking B2 whose `subsidieaanvraag` is A2, and A2's `case` is C2
 - WHEN beschikkingen are searched with `_referenced[subsidieAanvraag][subsidieaanvraag][case]=C1`
 - THEN only B1 is returned
+- @e2e exclude covered by tests/Unit/Service/Query/ReferencedRowForwardDatabaseTest.php::testOnlyTheBeschikkingOfTheAskedCaseIsReturned (phpunit)
 
 #### Scenario: an application the caller may not read decides nothing
 - GIVEN A1 is not readable for the caller under its schema's authorization
 - WHEN the same search runs
 - THEN B1 is not returned through A1
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferencedRowFilterTest::testTheApplierAddsForwardBlocksWithTheReferencedSchemasOwnAccessPredicate (the referenced schema's own read predicate is inside the subquery) and Service\Query\RelatedRowAccessGoldenTest::testRenderRefusesAMissingAccessPredicate (no predicate, no subquery)
 
 ### Requirement: A camel-case property reads its snake-case column
 
@@ -1240,6 +1251,7 @@ column (`property_definition`).
 - **GIVEN** a `caseProperty` schema whose property `propertyDefinition` is stored in the column `property_definition`
 - **WHEN** cases are listed with `_related[caseProperty][case][propertyDefinition]=P`
 - **THEN** the clause reads `property_definition` and the cases with a `caseProperty` row for `P` are returned
+- @e2e exclude covered by tests/Unit/Service/Query/RelatedRowPropertyValueDatabaseTest.php::testABoundBelowBothValuesFindsBothCases (phpunit)
 
 ### Requirement: The object query filters on a field of a referenced object
 
@@ -1256,6 +1268,7 @@ The object query SHALL accept `_ref[<property>][<field>]` with a value, or with 
 - **GIVEN** a request whose applicant the caller may not read, living in Zuiddrecht
 - **WHEN** the caller lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
 - **THEN** that request is not returned
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferenceFilterApplyTest::testARefBlockRunsAsTheForwardClauseOnTheReferencedSchema (the EXISTS subquery on the applicant carries the applicant schema's own read predicate, so an applicant the caller may not read matches nothing)
 
 #### Scenario: a misspelt field is refused
 
@@ -1398,6 +1411,7 @@ computed on the same condition.
 - **GIVEN** items whose `settings` is an array, one with `["Aldoria"]`, one with `[]` and one with `["Norheim"]`
 - **WHEN** the list is filtered with `settings_inOrEmpty[]=<Aldoria uuid>`
 - **THEN** the first two items are returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerInOrEmptyTest.php::testAnArrayColumnUsesItsOwnAnyOfMatchInsideTheGroup (phpunit; an array column matches the value through its any-of match, OR null / '' / '[]')
 
 ### Requirement: A @self filter can name a field inside the archival metadata
 A `@self` filter key MUST be able to name a field inside the `retention` or `tmlo` metadata block with a dotted key (`retention.archiefactiedatum`). It MUST take the operator vocabulary of a filter inside an object property and MUST be applied identically on the QueryBuilder path and the raw UNION path. A dotted key into any other metadata column MUST still be refused as an unknown metadata field. (REQ-SFR-001)
@@ -1406,11 +1420,13 @@ A `@self` filter key MUST be able to name a field inside the `retention` or `tml
 - **GIVEN** objects whose `retention.archiefactiedatum` is 2026-03-31 and 2027-03-31
 - **WHEN** the caller filters with `@self[retention.archiefactiedatum][lt]=2026-11-24`
 - **THEN** only the object dated 2026-03-31 MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testAnLtOnTheArchiveActionDateComparesTheTextAtThePathOnPostgres and tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testTheUnionPathWritesTheSameCondition (phpunit; @self[retention.archiefactiedatum][lt] compares the date at that path)
 
 #### Scenario: Retention not resolved
 - **GIVEN** an object whose `retention` holds no `archiefnominatie`
 - **WHEN** the caller filters with `@self[retention.archiefnominatie][isnull]=true`
 - **THEN** that object MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testIsNullAsksForAnUnresolvedValue (phpunit; @self[retention.archiefnominatie][isnull]=true becomes IS NULL at that path)
 
 #### Scenario: A path into an access column is refused
 - **WHEN** the caller filters with `@self[authorization.read]=x`
@@ -1510,6 +1526,7 @@ The system MUST recognise a `searchable: true` boolean on schema string properti
 - **THEN** no trgm index MUST be created (the `gin_trgm_ops` operator class doesn't exist on MariaDB)
 - **AND** table creation MUST succeed without error
 - **AND** `_search` over that property MUST continue to work via the existing `ILIKE`/`CAST` path already used on non-Postgres platforms
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchableIndexTest.php::testSearchableIsNoOpOnMariaDb and tests/Unit/Db/MagicMapper/SearchLeafNullSafeMatchTest.php::testMysqlPlainMatchCastsTheBareColumn (phpunit)
 
 ### Requirement: The object query filters on values a record used to hold (REQ-SHD-001)
 
@@ -1583,6 +1600,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a synonym group holding `omgevingsvergunning` and `bouwvergunning` for Dutch
 - **WHEN** a citizen searches for `bouwvergunning`
 - **THEN** records holding `omgevingsvergunning` are returned
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testATaughtWordIsSearchedAlongsideItsGroup (phpunit; omgevingsvergunning is searched as (omgevingsvergunning OR bouwvergunning OR bouwaanvraag)) and tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testTheDictionaryExpansionReachesTheChunkArm (phpunit; the expanded term is what the search runs)
 
 #### Scenario: an edit takes effect at once
 
@@ -1610,6 +1628,7 @@ SHALL be used unchanged.
 - **GIVEN** an expanded query
 - **WHEN** the response is read
 - **THEN** it names the terms the query was expanded to
+- @e2e exclude covered by tests/Unit/Service/Object/SearchResponseReportsTest.php::testSearchReportsOnlyWhatShapedTheSearch (phpunit; an expanded search reports its dictionary expansion under @self) and tests/Unit/Service/Search/SearchDictionaryTest.php::testTheReportNamesTheOriginalAndWhatWasAdded (phpunit; original, searched, added, removedStopwords)
 
 #### Scenario: a large group is capped and says so
 
@@ -1808,6 +1827,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - **GIVEN** on PostgreSQL a publication titled `Omgevingsvergunning bouwen Dorpsstraat`
 - **WHEN** a visitor searches for `omgevingsvergunningen`
 - **THEN** the publication is in the results
+- @e2e exclude {query semantics with no screen of their own; run against a live PostgreSQL table, in CI on the pgsql PHPUnit job's own database (tests/Unit/Support/LiveDatabaseDsn.php); asserted by phpunit:Db\MagicSearchDutchTest::testAnInflectedFormFindsItsBase}
 
 #### Scenario: a document's text is found by an inflected form
 

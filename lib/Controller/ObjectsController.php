@@ -1474,6 +1474,7 @@ class ObjectsController extends Controller implements
 	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
 	 * arguments; there is nothing to inject.
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(
 		string $register,
 		string $schema,
@@ -3127,6 +3128,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
 		if ($scope->spansTables() === true) {
@@ -3382,6 +3384,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return ObjectEntity|null The stored record.
 	 *
+	 * @throws \Exception When the lookup fails; ReferenceOptionsSources catches it, an ambiguous id reaches optionsFor().
+	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
@@ -3451,6 +3455,7 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
 	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.show.in');
 
@@ -3497,6 +3502,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
 		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
 		if ($id instanceof JSONResponse) {

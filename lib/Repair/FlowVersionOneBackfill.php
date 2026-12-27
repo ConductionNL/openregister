@@ -33,8 +33,9 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * The per-flow step of {@see BackfillFlowVersions}: a flow without any version row gets a
+ * The per-flow step of {@see BackfillFlowVersions}: an enabled flow without any version row gets a
  * published version 1 over its pinned definition, and its unversioned active runs are pinned to it.
+ * A disabled flow is never published: it switches nothing off by staying a draft.
  *
  * @spec openspec/specs/flow-definition-versioning/spec.md
  */
@@ -65,8 +66,10 @@ final class FlowVersionOneBackfill {
 
 		// Already versioned. Not "already run once" — the check is for any
 		// version row at all, so a flow that was drafted but never published
-		// is left as the draft its author made it.
-		if ($versions->highestVersion(flowUuid: $flowId) > 0) {
+		// is left as the draft its author made it. A disabled flow is left
+		// alone too: publishing exists so live automations keep running, and
+		// an import or a new flow lands disabled, as a draft, never published.
+		if ($flow->getEnabled() !== true || $versions->highestVersion(flowUuid: $flowId) > 0) {
 			return ['published' => false, 'pinned' => 0];
 		}
 

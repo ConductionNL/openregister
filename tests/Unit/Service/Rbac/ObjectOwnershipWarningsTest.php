@@ -248,7 +248,7 @@ class ObjectOwnershipWarningsTest extends TestCase {
 		$this->assertCount(1, $contexts);
 		$this->assertSame('uuid-child', $contexts[0]['uuid']);
 		$this->assertSame('register 1 does not exist', $contexts[0]['error']);
-		$this->assertStringEndsWith('ObjectOwnershipService.php', $contexts[0]['file']);
+		$this->assertStringEndsWith('OwnershipCascader.php', $contexts[0]['file']);
 		$this->assertIsInt($contexts[0]['line']);
 	}//end testAChildThatCannotBeCarriedIsLoggedAndSkipped()
 

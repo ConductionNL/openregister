@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -189,7 +188,7 @@ class ReportRenderService {
 	private function filenameFor(array $payload, string $format): string {
 		$title = (string)($payload['titel'] ?? $payload['title'] ?? 'dashboard');
 		$slug = $this->slugify(value: $title);
-		$stamp = (new DateTime())->format('Y-m-d_His');
+		$stamp = date('Y-m-d_His');
 
 		return sprintf('%s_%s.%s', $slug, $stamp, $format);
 	}//end filenameFor()

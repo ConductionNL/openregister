@@ -104,19 +104,30 @@ final class FlowPortableDocument {
 			$portable['slug'] = FlowIdentity::slugify(text: (string)$flow->getName());
 		}
 
-		$portable['nodes'] = FlowWebhookTokens::withoutTokens(nodes: ($flow->getNodes() ?? []));
-		$portable['edges'] = ($flow->getEdges() ?? []);
-		$portable['limits'] = ($flow->getLimits() ?? []);
-		$portable['executionMode'] = (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC);
-		$portable['enabled'] = ($flow->getEnabled() === true);
-		$portable['sourceVersion'] = [
-			'version' => $flow->getVersion(),
-			'semver' => $flow->getSemver(),
-			'lifecycleStatus' => $flow->getLifecycleStatus(),
-		];
-
-		return $portable;
+		return array_merge($portable, self::graphOf(flow: $flow));
 	}//end fromFlow()
+
+	/**
+	 * The graph, enabled state and source version of a flow in portable form, webhook tokens left out.
+	 *
+	 * @param Flow $flow The stored flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function graphOf(Flow $flow): array {
+		return [
+			'nodes' => FlowWebhookTokens::withoutTokens(nodes: ($flow->getNodes() ?? [])),
+			'edges' => ($flow->getEdges() ?? []),
+			'limits' => ($flow->getLimits() ?? []),
+			'executionMode' => (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC),
+			'enabled' => ($flow->getEnabled() === true),
+			'sourceVersion' => [
+				'version' => $flow->getVersion(),
+				'semver' => $flow->getSemver(),
+				'lifecycleStatus' => $flow->getLifecycleStatus(),
+			],
+		];
+	}//end graphOf()
 
 	/**
 	 * The export document around portable flows.
@@ -148,18 +159,7 @@ final class FlowPortableDocument {
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function flowsOf(mixed $document): array {
-		if (is_array($document) === false) {
-			throw new InvalidArgumentException('The import is not a flow document.');
-		}
-
-		if (array_key_exists('flows', $document) === true) {
-			if (isset($document['type']) === true && $document['type'] !== self::TYPE) {
-				throw new InvalidArgumentException('The import is a "' . (string)$document['type'] . '" document, not a flow document.');
-			}
-
-			$document = $document['flows'];
-		}
-
+		$document = self::unwrapped(document: $document);
 		if (is_array($document) === false || array_is_list($document) === false) {
 			throw new InvalidArgumentException('The import must hold a list of flows.');
 		}
@@ -171,6 +171,31 @@ final class FlowPortableDocument {
 
 		return $flows;
 	}//end flowsOf()
+
+	/**
+	 * The flows value of a wrapped document, or the document itself when it is a bare list.
+	 *
+	 * @param mixed $document The decoded document.
+	 *
+	 * @return mixed
+	 *
+	 * @throws InvalidArgumentException When the document is not an array, or is another type of document.
+	 */
+	private static function unwrapped(mixed $document): mixed {
+		if (is_array($document) === false) {
+			throw new InvalidArgumentException('The import is not a flow document.');
+		}
+
+		if (array_key_exists('flows', $document) === false) {
+			return $document;
+		}
+
+		if (isset($document['type']) === true && $document['type'] !== self::TYPE) {
+			throw new InvalidArgumentException('The import is a "' . (string)$document['type'] . '" document, not a flow document.');
+		}
+
+		return $document['flows'];
+	}//end unwrapped()
 
 	/**
 	 * The fields of an imported flow a save may write; instance-bound fields are dropped.

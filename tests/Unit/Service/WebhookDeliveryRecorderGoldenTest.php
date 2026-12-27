@@ -128,6 +128,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->assertTrue($this->recorder->recordResponse($delivery, ['status_code' => 204, 'body' => 'ok']));
 
 		$this->assertTrue($delivery->log->getSuccess());
+		$this->assertNull($delivery->log->getNextRetryAt(), 'a delivered webhook schedules no retry');
 		$this->assertSame(204, $delivery->log->getStatusCode());
 		$this->assertSame('ok', $delivery->log->getResponseBody());
 		$this->assertNull($delivery->log->getRequestBody());
@@ -195,6 +196,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->recorder->recordResponse($delivery, ['status_code' => 199, 'body' => str_repeat('x', 1048577)]);
 
 		$this->assertNull($delivery->log->getNextRetryAt());
+		$this->assertFalse($delivery->log->getSuccess(), 'the last attempt stays failed');
 		$this->assertSame(str_repeat('x', 1048576) . '... [truncated]', $delivery->log->getResponseBody());
 		$this->assertCount(1, $this->logLines);
 		$this->assertSame([$delivery->log], $this->inserted);

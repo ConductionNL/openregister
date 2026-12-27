@@ -124,7 +124,7 @@ class ApcuCounters {
 		}
 
 		$entries = [];
-		foreach (new APCUIterator('/^'.preg_quote($prefix, '/').'/', APC_ITER_KEY | APC_ITER_VALUE) as $entry) {
+		foreach (new APCUIterator('/^'.preg_quote($prefix, '/').'/') as $entry) {
 			$value = $entry['value'] ?? null;
 			if (is_int($value) === true && $value > 0) {
 				$entries[(string) $entry['key']] = $value;

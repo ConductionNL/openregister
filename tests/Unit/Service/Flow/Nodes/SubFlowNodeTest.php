@@ -114,6 +114,63 @@ class SubFlowNodeTest extends TestCase {
 		$this->assertSame(42, $out[0]['json']['answer']);
 	}//end testWaitRunsTheSubFlowAndReturnsItsItems()
 
+	/**
+	 * With keepItems a waited, fanned-out sub-flow still runs once per item, but the
+	 * step carries on with its own items instead of the children's output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
+	 */
+	public function testKeepItemsCarriesOnWithTheStepsOwnItems(): void {
+		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
+		$stepItems = [FlowItems::item(json: ['key' => 'A-1']), FlowItems::item(json: ['key' => 'A-2'])];
+		$followers = [FlowItems::item(json: ['follower' => 1]), FlowItems::item(json: ['follower' => 2])];
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->expects($this->exactly(2))->method('executePass')
+			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $followers));
+
+		$config = ['flowId' => 'child', 'fanOut' => true, 'keepItems' => true];
+		$out = $this->node->execute(new FlowNodeCall(items: $stepItems, config: $config, context: []));
+
+		$this->assertSame($stepItems, $out);
+	}//end testKeepItemsCarriesOnWithTheStepsOwnItems()
+
+	/**
+	 * With keepItems a child that did not complete still fails the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 */
+	public function testKeepItemsStillRaisesOnAFailedChild(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
+		$this->runs->method('executePass')->willReturn($this->finishedRun(FlowRun::STATUS_FAILED));
+
+		$this->expectException(\RuntimeException::class);
+		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1])], config: ['flowId' => 'child', 'keepItems' => true], context: []));
+	}//end testKeepItemsStillRaisesOnAFailedChild()
+
+	/**
+	 * The node form offers keepItems as a switch, after the per-item switch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 */
+	public function testTheFormOffersKeepItemsAsASwitch(): void {
+		$fields = $this->node->configForm();
+		$keys = array_column($fields, 'key');
+
+		$this->assertSame(['flowId', 'wait', 'fanOut', 'keepItems'], $keys);
+		$field = $fields[3];
+		$this->assertSame('boolean', $field['type']);
+		$this->assertSame('Keep this step\'s own items', $field['label']);
+		$this->assertStringContainsString('instead of the flow\'s result', $field['help']);
+		$this->assertContains('keepItems', $this->node->configKeys());
+	}//end testTheFormOffersKeepItemsAsASwitch()
+
 	public function testFireAndForgetQueuesAndPassesItemsThrough(): void {
 		$input = [FlowItems::item(json: ['in' => 1])];
 

@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -42,6 +44,8 @@ final class SaveObjectPlatform {
 	 * @param LoggerInterface   $logger          Logger.
 	 * @param ?IEventDispatcher $eventDispatcher Event dispatcher (reference events).
 	 * @param ?IDBConnection    $db              Connection a save that writes nested objects runs its transaction on.
+	 * @param ?ICacheFactory    $cacheFactory    Gives the cache shared between processes that keeps the object URL template.
+	 * @param ?IAppManager      $appManager      Gives OpenRegister's version, part of that template's key.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -51,6 +55,8 @@ final class SaveObjectPlatform {
 		public readonly LoggerInterface $logger,
 		public readonly ?IEventDispatcher $eventDispatcher = null,
 		public readonly ?IDBConnection $db = null,
+		public readonly ?ICacheFactory $cacheFactory = null,
+		public readonly ?IAppManager $appManager = null,
 	) {
 	}//end __construct()
 }//end class

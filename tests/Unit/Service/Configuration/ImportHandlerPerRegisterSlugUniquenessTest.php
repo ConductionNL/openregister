@@ -593,6 +593,8 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 	 * three minutes apart (29 Sep) left 17 slugs twice: the first run's rows
 	 * were never linked to the register, so the second, scoped to the
 	 * register's list, created every one again.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-a-row-an-earlier-import-left-unlinked
 	 */
 	public function testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked(): void {
 		$this->wireOrphanLookups();
@@ -607,6 +609,7 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 
 		$this->assertSame($orphan->getId(), $result['schemas'][0]->getId());
 		$this->assertCount(1, $this->schemaStore, 'no twin row');
+		$this->assertSame('1.0.1', $orphan->getVersion(), 'the adopted row is updated to the imported version');
 		$this->assertSame([50], array_map('intval', $this->registerStore['dossiq']->getSchemas()));
 
 	}//end testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked()

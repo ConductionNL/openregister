@@ -53,11 +53,18 @@ final class ObjectNoteStep {
 	private array $checked = [];
 
 	/**
-	 * Remembers the notes already there and posts the missing ones; set by the step before the first item.
+	 * Remembers the notes already there and posts the missing ones; set through writing() before the first item.
 	 *
 	 * @var ObjectNotePosting
 	 */
 	public ObjectNotePosting $posting;
+
+	/**
+	 * Puts the notes the firing wrote on their objects' timelines; set through writing() before the first item.
+	 *
+	 * @var ObjectNoteRecorder
+	 */
+	public ObjectNoteRecorder $recorder;
 
 	/**
 	 * Constructor.
@@ -70,6 +77,23 @@ final class ObjectNoteStep {
 		public readonly IUser $actor,
 	) {
 	}//end __construct()
+
+	/**
+	 * This firing, writing through this posting and putting its notes on the timeline through this recorder.
+	 *
+	 * @param ObjectNotePosting  $posting  Remembers the notes already there and posts the missing ones.
+	 * @param ObjectNoteRecorder $recorder Puts the notes the firing wrote on their objects' timelines.
+	 *
+	 * @return self This firing.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function writing(ObjectNotePosting $posting, ObjectNoteRecorder $recorder): self {
+		$this->posting  = $posting;
+		$this->recorder = $recorder;
+
+		return $this;
+	}//end writing()
 
 	/**
 	 * This firing, at the item with this position.

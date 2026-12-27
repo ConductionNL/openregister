@@ -94,6 +94,7 @@ started.
 - **AND** the task was created while alice was not a member
 - **WHEN** alice is added to `juristen` and then answers
 - **THEN** the answer MUST be accepted
+- @e2e exclude resolution and authorisation logic with no screen of its own; asserted by phpunit:Service\Flow\Principal\PrincipalResolverRegistryTest::testAGroupReResolvesAfterAMembershipChange and Service\Flow\FlowRunAssigneeTypedTest::testAPositionAuthorisesWhoeverHoldsItNow
 
 ---
 
@@ -143,6 +144,7 @@ wrong.
 - **WHEN** the run reaches that step
 - **THEN** the step MUST fail, naming that reference
 - **AND** the run MUST NOT be left suspended on an unanswerable task
+- @e2e exclude resolution and authorisation logic with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskPerformersTest::testAStepNobodyCanPerformIsRefusedNamingWhoItAsked
 
 #### Scenario: A group that exists but is empty is also nobody
 
@@ -151,6 +153,7 @@ wrong.
 - **THEN** the step MUST fail
 - **AND** the failure MUST distinguish "resolved to no users" from "no such
   principal", because the two are fixed in different places
+- @e2e exclude resolution and authorisation logic with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskPerformersBehaviourTest::testTheRefusalSaysWhichPerformerDoesNotExistAndWhichIsEmpty
 
 ---
 
@@ -174,6 +177,7 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **AND** a resolver that answers `[bob]` for that position
 - **WHEN** bob completes the task
 - **THEN** the completion MUST be accepted
+- @e2e exclude resolution and authorisation logic with no screen of its own; asserted by phpunit:Service\Flow\FlowRunAssigneeTypedTest::testAPositionAuthorisesWhoeverHoldsItNow
 
 #### Scenario: A coincidental name no longer authorises
 
@@ -182,6 +186,7 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **WHEN** alice attempts to answer
 - **THEN** the attempt MUST be refused, because the reference names a user
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunAssigneeTypedTest::testATypedUserIsNotSatisfiedByAGroupOfTheSameName
+- @e2e exclude resolution and authorisation logic with no screen of its own; asserted by phpunit:Service\Flow\FlowRunAssigneeTypedTest::testATypedUserIsNotSatisfiedByAGroupOfTheSameName
 
 #### Scenario: A group as the direct assignee lets its members read and complete the task
 

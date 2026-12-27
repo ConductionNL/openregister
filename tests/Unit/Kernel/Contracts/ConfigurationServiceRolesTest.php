@@ -63,8 +63,8 @@ final class ConfigurationServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(20, $declared);
+		$this->assertCount(21, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(20, (new ReflectionClass(ConfigurationServiceInterface::class))->getMethods());
+		$this->assertCount(21, (new ReflectionClass(ConfigurationServiceInterface::class))->getMethods());
 	}
 }

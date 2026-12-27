@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -339,11 +340,14 @@ class AppHostSettingsService {
 	/**
 	 * A setting value as the text it is stored as; non-scalars as JSON.
 	 *
-	 * @param mixed $value The value.
+	 * Settings arrive as decoded JSON or `IAppConfig` text, so a value is a
+	 * scalar, a list or map, or absent.
+	 *
+	 * @param string|int|float|bool|array<array-key, mixed>|null $value The value.
 	 *
 	 * @return string|null The text, or null when absent.
 	 */
-	private static function settingText(mixed $value): ?string {
+	private static function settingText(string|int|float|bool|array|null $value): ?string {
 		if ($value === null) {
 			return null;
 		}
@@ -633,7 +637,7 @@ class AppHostSettingsService {
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Service\AppConfigurationImporterInterface');
 		$before = $this->getSettings();
-		$result = $configurationService->importFromApp(appId: $this->appId, data: $data, version: $version, force: $force);
+		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
 
 		if (empty($result) === false) {
 			$this->auditImport(before: $before, forced: $force);

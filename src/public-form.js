@@ -6,15 +6,21 @@
 import { loadState } from '@nextcloud/initial-state'
 import { createApp, h } from 'vue'
 import PublicFormPage from './views/publicForm/PublicFormPage.vue'
-import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import {
+	registerLibraryTranslations,
+	whenLibraryTranslated,
+} from './services/libraryTranslations.js'
 
 import './services/axiosDefaults.js'
 
 // The page renders library components, which translate under their own app id.
-registerLibraryTranslations()
+const libraryTranslationsReady = registerLibraryTranslations()
 
 const form = loadState('openregister', 'publicForm', null)
 
-createApp({
+const app = createApp({
 	render: () => h(PublicFormPage, { form }),
-}).mount('#openregister-public-form')
+})
+whenLibraryTranslated(libraryTranslationsReady, () =>
+	app.mount('#openregister-public-form'),
+)

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RelationsController;
+use OCA\OpenRegister\Controller\Support\RelationTimeline;
 use OCA\OpenRegister\Controller\Support\RelationTypeLookup;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Files\Service\NoteService;
@@ -118,10 +119,7 @@ class RelationsControllerPrivatePathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypeWithoutResultsAddsNothingToTheTimeline(): void {
-		$controller = $this->controller(container: $this->createMock(ContainerInterface::class), logger: $this->createMock(LoggerInterface::class));
-
-		$timeline = (new ReflectionMethod(RelationsController::class, 'buildTimeline'))->invoke(
-			$controller,
+		$timeline = (new RelationTimeline())->build(
 			['notes' => ['error' => 'down'], 'emails' => ['results' => [['id' => 1, 'date' => '2026-01-02']]]]
 		);
 

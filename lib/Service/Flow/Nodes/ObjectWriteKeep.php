@@ -48,7 +48,7 @@ final class ObjectWriteKeep {
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>    $rule   The `keep` configuration.
-	 * @param ObjectWriteSchemaFields $schema The target schema's fields; a readOnly one is never re-sent.
+	 * @param ObjectWriteSchemaFields $schema The target schema's fields; `unmapped` never re-sends a readOnly one.
 	 */
 	public function __construct(
 		private readonly array $rule = [],
@@ -57,13 +57,13 @@ final class ObjectWriteKeep {
 	}//end __construct()
 
 	/**
-	 * The same rule for a target schema, so it can leave that schema's readOnly fields out.
+	 * The same rule for a target schema, so `unmapped` can leave that schema's readOnly fields out.
 	 *
 	 * @param ObjectWriteSchemaFields $schema The target schema's fields.
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-never-re-sends-a-readonly-property-req-fesr-015
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-keep-freezes-a-named-field-readonly-or-not-req-fesr-015
 	 */
 	public function forSchema(ObjectWriteSchemaFields $schema): self {
 		return new self(rule: $this->rule, schema: $schema);
@@ -225,7 +225,7 @@ final class ObjectWriteKeep {
 	}//end strings()
 
 	/**
-	 * Top-level fields the target owns: the stored value stands, and an absent one stays absent.
+	 * Top-level fields the target owns: the stored value stands, readOnly or not, and an absent one stays absent.
 	 *
 	 * @param array<string, mixed> $stored The stored object.
 	 * @param array<string, mixed> $fields The mapped fields.
@@ -235,8 +235,9 @@ final class ObjectWriteKeep {
 	private function keepFields(array $stored, array $fields): array {
 		foreach ($this->fields() as $name) {
 			unset($fields[$name]);
-			// A readOnly field is derived by the store: leaving it out keeps it, re-sending it is refused.
-			if (array_key_exists($name, $stored) === true && $this->schema->isReadOnly(name: $name) === false) {
+			// A field named here is frozen at its stored value, readOnly ones included: left out of a replace
+			// write, a generated identifier would read as cleared and be refused.
+			if (array_key_exists($name, $stored) === true) {
 				$fields[$name] = $stored[$name];
 			}
 		}

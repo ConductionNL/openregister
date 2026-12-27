@@ -59,6 +59,21 @@ final class ProcessesServiceBindingsTest extends TestCase {
 	}//end testProcessesServiceRegistrarAliasesEveryEntry()
 
 	/**
+	 * Every role of FlowServiceInterface resolves to FlowService, so an app that asks for one role
+	 * (integriq asks for FlowCatalogueInterface to find a webhook flow) gets the flow service.
+	 * @return void
+	 */
+	public function testEveryFlowServiceRoleIsBoundToTheFlowService(): void {
+		foreach ((new ReflectionClass(\OCA\OpenRegister\Service\Flow\FlowServiceInterface::class))->getInterfaceNames() as $role) {
+			$this->assertSame(
+				expected: \OCA\OpenRegister\Service\Flow\FlowService::class,
+				actual: ProcessesServiceBindings::BINDINGS[$role] ?? null,
+				message: $role . ' is not bound, so the container cannot resolve it.'
+			);
+		}
+	}//end testEveryFlowServiceRoleIsBoundToTheFlowService()
+
+	/**
 	 * Each class implements the interface it is bound under.
 	 *
 	 * @return void

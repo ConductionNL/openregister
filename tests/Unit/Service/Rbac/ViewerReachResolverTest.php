@@ -31,8 +31,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
 use OCA\OpenRegister\Service\Rbac\AlertRecipientChange;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
@@ -315,25 +313,4 @@ class ViewerReachResolverTest extends TestCase {
 		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $notAList));
 		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $noAlert));
 	}//end testRecipientsThatAreNotAListNameNobody()
-
-	public function testTheAnonymousRedactionsComeFromTheEnvelopeUnchanged(): void {
-		$envelope = $this->createMock(AnonymousEnvelopeInterface::class);
-		$envelope->expects($this->once())->method('redact')->with(['owner' => 'alice'])->willReturn(['kept']);
-		$envelope->expects($this->once())->method('redactConfiguration')->with(['authorization' => []])->willReturn(['row']);
-		$resolver = new ViewerReachResolver(
-			caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($this->userSession, $this->groupManager),
-			logger: $this->createMock(LoggerInterface::class),
-			userManager: null,
-			envelope: $envelope
-		);
-
-		$this->assertSame(['kept'], $resolver->redact(data: ['owner' => 'alice']));
-		$this->assertSame(['row'], $resolver->redactConfiguration(data: ['authorization' => []]));
-	}//end testTheAnonymousRedactionsComeFromTheEnvelopeUnchanged()
-
-	public function testWithoutAnEnvelopeTheRealOneRedacts(): void {
-		$row = ['title' => 'Register', 'owner' => 'alice', 'authorization' => ['read' => ['public']]];
-
-		$this->assertSame((new AnonymousEnvelope())->redactConfiguration(data: $row), $this->resolver->redactConfiguration(data: $row));
-	}//end testWithoutAnEnvelopeTheRealOneRedacts()
 }//end class

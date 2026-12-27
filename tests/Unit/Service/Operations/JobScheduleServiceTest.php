@@ -88,6 +88,7 @@ final class JobScheduleServiceTest extends TestCase {
 	 * A disabled job has no next due time AND is not allowed to run.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
+	 * @spec openspec/specs/operations-console/spec.md#scenario-a-job-is-disabled-and-stops-being-due
 	 *
 	 * @return void
 	 */

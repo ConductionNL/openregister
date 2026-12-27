@@ -951,6 +951,32 @@ class CredentialControllerTest extends TestCase {
 	}//end testAFailedDeleteKeepsTheSecret()
 
 	/**
+	 * A secret the store cannot remove after the object is deleted is a 500 that names the credential.
+	 *
+	 * @spec openspec/changes/credential-delete-secret-failure/specs/credential-broker/spec.md
+	 */
+	public function testASecretTheStoreCannotRemoveIsReported(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->method('delete')->willThrowException(new \RuntimeException('doriath unreachable'));
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'My GitHub', 'provider' => 'github'],
+			params: [],
+			store: $store,
+			storedUuid: 'cred-uuid'
+		);
+
+		$response = $controller->destroy('cred-slug');
+
+		$this->assertSame(['cred-uuid'], $this->writtenUuids);
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('cred-uuid', $response->getData()['id']);
+		$this->assertStringContainsString('stored secret could not be removed', $response->getData()['message']);
+		$this->assertStringNotContainsString('doriath', json_encode($response->getData()));
+	}//end testASecretTheStoreCannotRemoveIsReported()
+
+	/**
 	 * A share update the object store refuses is a 500 without its cause.
 	 */
 	public function testAFailedShareUpdateIsAServerError(): void {

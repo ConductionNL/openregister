@@ -37,6 +37,7 @@ final class ConfigurationsControllerServices {
 	 * @param ConfigurationRecords          $records              The configuration mapper and service
 	 * @param UploadServiceInterface        $uploadService        The upload service instance
 	 * @param ControllerSession             $session              The session user and admin check
+	 * @param ImportedEntityIds             $importedIds          Reads the ids out of an import result
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -44,6 +45,7 @@ final class ConfigurationsControllerServices {
 		public readonly ConfigurationRecords $records,
 		public readonly UploadServiceInterface $uploadService,
 		public readonly ControllerSession $session,
+		public readonly ImportedEntityIds $importedIds=new ImportedEntityIds(),
 	) {
 	}//end __construct()
 }//end class

@@ -272,4 +272,28 @@ class CaseRealisationServiceDecisionsTest extends TestCase {
 		$this->service->terminate($run, 'stage exited');
 		$this->service->terminate($this->item(CaseItem::TYPE_STAGE), 'stage exited');
 	}
+
+	/**
+	 * Spec scenario: evaluating a plan over a suspended run reads the run and moves the item, and leaves the run's marking, status and log byte-identical.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-the-case-layer-touches-no-marking
+	 */
+	public function testTheCaseLayerTouchesNoMarking(): void {
+		$run = $this->flowRun('run-1', FlowRun::STATUS_SUSPENDED);
+		$run->setMarking(['places' => ['wait-for-advice' => 1]]);
+		$run->setLog([['node' => 'wait-for-advice', 'status' => 'suspended']]);
+		$before = serialize([$run->getMarking(), $run->getStatus(), $run->getLog()]);
+		$this->runRows->method('findByUuid')->with('run-1')->willReturn($run);
+		$this->runRows->expects($this->never())->method($this->logicalNot($this->equalTo('findByUuid')));
+		$this->runs->expects($this->never())->method($this->anything());
+
+		$stage = $this->item(CaseItem::TYPE_STAGE);
+		$stage->setRealisationKind(CaseItem::REALISATION_RUN);
+		$stage->setRealisationUuid('run-1');
+
+		$this->assertNull($this->service->terminalOutcome($stage), 'a suspended run has not ended the stage');
+		$this->service->terminate($stage, 'stage exited');
+
+		$this->assertSame($before, serialize([$run->getMarking(), $run->getStatus(), $run->getLog()]), 'the run is byte-identical');
+	}
 }

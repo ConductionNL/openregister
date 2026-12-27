@@ -48,4 +48,15 @@ final class FlowLocatorStores {
 		public readonly FlowVersionMapperInterface $versions,
 	) {
 	}//end __construct()
+
+	/**
+	 * Resolves a flow reference (a uuid or a slug) against the flow definitions.
+	 *
+	 * @return FlowReferences The resolver over the flow mapper.
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 */
+	public function references(): FlowReferences {
+		return new FlowReferences(mapper: $this->mapper);
+	}//end references()
 }//end class

@@ -90,4 +90,27 @@ class RegisterLanguageScenarioTest extends TestCase {
 			$this->assertSame(['naam' => ['nl' => 'Paspoort']], $saved);
 		}
 	}//end testRegisterWithNoLanguagesConfiguredFallsBackToDutch()
+
+	/**
+	 * Reordering the languages moves the default, and new simple values are stored under it.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-reorder-languages-to-change-default
+	 * @e2e register-i18n::reorder-languages-to-change-default
+	 *
+	 * @return void
+	 */
+	public function testReorderingTheLanguagesChangesTheDefault(): void {
+		$schema = new Schema();
+		$schema->setProperties(['naam' => ['type' => 'string', 'translatable' => true]]);
+		$handler = new TranslationHandler(new LanguageService(), $this->createMock(LoggerInterface::class));
+
+		$register = new Register();
+		$register->setLanguages(['nl', 'en']);
+		$this->assertSame('nl', $register->getDefaultLanguage());
+		$this->assertSame(['naam' => ['nl' => 'Paspoort']], $handler->normalizeTranslationsForSave(['naam' => 'Paspoort'], new TranslationScope($schema, $register)));
+
+		$register->setLanguages(['en', 'nl']);
+		$this->assertSame('en', $register->getDefaultLanguage());
+		$this->assertSame(['naam' => ['en' => 'Passport']], $handler->normalizeTranslationsForSave(['naam' => 'Passport'], new TranslationScope($schema, $register)));
+	}//end testReorderingTheLanguagesChangesTheDefault()
 }//end class

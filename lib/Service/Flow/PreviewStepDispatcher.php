@@ -163,11 +163,13 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
 	private function perform(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+		$context = array_replace($dryRunStep->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
 		if ($this->performer !== null) {
-			return $this->performer->dispatch(step: $step, items: $dryRunStep->items, context: $dryRunStep->context);
+			return $this->performer->dispatch(step: $step, items: $dryRunStep->items, context: $context);
 		}
 
-		return (new FlowNodeInvoker())->execute(node: $node, call: $dryRunStep->nodeCall());
+		$call = new DryRunStep(nodeId: $dryRunStep->nodeId, config: $dryRunStep->config, items: $dryRunStep->items, context: $context);
+		return (new FlowNodeInvoker())->execute(node: $node, call: $call->nodeCall());
 	}//end perform()
 
 	/**
@@ -212,26 +214,10 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		// for a configuration the real run refuses to fail in the dry run too.
 		$node->validateConfig($step->config);
 		$this->previews[$step->nodeId] = $this->describe(node: $node, step: $step);
-		$this->markNotPerformed(step: $step);
+		$step->markNotPerformed();
 
 		return $step->items;
 	}//end previewStep()
-
-	/**
-	 * Put `performed: false` on a described step's run-log entry, so a stored dry run shows the step was passed through.
-	 *
-	 * @param DryRunStep $step The step; its context may carry the step's report handle.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
-	 */
-	private function markNotPerformed(DryRunStep $step): void {
-		$report = ($step->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if ($report instanceof FlowStepReport) {
-			$report->put(key: 'performed', value: false);
-		}
-	}//end markNotPerformed()
 
 	/**
 	 * What a step that is not performed would do.

@@ -239,6 +239,29 @@ describe('ActionsTab schemas', () => {
 		expect(registerCalls[0][1].params.schema).toEqual([LEADS.id, NOTES.id])
 	})
 
+	it('asks the schema list for the mail-linked schemas only', async () => {
+		await mountTab()
+		const schemaCalls = axios.get.mock.calls.filter(([u]) =>
+			u.endsWith('/api/v1/schemas'),
+		)
+		expect(schemaCalls).toHaveLength(1)
+		expect(schemaCalls[0][1].params.linkedType).toBe('mail')
+	})
+
+	it('reads the empty mail-linked list, no register, and says there is nothing to connect to', async () => {
+		serve([])
+		const wrapper = await mountTab()
+		expect(
+			axios.get.mock.calls.filter(([u]) => u.endsWith('/api/v1/schemas')),
+		).toHaveLength(1)
+		expect(
+			axios.get.mock.calls.filter(([u]) => u.endsWith('/api/v1/registers')),
+		).toHaveLength(0)
+		expect(wrapper.find('.or-tab-empty').text()).toBe(
+			'There is nothing set up to connect this email to yet.',
+		)
+	})
+
 	it('reads no register when no schema is linked to mail', async () => {
 		serve([FILES, BARE])
 		const wrapper = await mountTab()

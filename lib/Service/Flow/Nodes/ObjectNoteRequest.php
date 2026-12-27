@@ -61,7 +61,8 @@ final class ObjectNoteRequest {
 	 * @param string $index The item's position, for the message.
 	 *
 	 * @return array<string, mixed> `uuid`, `message`, `externalId`, `visibility`, `audienceGroups`, `source`
-	 *                              (a NoteSource or null), `createdAt` (a DateTimeImmutable or null) and `authorName`.
+	 *                              (a NoteSource or null), `deleted`, `createdAt` (a DateTimeImmutable or null), `authorName`
+	 *                              and `adoptText` (the text adoption matches against, null for the note text).
 	 *
 	 * @throws RuntimeException When the item names no object, the text renders empty or the time does not parse.
 	 *
@@ -73,18 +74,48 @@ final class ObjectNoteRequest {
 			throw new RuntimeException($this->l10n->t('Item %s names no object for the note: it has no uuid and the step names none.', [$index]));
 		}
 
+		$deleted = $this->deletedAtSource(json: $json);
+		$message = $this->messageOf(json: $json, uuid: $uuid);
+		$source  = $this->sourceOf(json: $json);
+
+		return [
+			'uuid' => $uuid, 'message' => $message, 'externalId' => $source?->externalId(), 'source' => $source, 'deleted' => $deleted,
+			'createdAt' => $this->createdAt(json: $json), 'authorName' => $this->text(key: 'authorName', json: $json),
+			'adoptText' => $this->text(key: 'adoptText', json: $json),
+		] + $this->visibilityOf(json: $json);
+	}//end noteOf()
+
+	/**
+	 * The note text; a comment the source deleted may come without one.
+	 *
+	 * @param array  $json The item's JSON.
+	 * @param string $uuid The object, for the message.
+	 *
+	 * @return string The text, empty only for a deleted comment.
+	 *
+	 * @throws RuntimeException When the text renders empty for a comment the source still has.
+	 */
+	private function messageOf(array $json, string $uuid): string {
 		$message = $this->text(key: 'message', json: $json);
-		if ($message === null) {
+		if ($message === null && $this->deletedAtSource(json: $json) === false) {
 			throw new RuntimeException($this->l10n->t('The note text is empty for object %s.', [$uuid]));
 		}
 
-		$source = $this->sourceOf(json: $json);
+		return (string) $message;
+	}//end messageOf()
 
-		return [
-			'uuid' => $uuid, 'message' => $message, 'externalId' => $source?->externalId(), 'source' => $source,
-			'createdAt' => $this->createdAt(json: $json), 'authorName' => $this->text(key: 'authorName', json: $json),
-		] + $this->visibilityOf(json: $json);
-	}//end noteOf()
+	/**
+	 * Whether the item's `deleted` template renders true: the source deleted the comment.
+	 *
+	 * @param array $json The item's JSON.
+	 *
+	 * @return bool True for `1`, `true` or `yes`.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-marks-a-note-whose-source-was-deleted-req-syn-013
+	 */
+	private function deletedAtSource(array $json): bool {
+		return in_array(strtolower((string) $this->text(key: 'deleted', json: $json)), ['1', 'true', 'yes'], true);
+	}//end deletedAtSource()
 
 	/**
 	 * The visibility and audience of an item's note: the `visibilityMap` entry for its rendered

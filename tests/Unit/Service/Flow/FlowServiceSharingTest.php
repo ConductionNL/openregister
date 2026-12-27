@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -29,6 +30,7 @@ use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Db\FlowStateMapper;
 use OCA\OpenRegister\Exception\FlowEditRefused;
+use OCA\OpenRegister\Exception\FlowRunRefused;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionStore;
@@ -36,6 +38,7 @@ use OCA\OpenRegister\Service\Flow\FlowDeletionSweep;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorization;
 use OCA\OpenRegister\Service\Flow\FlowRunDispatch;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
@@ -93,12 +96,13 @@ final class FlowServiceSharingTest extends TestCase {
 	/**
 	 * The service for one signed-in caller.
 	 *
-	 * @param string $uid     The caller.
-	 * @param bool   $isAdmin Whether they administer the instance.
+	 * @param string $uid          The caller.
+	 * @param bool   $isAdmin      Whether they administer the instance.
+	 * @param string $organisation The caller's active organisation.
 	 *
 	 * @return FlowService
 	 */
-	private function service(string $uid, bool $isAdmin = false): FlowService {
+	private function service(string $uid, bool $isAdmin = false, string $organisation = 'org-a', ?FlowRunService $runs = null): FlowService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
@@ -112,19 +116,29 @@ final class FlowServiceSharingTest extends TestCase {
 
 		return new FlowService(
 			new FlowDefinitionStore($this->mapper, $this->createMock(FlowTriggerIndex::class)),
-			new FlowRunDispatch($this->createMock(FlowRunService::class), $this->createMock(FlowRunAdvancer::class), new FlowRunAuthorization(access: $access)),
+			new FlowRunDispatch(($runs ?? $this->createMock(FlowRunService::class)), $this->createMock(FlowRunAdvancer::class), new FlowRunAuthorization(access: $access)),
 			new FlowDeletionSweep($this->createMock(FlowRunMapper::class), $this->createMock(FlowRunStepMapper::class), $this->createMock(FlowStateMapper::class)),
-			new FlowServicePlatform($session, $this->createMock(LoggerInterface::class), $this->organisation())
+			new FlowServicePlatform($session, $this->createMock(LoggerInterface::class), $this->organisation($organisation))
 		);
 	}//end service()
 
 	/**
-	 * A container whose organisation service names org-a as active.
+	 * A container whose organisation service names the given organisation as active.
+	 *
+	 * @param string $uuid The active organisation.
 	 *
 	 * @return ContainerInterface
 	 */
-	private function organisation(): ContainerInterface {
-		$organisations = new class {
+	private function organisation(string $uuid = 'org-a'): ContainerInterface {
+		$organisations = new class ($uuid) {
+
+			/**
+			 * Remember the active organisation.
+			 *
+			 * @param string $uuid The active organisation.
+			 */
+			public function __construct(private readonly string $uuid) {
+			}
 
 			/**
 			 * The active organisation.
@@ -132,7 +146,15 @@ final class FlowServiceSharingTest extends TestCase {
 			 * @return object
 			 */
 			public function getActiveOrganisation(): object {
-				return new class {
+				return new class ($this->uuid) {
+
+					/**
+					 * Remember the uuid.
+					 *
+					 * @param string $uuid The uuid.
+					 */
+					public function __construct(private readonly string $uuid) {
+					}
 
 					/**
 					 * The uuid.
@@ -140,7 +162,7 @@ final class FlowServiceSharingTest extends TestCase {
 					 * @return string
 					 */
 					public function getUuid(): string {
-						return 'org-a';
+						return $this->uuid;
 					}
 				};
 			}
@@ -167,6 +189,29 @@ final class FlowServiceSharingTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->service(uid: 'dirk')->find('flow-1');
 	}//end testWhoFindsTheFlow()
+
+	/**
+	 * A share does not cross a tenant boundary: a recipient named in the share
+	 * list whose active organisation is another one neither finds nor runs it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-a-share-cannot-cross-a-tenant-boundary
+	 */
+	public function testAShareCannotCrossATenantBoundary(): void {
+		// Control: the same recipient inside the flow's organisation finds it.
+		$this->assertSame('flow-1', $this->service(uid: 'carla')->find('flow-1')->getUuid());
+
+		try {
+			$this->service(uid: 'carla', organisation: 'org-b')->find('flow-1');
+			$this->fail('A recipient in another organisation found the flow.');
+		} catch (DoesNotExistException) {
+			// Not visible.
+		}
+
+		$this->expectException(DoesNotExistException::class);
+		$this->service(uid: 'carla', organisation: 'org-b')->run('flow-1');
+	}//end testAShareCannotCrossATenantBoundary()
 
 	/**
 	 * The list query carries the caller's viewer, and none for an administrator.
@@ -218,6 +263,34 @@ final class FlowServiceSharingTest extends TestCase {
 
 		$this->assertSame('read', $this->flow->getSharedWith()[0]['permission'], 'nothing was written');
 	}//end testARecipientCannotEditDeleteOrReshare()
+
+	/**
+	 * A read share does not run the flow and queues nothing; a run share queues a run recorded as the recipient's.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARunShareTriggersTheFlow(): void {
+		$runs = $this->createMock(FlowRunService::class);
+		$runs->expects($this->once())->method('queueRun')->willReturnCallback(
+			function (string $flowId, FlowRunQueueOptions $options): FlowRun {
+				$this->assertSame('flow-1', $flowId);
+				$this->assertSame('carla', $options->user, 'the run records the triggering recipient');
+				$run = new FlowRun();
+				$run->setUuid('run-1');
+				$run->setTriggeredBy($options->user);
+				return $run;
+			}
+		);
+
+		try {
+			$this->service(uid: 'bram', runs: $runs)->run('flow-1');
+			$this->fail('a read share ran the flow');
+		} catch (FlowRunRefused) {
+			// Refused before anything is queued.
+		}
+
+		$this->assertSame('carla', $this->service(uid: 'carla', runs: $runs)->run('flow-1')->getTriggeredBy());
+	}//end testOnlyARunShareTriggersTheFlow()
 
 	/**
 	 * The owner replaces the list; revoking is a PUT without that principal (6.4, 6.5).

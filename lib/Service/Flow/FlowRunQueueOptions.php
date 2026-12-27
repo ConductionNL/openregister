@@ -30,6 +30,14 @@ namespace OCA\OpenRegister\Service\Flow;
 final class FlowRunQueueOptions {
 
 	/**
+	 * The starting-context key of a run its caller walks itself, at once and to its end, in its own
+	 * process: a waited sub-flow, or a test run its request walks. Such a run is written `running` and
+	 * stays `running` between its steps, never `queued`, so the flow worker cannot take it up and walk
+	 * it beside its caller.
+	 */
+	public const HELD_BY_CALLER = 'heldByCaller';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $subject `{uuid, register, schema}` of the object.

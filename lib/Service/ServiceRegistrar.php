@@ -356,6 +356,9 @@ final class ServiceRegistrar {
 	 * @return SchemaImportService
 	 */
 	private static function buildSchemaImportService(): SchemaImportService {
-		return new SchemaImportService(detector: new DialectDetector(), merge: new ThreeWayMerge());
+		return new SchemaImportService(
+			detector: new DialectDetector(),
+			merge: new ThreeWayMerge()
+		);
 	}//end buildSchemaImportService()
 }//end class

@@ -189,6 +189,7 @@ Provenance MUST be visible via the schemas API.
 - WHEN update-from-source is requested
 - THEN a diff preview lists the added property
 - AND nothing is applied until the update is confirmed
+- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaImportServiceTest.php::testPreviewUpdateFromSourcePreviewsAddedProperty (phpunit)
 
 #### Scenario: Local additions survive re-import
 - GIVEN an imported schema to which a local property `internalNote` was added
@@ -310,6 +311,7 @@ new row. It SHALL NOT reuse another app's row.
 - **GIVEN** dossiq's `workDigest` 1.0.0 in no register
 - **WHEN** dossiq imports `workDigest` 1.0.1 into its register
 - **THEN** that row is updated and linked, and no second `workDigest` row is created
+- @e2e exclude import-time row choice with no screen; asserted by phpunit:Service\Configuration\ImportHandlerPerRegisterSlugUniquenessTest::testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked
 
 #### Scenario: Another app's row
 
@@ -361,6 +363,7 @@ An import an administrator asked for (the occ re-import, the register descriptor
 
 - **WHEN** the re-import finishes, or throws
 - **THEN** a later unattended import keeps local authorization again
+- @e2e exclude import-time merge state with no screen of its own; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testTheDecisionEndsWithTheImport
 
 ### Requirement: An app-shipped descriptor keeps the definition it shipped (REQ-LCA-001)
 
@@ -376,6 +379,7 @@ its parts are applied.
 - **GIVEN** an app importing its register descriptor on install
 - **WHEN** the schemas are read back
 - **THEN** each carries a baseline naming the app and the app version it shipped with
+- @e2e exclude an install-time import with no screen of its own; asserted by phpunit:Service\Configuration\ImportHandlerShippedBaselineTest::testTheShippedDefinitionIsKeptNamingTheAppAndItsVersion (the stored record is read back in ShippedBaseline\ShippedBaselineStoreRecordTest::testABaselineIsWrittenAtTheSubjectAddress)
 
 #### Scenario: an upgrade moves the baseline only for what it applied
 

@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\RuleReplayRequest;
+use OCA\OpenRegister\Controller\Support\RuleRequestParams;
 use OCA\OpenRegister\Controller\Support\RulesControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaRule;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -136,6 +137,13 @@ class RulesController extends Controller {
 	private readonly IUserSession $userSession;
 
 	/**
+	 * Reads typed values out of the request.
+	 *
+	 * @var RuleRequestParams
+	 */
+	private readonly RuleRequestParams $params;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Request.
@@ -156,6 +164,7 @@ class RulesController extends Controller {
 		$this->vocabulary = $services->domain->vocabulary;
 		$this->replays = $services->replay->replays;
 		$this->userSession = $services->platform->userSession;
+		$this->params      = new RuleRequestParams(request: $request);
 
 	}//end __construct()
 
@@ -199,7 +208,7 @@ class RulesController extends Controller {
 		}
 
 		$window = (int)($this->request->getParam('idleDays') ?? RuleInventoryServiceInterface::DEFAULT_IDLE_DAYS);
-		$scope = $this->arrayParam(name: 'scope');
+		$scope = $this->params->arrayParam(name: 'scope');
 
 		return new JSONResponse(
 			[
@@ -264,7 +273,7 @@ class RulesController extends Controller {
 			return $this->notFound(reference: $schema);
 		}
 
-		$override = $this->optionalArrayParam(name: 'rule');
+		$override = $this->params->optionalArrayParam(name: 'rule');
 
 		return $this->answer(result: $this->trial(rule: new SchemaRule(schema: $entity, ruleId: $ruleId), override: $override));
 
@@ -281,14 +290,14 @@ class RulesController extends Controller {
 	private function trial(SchemaRule $rule, ?array $override): array {
 		$register = $this->request->getParam('register');
 		$objectId = $this->request->getParam('objectId');
-		if ($this->isFilled(value: $register) === true && $this->isFilled(value: $objectId) === true) {
+		if ($this->params->isFilled(value: $register) === true && $this->params->isFilled(value: $objectId) === true) {
 			return $this->trials->tryObject(
 				request: new RuleTrialRequest(schema: $rule->schema, ruleId: $rule->ruleId, override: $override),
 				ref: new ObjectRef(register: $register, schema: (string)$rule->schema->getId(), id: $objectId)
 			);
 		}
 
-		$sample = $this->arrayParam(name: 'object');
+		$sample = $this->params->arrayParam(name: 'object');
 
 		return $this->trials->trySample(request: new RuleTrialRequest(schema: $rule->schema, ruleId: $rule->ruleId, override: $override), sample: $sample);
 	}//end trial()
@@ -386,8 +395,8 @@ class RulesController extends Controller {
 		}
 
 		return new RuleReplayRequest(
-			selection: $this->arrayParam(name: 'selection'),
-			justification: $this->stringParam(name: 'justification'),
+			selection: $this->params->arrayParam(name: 'selection'),
+			justification: $this->params->stringParam(name: 'justification'),
 			registerId: $registerId,
 			actorUid: $actorUid
 		);
@@ -426,8 +435,8 @@ class RulesController extends Controller {
 			return $verdict;
 		}
 
-		$since = $this->periodBound(name: 'since');
-		$until = $this->periodBound(name: 'until');
+		$since = $this->params->periodBound(name: 'since');
+		$until = $this->params->periodBound(name: 'until');
 		$limit = (int)($this->request->getParam('limit') ?? RuleRunMapperInterface::DEFAULT_LIMIT);
 		$offset = (int)($this->request->getParam('offset') ?? 0);
 
@@ -438,31 +447,6 @@ class RulesController extends Controller {
 		return new JSONResponse(['ruleId' => $ruleId, 'total' => $total, 'runs' => array_map(static fn ($run): array => $run->jsonSerialize(), $runs)]);
 
 	}//end runs()
-
-	/**
-	 * One end of the run log's period: the named parameter as a moment, or null.
-	 *
-	 * A missing, blank or unreadable value leaves that end of the period open.
-	 *
-	 * @param string $name The query parameter, `since` or `until`.
-	 *
-	 * @return DateTime|null The moment, or null for an open end.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function periodBound(string $name): ?DateTime {
-		$value  = $this->request->getParam($name);
-		$moment = false;
-		if (is_string($value) === true && trim($value) !== '') {
-			$moment = date_create($value);
-		}
-
-		if ($moment instanceof DateTime) {
-			return $moment;
-		}
-
-		return null;
-	}//end periodBound()
 
 	/**
 	 * The verdict the run log is narrowed to, null for none, or the refusal.
@@ -488,60 +472,6 @@ class RulesController extends Controller {
 
 		return null;
 	}//end verdictFilter()
-
-	/**
-	 * An array request parameter, or an empty array when it is absent or not an array.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return array<mixed> The parameter, or [].
-	 */
-	private function arrayParam(string $name): array {
-		return $this->optionalArrayParam(name: $name) ?? [];
-	}//end arrayParam()
-
-	/**
-	 * An array request parameter, or null when it is absent or not an array.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return array<mixed>|null The parameter, or null.
-	 */
-	private function optionalArrayParam(string $name): ?array {
-		$value = $this->request->getParam($name);
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end optionalArrayParam()
-
-	/**
-	 * A string request parameter, or null when it is absent or not a string.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The parameter, or null.
-	 */
-	private function stringParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringParam()
-
-	/**
-	 * Whether a request value is a non-empty string.
-	 *
-	 * @param mixed $value The raw parameter.
-	 *
-	 * @return bool True for a non-empty string.
-	 */
-	private function isFilled(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isFilled()
 
 	/**
 	 * Resolve a schema reference, or null when it names nothing readable.

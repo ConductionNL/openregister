@@ -26,6 +26,7 @@ use Closure;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
@@ -53,20 +54,44 @@ final class ObjectNotePosting {
 	private const PAGE = 100;
 
 	/**
+	 * The mode of a run that writes its notes.
+	 *
+	 * @var string
+	 */
+	public const WRITE = 'write';
+
+	/**
+	 * The mode of a dry run: nothing is written.
+	 *
+	 * @var string
+	 */
+	public const SIMULATE = 'simulate';
+
+	/**
 	 * Per object uuid, the external ids and message counts already present.
 	 *
-	 * @var array<string, array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>}>
+	 * @var array<string, array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>}>
 	 */
 	private array $present = [];
+
+	/**
+	 * Marks the notes of comments the source deleted.
+	 *
+	 * @var ObjectNoteRetirement
+	 */
+	private readonly ObjectNoteRetirement $retirement;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param NoteServiceInterface $notes Lists the notes an object has and writes new ones.
+	 * @param string               $mode  WRITE, or SIMULATE in a dry run: every outcome is decided, nothing is written.
 	 */
 	public function __construct(
 		private readonly NoteServiceInterface $notes,
+		private readonly string $mode=self::WRITE,
 	) {
+		$this->retirement = new ObjectNoteRetirement(notes: $notes, simulate: $mode === self::SIMULATE);
 	}//end __construct()
 
 	/**
@@ -78,50 +103,102 @@ final class ObjectNotePosting {
 	 * @param Closure(): NoteAuthor $author Who the note is filed under.
 	 *
 	 * @return array{outcome: string, noteId: int|null} `created` with the new note's id, or `present`.
+	 *                                                  A comment the source deleted is `deleted` or `absent`.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function post(array $note, Closure $author): array {
-		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
-			return ['outcome' => 'present', 'noteId' => null];
-		}
-
-		$adopted = $this->adopted(note: $note);
-		if ($adopted !== null) {
-			return $adopted;
+		$known = $this->known(note: $note, author: $author);
+		if ($known !== null) {
+			return $known;
 		}
 
 		$writer = $author();
-		$saved  = $this->notes->postNote(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
+		$saved  = $this->created(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
 
 		if ($note['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
-			$this->present[$note['uuid']]['ids'][$note['externalId']] = true;
+			$this->present[$note['uuid']]['ids'][$note['externalId']] = (int)($saved['id'] ?? 0);
 		}
 
 		return ['outcome' => 'created', 'noteId' => (int)($saved['id'] ?? 0)];
 	}//end post()
 
 	/**
+	 * The outcome for a note the step does not write: a comment the source deleted
+	 * ({@see ObjectNoteRetirement}), a note the object already has, or an adopted note; null to write it.
+	 *
+	 * @param array                 $note   The note.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under.
+	 *
+	 * @return array{outcome: string, noteId: int|null}|null The outcome, or null.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-marks-a-note-whose-source-was-deleted-req-syn-013
+	 */
+	private function known(array $note, Closure $author): ?array {
+		if (($note['deleted'] ?? false) === true) {
+			return $this->retirement->retire(note: $note, ids: $this->presentOn(uuid: $note['uuid'])['ids']);
+		}
+
+		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
+			return $this->presentOrSynced(note: $note);
+		}
+
+		return $this->adopted(note: $note, author: $author);
+	}//end known()
+
+	/**
+	 * A note the object already has: with `sync`, its text is brought in line with the source.
+	 *
+	 * @param array $note The note, with `sync` and its source id.
+	 *
+	 * @return array{outcome: string, noteId: int|null} `updated` when the text changed, else `present`.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
+	 */
+	private function presentOrSynced(array $note): array {
+		$noteId = ($this->present[$note['uuid']]['ids'][$note['externalId'] ?? ''] ?? null);
+		if (($note['sync'] ?? false) !== true || is_int($noteId) === false || $noteId <= 0) {
+			return ['outcome' => 'present', 'noteId' => null];
+		}
+
+		$synced = $this->synced(noteId: $noteId, note: $note);
+		$outcome = 'present';
+		if (($synced['synced'] ?? false) === true) {
+			$outcome = 'updated';
+		}
+
+		return ['outcome' => $outcome, 'noteId' => $noteId];
+	}//end presentOrSynced()
+
+	/**
 	 * With `adopt`, link the one un-linked note the comment matches instead of writing a new one.
+	 *
+	 * The note is matched on `adoptText` when the step renders one (for a part of a long comment:
+	 * the whole comment), else on its text. An adopted note whose text is not the note's own, such
+	 * as a cut-off copy adopted as part 1, is rewritten to it.
 	 *
 	 * Null when the step does not adopt, or nothing matches and `adopt` is not `only` (the note is
 	 * then written). `ambiguous` leaves two or more matching notes alone; `unmatched` is returned
 	 * only for `adopt: only`, which never writes a note.
 	 *
-	 * @param array $note The note, with `adopt` (`true`, `only` or absent) and its source link.
+	 * @param array                 $note   The note, with `adopt` (`true`, `only` or absent), `adoptAuthor`
+	 *                                      and its source link.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under, resolved only for `adoptAuthor`.
 	 *
 	 * @return array{outcome: string, noteId: int|null}|null The outcome, or null to write the note.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function adopted(array $note): ?array {
+	private function adopted(array $note, Closure $author): ?array {
 		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $note['externalId'] === null) {
 			return null;
 		}
 
-		$ids = (new ObjectNoteAdoption())->matches(unlinked: $this->presentOn(uuid: $note['uuid'])['unlinked'], message: $note['message']);
+		$wanted = ($note['adoptText'] ?? $note['message']);
+		$ids    = (new ObjectNoteAdoption())->matches(unlinked: $this->presentOn(uuid: $note['uuid'])['unlinked'], message: $wanted);
 		if (count($ids) === 1) {
+			$this->attributed(note: ['noteId' => $ids[0]] + $note, author: $author);
 			return $this->adopt(note: $note, noteId: $ids[0]);
 		}
 
@@ -152,19 +229,53 @@ final class ObjectNotePosting {
 	/**
 	 * Link one existing note to the comment's source; it counts as present from now on.
 	 *
+	 * A note that reads otherwise than the comment's text (whitespace collapsed), such as a cut-off
+	 * copy adopted as part 1, is rewritten to it through the sync path; a dry run rewrites nothing.
+	 *
 	 * @param array $note   The note, with its source link.
 	 * @param int   $noteId The note to link.
 	 *
 	 * @return array{outcome: string, noteId: int} `adopted` with the note's id.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-adopts-a-cut-off-note-as-the-first-part-of-a-long-comment-req-syn-015
 	 */
 	private function adopt(array $note, int $noteId): array {
 		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
-		$this->notes->linkNote(noteId: $noteId, source: $source);
+		$this->linked(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
-		$this->present[$note['uuid']]['ids'][$note['externalId']] = true;
+		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		if ((new ObjectNoteAdoption())->sameReading(one: ($this->present[$note['uuid']]['texts'][$noteId] ?? ''), other: $note['message']) === false) {
+			$this->synced(noteId: $noteId, note: $note);
+		}
 
 		return ['outcome' => 'adopted', 'noteId' => $noteId];
 	}//end adopt()
+
+	/**
+	 * With `adoptAuthor`, file the adopted note under the step's author; nothing changes in a dry run.
+	 *
+	 * An author without an account keeps the source's name, as a written note does.
+	 *
+	 * @param array                 $note   The note, with `noteId` (the adopted note) and `adoptAuthor`.
+	 * @param Closure(): NoteAuthor $author Who the note is filed under.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
+	 */
+	private function attributed(array $note, Closure $author): void {
+		if (($note['adoptAuthor'] ?? false) !== true || $this->mode === self::SIMULATE) {
+			return;
+		}
+
+		$writer = $author();
+		$name   = null;
+		if ($writer->type === NoteAuthor::EXTERNAL) {
+			$name = (string)($note['authorName'] ?? $writer->id);
+		}
+
+		$this->notes->attributeNote(noteId: (int)$note['noteId'], attribution: new NoteAttribution(author: $writer, name: $name));
+	}//end attributed()
 
 	/**
 	 * The draft of a note: its text, visibility, source link and time, and the name of an external author.
@@ -235,18 +346,70 @@ final class ObjectNotePosting {
 	}//end consume()
 
 	/**
+	 * Post a note; in a dry run nothing is posted and the note has no id.
+	 *
+	 * @param NoteDraft  $draft  The note.
+	 * @param NoteAuthor $author Who it is filed under.
+	 *
+	 * @return array<string, mixed> The posted note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function created(NoteDraft $draft, NoteAuthor $author): array {
+		if ($this->mode === self::SIMULATE) {
+			return ['id' => 0];
+		}
+
+		return $this->notes->postNote(draft: $draft, author: $author);
+	}//end created()
+
+	/**
+	 * Sync a note to its source; in a dry run it would change when its text differs.
+	 *
+	 * @param int   $noteId The note.
+	 * @param array $note   The source's note.
+	 *
+	 * @return array<string, mixed> The sync, with `synced`.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function synced(int $noteId, array $note): array {
+		if ($this->mode === self::SIMULATE) {
+			return ['synced' => ($this->present[$note['uuid']]['texts'][$noteId] ?? null) !== $note['message']];
+		}
+
+		return $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+	}//end synced()
+
+	/**
+	 * Link a note to its source; nothing is linked in a dry run.
+	 *
+	 * @param int        $noteId The note.
+	 * @param NoteSource $source The source link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-dry-run-reports-what-a-note-step-would-do-req-syn-011
+	 */
+	private function linked(int $noteId, NoteSource $source): void {
+		if ($this->mode !== self::SIMULATE) {
+			$this->notes->linkNote(noteId: $noteId, source: $source);
+		}
+	}//end linked()
+
+	/**
 	 * The external ids and message counts on an object, read once per firing.
 	 *
 	 * @param string $uuid The object uuid.
 	 *
-	 * @return array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What is there.
 	 */
 	private function presentOn(string $uuid): array {
 		if (isset($this->present[$uuid]) === true) {
 			return $this->present[$uuid];
 		}
 
-		$present = ['ids' => [], 'messages' => [], 'unlinked' => []];
+		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
 		$offset  = 0;
 		do {
 			$query = new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::PAGE, offset: $offset));
@@ -268,16 +431,18 @@ final class ObjectNotePosting {
 	 * What is there, with one more existing note counted: its text, and its source id or, for a
 	 * note without one, its id and text for adoption.
 	 *
-	 * @param array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} $present  What is there so far.
-	 * @param array<string, mixed>                                                                         $existing The existing note.
+	 * @param array<string, array<array-key, mixed>> $present  What is there so far: ids, messages, unlinked and texts.
+	 * @param array<string, mixed>                  $existing The existing note.
 	 *
-	 * @return array{ids: array<string, true>, messages: array<string, int>, unlinked: array<int, string>} What is there.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What is there.
 	 */
 	private function recorded(array $present, array $existing): array {
 		$message = (string)($existing['message'] ?? '');
 		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
+		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
 		if (is_string($existing['externalId'] ?? null) === true) {
-			$present['ids'][$existing['externalId']] = true;
+			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
+			$this->retirement->remember(existing: $existing);
 			return $present;
 		}
 

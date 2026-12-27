@@ -325,34 +325,34 @@ gate file access on readability without forcing content reads.
   ownership-management flows, never as a side effect of an access check.
 
 #### Scenario: Executable extension is rejected
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `payload.exe`
 - **WHEN** `blockExecutableFile("payload.exe", content)` runs
 - **THEN** it MUST throw an `Exception` identifying the executable extension before any node is created
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testBlockExecutableFilesBlocksExeExtension (phpunit; virus.exe is refused as an executable file)
 
 #### Scenario: Renamed executable is caught by magic bytes
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `notes.txt` whose content begins with `MZ`
 - **WHEN** `blockExecutableFile()` runs
 - **THEN** `detectExecutableMagicBytes()` MUST throw because the content signature is a Windows executable
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testDetectExecutableMagicBytesWindowsExe (phpunit; content starting with MZ is refused as a Windows executable)
 
 #### Scenario: PHP content is rejected regardless of name
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** content beginning with `<?php`
 - **WHEN** `detectExecutableMagicBytes()` runs
 - **THEN** it MUST throw, blocking the upload
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testDetectExecutableMagicBytesPhpScript (phpunit; '<?php' content named data.txt is refused as a PHP script)
 
 #### Scenario: Unreadable node is refused
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a node where `isReadable()` returns false
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT attempt ownership repair
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipUnreadableFileThrowsNotPermitted (phpunit; NotPermittedException 'is not readable') and tests/Unit/Service/File/CreateFileHandlerAccessGoldenTest.php::testAnUnreadableNodeIsRefusedBeforeContentIsWritten (phpunit; no content written and no ownership transfer attempted)
 
 #### Scenario: Readable node owned by another user is allowed
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a readable node whose owner is a different user (e.g. reached via a file share) or `null`
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST return without error and MUST NOT call `ownFile()` / `setFileOwnership()`
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipReadableFileIsNoOp and tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipReadableFileWithNullOwnerIsAllowed (phpunit; a readable node passes without consulting or repairing its owner)
 
 ### Requirement: File Rename
 

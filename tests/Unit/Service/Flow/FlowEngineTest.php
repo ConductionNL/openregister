@@ -640,4 +640,40 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame('email', $dispatcher->steps[0]['type']);
 		$this->assertSame('abc-123', $dispatcher->steps[0]['configRef']);
 	}//end testAStepCarriesItsOwnNodeConfigToTheDispatcher()
+
+	/**
+	 * A step is read from the node: its type and config reach the dispatcher, and the typeless edge contributes only the target place.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-step-is-read-from-the-node-not-the-edge
+	 *
+	 * @return void
+	 */
+	public function testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget(): void {
+		$flow = [
+			'id' => 'node-step',
+			'nodes' => [
+				['id' => 'find-work', 'type' => 'openregister.object-read', 'config' => ['schema' => 'tasks']],
+				['id' => 'done', 'type' => 'test.step'],
+			],
+			'edges' => [['id' => 'find-work-done', 'from' => 'find-work', 'to' => 'done']],
+		];
+		$this->assertArrayNotHasKey('type', $flow['edges'][0]);
+
+		$dispatcher = new class implements FlowStepDispatcher {
+
+			public array $steps = [];
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->steps[] = $step;
+				return $items;
+			}//end dispatch()
+		};
+
+		$result = $this->engine->run(start: (new FlowRunStart(flow: $flow, store: new MethodMarkingStore(false, 'marking'), subject: new FlowSubject(), dispatcher: $dispatcher)));
+
+		$this->assertSame(FlowEngine::STATUS_COMPLETED, $result['status']);
+		$this->assertSame(['openregister.object-read', 'test.step'], array_column($dispatcher->steps, 'type'));
+		$this->assertSame(['schema' => 'tasks'], $dispatcher->steps[0]['config']);
+		$this->assertSame('done', $dispatcher->steps[1]['id']);
+	}//end testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget()
 }//end class

@@ -59,6 +59,7 @@ contain.
 - **GIVEN** live runs across several subjects in the caller's organisation
 - **WHEN** the live runs are read without `subject`
 - **THEN** the result MUST equal the unfiltered org-scoped read
+- @e2e exclude {a read predicate with no screen of its own; asserted by phpunit:Db\FlowRunMapperSubjectScopeTest::testFindActiveWithoutASubjectIsTodaysRead (without a subject only the status and organisation predicates apply, as before) and phpunit:Controller\FlowRunControllerTest::testABlankSubjectOnTheLiveReadIsNoFilter}
 
 ### Requirement: A completed-runs read answers what already ran on this subject
 
@@ -124,9 +125,11 @@ deep link to it.
 - **WHEN** the subject-filtered live runs are read
 - **THEN** its row MUST carry uuid, flow name, step, status and the
   started-at timestamp
+- @e2e exclude {a read-row shape with no screen of its own; asserted by phpunit:Controller\FlowRunControllerTest::testBothReadsShareOneRowShapeAndNeverCarryTheMarkingItemsOrLog (a subject-filtered live run's row carries uuid, flowName, step, status and created)}
 
 #### Scenario: The row stays light
 
 - **GIVEN** a completed run with items and a step log
 - **WHEN** the completed runs are read for its subject
 - **THEN** its row MUST NOT contain the marking, the items or the step log
+- @e2e exclude {a read-row shape with no screen of its own; asserted by phpunit:Controller\FlowRunControllerTest::testBothReadsShareOneRowShapeAndNeverCarryTheMarkingItemsOrLog (a completed run's row read for its subject carries no marking, items, log, context, error or steps)}

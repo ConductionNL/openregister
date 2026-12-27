@@ -34,8 +34,16 @@ use Throwable;
 
 /**
  * The delete half of the credential controller.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
  */
 final class CredentialDeletion {
+	/**
+	 * The answer when the credential is deleted but its stored secret is not.
+	 */
+	private const SECRET_LEFT = 'The credential was deleted, but its stored secret could not be removed. '
+		.'An administrator must remove it from the credential store.';
+
 	/**
 	 * Constructor.
 	 *
@@ -61,6 +69,7 @@ final class CredentialDeletion {
 	 * @return JSONResponse An empty success payload, or the static 500.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
+	 * @spec openspec/changes/credential-delete-secret-failure/specs/credential-broker/spec.md
 	 */
 	public function deleteCredential(string $uuid, string $scope): JSONResponse {
 		try {
@@ -74,10 +83,31 @@ final class CredentialDeletion {
 			return new JSONResponse(['message' => 'Unable to delete credential'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$this->services->vault->credentialStore->delete($uuid, $scope);
+		return $this->removeSecret(uuid: $uuid, scope: $scope);
+	}//end deleteCredential()
+
+	/**
+	 * Remove a deleted credential's stored secret, naming the credential when the store cannot.
+	 *
+	 * The object is already gone, so a failure here would otherwise leave the secret
+	 * stored with nothing pointing at it and nobody told which one it was.
+	 *
+	 * @param string $uuid  The credential UUID.
+	 * @param string $scope The credential's scope (its vault owner).
+	 *
+	 * @return JSONResponse The success payload, or a 500 naming the credential.
+	 *
+	 * @spec openspec/changes/credential-delete-secret-failure/specs/credential-broker/spec.md
+	 */
+	private function removeSecret(string $uuid, string $scope): JSONResponse {
+		try {
+			$this->services->vault->credentialStore->delete($uuid, $scope);
+		} catch (Throwable $e) {
+			return new JSONResponse(['message' => self::SECRET_LEFT, 'id' => $uuid], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 
 		return new JSONResponse(['message' => 'Deleted']);
-	}//end deleteCredential()
+	}//end removeSecret()
 
 	/**
 	 * Refuse deleting a credential something still points at, unless `force=true` is sent.

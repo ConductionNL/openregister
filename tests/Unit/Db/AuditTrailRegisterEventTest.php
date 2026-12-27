@@ -242,6 +242,40 @@ class AuditTrailRegisterEventTest extends TestCase {
 	}//end testEditingASealedRegisterRowBreaksTheChainThere()
 
 	/**
+	 * An emergency grant's reason is written on the entry and sealed in the chain; editing it breaks the chain there.
+	 *
+	 * @return void
+	 */
+	public function testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater(): void {
+		$mapper = $this->mapper();
+		$this->signIn(uid: 'ana', displayName: 'Ana');
+
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('b1a55000-0000-4000-8000-000000000001');
+		$object->setRegister('12');
+		$object->setSchema('4');
+		$mapper->createAuditTrailEntry(
+			object: $object,
+			action: 'break_glass.taken',
+			context: ['grantee' => 'ana', 'verbs' => ['read'], 'reason' => 'burger aan de balie']
+		);
+
+		$this->assertCount(1, $this->inserted);
+		$this->assertSame('burger aan de balie', $this->inserted[0]->getChanged()['reason']);
+
+		$service = $this->chainOver([1 => $this->rowOf(entry: $this->inserted[0], id: 1)]);
+		$this->assertSame(['rechained' => 1, 'tombstonesPreserved' => 0], $service->rechainAll());
+		$this->assertTrue($service->verifyChain()['valid']);
+
+		$this->table[1]['changed'] = json_encode(['grantee' => 'ana', 'verbs' => ['read'], 'reason' => 'iets anders']);
+
+		$report = $service->verifyChain();
+		$this->assertFalse($report['valid']);
+		$this->assertSame(1, $report['brokenAt']);
+
+	}//end testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater()
+
+	/**
 	 * Three unsealed rows: an object update, the register event the mapper wrote, an object update.
 	 *
 	 * @return array<int, array<string, mixed>>

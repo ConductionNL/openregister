@@ -162,6 +162,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import completes
 - **THEN** the summary MUST include `deduplication_efficiency` (e.g., "30.0%") as already supported by `ImportService`
 - **AND** the summary MUST include separate `created`, `updated`, and `unchanged` counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceSaveOutcomeGoldenTest::testSaveOutcomeMatchesGolden (the summary carries created, updated and unchanged apart and a deduplication_efficiency percentage, e.g. 'one third unchanged' -> '33.3% operations avoided')
 
 #### Scenario: Skip unchanged duplicates
 - **GIVEN** a CSV row matches an existing object by UUID
@@ -298,6 +299,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** `ExportService::resolveUuidNameMap()` runs
 - **THEN** the pre-seeding step SHALL populate the name map from already-loaded objects (avoiding DB lookups for self-references)
 - **AND** only UUIDs not in the pre-seeded map SHALL be resolved via `CacheHandler::getMultipleObjectNames()`
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache (phpunit)
 
 ### Requirement: Export MUST support streaming for large datasets
 
@@ -825,11 +827,13 @@ the import discards them; the row MUST list them under `discarded`.
 - **GIVEN** an imported object whose remote data carries `notInSchema`, which the schema does not declare, and otherwise matches the stored object
 - **WHEN** the preview is built again with a newer remote version
 - **THEN** its row MUST be `skip` with no changes and MUST list `notInSchema` under `discarded`
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerComesToRestTest.php::testAnUndeclaredPropertyIsDiscardedNotAChange (phpunit; row skip, no changes, notInSchema under discarded)
 
 #### Scenario: The import creates the register and schema too
 - **GIVEN** a configuration whose register and schema do not exist locally yet
 - **WHEN** the preview is built for the first time
 - **THEN** the register and schema MUST be `create` and so MUST their objects
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerComesToRestTest.php::testAnObjectUnderARegisterAndSchemaThisImportCreatesIsACreate (phpunit; register, schema and their object all 'create')
 
 ### Requirement: ConfigurationService MUST track and compare imported-configuration versions
 
@@ -965,6 +969,7 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** a file exceeds the configured extraction size ceiling
 - **THEN** its content is not loaded into memory
 - **AND** it is skipped with a logged, non-fatal outcome
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/ExtractionCeilingTest.php::testAnOversizedFileIsSkippedWithALoggedNonFatalOutcome (phpunit)
 
 ### Requirement: Raw append for high-volume writers
 
@@ -1200,6 +1205,7 @@ Fetching a configuration from a remote source (github, gitlab or url) SHALL try 
 - **GIVEN** a configuration with sourceType github and sourceUrl on raw.githubusercontent.com, which answers valid JSON as `text/plain; charset=utf-8`
 - **WHEN** an administrator opens its preview
 - **THEN** the preview lists what an import would change instead of answering "Failed to parse response body as JSON or YAML"
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReadsJsonServedAsTextPlain (phpunit; JSON served as text/plain; charset=utf-8 from raw.githubusercontent.com is decoded, so the preview has a configuration to compare)
 
 ### Requirement: An app configuration import MUST run under its own import job id
 
@@ -1840,6 +1846,7 @@ An anonymous export SHALL return at most 10,000 rows per response, SHALL honour 
 - **WHEN** a harvester calls `GET /api/objects/publicaties/subsidie/export?format=csv` without a session
 - **THEN** the response holds 10,000 rows with `X-Total-Count: 23500`, `X-Page: 1`, `X-Pages: 3` and a `Link` to `_page=2`
 - **AND** following the links returns the remaining 13,500 rows over two more responses
+- @e2e exclude covered by tests/Unit/Service/Export/PublicExportServiceTest.php::testTheFirstPageOfALargeSetLinksToTheNext (phpunit; anonymous read, 10,000 rows, X-Total-Count 23500, X-Page 1, X-Pages 3, Link to _page=2) and tests/Unit/Service/Export/PublicExportServiceTest.php::testTheLastPageHoldsTheRestAndHasNoNextLink (phpunit)
 
 ### Requirement: An import leaves a durable record with an outcome per row (REQ-RCN-005)
 

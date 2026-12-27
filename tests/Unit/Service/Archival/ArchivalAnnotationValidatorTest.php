@@ -280,6 +280,40 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		);
 	}//end testTemporalCoverageWithALiteralDateIsRejected()
 
+	/**
+	 * A typo cannot declare nothing in silence: a literal `start` inside `temporalCoverage` is an
+	 * error naming the key and the allowed keys, and a typo at the top level is a warning naming both.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-an-unknown-annotation-key-is-refused
+	 */
+	public function testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys(): void {
+		$inside = $this->validator->validate(
+			[
+				'x-openregister-archival' => [
+					'retention' => ['default' => 'P30D'],
+					'temporalCoverage' => ['type' => 'Looptijd', 'start' => '2021-01-01'],
+				],
+			]
+		);
+		$message = (string) ($inside[0]['message'] ?? '');
+		self::assertSame('archival-temporal-coverage-unknown-key', $inside[0]['code']);
+		self::assertStringContainsString('"start"', $message);
+		self::assertStringContainsString('Allowed:', $message);
+		self::assertStringContainsString('startProperty', $message);
+
+		$top = $this->validator->validate(
+			[
+				'x-openregister-archival' => [
+					'retention' => ['default' => 'P30D'],
+					'aggregatieniveau' => 'Dossier',
+				],
+			]
+		);
+		self::assertSame('archival-unknown-key', $top[0]['code']);
+		self::assertStringContainsString('"aggregatieniveau"', $top[0]['message']);
+		self::assertStringContainsString('aggregationLevel', $top[0]['message']);
+	}//end testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys()
+
 	public function testMissingRetentionDefaultIsRejected(): void {
 		$errors = $this->validator->validate(
 			[

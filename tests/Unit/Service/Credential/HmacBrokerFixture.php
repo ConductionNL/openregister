@@ -63,6 +63,21 @@ final class HmacBrokerFixture {
 	public const PROXY = '33333333-3333-3333-3333-333333333333';
 
 	/**
+	 * Bob's credential, named like {@see PLAIN}.
+	 */
+	public const BOBS = '66666666-6666-6666-6666-666666666666';
+
+	/**
+	 * The name {@see PLAIN} and {@see BOBS} share.
+	 */
+	public const PLAIN_NAME = 'hook-signing-secret';
+
+	/**
+	 * The name {@see SEVERAL} and {@see DOCUMENT}, both Alice's, share.
+	 */
+	public const TWIN_NAME = 'twin-secret';
+
+	/**
 	 * The synthetic shared secret.
 	 */
 	public const SECRET = 'whsec-not-a-real-secret-4711';
@@ -98,11 +113,12 @@ final class HmacBrokerFixture {
 		};
 
 		$credentials = [
-			self::PLAIN     => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
-			self::SEVERAL   => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
-			self::DOCUMENT  => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
-			self::OTHER_APP => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['another-app']],
-			self::PROXY     => ['provider' => 'doffin', 'owner' => 'alice', 'allowedApps' => ['openregister']],
+			self::PLAIN     => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
+			self::SEVERAL   => ['name' => self::TWIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
+			self::DOCUMENT  => ['name' => self::TWIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
+			self::OTHER_APP => ['name' => 'other-app-secret', 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['another-app']],
+			self::PROXY     => ['name' => 'proxy-secret', 'provider' => 'doffin', 'owner' => 'alice', 'allowedApps' => ['openregister']],
+			self::BOBS      => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'bob', 'allowedApps' => ['openregister']],
 		];
 
 		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
@@ -116,8 +132,24 @@ final class HmacBrokerFixture {
 				$entity = new ObjectEntity();
 				$entity->setUuid($id);
 				$entity->setOwner($credentials[$id]['owner']);
-				$entity->setObject(['name' => 'test'] + $credentials[$id]);
+				$entity->setObject($credentials[$id]);
 				return $entity;
+			}
+		);
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (...$args) use ($credentials): array {
+				$found = [];
+				foreach ($credentials as $id => $credential) {
+					if ($credential['name'] === (($args['filters'] ?? $args[1] ?? [])['name'] ?? null)) {
+						$entity = new ObjectEntity();
+						$entity->setUuid($id);
+						$entity->setOwner($credential['owner']);
+						$entity->setObject($credential);
+						$found[] = $entity;
+					}
+				}
+
+				return $found;
 			}
 		);
 

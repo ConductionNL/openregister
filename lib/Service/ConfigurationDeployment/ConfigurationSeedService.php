@@ -50,10 +50,6 @@ use Throwable;
 
 /**
  * Seed the working defaults into a draft set an administrator reviews.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) ConfigurationLayer is a closed
- * vocabulary of compile-time constants. A settings default is always an
- * instance key.
  */
 class ConfigurationSeedService {
 
@@ -85,12 +81,19 @@ class ConfigurationSeedService {
 	/**
 	 * An outcome for a key that was drafted.
 	 */
-	private const SEEDED = 'seeded';
+	private const SEEDED = SeedEntryStager::SEEDED;
 
 	/**
 	 * An outcome for a key that was left alone.
 	 */
-	private const SKIPPED = 'skipped';
+	private const SKIPPED = SeedEntryStager::SKIPPED;
+
+	/**
+	 * Turns seed entries into addresses, checks them against the live values and drafts them.
+	 *
+	 * @var SeedEntryStager
+	 */
+	private readonly SeedEntryStager $entries;
 
 	/**
 	 * Constructor.
@@ -102,11 +105,11 @@ class ConfigurationSeedService {
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
-		private readonly ConfigurationValueStore $store,
+		ConfigurationValueStore $store,
 		private readonly AppSettingsInterface $settings,
 		private readonly ?SeedActionProviderRegistry $providers=null
 	) {
-
+		$this->entries = new SeedEntryStager(drafts: $drafts, store: $store);
 	}//end __construct()
 
 	/**
@@ -144,8 +147,8 @@ class ConfigurationSeedService {
 	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
 	 */
 	private function stageDefault(ConfigurationDraftSet $set, string $configKey): array {
-		$address = new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $configKey);
-		if ($this->isSet(address: $address) === true) {
+		$target = $this->entries->instanceTarget(set: $set, configKey: $configKey);
+		if ($this->entries->isSet(address: $target->address) === true) {
 			return self::skipped(key: $configKey, reason: 'this instance already sets it');
 		}
 
@@ -155,7 +158,7 @@ class ConfigurationSeedService {
 			return self::skipped(key: $configKey, reason: 'the settings screen answers no default for it');
 		}
 
-		$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $value);
+		$this->drafts->draftValue(target: $target, value: $value);
 
 		return [self::SEEDED, ['key' => $configKey, 'value' => $value]];
 	}//end stageDefault()
@@ -182,7 +185,7 @@ class ConfigurationSeedService {
 
 		$outcomes = [];
 		foreach ($provider->seedEntries() as $entry) {
-			$outcomes[] = $this->stageEntry(set: $set, entry: $entry);
+			$outcomes[] = $this->entries->stage(set: $set, entry: $entry);
 		}
 
 		return $this->answerOf(set: $set, outcomes: $outcomes);
@@ -211,40 +214,6 @@ class ConfigurationSeedService {
 	}//end providerOf()
 
 	/**
-	 * Stage one provider entry, unless it names no valid address or the instance already sets it.
-	 *
-	 * @param ConfigurationDraftSet $set   The set being filled.
-	 * @param mixed                 $entry The provider's entry.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
-	 */
-	private function stageEntry(ConfigurationDraftSet $set, mixed $entry): array {
-		$address = self::addressOf(entry: $entry);
-		if ($address === null) {
-			return self::skipped(key: (string) ($entry['configKey'] ?? ''), reason: 'the provider gave no valid layer, reference and key for it');
-		}
-
-		if ($this->isSet(address: $address) === true) {
-			return self::skipped(key: $address->configKey, reason: 'this instance already sets it');
-		}
-
-		$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $entry['value']);
-
-		return [self::SEEDED, ['key' => $address->configKey, 'layer' => $address->layer, 'layerRef' => $address->layerRef, 'value' => $entry['value']]];
-	}//end stageEntry()
-
-	/**
-	 * Whether the instance already holds a value at this address.
-	 *
-	 * @param ConfigurationAddress $address The address.
-	 *
-	 * @return bool Whether a live value is present.
-	 */
-	private function isSet(ConfigurationAddress $address): bool {
-		return $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true;
-	}//end isSet()
-
-	/**
 	 * A skipped outcome.
 	 *
 	 * @param string $key    The key that was left alone.
@@ -255,50 +224,6 @@ class ConfigurationSeedService {
 	private static function skipped(string $key, string $reason): array {
 		return [self::SKIPPED, ['key' => $key, 'reason' => $reason]];
 	}//end skipped()
-
-	/**
-	 * The address a provider's entry names, or null when it names none that exists.
-	 *
-	 * The instance layer takes no reference; every other layer needs one.
-	 *
-	 * @param mixed $entry The entry.
-	 *
-	 * @return ConfigurationAddress|null
-	 */
-	private static function addressOf(mixed $entry): ?ConfigurationAddress {
-		if (is_array($entry) === false || array_key_exists('value', $entry) === false) {
-			return null;
-		}
-
-		$layer     = (string) ($entry['layer'] ?? '');
-		$configKey = trim((string) ($entry['configKey'] ?? ''));
-		if (in_array($layer, ConfigurationLayer::ORDER, true) === false || $configKey === '') {
-			return null;
-		}
-
-		if ($layer === ConfigurationLayer::INSTANCE) {
-			return new ConfigurationAddress(layer: $layer, layerRef: null, configKey: $configKey);
-		}
-
-		return self::referencedAddress(layer: $layer, layerRef: ($entry['layerRef'] ?? null), configKey: $configKey);
-	}//end addressOf()
-
-	/**
-	 * The address on a layer that needs a reference, or null when the reference is not a non-empty string.
-	 *
-	 * @param string $layer     The layer, not the instance layer.
-	 * @param mixed  $layerRef  The reference as given.
-	 * @param string $configKey The key.
-	 *
-	 * @return ConfigurationAddress|null
-	 */
-	private static function referencedAddress(string $layer, mixed $layerRef, string $configKey): ?ConfigurationAddress {
-		if (is_string($layerRef) === false || trim($layerRef) === '') {
-			return null;
-		}
-
-		return new ConfigurationAddress(layer: $layer, layerRef: trim($layerRef), configKey: $configKey);
-	}//end referencedAddress()
 
 	/**
 	 * The working default for one domain, read from the settings facade.

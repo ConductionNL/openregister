@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 
 /**
@@ -34,8 +35,9 @@ use Exception;
  * default compares as that default, because the store fills it in. An empty value (null, '' or [])
  * equals an absent one, because the store drops empty fields. A list of plain
  * values compares as a set, because the store may keep it in another order. Two
- * date-times with a time of day compare as instants, because the store writes
- * them back in UTC. Two numbers compare by value within 1e-6.
+ * date-times with a time of day compare as instants in UTC, at the precision of the
+ * stored value, because the store writes them back in UTC and may keep fewer
+ * fractional digits than were sent. Two numbers compare by value within 1e-6.
  *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-detects-an-unchanged-object-semantically-req-fesr-011
  */
@@ -136,7 +138,7 @@ final class ObjectWriteCompare {
 		}
 
 		if ($this->bothAre(test: 'isDateTime', pair: [$left, $right]) === true) {
-			return (new DateTimeImmutable($left))->getTimestamp() === (new DateTimeImmutable($right))->getTimestamp();
+			return $this->sameInstant(stored: (string)$left, written: (string)$right);
 		}
 
 		if ($this->bothAre(test: 'isNumber', pair: [$left, $right]) === true) {
@@ -217,6 +219,51 @@ final class ObjectWriteCompare {
 
 		return true;
 	}//end sameEntries()
+
+	/**
+	 * Whether two date-times are the same instant at the precision of the stored one.
+	 *
+	 * @param string $stored  The stored date-time.
+	 * @param string $written The written date-time.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-detects-an-unchanged-object-semantically-req-fesr-011
+	 */
+	private function sameInstant(string $stored, string $written): bool {
+		$digits = $this->fractionDigits(value: $stored);
+
+		return $this->atPrecision(value: $stored, digits: $digits) === $this->atPrecision(value: $written, digits: $digits);
+	}//end sameInstant()
+
+	/**
+	 * How many fractional second digits a date-time carries, at most six.
+	 *
+	 * @param string $value The date-time.
+	 *
+	 * @return int
+	 */
+	private function fractionDigits(string $value): int {
+		if (preg_match('/T\d{2}:\d{2}:\d{2}\.(\d+)/', $value, $matches) !== 1) {
+			return 0;
+		}
+
+		return min(strlen($matches[1]), 6);
+	}//end fractionDigits()
+
+	/**
+	 * A date-time as UTC text, cut to a number of fractional second digits.
+	 *
+	 * @param string $value  The date-time.
+	 * @param int    $digits The fractional digits to keep.
+	 *
+	 * @return string
+	 */
+	private function atPrecision(string $value, int $digits): string {
+		$utc = (new DateTimeImmutable($value))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u');
+
+		return substr($utc, 0, 19 + $digits + min($digits, 1));
+	}//end atPrecision()
 
 	/**
 	 * Whether a value is an ISO 8601 date-time with a time of day; a bare date compares as text.

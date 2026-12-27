@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportDestructionListRegister;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -73,9 +74,10 @@ class ImportDestructionListRegisterTest extends TestCase {
 		$imported = null;
 		$importer = $this->createMock(ConfigurationService::class);
 		$importer->expects($this->once())
-			->method('importFromApp')
+			->method('importApp')
 			->willReturnCallback(
-				static function (string $appId, array $data, string $version, bool $force) use (&$imported): array {
+				static function (AppImport $import) use (&$imported): array {
+					[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 					$imported = ['appId' => $appId, 'data' => $data, 'version' => $version, 'force' => $force];
 					return [];
 				}
@@ -108,7 +110,7 @@ class ImportDestructionListRegisterTest extends TestCase {
 	 */
 	public function testAFailingImportIsAWarning(): void {
 		$importer = $this->createMock(ConfigurationService::class);
-		$importer->method('importFromApp')->willThrowException(new RuntimeException('database is gone'));
+		$importer->method('importApp')->willThrowException(new RuntimeException('database is gone'));
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains('database is gone'));
 
@@ -123,7 +125,7 @@ class ImportDestructionListRegisterTest extends TestCase {
 	 */
 	public function testAMissingDescriptorIsAWarning(): void {
 		$importer = $this->createMock(ConfigurationService::class);
-		$importer->expects($this->never())->method('importFromApp');
+		$importer->expects($this->never())->method('importApp');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 

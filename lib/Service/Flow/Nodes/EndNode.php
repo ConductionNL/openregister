@@ -101,7 +101,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 		// `next` overrides the manual trigger's hint for the run that reached
 		// THIS ending: "close and notify" and "close and move on" can be one
 		// flow with two endings.
-		return ['error', 'message', 'next'];
+		return ['error', 'message', 'next', 'scope'];
 	}//end configKeys()
 
 	/**
@@ -169,6 +169,8 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @return array The empty item list, when there was nothing to stop for.
 	 *
 	 * @throws FlowStop When items reached it — this is how the node ends the run.
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -194,12 +196,28 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 		// Refusing on an empty branch also cannot be what an author meant: they
 		// wrote the stop to describe a condition, and no items reaching it means
 		// the condition did not select anything.
-		if ($items === []) {
+		if ($items === [] || $this->endsOnlyItsPath(config: $config) === true) {
 			return [];
 		}
 
 		throw $this->stopFor(config: $config);
 	}//end execute()
+
+	/**
+	 * Whether this end closes only the path it sits on (`scope: "path"`), leaving other branches running.
+	 *
+	 * The default, `run`, ends the whole run, which existing flows rely on (a refusal stop on one
+	 * branch ends the run). An error end always fails the run: a failure is never local to a path.
+	 *
+	 * @param array $config The node config.
+	 *
+	 * @return bool True for a clean end with `scope: "path"`.
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
+	 */
+	private function endsOnlyItsPath(array $config): bool {
+		return (($config['scope'] ?? 'run') === 'path' && ($config['error'] ?? false) !== true);
+	}//end endsOnlyItsPath()
 
 	/**
 	 * The stop a reached end node throws: its configured message, or the

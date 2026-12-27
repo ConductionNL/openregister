@@ -464,6 +464,8 @@ class ViewServiceTest extends TestCase {
 	 * Test that delete() removes the view via the mapper.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteRemovesView(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
@@ -477,10 +479,13 @@ class ViewServiceTest extends TestCase {
 	 * Test that delete() throws when the requester is not the owner of a private view.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteThrowsForPrivateViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
 		$this->viewMapper->method('find')->willReturn($view);
+		$this->viewMapper->expects($this->never())->method('delete');
 
 		$this->expectException(DoesNotExistException::class);
 
@@ -493,6 +498,7 @@ class ViewServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteThrowsForPublicViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: true);
@@ -528,6 +534,7 @@ class ViewServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteByAdministratorRemovesViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);

@@ -182,19 +182,14 @@ final class AggregateReducers {
 	 * @return mixed The extreme, or null when there are no scalar values.
 	 */
 	private static function extreme(array $values, bool $highest): mixed {
+		$sign = 1;
+		if ($highest === false) {
+			$sign = -1;
+		}
+
 		$best = null;
-		foreach ($values as $value) {
-			if (is_scalar($value) === false) {
-				continue;
-			}
-
-			if ($best === null) {
-				$best = $value;
-				continue;
-			}
-
-			$order = self::compare(left: $value, right: $best);
-			if (($highest === true && $order > 0) || ($highest === false && $order < 0)) {
+		foreach (array_filter($values, 'is_scalar') as $value) {
+			if ($best === null || $sign * self::compare(left: $value, right: $best) > 0) {
 				$best = $value;
 			}
 		}

@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\ImportPreviewRow;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Import\BaserowCells;
 use OCA\OpenRegister\Service\Import\ImportRowPayload;
 use PHPUnit\Framework\Attributes\DataProvider;

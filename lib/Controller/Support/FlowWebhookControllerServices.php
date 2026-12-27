@@ -30,6 +30,20 @@ namespace OCA\OpenRegister\Controller\Support;
 final class FlowWebhookControllerServices {
 
 	/**
+	 * Decides whether a call may start a run.
+	 *
+	 * @var FlowWebhookAdmission
+	 */
+	public readonly FlowWebhookAdmission $admission;
+
+	/**
+	 * Queues the run of an admitted call and answers the caller.
+	 *
+	 * @var FlowWebhookQueueing
+	 */
+	public readonly FlowWebhookQueueing $queueing;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowWebhookCallReaders    $call       Reads the call's raw body, bounded, and its headers and query.
@@ -43,5 +57,12 @@ final class FlowWebhookControllerServices {
 		public readonly FlowWebhookTargets $targets,
 		public readonly FlowWebhookRunning $running,
 	) {
+		$this->admission = new FlowWebhookAdmission(targets: $targets, call: $call);
+		$this->queueing  = new FlowWebhookQueueing(
+			deliveries: $deliveries,
+			running: $running,
+			call: $call,
+			answers: new FlowWebhookAnswers(running: $running)
+		);
 	}//end __construct()
 }//end class

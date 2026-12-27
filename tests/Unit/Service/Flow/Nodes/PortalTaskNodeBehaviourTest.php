@@ -217,6 +217,40 @@ class PortalTaskNodeBehaviourTest extends TestCase {
 		self::assertSame('2026-01-01T00:00:00+00:00', $state->read(nodeId: 'ask')[FlowTaskBridge::SLOT_ASKED_AT]);
 	}//end testAWakeOnAnOpenTaskParksAgainUnderAGenericTitleAndKeepsTheSlot()
 
+	/**
+	 * A Nextcloud user who posts a decision to the run's resume endpoint wakes the run, but the
+	 * portal step reads only its task: the open task stays open and the run suspends again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-the-resume-endpoint-cannot-answer-for-the-resident
+	 */
+	public function testADecisionPostedToTheResumeEndpointDoesNotAnswerThePortalTask(): void {
+		$state = $this->waitingOn(taskUuid: 't-1', slot: [FlowTaskBridge::SLOT_ASKED_AT => '2026-01-01T00:00:00+00:00']);
+		$open  = $this->task(state: Task::STATE_ACTIVE);
+		$this->bridge->method('taskOrNull')->with('t-1')->willReturn($open);
+		$this->bridge->expects(self::never())->method('createTask');
+		$this->bridge->expects(self::never())->method('continueRun');
+
+		$signal = [FlowRunServiceInterface::SIGNAL_CONTEXT_KEY => ['decision' => 'approved', 'reason' => 'ok']];
+		try {
+			$this->node->execute(
+				new FlowNodeCall(
+					items: $this->items(extra: ['decision' => 'approved']),
+					config: ['title' => 'Send it'],
+					context: $this->context($state, $signal)
+				)
+			);
+			self::fail('A posted decision must not advance a portal task step.');
+		} catch (FlowSuspension $suspension) {
+			self::assertSame('waiting for a party outside the organisation: Send it', $suspension->getMessage(), 'the run suspends again on the portal task');
+		}
+
+		self::assertSame(Task::STATE_ACTIVE, $open->getState(), 'the task stays open');
+		self::assertFalse((bool) $open->getIsTerminal(), 'the task stays non-terminal');
+		self::assertNull($state->read(nodeId: 'ask')[PortalTaskConfig::SLOT_PASSED_AT] ?? null, 'the step did not pass');
+	}//end testADecisionPostedToTheResumeEndpointDoesNotAnswerThePortalTask()
+
 	public function testAnExpiredTaskTravelsOnUnderTheConfiguredKeyAndSkipsNonArrayItems(): void {
 		$state = $this->waitingOn(taskUuid: 't-1');
 		$task = $this->task(state: Task::STATE_TERMINATED, metadata: ['cycle' => 2, 'reaskReason' => 'blurry']);

@@ -14,9 +14,8 @@
  * @see ADR-019 — Pluggable Integration Registry
  * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
  */
-import { lazyComponent } from '@conduction/nextcloud-vue/dist/esm/utils/lazyComponent.js'
+import { lazyLoader } from '@conduction/nextcloud-vue/dist/esm/utils/lazyLoader.js'
 import { t } from '@nextcloud/l10n'
-import { createApp } from 'vue'
 
 // The card loads on its first render, like the library's own integration
 // cards: this module is part of the script Nextcloud loads on every page, and
@@ -27,7 +26,20 @@ function loadCard() {
 		/* webpackChunkName: "external-register-card" */ './ExternalRegisterCard.vue'
 	)
 }
-const ExternalRegisterCard = lazyComponent(loadCard, 'ExternalRegisterCard')
+// A Vue-free marker (nextcloud-vue registry-lazy-loader-descriptors): the
+// rendering bundle turns it into its own lazy component.
+const ExternalRegisterCard = lazyLoader(loadCard, 'ExternalRegisterCard')
+
+/**
+ * The card and Vue's `createApp` in the card's own chunk, for the mount mode.
+ *
+ * @return {Promise<object>} The module: the card as `default`, and `createApp`.
+ */
+function loadMountableCard() {
+	return import(
+		/* webpackChunkName: "external-register-card" */ './externalRegisterMount.js'
+	)
+}
 
 /**
  * The card's own app per host element: the app once mounted, or a pending
@@ -94,11 +106,12 @@ function registerProp(register) {
 export async function mountExternalRegisterCard(el, props) {
 	const token = {}
 	mounted.set(el, token)
-	const module = await loadCard()
+	// Vue loads with the card, in the card's chunk, not with the every-page script.
+	const { default: card, createApp } = await loadMountableCard()
 	if (mounted.get(el) !== token) {
 		return
 	}
-	const app = createApp(module.default ?? module, externalRegisterCardProps(props))
+	const app = createApp(card, externalRegisterCardProps(props))
 	app.mount(el)
 	mounted.set(el, app)
 }

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\Flow\FlowIdentity;
+use OCA\OpenRegister\Service\Flow\FlowImportDrafts;
 use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
 use OCA\OpenRegister\Service\Flow\FlowReferences;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -122,10 +124,10 @@ class FlowPortabilityTest extends TestCase {
 	 *
 	 * @return FlowPortability
 	 */
-	private function portability(): FlowPortability {
+	private function portability(?IDBConnection $db=null): FlowPortability {
 		return new FlowPortability(
 			flows: $this->flows,
-			versions: $this->versions,
+			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(originalClassName: IDBConnection::class))),
 			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
 			logger: new NullLogger(),
 			references: new FlowReferences(mapper: $this->mapper)
@@ -260,6 +262,9 @@ class FlowPortabilityTest extends TestCase {
 				$this->assertArrayNotHasKey('uuid', $data);
 				$this->assertFalse($data['enabled'], 'a new flow arrives disabled');
 				$this->assertSame('sync-issues', $data['slug']);
+				$this->assertSame('tracker', $data['configuration']);
+				$this->assertArrayNotHasKey('owner', $data, 'the importing administrator owns it, not the exporter');
+				$this->assertArrayNotHasKey('organisation', $data, 'the active organisation of the importer holds it');
 				$created = new Flow();
 				$created->setUuid(self::OTHER_UUID);
 				$created->setSlug('sync-issues');
@@ -275,6 +280,53 @@ class FlowPortabilityTest extends TestCase {
 		$this->assertSame(self::OTHER_UUID, $report['flows'][0]['uuid']);
 		$this->assertSame(FlowVersion::STATUS_DRAFT, $report['flows'][0]['lifecycleStatus']);
 	}//end testImportIntoAnotherOrganisationCreatesUnderANewUuid()
+
+	/**
+	 * A preview of a document with two new flows counts two creates and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testPreviewWritesNothing(): void {
+		$first = self::exported($this->stored());
+		$second = self::exported($this->stored(uuid: self::OTHER_UUID));
+		$second['slug'] = 'sync-pulls';
+		$this->instance = [];
+		$this->visible = [];
+		$this->flows->expects($this->never())->method('save');
+		$this->versions->expects($this->never())->method('createDraft');
+		$this->versions->expects($this->never())->method('publish');
+
+		$report = $this->portability()->preview(document: ['flows' => [$first, $second]]);
+
+		$this->assertSame(2, $report['summary']['create']);
+		$this->assertSame(
+			[FlowPortability::ACTION_CREATE, FlowPortability::ACTION_CREATE],
+			array_column($report['flows'], 'action')
+		);
+		$this->assertSame([], $this->instance, 'no flow is stored');
+	}//end testPreviewWritesNothing()
+
+	/**
+	 * Previewing an already imported document again reports every flow unchanged, matched by uuid or slug.
+	 *
+	 * @return void
+	 */
+	public function testASecondPreviewIsUnchanged(): void {
+		$byUuid = self::exported($this->stored());
+		$bySlug = self::exported($this->stored(uuid: self::OTHER_UUID));
+		$bySlug['slug'] = 'sync-pulls';
+		$this->instance[self::OTHER_UUID]->setSlug('sync-pulls');
+		$bySlug['uuid'] = '11111111-2222-4333-8444-555555555555';
+		$this->flows->expects($this->never())->method('save');
+
+		$report = $this->portability()->preview(document: ['flows' => [$byUuid, $bySlug]]);
+
+		$this->assertSame(
+			[FlowPortability::ACTION_UNCHANGED, FlowPortability::ACTION_UNCHANGED],
+			array_column($report['flows'], 'action')
+		);
+		$this->assertSame(['uuid', 'slug'], array_column($report['flows'], 'matchedBy'));
+	}//end testASecondPreviewIsUnchanged()
 
 	/**
 	 * The same flow, unchanged, is matched by uuid and left alone.
@@ -362,6 +414,51 @@ class FlowPortabilityTest extends TestCase {
 		$this->assertSame(5, $report['flows'][0]['draftVersion']);
 		$this->assertSame(1, $report['summary']['needsPublish']);
 	}//end testChangedGraphOnAPublishedFlowOpensANewDraft()
+
+	/**
+	 * A refused save after the new draft was opened rolls that draft back; the flow is reported failed.
+	 *
+	 * @return void
+	 */
+	public function testARefusedSaveRollsItsNewDraftBack(): void {
+		$stored = $this->stored();
+		$entry = self::exported(flow: $stored);
+		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->versions->expects($this->once())->method('createDraft')->with($stored);
+		$this->flows->method('save')->willThrowException(new RuntimeException('runAs is required'));
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entry]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_FAILED, actual: $report['flows'][0]['action']);
+		$this->assertSame(expected: 'runAs is required', actual: $report['flows'][0]['message']);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_FAILED]);
+	}//end testARefusedSaveRollsItsNewDraftBack()
+
+	/**
+	 * A new draft and its graph write commit together.
+	 *
+	 * @return void
+	 */
+	public function testANewDraftAndItsGraphCommitTogether(): void {
+		$stored = $this->stored();
+		$entry = self::exported(flow: $stored);
+		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->flows->method('save')->willReturn($stored);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->once())->method('commit');
+		$db->expects($this->never())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entry]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_UPDATE, actual: $report['flows'][0]['action']);
+	}//end testANewDraftAndItsGraphCommitTogether()
 
 	/**
 	 * A changed graph on a flow already on a draft edits that draft.

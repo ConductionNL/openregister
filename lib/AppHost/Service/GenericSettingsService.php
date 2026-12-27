@@ -46,6 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\AppHost\Exception\ConfigurationMissingException;
 use OCA\OpenRegister\AppHost\Exception\FoundationUnavailableException;
 use Throwable;
@@ -108,7 +109,7 @@ class GenericSettingsService extends AppHostSettingsService {
 		}
 
 		$before = $this->getSettings();
-		$result = $configurationService->importFromApp(appId: $this->appId, data: $data, version: $version, force: $force);
+		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
 		if (empty($result) === true) {
 			// Version-gated no-op or empty import: explicit non-success, never
 			// dressed up as a successful import.

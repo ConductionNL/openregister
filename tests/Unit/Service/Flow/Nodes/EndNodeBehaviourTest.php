@@ -94,7 +94,7 @@ class EndNodeBehaviourTest extends TestCase {
 		$this->assertSame('End', $node->getDisplayName());
 		$this->assertSame('End the flow here, optionally as an error with a message.', $node->getDescription());
 		$this->assertSame('/img/core/actions/close.svg', $node->getIcon());
-		$this->assertSame(['error', 'message', 'next'], $node->configKeys());
+		$this->assertSame(['error', 'message', 'next', 'scope'], $node->configKeys());
 		$this->assertSame(IFlowNodeTaxonomy::KIND_EVENT, $node->getKind());
 		$this->assertSame(IFlowNodeTaxonomy::CATEGORY_LOGIC, $node->getCategory());
 		$this->assertTrue($node->isAvailableForScope(IManager::SCOPE_ADMIN));

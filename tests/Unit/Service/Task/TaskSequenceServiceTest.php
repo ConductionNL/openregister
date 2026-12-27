@@ -49,6 +49,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
  * @uses \OCA\OpenRegister\Service\Task\ChainPosition
+ * @uses \OCA\OpenRegister\Service\Task\PositionTaskData
+ * @uses \OCA\OpenRegister\Service\Task\TaskSequenceRows
  * @uses \OCA\OpenRegister\Service\Task\PositionAdvance
  * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
  * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
@@ -191,6 +193,51 @@ class TaskSequenceServiceTest extends TestCase {
 
 		self::assertSame('managers', $this->imported[1]['templateSnapshot']['role'], 'each task carries its own position snapshot');
 	}//end testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst()
+
+	/**
+	 * Spec scenario: a new attempt for the same object and template leaves the rejected sequence and its decisions as they were.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-new-attempt-does-not-erase-the-rejected-one
+	 */
+	public function testANewAttemptDoesNotEraseTheRejectedOne(): void {
+		$rejected = new TaskSequence();
+		$rejected->setUuid('seq-rejected');
+		$rejected->setTemplateId('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+		$rejected->setStatus(TaskSequence::STATUS_REJECTED);
+		$rejected->setOpenedAt(new \DateTime('2026-12-01T09:00:00+00:00'));
+		$rejected->setClosedAt(new \DateTime('2026-12-02T09:00:00+00:00'));
+		$before = $rejected->jsonSerialize();
+
+		$this->sequences->expects(self::never())->method('delete');
+		$this->sequences->expects(self::once())->method('insert')->willReturnArgument(0);
+		$this->tasks->expects(self::never())->method('cancel');
+
+		$again = $this->service->provision(chain: new ResolvedChain(template: $this->template()), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		self::assertSame($before, $rejected->jsonSerialize(), 'the rejected sequence is left as it was');
+		self::assertNotSame('seq-rejected', $again->getUuid());
+		self::assertSame(TaskSequence::STATUS_RUNNING, $again->getStatus());
+		self::assertGreaterThan($rejected->getOpenedAt(), $again->getOpenedAt(), 'the two attempts are told apart by their open time');
+	}//end testANewAttemptDoesNotEraseTheRejectedOne()
+
+	/**
+	 * Spec scenario: an enabled position whose role group has no members stays an unassigned pool task, and the sequence does not move past it.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-empty-role-assigns-nobody-and-advances-nothing
+	 */
+	public function testAnEmptyRoleAssignsNobodyAndAdvancesNothing(): void {
+		$template = $this->template();
+		$template['positions'][0]['role'] = 'nobody-is-in-this-group';
+
+		$sequence = $this->service->provision(chain: new ResolvedChain(template: $template), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		self::assertSame(Task::STATE_ENABLED, $this->imported[0]['state']);
+		self::assertSame(['nobody-is-in-this-group'], $this->imported[0]['candidateGroups']);
+		self::assertNull($this->imported[0]['assignee'] ?? null, 'the position is a pool task nobody holds');
+		self::assertSame(Task::STATE_AVAILABLE, $this->imported[1]['state'], 'the next position is not enabled');
+		self::assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
+		self::assertSame(1, $sequence->getPositionCursor(), 'the sequence stays on the empty position');
+	}//end testAnEmptyRoleAssignsNobodyAndAdvancesNothing()
 
 	public function testAResolvedTierIsFrozenOntoTheSequence(): void {
 		$tier = [['order' => 1, 'role' => 'directors', 'minAmount' => 100000]];

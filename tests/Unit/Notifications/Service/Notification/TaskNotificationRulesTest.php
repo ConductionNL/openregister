@@ -110,6 +110,19 @@ class TaskNotificationRulesTest extends TestCase {
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver::class, $rule['recipients'][0]['resolver']);
 	}
 
+	/**
+	 * Spec scenario (with TaskPoolRecipientResolverTest::testAllFourMembersAndNobodyElse): the offer goes to the pool and names no assignee, because there is none.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-offering-to-a-pool-notifies-the-pool
+	 */
+	public function testTheOfferRuleGoesToThePoolAndNamesNoAssignee(): void {
+		$rule = $this->rules->getRules()['taskOfferedToPool'];
+
+		$this->assertSame(['type' => 'transition', 'action' => 'offer'], $rule['trigger']);
+		$this->assertSame([['kind' => 'expression', 'resolver' => \OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver::class]], $rule['recipients']);
+		$this->assertStringNotContainsString('assignee', strtolower((string)json_encode([$rule['subject'], ($rule['message'] ?? null)])), 'no text names an assignee');
+	}
+
 	public function testTheRefusalRuleAddressesTheActorAndCarriesTheReason(): void {
 		$rule = $this->rules->getRules()['taskWriteBackRefused'];
 

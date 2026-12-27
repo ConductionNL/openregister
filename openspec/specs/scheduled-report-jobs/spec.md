@@ -208,6 +208,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is written to the owner's Files as a fallback (even though `deliveryMode` is `email` only)
 - **AND** the delivery email is sent without the export attached, its body noting the size and referencing the Files location
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a scheduled run with a 10MB export and a mail transport has no screen to observe; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailModeOversizeFallsBackToFilesWithoutAttachment (written to Files once, sent without an attachment, the body names the limit and the Files location, lastStatus success)
 
 #### Scenario: Both-mode oversize export does not double-write Files
 - **GIVEN** a scheduled report with `deliveryMode: "both"` whose rendered export exceeds the 10MB attachment cap
@@ -275,6 +276,7 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/scheduled-reports` with `kind` `connection-health`
 - **THEN** the response is 403 and no report is created
+- @e2e exclude {a controller refusal with no screen of its own; asserted by phpunit:Notifications\Controller\ScheduledReportsControllerRefusalsTest::testANonAdministratorMayNotCreateAConnectionReport (403 with the forbidden message, the service create is never called)}
 
 #### Scenario: no integriq, no false all clear
 

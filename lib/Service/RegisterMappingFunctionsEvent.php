@@ -103,7 +103,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @param array<int, string> $reservedNames The names the engine already has.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function __construct(array $reservedNames = []) {
 		parent::__construct();
@@ -124,7 +124,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return bool True when the function was registered, false on a clash.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function registerFunction(TwigFunction $function, ?string $owner = null): bool {
 		$name  = $function->getName();
@@ -170,7 +170,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<string, string> Name => owner.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function getOwners(): array {
 		return $this->owners;
@@ -181,7 +181,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<string, array<int, string>> Name => every owner that registered it, the kept one first.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function getClashes(): array {
 		return $this->clashes;
@@ -212,17 +212,24 @@ class RegisterMappingFunctionsEvent extends Event {
 	 */
 	private static function callableClass(mixed $callable): ?string {
 		if (is_array($callable) === true && isset($callable[0]) === true) {
-			if (is_object($callable[0]) === true) {
-				return $callable[0]::class;
-			}
-
-			return (string)$callable[0];
+			return self::namedClass(callable: $callable[0]) ?? (string)$callable[0];
 		}
 
 		if ($callable instanceof Closure) {
 			return (new ReflectionFunction($callable))->getClosureScopeClass()?->getName();
 		}
 
+		return self::namedClass(callable: $callable);
+	}//end callableClass()
+
+	/**
+	 * The class a `Class::method` string or an invokable object names.
+	 *
+	 * @param mixed $callable The callable.
+	 *
+	 * @return string|null The class name, or null for a plain function name or anything else.
+	 */
+	private static function namedClass(mixed $callable): ?string {
 		if (is_string($callable) === true && str_contains($callable, '::') === true) {
 			return explode('::', $callable)[0];
 		}
@@ -232,5 +239,5 @@ class RegisterMappingFunctionsEvent extends Event {
 		}
 
 		return null;
-	}//end callableClass()
+	}//end namedClass()
 }//end class

@@ -4,8 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Direct calls of the SyncRecordMapper methods no test called: findPending
- * (scoped to source, execution and the pending status), findLatestBySource
+ * Direct calls of the SyncRecordMapper methods no test called: findLatestBySource
  * (the newest record per external id, optionally of one status),
  * findOfSource (a record only within its own source), save (stamps updated
  * and writes) and objectUuidsTombstonedAt (distinct, non-empty uuids).
@@ -23,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
+use OCA\OpenRegister\Db\SyncRecordTombstones;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -41,6 +42,15 @@ class SyncRecordMapperReadsTest extends TestCase
         return new SyncRecordMapper($db);
     }
 
+    private function tombstones(array ...$rowSets): SyncRecordTombstones
+    {
+        $this->queryLog   = [];
+        $this->queuedRows = $rowSets;
+        $db = $this->createStub(IDBConnection::class);
+        $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
+        return new SyncRecordTombstones($db);
+    }
+
     private function logged(string $needle): bool
     {
         foreach ($this->queryLog as $line) {
@@ -50,19 +60,6 @@ class SyncRecordMapperReadsTest extends TestCase
         }
 
         return false;
-    }
-
-    public function testFindPendingIsScopedToSourceExecutionAndStatus(): void
-    {
-        $mapper = $this->mapper([['id' => 5, 'external_id' => 'x', 'status' => SyncRecordStatusInterface::PENDING]]);
-
-        $found = $mapper->findPending(3, 'exec-1');
-
-        $this->assertCount(1, $found);
-        $this->assertSame('x', $found[0]->getExternalId());
-        $this->assertTrue($this->logged("= 3, 1"));
-        $this->assertTrue($this->logged('= exec-1'));
-        $this->assertTrue($this->logged('= ' . SyncRecordStatusInterface::PENDING . ','));
     }
 
     public function testFindLatestBySourceKeepsTheNewestPerExternalId(): void
@@ -107,9 +104,9 @@ class SyncRecordMapperReadsTest extends TestCase
 
     public function testObjectUuidsTombstonedAtSkipsEmptyUuids(): void
     {
-        $mapper = $this->mapper([['object_uuid' => 'u-1'], ['object_uuid' => ''], ['object_uuid' => 'u-2']]);
+        $tombstones = $this->tombstones([['object_uuid' => 'u-1'], ['object_uuid' => ''], ['object_uuid' => 'u-2']]);
 
-        $this->assertSame(['u-1', 'u-2'], $mapper->objectUuidsTombstonedAt(7, new DateTime('2026-12-06T10:00:00Z')));
+        $this->assertSame(['u-1', 'u-2'], $tombstones->objectUuidsTombstonedAt(new TombstoneMoment(7, new DateTime('2026-12-06T10:00:00Z'))));
         $this->assertTrue($this->logged('selectDistinct(object_uuid)'));
         $this->assertTrue($this->logged('isNotNull(object_uuid)'));
     }

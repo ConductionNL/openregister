@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
@@ -177,8 +178,9 @@ class SeedVocabularyRegister implements IRepairStep {
 				// Same trusted scope as seedFixture(): repair steps run without a user
 				// session and the vocabulary schemas' writes are admin-gated.
 				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = (new SystemOperationContext())->run(
-					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
+				$result = (new SystemOperationContext())->assertSystem(
+					what: 'seed search dictionary scheme ' . $scheme['uri'],
+					operation: fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
 				);
 			} catch (Throwable $e) {
 				$this->descriptors->logger->warning('[SeedVocabularyRegister] dictionary scheme not seeded (' . $scheme['uri'] . '): ' . $e->getMessage());
@@ -226,12 +228,12 @@ class SeedVocabularyRegister implements IRepairStep {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function importDescriptor(array $data): void {
-		$this->descriptors->configurationService->importFromApp(
+		$this->descriptors->configurationService->importApp(import: new AppImport(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
 			version: DescriptorVersion::of(data: $data),
 			force: false
-		);
+		));
 	}//end importDescriptor()
 
 	/**
@@ -284,8 +286,9 @@ class SeedVocabularyRegister implements IRepairStep {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = (new SystemOperationContext())->run(
-			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
+		$report = (new SystemOperationContext())->assertSystem(
+			what: 'seed TOOI vocabulary fixture',
+			operation: fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
 		);
 
 		$output->info(self::seededLine(report: $report));

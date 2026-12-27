@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
@@ -207,6 +208,29 @@ class TriggerNodesTest extends TestCase {
 		$this->addToAssertionCount(count(TriggerObjectNode::EVENTS));
 
 	}//end testEveryFiredEventIsAccepted()
+
+	/**
+	 * The node accepts exactly the object events of the event catalog, the
+	 * list its form offers: locked, unlocked and reverted included (WP16 finding 36).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
+	 */
+	public function testTheEventsAreTheCatalogsObjectEvents(): void {
+		$catalog = [];
+		foreach ((new EventCatalogService())->getCatalog() as $entry) {
+			if (str_starts_with($entry['id'], 'object.') === true) {
+				$catalog[] = $entry['id'];
+			}
+		}
+
+		$events = TriggerObjectNode::EVENTS;
+		sort($catalog);
+		sort($events);
+		$this->assertSame($catalog, $events);
+
+	}//end testTheEventsAreTheCatalogsObjectEvents()
 
 	/**
 	 * The object trigger's vocabulary is exactly its subject.

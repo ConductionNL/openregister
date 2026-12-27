@@ -257,6 +257,22 @@ final class MapperEntityEventsTest extends TestCase {
 		);
 	}
 
+	public function testAFinishedTopLevelRunIsStoredWithASampleOfItsItemsAndHandedBackWhole(): void {
+		$mapper = new FlowRunMapper($this->connection(), $this->entityEvents());
+		$items = array_map(static fn (int $i): array => ['n' => $i], range(1, 20));
+		$run = $this->given(new FlowRun(), ['id' => 15, 'uuid' => 'run-4', 'status' => FlowRun::STATUS_COMPLETED, 'items' => $items]);
+
+		$returned = $mapper->update($run);
+
+		$written = implode("\n", $this->queryLog);
+		$this->assertStringContainsString(json_encode(array_slice($items, 0, 5)), $written, 'the row stores the first five');
+		$this->assertStringNotContainsString(json_encode($items), $written, 'the row does not store every item');
+		$this->assertStringContainsString('"_itemCount":{"run":"run-4","count":20}', $written);
+		$this->assertSame($run, $returned);
+		$this->assertCount(20, $returned->getItems(), 'the caller keeps every item');
+		$this->assertSame([['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-4', 'status' => 'completed']]], $this->events);
+	}
+
 	public function testFlowRunMapperAnnouncesATerminalRunOnly(): void {
 		$mapper = new FlowRunMapper($this->connection(), $this->entityEvents());
 
@@ -266,8 +282,8 @@ final class MapperEntityEventsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['FlowRunTerminalEvent', ['runUuid' => 'run-1', 'status' => 'completed']],
-				['FlowRunTerminalEvent', ['runUuid' => 'run-3', 'status' => 'failed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-1', 'status' => 'completed']],
+				['FlowRunTerminalEvent', ['failedWrites' => 0, 'runUuid' => 'run-3', 'status' => 'failed']],
 			],
 			$this->events
 		);

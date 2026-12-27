@@ -96,6 +96,21 @@ class AuditTrailTriggerObjectTest extends TestCase {
 		$this->assertSame(self::ROOT, $row->getChanged()['cascadeContext']['triggerObject'], 'the column projects the sealed payload');
 	}
 
+	/**
+	 * A cascade the system runs is attributed to System and names what triggered it.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+	 */
+	public function testASystemInitiatedCascadeIsAttributedToSystemAndNamesItsTrigger(): void {
+		$row = $this->build(cascade: ['triggerObject' => self::ROOT, 'triggerSchema' => 'person', 'property' => 'owner']);
+
+		$this->assertSame('System', $row->getUser());
+		$this->assertSame('System', $row->getUserName());
+		$this->assertSame('referential_integrity', $row->getChanged()['triggeredBy']);
+		$this->assertSame(self::ROOT, $row->getChanged()['cascadeContext']['triggerObject']);
+		$this->assertSame('person', $row->getChanged()['cascadeContext']['triggerSchema']);
+	}
+
 	public function testARowOutsideACascadeHasNoTrigger(): void {
 		$this->assertNull($this->build(cascade: null)->getTriggerObject());
 		$this->assertNull($this->build(cascade: ['triggerObject' => '  ', 'triggerSchema' => 'lead'])->getTriggerObject());

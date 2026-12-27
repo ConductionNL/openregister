@@ -199,7 +199,7 @@ class RegisterDescriptorServiceShapeGoldenTest extends TestCase {
 			[],
 			[]
 		);
-		$this->configurationService->method('importFromApp')->willReturnOnConsecutiveCalls(
+		$this->configurationService->method('importApp')->willReturnOnConsecutiveCalls(
 			['registers' => ['flows'], 'importJobId' => 'job-7'],
 			$this->throwException(new RuntimeException('the table is missing'))
 		);
@@ -245,7 +245,7 @@ class RegisterDescriptorServiceShapeGoldenTest extends TestCase {
 	public function testReimportThroughTheBaseDocument(): void {
 		$this->descriptor('fixtureapp_register.json', ['flows' => ['title' => 'Flows', 'version' => '1.3.0']]);
 		$this->registerMapper->method('findAll')->willReturnOnConsecutiveCalls([$this->register('flows', '1.2.0')], [$this->register('flows', '1.3.0')]);
-		$this->configurationService->method('importFromApp')->willReturn(['registers' => ['flows']]);
+		$this->configurationService->method('importApp')->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), via: 'tester');
 		$this->assertSame(

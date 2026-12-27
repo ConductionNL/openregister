@@ -122,4 +122,42 @@ class ObjectWriteCompareTest extends TestCase {
 		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: ['priority' => 'normal', 'title' => 't'], fields: ['priority' => null, 'title' => 't']));
 		self::assertSame(['priority'], $diff->changedFields(stored: ['priority' => 'high'], fields: ['priority' => null]));
 	}//end testAnEmptyValueComparesAsTheSchemaDefault()
+
+	/**
+	 * Two date-times compare as one instant in UTC, at the precision the stored value keeps.
+	 *
+	 * @return void
+	 */
+	public function testADateTimeComparesAtTheStoredPrecision(): void {
+		$diff = new ObjectWriteCompare();
+		$stored = ['updated' => '2026-08-17T08:36:44+00:00'];
+
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: $stored, fields: ['updated' => '2026-08-17T10:36:44.245+02:00']));
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: $stored, fields: ['updated' => '2026-08-17T10:36:44.999+0200']));
+		self::assertSame(ObjectWriteCompare::UPDATED, $diff->change(stored: $stored, fields: ['updated' => '2026-08-17T10:36:45.001+02:00']));
+
+		$precise = ['updated' => '2026-08-17T08:36:44.245Z'];
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: $precise, fields: ['updated' => '2026-08-17T10:36:44.2459+02:00']));
+		self::assertSame(ObjectWriteCompare::UPDATED, $diff->change(stored: $precise, fields: ['updated' => '2026-08-17T10:36:44.246+02:00']));
+		self::assertSame(ObjectWriteCompare::UPDATED, $diff->change(stored: $precise, fields: ['updated' => '2026-08-17T10:36:44+02:00']));
+	}//end testADateTimeComparesAtTheStoredPrecision()
+
+	/**
+	 * A JSON string equals the list or object it encodes when the property is an array or object.
+	 *
+	 * @return void
+	 */
+	public function testAJsonStringEqualsTheStructureItEncodesForAStructuredProperty(): void {
+		$schema = new ObjectWriteSchemaFields(properties: ['statusHistory' => ['type' => 'array'], 'meta' => ['type' => 'object'], 'note' => ['type' => 'string']]);
+		$diff = new ObjectWriteCompare(schema: $schema);
+		$history = [['status' => 'To Do', 'at' => '2026-08-17T08:36:44+00:00'], ['status' => 'Done', 'at' => '2026-08-18T08:00:00+00:00']];
+		$stored = ['statusHistory' => $history, 'meta' => ['a' => 1], 'note' => '[1]'];
+
+		$fields = ['statusHistory' => json_encode($history), 'meta' => '{"a":1}', 'note' => '[1]'];
+		self::assertSame(ObjectWriteCompare::UNCHANGED, $diff->change(stored: $stored, fields: $fields));
+		self::assertSame(['statusHistory'], $diff->changedFields(stored: $stored, fields: ['statusHistory' => json_encode([$history[0]])]));
+		self::assertSame(['statusHistory'], $diff->changedFields(stored: $stored, fields: ['statusHistory' => 'not json']));
+		self::assertSame(['note'], $diff->changedFields(stored: ['note' => [1]], fields: ['note' => '[1]']));
+		self::assertSame(['statusHistory'], (new ObjectWriteCompare())->changedFields(stored: $stored, fields: ['statusHistory' => json_encode($history)]));
+	}//end testAJsonStringEqualsTheStructureItEncodesForAStructuredProperty()
 }//end class

@@ -52,6 +52,7 @@ describe('useAttachmentDrag', () => {
 		mountedCallbacks[0]()
 
 		expect(attachment.getAttribute('draggable')).toBe('true')
+		expect(attachment.__orAttachmentPatched).toBe(true)
 
 		const event = new Event('dragstart')
 		event.dataTransfer = new MockDataTransfer()
@@ -88,6 +89,14 @@ describe('useAttachmentDrag', () => {
 	it('disconnects observer on unmount', () => {
 		useAttachmentDrag()
 		mountedCallbacks[0]()
+		beforeUnmountCallbacks[0]()
+		expect(disconnectSpy).toHaveBeenCalledTimes(1)
+	})
+
+	it('drops the observer on unmount, so a second teardown disconnects nothing', () => {
+		useAttachmentDrag()
+		mountedCallbacks[0]()
+		beforeUnmountCallbacks[0]()
 		beforeUnmountCallbacks[0]()
 		expect(disconnectSpy).toHaveBeenCalledTimes(1)
 	})

@@ -59,6 +59,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **GIVEN** fragment `alpha` with object `a1`, and fragment `beta` declaring `"{{object:a1.id}}"`
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
+- @e2e exclude set check with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAnObjectReferenceToAnotherFragmentIsRefused
 
 An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
@@ -122,6 +123,7 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
+- @e2e exclude set check and install counts with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAChangeDoesNotRaiseTheObjectCount
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance
@@ -581,12 +583,14 @@ the handler of dossiq's jeugdwet example case.
 
 ### Requirement: The cast carries the handler the dossiq boards draw
 
-The Zuiddrecht cast SHALL carry Pieter Jansen (`pieter`, behandelaar, groups medewerkers and Vergunningen), the handler
-dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
+The Zuiddrecht cast SHALL carry Pieter Jansen (account `pieter`, an employee in the department Vergunningen, member of
+the group medewerkers), the handler dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
 
 #### Scenario: The shipped set carries the dossiq handler
 - **GIVEN** the shipped Zuiddrecht set
-- **THEN** its cast holds 18 people, Pieter Jansen among them in Vergunningen with the account id `pieter`
+- **THEN** its cast holds Pieter Jansen, an employee in the department Vergunningen with the account id `pieter` and a
+  member of the group medewerkers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ZuiddrechtStaffFunctionsTest::testTheCastCarriesTheDossiqHandlerPieterJansen}
 
 ### Requirement: A fragment may give a resident a portal task
 
@@ -978,7 +982,8 @@ without refusing the set.
 
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
-- **THEN** their profile, absence and status are not written
+- **THEN** only the profile fields the account lacks are written (see "An adopted account gains the profile fields it lacks"), and absence and status are not written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesTest::testACreatedAccountGetsItsProfileAndAnAdoptedOneWhatItLacks}
 
 #### Scenario: A colleague at work all day
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesFromPersonTest::testAStatusIsStampedAtTheStartOfTheDayAfterTomorrow and ExampleSetProfilesBehaviourTest::testAStampedStatusIsWrittenWithItsStamp}
@@ -1983,7 +1988,9 @@ the handler of a case and the list shows their name.
 
 - GIVEN the set `frankendesk` is gathered
 - WHEN its people with an account are listed
-- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`
+- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`, followed by the later colleagues `lukas`,
+  `matteo` and `noor`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 ### Requirement: The Wilgenboom set takes its school from learniq's po set
 
@@ -1993,6 +2000,7 @@ OpenRegister SHALL ship a set `wilgenboom` ("Basisschool De Wilgenboom", Europe/
 - **GIVEN** OpenRegister and portaliq are enabled, each shipping a wilgenboom file, and learniq is not
 - **WHEN** the set is gathered
 - **THEN** its cast SHALL hold no entries, the fragments SHALL be openregister then portaliq, and learniq SHALL be named as skipped
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove; asserted by ExampleSetCatalogueTest::testTheShippedWilgenboomSetCreatesNoAccounts}
 
 ### Requirement: An administrator can run an example set over HTTP
 
@@ -2084,3 +2092,32 @@ The occ install (also with `--check`) and remove commands SHALL ask `ExampleSetA
 - **WHEN** someone runs `occ openregister:example-set:list`
 - **THEN** the `kvk` line ends its state with `remove running from the web`
 - @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}
+
+### Requirement: A date may be anchored to a month (REQ-EXS-027)
+
+`{{date:m<±n><±d>}}` and `{{datetime:m<±n><±d> HH:MM}}` SHALL fill the day `d` days after the first day of the month `n` months from the month the install day falls in (`n` and `d` each carry their sign). A weekday pin (`@<mon..sun>`) SHALL apply after the month day. A month without a signed day SHALL be malformed and refused as REQ-EXS-002 refuses every placeholder that does not resolve.
+
+#### Scenario: A row in each of the last twelve months
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set with twelve rows dated `{{date:m-1+14}}` to `{{date:m-12+14}}`
+- **WHEN** it is installed on 13 October 2026
+- **THEN** the rows are dated 15 September 2026 back to 15 October 2025, one in each calendar month
+
+#### Scenario: A month without a day
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set with a value `{{date:m-1}}`
+- **WHEN** it is installed
+- **THEN** the placeholder does not resolve and the set is refused
+
+### Requirement: A placeholder may name a month (REQ-EXS-028)
+
+`{{month:m<±n>}}` SHALL fill the month `n` months from the install day's month as `yyyy-mm`. A reference of another shape SHALL not resolve.
+
+#### Scenario: The period of last month's invoice
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set whose invoice has `periodId` `{{month:m-1}}`
+- **WHEN** it is installed on 13 October 2026
+- **THEN** the invoice's `periodId` is `2026-09`

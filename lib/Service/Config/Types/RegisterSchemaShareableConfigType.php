@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config\Types;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
@@ -148,12 +149,12 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 
 		$version = (string)($bundle['info']['version'] ?? '1.0.0');
 
-		return $this->configService->importFromApp(
+		return $this->configService->importApp(import: new AppImport(
 			appId: 'openregister',
 			data: $bundle,
 			version: $version,
 			force: false
-		);
+		));
 
 	}//end deserialise()
 }//end class

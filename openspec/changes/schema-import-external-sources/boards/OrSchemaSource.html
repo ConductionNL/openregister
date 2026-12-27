@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Open Register: schema met bronpaneel en bijwerken vanuit de bron</title>
+<meta name="description" content="Board openregister/OrSchemaSource: de schemapagina met het paneel Bron, en daaronder het venster Bijwerken vanuit de bron met een conflict en een brekende wijziging.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#ffffff;--line:#e4e6ea;--text:#1b1c1d;--muted:#5e6168;--primary:#21468b;--primary-text:#ffffff;--link:#3669a5;--warn-bg:#fff4dc;--warn:#8a5a00;--ok-bg:#e6f4ea;--ok:#1e6b3a;--err-bg:#fde8e8;--err:#9b1c1c;--focus:#1b1c1d}
+body{margin:0;font-family:'Fira Sans',system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.4}
+a{color:var(--link)}
+.header{height:50px;background:var(--primary);color:var(--primary-text);display:flex;align-items:center;gap:18px;padding:0 16px}
+.header .brand{font-weight:600;font-size:15px}
+.header .search{flex:1;max-width:420px;height:32px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;padding:0 12px;color:rgba(255,255,255,.85)}
+.header .user{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+.page{display:flex;min-height:760px}
+.nav{width:250px;background:var(--card);border-right:1px solid var(--line);padding:16px 10px;box-sizing:border-box}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;color:var(--text);text-decoration:none}
+.nav a[aria-current]{background:#e8edf6;font-weight:600}
+.main{flex:1;padding:24px 28px;min-width:0}
+.titlebar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.titlebar h1{font-size:24px;margin:0;flex:1}
+.crumbs{color:var(--muted);margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:500;cursor:pointer}
+.btn.primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn[disabled]{opacity:.5}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{font:inherit;background:none;border:0;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--text);border-color:var(--primary);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.panel h2 .right{margin-left:auto;font-weight:400;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kv td:first-child{color:var(--muted);width:42%}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.err{background:var(--err-bg);color:var(--err)}
+.badge.neutral{background:#eef0f3;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.states-head{padding:0 28px;margin-top:20px;color:var(--muted)}
+.dialog{margin:12px 28px 40px;width:920px;max-width:calc(100% - 56px);background:var(--card);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
+.dialog header{display:flex;align-items:center;padding:18px 24px 0;gap:12px}
+.dialog header h2{margin:0;font-size:20px;flex:1}
+.body{padding:14px 24px 8px}
+.versions{display:flex;gap:24px;color:var(--muted);margin-bottom:12px}
+.versions b{color:var(--text)}
+.radio{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.radio i{width:14px;height:14px;border:2px solid var(--muted);border-radius:50%;display:inline-block}
+.radio i.on{border-color:var(--primary);box-shadow:inset 0 0 0 3px #fff;background:var(--primary)}
+.chk{width:16px;height:16px;border:2px solid var(--muted);border-radius:3px;display:inline-block;vertical-align:middle}
+.chk.on{background:var(--primary);border-color:var(--primary);position:relative}
+.chk.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.input{min-height:36px;border:1px solid var(--muted);border-radius:6px;padding:8px 10px;background:#fff}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;margin:12px 0}
+.dialog footer{display:flex;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--line);margin-top:12px}
+.dialog footer .spacer{flex:1}
+code{font-family:ui-monospace,monospace;font-size:12px;background:#eef0f3;padding:1px 4px;border-radius:4px}
+.side-states{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 28px 40px}
+.side-states .panel h2{font-size:14px}
+</style>
+</head>
+<body>
+<div class="header"><span class="brand">Open Register</span><div class="search">Zoek registers, schema's of objecten</div><div class="user" aria-label="Sanne Visser">SV</div></div>
+<div class="page">
+  <nav class="nav" aria-label="Open Register">
+    <a href="#">Dashboard</a><a href="#">Registers</a><a href="#" aria-current="page">Schema's</a><a href="#">Objecten</a><a href="#">Bronnen</a><a href="#">Flows</a><a href="#">Instellingen</a>
+  </nav>
+  <main class="main">
+    <div class="crumbs">Schema's › Relaties</div>
+    <div class="titlebar"><h1>Persoon <span class="badge neutral">2.1.0</span></h1><button class="btn" type="button">Acties ▾</button><button class="btn primary" type="button">Bewerken</button></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Dashboard</button><button role="tab">Agenda</button><button role="tab">Workflows</button><button role="tab">Regels</button><button role="tab">Rechten</button><button role="tab">Wijzigingen</button><button role="tab">Indexen</button><button role="tab">Migraties</button></div>
+    <div class="grid">
+      <div class="panel">
+        <h2>Eigenschappen <span class="right">17 eigenschappen, 3 lokaal toegevoegd</span></h2>
+        <table aria-label="Eigenschappen">
+          <thead><tr><th>Naam</th><th>Type</th><th>Herkomst</th></tr></thead>
+          <tbody>
+            <tr><td>givenName</td><td>string</td><td>schema.org</td></tr>
+            <tr><td>familyName</td><td>string</td><td>schema.org</td></tr>
+            <tr><td>email</td><td>string · email</td><td>schema.org · lokaal aangepast</td></tr>
+            <tr><td>birthDate</td><td>string · date</td><td>schema.org</td></tr>
+            <tr><td>telephone</td><td>string</td><td>schema.org</td></tr>
+            <tr><td>interneNotitie</td><td>string</td><td>lokaal</td></tr>
+            <tr><td>klantnummer</td><td>string</td><td>lokaal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="panel" aria-labelledby="bron">
+          <h2 id="bron">Bron <span class="right"><span class="badge warn">Update beschikbaar</span></span></h2>
+          <table class="kv" aria-label="Herkomst">
+            <tbody>
+              <tr><td>Aanbieder</td><td>schema.org</td></tr>
+              <tr><td>Type</td><td><a href="#">schema:Person</a></td></tr>
+              <tr><td>Geïmporteerde versie</td><td>27.01</td></tr>
+              <tr><td>Versie bij de bron</td><td>30.1 · gecontroleerd vandaag 09:12</td></tr>
+              <tr><td>Licentie</td><td>CC BY-SA 3.0 · Schema.org</td></tr>
+              <tr><td>Geïmporteerd</td><td>14 jun 2026 door Sanne Visser</td></tr>
+              <tr><td>Opgenomen</td><td>14 van 61 eigenschappen</td></tr>
+            </tbody>
+          </table>
+          <div class="actions"><button class="btn" type="button">Controleren op updates</button><button class="btn primary" type="button">Bijwerken vanuit de bron</button></div>
+        </div>
+        <div class="panel" style="margin-top:16px"><h2>Catalogus <span class="right"><a href="#">Bewerken</a></span></h2><p style="margin:0;color:var(--muted)">Nog geen catalogusgegevens.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<p class="states-head">Venster Bijwerken vanuit de bron (na "Controleren op updates")</p>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="upd-title">
+  <header><h2 id="upd-title">Persoon bijwerken vanuit schema.org</h2><button class="btn ghost" type="button" aria-label="Sluiten">✕</button></header>
+  <div class="body">
+    <div class="versions"><span>Geïmporteerd: <b>27.01</b></span><span>Bij de bron: <b>30.1</b></span><span>Opgehaald: <b>vandaag 09:12</b></span><span>Classificatie: <span class="badge err">brekend</span></span></div>
+    <table aria-label="Wijzigingen">
+      <thead><tr><th>Eigenschap</th><th>Wijziging</th><th>Lokaal</th><th>Bij de bron</th><th>Beslissing</th></tr></thead>
+      <tbody>
+        <tr><td>pronouns</td><td><span class="badge ok">Toegevoegd</span></td><td></td><td>string</td><td><span class="chk on" role="checkbox" aria-checked="true"></span> opnemen</td></tr>
+        <tr><td>jobTitle</td><td><span class="badge ok">Toegevoegd</span></td><td></td><td>string</td><td><span class="chk" role="checkbox" aria-checked="false"></span> opnemen <small style="color:var(--muted)">(bij import weggelaten)</small></td></tr>
+        <tr><td>telephone</td><td><span class="badge neutral">Gewijzigd</span></td><td>beschrijving 2021</td><td>beschrijving 2026</td><td>Overnemen</td></tr>
+        <tr><td>email</td><td><span class="badge warn">Conflict</span></td><td><code>maxLength: 120</code> (lokaal aangescherpt)</td><td>beschrijving gewijzigd</td><td><span class="radio"><i class="on"></i>Lokaal houden</span><span class="radio"><i></i>Bron overnemen</span></td></tr>
+        <tr><td>birthDate</td><td><span class="badge err">Brekend</span></td><td><code>string</code></td><td><code>string · format: date</code></td><td>Overnemen, vereist bevestiging</td></tr>
+        <tr><td>interneNotitie</td><td><span class="badge neutral">Lokaal</span></td><td>string</td><td></td><td>Blijft</td></tr>
+        <tr><td>faxNumber</td><td><span class="badge warn">Verwijderd bij de bron</span></td><td>string</td><td></td><td><span class="radio"><i class="on"></i>Houden</span><span class="radio"><i></i>Verwijderen</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note"><span class="chk" role="checkbox" aria-checked="false"></span> Ik begrijp dat <code>birthDate</code> een brekende wijziging is: bestaande objecten zonder geldige datum worden ongeldig. De versie gaat naar 3.0.0.</p>
+    <span class="label">Toelichting bij deze wijziging</span><div class="input">Bijgewerkt naar schema.org 30.1; eigen maxLength op e-mail behouden.</div>
+  </div>
+  <footer><button class="btn ghost" type="button">Annuleren</button><span class="spacer"></span><button class="btn primary" type="button" disabled>Brekende update toepassen</button></footer>
+</div>
+
+<p class="states-head">Meer standen van het paneel Bron</p>
+<div class="side-states">
+  <div class="panel"><h2>Bron <span class="right"><span class="badge ok">Bijgewerkt</span></span></h2><table class="kv"><tbody><tr><td>Aanbieder</td><td>Developer Overheid (DON)</td></tr><tr><td>Versie</td><td>commit 9b2c4e1 · 16 dec 2026</td></tr><tr><td>Gecontroleerd</td><td>vandaag 09:12, geen wijzigingen</td></tr></tbody></table><div class="actions"><button class="btn" type="button">Controleren op updates</button></div></div>
+  <div class="panel"><h2>Bron <span class="right"><span class="badge err">Niet gevonden bij de bron</span></span></h2><table class="kv"><tbody><tr><td>Aanbieder</td><td>GGM</td></tr><tr><td>Verwijzing</td><td>INGESCHREVEN_PERSOON (snapshot 2.2.0)</td></tr><tr><td>Bij de bron</td><td>v3.0.0 kent deze verwijzing niet</td></tr></tbody></table><p style="margin:8px 0 0;color:var(--muted)">Koppel dit schema aan een klasse in GGM v3.0.0. Je eigenschappen blijven staan.</p><div class="actions"><button class="btn primary" type="button">Opnieuw koppelen</button></div></div>
+  <div class="panel"><h2>Bron <span class="right"><span class="badge err">Niet bereikbaar</span></span></h2><table class="kv"><tbody><tr><td>Aanbieder</td><td>Objecttypen gemeente Zuiddrecht</td></tr><tr><td>Laatste controle</td><td>vandaag 09:12 mislukt</td></tr></tbody></table><p style="margin:8px 0 0;color:var(--muted)">objecttypen.zuiddrecht.nl antwoordde niet binnen 30 seconden. Er wordt geen kopie uit de cache gebruikt.</p><div class="actions"><button class="btn" type="button">Opnieuw proberen</button></div></div>
+</div>
+</body>
+</html>

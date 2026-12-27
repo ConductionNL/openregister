@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * The resolved register and schema, the rendered filters and the bounded cap
@@ -38,7 +39,7 @@ final class ObjectReadQuery {
 	 * @param Register             $register The resolved register.
 	 * @param Schema               $schema   The resolved schema.
 	 * @param array<string, mixed> $filters  The rendered filters.
-	 * @param int                  $limit    The bounded result cap.
+	 * @param ListQuery            $page     The bounded result cap and, for a paged read, where it starts.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
@@ -46,7 +47,7 @@ final class ObjectReadQuery {
 		public readonly Register $register,
 		public readonly Schema $schema,
 		public readonly array $filters,
-		public readonly int $limit,
+		public readonly ListQuery $page,
 	) {
 	}//end __construct()
 }//end class

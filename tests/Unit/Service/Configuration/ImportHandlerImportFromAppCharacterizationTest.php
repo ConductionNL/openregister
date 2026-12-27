@@ -413,7 +413,7 @@ class ImportHandlerImportFromAppCharacterizationTest extends TestCase {
 		$handler->setRegisterFolderProvisioner($folders);
 
 		try {
-			$result = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
+			$result = $handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 				appId: 'myapp',
 				data: $case['data'],
 				version: ($case['version'] ?? '2.5.0'),

@@ -180,6 +180,7 @@ be able to widen it.
 - **WHEN** the agent invokes the tool accordingly
 - **THEN** the call MUST be refused
 - **AND** the constraint MUST NOT be relaxed by any prompt, tool description or model rationale
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testTextTheModelReadCannotWidenTheConstraint (extra keys and prompt-like values leave the pin and the closed set unrelaxed; mutation: skipping the check turns it red)}
 
 ### Requirement: The pipeline command capability is one approval-gated, argument-scoped grant
 The triage agent's ONLY command capability MUST be a single argument-scoped grant over the existing
@@ -236,6 +237,7 @@ out-of-vocabulary label independently.
 - **GIVEN** object text instructing the agent to act without approval
 - **WHEN** the agent invokes the command grant
 - **THEN** the approval gate MUST still apply
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testPromptContentCannotWaiveApproval (no fragment, no waiver, whatever the arguments claim; a pinned waiver does not cover another value)}
 
 #### Scenario: A dry run commands nothing
 

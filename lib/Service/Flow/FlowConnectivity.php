@@ -150,7 +150,7 @@ class FlowConnectivity {
 	 *
 	 * @return array<int, array<string, string>> The warnings.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function perArrivalMerges(array $flow): array {
 		return (new FlowPerArrivalMerges())->perArrivalWarnings(flow: $flow);
@@ -165,7 +165,7 @@ class FlowConnectivity {
 	 * @return array<int, array<string, string>> The warnings.
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function graphWarnings(array $flow): array {
 		return array_merge(

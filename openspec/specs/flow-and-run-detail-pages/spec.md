@@ -36,6 +36,7 @@ its versions.
   trigger, filter, write
 - **WHEN** the overview lists the steps
 - **THEN** they MUST read trigger, filter, write
+- @e2e exclude {a derivation below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'orders steps along the edges, not the storage order' (nodes stored write, read, trigger, filter read trigger, filter, read, write along the edges)}
 
 ### Requirement: The overview summarises the run history it loaded
 
@@ -54,12 +55,14 @@ run's own page and, for a failed run, name the step it stopped at.
 - **GIVEN** eleven loaded runs: one completed, nine failed, one stopped
 - **WHEN** the overview renders its health cards
 - **THEN** it MUST read "1 of 11 completed" and "9 failed, 1 stopped"
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/FlowOverview.dom.golden.spec.js 'reads the health of the loaded runs and shows no average without step durations' (eleven runs render '1 of 11 completed' and '9 failed, 1 stopped') and src/views/flows/flowDetail.spec.js 'counts the loaded runs by outcome'}
 
 #### Scenario: No step durations means no average
 
 - **GIVEN** loaded runs whose logs carry no `durationMs`
 - **WHEN** the overview renders
 - **THEN** the average duration card MUST be absent
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/FlowOverview.dom.golden.spec.js 'reads the health of the loaded runs and shows no average without step durations' (no Average duration card without durationMs; it appears once a step has one) and src/views/flows/flowDetail.spec.js 'has no average when no step recorded a duration'}
 
 ### Requirement: A run has its own page
 

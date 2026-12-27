@@ -32,24 +32,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use Exception;
-use OCA\OpenRegister\Service\Oas\NlGovConformance;
-use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
-use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
-use OCA\OpenRegister\Service\Oas\OasIssue;
+use OCA\OpenRegister\Service\Oas\OasIntegrityValidator;
 use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
 
 /**
  * OasService generates OpenAPI Specification documentation
@@ -84,38 +75,11 @@ class OasService implements OasServiceInterface {
 	private array $oas = [];
 
 	/**
-	 * Register mapper
+	 * Register and schema mappers, URL generator and the optional logger.
 	 *
-	 * Handles database operations for register entities.
-	 *
-	 * @var RegisterMapperInterface Register mapper instance
+	 * @var OasSources
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Schema mapper
-	 *
-	 * Handles database operations for schema entities.
-	 *
-	 * @var SchemaMapperInterface Schema mapper instance
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * URL generator
-	 *
-	 * Generates absolute URLs for API endpoints in OAS documentation.
-	 *
-	 * @var IURLGenerator URL generator instance
-	 */
-	private readonly IURLGenerator $urlGenerator;
-
-	/**
-	 * Logger for validation messages (optional).
-	 *
-	 * @var LoggerInterface|null Logger or null
-	 */
-	private readonly ?LoggerInterface $logger;
+	private readonly OasSources $sources;
 
 	/**
 	 * Validation report for the most recent createOas() invocation.
@@ -125,11 +89,11 @@ class OasService implements OasServiceInterface {
 	private OasValidationReport $report;
 
 	/**
-	 * Path item keys that are not operations (OpenAPI 3.x Path Item Object).
+	 * Repairs and validates the generated document.
 	 *
-	 * @var list<string>
+	 * @var OasIntegrityValidator
 	 */
-	private const PATH_ITEM_FIELDS = ['parameters', 'summary', 'description', 'servers', '$ref'];
+	private OasIntegrityValidator $integrityValidator;
 
 	/**
 	 * Properties every object schema describes before its own.
@@ -413,10 +377,7 @@ class OasService implements OasServiceInterface {
 		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
 		private readonly ?OasIssueLog $issueLog = null,
 	) {
-		$this->registerMapper = $sources->registerMapper;
-		$this->schemaMapper = $sources->schemaMapper;
-		$this->urlGenerator = $sources->urlGenerator;
-		$this->logger = $sources->logger;
+		$this->sources = $sources;
 		$this->propertySanitizer = new OasPropertySanitizer();
 		$this->wireCollaborators(propertyRbac: $propertyRbac);
 	}//end __construct()
@@ -432,9 +393,10 @@ class OasService implements OasServiceInterface {
 	 */
 	private function wireCollaborators(?PropertyRbacHandlerInterface $propertyRbac): void {
 		$this->report = new OasValidationReport();
+		$this->integrityValidator = new OasIntegrityValidator(metaValidator: $this->metaValidator, metaSchemaCheck: $this->metaSchemaCheck);
 		$this->rbacAnnotator = new OasRbacAnnotator(
-			registerMapper: $this->registerMapper,
-			logger: $this->logger,
+			registerMapper: $this->sources->registerMapper,
+			logger: $this->sources->logger,
 			propertyRbac: $propertyRbac
 		);
 	}//end wireCollaborators()
@@ -515,10 +477,9 @@ class OasService implements OasServiceInterface {
 		// register title, so two registers sharing a schema stay unique.
 		$prefixed = ($registerId === null && count($registers) > 1);
 		$this->addAllRegisterPaths(registers: $registers, context: ['schemas' => $schemas, 'prefixed' => $prefixed]);
-		$this->oas = OasExtendedTypes::withUsedComponents(oas: $this->oas);
 
 		$this->assertOasValid(strict: $strict);
-		$this->oas['x-nl-api-design-rules'] = (new NlGovConformance())->marker(report: $this->report);
+		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
 
 		return $this->oas;
 	}//end generateOas()
@@ -571,10 +532,10 @@ class OasService implements OasServiceInterface {
 	 */
 	private function registersFor(?string $registerId): array {
 		if ($registerId !== null) {
-			return [$this->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
+			return [$this->sources->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
 		}
 
-		return $this->registerMapper->findAll(_multitenancy: false);
+		return $this->sources->registerMapper->findAll(_multitenancy: false);
 	}//end registersFor()
 
 	/**
@@ -607,7 +568,7 @@ class OasService implements OasServiceInterface {
 		}
 
 		$schemas = [];
-		foreach ($this->schemaMapper->findMultiple(array_unique($schemaIds), _rbac: false, _multitenancy: false) as $schema) {
+		foreach ($this->sources->schemaMapper->findMultiple(array_unique($schemaIds), _rbac: false, _multitenancy: false) as $schema) {
 			$schemas[$schema->getId()] = $schema;
 		}
 
@@ -631,7 +592,7 @@ class OasService implements OasServiceInterface {
 	private function anchorServerUrls(): void {
 		$this->oas['servers'] = [
 			[
-				'url' => $this->urlGenerator->getAbsoluteURL('/apps/openregister/api'),
+				'url' => $this->sources->urlGenerator->getAbsoluteURL('/apps/openregister/api'),
 				'description' => 'OpenRegister API Server',
 			],
 		];
@@ -656,7 +617,7 @@ class OasService implements OasServiceInterface {
 	private function absoluteFlowUrls(array $flow): array {
 		foreach (['authorizationUrl', 'tokenUrl', 'refreshUrl'] as $urlKey) {
 			if (isset($flow[$urlKey]) === true && str_starts_with((string)$flow[$urlKey], '/') === true) {
-				$flow[$urlKey] = $this->urlGenerator->getAbsoluteURL((string)$flow[$urlKey]);
+				$flow[$urlKey] = $this->sources->urlGenerator->getAbsoluteURL((string)$flow[$urlKey]);
 			}
 		}
 
@@ -831,23 +792,23 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
-		if ($this->logger === null || $this->report->isEmpty() === true) {
+		if ($this->sources->logger === null || $this->report->isEmpty() === true) {
 			return;
 		}
 
 		if ($this->issueLog !== null) {
-			$this->issueLog->log(logger: $this->logger, issues: $this->report->getIssues());
+			$this->issueLog->log(logger: $this->sources->logger, issues: $this->report->getIssues());
 			return;
 		}
 
 		foreach ($this->report->getIssues() as $issue) {
 			$context = ['path' => $issue['path'], 'code' => $issue['code']];
 			if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
-				$this->logger->error('OAS validation: ' . $issue['message'], $context);
+				$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
 				continue;
 			}
 
-			$this->logger->warning('OAS validation: ' . $issue['message'], $context);
+			$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
 		}
 	}//end logValidationIssues()
 
@@ -931,35 +892,8 @@ class OasService implements OasServiceInterface {
 			$described['required'] = $required;
 		}
 
-		return $this->withWithheldCount(described: self::withCatalogue(described: $described, schema: $schema), withheld: $withheld);
+		return $this->withWithheldCount(described: $this->rbacAnnotator->withCatalogue(described: $described, schema: $schema), withheld: $withheld);
 	}//end enrichSchema()
-
-	/**
-	 * The described schema with its classification and catalogue block, when set.
-	 *
-	 * The OpenAPI document does not know its reader, and it is published to
-	 * anonymous readers too, so the catalogue's contact person is left out
-	 * here: it is read from the schema API by a signed-in caller.
-	 *
-	 * @param array<string, mixed> $described The described schema.
-	 * @param object               $schema    The schema.
-	 *
-	 * @return array<string, mixed> The described schema.
-	 *
-	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
-	 */
-	private static function withCatalogue(array $described, object $schema): array {
-		$serialised = SchemaCatalogue::withoutContact(schema: ['classification' => $schema->getClassification(), 'catalogue' => $schema->getCatalogue()]);
-		if ($serialised['classification'] !== null) {
-			$described['x-openregister-classification'] = $serialised['classification'];
-		}
-
-		if ($serialised['catalogue'] !== null) {
-			$described['x-openregister-catalogue'] = $serialised['catalogue'];
-		}
-
-		return $described;
-	}//end withCatalogue()
 
 	/**
 	 * The described schema, marked with how many properties were withheld from it, if any.
@@ -1588,12 +1522,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function withUpsertOnKey(array $operation, object $schema): array {
-		if (method_exists($schema, 'getConfiguration') === false) {
-			return $operation;
-		}
-
-		$keys = (new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration());
-
+		$keys = OasByKeyPaths::upsertKeys(schema: $schema);
 		if ($keys === []) {
 			return $operation;
 		}
@@ -1740,458 +1669,23 @@ class OasService implements OasServiceInterface {
 	}//end createUnlockOperation()
 
 	/**
-	 * Validate OpenAPI specification integrity
-	 *
-	 * This method checks for common issues that could cause ReDoc or other
-	 * OpenAPI tools to fail when parsing the specification.
+	 * Validate OpenAPI specification integrity: repair references, check server
+	 * URLs, operationIds, tags, the NLGov rules and the OAS 3.1 meta-schema
+	 * (OasIntegrityValidator). A meta-schema pass that errors is logged and
+	 * never blocks the generation.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple nested loops and conditional checks for validating
-	 *                                               paths, responses, and schemas
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function validateOasIntegrity(): void {
-		$this->report->referenceRepair(
-			componentNames: array_map('strval', array_keys($this->oas['components']['schemas'] ?? []))
-		)->repairDocument(oas: $this->oas);
-		$this->validateServerUrls();
-		$this->validateOperationIdUniqueness();
-		$this->validateTagConsistency();
-		$this->validateNlGovRules();
-
-		// Best-effort: skipped when no validator is wired or the meta file is not vendored.
-		$this->validateAgainstMetaSchema();
-	}//end validateOasIntegrity()
-
-
-
-
-	/**
-	 * Validate the generated OAS document against the vendored OpenAPI 3.1
-	 * meta-schema. Closes oas-validation issue #1378.
-	 *
-	 * @return void
-	 */
-	private function validateAgainstMetaSchema(): void {
-		if ($this->metaValidator === null) {
-			return;
-		}
-
-		$meta = $this->openApiMetaSchema();
-		if ($meta === null) {
-			return;
-		}
-
-		$this->runMetaSchemaValidation(validator: $this->metaValidator, meta: $meta);
-	}//end validateAgainstMetaSchema()
-
-	/**
-	 * Validate the document against the meta-schema and report its violations; a validator error is logged.
-	 *
-	 * @param OasRequestValidator  $validator The validator.
-	 * @param array<string, mixed> $meta      The meta-schema.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md#requirement-performance-impact-of-validation
-	 */
-	private function runMetaSchemaValidation(OasRequestValidator $validator, array $meta): void {
-		try {
-			$errors = $this->metaSchemaCheck?->errors(validator: $validator, oas: $this->oas, meta: $meta);
-			$this->reportMetaSchemaErrors(errors: ($errors ?? $validator->validate(body: $this->oas, schema: $meta)));
-		} catch (\Throwable $e) {
-			// Validator errors MUST NOT block OAS generation — log and move on.
-			$this->logger?->warning(
-				'[OasService] meta-schema validation pass errored: ' . $e->getMessage(),
+		$metaSchemaError = $this->integrityValidator->validate(oas: $this->oas, report: $this->report);
+		if ($metaSchemaError !== null) {
+			$this->sources->logger?->warning(
+				'[OasService] meta-schema validation pass errored: ' . $metaSchemaError,
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end runMetaSchemaValidation()
-
-	/**
-	 * The vendored OpenAPI 3.1 meta-schema; null when it is missing or unreadable.
-	 *
-	 * @return array<string,mixed>|null The meta-schema.
-	 */
-	private function openApiMetaSchema(): ?array {
-		$metaPath = __DIR__ . '/Resources/meta/openapi-3.1.0.json';
-		if (file_exists($metaPath) === false) {
-			return null;
-		}
-
-		$meta = json_decode((string)file_get_contents($metaPath), true);
-		if (is_array($meta) === false) {
-			return null;
-		}
-
-		return $meta;
-	}//end openApiMetaSchema()
-
-	/**
-	 * Add each meta-schema violation to the report as an error.
-	 *
-	 * @param array<int,array{path:string,message:string}> $errors The violations.
-	 *
-	 * @return void
-	 */
-	private function reportMetaSchemaErrors(array $errors): void {
-		foreach ($errors as $err) {
-			$this->report->addError(
-				issue: new OasIssue(
-					path: $err['path'],
-					message: 'OpenAPI 3.1 meta-schema violation: ' . $err['message'],
-					code: 'meta-schema-violation'
-				)
-			);
-		}
-	}//end reportMetaSchemaErrors()
-
-	/**
-	 * Verify every entry in `servers` uses an absolute URL.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private function validateServerUrls(): void {
-		$servers = ($this->oas['servers'] ?? []);
-		if (is_array($servers) === false) {
-			return;
-		}
-
-		foreach ($servers as $idx => $server) {
-			$this->validateServerUrl(idx: $idx, url: (string)($server['url'] ?? ''));
-		}
-	}//end validateServerUrls()
-
-	/**
-	 * Report one server URL that is not absolute.
-	 *
-	 * @param int|string $idx The server's index.
-	 * @param string     $url The server URL.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private function validateServerUrl(int|string $idx, string $url): void {
-		if ($url === '' || preg_match('#^https?://#i', $url) !== 1) {
-			$this->report->addError(
-				issue: new OasIssue(
-					path: 'servers.' . $idx . '.url',
-					message: 'Server URL must be absolute (http:// or https://). Got: ' . $url,
-					code: OasValidationReport::CODE_RELATIVE_SERVER_URL
-				)
-			);
-		}
-	}//end validateServerUrl()
-
-	/**
-	 * Walk every operation and ensure operationIds are unique. Collisions are
-	 * deduplicated in place by appending a numeric suffix (`_2`, `_3`, ...).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private function validateOperationIdUniqueness(): void {
-		if (isset($this->oas['paths']) === false || is_array($this->oas['paths']) === false) {
-			return;
-		}
-
-		$seen = [];
-		foreach (array_keys($this->oas['paths']) as $pathName) {
-			if (is_array($this->oas['paths'][$pathName]) === true) {
-				$this->dedupeOperationIds(pathName: $pathName, seen: $seen);
-			}
-		}
-	}//end validateOperationIdUniqueness()
-
-	/**
-	 * Rename the operationIds under one path that an earlier operation already took.
-	 *
-	 * @param int|string        $pathName The path.
-	 * @param array<string,int> $seen     Use count per operationId taken so far.
-	 *
-	 * @return void
-	 */
-	private function dedupeOperationIds(int|string $pathName, array &$seen): void {
-		foreach ($this->oas['paths'][$pathName] as $method => &$operation) {
-			$original = $this->operationIdOf(operation: $operation);
-			if ($original === '') {
-				continue;
-			}
-
-			$candidate = $this->claimOperationId(seen: $seen, operationId: $original);
-			if ($candidate !== $original) {
-				$operation['operationId'] = $candidate;
-				$message = 'Duplicate operationId "' . $original . '" auto-renamed to "' . $candidate . '".';
-				$path    = 'paths.' . $pathName . '.' . $method . '.operationId';
-				$this->report->addAutoCorrection(issue: new OasIssue(path: $path, message: $message, code: OasValidationReport::CODE_DUPLICATE_OPERATION_ID));
-			}
-		}
-
-		unset($operation);
-	}//end dedupeOperationIds()
-
-	/**
-	 * Take an operationId: the id itself when free, otherwise the first free `_2`, `_3`, ... form.
-	 *
-	 * @param array<string,int> $seen        Use count per operationId taken so far.
-	 * @param string            $operationId The wanted operationId.
-	 *
-	 * @return string The operationId taken.
-	 */
-	private function claimOperationId(array &$seen, string $operationId): string {
-		if (isset($seen[$operationId]) === false) {
-			$seen[$operationId] = 1;
-			return $operationId;
-		}
-
-		do {
-			$seen[$operationId]++;
-			$candidate = $operationId . '_' . $seen[$operationId];
-		} while (isset($seen[$candidate]) === true);
-
-		$seen[$candidate] = 1;
-		return $candidate;
-	}//end claimOperationId()
-
-	/**
-	 * The operationId of an operation; '' when it is not an operation or has none.
-	 *
-	 * @param mixed $operation A path item entry.
-	 *
-	 * @return string The operationId.
-	 */
-	private function operationIdOf($operation): string {
-		if (is_array($operation) === false || isset($operation['operationId']) === false) {
-			return '';
-		}
-
-		return (string)$operation['operationId'];
-	}//end operationIdOf()
-
-	/**
-	 * Cross-check declared `tags` against tag references in path operations.
-	 *
-	 * - Every tag referenced by an operation MUST exist in the top-level tags array
-	 *   (orphan tag → auto-injected with a generated description, warning logged).
-	 * - Every tag defined at the top level SHOULD be referenced by at least one
-	 *   operation (unused tag → warning only, not auto-removed).
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function validateTagConsistency(): void {
-		$declaredTags = $this->declaredTags();
-		$usedTags = $this->usedTags();
-		$this->addOrphanTags(declaredTags: $declaredTags, usedTags: $usedTags);
-		$this->reportUnusedTags(declaredTags: $declaredTags, usedTags: $usedTags);
-	}//end validateTagConsistency()
-
-	/**
-	 * The top-level tag names, each with its index in the tags array.
-	 *
-	 * @return array<string,int|string> Index by tag name.
-	 */
-	private function declaredTags(): array {
-		$declaredTags = [];
-		foreach (($this->oas['tags'] ?? []) as $idx => $tagDef) {
-			if (is_array($tagDef) === true && isset($tagDef['name']) === true) {
-				$declaredTags[(string)$tagDef['name']] = $idx;
-			}
-		}
-
-		return $declaredTags;
-	}//end declaredTags()
-
-	/**
-	 * The tag names operations use, each with the paths of the operations using it.
-	 *
-	 * @return array<string,array<int,string>> Operation paths by tag name.
-	 */
-	private function usedTags(): array {
-		$usedTags = [];
-		foreach (($this->oas['paths'] ?? []) as $pathName => $pathItem) {
-			if (is_array($pathItem) === false) {
-				continue;
-			}
-
-			foreach ($pathItem as $method => $operation) {
-				foreach ($this->operationTags(operation: $operation) as $tagName) {
-					$usedTags[$tagName][] = 'paths.' . $pathName . '.' . $method;
-				}
-			}
-		}
-
-		return $usedTags;
-	}//end usedTags()
-
-	/**
-	 * The non-empty string tags of an operation.
-	 *
-	 * @param mixed $operation A path item entry.
-	 *
-	 * @return array<int,string> The tag names.
-	 */
-	private function operationTags($operation): array {
-		if (is_array($operation) === false || is_array($operation['tags'] ?? []) === false) {
-			return [];
-		}
-
-		return array_filter(($operation['tags'] ?? []), fn ($tagName): bool => is_string($tagName) === true && $tagName !== '');
-	}//end operationTags()
-
-	/**
-	 * Declare, with a generated description, every used tag that is not declared.
-	 *
-	 * @param array<string,int|string>         $declaredTags Index by declared tag name.
-	 * @param array<string,array<int,string>> $usedTags     Operation paths by used tag name.
-	 *
-	 * @return void
-	 */
-	private function addOrphanTags(array $declaredTags, array $usedTags): void {
-		foreach ($usedTags as $tagName => $usages) {
-			if (isset($declaredTags[$tagName]) === true) {
-				continue;
-			}
-
-			$this->oas['tags'][] = ['name' => $tagName, 'description' => 'Operations for ' . $tagName];
-			$this->report->addAutoCorrection(
-				issue: new OasIssue(
-					path: $usages[0],
-					message: 'Tag "' . $tagName . '" used by operations but not declared in top-level tags; auto-added.',
-					code: OasValidationReport::CODE_ORPHAN_TAG
-				)
-			);
-		}
-	}//end addOrphanTags()
-
-	/**
-	 * Warn about every declared tag no operation uses.
-	 *
-	 * @param array<string,int|string>         $declaredTags Index by declared tag name.
-	 * @param array<string,array<int,string>> $usedTags     Operation paths by used tag name.
-	 *
-	 * @return void
-	 */
-	private function reportUnusedTags(array $declaredTags, array $usedTags): void {
-		foreach (array_diff_key($declaredTags, $usedTags) as $tagName => $idx) {
-			$this->report->addWarning(
-				issue: new OasIssue(
-					path: 'tags[' . $idx . '].name',
-					message: 'Top-level tag "' . $tagName . '" is declared but not referenced by any operation.',
-					code: OasValidationReport::CODE_UNUSED_TAG
-				)
-			);
-		}
-	}//end reportUnusedTags()
-
-	/**
-	 * NLGov API Design Rules — narrow checks that are verifiable from the
-	 * OAS document alone:
-	 *
-	 * - /core/http-methods (API-03 in the 1.0 numbering): only standard HTTP
-	 *   methods on documented operations: GET, POST, PUT, PATCH, DELETE, and
-	 *   the RFC 9110 methods HEAD and OPTIONS.
-	 * - /core/http-response-code: only standard HTTP status codes on responses.
-	 * - /core/no-trailing-slash, /core/path-segments-kebab-case,
-	 *   /core/query-keys-camel-case and /core/uri-version, through
-	 *   {@see \OCA\OpenRegister\Service\Oas\NlGovDocumentRules}.
-	 * - the date and time, error handling and document rules; all of them run
-	 *   through {@see NlGovConformance}.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md
-	 */
-	private function validateNlGovRules(): void {
-		(new NlGovConformance())->check(report: $this->report, oas: $this->oas);
-
-		$paths = ($this->oas['paths'] ?? null);
-		if (is_array($paths) === false) {
-			return;
-		}
-
-		foreach ($paths as $pathName => $pathItem) {
-			if (is_array($pathItem) === true) {
-				$this->validateNlGovPath(pathName: $pathName, pathItem: $pathItem);
-			}
-		}
-	}//end validateNlGovRules()
-
-	/**
-	 * Check every operation of a path against the NLGov rules.
-	 *
-	 * @param int|string $pathName The path.
-	 * @param array      $pathItem The path's operations.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md
-	 */
-	private function validateNlGovPath(int|string $pathName, array $pathItem): void {
-		foreach (array_keys($pathItem) as $method) {
-			$this->checkNlGovOperation(pathName: $pathName, method: $method);
-		}
-	}//end validateNlGovPath()
-
-	/**
-	 * Check one path item entry against the NLGov method and status code rules.
-	 *
-	 * @param int|string $pathName The path.
-	 * @param int|string $method   The key under the path.
-	 *
-	 * @return void
-	 */
-	private function checkNlGovOperation(int|string $pathName, int|string $method): void {
-		$methodKey = strtolower((string)$method);
-		if (isset(array_flip(self::PATH_ITEM_FIELDS)[$methodKey]) === true) {
-			return;
-		}
-
-		$path = 'paths.' . $pathName . '.' . $method;
-		if (isset(array_flip(NlGovRuleCatalogue::ALLOWED_HTTP_METHODS)[$methodKey]) === false) {
-			$reason = 'violates NLGov /core/http-methods (only GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS allowed).';
-			$message = sprintf('Non-standard HTTP method "%s" %s', (string)$method, $reason);
-			$this->report->addError(issue: new OasIssue(path: $path, message: $message, code: OasValidationReport::CODE_INVALID_HTTP_METHOD));
-			return;
-		}
-
-		$this->checkNlGovStatusCodes(path: $path, operation: $this->oas['paths'][$pathName][$method]);
-	}//end checkNlGovOperation()
-
-	/**
-	 * Warn about every non-standard response status code of an operation.
-	 *
-	 * @param string $path      The operation's path in the document.
-	 * @param mixed  $operation The operation.
-	 *
-	 * @return void
-	 */
-	private function checkNlGovStatusCodes(string $path, $operation): void {
-		if (is_array($operation) === false) {
-			return;
-		}
-
-		$allowedCodes = array_flip(NlGovRuleCatalogue::ALLOWED_STATUS_CODES);
-		foreach (array_keys(($operation['responses'] ?? [])) as $statusCode) {
-			if (isset($allowedCodes[(string)$statusCode]) === false) {
-				$this->report->addWarning(
-					issue: new OasIssue(
-						path: $path . '.responses.' . $statusCode,
-						message: 'Non-standard HTTP status code "' . $statusCode . '" violates NLGov /core/http-response-code conventions.',
-						code: OasValidationReport::CODE_INVALID_STATUS_CODE
-					)
-				);
-			}
-		}
-	}//end checkNlGovStatusCodes()
+	}//end validateOasIntegrity()
 
 }//end class

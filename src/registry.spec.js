@@ -93,10 +93,6 @@ jest.mock('./views/consumers/ConsumersIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConsumersIndex' },
 }))
-jest.mock('./views/flows/FlowDetailSidebar.vue', () => ({
-	__esModule: true,
-	default: { name: 'FlowDetailSidebar' },
-}))
 jest.mock('./views/webhooks/WebhookLogsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'WebhookLogsIndex' },
@@ -192,7 +188,6 @@ const EXPECTED = [
 	['SearchTrailIndex', 'SearchTrailIndex'],
 	['WebhooksIndex', 'WebhooksIndex'],
 	['ConsumersIndex', 'ConsumersIndex'],
-	['FlowDetailSidebar', 'FlowDetailSidebar'],
 	['WebhookLogsIndex', 'WebhookLogsIndex'],
 	['AgentsIndex', 'AgentsIndex'],
 	['EndpointsIndex', 'EndpointsIndex'],

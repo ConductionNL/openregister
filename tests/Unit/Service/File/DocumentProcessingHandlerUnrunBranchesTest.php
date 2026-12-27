@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
+use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
@@ -81,6 +82,13 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		FunctionShadow::reset();
 		parent::tearDown();
 	}//end tearDown()
+
+	/**
+	 * The handler's dossier lookup, over the same root folder.
+	 */
+	private function dossierFiles(): DossierFiles {
+		return new DossierFiles(rootFolder: $this->rootFolder);
+	}//end dossierFiles()
 
 	/**
 	 * Call one private method of the handler.
@@ -170,7 +178,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->expects($this->once())->method('getById')->with(12)->willThrowException(new RuntimeException('db down'));
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, ' 12 ']));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, ' 12 '));
 	}//end testAFolderIdThatCannotBeLookedUpFallsBackToTheParentFolder()
 
 	public function testTheDossierWalkIncludesTheFilesOfSubFolders(): void {
@@ -179,7 +187,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$dossier = $this->createMock(Folder::class);
 		$dossier->method('getDirectoryListing')->willReturn([$sub, $this->fileWithId(30)]);
 
-		$this->assertSame([31, 30], $this->call('collectDescendantFileIds', [$dossier]));
+		$this->assertSame([31, 30], $this->dossierFiles()->fileIdsIn($dossier));
 	}//end testTheDossierWalkIncludesTheFilesOfSubFolders()
 
 	public function testAFolderThatCannotBeListedKeepsWhatWasFound(): void {
@@ -188,8 +196,8 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$dossier = $this->createMock(Folder::class);
 		$dossier->method('getDirectoryListing')->willReturn([$this->fileWithId(40), $broken, $this->fileWithId(41)]);
 
-		$this->assertSame([40, 41], $this->call('collectDescendantFileIds', [$dossier]));
-		$this->assertSame([], $this->call('collectDescendantFileIds', [$broken]));
+		$this->assertSame([40, 41], $this->dossierFiles()->fileIdsIn($dossier));
+		$this->assertSame([], $this->dossierFiles()->fileIdsIn($broken));
 	}//end testAFolderThatCannotBeListedKeepsWhatWasFound()
 
 	public function testTheLoggedMimeTypeIsEmptyForAFolderOrAFailedLookup(): void {

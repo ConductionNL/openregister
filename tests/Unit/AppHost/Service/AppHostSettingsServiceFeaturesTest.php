@@ -240,6 +240,10 @@ class AppHostSettingsServiceFeaturesTest extends TestCase {
 			 *
 			 * @return array
 			 */
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
+			}
+
 			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
 				$this->args = [$appId, $data, $version, $force];
 				return [];

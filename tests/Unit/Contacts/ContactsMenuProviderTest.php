@@ -247,7 +247,7 @@ class ContactsMenuProviderTest extends TestCase {
 		$this->matchingService->expects($this->exactly(count: 2))->method('matchContact')
 			->willReturnCallback(
 				static function (ContactDetails $contact) use (&$seen): array {
-					$seen[] = $contact->organization;
+					$seen[] = [$contact->email, $contact->name, $contact->organization];
 					return [];
 				}
 			);
@@ -255,6 +255,10 @@ class ContactsMenuProviderTest extends TestCase {
 		$this->provider->process($this->createMockEntry(org: 'Gemeente Zuiddrecht'));
 		$this->provider->process($this->createMockEntry());
 
-		$this->assertSame(expected: ['Gemeente Zuiddrecht', null], actual: $seen, message: 'a text ORG is matched on, a missing one is not');
+		$this->assertSame(
+			expected: [['jan@example.nl', 'Jan de Vries', 'Gemeente Zuiddrecht'], ['jan@example.nl', 'Jan de Vries', null]],
+			actual: $seen,
+			message: 'the email, full name and text ORG are matched on; a missing ORG is not'
+		);
 	}
 }

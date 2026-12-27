@@ -138,6 +138,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
  * @uses \OCA\OpenRegister\Db\CatalogueScope
@@ -392,6 +393,33 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame([['_uuid' => 'u-1', '_schema' => 2], ['_uuid' => 'u-2', '_schema' => 3]], $rows);
 		$this->assertSame(37, $this->unionRowTotal(mapper: $mapper));
 	}//end testAStatementAskedForItsTotalCarriesItInAWindow()
+
+	/**
+	 * On PostgreSQL a case-insensitive order over several tables sorts the UNION as one derived table and answers with the page and its total.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-case-insensitive-order-on-postgresql
+	 *
+	 * @return void
+	 */
+	public function testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-1', 'title' => 'aanvraag', '_union_register_id' => '1', '_union_schema_id' => '2', '_union_row_total' => '12'],
+			['_id' => '9', '_uuid' => 'u-2', 'title' => 'Besluit', '_union_register_id' => '1', '_union_schema_id' => '2', '_union_row_total' => '12'],
+		];
+		$mapper = $this->makeMapper(platform: 'postgres');
+		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
+
+		$mapper->searchAcrossMultipleTables(query: ['_search' => 'a', '_order' => ['title' => 'asc'], '_limit' => 2], registerSchemaPairs: $pairs);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$picking  = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, ' UNION ALL ')));
+		$this->assertCount(1, $picking);
+		$this->assertStringStartsWith('SELECT unioned.*, COUNT(*) OVER () AS _union_row_total FROM (SELECT ', $picking[0]);
+		$this->assertStringContainsString(') unioned ORDER BY LOWER(CAST("title" AS TEXT)) ASC, "title" ASC, _uuid ASC', $picking[0]);
+		$this->assertSame([[7, 9]], $this->pageReads);
+		$this->assertSame(['u-1', 'u-2'], $this->converted);
+		$this->assertSame(12, $this->unionRowTotal(mapper: $mapper));
+	}//end testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal()
 
 	/**
 	 * An empty first page means nothing matched: total 0, so the caller does not count again
@@ -822,6 +850,36 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame([], array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'SUM(cnt)'))));
 		$this->assertSame(2, count(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'COUNT(*) OVER ()'))));
 	}//end testAManyBatchTotalIsTheSumOfTheBatchesWindowCounts()
+
+	/**
+	 * An ordered search over more than one batch projects only the ordered column, sums the window counts and runs no count.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-an-ordered-search-over-several-batches
+	 *
+	 * @return void
+	 */
+	public function testAnOrderedSearchOverSeveralBatchesProjectsTheOrderAndSumsTheWindowCounts(): void {
+		$this->batchTables = ['large' => range(0, 1799), 'small' => range(1800, 2400)];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$pairs  = array_map(fn (int $index): array => $this->pair(name: ['b', 'a'][$index % 2]), range(1, 51));
+
+		$mapper->searchAcrossMultipleTables(
+			query: ['_search' => 'e', '_order' => ['title' => 'asc'], '_limit' => 3, '_offset' => 1500],
+			registerSchemaPairs: $pairs
+		);
+
+		$total = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
+		$this->assertSame(2401, $total->getValue($mapper));
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$this->assertSame([], array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'SUM(cnt)'))));
+		$windowed = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'COUNT(*) OVER ()')));
+		$this->assertSame(2, count($windowed));
+		foreach ($windowed as $sql) {
+			$this->assertStringContainsString('AS `title`', $sql);
+			$this->assertStringNotContainsString('AS `count`', $sql);
+			$this->assertStringNotContainsString('AS `status`', $sql);
+		}
+	}//end testAnOrderedSearchOverSeveralBatchesProjectsTheOrderAndSumsTheWindowCounts()
 
 	/**
 	 * One batch that cannot tell its total leaves the total to the caller.

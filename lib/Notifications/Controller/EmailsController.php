@@ -27,13 +27,8 @@ namespace OCA\OpenRegister\Notifications\Controller;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices;
-use OCA\OpenRegister\Notifications\Service\EmailService;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
-use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -51,46 +46,11 @@ use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 class EmailsController extends Controller {
 
 	/**
-	 * Email service.
+	 * The email, object-access and platform services of this API.
 	 *
-	 * @var EmailService
+	 * @var EmailsControllerServices
 	 */
-	private readonly EmailService $emailService;
-
-	/**
-	 * Object service for object validation.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Logger.
-	 *
-	 * @var \Psr\Log\LoggerInterface
-	 */
-	private readonly \Psr\Log\LoggerInterface $logger;
-
-	/**
-	 * Object-scoped email link reads and writes.
-	 *
-	 * @var EmailLinkServiceInterface
-	 */
-	private readonly EmailLinkServiceInterface $emailLinkService;
-
-	/**
-	 * Answers the object update right.
-	 *
-	 * @var ObjectAccessInterface
-	 */
-	private readonly ObjectAccessInterface $permissions;
-
-	/**
-	 * Resolves reply headers onto objects, when available.
-	 *
-	 * @var ReplyThreadService|null
-	 */
-	private readonly ?ReplyThreadService $replyThreads;
+	private readonly EmailsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -106,12 +66,7 @@ class EmailsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->emailService = $services->domain->emailService;
-		$this->emailLinkService = $services->domain->emailLinkService;
-		$this->objectService = $services->objectAccess->objectService;
-		$this->permissions = $services->objectAccess->permissions;
-		$this->logger = $services->platform->logger;
-		$this->replyThreads = $services->replyThreads;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -176,7 +131,7 @@ class EmailsController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when mail is available.
 	 */
 	private function mailUnavailable(): ?JSONResponse {
-		if ($this->emailService->isMailAvailable() === false) {
+		if ($this->services->domain->emailService->isMailAvailable() === false) {
 			return new JSONResponse(
 				['error' => 'Nextcloud Mail app is not installed', 'code' => 'APP_NOT_AVAILABLE'],
 				501
@@ -238,7 +193,7 @@ class EmailsController extends Controller {
 			$offset = (int)$params['offset'];
 		}
 
-		return $this->emailService->getEmailsForObject($object->getUuid(), new ListQuery(limit: $limit, offset: $offset));
+		return $this->services->domain->emailService->getEmailsForObject($object->getUuid(), new ListQuery(limit: $limit, offset: $offset));
 	}//end linksOf()
 
 	/**
@@ -333,9 +288,9 @@ class EmailsController extends Controller {
 			);
 		}
 
-		$this->emailLinkService->assertAccountOwnership(accountId: (int)$data['mailAccountId']);
+		$this->services->domain->emailLinkService->assertAccountOwnership(accountId: (int)$data['mailAccountId']);
 
-		$link = $this->emailService->linkEmail(
+		$link = $this->services->domain->emailService->linkEmail(
 			request: new EmailLinkRequest(
 				objectUuid: $object->getUuid(),
 				registerId: (int)$object->getRegister(),
@@ -420,7 +375,7 @@ class EmailsController extends Controller {
 			return new JSONResponse(['error' => 'Email link not found'], 404);
 		}
 
-		$this->emailLinkService->unlinkEmail(objectUuid: $objectUuid, linkId: (int)$emailId);
+		$this->services->domain->emailLinkService->unlinkEmail(objectUuid: $objectUuid, linkId: (int)$emailId);
 
 		return new JSONResponse(['success' => true]);
 	}//end unlinkOn()
@@ -458,7 +413,7 @@ class EmailsController extends Controller {
 				return new JSONResponse(['error' => 'sender parameter is required'], 400);
 			}
 
-			$results = $this->emailService->searchBySender($sender);
+			$results = $this->services->domain->emailService->searchBySender($sender);
 
 			return new JSONResponse(['results' => $results, 'total' => count($results)]);
 		} catch (Exception $e) {
@@ -481,12 +436,12 @@ class EmailsController extends Controller {
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(): JSONResponse {
-		if ($this->replyThreads === null) {
+		if ($this->services->replyThreads === null) {
 			return new JSONResponse(['error' => 'Reply threading is not available'], 501);
 		}
 
 		return new JSONResponse(
-			$this->replyThreads->resolve(
+			$this->services->replyThreads->resolve(
 				headers: [
 					'In-Reply-To' => $this->request->getParam('inReplyTo', ''),
 					'References' => $this->request->getParam('references', ''),
@@ -508,11 +463,11 @@ class EmailsController extends Controller {
 	 *                               returns for other reasons, which the caller could no longer tell apart.
 	 */
 	private function validateObject(ObjectRef $ref): ?\OCA\OpenRegister\Db\ObjectEntity {
-		$this->objectService->setRegister($ref->register);
-		$this->objectService->setSchema($ref->schema);
-		$this->objectService->setObject($ref->id);
+		$this->services->objectAccess->objectService->setRegister($ref->register);
+		$this->services->objectAccess->objectService->setSchema($ref->schema);
+		$this->services->objectAccess->objectService->setObject($ref->id);
 
-		return $this->objectService->getObject();
+		return $this->services->objectAccess->objectService->getObject();
 	}//end validateObject()
 
 	/**
@@ -537,10 +492,10 @@ class EmailsController extends Controller {
 		}
 
 		try {
-			$result = $this->emailService->searchBySender($sender);
+			$result = $this->services->domain->emailService->searchBySender($sender);
 			return new JSONResponse($result);
 		} catch (\Exception $e) {
-			$this->logger->error('Failed to find objects by sender: {error}', ['error' => $e->getMessage()]);
+			$this->services->platform->logger->error('Failed to find objects by sender: {error}', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Internal server error'], 500);
 		}
 	}//end bySender()
@@ -553,12 +508,12 @@ class EmailsController extends Controller {
 	 * @return bool True when they do; false too when the schema cannot be read.
 	 */
 	private function mayUpdate(ObjectEntity $object): bool {
-		$schema = $this->objectService->getCurrentSchemaEntity();
+		$schema = $this->services->objectAccess->objectService->getCurrentSchemaEntity();
 		if ($schema === null) {
 			return false;
 		}
 
 		$ask = (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: $object->getOwner());
-		return $this->permissions->hasPermission(ask: $ask->about(object: $object, register: null));
+		return $this->services->objectAccess->permissions->hasPermission(ask: $ask->about(object: $object, register: null));
 	}//end mayUpdate()
 }//end class

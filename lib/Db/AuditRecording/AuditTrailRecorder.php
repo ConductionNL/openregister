@@ -208,20 +208,6 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	}//end objectUuidsOfImportJob()
 
 	/**
-	 * The distinct uuids of the objects an import job created, oldest first.
-	 *
-	 * @param string $importJobId The import job uuid.
-	 *
-	 * @return array<int, string> The object uuids.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	#[\Override]
-	public function objectUuidsByImportJobId(string $importJobId): array {
-		return $this->mapper->objectUuidsByImportJobId(importJobId: $importJobId);
-	}//end objectUuidsByImportJobId()
-
-	/**
 	 * Record an export event (completed, refused, or a key event) as a hash-chained audit entry.
 	 *
 	 * @param string               $outcome  The event, as `completed`, `refused` or a key event.

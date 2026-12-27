@@ -98,6 +98,14 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 		};
 	}//end step()
 
+	/**
+	 * Keys made distinct after an upgrade that left the index out: the next
+	 * run adds the unique index and records that it is done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-keys-are-made-distinct-after-the-upgrade
+	 */
 	public function testTheIndexIsAddedOnceTheKeysAreDistinct(): void {
 		$this->appConfig->method('getValueBool')->willReturn(false);
 		$this->appConfig->expects($this->once())->method('setValueBool')->with('openregister', EnsureTaskKeyUniqueIndex::DONE_KEY, true);
@@ -133,6 +141,13 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 		$this->assertSame(0, $this->calls['applied']);
 	}//end testAnExistingIndexIsOnlyRecorded()
 
+	/**
+	 * Once recorded as done, later runs do not inspect the table again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-keys-are-made-distinct-after-the-upgrade
+	 */
 	public function testADoneInstanceIsNotIntrospected(): void {
 		$this->appConfig->method('getValueBool')->willReturn(true);
 		$this->appConfig->expects($this->never())->method('setValueBool');

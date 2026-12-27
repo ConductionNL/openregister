@@ -37,6 +37,7 @@ The system SHALL expose a typed PHP service method that returns a fully-resolved
 #### Scenario: An in-process consumer reads state via the service
 - **WHEN** another OpenRegister service calls `AnonymisationBackendService::getState()`
 - **THEN** it receives a `BackendState` populated with the current `activeMethod`, the computed `effectiveMethod`, and per-backend `available` / `configured` flags consistent with the latest probe cache
+- @e2e exclude {a service read with no screen of its own; asserted by phpunit:Service\Anonymisation\AnonymisationBackendServiceTest::testAvailableBackendPassesThrough (getState() returns a BackendState with activeMethod, effectiveMethod and per-backend available/configured flags) and testUnreachableBackendFallsThroughToRegex (the computed effectiveMethod follows availability)}
 
 #### Scenario: The OCS endpoint is a thin wrapper over the service
 - **WHEN** a consumer calls `GET /api/admin/anonymisation/backend-state`

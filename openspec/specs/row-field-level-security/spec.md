@@ -1055,6 +1055,7 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendReadCheckTest.php::testAReaderWithTheReadRightFindsTheFullTargetInSelfObjects (phpunit; the objects cache holds the target's full record for a reader who may read it)
 
 ### Requirement: A protected property can audit every reveal
 
@@ -1071,6 +1072,7 @@ process.
 - **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
 - **WHEN** the user reads one object
 - **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'g1 open': reading an object whose audited property the user may read records one reveal naming the user, the object and the property), phpunit:Service\Rbac\RevealCollectorTest::testOneLookIsOneEntry (the entry's action is property.revealed) and phpunit:Service\Rbac\RevealFlusherTest::testEveryRevealBecomesOneSealedRow (each reveal is one trail row)
 
 #### Scenario: a list reveals forty times
 @e2e exclude a server-side batching of property.revealed audit writes on list reads with no screen of its own; asserted by PHPUnit
@@ -1084,6 +1086,7 @@ process.
 - **GIVEN** a user not in `bsn-geautoriseerd`
 - **WHEN** the user reads the object
 - **THEN** `bsn` is absent and no reveal entry is written
+- @e2e exclude an audit rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'anonymous open': the audited property is absent from the read and no reveal is recorded)
 
 #### Scenario: auditing a public field is refused
 @e2e exclude a schema-save validation (422 for audit without a read rule) with no screen of its own; asserted by PHPUnit

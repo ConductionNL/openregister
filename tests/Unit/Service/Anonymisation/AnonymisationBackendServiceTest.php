@@ -148,6 +148,9 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->assertSame(BackendState::METHOD_OPENANONYMISER, $state->activeMethod);
 		$this->assertSame(BackendState::METHOD_OPENANONYMISER, $state->effectiveMethod);
 		$this->assertTrue($state->backends[BackendState::METHOD_OPENANONYMISER]->available);
+		$this->assertTrue($state->backends[BackendState::METHOD_OPENANONYMISER]->configured);
+		// The regex fallback is always there for an in-process consumer to count on.
+		$this->assertTrue($state->backends[BackendState::METHOD_REGEX]->available);
 	}
 
 	public function testUnreachableBackendFallsThroughToRegex(): void {

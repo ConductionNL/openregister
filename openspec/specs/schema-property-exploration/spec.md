@@ -40,6 +40,7 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **GIVEN** stored objects whose payloads include a `@self` key alongside business properties
 - **WHEN** the payloads are analysed
 - **THEN** the `@self` key MUST NOT appear in `discovered_properties` or `property_usage_stats`
+- @e2e exclude {a PHP service call with no screen of its own; asserted by phpunit:Service\SchemaServiceTest::testExploreSchemaPropertiesLeavesTheSelfMetadataOut}
 
 #### Scenario: A missing schema raises an exception
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit

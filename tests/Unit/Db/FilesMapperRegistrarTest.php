@@ -52,7 +52,7 @@ final class FilesMapperRegistrarTest extends TestCase {
 
 	public function testItRegistersTheMapperAndBindsItsInterface(): void {
 		$context = new RecordingRegistrationContext();
-		FilesMapperRegistrar::register(context: $context);
+		(new FilesMapperRegistrar())->register(context: $context);
 
 		$this->assertSame([EntityRelationMapper::class], $context->services);
 		$this->assertSame([EntityRelationMapperInterface::class => EntityRelationMapper::class], array_column($context->aliases, 'target', 'alias'));
@@ -60,7 +60,7 @@ final class FilesMapperRegistrarTest extends TestCase {
 
 	public function testTheFactoryAsksTheContainerInConstructorOrder(): void {
 		$context = new RecordingRegistrationContext();
-		FilesMapperRegistrar::register(context: $context);
+		(new FilesMapperRegistrar())->register(context: $context);
 
 		$services = [
 			'OCP\IDBConnection'               => $this->createMock(IDBConnection::class),

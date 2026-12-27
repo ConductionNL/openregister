@@ -483,30 +483,33 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end objectGrants()
 
 	/**
-	 * Who occupies a party role on an object, for a grant to a slot.
+	 * The party roles a user occupies on an object, for a grant to a slot.
 	 *
-	 * Resolved from the container when the bundle carries none, like the grant
-	 * resolver above. Unavailable means null, and a slot then grants nothing.
+	 * The resolver is resolved from the container when the bundle carries none,
+	 * like the grant resolver above. Fails CLOSED: when it is unavailable the
+	 * user occupies no role, so a slot grants nothing.
 	 *
-	 * @return PartyRoleSlotResolver|null The resolver, or null when unavailable.
+	 * @param string|null $userId     The caller.
+	 * @param string      $objectUuid The object.
+	 *
+	 * @return array<int, string> The roles held; none when the resolver is unavailable.
 	 */
-	private function partyRoleSlots(): ?PartyRoleSlotResolver {
-		if ($this->rules->parties->partyRoleSlots !== null) {
-			return $this->rules->parties->partyRoleSlots;
-		}
-
-		try {
-			$resolved = $this->data->container->get(PartyRoleSlotResolver::class);
-			if (($resolved instanceof PartyRoleSlotResolver) === true) {
-				return $resolved;
+	private function partyRolesHeldBy(?string $userId, string $objectUuid): array {
+		$resolver = $this->rules->parties->partyRoleSlots;
+		if ($resolver === null) {
+			try {
+				$resolver = $this->data->container->get(PartyRoleSlotResolver::class);
+			} catch (\Throwable $e) {
+				return [];
 			}
-
-			return null;
-		} catch (\Throwable $e) {
-			// Fail CLOSED: nobody occupies a slot that cannot be read.
-			return null;
 		}
-	}//end partyRoleSlots()
+
+		if (($resolver instanceof PartyRoleSlotResolver) === false) {
+			return [];
+		}
+
+		return $resolver->rolesHeldBy(userId: $userId, objectUuid: $objectUuid);
+	}//end partyRolesHeldBy()
 
 	/**
 	 * Check if current user has permission to perform action on schema
@@ -2110,7 +2113,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return [];
 		}
 
-		return ($this->partyRoleSlots()?->rolesHeldBy(userId: $userId, objectUuid: $object->getUuid()) ?? []);
+		return $this->partyRolesHeldBy(userId: $userId, objectUuid: $object->getUuid());
 	}//end slotsHeldBy()
 
 	/**

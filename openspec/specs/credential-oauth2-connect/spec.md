@@ -132,6 +132,7 @@ When a verified-shape `state` names a callback URL that is not this instance's o
 
 - **WHEN** a state the relay forwarded was not signed by the receiving instance
 - **THEN** the receiving instance refuses it on signature verification and mints nothing
+- @e2e exclude a forged state can only be sent over the API, no screen of its own; asserted by phpunit:Service\Credential\OAuth2StateServiceTest::testAStateWithADifferentSignatureIsRefused (signature verification refuses it) and phpunit:Controller\CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt (nothing reaches the exchange)
 
 ### Requirement: Re-authorisation overrides the same credential
 
@@ -161,6 +162,7 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
+- @e2e exclude the order of the upstream revoke and the vault delete has no screen; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARevokeIsAttemptedBeforeTheLocalDisable (revoke, then disable) and phpunit:Service\Credential\OAuth2ConnectionLookupGoldenTest::testDisableAndDiscardWriteCustodyFirstAndPastAccessControl (the disable deletes the stored secret first)
 
 #### Scenario: An unreachable provider still disables the connection locally
 

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -129,11 +130,11 @@ class FlowCarriersDirectTest extends TestCase
         self::assertSame($register, $run->register);
         self::assertSame($schema, $run->schema);
 
-        $query = new ObjectReadQuery($register, $schema, ['status' => 'open'], 25);
+        $query = new ObjectReadQuery($register, $schema, ['status' => 'open'], new ListQuery(limit: 25));
         self::assertSame($register, $query->register);
         self::assertSame($schema, $query->schema);
         self::assertSame(['status' => 'open'], $query->filters);
-        self::assertSame(25, $query->limit);
+        self::assertSame(25, $query->page->limit);
     }
 
     public function testANodeFormFieldKeepsItsKeyLabelTypeAndHelpApart(): void

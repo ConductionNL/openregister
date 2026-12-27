@@ -22,12 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\IFlowNode;
 
 /**
  * The incoming-webhook trigger node.
  *
  * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
-interface TriggerWebhookNodeInterface extends IFlowNode {
+interface TriggerWebhookNodeInterface extends TriggerWhileDisabledInterface {
 }//end interface

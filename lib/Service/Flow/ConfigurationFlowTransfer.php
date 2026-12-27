@@ -460,6 +460,10 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * stays a draft and the reason is logged; an import never marks a flow
 	 * published past that guard.
 	 *
+	 * This is the one import that publishes on purpose: it installs the flows
+	 * an app ships in its register configuration, and those must be live after
+	 * install. A user-driven import (upload, paste, package) lands drafts only.
+	 *
 	 * @param Flow $flow The flow to publish.
 	 *
 	 * @return Flow The flow, published when the guard accepts it, otherwise still a draft.

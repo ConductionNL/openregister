@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Db\OrganisationHierarchy;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
@@ -42,6 +43,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -197,10 +199,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testMaxDepthInChain(): void {
-		$depth = new ReflectionMethod(OrganisationMapper::class, 'getMaxDepthInChain');
+		$depth = new ReflectionMethod(OrganisationHierarchy::class, 'getMaxDepthInChain');
+		$hierarchyOf = static fn (OrganisationMapper $mapper): OrganisationHierarchy => (new ReflectionProperty(OrganisationMapper::class, 'hierarchy'))->getValue($mapper);
 
 		$mapper = $this->stubbedMapper();
-		$this->assertSame(0, $depth->invoke($mapper, [], self::A));
+		$this->assertSame(0, $depth->invoke($hierarchyOf($mapper), [], self::A));
 		$this->assertSame([], $mapper->calls);
 
 		$mapper = $this->stubbedMapper();
@@ -208,7 +211,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$mapper->organisations[self::C] = $this->organisation(self::C, self::B);
 		$mapper->organisations[self::D] = new DoesNotExistException('gone');
 		$mapper->organisations['x'] = $this->organisation('x');
-		$this->assertSame(2, $depth->invoke($mapper, [self::B, self::C, self::D, 'x'], self::A));
+		$this->assertSame(2, $depth->invoke($hierarchyOf($mapper), [self::B, self::C, self::D, 'x'], self::A));
 		$this->assertSame(
 			['findByUuid ' . self::B, 'findByUuid ' . self::C, 'findByUuid ' . self::D, 'findByUuid x'],
 			$mapper->calls
@@ -217,12 +220,12 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$cycle = $this->stubbedMapper();
 		$cycle->organisations[self::B] = $this->organisation(self::B, self::C);
 		$cycle->organisations[self::C] = $this->organisation(self::C, self::B);
-		$this->assertSame(20, $depth->invoke($cycle, [self::B, self::C], self::A));
+		$this->assertSame(20, $depth->invoke($hierarchyOf($cycle), [self::B, self::C], self::A));
 
 		$rootReached = $this->stubbedMapper();
 		$rootReached->organisations[self::B] = $this->organisation(self::B, self::A);
 		$rootReached->organisations[self::A] = $this->organisation(self::A, self::D);
-		$this->assertSame(1, $depth->invoke($rootReached, [self::B, self::A], self::A));
+		$this->assertSame(1, $depth->invoke($hierarchyOf($rootReached), [self::B, self::A], self::A));
 	}//end testMaxDepthInChain()
 
 	/**

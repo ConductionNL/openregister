@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\AuditTrailController;
+use OCA\OpenRegister\Controller\Support\AuditObjectLogPages;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
@@ -250,8 +251,20 @@ class AuditTrailObjectLogsRouteGoldenTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
 		$this->masker = null;
-		$controller = (new \ReflectionClass(AuditTrailController::class))->getMethod('listingConfig');
-		$listing = $controller->invoke($this->controllerFor());
+		[, $services] = AuditTrailControllerFactory::args(
+			'openregister',
+			$this->request,
+			$this->createMock(LogService::class),
+			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(AuditHashService::class),
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ReadableAuditTrailLister::class),
+			$this->createMock(AuditTrailPageService::class),
+			$this->history,
+			$this->masker
+		);
+		$listing = (new AuditObjectLogPages(services: $services, request: $request))->listingConfig();
 		$actual = json_decode(
 			(string)json_encode(
 				[

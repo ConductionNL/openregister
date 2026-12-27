@@ -111,6 +111,7 @@ final class BackfillFlowPagingTest extends TestCase {
 					$flow = new Flow();
 					$flow->setUuid($uuid);
 					$flow->setNodes([]);
+					$flow->setEnabled(true);
 					$flow->setEdges([]);
 					$page[] = $flow;
 				}

@@ -237,6 +237,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST add a SQL WHERE clause filtering on the vertrouwelijkheidaanduiding field
 - **AND** only zaken with vertrouwelijkheidaanduiding `openbaar`, `beperkt_openbaar`, or `intern` MUST be returned
 - **AND** zaken with `vertrouwelijk` or higher MUST NOT be visible
+- @e2e exclude a query predicate with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerGoldenTest::testPredicatesAndAnswersMatchGolden (a member's conditional rule with `$in` becomes a SQL `<field> IN (...)` clause on the read, case 'web / mysql / member / in list', and an outsider gets 1 = 0)
 
 #### Scenario: Higher clearance group sees more confidential objects
 @e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by PHPUnit
