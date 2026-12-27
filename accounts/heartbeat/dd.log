@@ -1242,3 +1242,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T02:49:14Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:56:01Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:03:03Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:36:08Z dd-8 end ConductionNL/openregister#16983 two coupling slices ready for review: #18117 GeneratedIdentifierListener, #18162 TransitionAction and RunActionAction
+2026-12-27T03:36:08Z dd-8 end ConductionNL/openregister#16965 slug-index migration slice ready for review: #18187
+- 2026-12-27T03:36:08Z dd-8 run-end 35m reason:other: three slices in review, review queue empty for this account, remaining coupling classes all covered by open PRs stories:ConductionNL/openregister#16983,ConductionNL/openregister#16965
