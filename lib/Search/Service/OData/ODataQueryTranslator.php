@@ -632,7 +632,7 @@ final class ODataQueryTranslator {
 	 */
 	private static function tokenAt(string $filter, int $pos): array {
 		$char = $filter[$pos];
-		if ($char === '(' || $char === ')' || $char === ',') {
+		if (in_array($char, ['(', ')', ','], true) === true) {
 			return [[$char, $char], ($pos + 1)];
 		}
 
