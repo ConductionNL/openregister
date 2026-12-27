@@ -50,7 +50,7 @@ final class SourceText {
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function chunkSource(): ChunkSource {
-		return new ChunkSource(
+		$source = new ChunkSource(
 			sourceType: $this->payload['source_type'],
 			sourceId: $this->payload['source_id'],
 			ownership: new ChunkOwnership(
@@ -59,5 +59,12 @@ final class SourceText {
 			),
 			sourceTimestamp: $this->sourceTimestamp
 		);
+
+		$objectUuid = ((array) ($this->payload['metadata'] ?? []))['uuid'] ?? null;
+		if ($source->sourceType !== 'object' || is_string($objectUuid) === false || $objectUuid === '') {
+			return $source;
+		}
+
+		return $source->forObject(objectUuid: $objectUuid);
 	}//end chunkSource()
 }//end class

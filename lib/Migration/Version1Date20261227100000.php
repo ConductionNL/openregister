@@ -103,7 +103,7 @@ class Version1Date20261227100000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$plan = ObjectChunkUuidPlan::fromRows(metadataRows: $this->metadataRows(), sourceIds: $this->unkeyedSourceIds());
+		$plan = new ObjectChunkUuidPlan(metadataRows: $this->metadataRows(), sourceIds: $this->unkeyedSourceIds());
 
 		foreach ($plan->stamps as $sourceId => $uuid) {
 			$update = $this->connection->getQueryBuilder();

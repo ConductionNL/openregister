@@ -3019,6 +3019,68 @@ class TextExtractionServiceTest extends TestCase {
 	// path through ObjectHandler requires real mappers.
 	// ────────────────────────────────────────────────────────
 
+	/**
+	 * A query builder whose building calls chain and whose query finds no rows.
+	 *
+	 * @return \OCP\DB\QueryBuilder\IQueryBuilder&MockObject The query builder.
+	 */
+	private function chainingQueryBuilder(): \OCP\DB\QueryBuilder\IQueryBuilder&MockObject {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		foreach (['select', 'from', 'where', 'andWhere', 'orderBy', 'delete'] as $method) {
+			$qb->method($method)->willReturnSelf();
+		}
+
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$expr->method('andX')->willReturn($this->createMock(\OCP\DB\QueryBuilder\ICompositeExpression::class));
+		$qb->method('expr')->willReturn($expr);
+
+		$result = $this->createMock(\OCP\DB\IResult::class);
+		$result->method('fetch')->willReturn(false);
+		$result->method('fetchAll')->willReturn([]);
+		$qb->method('executeQuery')->willReturn($result);
+
+		return $qb;
+	}
+
+	/**
+	 * An object's chunks are replaced by its uuid and stored with it, never by its numeric id,
+	 * which another magic table's object may share.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnObjectsChunksAreReplacedAndStoredByItsUuid(): void {
+		$updated = new DateTime();
+		$updated->setTimestamp(100);
+
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUpdated($updated);
+		$object->setUuid('u-object-7');
+		$object->setObject(['subject' => 'Een besluit over een handhavingszaak.']);
+
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
+		$this->db->method('getQueryBuilder')->willReturnCallback(fn () => $this->chainingQueryBuilder());
+
+		$this->entityHandler->method('processSourceChunks')->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+		$this->chunkMapper->expects($this->never())->method('deleteBySource');
+		$stored = [];
+		$this->chunkMapper->method('insert')->willReturnCallback(
+			static function (\OCA\OpenRegister\Files\Db\Chunk $chunk) use (&$stored): \OCA\OpenRegister\Files\Db\Chunk {
+				$stored[] = $chunk;
+				return $chunk;
+			}
+		);
+
+		$this->service->extractObject(7, false);
+
+		$this->assertNotEmpty($stored);
+		foreach ($stored as $chunk) {
+			$this->assertSame(['object', 7, 'u-object-7'], [$chunk->getSourceType(), $chunk->getSourceId(), $chunk->getSourceUuid()]);
+		}
+	}
+
 	public function testExtractObjectEntityExtractionFailureLogsError(): void {
 		// The catch around the entity handler is there so a failure in entity
 		// recognition does not throw away the chunks that were already
@@ -3036,6 +3098,7 @@ class TextExtractionServiceTest extends TestCase {
 
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
+		$this->db->method('getQueryBuilder')->willReturnCallback(fn () => $this->chainingQueryBuilder());
 
 		$this->entityHandler->method('processSourceChunks')
 			->willThrowException(new Exception('entity recognition unavailable'));

@@ -32,6 +32,7 @@ use Exception;
 use JsonException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
+use OCA\OpenRegister\Files\Db\ObjectChunks;
 use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
@@ -1414,6 +1415,15 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return array<int, Chunk> The chunks that were stored.
 	 */
 	private function takeChunksOf(ChunkSource $source): array {
+		$objectUuid = $source->objectUuid();
+		if ($objectUuid !== null) {
+			// An object's chunks are replaced by its uuid: its numeric id may name another table's object too.
+			$byObject = new ObjectChunks(chunks: $this->chunkMapper, db: $this->sources->storage->db);
+			$previous = $byObject->find(objectUuid: $objectUuid);
+			$byObject->delete(objectUuid: $objectUuid);
+			return $previous;
+		}
+
 		$previous = $this->chunkMapper->findBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
 		$this->chunkMapper->deleteBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
 		return $previous;
@@ -1464,6 +1474,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$chunk->setUuid(Uuid::v4()->toRfc4122());
 		$chunk->setSourceType($source->sourceType);
 		$chunk->setSourceId($source->sourceId);
+		$chunk->setSourceUuid($source->objectUuid());
 		self::applyChunkPosition(chunk: $chunk, chunkData: $chunkData);
 		self::applyChunkAnalysis(chunk: $chunk, chunkData: $chunkData);
 		$chunk->setOwner($source->owner);

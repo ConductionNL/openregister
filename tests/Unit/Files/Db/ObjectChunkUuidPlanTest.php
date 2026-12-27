@@ -35,7 +35,7 @@ class ObjectChunkUuidPlanTest extends TestCase {
 	}
 
 	public function testAnIdWhoseMetadataNamesOneUuidIsStampedWithIt(): void {
-		$plan = ObjectChunkUuidPlan::fromRows(
+		$plan = new ObjectChunkUuidPlan(
 			metadataRows: [self::metadata(7, 'u-7'), self::metadata(7, 'u-7'), self::metadata(9, 'u-9')],
 			sourceIds: ['7', 9]
 		);
@@ -45,14 +45,14 @@ class ObjectChunkUuidPlanTest extends TestCase {
 	}
 
 	public function testAnIdSharedByTwoObjectsIsDropped(): void {
-		$plan = ObjectChunkUuidPlan::fromRows(metadataRows: [self::metadata(7, 'u-a'), self::metadata(7, 'u-b')], sourceIds: [7]);
+		$plan = new ObjectChunkUuidPlan(metadataRows: [self::metadata(7, 'u-a'), self::metadata(7, 'u-b')], sourceIds: [7]);
 
 		$this->assertSame([], $plan->stamps);
 		$this->assertSame([7], $plan->drops);
 	}
 
 	public function testAnIdWithoutAReadableUuidIsDropped(): void {
-		$plan = ObjectChunkUuidPlan::fromRows(
+		$plan = new ObjectChunkUuidPlan(
 			metadataRows: [
 				self::metadata(1, null),
 				self::metadata(2, ''),
@@ -69,7 +69,7 @@ class ObjectChunkUuidPlanTest extends TestCase {
 	}
 
 	public function testOnlyTheIdsStillWithoutAUuidArePlanned(): void {
-		$plan = ObjectChunkUuidPlan::fromRows(metadataRows: [self::metadata(7, 'u-7'), self::metadata(8, 'u-8')], sourceIds: [8]);
+		$plan = new ObjectChunkUuidPlan(metadataRows: [self::metadata(7, 'u-7'), self::metadata(8, 'u-8')], sourceIds: [8]);
 
 		$this->assertSame([8 => 'u-8'], $plan->stamps);
 		$this->assertSame([], $plan->drops);

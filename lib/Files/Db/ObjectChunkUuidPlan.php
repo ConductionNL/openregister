@@ -34,18 +34,18 @@ namespace OCA\OpenRegister\Files\Db;
  */
 final class ObjectChunkUuidPlan {
 	/**
-	 * Constructor.
+	 * The uuid to stamp, by source id.
 	 *
-	 * @param array<int, string> $stamps The uuid to stamp, by source id.
-	 * @param array<int, int>    $drops  The source ids whose chunks are dropped and extracted again.
-	 *
-	 * @return void
+	 * @var array<int, string>
 	 */
-	public function __construct(
-		public readonly array $stamps,
-		public readonly array $drops,
-	) {
-	}//end __construct()
+	public readonly array $stamps;
+
+	/**
+	 * The source ids whose chunks are dropped and extracted again.
+	 *
+	 * @var array<int, int>
+	 */
+	public readonly array $drops;
 
 	/**
 	 * Plan the backfill from the metadata chunks of the object chunks still without a uuid.
@@ -53,28 +53,57 @@ final class ObjectChunkUuidPlan {
 	 * @param iterable<array{source_id: int|string, text_content: string|null}> $metadataRows The metadata chunks.
 	 * @param iterable<int|string>                                               $sourceIds    Every object source id with chunks still without a uuid.
 	 *
-	 * @return self The plan.
+	 * @return void
 	 */
-	public static function fromRows(iterable $metadataRows, iterable $sourceIds): self {
+	public function __construct(iterable $metadataRows, iterable $sourceIds) {
+		$uuids  = self::uuidsBySource(metadataRows: $metadataRows);
+		$stamps = [];
+		$drops  = [];
+		foreach ($sourceIds as $sourceId) {
+			$uuid = self::onlyUuid(named: ($uuids[(int) $sourceId] ?? []));
+			if ($uuid === null) {
+				$drops[] = (int) $sourceId;
+				continue;
+			}
+
+			$stamps[(int) $sourceId] = $uuid;
+		}
+
+		$this->stamps = $stamps;
+		$this->drops  = array_values(array_unique($drops));
+	}//end __construct()
+
+	/**
+	 * What each source id's metadata chunks name as the object's uuid (null for one that names none).
+	 *
+	 * @param iterable<array{source_id: int|string, text_content: string|null}> $metadataRows The metadata chunks.
+	 *
+	 * @return array<int, array<int, string|null>> The named uuids, by source id.
+	 */
+	private static function uuidsBySource(iterable $metadataRows): array {
 		$uuids = [];
 		foreach ($metadataRows as $row) {
 			$uuids[(int) $row['source_id']][] = self::uuidOf(textContent: $row['text_content']);
 		}
 
-		$stamps = [];
-		$drops  = [];
-		foreach ($sourceIds as $sourceId) {
-			$named = array_values(array_unique(array_filter($uuids[(int) $sourceId] ?? [], 'is_string')));
-			if (count($named) === 1 && in_array(null, $uuids[(int) $sourceId], true) === false) {
-				$stamps[(int) $sourceId] = $named[0];
-				continue;
-			}
+		return $uuids;
+	}//end uuidsBySource()
 
-			$drops[] = (int) $sourceId;
+	/**
+	 * The one uuid a source id's metadata chunks agree on, or null when they name none, several, or not all name one.
+	 *
+	 * @param array<int, string|null> $named The uuids the metadata chunks name.
+	 *
+	 * @return string|null The uuid.
+	 */
+	private static function onlyUuid(array $named): ?string {
+		$distinct = array_values(array_unique(array_filter($named, 'is_string')));
+		if (count($distinct) !== 1 || in_array(null, $named, true) === true) {
+			return null;
 		}
 
-		return new self(stamps: $stamps, drops: array_values(array_unique($drops)));
-	}//end fromRows()
+		return $distinct[0];
+	}//end onlyUuid()
 
 	/**
 	 * The object uuid a metadata chunk's JSON summary names, or null when it names none.
@@ -84,21 +113,31 @@ final class ObjectChunkUuidPlan {
 	 * @return string|null The uuid.
 	 */
 	private static function uuidOf(?string $textContent): ?string {
-		$summary  = json_decode((string) $textContent, true);
-		$metadata = null;
-		if (is_array($summary) === true) {
-			$metadata = ($summary['file_metadata'] ?? null);
+		$uuid = self::nested(value: json_decode((string) $textContent, true), keys: ['file_metadata', 'uuid']);
+		if (is_string($uuid) === true && $uuid !== '') {
+			return $uuid;
 		}
 
-		$uuid = null;
-		if (is_array($metadata) === true) {
-			$uuid = ($metadata['uuid'] ?? null);
-		}
-
-		if (is_string($uuid) === false || $uuid === '') {
-			return null;
-		}
-
-		return $uuid;
+		return null;
 	}//end uuidOf()
+
+	/**
+	 * A value read down nested arrays, or null where a level is not an array.
+	 *
+	 * @param mixed              $value The decoded value.
+	 * @param array<int, string> $keys  The keys to follow.
+	 *
+	 * @return mixed The value found.
+	 */
+	private static function nested(mixed $value, array $keys): mixed {
+		foreach ($keys as $key) {
+			if (is_array($value) === false) {
+				return null;
+			}
+
+			$value = ($value[$key] ?? null);
+		}
+
+		return $value;
+	}//end nested()
 }//end class
