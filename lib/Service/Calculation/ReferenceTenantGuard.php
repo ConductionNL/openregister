@@ -131,13 +131,7 @@ class ReferenceTenantGuard {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function admits(string|null $savingOrganisation, ObjectEntity $referenced): bool {
-		// Rule 1: no organisation, no tenant.
-		if (in_array($referenced->getOrganisation(), [null, ''], true) === true) {
-			return true;
-		}
-
-		// Rule 5: the Default Organisation's rows are shipped configuration.
-		if ($this->isDefaultOrganisation(organisation: (string)$referenced->getOrganisation()) === true) {
+		if ($this->belongsToNoTenant(referenced: $referenced) === true) {
 			return true;
 		}
 
@@ -153,6 +147,25 @@ class ReferenceTenantGuard {
 
 		return $this->refuse(savingOrganisation: $saving, referenced: $referenced);
 	}//end admits()
+
+	/**
+	 * Whether a referenced row belongs to no tenant, so any saver may reference it.
+	 *
+	 * Rule 1: a row without an organisation has no tenant. Rule 5: the Default
+	 * Organisation's rows are shipped configuration.
+	 *
+	 * @param ObjectEntity $referenced The referenced object.
+	 *
+	 * @return bool
+	 */
+	private function belongsToNoTenant(ObjectEntity $referenced): bool {
+		$organisation = $referenced->getOrganisation();
+		if (in_array($organisation, [null, ''], true) === true) {
+			return true;
+		}
+
+		return $this->isDefaultOrganisation(organisation: (string)$organisation);
+	}//end belongsToNoTenant()
 
 	/**
 	 * Whether an organisation is the configured Default Organisation.
