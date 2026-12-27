@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 
 declare(strict_types=1);
