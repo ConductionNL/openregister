@@ -84,7 +84,7 @@ class Version1Date20251107170000 extends SimpleMigrationStep {
 			]
 		);
 		$output->info(message: '✅ Added chunks_json column to file_texts table');
-	}//end changeSchema()
+	}//end addChunksColumn()
 
 	/**
 	 * Post-schema change hook
