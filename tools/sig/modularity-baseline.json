@@ -28,6 +28,8 @@
   "lib/BulkAction/SelectionExportActionInterface.php",
   "lib/BulkAction/StepBulkActionInterface.php",
   "lib/Calendar/RegisterCalendarProvider.php",
+  "lib/Command/MagicTableCommand.php",
+  "lib/Command/MagicTableRun.php",
   "lib/Command/MagicTableSelection.php",
   "lib/Command/MagicTableTarget.php",
   "lib/Command/RegisterRepairOptions.php",
@@ -1203,6 +1205,7 @@
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Service/OrganisationContext.php",
   "lib/Service/OrganisationServiceInterface.php",
+  "lib/Service/OrganisationSystemUserInterface.php",
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
@@ -1305,10 +1308,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 13712,
+  "Core": 13799,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14151,
+  "Integrations": 2031,
+  "Kernel": 14159,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 614,
@@ -2115,7 +2118,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16996,
- "total_loc": 600224,
+ "kernel_loc": 17004,
+ "total_loc": 602087,
  "violation_degree": 0.0018
 }
