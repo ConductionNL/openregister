@@ -100,12 +100,7 @@ class StateDeleteGuardListener implements IEventListener {
 		}
 
 		$object = $event->getObject();
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return;
-		}
-
-		$block = self::refusingBlock(schema: $schema, data: $object->getObject());
+		$block = $this->refusingBlockOf(object: $object);
 		if ($block === null) {
 			return;
 		}
@@ -116,6 +111,22 @@ class StateDeleteGuardListener implements IEventListener {
 			detail: ['state' => $block['state'], 'uuid' => $object->getUuid()]
 		);
 	}//end handle()
+
+	/**
+	 * The refusing state block of the object's current state, or null when it has none.
+	 *
+	 * @param ObjectEntity $object The object being deleted.
+	 *
+	 * @return array{state: string, message: string}|null The state and its message.
+	 */
+	private function refusingBlockOf(ObjectEntity $object): ?array {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
+			return null;
+		}
+
+		return self::refusingBlock(schema: $schema, data: $object->getObject());
+	}//end refusingBlockOf()
 
 	/**
 	 * The object's schema, or null when it names none or the schema does not load.
