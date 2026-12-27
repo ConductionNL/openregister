@@ -241,3 +241,32 @@ and discarding output that does not exist.
 - **THEN** exactly one OpenRegister operation is registered
 - @e2e exclude covered by tests/Unit/Listener/FlowEngineRegistrationListenerTest.php::testTheOperationIsResolvedByItsClassName (phpunit)
 
+### Requirement: Explode keeps the record without the exploded list
+
+An explode step with `keepRecord` (the default) MUST give every element a copy of its item without the value at `path`, with the element under `as`. With `keep` set to a list of field paths, the copy MUST hold only those fields, nested paths included, and never the exploded list. A `keep` that is not a list of paths MUST be refused.
+
+#### Scenario: A long list is not copied onto its elements
+@e2e exclude covered by PHPUnit; asserted by phpunit:Service\Flow\Nodes\ExplodeNodeBehaviourTest::testTheListIsNotCopiedOntoEveryElement
+- **GIVEN** an issue with 300 comments at `issue.fields.comment.comments`
+- **WHEN** the step explodes that path
+- **THEN** 300 items come out, each with the issue and its settings but without the comment list
+
+#### Scenario: Keep names the fields
+@e2e exclude covered by PHPUnit; asserted by phpunit:Service\Flow\Nodes\ExplodeNodeBehaviourTest::testKeepNamesTheFieldsThatComeAlong
+- **GIVEN** an item with `facts`, `settings`, `issue` and a list
+- **WHEN** the step explodes the list with `keep: ["settings", "facts.caseUuid"]`
+- **THEN** every element carries only `settings`, `facts.caseUuid` and its entry
+
+### Requirement: An object trigger accepts every object event the engine fires
+
+An object trigger's `event` MUST be accepted for every object event the engine fires to start flows (`object.created`, `object.updated`, `object.deleted`, `object.locked`, `object.unlocked`, `object.reverted`, `object.transitioned`, and the note events `object.noteAdded`, `object.noteEdited`, `object.noteDeleted`). An event the engine never fires MUST still be refused, naming the events it does fire.
+
+#### Scenario: A lock trigger is accepted
+- GIVEN a flow whose object trigger listens for `object.locked`
+- WHEN the flow is validated
+- THEN it is accepted
+
+#### Scenario: An unknown event is still refused
+- GIVEN an object trigger with event `object.moved`
+- WHEN it is validated
+- THEN it is refused with "Unknown trigger event", listing the events the engine fires
