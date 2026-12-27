@@ -44,13 +44,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
+use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstallGate;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
-use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -336,8 +336,9 @@ class GenericStoreController extends Controller {
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-must-refuse-every-schema-the-manifest-does-not-allow
 	 *
-	 * @no-admin-idor-exempt Guarded in-body: installRefusal() refuses (403) unless the app's declared install posture admits the caller, and an
-	 *   unenforceable posture is refused, never downgraded; every gate runs before anything is resolved or written.
+	 * @no-admin-idor-exempt Guarded in-body: GenericStoreInstallGate::refusal() refuses (403) unless the app's declared
+	 *   install posture admits the caller, and an unenforceable posture is refused, never downgraded; every gate runs
+	 *   before anything is resolved or written.
 	 */
 	#[NoAdminRequired]
 	public function install(string $slug): JSONResponse {
@@ -359,98 +360,14 @@ class GenericStoreController extends Controller {
 		// somewhere the caller did not ask for.
 		$store   = $this->store();
 		$target  = ($this->stringParam(name: 'target') ?? '');
-		$refusal = ($this->installRefusal(store: $store, user: $user) ?? $this->targetRefusal(store: $store, target: $target));
+		$gate    = new GenericStoreInstallGate(appId: $this->appName, services: $this->services);
+		$refusal = $gate->refusal(store: $store, user: $user, target: $target);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->installItem(store: $store, slug: $slug, target: $target);
 	}//end install()
-
-	/**
-	 * The refusal for an install target this store cannot take, or null when it can.
-	 *
-	 * @param StoreManifest $store  The declared store block.
-	 * @param string        $target The requested target, '' for none.
-	 *
-	 * @return JSONResponse|null 400 for an undeclared or malformed target; null otherwise.
-	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
-	 */
-	private function targetRefusal(StoreManifest $store, string $target): ?JSONResponse {
-		if ($target === '') {
-			return null;
-		}
-
-		if ($store->installTarget->isDeclared() === false) {
-			return self::refusal(message: 'This store does not install into a target.', status: Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($store->installTarget->isWellFormed(target: $target) === false) {
-			return self::refusal(message: 'Malformed install target.', status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return null;
-	}//end targetRefusal()
-
-	/**
-	 * The refusal for an install this caller may not run, or null when every gate passes.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 * @param IUser|null    $user  The signed-in user, or null.
-	 *
-	 * @return JSONResponse|null 404 no store; 403 unenforceable posture or not permitted; null when allowed.
-	 */
-	private function installRefusal(StoreManifest $store, ?IUser $user): ?JSONResponse {
-		if ($store->enabled === false) {
-			return self::refusal(message: 'This app declares no store.', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->postureRefusal(store: $store, user: $user);
-	}//end installRefusal()
-
-	/**
-	 * The refusal when the declared install posture is unenforceable or does not admit this caller.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 * @param IUser|null    $user  The signed-in user, or null.
-	 *
-	 * @return JSONResponse|null 403 when refused; null when the caller may install.
-	 */
-	private function postureRefusal(StoreManifest $store, ?IUser $user): ?JSONResponse {
-		// A posture this engine cannot yet enforce is REFUSED, never
-		// downgraded. `action:<name>` needs an ADR-023 resolver that lives in
-		// the leaf apps; until that lands, treating it as `authenticated`
-		// would quietly install on a weaker gate than the app asked for.
-		if ($store->isInstallAuthEnforceable() === false) {
-			$this->logUnenforceablePosture(store: $store);
-			return self::refusal(message: 'This store declares an install posture this server cannot enforce.', status: Http::STATUS_FORBIDDEN);
-		}
-
-		if ($this->mayInstall(store: $store, user: $user) === false) {
-			return self::refusal(message: 'Installing a store item requires an administrator.', status: Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end postureRefusal()
-
-	/**
-	 * Log that the declared install posture is one this engine cannot enforce.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 *
-	 * @return void
-	 */
-	private function logUnenforceablePosture(StoreManifest $store): void {
-		$this->services->platform->logger->error(
-			message: sprintf(
-				'[AppHost\\Store] %s declares an installAuth this engine cannot enforce: %s',
-				$this->appName,
-				$store->installAuth
-			),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logUnenforceablePosture()
 
 	/**
 	 * Resolve and install one item through the catalogue that owns it.
@@ -524,42 +441,6 @@ class GenericStoreController extends Controller {
 			return null;
 		}
 	}//end resolveOrNull()
-
-	/**
-	 * Whether this caller may install, per the posture the app declared.
-	 *
-	 * WHO may install is the app's declaration; WHAT may be written stays the
-	 * `installable` allowlist, which the installer enforces regardless.
-	 * Anonymous is refused whatever the posture: `authenticated` is the weakest
-	 * the vocabulary offers and it still means signed in.
-	 *
-	 * An action posture is resolved against the LEAF app's own ADR-023 matrix.
-	 * StoreManifest deliberately answers false for it, because that matrix is
-	 * not visible from there and assuming `admin` would turn "the operators who
-	 * hold this action" into "instance administrators" — the capability loss
-	 * this key exists to prevent.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 * @param IUser|null    $user  The signed-in user, or null.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-action-posture-must-resolve-against-the-declaring-app
-	 */
-	private function mayInstall(StoreManifest $store, ?IUser $user): bool {
-		$action = $store->installAction();
-		if ($action !== null) {
-			// StoreManifest answers false for an action posture by design, so
-			// this is the only arm that can grant one.
-			return ($user !== null
-				&& $this->services->install->actionAuthorizer->permits(check: new StoreActionCheck(appId: $this->appName, action: $action, user: $user)));
-		}
-
-		return $store->permitsInstall(
-			isSignedIn: ($user !== null),
-			isAdmin: ($user !== null && $this->services->platform->groupManager->isAdmin($user->getUID()))
-		);
-	}//end mayInstall()
 
 	/**
 	 * Search whichever catalogue this app declared, for the request's `q` and `kind`.
