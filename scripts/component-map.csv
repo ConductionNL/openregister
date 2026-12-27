@@ -6784,3 +6784,4 @@ Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
 Service/Sharing/DeclaredObjectLinkMint.php,,Service,,,,,Core
+Service/WebhookInterceptionTargets.php,,Service,,,,,Integrations
