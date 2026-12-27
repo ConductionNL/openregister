@@ -150,14 +150,9 @@ class ObjectResourceProvider implements IProvider {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	#[\Override]
-	public function canAccessResource(IResource $resource, ?IUser $user): bool {
+	public function canAccessResource(IResource $resource, IUser|null $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
-		if ($ref === null || $user === null) {
-			return false;
-		}
-
-		$current = $this->userSession->getUser();
-		if ($current === null || $current->getUID() !== $user->getUID()) {
+		if ($ref === null || $this->isSignedInAs(user: $user) === false) {
 			return false;
 		}
 
@@ -178,6 +173,22 @@ class ObjectResourceProvider implements IProvider {
 
 		return $object !== null;
 	}//end canAccessResource()
+
+	/**
+	 * Whether a user is given and is the one signed in.
+	 *
+	 * @param IUser|null $user The user asked about.
+	 *
+	 * @return bool
+	 */
+	private function isSignedInAs(IUser|null $user): bool {
+		if ($user === null) {
+			return false;
+		}
+
+		$current = $this->userSession->getUser();
+		return $current !== null && $current->getUID() === $user->getUID();
+	}//end isSignedInAs()
 
 	/**
 	 * Whether a schema's objects may join collections; a schema that cannot be read may not.

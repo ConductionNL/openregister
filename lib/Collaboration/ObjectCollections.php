@@ -70,7 +70,7 @@ class ObjectCollections {
 	 */
 	public function forObject(ObjectEntity $object, IUser $reader): array {
 		$resourceId = self::resourceId(object: $object);
-		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
+		if ($this->isJoinable(resourceId: $resourceId, object: $object) === false) {
 			return [];
 		}
 
@@ -95,6 +95,20 @@ class ObjectCollections {
 
 		return $collections;
 	}//end forObject()
+
+	/**
+	 * Whether the object has a resource id and its schema lets objects join collections.
+	 *
+	 * @param string|null  $resourceId The object's resource id.
+	 * @param ObjectEntity $object     The object.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $resourceId
+	 */
+	private function isJoinable(string|null $resourceId, ObjectEntity $object): bool {
+		return $resourceId !== null && $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === true;
+	}//end isJoinable()
 
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.
