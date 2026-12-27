@@ -634,3 +634,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:38:23Z jc-2 end ConductionNL/decidiq#3309 projector page and copy-link on draft PR 3363; QUESTION posted on the visibility gate
 - 2026-12-27T01:38:23Z jc-2 run-end 17m reason:other: session budget for this firing; story continues next run (copy-link e2e, gate question) stories:ConductionNL/decidiq#3309
+- 2026-12-27T01:40:52Z jc-2 run-end 14m reason:other: second end line supersedes the earlier one; coverage slice PR 3364 added, story 3309 awaits the visibility decision stories:ConductionNL/decidiq#3309,ConductionNL/decidiq#3237
