@@ -75,7 +75,7 @@
     {
       "id": 14,
       "title": "Implement: CI integration with automated Newman runs and PCOV coverage (live pass, decision 139)",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 15,
