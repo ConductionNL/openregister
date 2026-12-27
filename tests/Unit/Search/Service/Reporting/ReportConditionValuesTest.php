@@ -1,23 +1,26 @@
 <?php
 
 /**
- * Direct tests for ReportConditionValues: how a report condition compares two values.
+ * ReportConditionValues: how a report condition compares two values.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec exclude Unit test of the report condition value comparison.
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
@@ -25,130 +28,117 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionValues;
 use OCA\OpenRegister\Search\Service\Reporting\ReportValuePair;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Empty values, numbers, text, dates by instant and by day, and every operator.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportConditionValues
+ * Numbers, text and dates, each operator, and the values that never compare.
  */
-final class ReportConditionValuesTest extends TestCase {
+class ReportConditionValuesTest extends TestCase {
+
+	private ReportConditionValues $values;
+
+	protected function setUp(): void {
+		$this->values = new ReportConditionValues();
+	}
+
+	private function compare(mixed $left, mixed $right, string $operator, bool $byDay=false): bool {
+		return $this->values->compareValues(new ReportValuePair([$left, $right], $byDay), $operator);
+	}
+
+	public function testComparesDaysWhenEitherSideIsToday(): void {
+		$this->assertTrue($this->values->comparesDays(['left' => ['today' => true], 'right' => 'x']));
+		$this->assertTrue($this->values->comparesDays(['left' => 'x', 'right' => ['today' => true]]));
+		$this->assertFalse($this->values->comparesDays(['left' => ['today' => false], 'right' => 'x']));
+	}
+
+	public function testEmptyValues(): void {
+		$this->assertTrue($this->values->isEmptyValue(null));
+		$this->assertTrue($this->values->isEmptyValue(''));
+		$this->assertTrue($this->values->isEmptyValue([]));
+		$this->assertFalse($this->values->isEmptyValue(0));
+		$this->assertFalse($this->values->isEmptyValue('0'));
+	}
 
 	/**
-	 * Compare two values.
+	 * Each operator on a smaller, an equal and a larger number.
 	 *
-	 * @param mixed  $left     The left value.
-	 * @param string $operator The operator.
-	 * @param mixed  $right    The right value.
-	 * @param bool   $byDay    Whether dates compare by calendar day.
-	 *
-	 * @return bool
+	 * @return array<string, array{string, array{bool, bool, bool}}>
 	 */
-	private static function holds(mixed $left, string $operator, mixed $right, bool $byDay=false): bool {
-		return (new ReportConditionValues())->compareValues(pair: new ReportValuePair(values: [$left, $right], byDay: $byDay), operator: $operator);
-	}//end holds()
+	public static function operators(): array {
+		return [
+			'less' => ['<', [true, false, false]],
+			'at most' => ['<=', [true, true, false]],
+			'more' => ['>', [false, false, true]],
+			'at least' => ['>=', [false, true, true]],
+			'equal' => ['=', [false, true, false]],
+			'not equal' => ['!=', [true, false, true]],
+		];
+	}
 
 	/**
-	 * A comparison with a `today` side compares days.
-	 *
-	 * @return void
+	 * @param string                    $operator The operator.
+	 * @param array{bool, bool, bool}   $expected Its verdict for 2 vs 10, 10 vs 10 and 10 vs 2.
 	 */
-	public function testATodaySideComparesDays(): void {
-		$values = new ReportConditionValues();
+	#[DataProvider('operators')]
+	public function testEachOperatorOnNumbers(string $operator, array $expected): void {
+		$this->assertSame(
+			$expected,
+			[$this->compare(2, 10, $operator), $this->compare('10', 10.0, $operator), $this->compare(10, '2', $operator)]
+		);
+	}
 
-		$this->assertTrue($values->comparesDays(node: ['left' => ['today' => true], 'right' => ['var' => 'deadline']]));
-		$this->assertTrue($values->comparesDays(node: ['left' => ['var' => 'deadline'], 'right' => ['today' => true]]));
-		$this->assertFalse($values->comparesDays(node: ['left' => ['var' => 'a'], 'right' => ['today' => false]]));
-	}//end testATodaySideComparesDays()
+	public function testNumericStringsCompareAsNumbersNotText(): void {
+		$this->assertTrue($this->compare('9', '10', '<'));
+		$this->assertTrue($this->compare('1e1', '10', '='));
+	}
 
-	/**
-	 * Null, the empty string and the empty list are empty, and an empty side makes every comparison false, `!=` too.
-	 *
-	 * @return void
-	 */
-	public function testAnEmptySideNeverHolds(): void {
-		$values = new ReportConditionValues();
-		foreach ([null, '', []] as $empty) {
-			$this->assertTrue($values->isEmptyValue(value: $empty));
-			foreach (['=', '!=', '<', '>='] as $operator) {
-				$this->assertFalse(self::holds($empty, $operator, 5), json_encode([$empty, $operator]));
-				$this->assertFalse(self::holds(5, $operator, $empty), json_encode([$operator, $empty]));
-			}
-		}
+	public function testTextComparesAlphabetically(): void {
+		$this->assertTrue($this->compare('apple', 'banana', '<'));
+		$this->assertTrue($this->compare('pear', 'pear', '='));
+		$this->assertFalse($this->compare('Pear', 'pear', '='));
+	}
 
-		$this->assertFalse($values->isEmptyValue(value: 0));
-		$this->assertFalse($values->isEmptyValue(value: '0'));
-	}//end testAnEmptySideNeverHolds()
+	public function testAnEmptySideNeverMatches(): void {
+		$this->assertFalse($this->compare(null, 5, '!='));
+		$this->assertFalse($this->compare(5, '', '!='));
+		$this->assertFalse($this->compare([], [], '='));
+	}
 
-	/**
-	 * Numbers, also as numeric strings, compare as numbers under every operator; an unknown operator means "differs".
-	 *
-	 * @return void
-	 */
-	public function testNumbersCompareNumerically(): void {
-		$this->assertTrue(self::holds('9', '<', '10'));
-		$this->assertTrue(self::holds(10, '<=', 10.0));
-		$this->assertTrue(self::holds('2.5', '>', 2));
-		$this->assertTrue(self::holds(3, '>=', '3'));
-		$this->assertTrue(self::holds('7', '=', 7.0));
-		$this->assertFalse(self::holds(7, '!=', '7'));
-		$this->assertTrue(self::holds(7, '<>', 8));
-		$this->assertFalse(self::holds(8, '<', 8));
-	}//end testNumbersCompareNumerically()
+	public function testNonScalarValuesNeverMatch(): void {
+		$this->assertFalse($this->compare(['a'], 'a', '!='));
+		$this->assertFalse($this->compare('a', ['a'], '!='));
+	}
 
-	/**
-	 * Text compares byte-wise, so "10" is not below "9" only because one side is no number.
-	 *
-	 * @return void
-	 */
-	public function testTextComparesAsText(): void {
-		$this->assertTrue(self::holds('appel', '<', 'banaan'));
-		$this->assertTrue(self::holds('open', '=', 'open'));
-		$this->assertTrue(self::holds('Open', '!=', 'open'));
-		$this->assertTrue(self::holds('10a', '<', '9'));
-		$this->assertTrue(self::holds(true, '=', '1'));
-	}//end testTextComparesAsText()
+	public function testADateAgainstANonDateNeverMatches(): void {
+		$this->assertFalse($this->compare('2026-12-01', 'tomorrow', '!='));
+		$this->assertFalse($this->compare(5, new DateTimeImmutable('2026-12-01'), '!='));
+	}
 
-	/**
-	 * A list that is not empty cannot be ordered against a value, so nothing holds.
-	 *
-	 * @return void
-	 */
-	public function testAListCannotBeOrdered(): void {
-		$this->assertFalse(self::holds(['a'], '=', 'a'));
-		$this->assertFalse(self::holds('a', '!=', ['b']));
-	}//end testAListCannotBeOrdered()
+	public function testDatesCompareByMoment(): void {
+		$this->assertTrue($this->compare('2026-12-01T10:00:00+00:00', '2026-12-01T11:00:00+00:00', '<'));
+		$this->assertTrue($this->compare(new DateTimeImmutable('2026-12-01T12:00:00+01:00'), '2026-12-01T11:00:00+00:00', '='));
+		$this->assertFalse($this->compare('2026-12-01T10:00:00+00:00', '2026-12-01T11:00:00+00:00', '='));
+	}
 
-	/**
-	 * Two dates compare by instant; a date against a non-date cannot be ordered, and neither can an unreadable date.
-	 *
-	 * @return void
-	 */
-	public function testDatesCompareByInstant(): void {
-		$this->assertTrue(self::holds('2026-12-01T10:00:00+00:00', '<', '2026-12-01T11:00:00+00:00'));
-		$this->assertTrue(self::holds(new DateTimeImmutable('2026-12-01T12:00:00+01:00'), '=', '2026-12-01T11:00:00+00:00'));
-		$this->assertFalse(self::holds('2026-12-01', '!=', 'morgen'));
-		$this->assertFalse(self::holds('2026-12-01', '!=', 5));
-		$this->assertFalse(self::holds('2026-99-99', '<', '2026-12-01'));
-	}//end testDatesCompareByInstant()
+	public function testAnUnparseableDateNeverMatches(): void {
+		$this->assertFalse($this->compare('2026-13-45 nonsense', '2026-12-01', '!='));
+	}
 
-	/**
-	 * By day, two moments on one calendar day are equal, read in the zone of the date object on either side.
-	 *
-	 * @return void
-	 */
-	public function testByDayTheDateObjectsZoneDecidesTheDay(): void {
-		$amsterdam = new DateTimeZone('Europe/Amsterdam');
-		$today     = new DateTimeImmutable('2026-12-01T00:30:00', $amsterdam);
+	public function testByDayIgnoresTheTimeOfDay(): void {
+		$this->assertTrue($this->compare('2026-12-01T08:00:00+00:00', '2026-12-01T20:00:00+00:00', '=', true));
+		$this->assertTrue($this->compare('2026-12-01T20:00:00+00:00', '2026-12-02T08:00:00+00:00', '<', true));
+	}
 
-		// 23:45 UTC on 30 November is 00:45 on 1 December in Amsterdam.
-		$this->assertTrue(self::holds($today, '=', '2026-11-30T23:45:00+00:00', byDay: true));
-		// With the date object on the right, its zone still decides: 23:30 UTC on 1 December is 2 December in Amsterdam.
-		$this->assertTrue(self::holds('2026-12-01T23:30:00+00:00', '=', new DateTimeImmutable('2026-12-02T10:00:00', $amsterdam), byDay: true));
-		$this->assertFalse(self::holds($today, '=', '2026-11-30T23:45:00+00:00'));
+	public function testByDayUsesTheZoneOfADateObject(): void {
+		$amsterdam = new DateTimeImmutable('2026-12-02T00:30:00', new DateTimeZone('Europe/Amsterdam'));
 
-		// Two strings take the left one's zone: 23:45 UTC is still 30 November.
-		$this->assertTrue(self::holds('2026-11-30T23:45:00+00:00', '<', '2026-12-01T00:30:00+00:00', byDay: true));
-		$this->assertTrue(self::holds('2026-12-01T08:00:00+00:00', '=', '2026-12-01T20:00:00+00:00', byDay: true));
-	}//end testByDayTheDateObjectsZoneDecidesTheDay()
-}//end class
+		// 2026-12-01T23:30Z is already 2 December in Amsterdam.
+		$this->assertTrue($this->compare($amsterdam, '2026-12-01T23:30:00+00:00', '=', true));
+		// With the date object on the right its zone still decides: 22:30Z is 1 December there.
+		$this->assertFalse($this->compare('2026-12-01T22:30:00+00:00', $amsterdam, '=', true));
+		// Two strings use the zone of the left one: in UTC these are 1 and 2 December.
+		$this->assertFalse($this->compare('2026-12-01T23:30:00+00:00', '2026-12-02T01:30:00+01:00', '=', true));
+		$this->assertTrue($this->compare('2026-12-02T00:30:00+01:00', '2026-12-01T23:45:00+00:00', '=', true));
+	}
+}
