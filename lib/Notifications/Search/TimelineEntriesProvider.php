@@ -229,15 +229,12 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);
 
-		$term = $query->getFilter('term')?->get();
-		if (is_string($term) === false || trim($term) === '') {
+		$term = self::filterText(query: $query, name: 'term');
+		if ($term === null) {
 			return SearchResult::complete(name: $this->getName(), entries: []);
 		}
 
-		$kind = $query->getFilter('kind')?->get();
-		if (is_string($kind) === false || trim($kind) === '') {
-			$kind = null;
-		}
+		$kind = self::filterText(query: $query, name: 'kind');
 
 		$hits = $this->entries()->findHits(
 			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
@@ -250,6 +247,23 @@ class TimelineEntriesProvider implements IFilteringProvider {
 
 		return SearchResult::complete(name: $this->getName(), entries: $rows);
 	}//end search()
+
+	/**
+	 * A search filter's value when it is non-blank text.
+	 *
+	 * @param ISearchQuery $query The search query.
+	 * @param string       $name  The filter.
+	 *
+	 * @return string|null The value as given, or null when it is absent or blank.
+	 */
+	private static function filterText(ISearchQuery $query, string $name): ?string {
+		$value = $query->getFilter($name)?->get();
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end filterText()
 
 	/**
 	 * Build one hit.

@@ -79,7 +79,7 @@ class NotificationRecipientAnswerController extends Controller {
 		$userId = $this->param(name: 'user');
 		$schema = $this->param(name: 'schema');
 		$notification = $this->param(name: 'notification');
-		if ($userId === '' || $schema === '' || $notification === '') {
+		if (in_array('', [$userId, $schema, $notification], true) === true) {
 			return new JSONResponse(
 				data: ['error' => '"user", "schema" and "notification" are all required'],
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
@@ -90,19 +90,27 @@ class NotificationRecipientAnswerController extends Controller {
 			return new JSONResponse(data: ['error' => 'Unknown user'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$scopes = [];
-		$scope = $this->param(name: 'scope');
-		if ($scope !== '') {
-			$scopes[] = $scope;
-		}
-
-		$answer = $this->answers->answer(userId: $userId, schemaSlug: $schema, notificationKey: $notification, scopes: $scopes);
+		$answer = $this->answers->answer(userId: $userId, schemaSlug: $schema, notificationKey: $notification, scopes: $this->scopes());
 		if ($answer === null) {
 			return new JSONResponse(data: ['error' => 'No schema declares this notification'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $answer);
 	}//end show()
+
+	/**
+	 * The scopes asked for: the `scope` parameter when given, else none.
+	 *
+	 * @return array<int, string>
+	 */
+	private function scopes(): array {
+		$scope = $this->param(name: 'scope');
+		if ($scope === '') {
+			return [];
+		}
+
+		return [$scope];
+	}//end scopes()
 
 	/**
 	 * One query parameter as a trimmed string, empty when absent.

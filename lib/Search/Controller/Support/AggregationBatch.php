@@ -198,14 +198,24 @@ final class AggregationBatch {
 			return false;
 		}
 
-		if (self::isReference(value: ($read['register'] ?? null)) === false
-			|| self::isReference(value: ($read['schema'] ?? null)) === false
-		) {
+		if (self::namesRegisterAndSchema(read: $read) === false) {
 			return false;
 		}
 
 		return array_key_exists('query', $read) === false || is_string($read['query']) === true;
 	}//end isWellFormed()
+
+	/**
+	 * Whether a read names both a register and a schema.
+	 *
+	 * @param array<string, mixed> $read One entry of the list.
+	 *
+	 * @return bool
+	 */
+	private static function namesRegisterAndSchema(array $read): bool {
+		return self::isReference(value: ($read['register'] ?? null)) === true
+			&& self::isReference(value: ($read['schema'] ?? null)) === true;
+	}//end namesRegisterAndSchema()
 
 	/**
 	 * Whether a register or schema reference is a non-empty string or an int.

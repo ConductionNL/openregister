@@ -253,20 +253,41 @@ class FlowTasksProvider implements IFilteringProvider {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	private function link(array $row, string $uuid): string {
-		$registerId = $row['registerId'] ?? null;
-		$schemaId   = $row['schemaId'] ?? null;
-		if ($this->deepLinks !== null && is_numeric($registerId) === true && is_numeric($schemaId) === true) {
-			try {
-				$url = $this->deepLinks->resolveTaskUrl(registerId: (int) $registerId, schemaId: (int) $schemaId, taskData: $row);
-			} catch (Throwable) {
-				$url = null;
-			}
-
-			if ($url !== null && $url !== '') {
-				return $url;
-			}
+		$url = $this->deepLink(row: $row);
+		if ($url !== null && $url !== '') {
+			return $url;
 		}
 
 		return $this->urlGenerator->linkToRoute('openregister.task.open', ['uuid' => $uuid]);
 	}//end link()
+
+	/**
+	 * The app's own deep link for a task row, when a resolver is there and the row names its register and schema.
+	 *
+	 * @param array<string, mixed> $row An inbox row.
+	 *
+	 * @return string|null The link, or null when there is none.
+	 */
+	private function deepLink(array $row): ?string {
+		if ($this->deepLinks === null || self::namesNumericIds(row: $row) === false) {
+			return null;
+		}
+
+		try {
+			return $this->deepLinks->resolveTaskUrl(registerId: (int) $row['registerId'], schemaId: (int) $row['schemaId'], taskData: $row);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end deepLink()
+
+	/**
+	 * Whether a task row names a numeric register id and schema id.
+	 *
+	 * @param array<string, mixed> $row An inbox row.
+	 *
+	 * @return bool
+	 */
+	private static function namesNumericIds(array $row): bool {
+		return is_numeric($row['registerId'] ?? null) === true && is_numeric($row['schemaId'] ?? null) === true;
+	}//end namesNumericIds()
 }//end class

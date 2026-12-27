@@ -200,11 +200,7 @@ class ReportTemplateGenerator {
 	 * @throws InvalidArgumentException When the section is malformed.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = '';
-		if (is_array($section) === true) {
-			$type = (string)($section['type'] ?? 'grouped');
-		}
-
+		$type = self::sectionType(section: $section);
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
@@ -221,6 +217,21 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * A section's type; `grouped` when it names none, '' when it is no object.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string The type.
+	 */
+	private static function sectionType(mixed $section): string {
+		if (is_array($section) === false) {
+			return '';
+		}
+
+		return (string)($section['type'] ?? 'grouped');
+	}//end sectionType()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.

@@ -102,16 +102,7 @@ class EmailLinkMessageIdBackfill {
 			return 0;
 		}
 
-		$messageIds = array_map(static fn (EmailLink $link): int => (int) $link->getMailMessageId(), $page);
-		$found = [];
-		foreach ($this->mail->rowsOf(qb: $this->mail->rfcMessageIdsQuery(messageIds: array_unique($messageIds))) as $row) {
-			$messageId = ($row['message_id'] ?? null);
-			if (is_string($messageId) === false) {
-				$messageId = null;
-			}
-
-			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
-		}
+		$found = $this->rfcMessageIdsOf(page: $page);
 
 		$recorded = 0;
 		foreach ($page as $link) {
@@ -123,4 +114,26 @@ class EmailLinkMessageIdBackfill {
 
 		return $recorded;
 	}//end recordPage()
+
+	/**
+	 * The storable RFC message id of each mail message the links point at, keyed by message id.
+	 *
+	 * @param EmailLink[] $page The links.
+	 *
+	 * @return array<int, string|null> The ids; null when the mail row has none to store.
+	 */
+	private function rfcMessageIdsOf(array $page): array {
+		$messageIds = array_map(static fn (EmailLink $link): int => (int) $link->getMailMessageId(), $page);
+		$found      = [];
+		foreach ($this->mail->rowsOf(qb: $this->mail->rfcMessageIdsQuery(messageIds: array_unique($messageIds))) as $row) {
+			$messageId = ($row['message_id'] ?? null);
+			if (is_string($messageId) === false) {
+				$messageId = null;
+			}
+
+			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
+		}
+
+		return $found;
+	}//end rfcMessageIdsOf()
 }//end class

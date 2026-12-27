@@ -90,10 +90,22 @@ final class ScheduledReminders {
 
 		// Not due: keep a stored row seen, so the retention sweep never forgets
 		// a reminder that was sent or stopped and lets it fire again.
-		if ($decision->progress !== null && ($stored !== null || $decision->rearmed === true)) {
+		if (self::keepsSeen(decision: $decision, stored: $stored) === true) {
 			$this->record(key: $key, fire: $fire, progress: $decision->progress, dispatched: false);
 		}
 	}//end onMatch()
+
+	/**
+	 * Whether a reminder that is not due keeps its row: it has progress, and a stored row or a re-arm.
+	 *
+	 * @param ReminderDecision      $decision The decision for this object.
+	 * @param ReminderProgress|null $stored   The stored progress, or null when none was stored.
+	 *
+	 * @return bool
+	 */
+	private static function keepsSeen(ReminderDecision $decision, ?ReminderProgress $stored): bool {
+		return $decision->progress !== null && ($stored !== null || $decision->rearmed === true);
+	}//end keepsSeen()
 
 	/**
 	 * Evaluate the stop condition, then send the due reminder or record the stop.
