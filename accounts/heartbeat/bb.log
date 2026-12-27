@@ -906,3 +906,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:17:51Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:53:54Z bb-6 end ConductionNL/buildiq#2604 3 e2e fixes pushed to PR #2705, progress comment posted
+- 2026-12-27T15:53:54Z bb-6 run-end 36m reason:other: continued the buildiq e2e story to the time limit stories:ConductionNL/buildiq#2604
