@@ -1869,32 +1869,53 @@ class ObjectsController extends Controller implements
 	 */
 	private function indexFromMagicTable(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
 		$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-		$registerEntity = $listing['resolved']['registerEntity'];
-		$schemaEntity = $listing['resolved']['schemaEntity'];
+		$listing['query'] = $this->magicListingQuery(listing: $listing, objectService: $objectService);
+		$listing['magicMapper'] = $magicMapper;
 
+		$table = new RegisterSchema(register: $listing['resolved']['registerEntity'], schema: $listing['resolved']['schemaEntity']);
+		$results = $magicMapper->searchObjectsInRegisterSchemaTable(table: $table, query: $listing['query']);
+		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
+		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
+		$page['results'] = $serializedResults;
+
+		$responseData = $this->decoratedMagicPage(page: $page, listing: $listing);
+		$responseData = $this->withDraftKeys(result: $responseData, listing: $listing, objectService: $objectService);
+
+		return $this->magicListingResponse(responseData: $responseData, listing: $listing);
+	}//end indexFromMagicTable()
+
+	/**
+	 * The search query of a magic-table listing, with the scope flags the caller cannot set.
+	 *
+	 * @param array<string, mixed>      $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function magicListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
 		$query['_rbac'] = $listing['rbac'];
 		$query['_multitenancy'] = $listing['multi'];
 		// Never request-controlled; read by the public schema bypass logic.
 		$query['_multitenancy_explicit'] = false;
-		$listing['query'] = $query;
-		$listing['magicMapper'] = $magicMapper;
 
-		$results = $magicMapper->searchObjectsInRegisterSchemaTable(
-			table: new RegisterSchema(register: $registerEntity, schema: $schemaEntity),
-			query: $query
-		);
-		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
-		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
-		$page['results'] = $serializedResults;
+		return $query;
+	}//end magicListingQuery()
 
+	/**
+	 * The magic-table page as response data, with the ignored-filter hint and the facets.
+	 *
+	 * @param array<string, mixed> $page    The paginated page with its serialized results.
+	 * @param array<string, mixed> $listing The listing scope, carrying the magic mapper.
+	 *
+	 * @return array<string, mixed> The response data.
+	 */
+	private function decoratedMagicPage(array $page, array $listing): array {
 		$responseData = $this->buildMagicResponse(page: $page, listing: $listing);
-		$responseData = $this->addIgnoredFilterHint(responseData: $responseData, ignoredFilters: $magicMapper->getIgnoredFilters());
-		$responseData = $this->addMagicFacets(responseData: $responseData, listing: $listing);
-		$responseData = $this->withDraftKeys(result: $responseData, listing: $listing, objectService: $objectService);
+		$responseData = $this->addIgnoredFilterHint(responseData: $responseData, ignoredFilters: $listing['magicMapper']->getIgnoredFilters());
 
-		return $this->magicListingResponse(responseData: $responseData, listing: $listing);
-	}//end indexFromMagicTable()
+		return $this->addMagicFacets(responseData: $responseData, listing: $listing);
+	}//end decoratedMagicPage()
 
 	/**
 	 * Strip empty values, apply the spatial post-filter and negotiate the format of a magic-table listing.
@@ -6564,12 +6585,7 @@ class ObjectsController extends Controller implements
 	 */
 	#[NoAdminRequired]
 	public function copy(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$refusal = $this->copyCallerRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$source = $this->presenceObjectOrRefusal(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		$source = $this->copySourceOrRefusal(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 		if ($source instanceof JSONResponse) {
 			return $source;
 		}
@@ -6582,13 +6598,35 @@ class ObjectsController extends Controller implements
 		$body     = $this->copyBody(source: $source, schema: $resolved['schemaEntity']);
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->caller());
 		$create   = new ObjectCreate(object: $body, resolved: $resolved, objectService: $objectService, controls: $controls);
-		$include  = $this->copyInclude();
-		if ($include === []) {
-			return $this->copyAnswer(created: $this->createdResponse(create: $create), links: []);
+
+		return $this->runCopy(copy: new CopyRun(source: $source, create: $create, include: $this->copyInclude()));
+	}//end copy()
+
+	/**
+	 * The object to copy, or the refusal when the caller may not copy or cannot read it.
+	 *
+	 * @param ObjectRef $ref The register, schema and id from the route.
+	 *
+	 * @return ObjectEntity|JSONResponse The source object, or the refusal.
+	 */
+	private function copySourceOrRefusal(ObjectRef $ref): ObjectEntity|JSONResponse {
+		return $this->copyCallerRefusal() ?? $this->presenceObjectOrRefusal(ref: $ref);
+	}//end copySourceOrRefusal()
+
+	/**
+	 * Create the copy, and link it to the source's relations when the request asks for any.
+	 *
+	 * @param CopyRun $copy The source, the create and the relations to copy.
+	 *
+	 * @return JSONResponse The copy's answer.
+	 */
+	private function runCopy(CopyRun $copy): JSONResponse {
+		if ($copy->include === []) {
+			return $this->copyAnswer(created: $this->createdResponse(create: $copy->create), links: []);
 		}
 
-		return $this->copyWithLinks(copy: new CopyRun(source: $source, create: $create, include: $include));
-	}//end copy()
+		return $this->copyWithLinks(copy: $copy);
+	}//end runCopy()
 
 	/**
 	 * The resolved register and schema a copy lands in, or the 404 or 403 that stops it.
@@ -7443,23 +7481,29 @@ class ObjectsController extends Controller implements
 		}
 
 		$schemaEntity = $this->schemaInRegister(schemaRef: $source->schema, register: $this->registerOrNull(registerRef: $source->register));
-		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
-		$mayUpdateTarget = $permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
-				->askedBy(userId: null, objectOwner: $target->getOwner())
-				->about(object: $target, register: null)
-		);
-		$mayDeleteSource = $permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schemaEntity, action: 'delete'))
-				->askedBy(userId: null, objectOwner: $sourceObject->getOwner())
-				->about(object: $sourceObject, register: null)
-		);
+		$mayUpdateTarget = $this->mayActOn(object: $target, ask: new PermissionAsk(schema: $schemaEntity, action: 'update'));
+		$mayDeleteSource = $this->mayActOn(object: $sourceObject, ask: new PermissionAsk(schema: $schemaEntity, action: 'delete'));
 		if (in_array(false, [$mayUpdateTarget, $mayDeleteSource], true) === true) {
 			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
 		}
 
 		return null;
 	}//end mergeAccessRefusal()
+
+	/**
+	 * Whether the signed-in user may take the asked action on the object, as its owner sees it.
+	 *
+	 * @param ObjectEntity  $object The object acted on.
+	 * @param PermissionAsk $ask    The schema and action asked about.
+	 *
+	 * @return bool True when the permission handler allows it.
+	 */
+	private function mayActOn(ObjectEntity $object, PermissionAsk $ask): bool {
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		return $permissions->hasPermission(
+			ask: $ask->askedBy(userId: null, objectOwner: $object->getOwner())->about(object: $object, register: null)
+		);
+	}//end mayActOn()
 
 
 	/**
