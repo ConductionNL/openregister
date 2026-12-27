@@ -127,26 +127,60 @@ class JourneyValidationListener implements IEventListener {
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$schema = $this->schemaSlug(object: $object);
-		if ($schema !== null && $schema !== self::SCHEMA) {
+		if (self::isOtherSchema(schema: $schema) === true) {
 			return;
 		}
 
 		$register = $this->registerSlug(object: $object);
-		if ($schema !== null && $register !== null && $register !== self::REGISTER) {
+		if (self::isOtherRegister(schema: $schema, register: $register) === true) {
 			return;
 		}
 
 		if ($schema === null || $register === null) {
-			$this->refuse(
-				event: $event,
-				message: 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
-				findings: []
-			);
+			$this->refuseUnreadable(event: $event);
 			return;
 		}
 
 		$this->judge(event: $event, object: $object);
 	}//end validate()
+
+	/**
+	 * Refuse a write whose schema or register could not be read, so it cannot be checked.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
+	 *
+	 * @return void
+	 */
+	private function refuseUnreadable(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$this->refuse(
+			event: $event,
+			message: 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
+			findings: []
+		);
+	}//end refuseUnreadable()
+
+	/**
+	 * Whether the object's schema is known and is not the journey schema.
+	 *
+	 * @param string|null $schema The schema slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherSchema(string|null $schema): bool {
+		return $schema !== null && $schema !== self::SCHEMA;
+	}//end isOtherSchema()
+
+	/**
+	 * Whether, with both slugs known, the object's register is not the journey register.
+	 *
+	 * @param string|null $schema   The schema slug, null when it could not be read.
+	 * @param string|null $register The register slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherRegister(string|null $schema, string|null $register): bool {
+		return $schema !== null && $register !== null && $register !== self::REGISTER;
+	}//end isOtherRegister()
 
 	/**
 	 * The slug of the written object's schema: '' when absent or unknown, null when it cannot be read.

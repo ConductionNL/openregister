@@ -198,9 +198,9 @@ class ScopesController extends Controller {
 	}//end matrixPreview()
 
 	/**
-	 * Whether the caller is a signed-in administrator.
+	 * Whether the signed-in caller is an administrator.
 	 *
-	 * @return bool
+	 * @return bool False for an anonymous caller or a non-administrator.
 	 */
 	private function callerIsAdmin(): bool {
 		$caller = $this->session->userSession->getUser();
@@ -209,11 +209,11 @@ class ScopesController extends Controller {
 	}//end callerIsAdmin()
 
 	/**
-	 * The user a matrix preview is for, or null when none is named or found.
+	 * The user a matrix preview is for, or null for a blank or unknown name.
 	 *
-	 * @param string $user The user id as given.
+	 * @param string $user The user id the caller asked for.
 	 *
-	 * @return IUser|null
+	 * @return IUser|null The user.
 	 */
 	private function previewedUser(string $user): ?IUser {
 		if (trim($user) === '') {

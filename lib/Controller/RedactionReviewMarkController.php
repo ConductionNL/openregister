@@ -98,12 +98,12 @@ class RedactionReviewMarkController extends Controller {
 	}//end create()
 
 	/**
-	 * A new, unsaved review mark on a file, by this person, now, over the file's current detections.
+	 * A mark that the person checked the file against its current detection run.
 	 *
 	 * @param int    $fileId    The file.
 	 * @param string $checkedBy The person who checked it.
 	 *
-	 * @return RedactionReviewMark The mark.
+	 * @return RedactionReviewMark The mark, not yet stored.
 	 */
 	private function newMark(int $fileId, string $checkedBy): RedactionReviewMark {
 		$mark = new RedactionReviewMark();

@@ -169,12 +169,9 @@ class GitHubStoreSource implements StoreSourceInterface {
 		// Scoped by app id: two apps searching the same topic still get their
 		// own entry, so a change to one app's block cannot serve stale cards.
 		$key = $manifest->appId . ':' . hash(algo: 'xxh128', data: implode(',', $topics) . '|' . $search->query);
-		$hit = ($this->cache()?->get($key) ?? null);
-		if (is_string($hit) === true) {
-			$decoded = json_decode($hit, true);
-			if (is_array($decoded) === true && isset($decoded['outcome'], $decoded['cards']) === true) {
-				return ['outcome' => (string)$decoded['outcome'], 'cards' => (array)$decoded['cards']];
-			}
+		$cached = $this->cachedAnswer(key: $key);
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		$answer = $this->fetchTopics(topics: $topics, query: $search->query);
@@ -186,6 +183,27 @@ class GitHubStoreSource implements StoreSourceInterface {
 
 		return $answer;
 	}//end find()
+
+	/**
+	 * The cached answer under this key, or null when there is none or it does not read as one.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}|null
+	 */
+	private function cachedAnswer(string $key): ?array {
+		$hit = ($this->cache()?->get($key) ?? null);
+		if (is_string($hit) === false) {
+			return null;
+		}
+
+		$decoded = json_decode($hit, true);
+		if (is_array($decoded) === true && isset($decoded['outcome'], $decoded['cards']) === true) {
+			return ['outcome' => (string)$decoded['outcome'], 'cards' => (array)$decoded['cards']];
+		}
+
+		return null;
+	}//end cachedAnswer()
 
 	/**
 	 * Which topics to search for a given kind filter.
@@ -300,11 +318,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 		try {
 			$response = $this->searchTopic(run: $run, topic: $topic);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[store/github] search failed: ' . $e->getMessage(),
-				['topic' => $topic]
-			);
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'cards' => []];
+			return $this->unreachable(topic: $topic, error: $e);
 		}
 
 		$outcome = $this->outcomeFor(status: $response->getStatusCode());
@@ -314,6 +328,22 @@ class GitHubStoreSource implements StoreSourceInterface {
 
 		return $this->cardsOf(response: $response, topic: $topic);
 	}//end fetchTopic()
+
+	/**
+	 * Log a topic search that failed and answer it as unreachable.
+	 *
+	 * @param string    $topic The topic searched.
+	 * @param Throwable $error Why the search failed.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}
+	 */
+	private function unreachable(string $topic, Throwable $error): array {
+		$this->logger->warning(
+			'[store/github] search failed: ' . $error->getMessage(),
+			['topic' => $topic]
+		);
+		return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'cards' => []];
+	}//end unreachable()
 
 	/**
 	 * Ask GitHub's repository search for one topic.

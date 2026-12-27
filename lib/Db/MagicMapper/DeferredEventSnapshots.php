@@ -130,6 +130,26 @@ class DeferredEventSnapshots {
 			return null;
 		}
 
+		$payload = $this->readPayload(snapshotId: $snapshotId);
+		$this->forget(snapshotId: $snapshotId);
+		$decoded = self::decodedPayload(payload: $payload);
+		if ($decoded === null) {
+			return null;
+		}
+
+		return self::objectOf(payload: $decoded);
+	}//end take()
+
+	/**
+	 * The stored payload of one snapshot, or false when none is kept.
+	 *
+	 * @param int $snapshotId The snapshot id.
+	 *
+	 * @return mixed The payload column.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function readPayload(int $snapshotId): mixed {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('payload')
 			->from(self::TABLE)
@@ -138,11 +158,35 @@ class DeferredEventSnapshots {
 		$payload = $result->fetchOne();
 		$result->closeCursor();
 
+		return $payload;
+	}//end readPayload()
+
+	/**
+	 * Delete one snapshot, so it is used once.
+	 *
+	 * @param int $snapshotId The snapshot id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function forget(int $snapshotId): void {
 		$delete = $this->db->getQueryBuilder();
 		$delete->delete(self::TABLE)
 			->where($delete->expr()->eq('id', $delete->createNamedParameter($snapshotId, IQueryBuilder::PARAM_INT)));
 		$delete->executeStatement();
+	}//end forget()
 
+	/**
+	 * A stored payload decoded to the object's state, or null when it is empty or not a JSON object.
+	 *
+	 * @param mixed $payload The payload column.
+	 *
+	 * @return array<string, mixed>|null The decoded state.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private static function decodedPayload(mixed $payload): ?array {
 		if (is_string($payload) === false || $payload === '') {
 			return null;
 		}
@@ -152,8 +196,8 @@ class DeferredEventSnapshots {
 			return null;
 		}
 
-		return self::objectOf(payload: $decoded);
-	}//end take()
+		return $decoded;
+	}//end decodedPayload()
 
 	/**
 	 * The stored form of an object: its row id, uuid, metadata and data, kept apart.

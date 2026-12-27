@@ -38,6 +38,7 @@ use OCP\EventDispatcher\IEventListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * Each listener adds its checks, at its own slots, to any event that implements the Kernel port, not only to
@@ -74,7 +75,7 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	private function listener(string $which): IEventListener {
 		$logger = $this->createMock(LoggerInterface::class);
 		return match ($which) {
-			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger),
+			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger, retention: new RetentionAnnotationValidator()),
 			'reference-card' => new ReferenceCardDeclarationCheckListener(),
 			'unique-hint'    => new UniqueHintDeclarationCheckListener(),
 			'mcp'            => new McpDeclarationChecksListener(),
@@ -109,6 +110,10 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 			public function addAt(int $position, Closure $check): void {
 				$this->positions[] = $position;
 			}//end addAt()
+
+			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+				$this->positions[] = $position;
+			}//end addContributedAt()
 
 			/**
 			 * No stored schema: the listeners here do not read it.

@@ -64,16 +64,49 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): float|null {
-		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
-		if ($unitSeconds === null) {
-			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$dates['unit'].'"');
-		}
+		$unitSeconds = self::unitSeconds(unit: $dates['unit']);
 
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
 
-		$sum = 0.0;
+		$rows = $this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]);
+		$mean = self::meanSeconds(rows: $rows, dates: $dates);
+		if ($mean === null) {
+			return null;
+		}
+
+		return ($mean / (float) $unitSeconds);
+	}//end average()
+
+	/**
+	 * The seconds in one DATEDIFF unit.
+	 *
+	 * @param mixed $unit The unit's name.
+	 *
+	 * @return int|float The seconds.
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 */
+	private static function unitSeconds(mixed $unit): int|float {
+		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$unit] ?? null);
+		if ($unitSeconds === null) {
+			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$unit.'"');
+		}
+
+		return $unitSeconds;
+	}//end unitSeconds()
+
+	/**
+	 * The mean difference in seconds over the rows that have both dates, or null when none has.
+	 *
+	 * @param iterable<array<string, mixed>>      $rows  The rows.
+	 * @param array{later: string, earlier: string} $dates The later and the earlier date property.
+	 *
+	 * @return float|null
+	 */
+	private static function meanSeconds(iterable $rows, array $dates): float|null {
+		$sum   = 0.0;
 		$count = 0;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]) as $row) {
+		foreach ($rows as $row) {
 			$seconds = self::difference(row: $row, later: $dates['later'], earlier: $dates['earlier']);
 			if ($seconds !== null) {
 				$sum += $seconds;
@@ -85,8 +118,8 @@ class ReportDateDifference {
 			return null;
 		}
 
-		return ($sum / (float) $count / (float) $unitSeconds);
-	}//end average()
+		return ($sum / (float) $count);
+	}//end meanSeconds()
 
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.

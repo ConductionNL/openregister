@@ -156,9 +156,9 @@ class TranslationSettingsController extends Controller {
 	private function providers(): array {
 		$providers = [];
 		foreach (self::TASK_TYPES as $taskType) {
-			$provider = $this->providerFor(taskType: $taskType);
-			if ($provider !== null) {
-				$providers[] = $provider;
+			$row = $this->providerRow(taskType: $taskType);
+			if ($row !== null) {
+				$providers[] = $row;
 			}
 		}
 
@@ -166,25 +166,26 @@ class TranslationSettingsController extends Controller {
 	}//end providers()
 
 	/**
-	 * The provider Nextcloud prefers for one task type, or null when it has none.
+	 * The preferred provider of one task type, or null when the type has none.
 	 *
 	 * @param string $taskType The task type.
 	 *
-	 * @return array{taskType: string, id: string, name: string, local: bool}|null
+	 * @return array{taskType: string, id: string, name: string, local: bool}|null The provider.
 	 */
-	private function providerFor(string $taskType): ?array {
+	private function providerRow(string $taskType): ?array {
 		try {
 			$provider = $this->taskProcessing->getPreferredProvider($taskType);
 		} catch (Throwable $missing) {
 			return null;
 		}
 
-		$id = $provider->getId();
+		$id  = $provider->getId();
+		$app = explode(':', $id, 2)[0];
 		return [
 			'taskType' => $taskType,
 			'id'       => $id,
 			'name'     => $provider->getName(),
-			'local'    => in_array(explode(':', $id, 2)[0], self::LOCAL_PROVIDER_APPS, true),
+			'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
 		];
-	}//end providerFor()
+	}//end providerRow()
 }//end class
