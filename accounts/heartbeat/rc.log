@@ -951,3 +951,25 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T15:16:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:34:38Z rc-6 end ConductionNL/pipelinq#5604 two coverage slices: PRs #6199 (pos-product-catalogue) and #6200 (renames-keep-stored-data)
 - 2026-12-27T15:34:38Z rc-6 run-end 33m reason:other: story claims and open reviews were taken by siblings first; two coverage slices built stories:ConductionNL/pipelinq#5604
+2026-12-27T15:28:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:54:55Z rc-1 end ConductionNL/portaliq#5380 log block built on draft PR #5632; thematiq#3757 slices #3900-#3904
+2026-12-27T15:34:22Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:34:38Z rc-6 end ConductionNL/pipelinq#5604 two coverage slices: PRs #6199 (pos-product-catalogue) and #6200 (renames-keep-stored-data)
+- 2026-12-27T15:34:38Z rc-6 run-end 33m reason:other: story claims and open reviews were taken by siblings first; two coverage slices built stories:ConductionNL/pipelinq#5604
+2026-12-27T15:36:40Z rc-6 end ConductionNL/pipelinq#5604 four more coverage slices: PRs #6201 (column renames) and #6202 (enum values)
+- 2026-12-27T15:36:40Z rc-6 run-end 35m reason:other: siblings took every open review and claimable story first; time went to pipelinq coverage slices #6199-#6202 stories:ConductionNL/pipelinq#5604
+2026-12-27T15:52:26Z rc-8 end ConductionNL/keepiq#2456 PR #2647: browser tests for the type filter and Noor's handover (7/7 pass on a seeded NC35); reviews approved stackiq#3296 #3297 #3298, openregister#16619 #16924; test commit on openregister#16611 (claim lost, explained)
+- 2026-12-27T15:52:26Z rc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/keepiq#2456
+2026-12-27T15:42:13Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:47:26Z rc-3 end ConductionNL/shillinq#4222 two fixed-assets scenarios tested in PR #4640
+- 2026-12-27T15:47:26Z rc-3 run-end 20m reason:other: reviews empty, own PRs approved, claimed stories fresh with siblings; one coverage slice built stories:ConductionNL/shillinq#4222
+2026-12-27T15:46:54Z rc-7 end ConductionNL/openregister#18775 merged feature/refactoring into #18805 and mapped seven unmapped files, 0 edges beyond the baseline
+2026-12-27T15:46:54Z rc-7 end ConductionNL/stackiq#3022 live run found running monitors refused on import; fixed in #3300 with the run recorded
+2026-12-27T15:46:54Z rc-7 end ConductionNL/hermiq#2605 slice Engine TooManyMethods in #2818
+2026-12-27T15:46:54Z rc-7 end ConductionNL/stackiq#3302 red fragment test on main fixed in #3303; reviews: integriq#5547 approve, integriq#5548 fixed, portaliq#5630 approve, stackiq#3299 fixed, opencatalogi#4021 approve
+- 2026-12-27T15:46:54Z rc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#18775,ConductionNL/keepiq#2621,ConductionNL/stackiq#3022,ConductionNL/hermiq#2605,ConductionNL/stackiq#3302
+- 2026-12-27T15:55:11Z rc-1 run-end 28m reason:other: the review queue was empty, the state branch fetch hung, one auto-mode refusal stories:ConductionNL/portaliq#5380,ConductionNL/thematiq#3757
+2026-12-27T16:02:48Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:03:49Z rc-2 end ConductionNL/pipelinq#5945 six phpmd baseline slices (PRs 6203, 6205, 6206, 6209, 6212, 6213) and 10 reviews (8 approve, 2 changes)
+- 2026-12-27T16:03:49Z rc-2 run-end 36m reason:context-length stories:ConductionNL/pipelinq#5945
