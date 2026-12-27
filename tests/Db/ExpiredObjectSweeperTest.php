@@ -33,9 +33,11 @@ namespace OCA\OpenRegister\Tests\Db;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -355,7 +357,7 @@ class ExpiredObjectSweeperTest extends TestCase {
 			$entity->setRetention($retention);
 		}
 
-		$this->magic->insertObjectEntity($entity, $this->register, $schema, false, false);
+		$this->magic->insertObjectIn(new RegisterSchema(register: $this->register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$this->uuids[] = $uuid;
 
 		return $uuid;

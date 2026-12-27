@@ -122,33 +122,38 @@ class MailThreadAssembler {
 	 * @return array<int, array<int, string>> The component members (keys), by component.
 	 */
 	private function group(array $byId, array $parents): array {
-		$find = [];
-		foreach (array_keys($byId) as $key) {
-			$find[$key] = $key;
-		}
-
-		$root = static function (string $key) use (&$find): string {
-			while ($find[$key] !== $key) {
-				$find[$key] = $find[$find[$key]];
-				$key        = $find[$key];
-			}
-
-			return $key;
-		};
+		$find = array_combine(array_keys($byId), array_keys($byId));
 
 		foreach ($parents as $key => $parentId) {
 			if ($parentId !== '' && array_key_exists($parentId, $byId) === true) {
-				$find[$root($key)] = $root($parentId);
+				$find[$this->rootOf(find: $find, key: $key)] = $this->rootOf(find: $find, key: $parentId);
 			}
 		}
 
 		$components = [];
 		foreach (array_keys($byId) as $key) {
-			$components[$root($key)][] = $key;
+			$components[$this->rootOf(find: $find, key: $key)][] = $key;
 		}
 
 		return array_values($components);
 	}//end group()
+
+	/**
+	 * The root of a key's component, halving the path on the way up.
+	 *
+	 * @param array<string, string> $find The parent of each key in the union-find forest; compressed in place.
+	 * @param string                $key  The key.
+	 *
+	 * @return string The key at the root of its component.
+	 */
+	private function rootOf(array &$find, string $key): string {
+		while ($find[$key] !== $key) {
+			$find[$key] = $find[$find[$key]];
+			$key        = $find[$key];
+		}
+
+		return $key;
+	}//end rootOf()
 
 	/**
 	 * Build and date-order one thread's nodes, inserting a gap before the earliest child of an absent parent.

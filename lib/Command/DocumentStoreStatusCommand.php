@@ -83,57 +83,56 @@ class DocumentStoreStatusCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$this->report(store: $store, output: $output);
+		$output->writeln(messages: self::report(store: $store));
 
 		return Command::SUCCESS;
 	}//end execute()
 
 	/**
-	 * Print the document store's root, backend, storage, mount point, whether it is separate and its free space.
+	 * The status lines for the described store.
 	 *
-	 * @param array<string, mixed> $store  The store as DocumentStore::describe() answers it.
-	 * @param OutputInterface      $output Console output.
+	 * @param array<string, mixed> $store The store as DocumentStore::describe() gives it.
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
+	 * @return list<string> One line per property.
 	 */
-	private function report(array $store, OutputInterface $output): void {
-		$output->writeln(messages: sprintf('Root:        %s', $store['root']));
-		$output->writeln(messages: sprintf('Backend:     %s (%s)', $store['backend'], $store['backendName']));
-		$output->writeln(messages: sprintf('Storage:     %s', $store['storageId']));
-		$output->writeln(messages: sprintf('Mount point: %s', $store['mountPoint']));
-		$output->writeln(messages: sprintf('Separate:    %s', self::separateLabel(separate: $store['separate'] === true)));
-		$output->writeln(messages: sprintf('Free space:  %s', self::freeLabel(freeBytes: $store['freeBytes'])));
+	private static function report(array $store): array {
+		return [
+			sprintf('Root:        %s', $store['root']),
+			sprintf('Backend:     %s (%s)', $store['backend'], $store['backendName']),
+			sprintf('Storage:     %s', $store['storageId']),
+			sprintf('Mount point: %s', $store['mountPoint']),
+			sprintf('Separate:    %s', self::separateText(store: $store)),
+			sprintf('Free space:  %s', self::freeText(store: $store)),
+		];
 	}//end report()
 
 	/**
 	 * Whether the store is separate from the instance's primary storage, in words.
 	 *
-	 * @param bool $separate Whether it is separate.
+	 * @param array<string, mixed> $store The described store.
 	 *
-	 * @return string The answer.
+	 * @return string
 	 */
-	private static function separateLabel(bool $separate): string {
-		if ($separate === true) {
+	private static function separateText(array $store): string {
+		if ($store['separate'] === true) {
 			return 'yes, it is separate from the instance\'s primary storage';
 		}
 
 		return 'no, it is on the instance\'s primary storage';
-	}//end separateLabel()
+	}//end separateText()
 
 	/**
 	 * The store's free space, in words.
 	 *
-	 * @param int|null $freeBytes The free bytes, or null when the storage does not report them.
+	 * @param array<string, mixed> $store The described store.
 	 *
-	 * @return string The answer.
+	 * @return string
 	 */
-	private static function freeLabel(?int $freeBytes): string {
-		if ($freeBytes === null) {
+	private static function freeText(array $store): string {
+		if ($store['freeBytes'] === null) {
 			return 'not reported by the storage';
 		}
 
-		return sprintf('%d bytes', $freeBytes);
-	}//end freeLabel()
+		return sprintf('%d bytes', $store['freeBytes']);
+	}//end freeText()
 }//end class

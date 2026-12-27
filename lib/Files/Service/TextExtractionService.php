@@ -117,13 +117,20 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private const RECURSIVE_CHARACTER = DocumentChunker::RECURSIVE_CHARACTER;
 
 	/**
+	 * How a single file is chunked.
+	 *
+	 * @var array<string, int|string>
+	 */
+	private const FILE_CHUNKING = [
+		'chunk_size' => self::DEFAULT_CHUNK_SIZE, 'chunk_overlap' => self::DEFAULT_CHUNK_OVERLAP, 'strategy' => self::RECURSIVE_CHARACTER,
+	];
+
+	/**
 	 * How each archive member is chunked: as a single file is.
 	 *
 	 * @var array<string, int|string>
 	 */
-	private const ARCHIVE_CHUNKING = [
-		'chunk_size' => self::DEFAULT_CHUNK_SIZE, 'chunk_overlap' => self::DEFAULT_CHUNK_OVERLAP, 'strategy' => self::RECURSIVE_CHARACTER,
-	];
+	private const ARCHIVE_CHUNKING = self::FILE_CHUNKING;
 
 	/**
 	 * Chunk metadata summary keys and the payload key each one is read from.
@@ -393,12 +400,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 */
 	private function indexFilePayload(SourceText $text, FileExtractionOptions $options): void {
 		$fileId = $text->payload['source_id'];
-		$chunks = $this->textToChunks(
-			payload: $text->payload,
-			options: [
-				'chunk_size' => self::DEFAULT_CHUNK_SIZE, 'chunk_overlap' => self::DEFAULT_CHUNK_OVERLAP, 'strategy' => self::RECURSIVE_CHARACTER,
-			]
-		);
+		$chunks = $this->textToChunks(payload: $text->payload, options: self::FILE_CHUNKING);
 
 		// Persist textual chunks and include the metadata chunk at the end.
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
@@ -433,23 +435,35 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$extraction = $this->archiveExtraction(source: $source);
 		[$chunks, $texts] = $this->archiveMemberChunks(source: $source, extraction: $extraction);
 
-		$payload = $this->archivePayload(source: $source, text: implode("\n\n", $texts));
-		$payload['archive'] = $extraction->report();
+		$payload = [...$this->archivePayload(source: $source, text: implode("\n\n", $texts)), 'archive' => $extraction->report()];
 		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp), chunks: $chunks);
 		$this->sources->storage->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Archive indexed',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'fileId' => $source->sourceId, 'status' => $extraction->status(),
-				'members' => count($extraction->texts()), 'unread' => count($extraction->unread()), 'chunkCount' => count($chunks),
-			]
+			context: [...self::archiveLogContext(source: $source, extraction: $extraction), 'chunkCount' => count($chunks)]
 		);
 
 		if ($chunks !== []) {
 			$this->extractFileEntities(fileId: $source->sourceId, options: $options);
 		}
 	}//end indexArchive()
+
+	/**
+	 * What the archive-indexed log line says about the archive: its file, its
+	 * extraction status, and how many members were read and left unread.
+	 *
+	 * @param ExtractionSource  $source     The archive file.
+	 * @param ArchiveExtraction $extraction What was read from it.
+	 *
+	 * @return array<string, mixed> The log context, without the chunk count.
+	 */
+	private static function archiveLogContext(ExtractionSource $source, ArchiveExtraction $extraction): array {
+		return [
+			'file' => __FILE__, 'line' => __LINE__, 'fileId' => $source->sourceId, 'status' => $extraction->status(),
+			'members' => count($extraction->texts()), 'unread' => count($extraction->unread()),
+		];
+	}//end archiveLogContext()
 
 	/**
 	 * Open the archive when its type is opened; otherwise an empty, unsupported extraction that reports it.
@@ -492,15 +506,31 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 			$memberPayload = $this->payloadFromText(source: $source, rawText: $member['text']);
 			$texts[] = $memberPayload['text'];
-			foreach ($this->textToChunks(payload: $memberPayload, options: self::ARCHIVE_CHUNKING) as $chunk) {
-				$chunk['chunk_index'] = count($chunks);
-				$chunk['position_reference']['member'] = $member['path'];
-				$chunks[] = $chunk;
-			}
+			array_push($chunks, ...$this->memberChunks(payload: $memberPayload, placement: ['path' => $member['path'], 'offset' => count($chunks)]));
 		}
 
 		return [$chunks, $texts];
 	}//end archiveMemberChunks()
+
+	/**
+	 * One archive member's chunks, numbered on from the chunks before it and
+	 * each naming the member it came from.
+	 *
+	 * @param array<string, mixed>                $payload   The member's text payload.
+	 * @param array{path: string, offset: int} $placement The member's path in the archive and the index of its first chunk.
+	 *
+	 * @return array<int, array<string, mixed>> The member's chunks.
+	 */
+	private function memberChunks(array $payload, array $placement): array {
+		$chunks = [];
+		foreach ($this->textToChunks(payload: $payload, options: self::ARCHIVE_CHUNKING) as $chunk) {
+			$chunk['chunk_index'] = ($placement['offset'] + count($chunks));
+			$chunk['position_reference']['member'] = $placement['path'];
+			$chunks[] = $chunk;
+		}
+
+		return $chunks;
+	}//end memberChunks()
 
 	/**
 	 * The payload of an archive: its members' text joined, or an empty text
@@ -516,6 +546,17 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			return $this->payloadFromText(source: $source, rawText: $text);
 		}
 
+		return self::emptyArchivePayload(source: $source);
+	}//end archivePayload()
+
+	/**
+	 * The payload of an archive none of whose members could be read.
+	 *
+	 * @param ExtractionSource $source The archive file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function emptyArchivePayload(ExtractionSource $source): array {
 		$sourceMeta = $source->sourceMeta;
 		return [
 			'source_type' => $source->sourceType, 'source_id' => $source->sourceId, 'text' => '', 'length' => 0,
@@ -527,7 +568,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 				'mime_type' => $sourceMeta['mimetype'] ?? null, 'file_size' => $sourceMeta['size'] ?? null,
 			],
 		];
-	}//end archivePayload()
+	}//end emptyArchivePayload()
 
 	/**
 	 * Run entity recognition over a file's stored chunks when it is enabled, then update the
@@ -1529,16 +1570,28 @@ class TextExtractionService implements TextExtractionServiceInterface {
 				JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT
 			);
 		} catch (JsonException $exception) {
-			$this->analysis->logger->warning(
-				message: '[TextExtractionService] Failed to encode metadata chunk payload',
-				context: [
-					'file' => __FILE__, 'line' => __LINE__, 'sourceType' => $source->sourceType, 'sourceId' => $source->sourceId,
-					'error' => $exception->getMessage(),
-				]
-			);
+			$this->logMetadataEncodingFailure(source: $source, exception: $exception);
 			return 'metadata_encoding_failed';
 		}
 	}//end encodeMetadataText()
+
+	/**
+	 * Log a metadata chunk payload that could not be encoded.
+	 *
+	 * @param ChunkSource   $source    The source whose metadata chunk failed.
+	 * @param JsonException $exception Why encoding failed.
+	 *
+	 * @return void
+	 */
+	private function logMetadataEncodingFailure(ChunkSource $source, JsonException $exception): void {
+		$this->analysis->logger->warning(
+			message: '[TextExtractionService] Failed to encode metadata chunk payload',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'sourceType' => $source->sourceType, 'sourceId' => $source->sourceId,
+				'error' => $exception->getMessage(),
+			]
+		);
+	}//end logMetadataEncodingFailure()
 
 	/**
 	 * The metadata chunk's position reference, with the OCR words when the provider gave them.
@@ -1831,16 +1884,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return array{discovered: int, failed: int, total: int} Statistics about discovery.
 	 */
 	private function discoverFiles(array $untrackedFiles): array {
-		$discovered = 0;
-		$failed     = 0;
-		foreach ($untrackedFiles as $ncFile) {
-			if ($this->discoverFile(ncFile: $ncFile) === false) {
-				$failed++;
-				continue;
-			}
-
-			$discovered++;
-		}
+		$failed     = count(array_filter($untrackedFiles, fn (array $ncFile): bool => $this->discoverFile(ncFile: $ncFile) === false));
+		$discovered = (count($untrackedFiles) - $failed);
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Discovery complete',
@@ -1879,22 +1924,32 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return bool True when the file was extracted.
 	 */
 	private function extractListedFile(array $ncFile, bool $force): bool {
-		$failure = '[TextExtractionService] Failed to extract file';
-		if ($force === true) {
-			$failure = '[TextExtractionService] Retry failed for file';
-		}
-
 		try {
 			$this->extractFile(fileId: $ncFile['fileid'], options: new FileExtractionOptions(forceReExtract: $force));
 			return true;
 		} catch (Exception $e) {
 			$this->analysis->logger->error(
-				message: $failure,
+				message: self::listedFileFailure(force: $force),
 				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $ncFile['fileid'] ?? 'unknown', 'error' => $e->getMessage()]
 			);
 			return false;
 		}
 	}//end extractListedFile()
+
+	/**
+	 * The log message for a listed file that failed to extract: a retry says so.
+	 *
+	 * @param bool $force Whether the extraction was a forced retry.
+	 *
+	 * @return string The message.
+	 */
+	private static function listedFileFailure(bool $force): string {
+		if ($force === true) {
+			return '[TextExtractionService] Retry failed for file';
+		}
+
+		return '[TextExtractionService] Failed to extract file';
+	}//end listedFileFailure()
 
 	/**
 	 * Extract text from files that don't have chunks yet
@@ -1988,13 +2043,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 */
 	private function extractWindowFiles(array $untrackedFiles, PendingExtractionWalk $walk): void {
-		$this->analysis->logger->debug(
-			message: '[TextExtractionService] Found files without chunks',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'count' => count($untrackedFiles), 'limit' => $walk->limit, 'offset' => $walk->offset,
-				'window' => $walk->windows,
-			]
-		);
+		$this->logWindowFound(untrackedFiles: $untrackedFiles, walk: $walk);
 
 		$walk->seen += count($untrackedFiles);
 		$walk->failedInWindow = 0;
@@ -2006,6 +2055,24 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			$this->extractPendingFile(ncFile: $ncFile, walk: $walk);
 		}
 	}//end extractWindowFiles()
+
+	/**
+	 * Log the files a pending-extraction window found without chunks.
+	 *
+	 * @param array<int, array<string, mixed>> $untrackedFiles The window's files.
+	 * @param PendingExtractionWalk            $walk           The walk's limit, offset and window count.
+	 *
+	 * @return void
+	 */
+	private function logWindowFound(array $untrackedFiles, PendingExtractionWalk $walk): void {
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Found files without chunks',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'count' => count($untrackedFiles), 'limit' => $walk->limit, 'offset' => $walk->offset,
+				'window' => $walk->windows,
+			]
+		);
+	}//end logWindowFound()
 
 	/**
 	 * Extract one pending file and count the outcome on the walk.
