@@ -630,8 +630,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectTransitionedEvent::class, AggregationCacheInvalidationListener::class);
 
 		// Webhook auto-create installer for x-openregister-notifications with webhook.persistent: true.
-		$context->registerEventListener(SchemaCreatedEvent::class, NotificationsAnnotationInstallListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationsAnnotationInstallListener::class);
+		NotificationsListenerRegistrar::annotationInstall(context: $context);
 
 		// Semantic-object handoff engine (ADR-051):
 		// - lifecycle-triggered handoffs run off ObjectTransitionedEvent (real actors only);

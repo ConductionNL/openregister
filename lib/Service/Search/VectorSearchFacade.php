@@ -118,6 +118,19 @@ class VectorSearchFacade {
 			return '';
 		}
 
+		return self::modelIdOf(llm: $llm);
+	}//end embeddingModelId()
+
+	/**
+	 * The `<provider>:<model>` id of the embedding model the LLM settings configure.
+	 *
+	 * @param array<string, mixed> $llm The LLM settings.
+	 *
+	 * @return string The id.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private static function modelIdOf(array $llm): string {
 		$provider = (string)$llm['embeddingProvider'];
 		$model    = match ($provider) {
 			'fireworks' => $llm['fireworksConfig']['embeddingModel'] ?? 'thenlper/gte-base',
@@ -127,7 +140,7 @@ class VectorSearchFacade {
 		};
 
 		return $provider . ':' . (string)$model;
-	}//end embeddingModelId()
+	}//end modelIdOf()
 
 	/**
 	 * The passages most similar to a query, as the caller.
@@ -231,22 +244,34 @@ class VectorSearchFacade {
 
 		$rows = [];
 		foreach (array_slice($kept, 0, $limit) as $hit) {
-			$metadata = ($hit['metadata'] ?? []);
-			if (is_array($metadata) === false) {
-				$metadata = [];
-			}
-
-			$rows[] = [
-				'entity_id' => $hit['entity_id'],
-				'entity_type' => (string)$hit['entity_type'],
-				'chunk_text' => ($hit['chunk_text'] ?? null),
-				'similarity' => (float)($hit[$score] ?? 0),
-				'metadata' => $metadata,
-			];
+			$rows[] = self::rowOf(hit: $hit, score: $score);
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One search hit as a result row, its similarity read from the given score key.
+	 *
+	 * @param array<string, mixed> $hit   The hit.
+	 * @param string               $score The key of the score to report.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function rowOf(array $hit, string $score): array {
+		$metadata = ($hit['metadata'] ?? []);
+		if (is_array($metadata) === false) {
+			$metadata = [];
+		}
+
+		return [
+			'entity_id' => $hit['entity_id'],
+			'entity_type' => (string)$hit['entity_type'],
+			'chunk_text' => ($hit['chunk_text'] ?? null),
+			'similarity' => (float)($hit[$score] ?? 0),
+			'metadata' => $metadata,
+		];
+	}//end rowOf()
 
 	/**
 	 * The vector filters of a file scope: file passages of those files only; none without a scope.

@@ -61,7 +61,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkParts;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Tests\Unit\Db\FluentQueryBuilderTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -275,7 +275,7 @@ class RunLockReleaseTerminalityTest extends TestCase {
 
 		// The listener, wired to the dispatcher exactly as Application.php
 		// wires it, over a registry that records what it was asked to release.
-		$registry = $this->createMock(ObjectWriterInterface::class);
+		$registry = $this->createMock(ObjectRunLocksInterface::class);
 		$registry->method('releaseRunLocks')->willReturnCallback(function (string $runUuid): int {
 			$this->released[] = $runUuid;
 			return 1;

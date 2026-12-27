@@ -143,7 +143,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	#[\Override]
-	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
+	public function check(array $object, Schema $schema, ObjectEntity|null $existing): array {
 		try {
 			$refusal = $this->refusalFor(data: $object, schema: $schema);
 		} catch (Throwable $failure) {
