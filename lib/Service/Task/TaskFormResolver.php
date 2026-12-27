@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FormLink;
+use OCA\OpenRegister\Kernel\Contracts\LinkedFormInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
@@ -481,11 +481,11 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	/**
 	 * What the link's cached snapshot says, and whether the form is usable.
 	 *
-	 * @param FormLink $link The subject's link to the form.
+	 * @param LinkedFormInterface $link The subject's link to the form.
 	 *
 	 * @return array<string, mixed> The description keys the link decides.
 	 */
-	private function linkedValues(FormLink $link): array {
+	private function linkedValues(LinkedFormInterface $link): array {
 		$status = (string)($link->getStatus() ?? 'open');
 		$expiresAt = $link->getExpiresAt();
 		$values = ['formHash' => $link->getFormHash(), 'title' => $link->getTitle(), 'status' => $status, 'expiresAt' => $expiresAt?->format('c')];
@@ -503,9 +503,9 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 * @param TaskForm $declaration The declaration.
 	 * @param TaskInterface $task The task, for its subject anchor.
 	 *
-	 * @return FormLink|null The link, or null.
+	 * @return LinkedFormInterface|null The link, or null.
 	 */
-	private function linkOf(TaskForm $declaration, TaskInterface $task): ?FormLink {
+	private function linkOf(TaskForm $declaration, TaskInterface $task): ?LinkedFormInterface {
 		$objectUuid = trim((string)$task->getObjectUuid());
 		if ($objectUuid === '' || $declaration->formId === null) {
 			return null;

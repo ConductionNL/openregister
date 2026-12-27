@@ -178,12 +178,11 @@ class ScopesController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-rbac-department-role-matrix/tasks.md
 	 */
 	public function matrixPreview(string $id, string $user = ''): JSONResponse {
-		$caller = $this->session->userSession->getUser();
-		if ($caller === null || $this->session->groupManager->isAdmin($caller->getUID()) === false) {
+		if ($this->callerIsAdmin() === false) {
 			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
 		}
 
-		$target = $this->previewTarget(user: $user);
+		$target = $this->previewedUser(user: $user);
 		if ($target === null) {
 			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -199,17 +198,28 @@ class ScopesController extends Controller {
 	}//end matrixPreview()
 
 	/**
-	 * The user a matrix preview is for, or null when none is named or found.
+	 * Whether the signed-in caller is an administrator.
 	 *
-	 * @param string $user The requested user id.
-	 *
-	 * @return IUser|null
+	 * @return bool False for an anonymous caller or a non-administrator.
 	 */
-	private function previewTarget(string $user): IUser|null {
+	private function callerIsAdmin(): bool {
+		$caller = $this->session->userSession->getUser();
+
+		return $caller !== null && $this->session->groupManager->isAdmin($caller->getUID()) === true;
+	}//end callerIsAdmin()
+
+	/**
+	 * The user a matrix preview is for, or null for a blank or unknown name.
+	 *
+	 * @param string $user The user id the caller asked for.
+	 *
+	 * @return IUser|null The user.
+	 */
+	private function previewedUser(string $user): ?IUser {
 		if (trim($user) === '') {
 			return null;
 		}
 
 		return $this->userManager?->get(trim($user));
-	}//end previewTarget()
+	}//end previewedUser()
 }//end class

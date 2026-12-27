@@ -474,8 +474,8 @@ class CaseController extends Controller {
 			return new JSONResponse($action(), $status);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-		} catch (CaseAccessDeniedException | CaseValidationException | CaseTransitionException | CaseCascadeBoundException $refusal) {
-			return new JSONResponse(['error' => $refusal->getMessage()], self::refusalStatus(refusal: $refusal));
+		} catch (CaseAccessDeniedException | CaseValidationException | CaseTransitionException | CaseCascadeBoundException $refused) {
+			return new JSONResponse(['error' => $refused->getMessage()], self::refusalStatus(refused: $refused));
 		} catch (Throwable $failure) {
 			$this->logger?->error('[CaseController] ' . $failure->getMessage(), ['exception' => $failure]);
 
@@ -484,18 +484,20 @@ class CaseController extends Controller {
 	}//end guard()
 
 	/**
-	 * The status a case refusal answers: 403 denied, 409 transition, 422 cascade bound, else 400.
+	 * The HTTP status of a refusal the case service threw: 403 denied, 400 refused value, 409 conflict, 422 cascade bound.
 	 *
-	 * @param Throwable $refusal The refusal.
+	 * @param CaseAccessDeniedException|CaseValidationException|CaseTransitionException|CaseCascadeBoundException $refused The refusal.
 	 *
-	 * @return int The HTTP status.
+	 * @return int
 	 */
-	private static function refusalStatus(Throwable $refusal): int {
+	private static function refusalStatus(
+		CaseAccessDeniedException|CaseValidationException|CaseTransitionException|CaseCascadeBoundException $refused
+	): int {
 		return match (true) {
-			$refusal instanceof CaseAccessDeniedException => Http::STATUS_FORBIDDEN,
-			$refusal instanceof CaseTransitionException => Http::STATUS_CONFLICT,
-			$refusal instanceof CaseCascadeBoundException => Http::STATUS_UNPROCESSABLE_ENTITY,
-			default => Http::STATUS_BAD_REQUEST,
+			$refused instanceof CaseAccessDeniedException => Http::STATUS_FORBIDDEN,
+			$refused instanceof CaseValidationException => Http::STATUS_BAD_REQUEST,
+			$refused instanceof CaseTransitionException => Http::STATUS_CONFLICT,
+			default => Http::STATUS_UNPROCESSABLE_ENTITY,
 		};
 	}//end refusalStatus()
 }//end class

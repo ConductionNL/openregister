@@ -167,14 +167,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 			return;
 		}
 
-		$uuids = [];
-		foreach ($matches as $match) {
-			$uuid = (string)($match['uuid'] ?? '');
-			if ($uuid !== '') {
-				$uuids[] = $uuid;
-			}
-		}
-
+		$uuids = self::matchedUuids(matches: $matches);
 		try {
 			$this->audit->auditTrailMapper->recordObjectEvent(
 				event: new ObjectAuditEvent(
@@ -193,6 +186,25 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 			);
 		}
 	}//end recordOverride()
+
+	/**
+	 * The uuids of the matches, in order, without the ones that have none.
+	 *
+	 * @param array<int, array<string, mixed>> $matches The matches.
+	 *
+	 * @return list<string>
+	 */
+	private static function matchedUuids(array $matches): array {
+		$uuids = [];
+		foreach ($matches as $match) {
+			$uuid = (string)($match['uuid'] ?? '');
+			if ($uuid !== '') {
+				$uuids[] = $uuid;
+			}
+		}
+
+		return $uuids;
+	}//end matchedUuids()
 
 	/**
 	 * Whether the calling user is in one of the declared override groups.

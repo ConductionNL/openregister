@@ -50,6 +50,7 @@ use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\OfficeOpenRefusedException;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler;
@@ -1042,10 +1043,7 @@ class FilesController extends Controller {
 		}
 
 		return $office->officePageUrl(
-			register: $route->register,
-			schema: $route->schema,
-			objectId: $route->id,
-			fileId: (int)($file['id'] ?? 0),
+			file: new OfficeFileAddress(register: $route->register, schema: $route->schema, objectId: $route->id, fileId: (int)($file['id'] ?? 0)),
 			mimeType: (string)($file['type'] ?? '')
 		);
 	}//end officeUrlOf()

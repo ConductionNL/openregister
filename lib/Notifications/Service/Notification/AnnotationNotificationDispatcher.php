@@ -395,23 +395,32 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// rule name, so every schema-declared in-app notification renders.
 		$subjectKey = $this->canonicalSubject(trigger: $event->trigger);
 
-		foreach ($notifications as $name => $spec) {
-			if (is_array($spec) === false || self::reminderAllows(spec: $spec, name: (string)$name, context: $event->context) === false) {
-				continue;
-			}
-
-			$firing = new RuleFiring(
-				ruleId: (string)$name,
-				spec: $spec,
-				object: $event->object,
-				schema: $schema,
-				context: $event->context,
-				subjectKey: $subjectKey
-			);
-			$this->fireAndRecord(firing: $firing, trigger: $event->trigger);
+		foreach (self::firableRules(notifications: $notifications, context: $event->context) as $name => $spec) {
+			$declared = ['ruleId' => (string)$name, 'spec' => $spec, 'schema' => $schema, 'subjectKey' => $subjectKey];
+			$this->fireAndRecord(firing: RuleFiring::forEvent(event: $event, declared: $declared), trigger: $event->trigger);
 		}
 
 	}//end fireRules()
+
+	/**
+	 * The declared rules that may fire for this event: well-formed rules whose
+	 * reminder window (if any) allows them, keyed by rule name.
+	 *
+	 * @param array<int|string, mixed> $notifications The schema's declared notification rules.
+	 * @param array<string, mixed>     $context       The event's extras.
+	 *
+	 * @return array<int|string, array<string, mixed>> The rules to fire.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function firableRules(array $notifications, array $context): array {
+		return array_filter(
+			$notifications,
+			static fn (mixed $spec, int|string $name): bool => is_array($spec) === true
+				&& self::reminderAllows(spec: $spec, name: (string)$name, context: $context) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end firableRules()
 
 	/**
 	 * Whether a rule takes part in this dispatch, as far as reminders go.
@@ -762,13 +771,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 */
 	private function resolveFiringRecipients(RuleFiring $firing): void {
-		$source   = new RecipientSource(
-			data: $firing->data,
-			object: $firing->object,
-			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
-			actorUid: $this->actorUid()
-		);
+		$source   = $this->recipientSourceOf(firing: $firing);
 		$resolved = $this->recipientResolver()->resolveFromSource(recipientsSpec: ($firing->spec['recipients'] ?? []), source: $source);
 		$firing->recipients = $resolved['uids'];
 
@@ -785,6 +788,24 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end resolveFiringRecipients()
+
+	/**
+	 * What a rule's recipients are resolved from: the object, its data, the event's
+	 * extras, the schema's role groups and the acting user.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 *
+	 * @return RecipientSource The source for the recipient resolver.
+	 */
+	private function recipientSourceOf(RuleFiring $firing): RecipientSource {
+		return new RecipientSource(
+			data: $firing->data,
+			object: $firing->object,
+			context: $firing->context,
+			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+			actorUid: $this->actorUid()
+		);
+	}//end recipientSourceOf()
 
 	/**
 	 * The user who caused the event: the session user, which the deferred
@@ -2773,18 +2794,31 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// so the unit's own check is a second, cheap gate.
 		$this->ncSender()->enqueuePush(
 			push: new PushRideAlong(
-				recipients: array_values(
-					array_filter(
-						$firing->recipients,
-						fn (mixed $uid): bool => is_string($uid) === true && $uid !== '' && $this->userExists(uid: $uid) === true
-					)
-				),
+				recipients: $this->webPushRecipients(firing: $firing),
 				object: $firing->object,
 				rule: new NoticeRule(name: $firing->ruleId, originApp: $firing->originApp, actions: $firing->actions),
 				content: new NoticeContent(subjectKey: '', subject: $firing->broadcastSubject, message: $firing->broadcastMessage)
 			)
 		);
 	}//end enqueueWebPush()
+
+	/**
+	 * The recipients web push can reach: non-empty uids of users that exist.
+	 *
+	 * @param RuleFiring $firing The rule and its recipients.
+	 *
+	 * @return list<string> The pre-verified uids.
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
+	 */
+	private function webPushRecipients(RuleFiring $firing): array {
+		return array_values(
+			array_filter(
+				$firing->recipients,
+				fn (mixed $uid): bool => is_string($uid) === true && $uid !== '' && $this->userExists(uid: $uid) === true
+			)
+		);
+	}//end webPushRecipients()
 
 	/**
 	 * Send a rule addressed to the parties on an object, over their own addresses.
