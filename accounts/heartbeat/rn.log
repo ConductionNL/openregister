@@ -264,6 +264,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T01:03:17Z rn-8 end ConductionNL/shillinq#4488 status texts at AA contrast across 47 files plus a vitest guard, on #4489 (merged with rn-2's one-liner)
 2026-12-27T01:03:17Z rn-8 end ConductionNL/stackiq#3028 #3182 clears the phpmd red on promotion #3094
 - 2026-12-27T01:03:17Z rn-8 run-end 43m reason:other: review queue fully claimed by other workers, slices pushed stories:ConductionNL/pipelinq#5824,ConductionNL/shillinq#4488,ConductionNL/stackiq#3028
+2026-12-27T01:05:33Z rn-5 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:15:05Z rn-4 end ConductionNL/pipelinq#5643 two gate 122 units (PR 5899, 5900); coverage slices 5901-5904; 8 reviews posted
 - 2026-12-27T01:05:53Z rn-2 end ConductionNL/shillinq#4488 PR 4489; dossiq#10488 PR 10507; openregister#17921 PR 17926; launchpad#4763 PR 4804 partial; opencatalogi#3895 PR 3966; shillinq#4379 closed as done; 3 reviews approved
 - 2026-12-27T01:05:53Z rn-2 run-end 24m reason:other: auto mode blocked the filinq#3084 spec-link commit and PR stories:ConductionNL/shillinq#4488,ConductionNL/dossiq#10488,ConductionNL/openregister#17921,ConductionNL/launchpad#4763
