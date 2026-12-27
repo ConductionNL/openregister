@@ -628,3 +628,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:47:59Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:54:56Z rn-4 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:00:47Z rn-4 end ConductionNL/launchpad#4713 PR #4951 opened
+- 2026-12-27T20:00:47Z rn-4 run-end 15m reason:other: remaining tooling stopped, one story built stories:ConductionNL/launchpad#4713
