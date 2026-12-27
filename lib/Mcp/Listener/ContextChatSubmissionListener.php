@@ -219,17 +219,31 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			$this->processNow(event: $event);
 		} catch (Throwable $e) {
 			// Context Chat submission must never break the write it observes.
-			$this->logger->warning(
-				message: '[ContextChatSubmissionListener] Failed to process object lifecycle event',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'event' => get_class($event),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logEventFailure(event: $event, error: $e);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Log a lifecycle event that could not be processed, without rethrowing.
+	 *
+	 * @param Event     $event The event that failed.
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logEventFailure(Event $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[ContextChatSubmissionListener] Failed to process object lifecycle event',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => get_class($event),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logEventFailure()
 
 	/**
 	 * Defer an object lifecycle event to a ContextChatSubmissionJob.
@@ -253,19 +267,32 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		}
 
 		$uuid = (string)($object->getUuid() ?? '');
-		$schema = $this->resolveSchema(object: $object);
-		if ($uuid === '' || $schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		if ($uuid === '' || $this->optedInSchema(object: $object, schema: null) === null) {
 			return;
 		}
 
 		$this->deferral?->deferEntry(
-			deferred: new DeferredEntry(
-				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-				entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
-			),
+			deferred: self::submissionEntry(uuid: $uuid, object: $object),
 			options: new DeferralOptions(dedupeKey: $uuid)
 		);
 	}//end deferEvent()
+
+	/**
+	 * The deferred job entry for one object: its uuid and its schema id.
+	 *
+	 * @param string       $uuid   The object's uuid.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return DeferredEntry The entry for a ContextChatSubmissionJob.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
+	 */
+	private static function submissionEntry(string $uuid, ObjectEntity $object): DeferredEntry {
+		return new DeferredEntry(
+			jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
+			entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
+		);
+	}//end submissionEntry()
 
 	/**
 	 * Submit or remove the object of a lifecycle event right away.
@@ -330,11 +357,26 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	#[\Override]
 	public function submitIfEligible(ObjectEntity $object, ?Schema $schema = null): bool {
-		$schema = ($schema ?? $this->resolveSchema(object: $object));
-		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		$schema = $this->optedInSchema(object: $object, schema: $schema);
+		if ($schema === null) {
 			return false;
 		}
 
+		return $this->submitToAudience(object: $object, schema: $schema);
+	}//end submitIfEligible()
+
+	/**
+	 * Submit an opted-in object to its public-read audience, or remove its content
+	 * when it is not publicly readable.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema       $schema Its opted-in schema.
+	 *
+	 * @return bool True when content was actually submitted.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function submitToAudience(ObjectEntity $object, Schema $schema): bool {
 		$audience = $this->resolvePublicReadAudience(object: $object, schema: $schema);
 		if ($audience === null) {
 			// Not publicly readable: remove any previously-submitted content
@@ -348,7 +390,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			audience: $audience
 		);
 		return true;
-	}//end submitIfEligible()
+	}//end submitToAudience()
 
 	/**
 	 * Remove an object's content from Context Chat, provided its schema is
@@ -364,13 +406,31 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	#[\Override]
 	public function remove(ObjectEntity $object, ?Schema $schema = null): void {
-		$schema = ($schema ?? $this->resolveSchema(object: $object));
-		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		if ($this->optedInSchema(object: $object, schema: $schema) === null) {
 			return;
 		}
 
 		$this->removeContentItem(object: $object);
 	}//end remove()
+
+	/**
+	 * The object's schema when it opted in to Context Chat indexing.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema|null  $schema A pre-resolved schema, or null to resolve it from the object.
+	 *
+	 * @return Schema|null The opted-in schema, or null when unresolvable or not opted in.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function optedInSchema(ObjectEntity $object, ?Schema $schema): ?Schema {
+		$schema = ($schema ?? $this->resolveSchema(object: $object));
+		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end optedInSchema()
 
 	/**
 	 * Resolve the schema an object belongs to.
@@ -388,18 +448,32 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		try {
 			return $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[ContextChatSubmissionListener] Failed to resolve schema for object',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $schemaId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logSchemaMiss(schemaId: $schemaId, error: $e);
 			return null;
 		}
 	}//end resolveSchema()
+
+	/**
+	 * Log, at debug level, a schema id that did not resolve.
+	 *
+	 * @param string     $schemaId The schema id the object names.
+	 * @param Throwable  $error    Why the lookup failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logSchemaMiss(string $schemaId, Throwable $error): void {
+		$this->logger->debug(
+			message: '[ContextChatSubmissionListener] Failed to resolve schema for object',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schemaId' => $schemaId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logSchemaMiss()
 
 	/**
 	 * Determine whether the `public` group would be granted `read` on this
@@ -416,20 +490,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	private function resolvePublicReadAudience(ObjectEntity $object, Schema $schema): ?array {
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
-		} catch (AuthorizationUnresolvableException $e) {
-			// Fail-closed: an unresolvable authorization must never submit.
-			return null;
-		}
-
-		$isPubliclyReadable = $this->permissionHandler->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
-				->forGroup(groupId: 'public', userGroup: null)
-				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
-		);
-
-		if ($isPubliclyReadable === false) {
+		if ($this->isPubliclyReadable(object: $object, schema: $schema) === false) {
 			return null;
 		}
 
@@ -447,16 +508,55 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	}//end resolvePublicReadAudience()
 
 	/**
+	 * Whether the `public` group is granted `read` on this object under the schema's
+	 * currently-resolved authorization. An unresolvable authorization counts as not
+	 * readable (fail-closed).
+	 *
+	 * @param ObjectEntity $object The object being evaluated.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return bool True when the public group may read the object.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function isPubliclyReadable(ObjectEntity $object, Schema $schema): bool {
+		try {
+			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
+		} catch (AuthorizationUnresolvableException $e) {
+			// Fail-closed: an unresolvable authorization must never submit.
+			return false;
+		}
+
+		return $this->permissionHandler->hasGroupPermission(
+			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
+				->forGroup(groupId: 'public', userGroup: null)
+				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
+		);
+	}//end isPubliclyReadable()
+
+	/**
 	 * Lazily resolve and cache every "seen" (previously logged in) user id
 	 * on this instance, for the broadcast-audience fallback.
 	 *
 	 * @return string[] User ids.
 	 */
 	private function allSeenUserIds(): array {
-		if ($this->seenUserIdsCache !== null) {
-			return $this->seenUserIdsCache;
+		if ($this->seenUserIdsCache === null) {
+			$this->seenUserIdsCache = $this->enumerateSeenUserIds();
 		}
 
+		return $this->seenUserIdsCache;
+	}//end allSeenUserIds()
+
+	/**
+	 * Every "seen" (previously logged in) user id on this instance; an empty list
+	 * when the enumeration fails, which is logged.
+	 *
+	 * @return string[] User ids.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function enumerateSeenUserIds(): array {
 		$userIds = [];
 		try {
 			$this->userManager->callForSeenUsers(
@@ -467,15 +567,27 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				}
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->logSeenUsersFailure(error: $e);
 		}
 
-		$this->seenUserIdsCache = $userIds;
 		return $userIds;
-	}//end allSeenUserIds()
+	}//end enumerateSeenUserIds()
+
+	/**
+	 * Log a failed enumeration of the seen users.
+	 *
+	 * @param Throwable $error Why the enumeration failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logSeenUsersFailure(Throwable $error): void {
+		$this->logger->warning(
+			message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+	}//end logSeenUsersFailure()
 
 	/**
 	 * Build and submit a `ContentItem` for an object.

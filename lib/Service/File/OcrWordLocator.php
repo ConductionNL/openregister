@@ -87,33 +87,61 @@ class OcrWordLocator {
 	private function matchAt(array $tokens, array $normalised, array $words, int $start): ?int {
 		$wanted = $tokens;
 		$index = $start;
-		$count = count($normalised);
 		while ($wanted !== []) {
-			if ($index >= $count || $words[$index]['page'] !== $words[$start]['page']) {
+			if (self::stopsAt(index: $index, start: $start, normalised: $normalised, words: $words) === true) {
 				return null;
 			}
 
-			if ($normalised[$index] === '') {
-				// A word that is only punctuation sits between tokens without breaking the match.
-				if ($index === $start) {
-					return null;
-				}
-
-				$index++;
-				continue;
-			}
-
-			$wordTokens = explode(' ', $normalised[$index]);
-			if (array_slice($wanted, 0, count($wordTokens)) !== $wordTokens) {
+			$wanted = self::afterWord(wanted: $wanted, word: $normalised[$index]);
+			if ($wanted === null) {
 				return null;
 			}
 
-			$wanted = array_slice($wanted, count($wordTokens));
 			$index++;
-		}//end while
+		}
 
 		return ($index - 1);
 	}//end matchAt()
+
+	/**
+	 * Whether a match from $start cannot go on at $index: past the last word, on another page, or
+	 * starting on a word that is only punctuation.
+	 *
+	 * @param int                         $index      The word to read next.
+	 * @param int                         $start      Where the match started.
+	 * @param list<string>                $normalised The words, normalised.
+	 * @param list<array{page: int|null}> $words      The words, for their page.
+	 *
+	 * @return bool True when the match stops.
+	 */
+	private static function stopsAt(int $index, int $start, array $normalised, array $words): bool {
+		return $index >= count($normalised)
+			|| $words[$index]['page'] !== $words[$start]['page']
+			|| ($normalised[$index] === '' && $index === $start);
+	}//end stopsAt()
+
+	/**
+	 * The tokens still wanted after one word, or null when the word does not continue them.
+	 *
+	 * A word that is only punctuation sits between tokens without breaking the match.
+	 *
+	 * @param list<string> $wanted The tokens still wanted.
+	 * @param string       $word   The normalised word.
+	 *
+	 * @return list<string>|null The tokens left, or null.
+	 */
+	private static function afterWord(array $wanted, string $word): ?array {
+		if ($word === '') {
+			return $wanted;
+		}
+
+		$wordTokens = explode(' ', $word);
+		if (array_slice($wanted, 0, count($wordTokens)) !== $wordTokens) {
+			return null;
+		}
+
+		return array_slice($wanted, count($wordTokens));
+	}//end afterWord()
 
 	/**
 	 * Lower-cased tokens with their edge punctuation dropped.

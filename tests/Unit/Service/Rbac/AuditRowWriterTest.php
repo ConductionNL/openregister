@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
+use OCA\OpenRegister\Service\Rbac\RevealFlusher;
+use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,6 +51,11 @@ class AuditRowWriterTest extends TestCase {
 		$logger->expects($this->never())->method('error');
 
 		$this->assertSame(2, (new AuditRowWriter($mapper, $logger))->write($rows, 'write failed'));
+	}
+
+	public function testTheChunkIsTheSealedWindowTheFlusherDeclares(): void {
+		$this->assertSame(100, RevealFlusherInterface::CHUNK);
+		$this->assertSame(RevealFlusherInterface::CHUNK, RevealFlusher::CHUNK);
 	}
 
 	public function testAFailedWriteIsLoggedWithTheCallersMessageAndCountsNothing(): void {

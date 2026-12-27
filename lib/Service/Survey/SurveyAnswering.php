@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use RuntimeException;
@@ -289,8 +290,7 @@ class SurveyAnswering {
 		$this->links->recordObjectUse(
 			link: $visit->link,
 			object: $visit->invitation,
-			act: $act,
-			ipAddress: $ipAddress,
+			use: new ObjectLinkUse(act: $act, ipAddress: $ipAddress),
 			context: ['survey' => (string)(((array)$visit->invitation->getObject())['survey'] ?? '')]
 		);
 	}//end recordUse()

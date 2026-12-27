@@ -60,7 +60,8 @@ schema says `open`.
 
 - **GIVEN** a schema with no `onUndecidable`
 - **WHEN** the access evaluation cannot resolve the object
-- **THEN** access is refused and a warning names the object and the missing input
+- **THEN** access is refused and the logged refusal names the object and the missing input
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerUndecidablePostureTest::testANonOpenSchemaRefusesWhenTheCascadeFails (refused; the fail-closed error line carries the object uuid and the unresolved register)
 
 #### Scenario: a schema that says open is honoured and still logged
 

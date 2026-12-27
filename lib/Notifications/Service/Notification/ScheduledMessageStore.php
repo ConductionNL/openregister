@@ -151,21 +151,8 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	#[\Override]
 	public function insert(array $message): string {
-		$now = gmdate('Y-m-d H:i:s');
-		$values = [
-			'channel' => (string)($message['channel'] ?? ''),
-			'source' => (string)($message['source'] ?? ''),
-			'path' => (string)($message['path'] ?? ''),
-			'body' => (string)json_encode(($message['body'] ?? [])),
-			'headers' => (string)json_encode(($message['headers'] ?? [])),
-			'object_uuid' => ($message['objectUuid'] ?? null),
-			'author' => ($message['author'] ?? null),
-			'send_at' => (string)($message['sendAt'] ?? ''),
-			'state' => ScheduledMessagePolicy::PENDING,
-			'attempts' => 0,
-			'created' => $now,
-			'updated' => $now,
-		];
+		$now    = gmdate('Y-m-d H:i:s');
+		$values = self::columnsOf(message: $message) + ['created' => $now, 'updated' => $now];
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE);
@@ -177,6 +164,28 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return (string)$qb->getLastInsertId();
 	}//end insert()
+
+	/**
+	 * The row a new message is stored as, pending and not yet tried, without its timestamps.
+	 *
+	 * @param array<string, mixed> $message channel, source, path, body, headers, objectUuid, author, sendAt.
+	 *
+	 * @return array<string, mixed> Column => value.
+	 */
+	private static function columnsOf(array $message): array {
+		return [
+			'channel' => (string)($message['channel'] ?? ''),
+			'source' => (string)($message['source'] ?? ''),
+			'path' => (string)($message['path'] ?? ''),
+			'body' => (string)json_encode(($message['body'] ?? [])),
+			'headers' => (string)json_encode(($message['headers'] ?? [])),
+			'object_uuid' => ($message['objectUuid'] ?? null),
+			'author' => ($message['author'] ?? null),
+			'send_at' => (string)($message['sendAt'] ?? ''),
+			'state' => ScheduledMessagePolicy::PENDING,
+			'attempts' => 0,
+		];
+	}//end columnsOf()
 
 	/**
 	 * The messages bound to one object, newest first.

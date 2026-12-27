@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -158,7 +157,6 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 			schemas: $this->schemas,
 			registers: $this->registers,
 			objects: $this->objects,
-			reader: new ProcessingAnnotationReader(),
 			logger: $this->logger,
 		);
 	}//end index()

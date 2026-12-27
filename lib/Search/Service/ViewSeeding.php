@@ -130,15 +130,28 @@ final class ViewSeeding implements ViewSeedInterface {
 				query: (array) ($data['query'] ?? []),
 				presentation: $this->optional(data: $data, field: 'presentation')
 			),
-			audience: new ViewAudience(
-				owner: (string) $data['owner'],
-				isPublic: ($data['isPublic'] ?? false) === true,
-				isDefault: false,
-				sharedWith: $this->shares(declared: ($data['sharedWith'] ?? []))
-			),
+			audience: $this->audience(data: $data),
 			alert: $this->optional(data: $data, field: 'alert')
 		);
 	}//end viewEdit()
+
+	/**
+	 * Who the declared view is for: its owner, whether it is public, and who it is shared with.
+	 *
+	 * A seeded view is never anyone's default.
+	 *
+	 * @param array<string, mixed> $data The declared view fields.
+	 *
+	 * @return ViewAudience The audience.
+	 */
+	private function audience(array $data): ViewAudience {
+		return new ViewAudience(
+			owner: (string) $data['owner'],
+			isPublic: ($data['isPublic'] ?? false) === true,
+			isDefault: false,
+			sharedWith: $this->shares(declared: ($data['sharedWith'] ?? []))
+		);
+	}//end audience()
 
 	/**
 	 * An optional structured field of the view, or null when it is not declared.
