@@ -266,13 +266,8 @@ class RequestMetricsMiddleware extends Middleware {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function errorTypeOf(Throwable $exception): string {
-		for ($current = $exception; $current !== null; $current = $current->getPrevious()) {
-			if ($current instanceof \OCP\DB\Exception
-				|| $current instanceof \Doctrine\DBAL\Exception
-				|| $current instanceof DatabaseConstraintException
-			) {
-				return 'database';
-			}
+		if (self::hasDatabaseCause(exception: $exception) === true) {
+			return 'database';
 		}
 
 		if (str_ends_with(get_class($exception), 'ValidationException') === true) {
@@ -281,6 +276,26 @@ class RequestMetricsMiddleware extends Middleware {
 
 		return 'other';
 	}//end errorTypeOf()
+
+	/**
+	 * Whether the exception, or any exception in its chain, is a database error.
+	 *
+	 * @param Throwable $exception The exception.
+	 *
+	 * @return bool
+	 */
+	private static function hasDatabaseCause(Throwable $exception): bool {
+		for ($current = $exception; $current !== null; $current = $current->getPrevious()) {
+			if ($current instanceof \OCP\DB\Exception
+				|| $current instanceof \Doctrine\DBAL\Exception
+				|| $current instanceof DatabaseConstraintException
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasDatabaseCause()
 
 	/**
 	 * The route key: Nextcloud's route name without the app prefix, else `<controller>.<method>`.
