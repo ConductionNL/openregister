@@ -1336,3 +1336,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T06:20:37Z dd-5 end ConductionNL/openregister#16984 two more slices after the early run-end line above (#18509, #18510)
 - 2026-12-27T06:20:37Z dd-5 run-end 38m reason:other: run time used stories:ConductionNL/openregister#16984,ConductionNL/openregister#16482,ConductionNL/openregister#16511,ConductionNL/openregister#16549
 2026-12-27T06:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:28:11Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
