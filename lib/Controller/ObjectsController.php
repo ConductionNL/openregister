@@ -1522,15 +1522,45 @@ class ObjectsController extends Controller implements
 		SyncWatermark $watermark,
 		ObjectOperationsInterface $objectService
 	): JSONResponse|StreamedTextResponse {
+		$resolved = $this->resolvedListingTable(urlPath: $urlPath, objectService: $objectService);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
+		}
+
+		$listing = $this->schemaListingScope(urlPath: $urlPath, resolved: $resolved);
+		if ($listing instanceof JSONResponse) {
+			return $listing;
+		}
+
+		return $this->listingResponse(listing: $listing, watermark: $watermark, objectService: $objectService);
+	}//end schemaIndex()
+
+	/**
+	 * The register and schema the URL names, resolved, or 404 when either does not exist.
+	 *
+	 * @param array<string, mixed>      $urlPath       The register and schema from the URL.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|JSONResponse The resolved register and schema, or the 404.
+	 */
+	private function resolvedListingTable(array $urlPath, ObjectOperationsInterface $objectService): array|JSONResponse {
 		try {
-			$resolved = $this->resolveRegisterSchemaRef(
-				ref: new RegisterSchemaRef(register: $urlPath['register'], schema: $urlPath['schema']),
-				objectService: $objectService
-			);
+			$ref = new RegisterSchemaRef(register: $urlPath['register'], schema: $urlPath['schema']);
+			return $this->resolveRegisterSchemaRef(ref: $ref, objectService: $objectService);
 		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
 		}
+	}//end resolvedListingTable()
 
+	/**
+	 * The listing scope of a schema list, or the refusal when the request may not list it.
+	 *
+	 * @param array<string, mixed> $urlPath  The register and schema from the URL.
+	 * @param array<string, mixed> $resolved The resolved register and schema.
+	 *
+	 * @return array<string, mixed>|JSONResponse The scope, or 400 for bad sync options and the purpose refusal.
+	 */
+	private function schemaListingScope(array $urlPath, array $resolved): array|JSONResponse {
 		// Doelbinding. A list over a schema that asks for a declared purpose is
 		// a registry query like any other: the person search the requirement was
 		// written for IS a list, so guarding only the single read would leave
@@ -1542,13 +1572,11 @@ class ObjectsController extends Controller implements
 
 		// Sync and BI options (rapportage-bi-export): _cursor, If-Modified-Since, _format=jsonl.
 		try {
-			$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+			return $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
-
-		return $this->listingResponse(listing: $listing, watermark: $watermark, objectService: $objectService);
-	}//end schemaIndex()
+	}//end schemaListingScope()
 
 	/**
 	 * The answer to a scoped listing: JSON lines or a page, stamped, with its cursor and former-slug headers.
@@ -4014,24 +4042,33 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$to       = $moved['to'];
-		$resolved = $moved['resolved'];
-		$refusal = $this->refuseUnboundPurpose(resolved: $resolved);
+		$refusal = $this->refuseUnboundPurpose(resolved: $moved['resolved']);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->withMovedTo(response: $this->followMove(show: $show, moved: $moved), movedTo: $moved['to']);
+	}//end movedShow()
+
+	/**
+	 * Read the object at the address it moved to, without following a second move.
+	 *
+	 * @param ObjectShow $show  The original read.
+	 * @param array      $moved Where it moved to (`to`) and that address resolved (`resolved`).
+	 *
+	 * @return JSONResponse The object at its new address.
+	 */
+	private function followMove(ObjectShow $show, array $moved): JSONResponse {
+		$to = $moved['to'];
 		$this->followingMove = true;
 		try {
-			$response = $this->shownObject(
-				show: new ObjectShow(id: $to['uuid'], path: [$to['register'], $to['schema']], resolved: $resolved, services: $show->services)
+			return $this->shownObject(
+				show: new ObjectShow(id: $to['uuid'], path: [$to['register'], $to['schema']], resolved: $moved['resolved'], services: $show->services)
 			);
 		} finally {
 			$this->followingMove = false;
 		}
-
-		return $this->withMovedTo(response: $response, movedTo: $to);
-	}//end movedShow()
+	}//end followMove()
 
 	/**
 	 * Where an object that missed here moved to, with that address resolved.
@@ -4043,32 +4080,42 @@ class ObjectsController extends Controller implements
 	 *     or the new address does not resolve.
 	 */
 	private function movedDestination(ObjectShow $show, ObjectReadOptions $read): ?array {
-		$lookup = $this->movedObjectLookup();
-		if ($lookup === null) {
-			return null;
-		}
-
 		try {
-			$to = $lookup->movedFrom(
-				identifier: $show->id,
-				register: (string)$show->resolved['register'],
-				schema: (string)$show->resolved['schema'],
-				scoped: $read->scoped
-			);
+			$to = $this->movedRecord(show: $show, read: $read);
 			if ($to === null) {
 				return null;
 			}
 
-			$resolved = $this->resolveRegisterSchemaRef(
-				ref: new RegisterSchemaRef(register: $to['register'], schema: $to['schema']),
-				objectService: $show->services->objects
-			);
+			$ref = new RegisterSchemaRef(register: $to['register'], schema: $to['schema']);
+			$resolved = $this->resolveRegisterSchemaRef(ref: $ref, objectService: $show->services->objects);
 		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
 			return null;
 		}
 
 		return ['to' => $to, 'resolved' => $resolved];
 	}//end movedDestination()
+
+	/**
+	 * The address an object moved to, or null when it did not move or moves are not tracked.
+	 *
+	 * @param ObjectShow        $show The read whose identifier may have moved.
+	 * @param ObjectReadOptions $read Whether the lookup is scoped to the caller.
+	 *
+	 * @return array<string, mixed>|null The move record's destination.
+	 */
+	private function movedRecord(ObjectShow $show, ObjectReadOptions $read): ?array {
+		$lookup = $this->movedObjectLookup();
+		if ($lookup === null) {
+			return null;
+		}
+
+		return $lookup->movedFrom(
+			identifier: $show->id,
+			register: (string)$show->resolved['register'],
+			schema: (string)$show->resolved['schema'],
+			scoped: $read->scoped
+		);
+	}//end movedRecord()
 
 	/**
 	 * The moved-object lookup, or null when none is available.
@@ -8253,32 +8300,21 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
-	public function geoFeatures(
-		string $id,
-		string $register,
-		string $schema,
-		ObjectOperationsInterface $objectService,
-	): JSONResponse {
+	public function geoFeatures(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
 		if ($purposeRefusal !== null) {
 			return $purposeRefusal;
 		}
 
 		$rbac = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = $this->readableObject(
-			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
-			objectService: $objectService,
-			rbac: $rbac
-		);
+		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
+		$objectEntity = $this->readableObject(ref: $ref, objectService: $objectService, rbac: $rbac);
 		if ($objectEntity instanceof JSONResponse) {
 			return $objectEntity;
 		}
 
-		$schemaEntity = $this->geoSchemaOf(object: $objectEntity);
-
-		return new JSONResponse(
-			data: $this->container->get(InheritedGeoCollectorInterface::class)->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
-		);
+		$collector = $this->container->get(InheritedGeoCollectorInterface::class);
+		return new JSONResponse(data: $collector->collect(object: $objectEntity, schema: $this->geoSchemaOf(object: $objectEntity), _rbac: $rbac));
 	}//end geoFeatures()
 
 	/**
