@@ -6,7 +6,7 @@ declare(strict_types=1);
  * ConfigurationFlowTransfer Tests
  *
  * Unit tests for the Flow component of the JSON config bundle: importFlow()
- * and its helpers (the flow import branch, flowGraphUnchanged(), ensureFlowIsDraft(),
+ * and its helpers (flowToMutate(), flowGraphUnchanged(), ensureFlowIsDraft(),
  * publishImportedFlow()), and exportFlows().
  *
  * @category Tests
