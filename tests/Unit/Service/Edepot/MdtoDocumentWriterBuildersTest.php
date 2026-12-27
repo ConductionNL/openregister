@@ -82,7 +82,7 @@ final class MdtoDocumentWriterBuildersTest extends TestCase {
 	 * @return void
 	 */
 	public function testBegripWithCode(): void {
-		$this->writer->begrip(parent: $this->content, name: 'classificatie', begrip: new MdtoBegrip(label: 'Vergunning', list: 'Selectielijst 2020', code: '1.1'));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $this->content, name: 'classificatie'), begrip: new MdtoBegrip(label: 'Vergunning', list: 'Selectielijst 2020', code: '1.1'));
 
 		$xpath = $this->xpath();
 		$this->assertSame(['begripLabel' => 'Vergunning', 'begripCode' => '1.1', 'begripBegrippenlijst' => 'Selectielijst 2020'], $this->children(element: $this->first(xpath: $xpath, query: '//mdto:classificatie')));
@@ -95,8 +95,8 @@ final class MdtoDocumentWriterBuildersTest extends TestCase {
 	 * @return void
 	 */
 	public function testBegripWithoutCode(): void {
-		$this->writer->begrip(parent: $this->content, name: 'a', begrip: new MdtoBegrip(label: 'L', list: 'Lijst'));
-		$this->writer->begrip(parent: $this->content, name: 'b', begrip: new MdtoBegrip(label: 'L', list: 'Lijst', code: ''));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $this->content, name: 'a'), begrip: new MdtoBegrip(label: 'L', list: 'Lijst'));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $this->content, name: 'b'), begrip: new MdtoBegrip(label: 'L', list: 'Lijst', code: ''));
 
 		$this->assertSame(0, (int) $this->xpath()->evaluate('count(//mdto:begripCode)'));
 		$this->assertSame(2, (int) $this->xpath()->evaluate('count(//mdto:begripLabel)'));
@@ -108,9 +108,9 @@ final class MdtoDocumentWriterBuildersTest extends TestCase {
 	 * @return void
 	 */
 	public function testVerwijzingIdentifiesOnlyWithKenmerkAndBron(): void {
-		$this->writer->verwijzing(parent: $this->content, name: 'full', verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '0363', bron: 'CBS'));
-		$this->writer->verwijzing(parent: $this->content, name: 'noBron', verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '0363'));
-		$this->writer->verwijzing(parent: $this->content, name: 'emptyKenmerk', verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '', bron: 'CBS'));
+		$this->writer->fillVerwijzing(element: $this->writer->element(parent: $this->content, name: 'full'), verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '0363', bron: 'CBS'));
+		$this->writer->fillVerwijzing(element: $this->writer->element(parent: $this->content, name: 'noBron'), verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '0363'));
+		$this->writer->fillVerwijzing(element: $this->writer->element(parent: $this->content, name: 'emptyKenmerk'), verwijzing: new MdtoVerwijzing(naam: 'Gemeente', kenmerk: '', bron: 'CBS'));
 
 		$xpath = $this->xpath();
 		$this->assertSame('0363', $xpath->evaluate('string(//mdto:full/mdto:verwijzingIdentificatie/mdto:identificatieKenmerk)'));
