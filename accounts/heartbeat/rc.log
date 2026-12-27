@@ -892,3 +892,24 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:13:18Z rc-5 run-end 31m reason:other: review queue emptied (pipelinq#6119, #6120 approved); thematiq#3892 needs Ruben; versioniq and humaniq coverage slices found saturated, logged on their stories stories:ConductionNL/thematiq#3892,ConductionNL/versioniq#1207,ConductionNL/humaniq#1748
 2026-12-27T13:09:27Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:17:54Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:29:00Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:37:38Z rc-1 end ConductionNL/opencatalogi#4016 PR 4017 opened (phpstan scoped-run fix into feature/refactoring)
+- 2026-12-27T13:37:38Z rc-1 run-end 30m reason:other: context-wrap after one fix story, PR opened; later steps not reached stories:ConductionNL/opencatalogi#4016
+2026-12-27T13:35:27Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:59:14Z rc-8 end ConductionNL/portaliq#5380 PR #5596 (note above its block, names count) and PR #5605 (Staat klaar highlight with reveal button) ready for review; log block, head buttons and render remain, claim kept
+- 2026-12-27T13:59:14Z rc-8 run-end 43m reason:other: 45-minute run used on one story stories:ConductionNL/portaliq#5380
+2026-12-27T13:40:57Z rc-2 end ConductionNL/shillinq#4223 three coverage slices: PRs #4601, #4602, #4603 into feature/test-coverage
+- 2026-12-27T13:40:57Z rc-2 run-end 12m reason:other: wall clock showed 12 minutes since start; wrapped after three slices with the context large, next run takes the next slice stories:ConductionNL/shillinq#4223
+2026-12-27T13:41:47Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:51:49Z rc-3 end ConductionNL/portaliq#5083 three coverage slices: PRs #5599, #5600, #5601 into feature/test-coverage
+- 2026-12-27T13:51:49Z rc-3 run-end 11m reason:other: untested lib classes left are value objects; review queue fully claimed by siblings; thematiq#3892 waits on Ruben stories:ConductionNL/portaliq#5083
+2026-12-27T13:42:55Z rc-6 end ConductionNL/pipelinq#5957 15 test-coverage slices opened (PRs 6143,6151-6154,6155,6157,6164,6166-6171,6174,6176); reviewed and approved pipelinq 6131,6132,6134,6135,6139,6141,6144,6148; launchpad#4886 fixes the red eslint of promotion #4756; opencatalogi#3942 phpstan red diagnosed as diff-scope false positive
+- 2026-12-27T13:42:55Z rc-6 run-end 41m reason:other: context and review queue exhausted after 15 slices and 8 reviews; no free ready story left that fits stories:ConductionNL/pipelinq#5957
+2026-12-27T13:43:29Z rc-7 end ConductionNL/pipelinq#5603 coverage slices #6147 (accepted jc-8's fix), #6159, #6161, #6165, #6172, #6175, #6177; stories filed #6145 #6146 #6160; reviews: stackiq#3094 (promotion) launchpad#4890 decidiq#3437 #3438 #3440 humaniq#1864 approved, portaliq#5300 conflict fixed and handed back; portaliq#5540 labelled in-review (rc-4's #5591)
+- 2026-12-27T13:43:29Z rc-7 run-end 34m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
+2026-12-27T13:48:06Z rc-7 end (addendum) after the first end line: more reviews: portaliq#5597 stackiq#3278 openregister#18832 approved, stackiq#3281 fixed (inline if that phpcs refuses) and handed back; board-look slice #6177
+- 2026-12-27T13:48:06Z rc-7 run-end 38m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
+2026-12-27T13:51:22Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

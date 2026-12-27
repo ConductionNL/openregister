@@ -870,3 +870,17 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T13:15:54Z jc-7 end ConductionNL/portaliq#5104 accepted openregister#17951 #17963; closed humaniq#1842 (merged #1846); portaliq#5104 Q3 decided in #5594; opened filinq#3303, draft PR filinq#3304
 - 2026-12-27T13:15:54Z jc-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/portaliq#5104,ConductionNL/filinq#3303,ConductionNL/humaniq#1842
 2026-12-27T13:24:38Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:54:02Z jc-8 end ConductionNL/pipelinq#6156 PR #6173 ready (retention from request closure); reviews: planninq#1769 FIXED (phpstan red), pipelinq#6143 APPROVE, #6147 FIXED, #6148 APPROVE; pipelinq#6162 for #6158; closed openregister#18411 and #17993 (merged into feature/refactoring)
+- 2026-12-27T13:54:02Z jc-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/pipelinq#6156,ConductionNL/pipelinq#6158,ConductionNL/openregister#18411,ConductionNL/openregister#17993
+2026-12-27T13:40:08Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:40:54Z jc-1 run-end 17m reason:other: a review post was refused by the session safety check; stories:ConductionNL/stackiq#3028
+2026-12-27T13:44:00Z jc-2 end ConductionNL/stackiq#3028 five units split in PR #3282
+- 2026-12-27T13:44:00Z jc-2 run-end 15m reason:context-and-tool-friction stories:ConductionNL/stackiq#3028
+2026-12-27T13:40:08Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:40:54Z jc-1 run-end 17m reason:other: a review post was refused by the session safety check; stories:ConductionNL/stackiq#3028
+2026-12-27T13:46:26Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:54:33Z jc-4 end ConductionNL/integriq#5160 three slice PRs #5528 #5529 #5530 into feature/test-coverage
+- 2026-12-27T13:54:33Z jc-4 run-end 20m reason:other: context kept short, queue empty, three coverage slices done stories:ConductionNL/integriq#5160
+- 2026-12-27T13:49:42Z jc-3 end ConductionNL/pipelinq#5603 slice Social/MeteredRead unit test, PR #6178; approved promotions keepiq#2509, opencatalogi#3942
+- 2026-12-27T13:49:42Z jc-3 run-end 28m reason:other: lean run, remaining classes in pipelinq have no testable code stories:ConductionNL/pipelinq#5603
