@@ -147,9 +147,9 @@ class FlowEngine {
 	/**
 	 * The stream walk a worker pass uses.
 	 *
-	 * @var FlowStreamWalk
+	 * @var FlowStreamPassWalker
 	 */
-	private readonly FlowStreamWalk $streamWalk;
+	private readonly FlowStreamPassWalker $streamWalk;
 
 
 
@@ -180,7 +180,7 @@ class FlowEngine {
 		$this->guards  = new FlowHopGuards(logger: $logger, oversight: $oversight);
 		$this->choice  = new FlowTransitionChoice(services: $services);
 		$this->steps   = new FlowHopDispatch(services: $services, guards: $this->guards);
-		$this->streamWalk = new FlowStreamWalk(
+		$this->streamWalk = new FlowStreamPassWalker(
 			services: $services,
 			routing: $this->routing,
 			guards: $this->guards,

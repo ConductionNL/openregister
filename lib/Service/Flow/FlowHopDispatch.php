@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Runs one hop's step: the attribution frame around it, the oversight check and the dispatch.
  *
- * Shared by the single in-memory walk in FlowEngine and the stream walk in FlowStreamWalk,
+ * Shared by the single in-memory walk in FlowEngine and the stream walk in FlowStreamPassWalker,
  * so both number, check and dispatch a step the same way.
  *
  * @spec openspec/specs/flow-engine/spec.md
