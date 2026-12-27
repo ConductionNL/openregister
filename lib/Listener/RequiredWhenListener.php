@@ -155,8 +155,8 @@ class RequiredWhenListener implements IEventListener {
 				continue;
 			}
 
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-			if ($declaration === null || $declaration->holds(data: $data) === false) {
+			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
+			if ($declaration === null) {
 				continue;
 			}
 
@@ -167,6 +167,24 @@ class RequiredWhenListener implements IEventListener {
 
 		return $refusals;
 	}//end refusalsOf()
+
+	/**
+	 * The property's required-when declaration when its condition holds for the data, else null.
+	 *
+	 * @param array<string, mixed> $property The property definition.
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return RequiredWhenDeclaration|null
+	 */
+	private static function holdingDeclaration(array $property, string $name, array $data): RequiredWhenDeclaration|null {
+		$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+		if ($declaration === null || $declaration->holds(data: $data) === false) {
+			return null;
+		}
+
+		return $declaration;
+	}//end holdingDeclaration()
 
 	/**
 	 * The schema's properties, or none when the object names no schema.
