@@ -967,6 +967,7 @@ Db/RecordTemplate.php,70,Db,Configuration,Configuration/Db/RecordTemplate.php,0,
 Db/RecordTemplateMapper.php,64,Db,Configuration,Configuration/Db/RecordTemplateMapper.php,0,,Configuration
 Db/Register.php,341,Db,Db,Db/Register.php,299,62,Kernel
 Db/RegisterMapper.php,393,Db,Db,Db/RegisterMapper.php,504,20,Core
+Db/RegisterRememberedList.php,,Db,,,,,Core
 Db/RegisterMapperHelper.php,27,Db,Service,Service/Db/RegisterMapperHelper.php,0,,Core
 Db/RegisterMapperInterface.php,26,Db,Service,Service/Db/RegisterMapperInterface.php,1,,Kernel
 Db/RegistrySubscription.php,62,Db,Service,Service/Db/RegistrySubscription.php,0,,Core
