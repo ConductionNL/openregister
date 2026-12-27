@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TalkLink
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
+ * @uses \OCA\OpenRegister\Service\TalkLink\TalkInvitations
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
