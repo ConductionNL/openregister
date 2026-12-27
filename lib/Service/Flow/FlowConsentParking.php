@@ -62,6 +62,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -104,6 +105,24 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * A parking that resolves the delegation service from the container.
+	 *
+	 * Lets a caller outside the delegation area build a parking without naming
+	 * DelegationService itself.
+	 *
+	 * @param FlowRunMapperInterface $runs      Reads and writes runs.
+	 * @param ContainerInterface     $container Resolves DelegationService.
+	 * @param LoggerInterface        $logger    Records releases and failures.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public static function resolved(FlowRunMapperInterface $runs, ContainerInterface $container, LoggerInterface $logger): self {
+		return new self(runs: $runs, delegation: $container->get(DelegationService::class), logger: $logger);
+	}//end resolved()
 
 	/**
 	 * Park a run until `$declaredBy` is allowed to act as `$runAs`.

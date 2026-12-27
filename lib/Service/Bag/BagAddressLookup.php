@@ -85,33 +85,57 @@ final class BagAddressLookup {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public function find(string $postcode, string $number, ?string $letter=null, ?string $addition=null): array {
-		$postcode = self::normalisePostcode(postcode: $postcode);
-		$number   = self::normaliseNumber(number: $number);
-		$letter   = self::normaliseLetter(letter: $letter);
-		$addition = self::normaliseAddition(addition: $addition);
+		$asked = [
+			'postcode' => self::normalisePostcode(postcode: $postcode),
+			'number' => self::normaliseNumber(number: $number),
+			'letter' => self::normaliseLetter(letter: $letter),
+			'addition' => self::normaliseAddition(addition: $addition),
+		];
 
-		$rows = $this->objects->searchObjectsBySlug(
+		$results = self::answersFor(rows: $this->rowsAt(asked: $asked), asked: $asked);
+
+		return ['results' => $results, 'total' => count($results)];
+	}//end find()
+
+	/**
+	 * The stored address rows at the asked postcode and house number, up to the limit.
+	 *
+	 * Read without RBAC or multitenancy: the BAG is public reference data.
+	 *
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked The normalised address asked for.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function rowsAt(array $asked): array {
+		return (array) $this->objects->searchObjectsBySlug(
 			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
-			filters: ['postcode' => $postcode, 'huisnummer' => $number, '_limit' => self::LIMIT],
+			filters: ['postcode' => $asked['postcode'], 'huisnummer' => $asked['number'], '_limit' => self::LIMIT],
 			_rbac: false,
 			_multitenancy: false
 		);
+	}//end rowsAt()
 
-		$asked   = ['postcode' => $postcode, 'number' => $number, 'letter' => $letter, 'addition' => $addition];
+	/**
+	 * The answers for the rows that match the asked letter and addition, in answer order.
+	 *
+	 * @param array<int, mixed>                                                         $rows  The stored rows.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked The normalised address asked for.
+	 *
+	 * @return list<array<string, mixed>> The answers.
+	 */
+	private static function answersFor(array $rows, array $asked): array {
 		$results = [];
-		foreach ((array) $rows as $row) {
+		foreach ($rows as $row) {
 			$address = self::dataOf(row: $row);
-			if (self::matches(address: $address, asked: $asked) === false) {
-				continue;
+			if (self::matches(address: $address, asked: $asked) === true) {
+				$results[] = self::answer(address: $address);
 			}
-
-			$results[] = self::answer(address: $address);
 		}
 
 		usort($results, static fn (array $a, array $b): int => self::compareAnswers(a: $a, b: $b));
 
-		return ['results' => $results, 'total' => count($results)];
-	}//end find()
+		return $results;
+	}//end answersFor()
 
 	/**
 	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
@@ -202,41 +226,41 @@ final class BagAddressLookup {
 			return false;
 		}
 
-		if (self::sameNumber(address: $address, asked: $asked) === false) {
+		if (self::sameStreetNumber(address: $address, asked: $asked) === false) {
 			return false;
 		}
 
-		return self::sameLetterAndAddition(address: $address, asked: $asked);
+		return self::sameSuffix(address: $address, asked: $asked);
 	}//end matches()
 
 	/**
-	 * Whether a stored address has the letter and addition asked for; a null in what was asked matches any.
+	 * Whether an address has the asked postcode and house number.
 	 *
-	 * @param array<string, mixed>                                                     $address The stored address.
-	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
+	 * @param array<string, mixed> $address The stored address.
+	 * @param array<string, mixed> $asked   The normalised ask.
 	 *
 	 * @return bool
 	 */
-	private static function sameLetterAndAddition(array $address, array $asked): bool {
+	private static function sameStreetNumber(array $address, array $asked): bool {
+		return strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) === $asked['postcode']
+			&& (int) ($address['huisnummer'] ?? 0) === $asked['number'];
+	}//end sameStreetNumber()
+
+	/**
+	 * Whether an address has the asked house letter and addition; one the ask leaves out matches any.
+	 *
+	 * @param array<string, mixed> $address The stored address.
+	 * @param array<string, mixed> $asked   The normalised ask.
+	 *
+	 * @return bool
+	 */
+	private static function sameSuffix(array $address, array $asked): bool {
 		if ($asked['letter'] !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $asked['letter']) {
 			return false;
 		}
 
 		return $asked['addition'] === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $asked['addition'];
-	}//end sameLetterAndAddition()
-
-	/**
-	 * Whether a stored address has the postcode and house number asked for.
-	 *
-	 * @param array<string, mixed>                                                     $address The stored address.
-	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
-	 *
-	 * @return bool
-	 */
-	private static function sameNumber(array $address, array $asked): bool {
-		return strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) === $asked['postcode']
-			&& (int) ($address['huisnummer'] ?? 0) === $asked['number'];
-	}//end sameNumber()
+	}//end sameSuffix()
 
 	/**
 	 * An address as the lookup answers it.

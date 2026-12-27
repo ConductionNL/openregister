@@ -209,11 +209,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 	public function definition(): array {
 		return [
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -259,11 +255,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 			'id' => $this->id,
 			'uuid' => $this->uuid,
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -273,4 +265,17 @@ class QualityAudit extends Entity implements JsonSerializable {
 			'updated' => $this->updated?->format('c'),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The population the audit checks: its register, schema and filters.
+	 *
+	 * @return array{register: string|null, schema: string|null, filters: array<string, mixed>}
+	 */
+	private function population(): array {
+		return [
+			'register' => $this->registerRef,
+			'schema' => $this->schemaRef,
+			'filters' => ($this->filters ?? []),
+		];
+	}//end population()
 }//end class

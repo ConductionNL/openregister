@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Import\NocoDbApiClient;
 use OCA\OpenRegister\Service\Import\NocoDbApiReader;
 use OCA\OpenRegister\Service\Import\NocoDbSession;
 use OCP\Http\Client\IClient;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NocoDbApiReader::class)]
+#[UsesClass(NocoDbApiClient::class)]
 #[UsesClass(NocoDbSession::class)]
 final class NocoDbApiReaderTest extends TestCase {
 

@@ -169,15 +169,11 @@ class ConditionMatcher implements ConditionMatcherInterface {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
-			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
-			if (NestedMatchPath::isNested(key: (string)$property) === false) {
-				$objectValue = NestedMatchPath::unwrapRelation(value: $objectValue);
-			}
-
-			if (NestedMatchPath::isNested(key: (string)$property) === true) {
-				$objectValue = NestedMatchPath::containable(value: $objectValue, condition: $value);
-			}
+			$objectValue = self::comparable(
+				objectValue: $this->getObjectValue(object: $object, property: (string)$property),
+				property: (string)$property,
+				value: $value
+			);
 
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
@@ -186,6 +182,25 @@ class ConditionMatcher implements ConditionMatcherInterface {
 
 		return true;
 	}//end objectMatchesConditions()
+
+	/**
+	 * The object's value in the form a condition compares against.
+	 *
+	 * A nested path reads the stored JSON as the list query does, never an unwrapped relation.
+	 *
+	 * @param mixed  $objectValue The object's value.
+	 * @param string $property    The condition's property path.
+	 * @param mixed  $value       The condition.
+	 *
+	 * @return mixed
+	 */
+	private static function comparable(mixed $objectValue, string $property, mixed $value): mixed {
+		if (NestedMatchPath::isNested(key: $property) === true) {
+			return NestedMatchPath::containable(value: $objectValue, condition: $value);
+		}
+
+		return NestedMatchPath::unwrapRelation(value: $objectValue);
+	}//end comparable()
 
 	/**
 	 * Whether a match clause names record metadata that no record carries, or a

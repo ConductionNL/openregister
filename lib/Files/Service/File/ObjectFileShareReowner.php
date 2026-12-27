@@ -60,22 +60,35 @@ class ObjectFileShareReowner {
 	public function reown(array $fileIds, string $owner): int {
 		$count = 0;
 		foreach (array_chunk($fileIds, 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('share')
-				->set('uid_owner', $qb->createNamedParameter($owner))
-				// Nextcloud hides a link share whose initiator cannot reach the file (live: 404), so the initiator moves too.
-				->set('uid_initiator', $qb->createNamedParameter($owner))
-				->where($qb->expr()->in('file_source', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
-				->andWhere($qb->expr()->neq('uid_owner', $qb->createNamedParameter($owner)))
-				->andWhere(
-					$qb->expr()->orX(
-						$qb->expr()->isNull('share_with'),
-						$qb->expr()->neq('share_with', $qb->createNamedParameter($owner))
-					)
-				);
-			$count += $qb->executeStatement();
+			$count += $this->reownChunk(fileIds: $chunk, owner: $owner);
 		}
 
 		return $count;
 	}//end reown()
+
+	/**
+	 * Re-own the shares of at most 500 files in one statement.
+	 *
+	 * @param array<int, int> $fileIds The moved files.
+	 * @param string          $owner   The account that now holds them.
+	 *
+	 * @return int How many shares were re-owned.
+	 */
+	private function reownChunk(array $fileIds, string $owner): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('share')
+			->set('uid_owner', $qb->createNamedParameter($owner))
+			// Nextcloud hides a link share whose initiator cannot reach the file (live: 404), so the initiator moves too.
+			->set('uid_initiator', $qb->createNamedParameter($owner))
+			->where($qb->expr()->in('file_source', $qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->neq('uid_owner', $qb->createNamedParameter($owner)))
+			->andWhere(
+				$qb->expr()->orX(
+					$qb->expr()->isNull('share_with'),
+					$qb->expr()->neq('share_with', $qb->createNamedParameter($owner))
+				)
+			);
+
+		return $qb->executeStatement();
+	}//end reownChunk()
 }//end class

@@ -120,22 +120,27 @@ final class DetectorVersionHistory {
 				continue;
 			}
 
-			$all[$backend] = array_values(array_filter($entries, self::isEntry(...)));
+			$all[$backend] = self::wellFormed(entries: $entries);
 		}
 
 		return $all;
 	}//end all()
 
 	/**
-	 * Whether a stored value is a well-formed entry: a record and the moment it was first seen.
+	 * The entries of one backend that hold a record and the moment it was first seen; others are dropped.
 	 *
-	 * @param mixed $entry The stored value.
+	 * @param array<mixed> $entries The stored entries.
 	 *
-	 * @return bool
+	 * @return array<int, array{record: array<string, mixed>, firstSeen: string}>
 	 */
-	private static function isEntry(mixed $entry): bool {
-		return is_array($entry) === true
-			&& is_array($entry['record'] ?? null) === true
-			&& is_string($entry['firstSeen'] ?? null) === true;
-	}//end isEntry()
+	private static function wellFormed(array $entries): array {
+		return array_values(
+			array_filter(
+				$entries,
+				static fn (mixed $entry): bool => is_array($entry) === true
+					&& is_array($entry['record'] ?? null) === true
+					&& is_string($entry['firstSeen'] ?? null) === true
+			)
+		);
+	}//end wellFormed()
 }//end class

@@ -72,10 +72,10 @@ class CalendarDependency {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingCalendarService $calendars The one resolver, which armed the timers.
+	 * @param WorkingCalendarServiceInterface $calendars The one resolver, which armed the timers.
 	 */
 	public function __construct(
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 	) {
 	}//end __construct()
 
