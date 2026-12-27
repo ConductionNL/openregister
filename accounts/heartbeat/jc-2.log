@@ -363,3 +363,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T19:35:42Z jc-2 run-end 25m reason:other: one slice built, tools slow, no PHPUnit vendor stories:ConductionNL/openregister#16964,ConductionNL/portaliq#5295
 2026-12-27T04:31:21Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T09:32:11Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:37:52Z jc-2 end ConductionNL/pipelinq#5603 slice QuoteLineAmounts test, PR pipelinq#6049 into feature/test-coverage
+2026-12-27T09:37:52Z jc-2 run-end 15m reason:other: context spent on promotion checks (3 promo PRs have new red, not approved), BRP baseline finding (trait reads), one coverage slice stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5603
