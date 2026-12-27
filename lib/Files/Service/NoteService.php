@@ -307,7 +307,8 @@ class NoteService implements NoteServiceInterface {
 				actorType: trim($author->type),
 				actorId: trim($author->id),
 				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment)
+				audienceGroups: $this->readAudience(comment: $comment),
+				message: $draft->message
 			)
 		);
 

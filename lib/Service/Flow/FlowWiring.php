@@ -81,7 +81,6 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface
 use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
-use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
@@ -116,7 +115,6 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartySearchInterface;
 use OCA\OpenRegister\Service\Party\PartySearchService;
-use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
 use OCA\OpenRegister\Service\SequenceService;
 use OCA\OpenRegister\Service\SequenceServiceInterface;
@@ -124,10 +122,7 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
-use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
-use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
-use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaInterface;
@@ -135,8 +130,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
@@ -144,14 +137,10 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  *
  * FlowRegistrar keeps the public entry points and delegates each of them here.
  *
- * Registers the flow run guards, the shared run context, the loop step dispatcher,
- * the lifecycle's answer to property-level access, the store of the flows
- * compiled from application schedules, the object date events the platform
- * calendar reads, the party indicators' answer to file publishing, the
- * lifecycle's request state and the task services that are built by hand.
- * compiled from application schedules, the party indicators' answer to file
- * publishing, the lifecycle's request state, the task services that are
- * built by hand and the flow link service.
+ * Registers the interface bindings of the Processes area and the lifecycle's
+ * answer to property-level access. The flow run guards, the shared run context
+ * and the loop step dispatcher are registered by FlowRunWiring; the lifecycle's
+ * request state and the task services built by hand by FlowTaskWiring.
  *
  * Application::register() calls register() once.
  */
@@ -248,133 +237,15 @@ final class FlowWiring {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		self::registerRunAuthorization(context: $context);
-		self::registerRunnableGuard(context: $context);
-		self::registerRunContext(context: $context);
-		self::registerStepDispatcher(context: $context);
+		FlowRunWiring::register(context: $context);
 		self::registerFieldRulesSource(context: $context);
 		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
-		self::registerLifecycleState(context: $context);
-		self::registerTaskServices(context: $context);
+		FlowTaskWiring::register(context: $context);
 
 		// The flow tasks the searcher would see in their inbox (flow-task-search-provider).
 		$context->registerSearchProvider(FlowTasksProvider::class);
 	}//end register()
-
-	/**
-	 * Register the run authorization explicitly, so a container that cannot build it fails loudly.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerRunAuthorization(IRegistrationContext $context): void {
-		// 🔴 THE RUN AUTHORIZATION IS REGISTERED EXPLICITLY, because its
-		// failure mode is total. `FlowService` takes it as a NULLABLE argument
-		// and an absent one is UNDECIDABLE, which refuses every run — correct
-		// for a security control, and an outage if the container quietly
-		// declined to build it. A named registration turns that into a loud
-		// container error instead of a fleet of refusals nobody can explain
-		// (change `flow-runs-honour-their-declaration`).
-		$context->registerService(
-			FlowRunAuthorization::class,
-			static function ($c) {
-				return new FlowRunAuthorization(
-					access: $c->get(\OCA\OpenRegister\Service\Flow\FlowAccess::class),
-				);
-			}
-		);
-	}//end registerRunAuthorization()
-
-	/**
-	 * Register the run and edit guard explicitly, so a container that cannot build it fails loudly.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerRunnableGuard(IRegistrationContext $context): void {
-		// 🔴 THE RUN AND EDIT GUARD IS REGISTERED EXPLICITLY, for the reason
-		// directly above. Both of its collaborators are nullable and both
-		// absences fail CLOSED, so a container that quietly declined to build
-		// one of them would refuse every run and every test run with no error
-		// anywhere saying why. A named registration turns that into a loud
-		// container error instead.
-		$context->registerService(
-			FlowRunnableGuard::class,
-			static function ($c) {
-				return new FlowRunnableGuard(
-					flows: $c->get(\OCA\OpenRegister\Service\Flow\FlowService::class),
-					access: $c->get(\OCA\OpenRegister\Service\Flow\FlowAccess::class),
-				);
-			}
-		);
-	}//end registerRunnableGuard()
-
-	/**
-	 * Register the flow-attribution stack as one shared instance.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerRunContext(IRegistrationContext $context): void {
-		// The ambient flow-attribution stack MUST be shared. Nextcloud's
-		// container builds an auto-wired class fresh at every injection point,
-		// so without this registration the engine would push frames onto one
-		// instance and the audit mapper would read an empty stack on another —
-		// attributing nothing at all, silently and with no error anywhere.
-		$context->registerService(
-			FlowRunContext::class,
-			function () {
-				return new FlowRunContext();
-			}
-		);
-	}//end registerRunContext()
-
-	/**
-	 * Bind the loop node's step dispatcher to a factory.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerStepDispatcher(IRegistrationContext $context): void {
-		// The loop node's step dispatcher. `IterateNode` resolves the INTERFACE
-		// — correctly, it should not know which dispatcher runs its body — but
-		// nothing ever bound it, and an interface cannot be instantiated. So
-		// every repeat step failed the moment it executed:
-		//
-		// > Could not resolve …\FlowStepDispatcher! Class can not be instantiated
-		//
-		// The node validated, appeared in the palette and drew on the canvas
-		// throughout, which is why this survived: nothing short of RUNNING a
-		// flow that contains one can see it, and no flow on the instance did.
-		// Registered as an explicit FACTORY, not an alias. An alias makes the
-		// container autowire RegistryStepDispatcher, and its second parameter is
-		// a FlowRunGuard whose own constructor takes a `string $runUuid` — which
-		// the container cannot invent. Autowiring it therefore died with
-		// "Could not resolve runUuid!" on the first repeat step that ran, and a
-		// nullable default does not help: the container resolves a typed
-		// parameter before it considers the default.
-		//
-		// The guard is per-RUN state and cannot come from the container at all.
-		// A container-built dispatcher gets none, and picks one up from the run
-		// context at dispatch time instead.
-		$context->registerService(
-			\OCA\OpenRegister\Service\Flow\FlowStepDispatcher::class,
-			static function ($c) {
-				return new RegistryStepDispatcher(
-					registry: $c->get(\OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface::class),
-					// The acting-identity scope IS container state, unlike the
-					// guard: a loop's body steps must scope a contributed node
-					// to the run's runAs exactly as top-level steps do.
-					scope: $c->get(\OCA\OpenRegister\Service\Flow\FlowRunAsScope::class)
-				);
-			}
-		);
-	}//end registerStepDispatcher()
 
 	/**
 	 * Answer property-level access's field rules port with the lifecycle state resolver.
@@ -389,169 +260,4 @@ final class FlowWiring {
 		(new DirectServiceAliases())->alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
 	}//end registerFieldRulesSource()
 
-	/**
-	 * Register the lifecycle's request state: the named-transition context and the automatic-transition pass.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
-	 */
-	private static function registerLifecycleState(IRegistrationContext $context): void {
-		// The named-transition context MUST be shared, like every piece of
-		// request state: TransitionEngine declares the action on one instance and the
-		// lifecycle listeners read it on another. Unshared, every named call
-		// would silently fall back to matching by from/to value.
-		$context->registerService(
-			LifecycleActionContext::class,
-			function () {
-				return new LifecycleActionContext();
-			}
-		);
-
-		// The automatic-transition pass MUST be shared, and for a sharper
-		// reason: it IS the request's state. The listener records
-		// into it, ObjectService and TransitionEngine open and close boundaries
-		// on it, and the drain reads the lineage the boundary counted. Auto-
-		// wired fresh at each injection point, every one of those would hold its
-		// own counter: nothing would ever reach depth zero with a record in it,
-		// so no automatic transition would ever fire, silently and with no
-		// error anywhere.
-		$context->registerService(AutoTransitionPass::class, self::buildAutoTransitionPass(...));
-	}//end registerLifecycleState()
-
-	/**
-	 * Register the task services that are built by hand.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
-	 */
-	private static function registerTaskServices(IRegistrationContext $context): void {
-		// The task inbox and the portal party resolver read the object store
-		// through AbstractObjectMapper, which the autowirer cannot build (it is
-		// abstract) and would silently default to null: an inbox row without
-		// subject context, and a portal task that can match nobody. Both are
-		// wired to the MagicMapper explicitly for that reason.
-		$context->registerService(TaskInboxService::class, self::buildTaskInboxService(...));
-
-		$context->registerService(
-			PortalPartyResolver::class,
-			function (ContainerInterface $container) {
-				return new PortalPartyResolver(
-					objects: $container->get(ObjectReaderInterface::class)
-				);
-			}
-		);
-
-		$context->registerService(TaskService::class, self::buildTaskService(...));
-	}//end registerTaskServices()
-
-	/**
-	 * Build the AutoTransitionPass service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return AutoTransitionPass
-	 */
-	private static function buildAutoTransitionPass(ContainerInterface $container): AutoTransitionPass {
-			return new AutoTransitionPass(
-				runner: $container->get(AutoTransitionRunner::class),
-				logger: $container->get(LoggerInterface::class)
-			);
-	}//end buildAutoTransitionPass()
-
-	/**
-	 * Build the TaskInboxService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxService
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private static function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
-			return new TaskInboxService(
-				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				subjects: self::buildTaskInboxSubjects(container: $container),
-				flags: self::buildTaskInboxRowFlags(container: $container)
-			);
-	}//end buildTaskInboxService()
-
-	/**
-	 * Build where the inbox reads a row's subject context and delivery state from.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxSubjectSources
-	 */
-	private static function buildTaskInboxSubjects(ContainerInterface $container): TaskInboxSubjectSources {
-			return new TaskInboxSubjectSources(
-				objects: $container->get(ObjectReaderInterface::class),
-				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
-				// Reads a located task's subject from its own table instead
-				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)
-			);
-	}//end buildTaskInboxSubjects()
-
-	/**
-	 * Build what answers the derived flags of an inbox row.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskInboxRowFlags
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 *       (the blocker mapper answers the derived `blocked` flag of each row)
-	 */
-	private static function buildTaskInboxRowFlags(ContainerInterface $container): TaskInboxRowFlags {
-			return new TaskInboxRowFlags(
-				// Answers which blockers are still open, for the derived
-				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
-				// Without it every row read blocked: false.
-				blockers: $container->get(\OCA\OpenRegister\Db\TaskBlockerMapperInterface::class),
-				// The per-row `can` list (record-tasks-tab D-4), asked of the
-				// same authorization service every verb's endpoint asks.
-				verbs: $container->get(\OCA\OpenRegister\Service\Task\TaskVerbList::class),
-				// Marks rows whose user assignee is away (assigneeAbsent,
-				// absentUntil), tasks-delegation-and-substitution task 3.4.
-				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
-			);
-	}//end buildTaskInboxRowFlags()
-
-	/**
-	 * Build the TaskService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return TaskService
-	 */
-	private static function buildTaskService(ContainerInterface $container): TaskService {
-			// The write-back gate is resolved lazily and best-effort: without
-			// it a PROJECTED VTODO's update is refused (fail closed), and
-			// standalone VTODOs are unaffected either way.
-			$gate = null;
-			try {
-				$gate = $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
-			} catch (\Throwable $e) {
-				$container->get('Psr\Log\LoggerInterface')->debug(
-					'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
-				);
-			}
-
-			return new TaskService(
-				calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
-				userSession: $container->get('OCP\IUserSession'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				urlGenerator: $container->get('OCP\IURLGenerator'),
-				gate: $gate,
-				userManager: $container->get('OCP\IUserManager')
-			);
-	}//end buildTaskService()
 }//end class

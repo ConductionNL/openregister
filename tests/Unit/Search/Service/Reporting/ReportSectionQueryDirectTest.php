@@ -90,7 +90,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
 	/**
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
 	public function testAGroupedSectionMayCountDistinctValuesPerGroup(): void {
 		$data = $this->query(['groups' => [['key' => 'u1', 'value' => 1], ['key' => 'u2', 'value' => 3]]])->data(
@@ -263,6 +263,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 		$this->assertSame([['key' => 'c', 'value' => 0], ['key' => 'a', 'value' => 3], ['key' => 'b', 'value' => 4]], $data['groups']);
 		$this->assertSame([['key' => '2026-01', 'value' => 6], ['key' => '2026-02', 'value' => 1]], $data['pivot']['columnTotals']);
+		$this->assertSame(expected: ['type', '2026-01', '2026-02', 'Total'], actual: $data['table']['columns']);
+		$this->assertSame(expected: [['c', 0, 0, 0], ['a', 2, 1, 3], ['b', 4, 0, 4], ['Total', 6, 1, null]], actual: $data['table']['rows']);
 	}//end testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn()
 
 	/**
