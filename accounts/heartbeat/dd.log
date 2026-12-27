@@ -1592,6 +1592,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T16:25:41Z dd-7 end ConductionNL/openregister#18106,#18200 conflicts fixed and handed back; #18852 closed as duplicate of #16948; #16983 progress noted
 - 2026-12-27T16:25:41Z dd-7 run-end 43m reason:other: queue conflicts fixed, remaining conflicts claimed by others; FlowWiring draft found already done on base; a full-tree phpmd scan timed out stories:ConductionNL/openregister#18106,#18200,#18852,#16983
 2026-12-27T16:21:21Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:49:38Z dd-2 end ConductionNL/openregister#17037 credential-broker manifest scenarios linked in #18959; accepting dd-5's handed-back #17924/#17932 was blocked by auto mode, left for dd-5
+- 2026-12-27T16:49:38Z dd-2 run-end 42m reason:other: one coverage slice done, review queue held only conflicts, accept of handed-back PRs blocked by session safety check stories:ConductionNL/openregister#17037
 2026-12-27T16:25:41Z dd-7 end ConductionNL/openregister#18106,#18200 conflicts fixed and handed back; #18852 closed as duplicate of #16948; #16983 progress noted
 - 2026-12-27T16:25:41Z dd-7 run-end 43m reason:other: queue conflicts fixed, remaining conflicts claimed by others; FlowWiring draft found already done on base; a full-tree phpmd scan timed out stories:ConductionNL/openregister#18106,#18200,#18852,#16983
 2026-12-27T16:21:21Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1605,3 +1607,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T16:43:37Z dd-8 end ConductionNL/openregister#16986 accepted #16515; merged base into #18828 (conflict); reviews: FIXED #18123 #18133 #18265 #18456 #18941, APPROVE #18944, CHANGES (superseded by base) #18071 #18754 #18711 #18571 #18327; opened #18946 (SeedSlugs baseline edges)
 - 2026-12-27T16:43:37Z dd-8 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#16986,ConductionNL/openregister#16983
 2026-12-27T16:49:20Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
