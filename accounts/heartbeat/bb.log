@@ -720,3 +720,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:30:05Z bb-2 end ConductionNL/pipelinq#5946 two baseline slice PRs (#6060, #6064); ConductionNL/integriq#5160 three coverage slice PRs (#5502, #5504, #5505); 15 reviews posted (all APPROVE)
 - 2026-12-27T10:30:05Z bb-2 run-end 39m reason:context-full-or-time-used stories:ConductionNL/pipelinq#5946,ConductionNL/integriq#5160
+2026-12-27T10:57:27Z bb-7 end ConductionNL/buildiq#2604 draft PR #2705: app-chrome foldout test fixed; most failures were the first-run wizard (.github#1277); flow-binding test still open
+- 2026-12-27T10:57:27Z bb-7 run-end 32m reason:other: about 45 minutes used, story continues next run stories:ConductionNL/portaliq#5269,ConductionNL/buildiq#2604
