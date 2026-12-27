@@ -187,15 +187,9 @@ class Consumer extends Entity implements JsonSerializable {
 	 * @return self Returns the hydrated Consumer entity
 	 */
 	public function hydrate(array $object): self {
-		$jsonFields = $this->getJsonFields();
-
 		foreach ($object as $key => $value) {
 			if (HydrationKey::admits(entity: $this, key: $key) === false) {
 				continue;
-			}
-
-			if (in_array(needle: $key, haystack: $jsonFields) === true && $value === []) {
-				$value = [];
 			}
 
 			$method = 'set' . ucfirst(string: $key);

@@ -325,7 +325,7 @@ final class ObjectWriteOwner {
 
 		$item->ownerChanged = $this->ownership->assignOwner(
 			target: $target,
-			handoff: new OwnerHandoff(newOwner: $item->owner, quietForCaller: $item->ownerFromRunIdentity)
+			handoff: new OwnerHandoff(newOwner: $item->owner, callerNotice: $item->callerNotice())
 		);
 
 		return $target->object;

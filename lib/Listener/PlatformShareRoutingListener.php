@@ -139,17 +139,10 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return;
 		}
 
-		$share = $event->getShare();
 		try {
-			$object = $this->shareObjects->objectOf(share: $share);
+			$object = $this->shareObjects->objectOf(share: $event->getShare());
 		} catch (Throwable $e) {
-			// Fail closed: when we cannot tell whether the folder belongs to an
-			// object, the share is refused rather than created ungated.
-			$this->logger->warning(
-				message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$this->refuse(event: $event, reason: self::NOT_OFFERED);
+			$this->refuseUnknown(event: $event, error: $e);
 			return;
 		}
 
@@ -159,6 +152,25 @@ final class PlatformShareRoutingListener implements IEventListener {
 
 		$this->refuseWhenRefused(event: $event, object: $object);
 	}//end handle()
+
+	/**
+	 * Refuse a share whose folder cannot be told apart from an object's, and log why.
+	 *
+	 * Fail closed: when we cannot tell whether the folder belongs to an
+	 * object, the share is refused rather than created ungated.
+	 *
+	 * @param BeforeShareCreatedEvent $event The share about to be created.
+	 * @param Throwable               $error Why the folder's object could not be read.
+	 *
+	 * @return void
+	 */
+	private function refuseUnknown(BeforeShareCreatedEvent $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$this->refuse(event: $event, reason: self::NOT_OFFERED);
+	}//end refuseUnknown()
 
 	/**
 	 * Refuses the share when the object's sharing rules refuse it.
