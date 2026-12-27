@@ -96,6 +96,41 @@ class ShapesSource
 	}//end fromUrl()
 
 	/**
+	 * Fetch the source document of an attached slice again, for a refresh.
+	 *
+	 * @param array<string, mixed> $slice The attached slice.
+	 *
+	 * @return ShapesDocument The document with its source.
+	 *
+	 * @throws ShaclConfigurationException shapes_no_source_url when the slice came from no URL.
+	 * @throws SchemaFetchException unsafe_url, provider_unreachable or document_too_large.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function forRefresh(array $slice): ShapesDocument {
+		$source = ($slice['source'] ?? []);
+		if (is_array($source) === false || is_string($source['url'] ?? null) === false || $source['url'] === '') {
+			throw new ShaclConfigurationException(
+				errorCode: 'shapes_no_source_url',
+				message: 'This shapes slice was not attached from a URL, so it cannot be refreshed; attach the new file instead.',
+				detail: ['shape' => ($slice['uuid'] ?? null)]
+			);
+		}
+
+		$providerId = null;
+		if (($source['kind'] ?? null) === 'provider' && is_string($source['provider'] ?? null) === true) {
+			$providerId = $source['provider'];
+		}
+
+		$reference = null;
+		if (is_string($source['reference'] ?? null) === true) {
+			$reference = $source['reference'];
+		}
+
+		return $this->fromUrl(url: $source['url'], providerId: $providerId, reference: $reference);
+	}//end forRefresh()
+
+	/**
 	 * The URL of a provider's shapes file, for a provider that publishes one.
 	 *
 	 * @param string $providerId The provider.

@@ -126,6 +126,37 @@ class ShapesSourceTest extends TestCase
 	}//end testAnUnknownProviderIsRefused()
 
 	/**
+	 * A refresh fetches the slice's own URL through its own provider.
+	 *
+	 * @return void
+	 */
+	public function testARefreshFetchesTheSlicesSourceAgain(): void {
+		$slice = ['uuid' => 'a', 'source' => ['kind' => 'provider', 'provider' => 'ggm', 'reference' => 'v3.0.0#Nummeraanduiding', 'url' => self::GGM_URL]];
+
+		$document = $this->source()->forRefresh(slice: $slice);
+
+		$this->assertSame('ggm', $this->fetchedThrough[self::GGM_URL]->id);
+		$this->assertSame('v3.0.0#Nummeraanduiding', $document->source['reference']);
+	}//end testARefreshFetchesTheSlicesSourceAgain()
+
+	/**
+	 * A slice that came from an upload has no URL to refresh from.
+	 *
+	 * @return void
+	 */
+	public function testASliceWithoutAUrlCannotBeRefreshed(): void {
+		try {
+			$this->source()->forRefresh(slice: ['uuid' => 'b', 'source' => ['kind' => 'upload']]);
+			$this->fail('A slice without a URL was refreshed.');
+		} catch (ShaclConfigurationException $refusal) {
+			$this->assertSame('shapes_no_source_url', $refusal->getErrorCode());
+			$this->assertSame(['shape' => 'b'], $refusal->getDetail());
+		}
+
+		$this->assertSame([], $this->fetchedThrough);
+	}//end testASliceWithoutAUrlCannotBeRefreshed()
+
+	/**
 	 * The GGM provider names its release's shapes file; a provider without one names none.
 	 *
 	 * @return void
