@@ -1182,3 +1182,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T17:44:54Z cx-7 note: correction to the end line above: 10 reviews in total, 8 approved and 2 fixed and handed back
 2026-12-27T17:47:25Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:54:19Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:28:18Z cx-4 end ConductionNL/openregister#16986 slice PR #19072 (Translation no longer exposed); reviews approved #19019 #19021 #19023 #19025 #19026
+- 2026-12-27T18:28:18Z cx-4 run-end 42m reason:other: 45-minute run used (5 reviews, one slice built and opened) stories:ConductionNL/openregister#16986
