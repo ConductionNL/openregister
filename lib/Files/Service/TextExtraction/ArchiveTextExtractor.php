@@ -152,6 +152,18 @@ class ArchiveTextExtractor {
 			return new ArchiveExtraction(archiveType: $mimeType, supported: false);
 		}
 
+		return $this->extractZip(file: $file, mimeType: $mimeType);
+	}//end extractFile()
+
+	/**
+	 * The member texts of a zip file, read from a local copy that is removed afterwards.
+	 *
+	 * @param File   $file     The zip archive.
+	 * @param string $mimeType Its mime type.
+	 *
+	 * @return ArchiveExtraction The member texts and what could not be read.
+	 */
+	private function extractZip(File $file, string $mimeType): ArchiveExtraction {
 		$path = tempnam(sys_get_temp_dir(), 'or-archive-');
 		if ($path === false) {
 			return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
@@ -167,7 +179,7 @@ class ArchiveTextExtractor {
 			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
 			unlink($path);
 		}
-	}//end extractFile()
+	}//end extractZip()
 
 	/**
 	 * Copy a Nextcloud file's content to a local path.

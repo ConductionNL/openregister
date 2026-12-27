@@ -68,18 +68,32 @@ final class ObjectReadRateLimit {
 		}
 
 		try {
-			$this->limiter->registerUserRequest(
-				ObjectsController::class . '::index',
-				$limit->getLimit(),
-				$limit->getPeriod(),
-				$this->user
-			);
+			$this->countRequest(limit: $limit, user: $this->user);
 		} catch (IRateLimitExceededException $e) {
 			return new JSONResponse(data: ['message' => 'Rate limit exceeded'], statusCode: Http::STATUS_TOO_MANY_REQUESTS);
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Count the read against the user's limit of ObjectsController::index().
+	 *
+	 * @param UserRateLimit $limit The declared limit.
+	 * @param IUser         $user  The signed-in user.
+	 *
+	 * @return void
+	 *
+	 * @throws IRateLimitExceededException When the user is over the limit.
+	 */
+	private function countRequest(UserRateLimit $limit, IUser $user): void {
+		$this->limiter->registerUserRequest(
+			ObjectsController::class . '::index',
+			$limit->getLimit(),
+			$limit->getPeriod(),
+			$user
+		);
+	}//end countRequest()
 
 	/**
 	 * The user rate limit ObjectsController::index() declares, or null.

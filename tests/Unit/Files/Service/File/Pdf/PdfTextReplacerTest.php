@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeter;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
 use OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf;
@@ -495,7 +496,7 @@ class PdfTextReplacerTest extends TestCase {
 			->method('isTagged')
 			->willReturn(false);
 
-		$replacer = new PdfTextReplacer(logger: $this->logger, structureInspector: $inspector);
+		$replacer = new PdfTextReplacer(logger: $this->logger, structureMeter: new PdfStructureMeter(structureInspector: $inspector));
 
 		$pdf = self::buildTaggedFixture(bodyText: 'Aanvraag met tags.', structElemCount: 3);
 

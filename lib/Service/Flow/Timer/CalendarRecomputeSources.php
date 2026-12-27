@@ -33,14 +33,14 @@ final class CalendarRecomputeSources {
 	 * Bundle the collaborators.
 	 *
 	 * @param CalendarDependency     $dependency The one dependency question.
-	 * @param WorkingCalendarService $calendars  The resolver.
+	 * @param WorkingCalendarServiceInterface $calendars  The resolver.
 	 * @param SlaCalculatorInterface $calculator The engine.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		public readonly CalendarDependency $dependency,
-		public readonly WorkingCalendarService $calendars,
+		public readonly WorkingCalendarServiceInterface $calendars,
 		public readonly SlaCalculatorInterface $calculator,
 	) {
 	}//end __construct()

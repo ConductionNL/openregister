@@ -192,15 +192,9 @@ class EndpointLog extends Entity implements JsonSerializable {
 	 * @return static Returns the hydrated entity
 	 */
 	public function hydrate(array $object): static {
-		$jsonFields = $this->getJsonFields();
-
 		foreach ($object as $key => $value) {
 			if (HydrationKey::admits(entity: $this, key: $key) === false) {
 				continue;
-			}
-
-			if (in_array($key, $jsonFields) === true && $value === []) {
-				$value = [];
 			}
 
 			$method = 'set' . ucfirst($key);
