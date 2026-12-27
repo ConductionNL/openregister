@@ -123,22 +123,43 @@ class ObjectTransferController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(
-				$this->transfer->transfer(
-					request: $this->transferRequest(root: $root),
-					approval: (string)$this->request->getParam('approval', '')
-				)
-			);
+			return new JSONResponse($this->transferOf(root: $root));
 		} catch (ObjectGraphTransferRefusal $e) {
 			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectTransferController] The transfer failed and was rolled back',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $e->getMessage()]
-			);
-			return new JSONResponse(['message' => 'The transfer failed and nothing was changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->rolledBack(id: $id, error: $e);
 		}
 	}//end run()
+
+	/**
+	 * Transfer the root's graph with the approval the caller sent.
+	 *
+	 * @param ObjectEntity $root The root object.
+	 *
+	 * @return array<string, mixed> The transfer's result.
+	 */
+	private function transferOf(ObjectEntity $root): array {
+		return $this->transfer->transfer(
+			request: $this->transferRequest(root: $root),
+			approval: (string)$this->request->getParam('approval', '')
+		);
+	}//end transferOf()
+
+	/**
+	 * Log a transfer that failed and was rolled back, and answer 500.
+	 *
+	 * @param string    $id    The root object id or uuid.
+	 * @param Throwable $error Why the transfer failed.
+	 *
+	 * @return JSONResponse The 500, saying nothing was changed.
+	 */
+	private function rolledBack(string $id, Throwable $error): JSONResponse {
+		$this->logger->error(
+			message: '[ObjectTransferController] The transfer failed and was rolled back',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $error->getMessage()]
+		);
+		return new JSONResponse(['message' => 'The transfer failed and nothing was changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end rolledBack()
 
 	/**
 	 * The root as the caller may read it, or null.
