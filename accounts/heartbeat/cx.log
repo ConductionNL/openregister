@@ -915,3 +915,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T06:15Z cx-2 run-end 43m reason:other: 45-minute budget reached, slice pushed stories:ConductionNL/openregister#16986
 2026-12-27T06:15:05Z cx-8 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:25:12Z cx-4 end ConductionNL/openregister#16960 eight unit-size slices in PRs 18483 18485 18511 18512 18513 18514 18516 18518; fix story 18486 built in 18488; merged base into 17400 to clear its conflict
+- 2026-12-27T06:25:12Z cx-4 run-end 40m reason:other: free units of the U08 axis outside MagicSearchHandler used up, progress noted on the story stories:ConductionNL/openregister#16960,ConductionNL/openregister#18486,ConductionNL/openregister#17400
