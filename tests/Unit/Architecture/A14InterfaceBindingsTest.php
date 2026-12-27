@@ -84,7 +84,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 			'Capabilities/CapabilityRegistrar.php',
 			'Capabilities/IntegrationsCapability.php',
 			'Controller/IntegrationsController.php',
-			'Controller/ObjectIntegrationsController.php',
+			'Controller/Support/IntegrationDispatch.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
 			'Settings/IntegrationRegistryRows.php',

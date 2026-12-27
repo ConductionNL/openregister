@@ -277,12 +277,7 @@ class RetentionRowScanner {
 		}
 
 		try {
-			$holding = [];
-			foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
-				foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
-					$holding[$position] = true;
-				}
-			}
+			$holding = $this->holdingPositions(sources: $sources);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				'[RetentionRowScanner] Retention probe failed, scanning every table: ' . $e->getMessage(),
@@ -293,6 +288,28 @@ class RetentionRowScanner {
 
 		return array_values(array_intersect_key($sources, $holding));
 	}//end sourcesHoldingRetention()
+
+	/**
+	 * The positions of the sources that hold a retention row, probed one chunk of tables at a time.
+	 *
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, true> The positions that hold a row, as keys.
+	 *
+	 * @throws \Throwable When a probe cannot be run.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function holdingPositions(array $sources): array {
+		$holding = [];
+		foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
+			foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
+				$holding[$position] = true;
+			}
+		}
+
+		return $holding;
+	}//end holdingPositions()
 
 	/**
 	 * The positions, among the chunk's keys, of the tables that hold a retention row.
@@ -306,15 +323,7 @@ class RetentionRowScanner {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
 	private function positionsHoldingRetention(array $chunk): array {
-		$qb     = $this->db->getQueryBuilder();
-		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
-		$arms   = [];
-		foreach ($chunk as $position => $source) {
-			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
-				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
-		}
-
-		$stmt = $this->db->prepare(implode(' UNION ALL ', $arms));
+		$stmt = $this->db->prepare($this->holdingProbeSql(chunk: $chunk));
 		$stmt->execute();
 		$positions = [];
 		while (is_array($row = $stmt->fetch()) === true) {
@@ -324,6 +333,27 @@ class RetentionRowScanner {
 		$stmt->closeCursor();
 		return $positions;
 	}//end positionsHoldingRetention()
+
+	/**
+	 * The probe for one chunk: a UNION ALL of one `LIMIT 1` lookup per table, each answering its position.
+	 *
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
+	 *
+	 * @return string The SQL of the probe.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 */
+	private function holdingProbeSql(array $chunk): string {
+		$qb     = $this->db->getQueryBuilder();
+		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
+		$arms   = [];
+		foreach ($chunk as $position => $source) {
+			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
+				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
+		}
+
+		return implode(' UNION ALL ', $arms);
+	}//end holdingProbeSql()
 
 	/**
 	 * Page one source, hydrate its retention rows and keep the matches.

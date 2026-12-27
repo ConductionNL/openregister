@@ -177,10 +177,21 @@ final class UserTaskItemPerformers {
 		return array_values(
 			array_filter(
 				$value,
-				static fn (mixed $entry): bool => ($entry !== null && $entry !== '' && $entry !== [])
+				static fn (mixed $entry): bool => self::isPresent(entry: $entry)
 			)
 		);
 	}//end withoutBlanks()
+
+	/**
+	 * Whether a list entry holds something: not null, not an empty string, not an empty list.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool True when it is kept.
+	 */
+	private static function isPresent(mixed $entry): bool {
+		return $entry !== null && $entry !== '' && $entry !== [];
+	}//end isPresent()
 
 	/**
 	 * The first item's record.

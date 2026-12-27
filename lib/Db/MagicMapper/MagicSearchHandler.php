@@ -64,7 +64,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FollowTableInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
-use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCA\OpenRegister\Service\Object\DraftListLens;
@@ -370,11 +369,11 @@ class MagicSearchHandler {
 	private array $ignoredFilters = [];
 
 	/**
-	 * Whether the current count reads past an active organisation context (see countOrganisationless()).
+	 * The organisation boundary decisions, created on first use (see getOrganisationBoundary()).
 	 *
-	 * @var bool
+	 * @var OrganisationBoundaryRules|null
 	 */
-	private bool $outsideOrgContext = false;
+	private ?OrganisationBoundaryRules $organisationBoundary = null;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -1302,22 +1301,28 @@ class MagicSearchHandler {
 		$query['_multitenancy'] = false;
 		$query['_count']        = true;
 
-		$this->outsideOrgContext = true;
-		try {
-			return (int) $this->searchTable(query: $query, tableSearch: $tableSearch);
-		} finally {
-			$this->outsideOrgContext = false;
-		}
+		return (int) $this->getOrganisationBoundary()->outsideOrganisationContext(
+			read: fn (): array|int => $this->searchTable(query: $query, tableSearch: $tableSearch)
+		);
 	}//end countOrganisationless()
 
 	/**
-	 * Whether an active organisation context bounds this read.
+	 * The organisation boundary decisions this handler's reads take.
 	 *
-	 * @return bool True inside an organisation context, unless countOrganisationless() is running.
+	 * MagicMapper and the aggregation runner ask it the same questions the
+	 * handler's own SQL is built from, so both read one decision.
+	 *
+	 * @return OrganisationBoundaryRules The rules, created on first use.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function organisationContextBounds(): bool {
-		return $this->outsideOrgContext === false && (new OrganisationContext())->isActive() === true;
-	}//end organisationContextBounds()
+	public function getOrganisationBoundary(): OrganisationBoundaryRules {
+		if ($this->organisationBoundary === null) {
+			$this->organisationBoundary = new OrganisationBoundaryRules(access: $this->access);
+		}
+
+		return $this->organisationBoundary;
+	}//end getOrganisationBoundary()
 
 	/**
 	 * Apply the SAME multitenancy + RBAC access-control filters used by the
@@ -1381,11 +1386,7 @@ class MagicSearchHandler {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
 		$query = (new IdentifierFilterLift())->lift(query: $query, properties: $schema->getProperties());
-		// A filter or sort on a value that is only shown masked would read it without the reveal.
-		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
-		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
-
-		$posture = $this->readPostureOf(query: $query, schema: $schema);
+		$this->refuseUnreadableQuery(query: $query, schema: $schema);
 
 		$queryBuilder = $this->core->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
@@ -1402,34 +1403,50 @@ class MagicSearchHandler {
 			)
 		);
 
-		// Apply basic filters (deleted, archived, drafts).
-		$this->applyBasicFilters(run: $run);
-
-		// Apply multi-tenancy and RBAC access control filters.
-		$this->applyAccessControlFilters(run: $run, posture: $posture);
-
-		// Apply metadata, object-field and ID filters.
-		$this->applyContentFilters(run: $run);
-
-		// Apply the unread / favourites / recent lenses, full-text search and
-		// relation filters.
-		$this->applyLensAndSearchFilters(run: $run);
-
-		// Narrow by rows of ANOTHER schema that point at this one. Does nothing
-		// unless the query carries `_related`, so every existing call site is
-		// unaffected; when it does, each block becomes an EXISTS subquery
-		// carrying the RELATED schema's own access predicate.
-		// The SAME register fallback the access-control filter above uses. Passing
-		// the bare parameter here was wrong: the facet path calls this method
-		// without a register id, so a facet request carrying `_related` was
-		// refused even when the query itself named the register.
-		$this->applyRelatedRowFilters(run: $run);
-
-		// Narrow by one element of an array property (`_element`).
-		$this->applyArrayElementFilters(run: $run);
+		$this->applyAllFilters(run: $run, posture: $this->readPostureOf(query: $query, schema: $schema));
 
 		return $queryBuilder;
 	}//end buildFilteredQuery()
+
+	/**
+	 * Refuse a query that filters or sorts on a value the caller may not read in the clear.
+	 *
+	 * @param array  $query  The search parameters.
+	 * @param Schema $schema The schema being queried.
+	 *
+	 * @return void
+	 */
+	private function refuseUnreadableQuery(array $query, Schema $schema): void {
+		// A filter or sort on a value that is only shown masked would read it without the reveal.
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+	}//end refuseUnreadableQuery()
+
+	/**
+	 * Apply every WHERE condition of a read, in order.
+	 *
+	 * @param TableFilterRun $run     The query run to narrow.
+	 * @param ReadPosture    $posture The read posture of the query.
+	 *
+	 * @return void
+	 */
+	private function applyAllFilters(TableFilterRun $run, ReadPosture $posture): void {
+		// Basic filters (deleted, archived, drafts), then multi-tenancy and RBAC access control.
+		$this->applyBasicFilters(run: $run);
+		$this->applyAccessControlFilters(run: $run, posture: $posture);
+
+		// Metadata, object-field and ID filters, then the unread / favourites / recent
+		// lenses, full-text search and relation filters.
+		$this->applyContentFilters(run: $run);
+		$this->applyLensAndSearchFilters(run: $run);
+
+		// Rows of ANOTHER schema that point at this one (`_related`; each block becomes an
+		// EXISTS subquery with the related schema's own access predicate), then one
+		// element of an array property (`_element`). The related filter uses the same
+		// register fallback as the access-control filter: the facet path passes no register id.
+		$this->applyRelatedRowFilters(run: $run);
+		$this->applyArrayElementFilters(run: $run);
+	}//end applyAllFilters()
 
 	/**
 	 * The read posture a query asks for: `_rbac`, and `_multitenancy` resolved against public schema access and an explicit request.
@@ -2504,155 +2521,27 @@ class MagicSearchHandler {
 	}//end flagFromQuery()
 
 	/**
-	 * Decide whether the organisation boundary applies to this read.
-	 *
-	 * Extracted from {@see applyAccessControlFilters()} so the QueryBuilder
-	 * path and the string-SQL path (UNION search, UNION facets) take ONE
-	 * decision and only render it differently. The two disagreeing is exactly
-	 * how the union path came to return another organisation's rows: the RBAC
-	 * half was carried across and this half was not, and nothing compared them.
+	 * Whether the organisation filter applies to this read; OrganisationBoundaryRules decides.
 	 *
 	 * @param Schema      $schema  The schema being read.
-	 * @param ReadPosture $posture RBAC on or off, the multitenancy flag ALREADY resolved
-	 *                             against the schema, and whether the caller asked for it explicitly.
+	 * @param ReadPosture $posture The read posture.
 	 *
 	 * @return bool True when the organisation filter must be emitted.
 	 */
 	private function multitenancyApplies(Schema $schema, ReadPosture $posture): bool {
-		// Code acting for an organisation always reads inside it.
-		if ($this->organisationContextBounds() === true) {
-			return true;
-		}
-
-		if ($posture->multitenancy === false) {
-			return false;
-		}
-
-		// Without RBAC no rule can waive the boundary: apply multitenancy as normal.
-		return $posture->rbac === false
-			|| $this->rbacKeepsOrganisationBoundary(schema: $schema, multitenancyExplicit: $posture->multitenancyExplicit);
+		return $this->getOrganisationBoundary()->multitenancyApplies(schema: $schema, posture: $posture);
 	}//end multitenancyApplies()
 
 	/**
-	 * Whether the organisation boundary still applies once RBAC is on.
-	 *
-	 * A caller who qualifies for an RBAC rule (simple or conditional) that
-	 * bypasses multitenancy reads without the boundary (RBAC controls access),
-	 * unless they explicitly asked for it with `_multi=true`, or hold a
-	 * per-object grant.
-	 *
-	 * @param Schema $schema               The schema being read.
-	 * @param bool   $multitenancyExplicit Whether the caller explicitly asked for multitenancy.
-	 *
-	 * @return bool True when the organisation filter must be emitted.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request posture, mirrored.
-	 */
-	private function rbacKeepsOrganisationBoundary(Schema $schema, bool $multitenancyExplicit): bool {
-		$userHasRbacAccess = $this->access->rbacHandler->hasConditionalRulesBypassingMultitenancy(
-			schema: $schema,
-			action: 'read'
-		);
-
-		// A per-object grant must never widen the tenant edge (ADR-002; design
-		// D3c). The grant branch is OR-ed into the RBAC filter, so on a schema
-		// whose conditional rules would otherwise SKIP the organisation filter a
-		// grant would become a cross-tenant hole. Reached rows through a grant:
-		// the tenant edge stands.
-		if ($this->access->rbacHandler->currentCallerHoldsObjectGrants() === true) {
-			return true;
-		}
-
-		// No RBAC access: apply multitenancy as normal. With RBAC access, only an
-		// explicit `_multi=true` keeps the boundary to restrict results to the org.
-		return $userHasRbacAccess === false || $multitenancyExplicit === true;
-	}//end rbacKeepsOrganisationBoundary()
-
-	/**
-	 * Whether the organisation boundary of a default read carries a branch for
-	 * the rows the caller's conditional `crossOrganisation` rules admit, which a
-	 * renderer of its own (the aggregation fast path) cannot express.
-	 *
-	 * @param Schema $schema The schema being read.
-	 *
-	 * @return bool True when the boundary has a cross-organisation branch.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
-		return $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema);
-	}//end organisationBoundaryHasCrossOrganisationBranch()
-
-	/**
-	 * Whether a default read (no `_multi` asked for) waives the organisation
-	 * boundary for this caller because RBAC governs the rows instead.
-	 *
-	 * The same decision {@see multitenancyApplies()} takes for a list, with the
-	 * list's defaults (RBAC on, multitenancy on, not explicit), for a caller that
-	 * renders the boundary in its own SQL (the aggregation fast path) and must
-	 * agree with the list about which rows exist. A raw query that applied the
-	 * boundary where the list waives it counted 0 of a teacher's 1189 readable
-	 * rows (learniq attendance-record, measured 2026-10-02).
-	 *
-	 * @param Schema $schema The schema being read.
-	 *
-	 * @return bool True when the list would NOT apply the organisation filter.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	public function organisationBoundaryWaivedByRbac(Schema $schema): bool {
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
-			_multitenancy: true,
-			multitenancyExplicit: false,
-			schema: $schema
-		);
-
-		$posture = new ReadPosture(rbac: true, multitenancy: $resolvedMultitenancy, multitenancyExplicit: false);
-		return $this->multitenancyApplies(schema: $schema, posture: $posture) === false;
-	}//end organisationBoundaryWaivedByRbac()
-
-	/**
-	 * Whether a default read (no `_multi` asked for) widens the organisation
-	 * boundary by the rows with no organisation, because the caller's grant
-	 * comes from the register cascade.
-	 *
-	 * The aggregation fast path renders the boundary in its own SQL and must
-	 * agree with the list about which rows exist, so it asks this with the
-	 * list's defaults (RBAC on, not explicit).
-	 *
-	 * @param Schema $schema The schema being read.
-	 *
-	 * @return bool True when the list's organisation filter also admits org-less rows.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
-	 */
-	public function organisationlessRowsAdmittedByRbac(Schema $schema): bool {
-		return $this->organisationlessRowsAdmitted(
-			schema: $schema,
-			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
-		);
-	}//end organisationlessRowsAdmittedByRbac()
-
-	/**
-	 * Whether the organisation filter, where it applies, also admits the rows
-	 * with no organisation.
-	 *
-	 * True only for a caller the REGISTER CASCADE grants on a schema with no
-	 * authorization block of its own. A schema's own block keeps deciding
-	 * through {@see multitenancyApplies()}, unchanged, and an explicit `_multi`
-	 * keeps the strict filter, as it does for a schema's own rules.
+	 * Whether rows without an organisation are admitted; OrganisationBoundaryRules decides.
 	 *
 	 * @param Schema      $schema  The schema being read.
-	 * @param ReadPosture $posture The request posture: RBAC on, and whether multitenancy was asked for explicitly.
+	 * @param ReadPosture $posture The read posture.
 	 *
-	 * @return bool True when org-less rows join the caller's organisation scope.
+	 * @return bool True when organisation-less rows are admitted.
 	 */
 	private function organisationlessRowsAdmitted(Schema $schema, ReadPosture $posture): bool {
-		if ($posture->rbac === false || $posture->multitenancyExplicit === true) {
-			return false;
-		}
-
-		return $this->access->rbacHandler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read');
+		return $this->getOrganisationBoundary()->organisationlessRowsAdmitted(schema: $schema, posture: $posture);
 	}//end organisationlessRowsAdmitted()
 
 	/**
@@ -4493,17 +4382,7 @@ class MagicSearchHandler {
 	}//end boundDraftOwner()
 
 	/**
-	 * Resolve the archive lens a query asks for.
-	 *
-	 * `_archived` absent or false is the working set, `_archived=true` is the
-	 * archived lens alone and `_archived=any` is both. Anything else reads as
-	 * the working set, because an unrecognised lens must never silently widen
-	 * what a list shows.
-	 *
-	 * ⚠️ `filter_var(..., FILTER_VALIDATE_BOOLEAN)` alone cannot do this. It
-	 * maps the string `"any"` to false, which is indistinguishable from
-	 * `_archived=false` — so the one parameter value that means "show me
-	 * everything" would have quietly meant "hide the archive".
+	 * Resolve the archive lens a query asks for; ArchivedLens holds the rule.
 	 *
 	 * @param array $query The search query parameters.
 	 *
@@ -4511,18 +4390,8 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
-	public function resolveArchivedMode(array $query): string {
-		$raw = ($query['_archived'] ?? null);
-
-		if (is_string($raw) === true && strtolower(trim($raw)) === self::ARCHIVED_ANY) {
-			return self::ARCHIVED_ANY;
-		}
-
-		if (filter_var($raw, FILTER_VALIDATE_BOOLEAN) === true) {
-			return self::ARCHIVED_ONLY;
-		}
-
-		return self::ARCHIVED_EXCLUDE;
+	private function resolveArchivedMode(array $query): string {
+		return (new ArchivedLens())->modeOf(query: $query);
 	}//end resolveArchivedMode()
 
 	/**
@@ -4542,52 +4411,21 @@ class MagicSearchHandler {
 	}//end isExplicitlyTrue()
 
 	/**
-	 * Resolve the multitenancy flag based on public schema access and explicit request
+	 * Resolve the multitenancy flag for a schema; OrganisationBoundaryRules decides.
 	 *
-	 * A schema with a `public` read rule bypasses multitenancy for an anonymous
-	 * caller and an admin, UNLESS the caller explicitly requests multitenancy with
-	 * _multi=true. A signed-in caller keeps it: they read other organisations'
-	 * rows only through rules marked `crossOrganisation: true`.
-	 *
-	 * @param bool $_multitenancy Current multitenancy flag
-	 * @param bool $multitenancyExplicit Whether multitenancy was explicitly requested
-	 * @param Schema $schema Schema to check for public access
+	 * @param bool   $_multitenancy        Current multitenancy flag
+	 * @param bool   $multitenancyExplicit Whether multitenancy was explicitly requested
+	 * @param Schema $schema               Schema to check for public access
 	 *
 	 * @return bool Resolved multitenancy flag
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-when-inheritfrompublic-is-false-authenticated-users-must-not-qualify-for-public-rules
 	 */
-	private function resolveMultitenancyFlag(
-		bool $_multitenancy,
-		bool $multitenancyExplicit,
-		Schema $schema,
-	): bool {
-		if ($this->organisationContextBounds() === true) {
-			return true;
-		}
-
-		// Public schemas bypass multitenancy for anonymous callers and admins
-		// UNLESS the caller explicitly set _multi=true.
-		if ($_multitenancy === true && $multitenancyExplicit === false && $this->publicReadLiftsBoundary(schema: $schema) === true) {
-			return false;
-		}
-
-		return $_multitenancy;
+	private function resolveMultitenancyFlag(bool $_multitenancy, bool $multitenancyExplicit, Schema $schema): bool {
+		return $this->getOrganisationBoundary()->resolveMultitenancyFlag(
+			_multitenancy: $_multitenancy,
+			multitenancyExplicit: $multitenancyExplicit,
+			schema: $schema
+		);
 	}//end resolveMultitenancyFlag()
-
-	/**
-	 * Whether a schema's `public` read rule lifts the organisation boundary for this caller.
-	 *
-	 * @param Schema $schema The schema being read.
-	 *
-	 * @return bool True when the schema has a public read rule and the caller is one it lifts the boundary for.
-	 */
-	private function publicReadLiftsBoundary(Schema $schema): bool {
-		$readGroups = ($schema->getAuthorization()['read'] ?? []);
-
-		return $this->hasPublicReadAccess(readRules: $readGroups) === true
-			&& $this->access->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema) === true;
-	}//end publicReadLiftsBoundary()
 
 	/**
 	 * Read the register id out of a search query's reserved `register` key.
@@ -8134,29 +7972,4 @@ class MagicSearchHandler {
 		// Convert snake_case to camelCase.
 		return lcfirst(str_replace('_', '', ucwords($columnName, '_')));
 	}//end columnNameToPropertyName()
-
-	/**
-	 * Check if authorization rules include public read access
-	 *
-	 * Supports both simple "public" and conditional {"group": "public", ...} rules.
-	 *
-	 * @param array $readRules Array of read authorization rules
-	 *
-	 * @return bool True if any rule grants public access
-	 */
-	private function hasPublicReadAccess(array $readRules): bool {
-		foreach ($readRules as $rule) {
-			// Simple rule: "public" string.
-			if ($rule === 'public') {
-				return true;
-			}
-
-			// Conditional rule: {"group": "public", ...}.
-			if (is_array($rule) === true && ($rule['group'] ?? null) === 'public') {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasPublicReadAccess()
 }//end class

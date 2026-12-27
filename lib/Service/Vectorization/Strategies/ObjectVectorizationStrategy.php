@@ -432,14 +432,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 		// Skip metadata fields (prefixed with _ or @).
 		// Look for short, meaningful strings (< 100 chars).
 		foreach ($objectData as $key => $value) {
-			// Skip metadata and system fields.
-			if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
-				continue;
-			}
-
-			// Skip known non-title fields.
-			$skipFields = ['id', 'uuid', 'description', 'Beschrijving', 'beschrijving', 'content', 'text'];
-			if (in_array(strtolower($key), array_map('strtolower', $skipFields), true) === true) {
+			if ($this->isSkippedTitleField(key: $key) === true) {
 				continue;
 			}
 
@@ -451,6 +444,24 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 
 		return null;
 	}//end extractFirstStringField()
+
+	/**
+	 * Whether a field is metadata, a system field or a known non-title field.
+	 *
+	 * @param string $key The field name.
+	 *
+	 * @return bool True when the field is never a title candidate.
+	 */
+	private function isSkippedTitleField(string $key): bool {
+		// Metadata and system fields.
+		if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
+			return true;
+		}
+
+		// Known non-title fields.
+		$skipFields = ['id', 'uuid', 'description', 'Beschrijving', 'beschrijving', 'content', 'text'];
+		return in_array(strtolower($key), array_map('strtolower', $skipFields), true);
+	}//end isSkippedTitleField()
 
 	/**
 	 * Get object ID as identifier

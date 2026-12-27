@@ -42,11 +42,11 @@ final class ObjectDateLayout {
 	 * @param string|null $locationProperty The property whose text the event's LOCATION carries.
 	 */
 	public function __construct(
-		public readonly ?string $summaryTemplate,
-		public readonly ?string $endProperty,
-		public readonly ?int $durationMinutes,
-		public readonly ?string $attendeesProperty,
-		public readonly ?string $locationProperty = null,
+		public readonly string|null $summaryTemplate,
+		public readonly string|null $endProperty,
+		public readonly int|null $durationMinutes,
+		public readonly string|null $attendeesProperty,
+		public readonly string|null $locationProperty = null,
 	) {
 	}//end __construct()
 }//end class

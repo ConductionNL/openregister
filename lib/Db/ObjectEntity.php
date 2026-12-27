@@ -2246,7 +2246,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
-	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
+	public function unlock(IUserSession $userSession, string|null $runUuid = null, bool $break = false): bool {
 		if ($break === true) {
 			if ($this->isLocked() === true) {
 				$this->setLocked(null);

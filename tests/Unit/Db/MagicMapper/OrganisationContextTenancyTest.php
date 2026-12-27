@@ -427,8 +427,8 @@ class OrganisationContextTenancyTest extends TestCase {
 				$schema = $this->schema(read: $read);
 				$handler = $this->searchHandler();
 				return [
-					$handler->organisationBoundaryWaivedByRbac(schema: $schema),
-					$handler->organisationBoundaryHasCrossOrganisationBranch(schema: $schema),
+					$handler->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema),
+					$handler->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema),
 					$this->organisations->resolveOrganizationScope(adminBypassEnabled: true),
 				];
 			}
