@@ -499,17 +499,41 @@ class ODataService {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
-			$meta = [
-				'id' => $item->getUuid(),
-				'created' => $item->getCreated(),
-				'updated' => $item->getUpdated(),
-				'owner' => $item->getOwner(),
-				'organisation' => $item->getOrganisation(),
-			];
-			return [$data, $meta];
+			return $this->entityRecordAndMeta(item: $item, readable: $readable);
 		}
 
+		return $this->rowRecordAndMeta(item: $item, readable: $readable);
+	}//end recordAndMeta()
+
+	/**
+	 * The readable record and the metadata of an object entity.
+	 *
+	 * @param ObjectEntity $item     The object.
+	 * @param callable     $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function entityRecordAndMeta(ObjectEntity $item, callable $readable): array {
+		$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
+		$meta = [
+			'id' => $item->getUuid(),
+			'created' => $item->getCreated(),
+			'updated' => $item->getUpdated(),
+			'owner' => $item->getOwner(),
+			'organisation' => $item->getOrganisation(),
+		];
+		return [$data, $meta];
+	}//end entityRecordAndMeta()
+
+	/**
+	 * The readable record and the metadata of a row array, read from its `@self` block.
+	 *
+	 * @param mixed    $item     The row; anything but an array reads as an empty row.
+	 * @param callable $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function rowRecordAndMeta(mixed $item, callable $readable): array {
 		$row = [];
 		if (is_array($item) === true) {
 			$row = $item;
@@ -530,7 +554,7 @@ class ODataService {
 			'organisation' => ($self['organisation'] ?? null),
 		];
 		return [$data, $meta];
-	}//end recordAndMeta()
+	}//end rowRecordAndMeta()
 
 	/**
 	 * Resolve a pair the caller may read.
