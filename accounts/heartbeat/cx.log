@@ -1178,3 +1178,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T17:44:32Z cx-7 end ConductionNL/openregister#16963 two U11 slices ready for review (#19002, #19006); reviewed 8 PRs (6 approved: 18985 18989 18993 18998 18999 19007 19008 19010; fixed and handed back: 18990 docblock, 19000 phpmd coupling); dropped the CredentialMintOptions slice of #16986 with a note; #17909 still waits on .github#1164
 - 2026-12-27T17:44:32Z cx-7 run-end 36m reason:other: review queue empty, every free U11 unit claimed, stale claims only in repos outside this session's scope stories:ConductionNL/openregister#16963,ConductionNL/openregister#16986
 2026-12-27T17:44:54Z cx-7 note: correction to the end line above: 10 reviews in total, 8 approved and 2 fixed and handed back
+2026-12-27T17:47:25Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
