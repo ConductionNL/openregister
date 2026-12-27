@@ -6889,3 +6889,5 @@ Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
+Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations
+Controller/Support/ObjectIntegrationGuard.php,,Controller,,,,,Integrations
