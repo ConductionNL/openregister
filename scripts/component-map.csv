@@ -5330,6 +5330,7 @@ Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
+Service/Configuration/OwnUnlinkedSchemas.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
 Service/Object/DraftPromotionWrites.php,,Service,,,,,Core

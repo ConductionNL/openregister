@@ -82,6 +82,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->handler = $this->class->newInstanceWithoutConstructor();
 		$this->class->getProperty('schemaMapper')->setValue($this->handler, $this->schemas);
 		$this->class->getProperty('schemasMap')->setValue($this->handler, []);
+		$this->class->getProperty('objectEntityMapper')->setValue($this->handler, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string|\Stringable $message) use ($level): void {
@@ -127,17 +128,19 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	}
 
 	public function testAnOwnSchemaSearchTheMapperCannotRunFindsNone(): void {
+		$this->class->getProperty('registerMapper')->setValue($this->handler, $this->createMock(RegisterMapperInterface::class));
 		$this->schemas->expects($this->once())->method('findBySlug')->willThrowException(new RuntimeException('database gone'));
 
-		$this->assertNull($this->call('findOwnUnlinkedSchema', 'case', 'dossiq'));
+		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq'));
 	}
 
 	public function testAnOwnSchemaSearchWithoutAnAppOrSlugIsNotRun(): void {
+		$this->class->getProperty('registerMapper')->setValue($this->handler, $this->createMock(RegisterMapperInterface::class));
 		$this->schemas->expects($this->never())->method('findBySlug');
 
-		$this->assertNull($this->call('findOwnUnlinkedSchema', 'case', null));
-		$this->assertNull($this->call('findOwnUnlinkedSchema', 'case', ''));
-		$this->assertNull($this->call('findOwnUnlinkedSchema', '', 'dossiq'));
+		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', null));
+		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', ''));
+		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('', 'dossiq'));
 	}
 
 	public function testADefinitionThatDoesNotEncodeHashesAsTheEmptyDefinition(): void {
@@ -156,7 +159,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
 		$this->schemas->method('findBySlug')->willReturn([self::schema(1, 'pipelinq'), self::schema(2, 'dossiq')]);
 
-		$this->assertNull($this->call('findOwnUnlinkedSchema', 'case', 'dossiq'), 'One is pipelinq\'s, the other is in register 7.');
+		$this->assertNull($this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq'), 'One is pipelinq\'s, the other is in register 7.');
 	}
 
 	public function testAnOwnUnlinkedSchemaIsAdopted(): void {
@@ -165,7 +168,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
 		$this->schemas->method('findBySlug')->willReturn([self::schema(1, 'pipelinq'), self::schema(3, 'dossiq')]);
 
-		$this->assertSame(3, $this->call('findOwnUnlinkedSchema', 'case', 'dossiq')?->getId());
+		$this->assertSame(3, $this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq')?->getId());
 	}
 
 	/**
@@ -189,7 +192,7 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$near->setVersion('9.0.0');
 		$this->schemas->method('findBySlug')->willReturn([$old, $new, $near, $tie]);
 
-		$this->assertSame(5, $this->call('findOwnUnlinkedSchema', 'case', 'dossiq')?->getId());
+		$this->assertSame(5, $this->call('ownUnlinkedSchemas')->findOwnUnlinkedSchema('case', 'dossiq')?->getId());
 	}//end testTheHighestVersionOfTheExactSlugIsAdopted()
 
 	public function testPassTwoSkipsASchemaPassOneDidNotMap(): void {

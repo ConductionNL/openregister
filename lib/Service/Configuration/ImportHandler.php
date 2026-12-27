@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Finds the app's own schema that no register lists yet, made on first use.
+	 *
+	 * @var OwnUnlinkedSchemas|null
+	 */
+	private ?OwnUnlinkedSchemas $ownUnlinkedSchemas = null;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -517,6 +524,20 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The OwnUnlinkedSchemas, made on first use.
+	 *
+	 * @return OwnUnlinkedSchemas
+	 */
+	private function ownUnlinkedSchemas(): OwnUnlinkedSchemas {
+		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
+			registers: $this->registerMapper,
+			schemas: $this->schemaMapper,
+			tables: $this->objectEntityMapper
+		);
+		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $catalog);
+	}//end ownUnlinkedSchemas()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -1496,7 +1517,7 @@ class ImportHandler {
 			return $renamed;
 		}
 
-		$orphan = $this->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
+		$orphan = $this->ownUnlinkedSchemas()->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
 		if ($orphan !== null) {
 			return $orphan;
 		}
@@ -1553,94 +1574,6 @@ class ImportHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug]
 		);
 	}//end noteForeignSchemaId()
-
-	/**
-	 * The importing app's own schema row with this slug that no register
-	 * lists, the highest version when there are several; null without one or
-	 * without an app id.
-	 *
-	 * @param string      $slug  The schema slug.
-	 * @param string|null $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function findOwnUnlinkedSchema(string $slug, ?string $appId): ?Schema {
-		// Without an app id (null or '') or a slug there is nothing to adopt.
-		if ((string)$appId === '' || $slug === '') {
-			return null;
-		}
-
-		return $this->newestOwnUnlinkedSchema(slug: $slug, appId: (string)$appId);
-	}//end findOwnUnlinkedSchema()
-
-	/**
-	 * The newest schema with exactly this slug that the app owns and that no configuration links.
-	 *
-	 * @param string $slug  The slug being imported.
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function newestOwnUnlinkedSchema(string $slug, string $appId): ?Schema {
-		$best = null;
-		foreach ($this->schemasWithExactSlug(slug: $slug) as $candidate) {
-			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: $appId) === true) {
-				$best = self::newerSchema(best: $best, candidate: $candidate);
-			}
-		}
-
-		return $best;
-	}//end newestOwnUnlinkedSchema()
-
-	/**
-	 * The schema rows whose slug is exactly this one (at most 50), or none when the lookup fails.
-	 *
-	 * @param string $slug The schema slug.
-	 *
-	 * @return Schema[] The rows, without RBAC.
-	 */
-	private function schemasWithExactSlug(string $slug): array {
-		try {
-			$candidates = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 50), _rbac: false);
-		} catch (\Throwable $e) {
-			return [];
-		}
-
-		return array_values(array_filter($candidates, static fn (Schema $candidate): bool => $candidate->getSlug() === $slug));
-	}//end schemasWithExactSlug()
-
-	/**
-	 * Whether a schema row belongs to the importing app and no register lists it.
-	 *
-	 * @param Schema $candidate The schema row.
-	 * @param string $appId     The importing application id.
-	 *
-	 * @return bool True when the row may be adopted.
-	 */
-	private function isOwnUnlinkedSchema(Schema $candidate, string $appId): bool {
-		return $candidate->getApplication() === $appId
-			&& $this->registerMapper->getAllRegisterIdsWithSchema((int)$candidate->getId()) === [];
-	}//end isOwnUnlinkedSchema()
-
-	/**
-	 * The higher-versioned of two schema rows; the first one found wins a tie.
-	 *
-	 * @param Schema|null $best      The best row so far.
-	 * @param Schema      $candidate The next row.
-	 *
-	 * @return Schema The row to keep.
-	 */
-	private static function newerSchema(?Schema $best, Schema $candidate): Schema {
-		if ($best === null || version_compare((string)($candidate->getVersion() ?? '0'), (string)($best->getVersion() ?? '0')) > 0) {
-			return $candidate;
-		}
-
-		return $best;
-	}//end newerSchema()
 
 	/**
 	 * Application-scoped fallback: resolve via
