@@ -32,7 +32,6 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
-use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectHandling;
@@ -291,6 +290,13 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @var NotSuppliedHandler|null
 	 */
 	private ?NotSuppliedHandler $notSuppliedHandler = null;
+
+	/**
+	 * Fetches schemas at external URIs behind the outbound URL guard; constructed on first use.
+	 *
+	 * @var ExternalSchemaFetcher|null
+	 */
+	private ?ExternalSchemaFetcher $schemaFetcher = null;
 
 	/**
 	 * Constructor for ValidateObject
@@ -2123,16 +2129,31 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @return string The schema, empty when not allowed.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uri::fromParts is standard GuzzleHttp\Psr7 pattern
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
 	 */
 	private function externalSchema(Uri $uri): string {
 		if ($this->schemas->config->getValueBool('openregister', 'allowExternalSchemas') !== true) {
 			return '';
 		}
 
-		$client = new Client();
+		$url = (string) \GuzzleHttp\Psr7\Uri::fromParts($uri->components());
 
-		return $client->get(\GuzzleHttp\Psr7\Uri::fromParts($uri->components()))->getBody()->getContents();
+		return $this->externalFetcher()->fetch(url: $url);
 	}//end externalSchema()
+
+	/**
+	 * The guarded fetcher for external schemas, constructed on first use.
+	 *
+	 * @return ExternalSchemaFetcher The fetcher.
+	 */
+	private function externalFetcher(): ExternalSchemaFetcher {
+		if ($this->schemaFetcher === null) {
+			$this->schemaFetcher = new ExternalSchemaFetcher();
+		}
+
+		return $this->schemaFetcher;
+	}//end externalFetcher()
 
 	/**
 	 * Removes query parameters from a reference string.

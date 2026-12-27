@@ -46,14 +46,10 @@ use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\Http\Client\IResponse;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
 /**
  * Entity Recognition Handler.
@@ -98,27 +94,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	public const ENTITY_TYPE_SSN = 'SSN';
 	public const ENTITY_TYPE_IP_ADDRESS = 'IP_ADDRESS';
 	public const ENTITY_TYPE_LICENSE_PLATE = 'LICENSE_PLATE';
-
-	/**
-	 * Our entity types in anonymiq's (OpenAnonymiser's) own vocabulary.
-	 *
-	 * Anonymiq validates `entities` against its SUPPORTED_PII_ENTITIES_TO_ANONYMIZE
-	 * (anonymiq `src/api/config.py`) and answers 422 to any other name, so the
-	 * Presidio names (`EMAIL_ADDRESS`, `IBAN_CODE`, `US_SSN`) must not be sent
-	 * to it (or#4115). A type it does not know is left out.
-	 *
-	 * @var array<string, string>
-	 */
-	private const OPENANONYMISER_ENTITY_NAMES = [
-		self::ENTITY_TYPE_PERSON => 'PERSON',
-		self::ENTITY_TYPE_LOCATION => 'LOCATION',
-		self::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
-		self::ENTITY_TYPE_EMAIL => 'EMAIL',
-		self::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
-		self::ENTITY_TYPE_IBAN => 'IBAN',
-		self::ENTITY_TYPE_DATE => 'DATE_TIME',
-		self::ENTITY_TYPE_ADDRESS => 'ADDRESS',
-	];
 
 	/**
 	 * Detection method constants.
@@ -195,44 +170,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	];
 
 	/**
-	 * Our entity types as Presidio names them.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TO_PRESIDIO = [
-		self::ENTITY_TYPE_PERSON => 'PERSON',
-		self::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
-		self::ENTITY_TYPE_LOCATION => 'LOCATION',
-		self::ENTITY_TYPE_EMAIL => 'EMAIL_ADDRESS',
-		self::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
-		self::ENTITY_TYPE_DATE => 'DATE_TIME',
-		self::ENTITY_TYPE_IBAN => 'IBAN_CODE',
-		self::ENTITY_TYPE_SSN => 'US_SSN',
-		self::ENTITY_TYPE_IP_ADDRESS => 'IP_ADDRESS',
-	];
-
-	/**
-	 * Presidio's entity types as we name them; a type not listed keeps its Presidio name.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FROM_PRESIDIO = [
-		'PERSON' => self::ENTITY_TYPE_PERSON,
-		'ORGANIZATION' => self::ENTITY_TYPE_ORGANIZATION,
-		'LOCATION' => self::ENTITY_TYPE_LOCATION,
-		'EMAIL_ADDRESS' => self::ENTITY_TYPE_EMAIL,
-		'PHONE_NUMBER' => self::ENTITY_TYPE_PHONE,
-		'DATE_TIME' => self::ENTITY_TYPE_DATE,
-		'IBAN_CODE' => self::ENTITY_TYPE_IBAN,
-		'US_SSN' => self::ENTITY_TYPE_SSN,
-		'IP_ADDRESS' => self::ENTITY_TYPE_IP_ADDRESS,
-		'CREDIT_CARD' => 'CREDIT_CARD',
-		'CRYPTO' => 'CRYPTO',
-		'URL' => 'URL',
-		'NRP' => 'NRP',
-	];
-
-	/**
 	 * The organisation's detection threshold (REQ-ADI-007).
 	 *
 	 * @var RedactionSettingsInterface|null
@@ -268,6 +205,34 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private readonly ?PersonRegisterMatcher $personRegisters;
 
 	/**
+	 * The HTTP client for the external detection services.
+	 *
+	 * @var AnalyzeServiceClient
+	 */
+	private AnalyzeServiceClient $analyzeClient;
+
+	/**
+	 * Entity type and result translation between us and an analyze backend.
+	 *
+	 * @var AnalyzeEntityMapping
+	 */
+	private AnalyzeEntityMapping $analyzeMapping;
+
+	/**
+	 * The OpenAnonymiser transport: analyze requests and the entity types it reports.
+	 *
+	 * @var OpenAnonymiserClient
+	 */
+	private OpenAnonymiserClient $openAnonymiser;
+
+	/**
+	 * Finds or creates the catalogue entity a detection belongs to.
+	 *
+	 * @var DetectedEntityStore
+	 */
+	private DetectedEntityStore $entityStore;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param EntityRecognitionStores   $stores       Chunk, entity and relation stores plus the DB connection.
@@ -287,7 +252,25 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$this->policy          = $rules->policy;
 		$this->officials       = $rules->people->officials;
 		$this->personRegisters = $rules->people->personRegisters;
+		$this->wireAnalyzeCollaborators();
 	}//end __construct()
+
+	/**
+	 * Build the collaborators that reach and translate for the external detection services.
+	 *
+	 * @return void
+	 */
+	private function wireAnalyzeCollaborators(): void {
+		$this->analyzeClient  = new AnalyzeServiceClient(backends: $this->backends, logger: $this->logger);
+		$this->analyzeMapping = new AnalyzeEntityMapping();
+		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
+		$this->openAnonymiser = new OpenAnonymiserClient(
+			backends: $this->backends,
+			logger: $this->logger,
+			client: $this->analyzeClient,
+			mapping: $this->analyzeMapping
+		);
+	}//end wireAnalyzeCollaborators()
 
 	/**
 	 * The minimum confidence a detection needs: the caller's, else the organisation's setting.
@@ -747,14 +730,14 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
+		$entity = $this->entityStore->findOrCreate(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
 
 		// Create entity relation.
 		$relation = self::relationAt(entity: $entity, detected: $detected);
 		$relation->setChunkId($chunk->getId());
 		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
-		$relation->setContext($this->sanitizeUtf8(value: $context));
+		$relation->setContext($this->entityStore->scrubUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
 		$this->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
 		$this->markDetection(relation: $relation, detected: $detected);
@@ -1419,7 +1402,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		);
 
 		// Convert results to our format.
-		return $this->convertApiResultsToEntities(apiResults: $apiResults, request: $request);
+		return $this->analyzeMapping->entities(apiResults: $apiResults, request: $request);
 	}//end presidioEntities()
 
 	/**
@@ -1433,7 +1416,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$fileSettings = $this->backends->settingsService->getFileSettingsOnly();
 		// Strip a trailing slash to avoid a double-slash "//analyze" URL
 		// (some servers 404, silently sending the run to the regex fallback).
-		$presidioEndpoint = $this->endpointSetting(fileSettings: $fileSettings, key: 'presidioApiEndpoint');
+		$presidioEndpoint = rtrim(trim((string)($fileSettings['presidioApiEndpoint'] ?? '')), '/');
 
 		if (empty($presidioEndpoint) === true) {
 			$this->logger->warning(
@@ -1445,18 +1428,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return $presidioEndpoint;
 	}//end presidioEndpoint()
-
-	/**
-	 * A configured endpoint setting, trimmed and without a trailing slash.
-	 *
-	 * @param array  $fileSettings The stored file settings.
-	 * @param string $key          The setting holding the endpoint.
-	 *
-	 * @return string The endpoint, or '' when none is configured.
-	 */
-	private function endpointSetting(array $fileSettings, string $key): string {
-		return rtrim(trim((string)($fileSettings[$key] ?? '')), '/');
-	}//end endpointSetting()
 
 	/**
 	 * The analyze request for Presidio: English, Presidio's entity names, no default confidence.
@@ -1489,10 +1460,10 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 */
 	private function postToPresidio(AnalyzeRequest $request, string $endpoint): ?array {
 		// Make HTTP request and parse response.
-		return $this->postAnalyzeRequest(
+		return $this->analyzeClient->post(
 			call: new AnalyzeCall(
 				url: $endpoint . '/analyze',
-				requestBody: $this->buildAnalyzeRequestBody(request: $request),
+				requestBody: $this->analyzeMapping->requestBody(request: $request),
 				serviceName: 'Presidio',
 				source: $request->query->source
 			)
@@ -1516,7 +1487,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 */
 	private function detectWithOpenAnonymiser(EntityDetectionQuery $query): array {
 		try {
-			return $this->runOpenAnonymiser(query: $query);
+			return ($this->openAnonymiser->analyze(query: $query) ?? $this->detectWithRegex(query: $query));
 		} catch (AnalyzeRequestRejectedException $e) {
 			// Reached and refused: the request is wrong, not the network, and
 			// the regex fallback would hide that behind e-mail/phone/IBAN only.
@@ -1529,6 +1500,19 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return $this->regexAfterFailure(query: $query, failure: $e);
 		}//end try
 	}//end detectWithOpenAnonymiser()
+
+	/**
+	 * The entity types the configured OpenAnonymiser can report, in our names.
+	 *
+	 * @return list<string>|null The types, or null when OpenAnonymiser cannot be reached or answers no list.
+	 *
+	 * @throws Exception When the stored credentials cannot be read.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
+	 */
+	public function listOpenAnonymiserEntityTypes(): ?array {
+		return $this->openAnonymiser->listEntityTypes();
+	}//end listOpenAnonymiserEntityTypes()
 
 	/**
 	 * Log a failed OpenAnonymiser detection and detect with the regex patterns instead.
@@ -1559,740 +1543,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'status' => $rejection->getStatus()]
 		);
 	}//end logRejectedAnalyze()
-
-	/**
-	 * Ask OpenAnonymiser for entities, falling back to regex when it cannot be reached.
-	 *
-	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
-	 *
-	 * @return array Detected entities.
-	 *
-	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
-	 * @throws Exception                       When settings or the request fail.
-	 */
-	private function runOpenAnonymiser(EntityDetectionQuery $query): array {
-		// Get OpenAnonymiser settings.
-		$fileSettings = $this->backends->settingsService->getFileSettingsOnly();
-		$request = $this->openAnonymiserRequest(query: $query);
-
-		// Build request body (shared by both transports), in anonymiq's
-		// own entity names: it rejects Presidio's (or#4115).
-		$requestBody = $this->buildAnalyzeRequestBody(request: $request);
-
-		// A filter anonymiq knows none of asks it for nothing. Sending no
-		// `entities` list would ask it for EVERY type instead.
-		if ($query->hasEntityFilter() === true && isset($requestBody['entities']) === false) {
-			return [];
-		}
-
-		$transport    = $this->openAnonymiserTransport(fileSettings: $fileSettings);
-		$responseData = $this->sendOpenAnonymiserRequest(
-			call: self::openAnonymiserCall(requestBody: $requestBody, transport: $transport, source: $query->source),
-			transport: $transport
-		);
-
-		return $this->openAnonymiserEntities(responseData: $responseData, request: $request);
-	}//end runOpenAnonymiser()
-
-	/**
-	 * The entity types the configured OpenAnonymiser can report, in our names.
-	 *
-	 * Asks anonymiq's read-only `GET /api/v1/entity-types` over the same transport
-	 * as an analyze call (the ExApp, else the configured external endpoint with its
-	 * credentials). No document text is sent, so no disclosure is recorded. Each
-	 * name is mapped the way detections are (PHONE_NUMBER to PHONE, DATE_TIME to
-	 * DATE), so an app can key its own configuration on the types it will see.
-	 *
-	 * @return list<string>|null The types, or null when OpenAnonymiser cannot be reached or answers no list.
-	 *
-	 * @throws Exception When the stored credentials cannot be read.
-	 *
-	 * @spec openspec/specs/app-connections/spec.md
-	 */
-	public function listOpenAnonymiserEntityTypes(): ?array {
-		$transport = $this->openAnonymiserTransport(
-			fileSettings: $this->backends->settingsService->getFileSettingsOnly()
-		);
-
-		$types = ($this->fetchOpenAnonymiserEntityTypes(transport: $transport)['entity_types'] ?? null);
-		if (is_array($types) === false) {
-			return null;
-		}
-
-		return $this->ourEntityTypes(types: $types);
-	}//end listOpenAnonymiserEntityTypes()
-
-	/**
-	 * OpenAnonymiser's entity type names in ours, once each; anything but a non-empty name is skipped.
-	 *
-	 * @param array $types The names OpenAnonymiser reported.
-	 *
-	 * @return list<string> The types in our names.
-	 */
-	private function ourEntityTypes(array $types): array {
-		$ours = [];
-		foreach ($types as $type) {
-			if (is_string($type) === true && $type !== '') {
-				$ours[] = $this->mapFromPresidioEntityType(presidioType: $type);
-			}
-		}
-
-		return array_values(array_unique($ours));
-	}//end ourEntityTypes()
-
-	/**
-	 * The entity-types document of OpenAnonymiser: from the ExApp, else from the external endpoint.
-	 *
-	 * @param OpenAnonymiserTransport $transport Where and how OpenAnonymiser is reached.
-	 *
-	 * @return array|null The decoded answer, or null when neither answers.
-	 *
-	 * @throws Exception When the ExApp call fails other than by refusing the route.
-	 */
-	private function fetchOpenAnonymiserEntityTypes(OpenAnonymiserTransport $transport): ?array {
-		$data = null;
-		if ($transport->useExternal === false) {
-			$data = $this->exAppEntityTypes();
-		}
-
-		if ($data === null && $transport->endpoint !== '') {
-			$data = $this->getOpenAnonymiserJson(
-				url: $transport->endpoint.'/api/v1/entity-types',
-				extraHeaders: $transport->authHeaders
-			);
-		}
-
-		return $data;
-	}//end fetchOpenAnonymiserEntityTypes()
-
-	/**
-	 * The entity-types document from the OpenAnonymiser ExApp.
-	 *
-	 * @return array|null The decoded answer, or null when the ExApp gives none.
-	 *
-	 * @throws Exception When the ExApp call fails other than by refusing the route.
-	 */
-	private function exAppEntityTypes(): ?array {
-		try {
-			return $this->backends->anonymiser->requestOpenAnonymiser(
-				call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
-			);
-		} catch (AnalyzeRequestRejectedException $e) {
-			// An ExApp without the route (an older anonymiq) refuses it: no list.
-			return null;
-		}
-	}//end exAppEntityTypes()
-
-	/**
-	 * GET a JSON document from an external OpenAnonymiser; null on any failure.
-	 *
-	 * @param string            $url          The full URL.
-	 * @param array<int, string> $extraHeaders `Name: value` header lines (credentials).
-	 *
-	 * @return array<string, mixed>|null The decoded body on a 2xx JSON answer, else null.
-	 */
-	private function getOpenAnonymiserJson(string $url, array $extraHeaders): ?array {
-		$clientService = $this->backends->clientService;
-		if ($clientService === null) {
-			return null;
-		}
-
-		$call = new AnalyzeCall(url: $url, requestBody: [], serviceName: 'OpenAnonymiser', extraHeaders: $extraHeaders);
-		try {
-			$response = $clientService->newClient()->get($url, $this->analyzeGetOptions(call: $call));
-		} catch (Exception $e) {
-			$this->logConnectionError(serviceName: 'OpenAnonymiser', error: $e->getMessage());
-			return null;
-		}
-
-		return self::successfulJson(response: $response);
-	}//end getOpenAnonymiserJson()
-
-	/**
-	 * The HTTP options of a read from the anonymiser: the call's headers and a 10 second timeout.
-	 *
-	 * @param AnalyzeCall $call The call.
-	 *
-	 * @return array The request options.
-	 */
-	private function analyzeGetOptions(AnalyzeCall $call): array {
-		return ['headers' => $this->analyzeHeaders(call: $call), 'timeout' => 10, 'http_errors' => false];
-	}//end analyzeGetOptions()
-
-	/**
-	 * The decoded body of a 2xx JSON answer, else null.
-	 *
-	 * @param IResponse $response The answer.
-	 *
-	 * @return array<string, mixed>|null The decoded body, or null.
-	 */
-	private static function successfulJson(IResponse $response): ?array {
-		if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
-			return null;
-		}
-
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
-	}//end successfulJson()
-
-	/**
-	 * The analyze request for OpenAnonymiser: Dutch, anonymiq's entity names, 0.85 for a missing score.
-	 *
-	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
-	 *
-	 * @return AnalyzeRequest
-	 */
-	private function openAnonymiserRequest(EntityDetectionQuery $query): AnalyzeRequest {
-		return new AnalyzeRequest(
-			query: $query,
-			dialect: new AnalyzeDialect(
-				language: 'nl',
-				nameMap: self::OPENANONYMISER_ENTITY_NAMES,
-				method: self::METHOD_OPENANONYMISER,
-				defaultConfidence: 0.85
-			)
-		);
-	}//end openAnonymiserRequest()
-
-	/**
-	 * The configured OpenAnonymiser transport: endpoint, internal or external, and credentials.
-	 *
-	 * @param array $fileSettings The stored file settings.
-	 *
-	 * @return OpenAnonymiserTransport
-	 *
-	 * @throws Exception When the password cannot be read.
-	 */
-	private function openAnonymiserTransport(array $fileSettings): OpenAnonymiserTransport {
-		return new OpenAnonymiserTransport(
-			// Strip a trailing slash: a configured endpoint like
-			// "https://host/" would otherwise build "https://host//api/v1/analyze"
-			// (double slash), which some servers 404 — sending the run silently
-			// to the regex fallback.
-			endpoint: $this->endpointSetting(fileSettings: $fileSettings, key: 'openAnonymiserApiEndpoint'),
-			// Source: 'internal' (AppAPI ExApp, default) or 'external' (operator-entered URL).
-			useExternal: (($fileSettings['openAnonymiserSource'] ?? 'internal') === 'external'),
-			authHeaders: $this->openAnonymiserAuthHeaders(fileSettings: $fileSettings)
-		);
-	}//end openAnonymiserTransport()
-
-	/**
-	 * Convert OpenAnonymiser's answer, falling back to regex when it could not be reached.
-	 *
-	 * @param array|null     $responseData The response data, or null when OpenAnonymiser could not be reached.
-	 * @param AnalyzeRequest $request      The analyze request.
-	 *
-	 * @return array Detected entities.
-	 */
-	private function openAnonymiserEntities(?array $responseData, AnalyzeRequest $request): array {
-		if ($responseData === null) {
-			$this->logger->warning(
-				message: '[EntityRecognitionHandler] OpenAnonymiser unreachable, falling back to regex',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return $this->detectWithRegex(query: $request->query);
-		}
-
-		// OpenAnonymiser wraps results in {"pii_entities": [...]}.
-		// If the response is a flat array of entities, use it directly.
-		$anonymiserResults = $responseData['pii_entities'] ?? $responseData;
-
-		$this->logger->debug(
-			message: '[EntityRecognitionHandler] OpenAnonymiser found ' . count($anonymiserResults) . ' entities',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-		// Convert results to our format.
-		// OpenAnonymiser may return null score for NLP-detected entities (e.g. PERSON).
-		// Treat null as high confidence (0.85) since these are spaCy NER detections.
-		return $this->convertApiResultsToEntities(apiResults: $anonymiserResults, request: $request);
-	}//end openAnonymiserEntities()
-
-	/**
-	 * Send an analyze request to OpenAnonymiser over the configured transport.
-	 *
-	 * Internal calls the ExApp through AppAPI and falls back to a configured
-	 * external endpoint when the ExApp is unreachable; external posts to the
-	 * operator-entered URL. A 4xx is thrown by either transport (or#4115).
-	 *
-	 * @param AnalyzeCall             $call      The external call: request body, endpoint, auth headers and source.
-	 * @param OpenAnonymiserTransport $transport Endpoint, transport choice and credentials.
-	 *
-	 * @return array|null The response data, or null when OpenAnonymiser could not be reached.
-	 *
-	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
-	 */
-	private function sendOpenAnonymiserRequest(AnalyzeCall $call, OpenAnonymiserTransport $transport): ?array {
-		$responseData = $this->analyzeViaExApp(requestBody: $call->requestBody, transport: $transport);
-		if ($responseData !== null) {
-			return $responseData;
-		}
-
-		if ($transport->endpoint === '') {
-			$this->warnExternalEndpointMissing(transport: $transport);
-			return null;
-		}
-
-		return $this->postAnalyzeRequest(call: $call);
-	}//end sendOpenAnonymiserRequest()
-
-	/**
-	 * The call that posts an analyze request to the external OpenAnonymiser endpoint.
-	 *
-	 * @param array                     $requestBody The analyze request body.
-	 * @param OpenAnonymiserTransport   $transport   The endpoint and its auth headers.
-	 * @param TextDisclosureSource|null $source      The document the text is from, when known.
-	 *
-	 * @return AnalyzeCall The call.
-	 */
-	private static function openAnonymiserCall(array $requestBody, OpenAnonymiserTransport $transport, ?TextDisclosureSource $source): AnalyzeCall {
-		return new AnalyzeCall(
-			url: $transport->endpoint.'/api/v1/analyze',
-			requestBody: $requestBody,
-			serviceName: 'OpenAnonymiser',
-			extraHeaders: $transport->authHeaders,
-			source: $source
-		);
-	}//end openAnonymiserCall()
-
-	/**
-	 * The analyze answer from the OpenAnonymiser ExApp, when the internal transport is chosen.
-	 *
-	 * @param array                   $requestBody The analyze request body.
-	 * @param OpenAnonymiserTransport $transport   The configured transport.
-	 *
-	 * @return array|null The response data, or null when external is chosen or the ExApp is unreachable.
-	 *
-	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
-	 */
-	private function analyzeViaExApp(array $requestBody, OpenAnonymiserTransport $transport): ?array {
-		if ($transport->useExternal === true) {
-			return null;
-		}
-
-		return $this->backends->anonymiser->requestOpenAnonymiser(
-			call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
-		);
-	}//end analyzeViaExApp()
-
-	/**
-	 * Warn when the operator chose the external endpoint but configured none.
-	 *
-	 * @param OpenAnonymiserTransport $transport The configured transport.
-	 *
-	 * @return void
-	 */
-	private function warnExternalEndpointMissing(OpenAnonymiserTransport $transport): void {
-		if ($transport->useExternal === true) {
-			$this->logger->warning(
-				message: '[EntityRecognitionHandler] OpenAnonymiser external endpoint not configured, falling back to regex',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end warnExternalEndpointMissing()
-
-	/**
-	 * The HTTP Basic header for an external OpenAnonymiser, when configured.
-	 *
-	 * The anonymiq service can require HTTP Basic on its text routes. With no user name
-	 * configured nothing is sent, which is the behaviour before credentials
-	 * existed. The header is never logged.
-	 *
-	 * @param array $fileSettings The stored file settings.
-	 *
-	 * @return array<int, string> The header lines; empty when no user name is configured.
-	 *
-	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
-	 */
-	private function openAnonymiserAuthHeaders(array $fileSettings): array {
-		$username = trim((string) ($fileSettings['openAnonymiserUsername'] ?? ''));
-		if ($username === '') {
-			return [];
-		}
-
-		$password = $this->backends->settingsService->getOpenAnonymiserPassword();
-
-		return ['Authorization: Basic '.base64_encode($username.':'.$password)];
-	}//end openAnonymiserAuthHeaders()
-
-	/**
-	 * Build the request body for an analyze API call.
-	 *
-	 * Constructs the JSON request payload with text, language, and optional entity type filters.
-	 *
-	 * @param AnalyzeRequest $request Text and entity filter (null = all), language and the backend's entity names.
-	 *
-	 * @return array The request body array ready for JSON encoding.
-	 */
-	private function buildAnalyzeRequestBody(AnalyzeRequest $request): array {
-		$query   = $request->query;
-		$dialect = $request->dialect;
-		$requestBody = [
-			'text' => $query->text,
-			'language' => $dialect->language,
-		];
-
-		// Add entity types filter if specified.
-		if ($query->hasEntityFilter() === false) {
-			return $requestBody;
-		}
-
-		$backendEntities = $this->backendEntityNames(entityTypes: $query->entityTypes, nameMap: $dialect->nameMap);
-		if (empty($backendEntities) === false) {
-			$requestBody['entities'] = $backendEntities;
-		}
-
-		return $requestBody;
-	}//end buildAnalyzeRequestBody()
-
-	/**
-	 * Translate our entity types into the backend's names.
-	 *
-	 * @param array                      $entityTypes Our entity types.
-	 * @param array<string, string>|null $nameMap     Our type to the backend's name; null uses Presidio's names.
-	 *
-	 * @return array The backend's entity names; types it does not know are dropped.
-	 */
-	private function backendEntityNames(array $entityTypes, ?array $nameMap): array {
-		if ($nameMap === null) {
-			return $this->mapToPresidioEntityTypes(entityTypes: $entityTypes);
-		}
-
-		return array_values(
-			array_filter(
-				array_map(static fn ($type) => ($nameMap[$type] ?? null), $entityTypes),
-				static fn ($name) => $name !== null
-			)
-		);
-	}//end backendEntityNames()
-
-	/**
-	 * Post an analyze request to an external entity detection service.
-	 *
-	 * Goes through Nextcloud's HTTP client, so the instance's outbound rules
-	 * apply: an endpoint on a local or private address is refused unless the
-	 * administrator set `allow_local_remote_servers`.
-	 * Returns null on any failure (connection error, non-200, invalid JSON).
-	 *
-	 * @param AnalyzeCall $call URL, request body, service name and extra headers.
-	 *
-	 * @return array|null Parsed JSON response array, or null on failure.
-	 *
-	 * @throws AnalyzeRequestRejectedException    When the service answers with a request error.
-	 * @throws TextDisclosureNotRecordedException When the disclosure record cannot be written; nothing is sent.
-	 */
-	private function postAnalyzeRequest(AnalyzeCall $call): ?array {
-		$serviceName = $call->serviceName;
-		$clientService = $this->backends->clientService;
-		if ($clientService === null) {
-			$this->logConnectionError(serviceName: $serviceName, error: 'no HTTP client available');
-			return null;
-		}
-
-		$body = $this->disclosedBody(call: $call);
-
-		try {
-			$response = $clientService->newClient()->post($call->url, $this->analyzePostOptions(call: $call, body: $body));
-		} catch (Exception $e) {
-			$this->logConnectionError(serviceName: $serviceName, error: $e->getMessage());
-			return null;
-		}
-
-		return $this->acceptedHttpResponse(serviceName: $serviceName, response: $response);
-	}//end postAnalyzeRequest()
-
-	/**
-	 * The decoded body of a service's HTTP answer when the service accepted the request.
-	 *
-	 * @param string    $serviceName The service, for the log.
-	 * @param IResponse $response    The HTTP answer.
-	 *
-	 * @return array|null The decoded body, or null when it was not accepted or not readable.
-	 *
-	 * @throws AnalyzeRequestRejectedException When the service answers with a request error.
-	 */
-	private function acceptedHttpResponse(string $serviceName, IResponse $response): ?array {
-		return $this->acceptedAnalyzeResponse(
-			serviceName: $serviceName,
-			response: new AnalyzeResponse(status: $response->getStatusCode(), body: $response->getBody())
-		);
-	}//end acceptedHttpResponse()
-
-	/**
-	 * A call's JSON body, recorded as disclosed before it is sent; when the record
-	 * cannot be written this throws and nothing is sent.
-	 *
-	 * @param AnalyzeCall $call The call about to be made.
-	 *
-	 * @return string The JSON-encoded body.
-	 *
-	 * @throws TextDisclosureNotRecordedException When the disclosure record cannot be written.
-	 */
-	private function disclosedBody(AnalyzeCall $call): string {
-		$body = (string)json_encode($call->requestBody);
-		$this->recordDisclosure(call: $call, bytes: strlen($body));
-
-		return $body;
-	}//end disclosedBody()
-
-	/**
-	 * The HTTP options of an analyze post: the JSON body, the call's headers, a 30 second timeout.
-	 *
-	 * @param AnalyzeCall $call The call.
-	 * @param string      $body The JSON-encoded request body.
-	 *
-	 * @return array The request options.
-	 */
-	private function analyzePostOptions(AnalyzeCall $call, string $body): array {
-		return [
-			'body' => $body,
-			'headers' => $this->analyzeHeaders(call: $call),
-			'timeout' => 30,
-			'http_errors' => false,
-		];
-	}//end analyzePostOptions()
-
-	/**
-	 * Record that a call is about to send a document's text to an external service.
-	 *
-	 * A call without a known document is recorded under source type `unknown`, never skipped.
-	 *
-	 * @param AnalyzeCall $call  The call about to be made.
-	 * @param int         $bytes The number of bytes it sends.
-	 *
-	 * @return void
-	 *
-	 * @throws TextDisclosureNotRecordedException When no recorder is wired or the record cannot be written.
-	 *
-	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
-	 */
-	private function recordDisclosure(AnalyzeCall $call, int $bytes): void {
-		$recorder = $this->backends->disclosureRecorder;
-		if ($recorder === null) {
-			throw new TextDisclosureNotRecordedException(service: $call->serviceName);
-		}
-
-		$recorder->record(
-			source: $call->source ?? new TextDisclosureSource(sourceType: 'unknown', sourceId: 0),
-			service: $call->serviceName,
-			url: $call->url,
-			bytes: $bytes
-		);
-	}//end recordDisclosure()
-
-	/**
-	 * Log that the service could not be reached.
-	 *
-	 * @param string $serviceName Human-readable service name.
-	 * @param string $error       Why the request did not get an answer.
-	 *
-	 * @return void
-	 */
-	private function logConnectionError(string $serviceName, string $error): void {
-		$this->logger->error(
-			message: "[EntityRecognitionHandler] {$serviceName} connection error: " . $error,
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logConnectionError()
-
-	/**
-	 * The JSON content headers followed by the call's extra headers, by header name.
-	 *
-	 * @param AnalyzeCall $call The call, with its extra headers as `Name: value` lines.
-	 *
-	 * @return array<string, string>
-	 */
-	private function analyzeHeaders(AnalyzeCall $call): array {
-		$headers = [
-			'Content-Type' => 'application/json',
-			'Accept' => 'application/json',
-		];
-
-		foreach ($call->extraHeaders as $line) {
-			$parts = explode(':', (string)$line, 2);
-			if (count($parts) === 2) {
-				$headers[trim($parts[0])] = trim($parts[1]);
-			}
-		}
-
-		return $headers;
-	}//end analyzeHeaders()
-
-	/**
-	 * The decoded body of an answered analyze request; a request error throws, any other non-200 is null.
-	 *
-	 * @param string          $serviceName Human-readable service name.
-	 * @param AnalyzeResponse $response    The HTTP status and the raw response body.
-	 *
-	 * @return array|null The decoded array, or null on failure.
-	 *
-	 * @throws AnalyzeRequestRejectedException When the service answers with a request error.
-	 */
-	private function acceptedAnalyzeResponse(string $serviceName, AnalyzeResponse $response): ?array {
-		$this->refuseRequestError(serviceName: $serviceName, response: $response);
-
-		if ($response->status !== 200) {
-			$this->logger->error(
-				message: "[EntityRecognitionHandler] {$serviceName} returned HTTP " . $response->status,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-
-		return $this->decodeAnalyzeResponse(serviceName: $serviceName, response: $response);
-	}//end acceptedAnalyzeResponse()
-
-	/**
-	 * Throw when the service answered with a request (4xx) error.
-	 *
-	 * @param string          $serviceName Human-readable service name.
-	 * @param AnalyzeResponse $response    The HTTP status and the raw response body.
-	 *
-	 * @return void
-	 *
-	 * @throws AnalyzeRequestRejectedException When the status is a request error.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnalyzeRequestRejectedException is built through its named constructor.
-	 */
-	private function refuseRequestError(string $serviceName, AnalyzeResponse $response): void {
-		$httpCode = $response->status;
-		if (is_int($httpCode) === false || AnalyzeRequestRejectedException::isRequestError(status: $httpCode) === false) {
-			return;
-		}
-
-		$detail = '';
-		if (is_string($response->body) === true) {
-			$detail = $response->body;
-		}
-
-		throw new AnalyzeRequestRejectedException(service: $serviceName, status: $httpCode, detail: $detail);
-	}//end refuseRequestError()
-
-	/**
-	 * Decode a 200 analyze response body.
-	 *
-	 * @param string          $serviceName Human-readable service name for log messages.
-	 * @param AnalyzeResponse $response    The raw response body.
-	 *
-	 * @return array|null The decoded array, or null when the body is not a JSON array.
-	 */
-	private function decodeAnalyzeResponse(string $serviceName, AnalyzeResponse $response): ?array {
-		$body = $response->body;
-		if (is_string($body) === false) {
-			$this->logAnalyzeError(message: "{$serviceName} returned non-string response");
-			return null;
-		}
-
-		$decoded = json_decode($body, true);
-		if (json_last_error() !== JSON_ERROR_NONE || is_array($decoded) === false) {
-			$this->logAnalyzeError(message: "Failed to parse {$serviceName} response");
-			return null;
-		}
-
-		return $decoded;
-	}//end decodeAnalyzeResponse()
-
-	/**
-	 * Log an analyze response that could not be read.
-	 *
-	 * @param string $message What was wrong with it.
-	 *
-	 * @return void
-	 */
-	private function logAnalyzeError(string $message): void {
-		$this->logger->error(
-			message: "[EntityRecognitionHandler] {$message}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logAnalyzeError()
-
-	/**
-	 * Convert API entity detection results to our internal entity format.
-	 *
-	 * Handles both Presidio-style and OpenAnonymiser-style result arrays, extracting
-	 * entity type, value, position, and confidence for each detected entity.
-	 *
-	 * @param array          $apiResults Array of entity detection results from the API.
-	 * @param AnalyzeRequest $request    The analysed text, the minimum confidence to include, the detection
-	 *                                   method and the default confidence for a missing score.
-	 *
-	 * @return array Array of entities in our internal format.
-	 */
-	private function convertApiResultsToEntities(array $apiResults, AnalyzeRequest $request): array {
-		$entities = [];
-		foreach ($apiResults as $result) {
-			$score = $result['score'] ?? $request->dialect->defaultConfidence;
-
-			// Skip low confidence results.
-			if ($score < $request->query->confidenceThreshold) {
-				continue;
-			}
-
-			$entities[] = $this->apiResultEntity(result: ['score' => $score] + $result, request: $request);
-		}//end foreach
-
-		return $entities;
-	}//end convertApiResultsToEntities()
-
-	/**
-	 * One API detection result, with its score settled, as an entity in our internal format.
-	 *
-	 * @param array          $result  The result: entity_type, start, end, optional text and its score.
-	 * @param AnalyzeRequest $request The analysed text and the detection method.
-	 *
-	 * @return array The entity.
-	 */
-	private function apiResultEntity(array $result, AnalyzeRequest $request): array {
-		$start = $result['start'] ?? 0;
-		$end = $result['end'] ?? 0;
-		$entityType = $this->mapFromPresidioEntityType(presidioType: $result['entity_type'] ?? 'UNKNOWN');
-
-		return [
-			'type' => $entityType,
-			// Use 'text' field if available (OpenAnonymiser), otherwise extract from source text.
-			'value' => $result['text'] ?? substr($request->query->text, $start, ($end - $start)),
-			'category' => self::getCategoryForType(type: $entityType),
-			'position_start' => $start,
-			'position_end' => $end,
-			'confidence' => $result['score'],
-			'method' => $request->dialect->method,
-		];
-	}//end apiResultEntity()
-
-	/**
-	 * Map our entity types to Presidio entity types.
-	 *
-	 * @param array $entityTypes Our entity types.
-	 *
-	 * @return array Presidio entity types.
-	 */
-	private function mapToPresidioEntityTypes(array $entityTypes): array {
-		$mapping = self::TO_PRESIDIO;
-
-		$presidioTypes = [];
-		foreach ($entityTypes as $type) {
-			if (isset($mapping[$type]) === true) {
-				$presidioTypes[] = $mapping[$type];
-			}
-		}
-
-		return $presidioTypes;
-	}//end mapToPresidioEntityTypes()
-
-	/**
-	 * Map Presidio entity type to our entity type.
-	 *
-	 * @param string $presidioType Presidio entity type.
-	 *
-	 * @return string Our entity type.
-	 */
-	private function mapFromPresidioEntityType(string $presidioType): string {
-		return (self::FROM_PRESIDIO[$presidioType] ?? $presidioType);
-	}//end mapFromPresidioEntityType()
 
 	/**
 	 * Detect entities using LLM.
@@ -2327,127 +1577,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		// TODO: Add LLM validation for ambiguous cases.
 		return $regexEntities;
 	}//end detectWithHybrid()
-
-	/**
-	 * Find or create an entity.
-	 *
-	 * @param array       $detected     One detected entity: its type, value and (optional) category.
-	 * @param string|null $organisation The organisation of the chunk it was found in; looked up and stamped within it.
-	 *
-	 * @return GdprEntity Entity instance.
-	 *
-	 * @throws Exception When entity creation fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
-	 */
-	private function findOrCreateEntity(array $detected, ?string $organisation=null): GdprEntity {
-		$type = $detected['type'];
-		// Scrub the value to valid UTF-8: text extracted from some PDFs
-		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
-		// that PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the
-		// insert and losing the entity.
-		$value    = $this->sanitizeUtf8(value: trim((string)($detected['value'] ?? '')));
-		$category = ($detected['category'] ?? self::getCategoryForType(type: $type));
-		$candidate = self::entityCandidate(type: $type, value: $value, organisation: $organisation);
-
-		$existing = $this->existingEntity(candidate: $candidate);
-		if ($existing !== null) {
-			// Update timestamp.
-			$existing->setUpdatedAt(new DateTime());
-			$this->stores->entityMapper->update($existing);
-			return $existing;
-		}
-
-		return $this->insertNewEntity(candidate: $candidate, category: $category);
-	}//end findOrCreateEntity()
-
-	/**
-	 * An unsaved entity with a type, value and organisation, to look up or store.
-	 *
-	 * @param string      $type         The entity type.
-	 * @param string      $value        The scrubbed value.
-	 * @param string|null $organisation The organisation, null for none.
-	 *
-	 * @return GdprEntity The candidate.
-	 */
-	private static function entityCandidate(string $type, string $value, ?string $organisation): GdprEntity {
-		$candidate = new GdprEntity();
-		$candidate->setOrganisation($organisation);
-		$candidate->setType($type);
-		$candidate->setValue($value);
-
-		return $candidate;
-	}//end entityCandidate()
-
-	/**
-	 * Store a candidate no stored entity matched as a new entity of its category.
-	 *
-	 * @param GdprEntity $candidate The entity: its type, value and organisation.
-	 * @param string     $category  Its category.
-	 *
-	 * @return GdprEntity The stored entity.
-	 *
-	 * @throws Exception When entity creation fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
-	 */
-	private function insertNewEntity(GdprEntity $candidate, string $category): GdprEntity {
-		$candidate->setUuid((string)Uuid::v4());
-		$candidate->setCategory($category);
-		$candidate->setDetectedAt(new DateTime());
-		$candidate->setUpdatedAt(new DateTime());
-
-		return $this->stores->entityMapper->insert($candidate);
-	}//end insertNewEntity()
-
-	/**
-	 * The stored entity with a candidate's type and value, in the candidate's organisation.
-	 *
-	 * One organisation's entity row is never reused by another; an entity
-	 * without organisation is only found by a candidate without one.
-	 *
-	 * @param GdprEntity $candidate The entity to look for: its type, value and organisation.
-	 *
-	 * @return GdprEntity|null The first match, or null when there is none.
-	 */
-	private function existingEntity(GdprEntity $candidate): ?GdprEntity {
-		$qb = $this->existingEntityQuery(candidate: $candidate);
-
-		try {
-			/*
-			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.
-			 */
-
-			$existingEntities = $this->stores->entityMapper->findEntitiesPublic($qb);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-
-		return ($existingEntities[0] ?? null);
-	}//end existingEntity()
-
-	/**
-	 * The query for the first stored entity with a candidate's type, value and organisation.
-	 *
-	 * @param GdprEntity $candidate The entity to look for.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder The query.
-	 */
-	private function existingEntityQuery(GdprEntity $candidate): \OCP\DB\QueryBuilder\IQueryBuilder {
-		$qb = $this->stores->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_entities')
-			->where($qb->expr()->eq('type', $qb->createNamedParameter($candidate->getType())))
-			->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($candidate->getValue())))
-			->setMaxResults(1);
-		// One organisation's entity row is never reused by another.
-		$organisationMatch = $qb->expr()->isNull('organisation');
-		if ($candidate->getOrganisation() !== null) {
-			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($candidate->getOrganisation()));
-		}
-
-		return $qb->andWhere($organisationMatch);
-	}//end existingEntityQuery()
 
 	/**
 	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.
@@ -2523,42 +1652,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return substr($scan->text, $start, $end - $start);
 	}//end extractContext()
-
-	/**
-	 * Scrub a string to well-formed UTF-8 for safe PostgreSQL storage.
-	 *
-	 * Text extracted from some PDFs contains ill-formed UTF-8 byte sequences.
-	 * PostgreSQL's UTF8 encoding rejects these on insert (SQLSTATE[22021]),
-	 * which would abort the entity-relation insert and silently drop the
-	 * entity — leaving residual PII in the anonymised output. Replacing the
-	 * invalid bytes here keeps storage (and the downstream substitution map)
-	 * intact. Operates on already-substringed context, so stored integer
-	 * offsets are unaffected.
-	 *
-	 * @param string $value The (possibly ill-formed) input string.
-	 *
-	 * @return string A valid-UTF-8 string.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) iconv warns on the very ill-formed bytes it drops; @ silences that warning.
-	 */
-	private function sanitizeUtf8(string $value): string {
-		if ($value === '') {
-			return $value;
-		}
-
-		if (function_exists('mb_scrub') === true) {
-			// The mb_scrub() call returns string, so no is_string() re-check.
-			return mb_scrub($value, 'UTF-8');
-		}
-
-		$converted = @iconv('UTF-8', 'UTF-8//IGNORE', $value);
-
-		if ($converted === false) {
-			return $value;
-		}
-
-		return $converted;
-	}//end sanitizeUtf8()
 
 	/**
 	 * Populate the disambiguating object-context columns on a relation.

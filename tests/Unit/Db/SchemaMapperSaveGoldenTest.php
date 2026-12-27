@@ -238,6 +238,10 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
  * @uses \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
  * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @uses \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
  * @uses \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
  * @uses \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
@@ -258,6 +262,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\ProcessReviewValidators::class)]
 class SchemaMapperSaveGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

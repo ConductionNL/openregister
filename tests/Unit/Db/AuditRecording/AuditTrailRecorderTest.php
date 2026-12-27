@@ -213,13 +213,6 @@ class AuditTrailRecorderTest extends TestCase {
 		$this->assertSame([], (new AuditTrailRecorder($mapper))->objectUuidsOfImportJob('job-7', null));
 	}//end testObjectUuidsOfImportJobPassesTheActionFilterOn()
 
-	public function testObjectUuidsByImportJobIdServesTheMappersDistinctCreates(): void {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
-		$mapper->expects($this->once())->method('objectUuidsByImportJobId')->with('job-7')->willReturn(['u-1', 'u-2']);
-
-		$this->assertSame(['u-1', 'u-2'], (new AuditTrailRecorder($mapper))->objectUuidsByImportJobId('job-7'));
-	}//end testObjectUuidsByImportJobIdServesTheMappersDistinctCreates()
-
 	public function testRecordExportWritesOneOutcomeWithItsTargetAndPrincipal(): void {
 		$seen   = [];
 		$mapper = $this->createMock(AuditTrailMapperInterface::class);

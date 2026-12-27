@@ -43,12 +43,10 @@ final class ListenerCorePortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(PermissionHandler::class, ObjectAccessInterface::class));
 	}
 
-	public function testTheReaderPortKeepsTheMappersScopeFlagsOnFindAcrossAllSources(): void {
-		$port = $this->parameters(ObjectReaderInterface::class, 'findAcrossAllSources');
-		$this->assertSame(['identifier', 'includeDeleted', '_rbac', '_multitenancy'], array_keys($port));
-		$this->assertSame([null, false, true, true], array_values($port));
-		$mapper = $this->parameters(MagicMapper::class, 'findAcrossAllSources');
-		$this->assertSame(array_slice($mapper, 0, 4, true), $port);
+	public function testTheReaderPortFindsAcrossAllSourcesWithoutScopeFlags(): void {
+		$this->assertFalse(method_exists(ObjectReaderInterface::class, 'findAcrossAllSources'));
+		$this->assertSame(['identifier', 'table'], array_keys($this->parameters(ObjectReaderInterface::class, 'findUnscoped')));
+		$this->assertSame($this->parameters(MagicMapper::class, 'findUnscoped'), $this->parameters(ObjectReaderInterface::class, 'findUnscoped'));
 	}
 
 	public function testTheTenancyPortNamesTheServicesOrganisationForANewEntity(): void {

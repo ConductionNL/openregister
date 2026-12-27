@@ -24,13 +24,14 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
 
 /**
  * Lists, creates and changes the webhooks a non-admin owner holds the right to.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookOwned {
 	use WebhookRepliesTrait;

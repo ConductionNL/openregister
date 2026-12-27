@@ -314,7 +314,7 @@ test.describe('record editing rights and translatable fields', () => {
 			.getByRole('button', { name: 'Actions' })
 			.filter({ hasText: 'Actions' })
 		await expect(actions).toBeVisible({ timeout: 30_000 })
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		await actions.click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const dialog = page

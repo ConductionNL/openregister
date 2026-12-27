@@ -98,28 +98,68 @@ class FlowPortability {
 			throw new InvalidArgumentException('Name the flows to export, or a configuration.');
 		}
 
+		$selected = array_replace($this->namedFlows(uuids: $uuids), $this->configurationFlows(configuration: $configuration));
+		$portable = [];
+		foreach ($selected as $flow) {
+			$portable[] = $this->portableEntry(flow: $flow);
+		}
+
+		return FlowPortableDocument::wrap(flows: $portable);
+	}//end export()
+
+	/**
+	 * The named flows, keyed by uuid.
+	 *
+	 * @param list<string> $uuids The flows to export.
+	 *
+	 * @return array<string, Flow>
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a named flow does not exist or is not the caller's.
+	 */
+	private function namedFlows(array $uuids): array {
 		$selected = [];
 		foreach ($uuids as $uuid) {
 			$flow = $this->flows->find(uuid: (string)$uuid);
 			$selected[(string)$flow->getUuid()] = $flow;
 		}
 
-		if ($configuration !== '') {
-			$query = new ListQuery(limit: self::EXPORT_LIMIT, offset: 0, filters: ['configuration' => $configuration]);
-			foreach ($this->flows->listFlows(query: $query) as $flow) {
-				$selected[(string)$flow->getUuid()] = $flow;
-			}
+		return $selected;
+	}//end namedFlows()
+
+	/**
+	 * The flows of one configuration, keyed by uuid; none when no configuration is named.
+	 *
+	 * @param string $configuration The configuration, or an empty string.
+	 *
+	 * @return array<string, Flow>
+	 */
+	private function configurationFlows(string $configuration): array {
+		if ($configuration === '') {
+			return [];
 		}
 
-		$portable = [];
-		foreach ($selected as $flow) {
-			$entry = FlowPortableDocument::fromFlow(flow: $flow);
-			$entry['nodes'] = $this->references->asSlugs(nodes: (array)$entry['nodes'], from: $flow);
-			$portable[] = $entry;
+		$selected = [];
+		$query = new ListQuery(limit: self::EXPORT_LIMIT, offset: 0, filters: ['configuration' => $configuration]);
+		foreach ($this->flows->listFlows(query: $query) as $flow) {
+			$selected[(string)$flow->getUuid()] = $flow;
 		}
 
-		return FlowPortableDocument::wrap(flows: $portable);
-	}//end export()
+		return $selected;
+	}//end configurationFlows()
+
+	/**
+	 * One flow in portable form, its flow references written as slugs.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function portableEntry(Flow $flow): array {
+		$entry = FlowPortableDocument::fromFlow(flow: $flow);
+		$entry['nodes'] = $this->references->asSlugs(nodes: (array)$entry['nodes'], from: $flow);
+
+		return $entry;
+	}//end portableEntry()
 
 	/**
 	 * What an import would do with each flow, writing nothing.
@@ -140,7 +180,7 @@ class FlowPortability {
 			$report[] = $this->planned(index: $index, entry: $entry)['report'];
 		}
 
-		return ['flows' => $report, 'summary' => self::summary(report: $report)];
+		return ['flows' => $report, 'summary' => FlowImportReport::summary(report: $report)];
 	}//end preview()
 
 	/**
@@ -167,7 +207,7 @@ class FlowPortability {
 			$report[] = $this->applied(plan: $plan, entry: $entry);
 		}
 
-		return ['flows' => $report, 'summary' => self::summary(report: $report)];
+		return ['flows' => $report, 'summary' => FlowImportReport::summary(report: $report)];
 	}//end import()
 
 	/**
@@ -197,65 +237,107 @@ class FlowPortability {
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
 	private function planned(int $index, array $entry): array {
-		$report = [
+		$report = $this->initialReport(index: $index, entry: $entry);
+		try {
+			[$flow, $matchedBy] = $this->matched(report: $report, entry: $entry);
+		} catch (InvalidArgumentException $e) {
+			return ['report' => FlowImportReport::failed(report: $report, message: $e->getMessage()), 'flow' => null];
+		}
+
+		if ($flow === null) {
+			return ['report' => $this->creating(report: $report, entry: $entry), 'flow' => null];
+		}
+
+		$report['matchedBy'] = $matchedBy;
+		$report['changes'] = $this->changesOf(flow: $flow, entry: $entry);
+
+		return ['report' => $this->classified(report: $report, flow: $flow), 'flow' => $flow];
+	}//end planned()
+
+	/**
+	 * The report an entry starts with: its position, name, app and slug, planned as a create.
+	 *
+	 * @param int                  $index The entry's position in the document.
+	 * @param array<string, mixed> $entry The imported flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function initialReport(int $index, array $entry): array {
+		$head = [
 			'index' => $index,
 			'name' => (string)($entry['name'] ?? ''),
 			'app' => $this->matcher->appOf(entry: $entry),
 			'slug' => $this->matcher->slugOf(entry: $entry),
-			'uuid' => null,
-			'matchedBy' => null,
-			'action' => self::ACTION_CREATE,
-			'changes' => [],
-			'lifecycleStatus' => null,
-			'draft' => null,
-			'draftVersion' => null,
-			'needsPublish' => true,
-			'message' => null,
 		];
 
-		$problem = self::invalid(entry: $entry);
+		return array_merge($head, FlowImportReport::BLANK_REPORT);
+	}//end initialReport()
+
+	/**
+	 * The caller's flow an entry matches, and how; the flow is null when the entry is new.
+	 *
+	 * @param array<string, mixed> $report The report so far, holding the entry's app and slug.
+	 * @param array<string, mixed> $entry  The imported flow.
+	 *
+	 * @return array{0: Flow|null, 1: string|null}
+	 *
+	 * @throws InvalidArgumentException When the entry cannot be imported or matches ambiguously.
+	 */
+	private function matched(array $report, array $entry): array {
+		$problem = FlowImportReport::invalid(entry: $entry);
 		if ($problem !== null) {
-			return ['report' => self::failed(report: $report, message: $problem), 'flow' => null];
+			throw new InvalidArgumentException($problem);
 		}
 
-		try {
-			[$flow, $matchedBy] = $this->matcher->match(entry: $entry, slug: $report['slug'], app: $report['app']);
-		} catch (InvalidArgumentException $e) {
-			return ['report' => self::failed(report: $report, message: $e->getMessage()), 'flow' => null];
+		return $this->matcher->match(entry: $entry, slug: $report['slug'], app: $report['app']);
+	}//end matched()
+
+	/**
+	 * The report of a new flow: created as version 1 of a draft.
+	 *
+	 * @param array<string, mixed> $report The report so far.
+	 * @param array<string, mixed> $entry  The imported flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function creating(array $report, array $entry): array {
+		$report['uuid'] = $this->matcher->creatableUuid(entry: $entry);
+		$report['lifecycleStatus'] = FlowVersion::STATUS_DRAFT;
+		$report['draft'] = self::DRAFT_NEW;
+		$report['draftVersion'] = 1;
+
+		return $report;
+	}//end creating()
+
+	/**
+	 * What differs between a matched flow and the entry: `graph` first when the graph changed, then the metadata fields.
+	 *
+	 * @param Flow                 $flow  The matched flow.
+	 * @param array<string, mixed> $entry The imported flow.
+	 *
+	 * @return list<string>
+	 */
+	private function changesOf(Flow $flow, array $entry): array {
+		$changes = FlowPortableDocument::changedMetadata(flow: $flow, entry: $entry);
+		$stored = $this->comparableSignature(entry: FlowPortableDocument::fromFlow(flow: $flow), flow: $flow);
+		if ($this->comparableSignature(entry: $entry, flow: $flow) !== $stored) {
+			array_unshift($changes, 'graph');
 		}
 
-		if ($flow === null) {
-			$report['uuid'] = $this->matcher->creatableUuid(entry: $entry);
-			$report['lifecycleStatus'] = FlowVersion::STATUS_DRAFT;
-			$report['draft'] = self::DRAFT_NEW;
-			$report['draftVersion'] = 1;
-			return ['report' => $report, 'flow' => null];
-		}
-
-		return ['report' => $this->classified(report: $report, flow: $flow, matchedBy: $matchedBy, entry: $entry), 'flow' => $flow];
-	}//end planned()
+		return $changes;
+	}//end changesOf()
 
 	/**
 	 * The report of a matched flow: unchanged, a metadata update, or a graph change on a draft.
 	 *
-	 * @param array<string, mixed> $report    The report so far.
-	 * @param Flow                 $flow      The matched flow.
-	 * @param string               $matchedBy `uuid` or `slug`.
-	 * @param array<string, mixed> $entry     The imported flow.
+	 * @param array<string, mixed> $report The report so far, holding how it matched and what changed.
+	 * @param Flow                 $flow   The matched flow.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function classified(array $report, Flow $flow, string $matchedBy, array $entry): array {
+	private function classified(array $report, Flow $flow): array {
 		$report['uuid'] = (string)$flow->getUuid();
-		$report['matchedBy'] = $matchedBy;
 		$report['lifecycleStatus'] = $flow->getLifecycleStatus();
-		$report['changes'] = FlowPortableDocument::changedMetadata(flow: $flow, entry: $entry);
-		$stored = $this->comparableSignature(entry: FlowPortableDocument::fromFlow(flow: $flow), flow: $flow);
-		$graphChanged = ($this->comparableSignature(entry: $entry, flow: $flow) !== $stored);
-		if ($graphChanged === true) {
-			array_unshift($report['changes'], 'graph');
-		}
-
 		$report['needsPublish'] = false;
 		if ($report['changes'] === []) {
 			$report['action'] = self::ACTION_UNCHANGED;
@@ -263,11 +345,24 @@ class FlowPortability {
 		}
 
 		$report['action'] = self::ACTION_UPDATE;
-		if ($graphChanged === false) {
+		if (in_array('graph', $report['changes'], true) === false) {
 			return $report;
 		}
 
 		$report['needsPublish'] = true;
+
+		return $this->onDraft(report: $report, flow: $flow);
+	}//end classified()
+
+	/**
+	 * The report of a graph change: onto the flow's own draft, or onto a new draft version after its highest.
+	 *
+	 * @param array<string, mixed> $report The report so far.
+	 * @param Flow                 $flow   The matched flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function onDraft(array $report, Flow $flow): array {
 		if ($flow->getLifecycleStatus() === FlowVersion::STATUS_DRAFT) {
 			$report['draft'] = self::DRAFT_EXISTING;
 			$report['draftVersion'] = (int)$flow->getVersion();
@@ -278,7 +373,7 @@ class FlowPortability {
 		$report['draftVersion'] = ($this->highestVersion(flow: $flow) + 1);
 
 		return $report;
-	}//end classified()
+	}//end onDraft()
 
 	/**
 	 * The graph signature with every flow reference written as a slug, so a uuid and the slug of the same flow compare equal.
@@ -304,31 +399,49 @@ class FlowPortability {
 	 */
 	private function applied(array $plan, array $entry): array {
 		$report = $plan['report'];
-		if ($report['action'] === self::ACTION_FAILED || $report['action'] === self::ACTION_UNCHANGED) {
+		if (in_array($report['action'], [self::ACTION_FAILED, self::ACTION_UNCHANGED], true) === true) {
 			return $report;
 		}
 
-		$data = FlowPortableDocument::writable(entry: $entry);
-		unset($data['uuid']);
+		$data = self::importable(entry: $entry);
 		try {
 			$stored = $this->written(plan: $plan, data: $data);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowPortability] Flow "' . $report['name'] . '" was not imported: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'index' => $report['index']]
-			);
-			return self::failed(report: $report, message: $e->getMessage());
+			$this->logFailure(report: $report, error: $e);
+			return FlowImportReport::failed(report: $report, message: $e->getMessage());
 		}
 
-		$report['uuid'] = (string)$stored->getUuid();
-		$report['slug'] = (string)$stored->getSlug();
-		$report['lifecycleStatus'] = $stored->getLifecycleStatus();
-		if ($report['draft'] !== null) {
-			$report['draftVersion'] = (int)$stored->getVersion();
-		}
-
-		return $report;
+		return FlowImportReport::storedReport(report: $report, stored: $stored);
 	}//end applied()
+
+	/**
+	 * The fields an import writes, without the uuid.
+	 *
+	 * @param array<string, mixed> $entry The imported flow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function importable(array $entry): array {
+		$data = FlowPortableDocument::writable(entry: $entry);
+		unset($data['uuid']);
+
+		return $data;
+	}//end importable()
+
+	/**
+	 * Log that one flow was not imported.
+	 *
+	 * @param array<string, mixed> $report The flow's report.
+	 * @param Throwable            $error  Why.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $report, Throwable $error): void {
+		$this->logger->warning(
+			message: '[FlowPortability] Flow "' . $report['name'] . '" was not imported: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'index' => $report['index']]
+		);
+	}//end logFailure()
 
 	/**
 	 * Write one entry: create it disabled, or update the matched flow, on a new draft when its graph changes while published.
@@ -341,29 +454,39 @@ class FlowPortability {
 	 * @return Flow The stored flow.
 	 */
 	private function written(array $plan, array $data): Flow {
-		$report = $plan['report'];
-		$flow = $plan['flow'];
-		if ($flow === null) {
-			$data['enabled'] = false;
-			if ($report['uuid'] !== null) {
-				$data['uuid'] = $report['uuid'];
-			}
-
-			return $this->flows->save(data: $data);
+		if ($plan['flow'] === null) {
+			return $this->createdFlow(report: $plan['report'], data: $data);
 		}
 
-		return $this->updated(plan: $plan, data: $data);
+		return $this->updatedFlow(plan: $plan, data: $data);
 	}//end written()
 
 	/**
-	 * Update the matched flow; a new draft and the save of its graph go together or not at all.
+	 * Create a new flow, disabled, under the uuid the plan chose.
 	 *
-	 * @param array{report: array<string, mixed>, flow: Flow} $plan The plan, with the matched flow.
+	 * @param array<string, mixed> $report The plan's report.
+	 * @param array<string, mixed> $data   The writable fields, without uuid.
+	 *
+	 * @return Flow The stored flow.
+	 */
+	private function createdFlow(array $report, array $data): Flow {
+		$data['enabled'] = false;
+		if ($report['uuid'] !== null) {
+			$data['uuid'] = $report['uuid'];
+		}
+
+		return $this->flows->save(data: $data);
+	}//end createdFlow()
+
+	/**
+	 * Update the matched flow; a new draft and the save of its graph go together or not at all. Webhook nodes keep their tokens.
+	 *
+	 * @param array{report: array<string, mixed>, flow: Flow} $plan The plan.
 	 * @param array<string, mixed>                            $data The writable fields, without uuid.
 	 *
 	 * @return Flow The stored flow.
 	 */
-	private function updated(array $plan, array $data): Flow {
+	private function updatedFlow(array $plan, array $data): Flow {
 		$flow = $plan['flow'];
 		if (array_key_exists('nodes', $data) === true) {
 			$data['nodes'] = FlowWebhookTokens::carryTokens(nodes: (array)$data['nodes'], stored: ($flow->getNodes() ?? []));
@@ -375,7 +498,7 @@ class FlowPortability {
 		}
 
 		return $this->drafts->draftThenSave(flow: $flow, save: $save);
-	}//end updated()
+	}//end updatedFlow()
 
 	/**
 	 * The highest version number the flow has had.
@@ -393,67 +516,4 @@ class FlowPortability {
 		return $highest;
 	}//end highestVersion()
 
-	/**
-	 * Why an entry cannot be imported at all, or null.
-	 *
-	 * @param array<string, mixed> $entry The imported flow.
-	 *
-	 * @return string|null
-	 */
-	private static function invalid(array $entry): ?string {
-		if (trim((string)($entry['name'] ?? '')) === '') {
-			return 'A flow needs a name.';
-		}
-
-		foreach (['nodes', 'edges'] as $list) {
-			if (array_key_exists($list, $entry) === true && is_array($entry[$list]) === false) {
-				return 'A flow\'s ' . $list . ' must be a list.';
-			}
-		}
-
-		return null;
-	}//end invalid()
-
-	/**
-	 * The report marked failed with a reason.
-	 *
-	 * @param array<string, mixed> $report  The report.
-	 * @param string               $message Why.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function failed(array $report, string $message): array {
-		$report['action'] = self::ACTION_FAILED;
-		$report['message'] = $message;
-		$report['needsPublish'] = false;
-		$report['draft'] = null;
-		$report['draftVersion'] = null;
-
-		return $report;
-	}//end failed()
-
-	/**
-	 * The counts per action, and how many flows wait on a publish.
-	 *
-	 * @param list<array<string, mixed>> $report The per-flow reports.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function summary(array $report): array {
-		$summary = [
-			self::ACTION_CREATE => 0,
-			self::ACTION_UPDATE => 0,
-			self::ACTION_UNCHANGED => 0,
-			self::ACTION_FAILED => 0,
-			'needsPublish' => 0,
-		];
-		foreach ($report as $flow) {
-			$summary[$flow['action']]++;
-			if ($flow['needsPublish'] === true) {
-				$summary['needsPublish']++;
-			}
-		}
-
-		return $summary;
-	}//end summary()
 }//end class

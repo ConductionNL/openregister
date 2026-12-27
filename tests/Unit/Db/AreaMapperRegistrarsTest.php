@@ -61,7 +61,8 @@ final class AreaMapperRegistrarsTest extends TestCase {
 	#[DataProvider('registrars')]
 	public function testTheRegistrarAliasesEveryBindingOfItsMap(string $registrar): void {
 		$context = new RecordingRegistrationContext();
-		$registrar::register(context: $context);
+		// An instance call reaches both static and instance register() methods.
+		(new $registrar())->register(context: $context);
 
 		$bindings = constant($registrar . '::BINDINGS');
 		$this->assertNotSame([], $bindings);

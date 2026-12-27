@@ -767,7 +767,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
-	public function findUserCalendar(?string $uid = null): array {
+	private function findUserCalendar(?string $uid = null): array {
 		if ($uid === null || trim($uid) === '') {
 			$uid = $this->sessionUid();
 		}

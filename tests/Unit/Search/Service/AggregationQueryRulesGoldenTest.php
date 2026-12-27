@@ -40,16 +40,16 @@ final class AggregationQueryRulesGoldenTest extends TestCase {
 	public static function refused(): array {
 		$bucket = ['field' => 'd', 'start' => '2020-01-01', 'end' => '2020-02-01', 'gap' => 'day'];
 		return [
-			'unknown metric' => [['metric' => 'median'], 'aggregation metric MUST be one of: count, sum, avg, min, max (got: median)'],
+			'unknown metric' => [['metric' => 'median'], 'aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)'],
 			'sum without field' => [['metric' => 'sum'], 'aggregation metric "sum" MUST specify a field'],
 			'sum with empty field' => [['metric' => 'sum', 'field' => ''], 'aggregation metric "sum" MUST specify a field'],
 			'empty metrics' => [['metric' => 'count', 'metrics' => []], 'metrics list, when supplied, MUST NOT be empty'],
 			'metrics entry not array' => [['metric' => 'count', 'metrics' => ['count']], 'each metrics entry MUST be an array with a `metric` key'],
 			'metrics entry without metric' => [['metric' => 'count', 'metrics' => [['field' => 'a']]], 'each metrics entry MUST be an array with a `metric` key'],
-			'metrics entry bad metric' => [['metric' => 'count', 'metrics' => [['metric' => 'x']]], 'metrics entry has an invalid metric "x" (MUST be one of: count, sum, avg, min, max)'],
+			'metrics entry bad metric' => [['metric' => 'count', 'metrics' => [['metric' => 'x']]], 'metrics entry has an invalid metric "x" (MUST be one of: count, sum, avg, min, max, count_distinct)'],
 			'metrics entry without field' => [['metric' => 'count', 'metrics' => [['metric' => 'avg', 'field' => '']]], 'metrics entry "avg" MUST specify a field'],
 			'metrics with bucket' => [['metric' => 'count', 'metrics' => [['metric' => 'count']], 'dateBucket' => $bucket], 'a multi-metric `metrics` list MUST NOT be combined with dateBucket (time-bucket) aggregation'],
-			'metrics entry checked before bucket' => [['metric' => 'count', 'metrics' => [['metric' => 'x']], 'dateBucket' => $bucket], 'metrics entry has an invalid metric "x" (MUST be one of: count, sum, avg, min, max)'],
+			'metrics entry checked before bucket' => [['metric' => 'count', 'metrics' => [['metric' => 'x']], 'dateBucket' => $bucket], 'metrics entry has an invalid metric "x" (MUST be one of: count, sum, avg, min, max, count_distinct)'],
 			'empty groupBy' => [['metric' => 'count', 'groupBy' => []], 'groupBy MUST include a non-empty `field` or a non-empty `fields` list'],
 			'groupBy unknown shape' => [['metric' => 'count', 'groupBy' => ['x' => 'a']], 'groupBy MUST include a non-empty `field` or a non-empty `fields` list'],
 			'groupBy empty field' => [['metric' => 'count', 'groupBy' => ['field' => '']], 'groupBy MUST include a non-empty `field`; every group field MUST be a non-empty string'],
@@ -60,7 +60,7 @@ final class AggregationQueryRulesGoldenTest extends TestCase {
 			'bucket bad gap' => [['metric' => 'count', 'dateBucket' => ['field' => 'd', 'start' => 's', 'end' => 'e', 'gap' => 'decade']], 'dateBucket gap MUST be one of: minute, hour, day, week, month, quarter, year (got: decade)'],
 			'groupBy and bucket' => [['metric' => 'count', 'groupBy' => ['field' => 'a'], 'dateBucket' => $bucket], 'groupBy and dateBucket MUST NOT be combined — pick one bucketing strategy'],
 			'cumulative without bucket' => [['metric' => 'count', 'cumulative' => true], 'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation'],
-			'metric checked first' => [['metric' => 'bad', 'groupBy' => [], 'cumulative' => true], 'aggregation metric MUST be one of: count, sum, avg, min, max (got: bad)'],
+			'metric checked first' => [['metric' => 'bad', 'groupBy' => [], 'cumulative' => true], 'aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: bad)'],
 			'groupBy checked before bucket' => [['metric' => 'count', 'groupBy' => [], 'dateBucket' => ['gap' => 'x']], 'groupBy MUST include a non-empty `field` or a non-empty `fields` list'],
 			'bucket checked before cumulative' => [['metric' => 'count', 'dateBucket' => ['gap' => 'x'], 'cumulative' => true], 'dateBucket MUST include non-empty `field`, `start`, `end`, `gap`'],
 		];

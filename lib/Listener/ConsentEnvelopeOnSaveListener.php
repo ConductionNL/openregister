@@ -30,18 +30,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\Support\ConsentSaveContext;
-use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface;
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,6 +42,8 @@ use Throwable;
  * Fills evidence and enforces append-only on every `x-openregister-consent` property.
  *
  * @template-implements IEventListener<ObjectCreatingEvent|ObjectUpdatingEvent>
+ *
+ * @spec openspec/specs/consent-evidence-envelope/spec.md
  */
 class ConsentEnvelopeOnSaveListener implements IEventListener {
 
@@ -59,30 +54,20 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 */
 	public const ERROR_CODE = 'consent-envelope-mutated';
 
-	/**
-	 * The dialect key a schema property carries.
-	 *
-	 * @var string
-	 */
-	private const ANNOTATION_KEY = 'x-openregister-consent';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface             $schemas     Resolves the schema an object belongs to.
-	 * @param IUserSession                      $userSession Current user session (acting identity).
-	 * @param IRequest                          $request     Current request (IP + user agent).
-	 * @param LoggerInterface                   $logger      The logger.
-	 * @param ConsentEnvelopeEvaluatorInterface $evaluator   Pure property-level evaluator (append-only check + evidence fill), Core's port.
+	 * @param ConsentSchemaProperties   $properties The consent properties of the schema an object belongs to.
+	 * @param ConsentPropertyEvaluation $evaluation Evaluates one consent property with the write's acting identity, address and user agent.
+	 * @param LoggerInterface           $logger     The logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemas,
-		private readonly IUserSession $userSession,
-		private readonly IRequest $request,
+		private readonly ConsentSchemaProperties $properties,
+		private readonly ConsentPropertyEvaluation $evaluation,
 		private readonly LoggerInterface $logger,
-		private readonly ConsentEnvelopeEvaluatorInterface $evaluator,
 	) {
 	}//end __construct()
 
@@ -168,7 +153,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 * @return ConsentSaveContext|null
 	 */
 	private function contextOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?ConsentSaveContext {
-		$consentProperties = $this->consentPropertiesOf(object: $newObject);
+		$consentProperties = $this->properties->of(object: $newObject);
 		$incomingData = $newObject->getObject();
 		if ($consentProperties === []) {
 			return null;
@@ -196,23 +181,6 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 
 		return null;
 	}//end oldObjectOf()
-
-	/**
-	 * The consent properties of the object's schema; empty when it names none or no schema.
-	 *
-	 * @param ObjectEntity $object The object being saved.
-	 *
-	 * @return array<string, array<string, mixed>> Each consent property's annotation, by name.
-	 */
-	private function consentPropertiesOf(ObjectEntity $object): array {
-		$reference = (string)$object->getSchema();
-		if ($reference === '') {
-			return [];
-		}
-
-		$schema = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
-		return $this->consentProperties(schema: $schema);
-	}//end consentPropertiesOf()
 
 	/**
 	 * The stored object data, or an empty array on a create.
@@ -275,50 +243,9 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	}//end changedPayload()
 
 	/**
-	 * The `x-openregister-consent` properties declared on a schema, keyed by property name.
-	 *
-	 * @param Schema $schema The schema to inspect.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function consentProperties(Schema $schema): array {
-		$properties = $schema->getProperties();
-
-		$found = [];
-		foreach ($properties as $name => $definition) {
-			$annotation = self::consentAnnotationOf(definition: $definition);
-			if ($annotation !== null) {
-				$found[(string)$name] = $annotation;
-			}
-		}
-
-		return $found;
-	}//end consentProperties()
-
-	/**
-	 * The `x-openregister-consent` declaration of one property definition, or null.
-	 *
-	 * @param mixed $definition The property definition.
-	 *
-	 * @return array<string, mixed>|null The declaration.
-	 */
-	private static function consentAnnotationOf(mixed $definition): ?array {
-		if (is_array($definition) === false) {
-			return null;
-		}
-
-		$annotation = ($definition[self::ANNOTATION_KEY] ?? null);
-		if (is_array($annotation) === false) {
-			return null;
-		}
-
-		return $annotation;
-	}//end consentAnnotationOf()
-
-	/**
 	 * Evaluate one consent-shaped property: resolves the NC-coupled inputs
 	 * (acting identity, IP, user agent) and delegates the pure append-only
-	 * check + evidence fill to {@see ConsentEnvelopeEvaluatorInterface}.
+	 * check + evidence fill to {@see ConsentPropertyEvaluation}.
 	 *
 	 * @param ConsentApplyRun $run The save, the property being evaluated and the incoming payload so far
 	 *                             (for the value and `subjectProperty` resolution).
@@ -327,22 +254,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 *     when the event was stopped — the caller must check `isPropagationStopped()`).
 	 */
 	private function evaluateProperty(ConsentApplyRun $run): array {
-		$context = $run->context;
-		$name = $run->property;
-		$data = $run->data;
-		$result = $this->evaluator->evaluate(
-			write: new ConsentPropertyWrite(
-				name: $name,
-				annotation: $context->properties[$name],
-				incoming: ($data[$name] ?? []),
-				persisted: ($context->persisted[$name] ?? [])
-			),
-			source: new ConsentEvidenceSource(
-				actingIdentity: $this->resolveActingIdentity(annotation: $context->properties[$name], allData: $data),
-				ipAddress: $this->safeRemoteAddress(),
-				userAgent: $this->safeUserAgent()
-			)
-		);
+		$result = $this->evaluation->evaluate(run: $run);
 
 		if ($result['refused'] === true) {
 			$this->refuse(run: $run, message: (string)$result['message']);
@@ -350,35 +262,6 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 
 		return $result['value'];
 	}//end evaluateProperty()
-
-	/**
-	 * Resolve the identity to record as "by" on a newly appended entry: the
-	 * acting Nextcloud user, or — when the caller writes on a data subject's
-	 * behalf and no user is active — the declared `subjectProperty`'s value.
-	 *
-	 * @param array<string, mixed> $annotation The property's `x-openregister-consent` declaration.
-	 * @param array<string, mixed> $allData The full incoming object payload.
-	 *
-	 * @return string|null
-	 */
-	private function resolveActingIdentity(array $annotation, array $allData): ?string {
-		$actor = $this->userSession->getUser();
-		if ($actor !== null) {
-			return $actor->getUID();
-		}
-
-		$subjectProperty = ($annotation['subjectProperty'] ?? null);
-		if (is_string($subjectProperty) === false) {
-			return null;
-		}
-
-		$resolved = ($allData[$subjectProperty] ?? null);
-		if (is_string($resolved) === true) {
-			return $resolved;
-		}
-
-		return null;
-	}//end resolveActingIdentity()
 
 	/**
 	 * Refuse the current write with a structured error.
@@ -397,40 +280,4 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 		]);
 		$event->stopPropagation();
 	}//end refuse()
-
-	/**
-	 * The caller's remote address, or null when unavailable (e.g. a CLI/occ write).
-	 *
-	 * @return string|null
-	 */
-	private function safeRemoteAddress(): ?string {
-		try {
-			$address = $this->request->getRemoteAddress();
-			if ($address === '') {
-				return null;
-			}
-
-			return $address;
-		} catch (Throwable $failure) {
-			return null;
-		}
-	}//end safeRemoteAddress()
-
-	/**
-	 * The caller's User-Agent header, or null when unavailable.
-	 *
-	 * @return string|null
-	 */
-	private function safeUserAgent(): ?string {
-		try {
-			$agent = $this->request->getHeader('User-Agent');
-			if ($agent === '') {
-				return null;
-			}
-
-			return $agent;
-		} catch (Throwable $failure) {
-			return null;
-		}
-	}//end safeUserAgent()
 }//end class

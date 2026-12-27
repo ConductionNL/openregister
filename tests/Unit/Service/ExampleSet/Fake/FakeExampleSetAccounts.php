@@ -66,6 +66,15 @@ class FakeExampleSetAccounts extends ExampleSetAccounts {
 		return 'generated-'.$this->passwords;
 	}
 
+	public function setPassword(string $uid, string $password): bool {
+		if (isset($this->users[$uid]) === false) {
+			return false;
+		}
+
+		$this->users[$uid]['password'] = $password;
+		return true;
+	}
+
 	public function createAccount(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount $account): string {
 		[$uid, $displayName, $email, $password] = [$account->uid, $account->displayName, $account->email, $account->password];
 		if (in_array($uid, $this->unseenUsers, true) === true) {
