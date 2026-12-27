@@ -1293,6 +1293,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T04:30:44Z dd-7 end ConductionNL/openregister#16958 four U06 PRs ready for review (#18244 #18264 #18282 #18286, 13 units); accepted cx-4's fix on #17897 for dd-8
 - 2026-12-27T04:30:44Z dd-7 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#16958,ConductionNL/openregister#17897
 2026-12-27T04:35:09Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:13:46Z dd-4 end ConductionNL/openregister#16983 FlowRunService coupling 42->36 on draft #18111 (head c795b813), six classes out with tests
+- 2026-12-27T05:13:46Z dd-4 run-end 39m reason:other: slice continued, next run of dd continues #18111 stories:ConductionNL/openregister#16983
 2026-12-27T04:42:05Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T04:49:05Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:59:20Z dd-2 end ConductionNL/integriq#5158 already on main (SAML and OIDC eHerkenning adapters, #3884/#4251); closed with evidence, dossiq advice-onto-task 4.5b set BUILDABLE
@@ -1303,3 +1305,15 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T05:02:54Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T05:06:12Z dd-3 end ConductionNL/openregister#16958 eight unit-size PRs into feature/refactoring (#18294, #18308, #18315, #18321, #18351, #18356, #18360, #18364); review #17602 CHANGES after resolving its main conflict (f9c280e3)
 - 2026-12-27T05:06:12Z dd-3 run-end 40m reason:other: run time used; review queue empty apart from own-account PRs stories:ConductionNL/openregister#16958,ConductionNL/openregister#17602
+2026-12-27T05:14:17Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:21:10Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:24:27Z dd-5 end ConductionNL/openregister#17875 reviews: APPROVE #17875 #16482 #16945 #17449 #17456 #17585; FIXED #16878 #17382 #17401 #17311 (missing tests / spec delta); no-new-red now reads main's push runs (Backport runs hid main's Newman red)
+- 2026-12-27T05:24:27Z dd-5 run-end 43m reason:other: time used, review queue worked; no-new-red fix unblocked ~40 PRs into the queue stories:ConductionNL/openregister#17863,ConductionNL/openregister#17212,ConductionNL/openregister#17381,ConductionNL/openregister#17397,ConductionNL/openregister#17267,ConductionNL/openregister#17448,ConductionNL/openregister#17454,ConductionNL/openregister#17514
+- 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#16502 main merged in (component-map conflict), handed to review
+- 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#18343 PR #18347 into feature/refactoring: grant-ceiling coverage test follows delegation
+- 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#16983 five coupling slices in review: #18390 ArchivalNomination, #18398 RegistrySubscription, #18406 OData, #18418 RegisterDescriptor, #18426 Reports
+- 2026-12-27T05:26:19Z dd-6 run-end 39m reason:other: review queue empty and the next cleanup class needs more than the minutes left stories:ConductionNL/openregister#16502,ConductionNL/openregister#18343,ConductionNL/openregister#16983
+- 2026-12-27T05:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:31:12Z dd-7 end ConductionNL/openregister#16958 two U06 PRs ready for review (#18357 four units, #18366 three units); reviews: openregister#17055 APPROVE, #17443 APPROVE, #17539 APPROVE, #17460 FIXED (id change logged), #17504 FIXED (ExampleSetLinkMint tests), #17533 FIXED (keywords ending in digits)
+- 2026-12-27T05:31:12Z dd-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#16958
+- 2026-12-27T05:34:58Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
