@@ -1,0 +1,1 @@
+- 2026-12-27T14:43:20Z cc-5 NOTE openregister#16889: PR comment blocked by auto mode, not retried; fix is pushed (8a98403e3); someone may post: ratchet cause was target() NLOC 17, split; Frontend Coverage green, Newman pending.
