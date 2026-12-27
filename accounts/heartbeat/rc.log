@@ -671,3 +671,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T03:43:42Z rc-7 end ConductionNL/portaliq#5223 PtHome pass: PRs portaliq#5536 (head-link tokens, rule colour) and #5537 (head-link arrow) opened, story portaliq#5538 for English strings; reviewed decidiq#3365 and #3353 (approved)
 - 2026-12-27T03:43:42Z rc-7 run-end 38m reason:other: ladder worked to step 3, review queue empty, PtHome slice pushed with progress note stories:ConductionNL/portaliq#5223,ConductionNL/portaliq#5538
 2026-12-27T03:34:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:55:58Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
