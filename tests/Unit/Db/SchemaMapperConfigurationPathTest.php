@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Save-time check of objectNameField and objectDescriptionField paths.
+ *
+ * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
  */
 class SchemaMapperConfigurationPathTest extends TestCase {
 
@@ -58,6 +60,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * The publiccode shape: fallbacks that are paths into an object property.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testAFallbackOfPathsIntoAnObjectPropertyIsAccepted(): void {
 		$refusal = $this->refusalOf(['objectNameField' => 'name', 'objectDescriptionField' => 'description.nl.longDescription | description.en.longDescription']);
@@ -70,6 +74,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * A single path into an object property is accepted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testASinglePathIntoAnObjectPropertyIsAccepted(): void {
 		$refusal = $this->refusalOf(['objectDescriptionField' => 'description.en.longDescription']);
@@ -83,6 +89,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * property the schema does not have is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testASinglePathIntoAPropertyTheSchemaDoesNotHaveIsRefused(): void {
 		$refusal = $this->refusalOf(['objectDescriptionField' => 'summary.en.longDescription']);
@@ -112,6 +120,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * Control: a path whose first segment is no property is still refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testAPathIntoAPropertyTheSchemaDoesNotHaveIsRefused(): void {
 		$this->expectException(Exception::class);
@@ -124,6 +134,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * Control: a plain name that is no property is still refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testAPlainNameTheSchemaDoesNotHaveIsRefused(): void {
 		$this->expectException(Exception::class);

@@ -102,6 +102,13 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
+	/**
+	 * A share creation fires `share.created` once with the share's node, type, recipient and path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#scenario-a-share-event-fires-with-its-payload
+	 */
 	public function testAShareCreationFiresWithItsPayload(): void {
 		$node = $this->createMock(Node::class);
 		$node->method('getPath')->willReturn('/admin/files/shared.txt');
