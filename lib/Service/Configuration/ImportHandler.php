@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Finds the Configuration an app import updates.
+	 *
+	 * @var StoredAppConfiguration
+	 */
+	private readonly StoredAppConfiguration $storedAppConfiguration;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -513,6 +520,7 @@ class ImportHandler {
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
 		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
+		$this->storedAppConfiguration = new StoredAppConfiguration(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
@@ -5038,7 +5046,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importAppConfiguration(AppImport $import): array {
-		$configuration = ($this->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
+		$configuration = ($this->storedAppConfiguration->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
 
 		// Run under its own import job id so the objects it creates can be
 		// removed by job later (a setup wizard's "remove this example set").
@@ -5055,158 +5063,6 @@ class ImportHandler {
 
 		return $update->result;
 	}//end importAppConfiguration()
-
-	/**
-	 * Find the Configuration an app import updates: by its `sourceUrl`
-	 * first, which is unique, then by the app id.
-	 *
-	 * @param AppImport $import The app import.
-	 *
-	 * @return Configuration|null
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function findAppConfiguration(AppImport $import): ?Configuration {
-		$sourceUrl = ($import->extension()['sourceUrl'] ?? null);
-		if ($sourceUrl !== null) {
-			$configuration = $this->findConfigurationBySourceUrl(sourceUrl: $sourceUrl);
-			if ($configuration !== null) {
-				return $configuration;
-			}
-		}
-
-		return $this->findAppConfigurationByApp(import: $import);
-	}//end findAppConfiguration()
-
-	/**
-	 * The Configuration imported from this source URL, or null when there is none.
-	 *
-	 * @param mixed $sourceUrl The `sourceUrl` of the app's configuration extension.
-	 *
-	 * @return Configuration|null
-	 */
-	private function findConfigurationBySourceUrl(mixed $sourceUrl): ?Configuration {
-		try {
-			$configuration = $this->configurationMapper->findBySourceUrl($sourceUrl, systemLookup: true);
-			if ($configuration !== null) {
-				$this->logFoundBySourceUrl(configuration: $configuration, sourceUrl: $sourceUrl);
-			}
-
-			return $configuration;
-		} catch (Exception $e) {
-			// No configuration found by sourceUrl.
-			$this->logger->debug(
-				message: '[ImportHandler] No configuration found by source URL',
-				context: ['sourceUrl' => $sourceUrl, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end findConfigurationBySourceUrl()
-
-	/**
-	 * Log the Configuration an app import found by its source URL.
-	 *
-	 * @param Configuration $configuration The configuration found.
-	 * @param mixed         $sourceUrl     The source URL it was found by.
-	 *
-	 * @return void
-	 */
-	private function logFoundBySourceUrl(Configuration $configuration, mixed $sourceUrl): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Found existing configuration by sourceUrl',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'sourceUrl' => $sourceUrl,
-				'configurationId' => $configuration->getId(),
-				'currentVersion' => $configuration->getVersion(),
-			]
-		);
-	}//end logFoundBySourceUrl()
-
-	/**
-	 * Find the most recent Configuration of the importing app.
-	 *
-	 * An up-to-date version is only logged: the import still runs, because
-	 * importFromJson() skips unchanged schemas and registers but may still
-	 * import seed data.
-	 *
-	 * @param AppImport $import The app import.
-	 *
-	 * @return Configuration|null
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function findAppConfigurationByApp(AppImport $import): ?Configuration {
-		$configurations = $this->storedAppConfigurations(appId: $import->appId);
-		if (count($configurations) === 0) {
-			return null;
-		}
-
-		$configuration = $configurations[0];
-		$this->logFoundAppConfiguration(import: $import, configuration: $configuration);
-
-		return $configuration;
-	}//end findAppConfigurationByApp()
-
-	/**
-	 * The configurations stored for an app; a failing lookup is logged and gives none.
-	 *
-	 * @param string $appId The app id.
-	 *
-	 * @return array The stored configurations.
-	 */
-	private function storedAppConfigurations(string $appId): array {
-		try {
-			return $this->configurationMapper->findByApp($appId, systemLookup: true);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: "[ImportHandler] No existing configuration found for app {$appId}, will create new one",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
-	}//end storedAppConfigurations()
-
-	/**
-	 * Log the configuration found for an app, and whether its version is already up to date.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration found.
-	 *
-	 * @return void
-	 */
-	private function logFoundAppConfiguration(AppImport $import, Configuration $configuration): void {
-		$this->logger->debug(
-			message: "[ImportHandler] Found existing configuration for app {$import->appId}",
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'configurationId' => $configuration->getId(),
-				'currentVersion' => $configuration->getVersion(),
-			]
-		);
-
-		$this->logUpToDateAppConfiguration(import: $import, configuration: $configuration);
-	}//end logFoundAppConfiguration()
-
-	/**
-	 * Log that a found configuration is up to date, unless the import is forced or newer.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration found.
-	 *
-	 * @return void
-	 */
-	private function logUpToDateAppConfiguration(AppImport $import, Configuration $configuration): void {
-		$existingVersion = $configuration->getVersion() ?? '0.0.0';
-		if ($import->force === false && version_compare($import->version, $existingVersion, '<=') === true) {
-			$this->logger->debug(
-				message: "[ImportHandler] Config version ({$existingVersion}) up-to-date, checking seedData",
-				context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $import->appId, 'force' => $import->force]
-			);
-		}
-	}//end logUpToDateAppConfiguration()
 
 	/**
 	 * The steps every app import ends with: an application register when the
