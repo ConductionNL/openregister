@@ -2837,11 +2837,7 @@ class ObjectsController extends Controller implements
 				$cache[$cacheKey] = $this->countPairScoped(entry: $entry, scope: $scope);
 			}
 
-			$results[] = [
-				'register' => $entry['register'],
-				'schema' => $entry['schema'],
-				'count' => $cache[$cacheKey],
-			];
+			$results[] = ['register' => $entry['register'], 'schema' => $entry['schema'], 'count' => $cache[$cacheKey]];
 		}
 
 		return $results;
@@ -5280,9 +5276,7 @@ class ObjectsController extends Controller implements
 			// Not registered in this context; the session below is the answer.
 			$this->logger->debug(
 				message: '[ObjectsController] userId not registered in the container, using the session',
-				context: [
-					'exception' => $e->getMessage(),
-				]
+				context: ['exception' => $e->getMessage()]
 			);
 		}
 
@@ -6679,13 +6673,7 @@ class ObjectsController extends Controller implements
 		}
 
 		$service = $this->container->get(\OCA\OpenRegister\Service\CrossRegisterExistenceService::class);
-		$probes = $this->request->getParam('probes', []);
-		$asked = [];
-		if (is_array($probes) === true) {
-			$asked = $probes;
-		}
-
-		$answer = $service->probe(probes: $asked);
+		$answer = $service->probe(probes: $this->askedProbes());
 
 		if (isset($answer['error']) === true) {
 			return new JSONResponse(data: $answer, statusCode: 422);
@@ -6693,6 +6681,20 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: $answer);
 	}//end exists()
+
+	/**
+	 * The `probes` request parameter of an existence check, or none when it is not a list.
+	 *
+	 * @return array The probes asked.
+	 */
+	private function askedProbes(): array {
+		$probes = $this->request->getParam('probes', []);
+		if (is_array($probes) === false) {
+			return [];
+		}
+
+		return $probes;
+	}//end askedProbes()
 
 	/**
 	 * Move an object to another register and schema, keeping who it is.
