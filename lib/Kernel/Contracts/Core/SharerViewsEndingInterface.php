@@ -29,7 +29,7 @@ use OCP\Share\IShare;
  * longer share the object, and the user-removal listener (Processes) ends all views
  * of a removed user. Opening a view and the rights behind it stay with Core.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 interface SharerViewsEndingInterface {
 
@@ -40,7 +40,7 @@ interface SharerViewsEndingInterface {
 	 *
 	 * @return IShare[] The views.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function allViews(string $owner): array;
 
@@ -52,7 +52,7 @@ interface SharerViewsEndingInterface {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endStaleViews(?ObjectEntity $object, array $views): int;
 
@@ -63,7 +63,7 @@ interface SharerViewsEndingInterface {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endAllViewsOf(string $uid): int;
 }//end interface
