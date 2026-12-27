@@ -99,18 +99,42 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
-		if (($controller instanceof SchemaChangeReportingControllerInterface) === false
-			|| in_array($methodName, self::METHODS, true) === false
+		if ($this->reportsOn(controller: $controller, methodName: $methodName) === false
 			|| $response->getStatus() >= 300
 		) {
 			return $response;
 		}
 
 		$entry = $this->latestBreaking(schema: (string)$this->request->getParam('schema', ''));
-		if ($entry === null) {
-			return $response;
+		if ($entry !== null) {
+			$this->addNotice(response: $response, entry: $entry);
 		}
 
+		return $response;
+	}//end afterController()
+
+	/**
+	 * Whether the action is a schema read or list this middleware reports on.
+	 *
+	 * @param mixed  $controller The controller.
+	 * @param string $methodName The action.
+	 *
+	 * @return bool True for a reporting controller's object read or list.
+	 */
+	private function reportsOn($controller, string $methodName): bool {
+		return $controller instanceof SchemaChangeReportingControllerInterface
+			&& in_array($methodName, self::METHODS, true) === true;
+	}//end reportsOn()
+
+	/**
+	 * Add the breaking-change header and the changelog link to the response.
+	 *
+	 * @param Response        $response The response.
+	 * @param SchemaChangelog $entry    The breaking entry.
+	 *
+	 * @return void
+	 */
+	private function addNotice(Response $response, SchemaChangelog $entry): void {
 		$response->addHeader(
 			self::HEADER,
 			sprintf('version="%s", at="%s", breaking', (string)$entry->getVersion(), $entry->getCreated()?->format(DATE_ATOM) ?? '')
@@ -119,9 +143,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 			'Link',
 			sprintf('</index.php/apps/openregister/api/schemas/%d/changelog>; rel="describedby"', (int)$entry->getSchemaId())
 		);
-
-		return $response;
-	}//end afterController()
+	}//end addNotice()
 
 	/**
 	 * The schema's breaking entry of the last 30 days, memoised for the request.
