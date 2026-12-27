@@ -385,5 +385,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T06:09:55Z rn-5 end ConductionNL/integriq#5159 rate-limit scenario slice PR opened
 - 2026-12-27T06:09:55Z rn-5 run-end 25m reason:other: context budget, slice PR opened stories:ConductionNL/integriq#5159
 2026-12-27T06:08:06Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:38:05Z rn-6 end ConductionNL/shillinq#4223 slice ApprovalThreshold in PR #4548; launchpad#4670 task 3 still waits for an E2E run
+- 2026-12-27T06:38:05Z rn-6 run-end 35m reason:other: review queue empty, coverage and carrier classes saturated; CI dispatch for launchpad#4670 ended cancelled stories:ConductionNL/shillinq#4223,ConductionNL/launchpad#4670
 2026-12-27T06:16:10Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:23:31Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:33:51Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:50:14Z rn-1 run-end partial reason:other: checkpoint stories:ConductionNL/pipelinq#5957,ConductionNL/launchpad#4670
+2026-12-27T06:49:52Z rn-7 end ConductionNL/portaliq#5264 sandbox render reached portal sign-in; content/page read 401s without bearer, progress noted, claim kept
+- 2026-12-27T06:49:52Z rn-7 run-end 40m reason:other: run time used; reviewed design-system#1598 (approve), fixed dossiq#10556, dossiq#10557, launchpad#4839; story continues next run stories:ConductionNL/portaliq#5264,ConductionNL/launchpad#4670
+2026-12-27T06:55:58Z rn-8 end ConductionNL/shillinq#4223 seven coverage slices (#4551 #4552 #4553 #4555 #4556 #4560), drafts #4554 #4557; ConductionNL/shillinq#4559 opened and 15 of 30 leak sites fixed on draft #4562
+- 2026-12-27T06:55:58Z rn-8 run-end 33m reason:context-full stories:ConductionNL/shillinq#4223,ConductionNL/shillinq#4559
