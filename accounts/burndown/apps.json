@@ -2,8 +2,8 @@
  "rows": [
   {
    "app": "openregister",
-   "open_changes": 71,
-   "main": null,
+   "open_changes": 72,
+   "main": "green",
    "red_jobs": "",
    "maintainability": 5.17,
    "unit_line_coverage": null,
@@ -52,9 +52,9 @@
   },
   {
    "app": "launchpad",
-   "open_changes": 7,
-   "main": "red",
-   "red_jobs": "PHPUnit",
+   "open_changes": 8,
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 4.21,
    "unit_line_coverage": 99.6,
    "e2e_scenarios_covered": 4107,
@@ -62,7 +62,7 @@
   },
   {
    "app": "stackiq",
-   "open_changes": 10,
+   "open_changes": 9,
    "main": "green",
    "red_jobs": "",
    "maintainability": 3.13,
@@ -82,7 +82,7 @@
   },
   {
    "app": "dossiq",
-   "open_changes": 10,
+   "open_changes": 11,
    "main": "green",
    "red_jobs": "",
    "maintainability": 3.81,
@@ -122,7 +122,7 @@
   },
   {
    "app": "portaliq",
-   "open_changes": 88,
+   "open_changes": 89,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.59,
@@ -152,7 +152,7 @@
   },
   {
    "app": "keepiq",
-   "open_changes": 13,
+   "open_changes": 14,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.17,
@@ -162,9 +162,9 @@
   },
   {
    "app": "hermiq",
-   "open_changes": 9,
-   "main": "green",
-   "red_jobs": "",
+   "open_changes": 10,
+   "main": "red",
+   "red_jobs": "checks / Analyze, PHP Quality, Frontend Check, PHPUnit canary",
    "maintainability": 3.75,
    "unit_line_coverage": 99.2,
    "e2e_scenarios_covered": 1568,
