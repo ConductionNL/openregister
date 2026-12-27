@@ -81,21 +81,44 @@ class ScheduleReleaseReader {
 	public function releaseOf(ObjectEntity $object, ?ObjectEntity $before): ?ScheduleRelease {
 		$after = $object->getObject();
 		$prior = ($before?->getObject() ?? []);
-		if ($this->productionOf(data: $after) !== $this->productionOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true
-		) {
+		if ($this->productionMoved(object: $object, after: $after, prior: $prior) === true) {
 			return $this->releaseOfApplication(application: $object);
 		}
 
-		if ($before !== null
-			&& $this->schedulesOf(data: $after) !== $this->schedulesOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::VERSION) === true
-		) {
+		if ($before !== null && $this->schedulesChanged(object: $object, after: $after, prior: $prior) === true) {
 			return $this->releaseOfVersion(version: $object);
 		}
 
 		return null;
 	}//end releaseOf()
+
+	/**
+	 * Whether an application's production version changed.
+	 *
+	 * @param ObjectEntity         $object The written object.
+	 * @param array<string, mixed> $after  Its data after the write.
+	 * @param array<string, mixed> $prior  Its data before the write.
+	 *
+	 * @return bool
+	 */
+	private function productionMoved(ObjectEntity $object, array $after, array $prior): bool {
+		return $this->productionOf(data: $after) !== $this->productionOf(data: $prior)
+			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true;
+	}//end productionMoved()
+
+	/**
+	 * Whether a version's declared schedules changed.
+	 *
+	 * @param ObjectEntity         $object The written object.
+	 * @param array<string, mixed> $after  Its data after the write.
+	 * @param array<string, mixed> $prior  Its data before the write.
+	 *
+	 * @return bool
+	 */
+	private function schedulesChanged(ObjectEntity $object, array $after, array $prior): bool {
+		return $this->schedulesOf(data: $after) !== $this->schedulesOf(data: $prior)
+			&& $this->register->holds(object: $object, schema: self::VERSION) === true;
+	}//end schedulesChanged()
 
 	/**
 	 * The release of a deleted application: nothing is in production any more.
@@ -170,6 +193,19 @@ class ScheduleReleaseReader {
 			return null;
 		}
 
+		return $this->findQuietly(uuid: $uuid, register: $register, schema: $schema);
+	}//end load()
+
+	/**
+	 * Find an object as a lookup, without RBAC or multitenancy; null when it cannot be read.
+	 *
+	 * @param string $uuid     The object's uuid.
+	 * @param string $register The register slug.
+	 * @param string $schema   The schema slug.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function findQuietly(string $uuid, string $register, string $schema): ?ObjectEntity {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $uuid,
@@ -180,7 +216,7 @@ class ScheduleReleaseReader {
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end load()
+	}//end findQuietly()
 
 	/**
 	 * The signed-in user.
