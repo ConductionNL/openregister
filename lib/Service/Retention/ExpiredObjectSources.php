@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiryRequestInterface;
 use OCP\IDBConnection;
 
 /**
@@ -41,6 +42,7 @@ final class ExpiredObjectSources {
 	 * @param MagicMapperInterface      $magic     The magic-table mapper.
 	 * @param AuditTrailMapperInterface $audit     The audit trail.
 	 * @param IDBConnection             $db        The connection.
+	 * @param ExpiryRequestInterface    $expiry    Whether a schema declares expiry, answered by Compliance.
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registers,
@@ -48,6 +50,7 @@ final class ExpiredObjectSources {
 		public readonly MagicMapperInterface $magic,
 		public readonly AuditTrailMapperInterface $audit,
 		public readonly IDBConnection $db,
+		public readonly ExpiryRequestInterface $expiry,
 	) {
 	}//end __construct()
 }//end class

@@ -43,7 +43,7 @@ final class ExpiredObjectSourcesTest extends TestCase {
 		$audit     = $this->createMock(AuditTrailMapperInterface::class);
 		$db        = $this->createMock(IDBConnection::class);
 
-		$sources = new ExpiredObjectSources(registers: $registers, schemas: $schemas, magic: $magic, audit: $audit, db: $db);
+		$sources = new ExpiredObjectSources(registers: $registers, schemas: $schemas, magic: $magic, audit: $audit, db: $db, expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest());
 
 		self::assertSame($registers, $sources->registers);
 		self::assertSame($schemas, $sources->schemas);

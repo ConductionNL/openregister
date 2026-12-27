@@ -93,7 +93,8 @@ final class ExpiredObjectStoreTest extends TestCase {
 				schemas: $this->schemas,
 				magic: $this->magic,
 				audit: $this->audit,
-				db: $this->createMock(IDBConnection::class)
+				db: $this->createMock(IDBConnection::class),
+				expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest()
 			),
 			objects: $this->objects,
 			files: $this->files,
