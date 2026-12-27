@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ConfigLookup;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterResolverService;
 use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -73,8 +74,7 @@ final class RegisterResolverPairSchemaScopeTest extends TestCase {
 		$this->resolver = new RegisterResolverService(
 			appConfig: $this->appConfig,
 			mappers: new RegisterSchemaMappers($this->registers, $this->schemas),
-			organisationService: $this->createMock(OrganisationService::class),
-			logger: new NullLogger()
+			tenantWatch: new ActiveTenantWatch(organisationService: $this->createMock(OrganisationService::class), logger: new NullLogger())
 		);
 		$this->appConfig->method('getValueString')->willReturnMap(
 			[
