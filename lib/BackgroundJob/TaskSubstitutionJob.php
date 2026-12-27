@@ -115,13 +115,7 @@ class TaskSubstitutionJob extends QueuedJob {
 			return 0;
 		}
 
-		// On start the absent person's tasks are read; on end, the stand-in's,
-		// keeping those handled for the absent person.
-		$holder = $args['uid'];
-		if ($args['mode'] === self::MODE_END) {
-			$holder = $args['standIn'];
-		}
-
+		$holder = $this->holderOf(args: $args);
 		if ($holder === '') {
 			return 0;
 		}
@@ -138,6 +132,23 @@ class TaskSubstitutionJob extends QueuedJob {
 
 		return count($page);
 	}//end process()
+
+	/**
+	 * Whose tasks are read: the absent person's on start, the stand-in's on end.
+	 *
+	 * The stand-in's tasks keep those handled for the absent person.
+	 *
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 *
+	 * @return string The user id, or '' when there is none.
+	 */
+	private function holderOf(array $args): string {
+		if ($args['mode'] === self::MODE_END) {
+			return $args['standIn'];
+		}
+
+		return $args['uid'];
+	}//end holderOf()
 
 	/**
 	 * Substitute or return one task; a failure is logged and the rest go on.

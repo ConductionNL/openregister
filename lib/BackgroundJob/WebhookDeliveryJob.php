@@ -206,7 +206,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 */
 	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
 		$target = $argument['target_url'] ?? null;
-		$hasTarget = is_string($target) === true && $target !== '';
+		$hasTarget = $this->isUrlGiven(target: $target);
 		if ($hasTarget === false && $webhook->deliversPerTarget() === false) {
 			return $webhook;
 		}
@@ -227,6 +227,17 @@ class WebhookDeliveryJob extends QueuedJob {
 		);
 		return null;
 	}//end targetOf()
+
+	/**
+	 * Whether a job names a target URL: a non-empty string.
+	 *
+	 * @param mixed $target The `target_url` argument.
+	 *
+	 * @return bool
+	 */
+	private function isUrlGiven(mixed $target): bool {
+		return is_string($target) === true && $target !== '';
+	}//end isUrlGiven()
 
 	/**
 	 * Build the delivery for the job's event and attempt.

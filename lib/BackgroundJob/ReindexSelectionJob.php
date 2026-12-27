@@ -69,16 +69,12 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 */
 	#[\Override]
 	protected function runRecorded(mixed $argument): void {
-		$runKey = null;
-		$actor  = null;
-		if (is_array($argument) === true) {
-			$runKey = ($argument['run'] ?? null);
-			$actor  = ($argument['actor'] ?? null);
-		}
-
-		if (is_string($runKey) === false || $runKey === '' || is_string($actor) === false || $actor === '') {
+		$named = $this->runAndActor(argument: $argument);
+		if ($named === null) {
 			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');
 		}
+
+		[$runKey, $actor] = $named;
 
 		$this->reindex->run(
 			runKey: $runKey,
@@ -89,6 +85,38 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 		);
 
 	}//end runRecorded()
+
+	/**
+	 * The run key and the administrator an argument names, or null when it names either badly.
+	 *
+	 * @param mixed $argument The job arguments.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function runAndActor(mixed $argument): ?array {
+		if (is_array($argument) === false) {
+			return null;
+		}
+
+		$runKey = ($argument['run'] ?? null);
+		$actor  = ($argument['actor'] ?? null);
+		if ($this->isFilled(value: $runKey) === false || $this->isFilled(value: $actor) === false) {
+			return null;
+		}
+
+		return [$runKey, $actor];
+	}//end runAndActor()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Write the progress onto this run's row, when the recorder can.

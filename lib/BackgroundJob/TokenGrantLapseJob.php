@@ -158,6 +158,23 @@ class TokenGrantLapseJob extends TimedJob {
 	}//end warnForPersonal()
 
 	/**
+	 * Whether a grant lapses within the warning window and its holder is an existing user.
+	 *
+	 * @param TokenGrant        $grant  The grant.
+	 * @param string            $holder The user to warn.
+	 * @param DateTimeInterface $now    The sweep's moment.
+	 *
+	 * @return bool
+	 */
+	private function isWarnable(TokenGrant $grant, string $holder, DateTimeInterface $now): bool {
+		if ($grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
+			return false;
+		}
+
+		return $holder !== '' && $this->sources->users->get($holder)?->getUID() === $holder;
+	}//end isWarnable()
+
+	/**
 	 * Notify the holder when the grant lapses within the warning window.
 	 *
 	 * The notification's object is the grant's token id, so a new warning
@@ -171,11 +188,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @return int 1 when the holder was warned, else 0.
 	 */
 	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
-		if ($grant === null || $grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
-			return 0;
-		}
-
-		if ($holder === '' || $this->sources->users->get($holder)?->getUID() !== $holder) {
+		if ($grant === null || $this->isWarnable(grant: $grant, holder: $holder, now: $now) === false) {
 			return 0;
 		}
 
