@@ -144,30 +144,26 @@ final class DetectionPatternValidator {
 			return ['the pattern matches the empty string, so it would mark every position of a document'];
 		}
 
-		if ($this->exceedsBacktrackLimit(regex: $regex) === true) {
-			return [sprintf('the pattern exceeds the backtrack limit (%d) on a %d KB test text', self::BACKTRACK_LIMIT, intdiv(self::TEST_TEXT_BYTES, 1024))];
-		}
-
-		return [];
+		return $this->backtrackProblems(regex: $regex);
 	}//end regexProblems()
 
 	/**
-	 * Whether matching the regex against any test text stops on the backtrack, JIT stack or recursion limit.
+	 * The problem of a valid regex that runs past the backtrack limit on one of the test texts.
 	 *
 	 * @param string $regex The compiled regex.
 	 *
-	 * @return bool True when a limit is hit.
+	 * @return array<int, string> The problem, or none.
 	 */
-	private function exceedsBacktrackLimit(string $regex): bool {
+	private function backtrackProblems(string $regex): array {
 		foreach ($this->testTexts() as $text) {
 			[$result, $error] = $this->matchAllBounded(regex: $regex, text: $text);
 			if ($result === false && in_array($error, [PREG_BACKTRACK_LIMIT_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_RECURSION_LIMIT_ERROR], true) === true) {
-				return true;
+				return [sprintf('the pattern exceeds the backtrack limit (%d) on a %d KB test text', self::BACKTRACK_LIMIT, intdiv(self::TEST_TEXT_BYTES, 1024))];
 			}
 		}
 
-		return false;
-	}//end exceedsBacktrackLimit()
+		return [];
+	}//end backtrackProblems()
 
 	/**
 	 * The 100 KB test texts.

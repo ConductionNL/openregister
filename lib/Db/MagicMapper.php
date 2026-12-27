@@ -623,6 +623,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private ?MagicSearchHandler $searchHandler = null;
 
 	/**
+	 * The organisation boundary rules shared with the search handler.
+	 *
+	 * @var OrganisationBoundaryRules|null
+	 */
+	private ?OrganisationBoundaryRules $organisationBoundary = null;
+
+	/**
 	 * RBAC handler for permission filtering
 	 *
 	 * @var MagicRbacHandler|null
@@ -995,17 +1002,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * configuration `_search` also stems with on PostgreSQL
 	 * (search-dutch-language-quality).
 	 *
-	 * @return void
+	 * @return OrganisationBoundaryRules The organisation boundary rules the handler was given.
 	 */
-	private function initializeSearchHandler(): void {
+	private function initializeSearchHandler(): OrganisationBoundaryRules {
 		$this->initializeTableHandler();
-		$this->searchHandler = new MagicSearchHandler(
+		$access = $this->searchAccess();
+		$rules  = new OrganisationBoundaryRules(access: $access);
+
+		$this->organisationBoundary = $rules;
+		$this->searchHandler        = new MagicSearchHandler(
 			core: $this->searchCore(),
-			access: $this->searchAccess(),
+			access: $access,
 			columns: $this->searchColumns(),
-			settings: $this->searchSettings()
+			settings: $this->searchSettings(),
+			organisationBoundary: $rules
 		);
+
+		return $rules;
 	}//end initializeSearchHandler()
+
+	/**
+	 * The organisation boundary decisions the search handler's reads take.
+	 *
+	 * The mapper holds the same rules object it gave the search handler, so
+	 * it answers boundary questions without depending on the handler.
+	 *
+	 * @return OrganisationBoundaryRules The rules.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function organisationBoundary(): OrganisationBoundaryRules {
+		return ($this->organisationBoundary ?? $this->initializeSearchHandler());
+	}//end organisationBoundary()
 
 	/**
 	 * The connection, logger and value converters the search handler runs on.
@@ -10031,7 +10059,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
+		return $this->organisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
@@ -10048,7 +10076,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationBoundaryWaivedByRbac(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema);
+		return $this->organisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema);
 	}//end organisationBoundaryWaivedByRbac()
 
 	/**
@@ -10066,7 +10094,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationlessRowsAdmittedByRbac(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $schema);
+		return $this->organisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $schema);
 	}//end organisationlessRowsAdmittedByRbac()
 
 	/**
@@ -13789,15 +13817,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
 	 *
-	 * @param ObjectReadState $sighting The user and object, the object's register and schema when known, and when it was
-	 *                                  seen (its last-seen moment, or null for now).
+	 * @param string        $userId     The user.
+	 * @param string        $objectUuid The object.
+	 * @param string|null   $register   The object's register, when known.
+	 * @param string|null   $schema     The object's schema, when known.
+	 * @param DateTime|null $seenAt     When it was seen, or null for now.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function markSeen(ObjectReadState $sighting): void {
+	public function markSeen(
+		string $userId,
+		string $objectUuid,
+		?string $register=null,
+		?string $schema=null,
+		?DateTime $seenAt=null
+	): void {
+		$sighting = new ObjectReadState();
+		$sighting->setUserId($userId);
+		$sighting->setObjectUuid($objectUuid);
+		$sighting->setRegister($register);
+		$sighting->setSchema($schema);
+		$sighting->setLastSeenAt($seenAt);
 		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $sighting);
 	}//end markSeen()
 
@@ -14930,7 +14973,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockIn(table: new RegisterSchema(register: $register, schema: $schema), unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false));
+		$this->unlockIn(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false)
+		);
 
 		return true;
 	}//end unlockObject()
@@ -16488,21 +16534,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<int, array{registerId: int|string, schemaId: int|string}> The pairs.
 	 */
 	private function pairsInScope(?Register $register, ?Schema $schema): array {
-		$pairs = [];
-		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
-			if ($register !== null && (int)$pair['registerId'] !== $register->getId()) {
-				continue;
-			}
-
-			if ($schema !== null && (int)$pair['schemaId'] !== $schema->getId()) {
-				continue;
-			}
-
-			$pairs[] = $pair;
-		}
-
-		return $pairs;
+		return array_values(
+			array_filter(
+				$this->getAllRegisterSchemaPairs(),
+				static fn (array $pair): bool => self::pairInRegister(pair: $pair, register: $register)
+					&& self::pairInSchema(pair: $pair, schema: $schema)
+			)
+		);
 	}//end pairsInScope()
+
+	/**
+	 * Whether a register+schema pair belongs to the register, or any register when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair     The pair.
+	 * @param Register|null                                       $register Register filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInRegister(array $pair, ?Register $register): bool {
+		return $register === null || (int)$pair['registerId'] === $register->getId();
+	}//end pairInRegister()
+
+	/**
+	 * Whether a register+schema pair belongs to the schema, or any schema when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair   The pair.
+	 * @param Schema|null                                         $schema Schema filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInSchema(array $pair, ?Schema $schema): bool {
+		return $schema === null || (int)$pair['schemaId'] === $schema->getId();
+	}//end pairInSchema()
 
 	/**
 	 * The sum of the counts in each pair's table; a table that cannot be counted is skipped.

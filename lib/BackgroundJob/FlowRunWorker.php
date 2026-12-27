@@ -272,7 +272,19 @@ class FlowRunWorker extends TimedJob {
 		$this->expireStaleQueued(now: $now);
 		$this->expireAbandonedSignals(now: $now);
 		$this->settleConsent(now: $now);
+		$this->advanceQueue(now: $now);
+		$this->sweepOrphanedLocks(now: $now);
+		$this->prune(now: $now);
+	}//end run()
 
+	/**
+	 * Advance one batch of queued runs, then one batch of runs that are due.
+	 *
+	 * @param DateTime $now The current time.
+	 *
+	 * @return void
+	 */
+	private function advanceQueue(DateTime $now): void {
 		foreach ($this->mapper->findQueued(limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
@@ -280,11 +292,7 @@ class FlowRunWorker extends TimedJob {
 		foreach ($this->mapper->findDue(now: $now, limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
-
-		$this->sweepOrphanedLocks(now: $now);
-		$this->prune(now: $now);
-
-	}//end run()
+	}//end advanceQueue()
 
 	/**
 	 * Fail runs abandoned in `running` by a pass that never came back.
@@ -612,6 +620,9 @@ class FlowRunWorker extends TimedJob {
 	 * Expiry is what breaks that deadlock — fairness alone would not, because
 	 * a flow whose only run is stuck never gets a second one to be fair to.
 	 *
+	 * Expiry is housekeeping; a failing pass is logged and never costs the
+	 * worker its ability to actually run the queue.
+	 *
 	 * @param DateTime $now The current time.
 	 *
 	 * @return void
@@ -628,14 +639,9 @@ class FlowRunWorker extends TimedJob {
 			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
 			$this->logExpiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
-			// Expiry is housekeeping; it must never cost the pass its ability
-			// to actually run the queue.
-			$this->logger->error(
-				message: '[FlowRunWorker] Queued-run expiry pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Queued-run expiry pass failed', context: $context);
+		}
 	}//end expireStaleQueued()
 
 	/**
@@ -721,12 +727,9 @@ class FlowRunWorker extends TimedJob {
 		try {
 			$this->pruneRunsOlderThan(now: $now, days: $days);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Retention pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Retention pass failed', context: $context);
+		}
 	}//end prune()
 
 	/**
@@ -797,11 +800,8 @@ class FlowRunWorker extends TimedJob {
 		try {
 			$this->logSweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-		}//end try
+			$this->logger->warning('[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(), ['exception' => $e]);
+		}
 	}//end sweepOrphanedLocks()
 
 	/**

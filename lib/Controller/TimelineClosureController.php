@@ -162,23 +162,33 @@ class TimelineClosureController extends Controller {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		try {
-			// Register first, then schema, then the object: setObject() throws for an unknown
-			// object and for one the caller may not read.
-			$this->objects->setRegister($path['register']);
-			$this->objects->setSchema($path['schema']);
-			$this->objects->setObject($path['id']);
-			$object = $this->objects->getObject();
-		} catch (Throwable) {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
-		}
-
+		$object = $this->loadObject(path: $path);
 		if (($object instanceof ObjectEntity) === false) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return $object;
 	}//end resolve()
+
+	/**
+	 * Load the object a path names, as the caller may read it.
+	 *
+	 * @param array<string, string> $path The register, schema and object id.
+	 *
+	 * @return mixed The object, or null when it is unknown or the caller may not read it.
+	 */
+	private function loadObject(array $path): mixed {
+		try {
+			// Register first, then schema, then the object: setObject() throws for an unknown
+			// object and for one the caller may not read.
+			$this->objects->setRegister($path['register']);
+			$this->objects->setSchema($path['schema']);
+			$this->objects->setObject($path['id']);
+			return $this->objects->getObject();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end loadObject()
 
 	/**
 	 * The submitted `reason`, or '' when it is missing or not a string.

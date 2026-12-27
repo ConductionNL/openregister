@@ -149,16 +149,28 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 */
 	private function base(string $filePath): array {
 		foreach ($this->documents->read(filePath: $filePath, product: 'Airtable') as $document) {
-			$tables = ($document['tables'] ?? null);
-			if (is_array($tables) === true && $tables !== [] && array_is_list($tables) === true
-				&& is_array($tables[0]) === true && isset($tables[0]['fields']) === true
-			) {
+			if (self::hasFieldTables(tables: ($document['tables'] ?? null)) === true) {
 				return $document;
 			}
 		}
 
 		throw new InvalidArgumentException('The file is not an Airtable base export: no tables with fields were found in it.');
 	}//end base()
+
+	/**
+	 * Whether a `tables` value is a non-empty list whose first table carries fields.
+	 *
+	 * @param mixed $tables The `tables` value of a document.
+	 *
+	 * @return bool
+	 */
+	private static function hasFieldTables(mixed $tables): bool {
+		if (is_array($tables) === false || $tables === [] || array_is_list($tables) === false) {
+			return false;
+		}
+
+		return is_array($tables[0]) === true && isset($tables[0]['fields']) === true;
+	}//end hasFieldTables()
 
 	/**
 	 * One Airtable table as a BaseTable.

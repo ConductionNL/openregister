@@ -73,17 +73,7 @@ class RetentionMagicSources {
 	public function all(): array {
 		$sources   = [];
 		$registers = $this->registers();
-		// One read for every schema magicTableSource() finds below. A failing bulk
-		// read leaves each schema to its own find(), as before the preload: one
-		// unreadable schema skips its pair, it does not fail the whole scan.
-		try {
-			$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
-		} catch (Exception $e) {
-			$this->logger->debug(
-				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
-				['app' => 'openregister']
-			);
-		}
+		$this->preloadSchemasOf(registers: $registers);
 
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
@@ -98,6 +88,27 @@ class RetentionMagicSources {
 
 		return array_values($sources);
 	}//end all()
+
+	/**
+	 * Read every schema the registers name in one go, for magicTableSource() to find.
+	 *
+	 * A failing bulk read leaves each schema to its own find(), as before the
+	 * preload: one unreadable schema skips its pair, it does not fail the whole scan.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return void
+	 */
+	private function preloadSchemasOf(array $registers): void {
+		try {
+			$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+	}//end preloadSchemasOf()
 
 	/**
 	 * The schema ids the registers name, each once.

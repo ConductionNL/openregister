@@ -66,7 +66,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @template-extends QBMapper<Register>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class RegisterMapper extends QBMapper implements RegisterMapperInterface {
@@ -658,7 +657,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	#[\Override]
 	public function findListed(RegisterListing $listing): array {
 		$everyRow   = $listing->asksEveryRow();
-		$remembered = $this->rememberedList(listing: $listing);
+		$remembered = (new RegisterRememberedList(findCache: $this->findCache))->forListing(listing: $listing);
 		if ($remembered !== null) {
 			return $remembered;
 		}
@@ -673,28 +672,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $registers;
 	}//end findListed()
-
-	/**
-	 * The list this request already read, when the listing asks for every row.
-	 *
-	 * @param RegisterListing $listing The listing.
-	 *
-	 * @return Register[]|null The remembered registers, or null when the listing is narrower or nothing is remembered yet.
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Register>|null
-	 */
-	private function rememberedList(RegisterListing $listing): ?array {
-		if ($listing->asksEveryRow() === false) {
-			return null;
-		}
-
-		$remembered = $this->findCache->all(multitenancy: $listing->multitenancy);
-		if ($remembered === null) {
-			return null;
-		}
-
-		return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Register));
-	}//end rememberedList()
 
 	/**
 	 * The register list query for one page of column-filtered rows.

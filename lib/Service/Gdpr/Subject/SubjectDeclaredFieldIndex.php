@@ -62,22 +62,27 @@ class SubjectDeclaredFieldIndex {
 	private const DRAFTS_TOO = 'any';
 
 	/**
+	 * The reader of the processing dialect; stateless, so the index builds its own.
+	 *
+	 * @var ProcessingAnnotationReader
+	 */
+	private readonly ProcessingAnnotationReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface      $schemas   The schemas, read for their declared subject id fields.
 	 * @param RegisterMapperInterface    $registers The registers each schema lives in.
 	 * @param MagicObjectSearchInterface $objects   The object search, RBAC and tenant scoped.
-	 * @param ProcessingAnnotationReader $reader    The reader of the processing dialect.
 	 * @param LoggerInterface            $logger    Logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
 		private readonly MagicObjectSearchInterface $objects,
-		private readonly ProcessingAnnotationReader $reader,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->reader = new ProcessingAnnotationReader();
 	}//end __construct()
 
 	/**
