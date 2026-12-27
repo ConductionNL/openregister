@@ -409,3 +409,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T07:22:38Z rn-3 run-end 37m reason:other: ladder had no reviews or red PRs; launchpad#4670 task 3 waits on CI run 52069681695 still in progress; refactoring slices done stories:ConductionNL/keepiq#2459,ConductionNL/launchpad#4670
 2026-12-27T07:34:03Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:40:29Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:43:15Z rn-5 end reviews: openregister#18261,#18287,#18289 approved; shillinq#4504, keepiq#2612, thematiq#3866, stackiq#3202, stackiq#3205 approved; thematiq#3863 fixed (scenario anchors) and handed back
+- 2026-12-27T07:43:15Z rn-5 run-end 47m reason:other: review queue worked (9 reviews posted), no story built; claims contended by sibling workers stories:none
