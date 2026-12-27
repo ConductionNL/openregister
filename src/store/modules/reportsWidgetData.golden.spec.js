@@ -266,7 +266,7 @@ describe('reports widgets sharing a data source', () => {
 	})
 
 	it('gives both widgets null after one failed shared fetch, and fetches again later', async () => {
-			axios.get.mockRejectedValueOnce(new Error('offline'))
+		axios.get.mockRejectedValueOnce(new Error('offline'))
 		const store = useReportsStore()
 
 		const out = await store.fetchDashboardData({
