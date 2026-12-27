@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Search\Service;
 use OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -70,13 +71,7 @@ final class PersonalViews implements PersonalViewsInterface {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(self::TABLE)
-			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-			->orderBy('id', 'ASC');
-
-		$result = $qb->executeQuery();
+		$result = $this->ownedRows(userId: $userId);
 		$views  = [];
 		while (($row = $result->fetch()) !== false) {
 			$views[] = self::values(view: (new View())->withRow(row: $row));
@@ -86,6 +81,23 @@ final class PersonalViews implements PersonalViewsInterface {
 
 		return $views;
 	}//end ownedBy()
+
+	/**
+	 * Run the query for the rows of the views a user owns, oldest first.
+	 *
+	 * @param string $userId The owner, not empty.
+	 *
+	 * @return IResult The rows; the caller closes the cursor.
+	 */
+	private function ownedRows(string $userId): IResult {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(self::TABLE)
+			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+			->orderBy('id', 'ASC');
+
+		return $qb->executeQuery();
+	}//end ownedRows()
 
 	/**
 	 * Store a private view for the owner; a failure throws.
