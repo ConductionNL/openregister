@@ -580,3 +580,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T18:13:56Z rn-1 end ConductionNL/hermiq#2712 PR #2820 open for review (settings foldout spec, MCP tools entry, high-risk filter)
 - 2026-12-27T18:13:56Z rn-1 run-end 41m reason:story-done-next-taken stories:ConductionNL/hermiq#2712,ConductionNL/portaliq#5083,ConductionNL/stackiq#3284
 2026-12-27T18:15:42Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:22:37Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
