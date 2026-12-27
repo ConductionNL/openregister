@@ -78,24 +78,26 @@ class FileEntityRelationsController extends Controller {
 	#[NoCSRFRequired]
 	public function index(int $fileId=0): JSONResponse {
 		if ($fileId <= 0) {
-			return new JSONResponse(
-				data: ['error' => 'The query parameter fileId is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return new JSONResponse(data: ['error' => 'The query parameter fileId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($this->fileAccess->mayOpen(fileId: $fileId) === false) {
-			return new JSONResponse(
-				data: ['error' => 'You may not read this file'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return new JSONResponse(data: ['error' => 'You may not read this file'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		$userId = (string)$this->userSession->getUser()?->getUID();
-		$results = $this->decisionVisibility->presentAll(
-			relations: $this->relations->findByFileId($fileId),
-			userId: $userId
-		);
+		return $this->relationsOf(fileId: $fileId);
+	}//end index()
+
+	/**
+	 * The file's relations as the signed-in user may see them, with the kept and rejected counts.
+	 *
+	 * @param integer $fileId A file the caller may open.
+	 *
+	 * @return JSONResponse
+	 */
+	private function relationsOf(int $fileId): JSONResponse {
+		$userId  = (string)$this->userSession->getUser()?->getUID();
+		$results = $this->decisionVisibility->presentAll(relations: $this->relations->findByFileId($fileId), userId: $userId);
 
 		return new JSONResponse(
 			data: [
@@ -105,7 +107,7 @@ class FileEntityRelationsController extends Controller {
 				'rejected' => $this->countSkipped(results: $results, skipped: true),
 			]
 		);
-	}//end index()
+	}//end relationsOf()
 
 	/**
 	 * Count the relations whose `skipAnonymization` is exactly the given value.
