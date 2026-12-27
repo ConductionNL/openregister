@@ -76,10 +76,32 @@ final class SearchFieldTerms {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function split(string $search, array $properties, ?string $language): SearchFieldTermsResult {
+		$found = $this->fieldFilters(search: $search, schema: ['properties' => $properties, 'language' => $language]);
+		if ($found['filters'] === []) {
+			return new SearchFieldTermsResult(filters: [], remaining: $search);
+		}
+
+		$remaining = $this->remainingTerm(search: $search, spans: $found['spans']);
+		self::refuseOtherOperators(remaining: $remaining, first: $found['spans'][0]);
+
+		return new SearchFieldTermsResult(filters: $found['filters'], remaining: $remaining);
+	}//end split()
+
+	/**
+	 * The field terms of the search that name a property, as filters and the spans they cover.
+	 *
+	 * @param string                                          $search The raw search term.
+	 * @param array{properties: array, language: string|null} $schema The schema's property definitions and the active language.
+	 *
+	 * @throws SearchTermSyntaxException When a name is ambiguous or filtered on twice.
+	 *
+	 * @return array{filters: array<string, string>, spans: array<int, array>} The filters, keyed by property, and the spans in order.
+	 */
+	private function fieldFilters(string $search, array $schema): array {
 		$filters = [];
 		$spans   = [];
 		foreach ($this->candidates(search: $search) as $candidate) {
-			$property = $this->resolve(candidate: $candidate, properties: $properties, language: $language);
+			$property = $this->resolve(candidate: $candidate, properties: $schema['properties'], language: $schema['language']);
 			if ($property === null) {
 				continue;
 			}
@@ -89,15 +111,8 @@ final class SearchFieldTerms {
 			$spans[] = $candidate;
 		}
 
-		if ($filters === []) {
-			return new SearchFieldTermsResult(filters: [], remaining: $search);
-		}
-
-		$remaining = $this->remainingTerm(search: $search, spans: $spans);
-		self::refuseOtherOperators(remaining: $remaining, first: $spans[0]);
-
-		return new SearchFieldTermsResult(filters: $filters, remaining: $remaining);
-	}//end split()
+		return ['filters' => $filters, 'spans' => $spans];
+	}//end fieldFilters()
 
 	/**
 	 * Refuse a property that an earlier field term of the search already filters on.
@@ -156,24 +171,50 @@ final class SearchFieldTerms {
 
 		$candidates = [];
 		foreach ($matches as $match) {
-			$offset = $match[0][1];
-			// An odd number of quotes before the word puts it inside a phrase.
-			if ((substr_count(substr($search, 0, $offset), '"') % 2) === 1) {
+			if (self::insidePhrase(search: $search, offset: $match[0][1]) === true) {
 				continue;
 			}
 
-			$candidates[] = [
-				'name' => $match[1][0],
-				'value' => trim($match[2][0], '"'),
-				'position' => (mb_strlen(substr($search, 0, $offset)) + 1),
-				'offset' => $offset,
-				'length' => strlen($match[0][0]),
-				'term' => $search,
-			];
+			$candidates[] = self::candidateOf(found: $match, search: $search);
 		}
 
 		return $candidates;
 	}//end candidates()
+
+	/**
+	 * Whether a word at this offset stands inside a quoted phrase.
+	 *
+	 * An odd number of quotes before the word puts it inside a phrase.
+	 *
+	 * @param string $search The raw search term.
+	 * @param int    $offset The word's byte offset.
+	 *
+	 * @return bool True when the word is inside a phrase.
+	 */
+	private static function insidePhrase(string $search, int $offset): bool {
+		return (substr_count(substr($search, 0, $offset), '"') % 2) === 1;
+	}//end insidePhrase()
+
+	/**
+	 * One `name:value` match as a candidate field term.
+	 *
+	 * @param array  $found  The match, with offsets: the whole word, the name and the value.
+	 * @param string $search The raw search term.
+	 *
+	 * @return array{name: string, value: string, position: int, offset: int, length: int, term: string} The candidate.
+	 */
+	private static function candidateOf(array $found, string $search): array {
+		$offset = $found[0][1];
+
+		return [
+			'name' => $found[1][0],
+			'value' => trim($found[2][0], '"'),
+			'position' => (mb_strlen(substr($search, 0, $offset)) + 1),
+			'offset' => $offset,
+			'length' => strlen($found[0][0]),
+			'term' => $search,
+		];
+	}//end candidateOf()
 
 	/**
 	 * The one property a candidate's name resolves to, or null when it names none.
@@ -205,21 +246,26 @@ final class SearchFieldTerms {
 	 */
 	private static function refuseUnclear(array $matches, array $candidate): void {
 		if (count($matches) > 1) {
-			throw new SearchTermSyntaxException(
-				reason: "The field '{$candidate['name']}' names more than one property (" . implode(', ', $matches) . ')',
-				position: $candidate['position'],
-				term: $candidate['term']
-			);
+			$reason = "The field '{$candidate['name']}' names more than one property (" . implode(', ', $matches) . ')';
+			throw self::refusal(reason: $reason, candidate: $candidate);
 		}
 
 		if ($matches !== [] && trim($candidate['value']) === '') {
-			throw new SearchTermSyntaxException(
-				reason: "The field '{$candidate['name']}' needs a value",
-				position: $candidate['position'],
-				term: $candidate['term']
-			);
+			throw self::refusal(reason: "The field '{$candidate['name']}' needs a value", candidate: $candidate);
 		}
 	}//end refuseUnclear()
+
+	/**
+	 * A syntax refusal pointing at a field term.
+	 *
+	 * @param string $reason    Why the term is refused.
+	 * @param array  $candidate The field term: its position and the whole search term.
+	 *
+	 * @return SearchTermSyntaxException The refusal.
+	 */
+	private static function refusal(string $reason, array $candidate): SearchTermSyntaxException {
+		return new SearchTermSyntaxException(reason: $reason, position: $candidate['position'], term: $candidate['term']);
+	}//end refusal()
 
 	/**
 	 * The properties whose technical name or name in the active language is the wanted name.

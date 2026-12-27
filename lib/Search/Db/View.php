@@ -84,6 +84,22 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	use IsoTimestampsTrait;
 
 	/**
+	 * The properties hydrate() sets, each with the value it takes when the array has none.
+	 */
+	private const HYDRATE_DEFAULTS = [
+		'uuid' => null,
+		'name' => null,
+		'description' => null,
+		'owner' => null,
+		'isPublic' => false,
+		'isDefault' => false,
+		'query' => [],
+		'presentation' => null,
+		'sharedWith' => [],
+		'favoredBy' => [],
+	];
+
+	/**
 	 * Unique identifier for the view
 	 *
 	 * @var string|null Unique identifier for the view
@@ -514,6 +530,22 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	}//end getManagedByConfigurationFormatted()
 
 	/**
+	 * The fields hydrate() sets, each with the value it takes when the input leaves it out.
+	 */
+	private const HYDRATE_DEFAULTS = [
+		'uuid'         => null,
+		'name'         => null,
+		'description'  => null,
+		'owner'        => null,
+		'isPublic'     => false,
+		'isDefault'    => false,
+		'query'        => [],
+		'presentation' => null,
+		'sharedWith'   => [],
+		'favoredBy'    => [],
+	];
+
+	/**
 	 * Hydrate the entity from an array
 	 *
 	 * Populates entity properties from an array
@@ -522,11 +554,10 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return static Returns the hydrated entity
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Hydration requires handling many optional fields
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function hydrate(array $object): static {
-		// Map property names to their resolved values (falling back to the
-		// same defaults the pre-existing per-field logic used).
+		// Each property takes its value from the array, else its default in HYDRATE_DEFAULTS.
 		//
 		// NOTE: Entity setters are dispatched via OCP\AppFramework\Db\Entity's
 		// magic __call(). Calling them with NAMED arguments (e.g.
@@ -538,22 +569,9 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 		// call (like Agent::hydrate()) is positional and also falls outside
 		// CustomSniffs.Functions.NamedParameters's reach, which only flags
 		// literal `$this->methodName()` call sites.
-		$fields = [
-			'uuid' => $object['uuid'] ?? null,
-			'name' => $object['name'] ?? null,
-			'description' => $object['description'] ?? null,
-			'owner' => $object['owner'] ?? null,
-			'isPublic' => $object['isPublic'] ?? false,
-			'isDefault' => $object['isDefault'] ?? false,
-			'query' => $object['query'] ?? [],
-			'presentation' => $object['presentation'] ?? null,
-			'sharedWith' => $object['sharedWith'] ?? [],
-			'favoredBy' => $object['favoredBy'] ?? [],
-		];
-
-		foreach ($fields as $key => $value) {
+		foreach (self::HYDRATE_DEFAULTS as $key => $default) {
 			$method = 'set' . ucfirst($key);
-			$this->$method($value);
+			$this->$method($object[$key] ?? $default);
 		}
 
 		return $this;

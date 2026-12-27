@@ -169,17 +169,45 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 * @return BaseTable
 	 */
 	private function table(array $table, array $namesById): BaseTable {
-		$columns = [];
-		$fields  = [];
-		foreach ((array) ($table['fields'] ?? []) as $field) {
-			if (is_array($field) === false || in_array(($field['type'] ?? ''), self::COMPUTED, true) === true) {
-				continue;
-			}
+		$fields  = $this->importableFields(table: $table);
+		$primary = (string) ($table['primaryFieldId'] ?? '');
+		$columns = array_map(fn (array $field): BaseColumn => $this->column(field: $field, primaryId: $primary, namesById: $namesById), $fields);
 
-			$columns[] = $this->column(field: $field, primaryId: (string) ($table['primaryFieldId'] ?? ''), namesById: $namesById);
-			$fields[]  = $field;
+		return new BaseTable(
+			name: self::name(item: $table),
+			columns: $columns,
+			rows: $this->rows(table: $table, fields: $fields),
+			views: BaseViewNames::of(views: ($table['views'] ?? []))
+		);
+	}//end table()
+
+	/**
+	 * The fields of a table that become columns: every one but the computed ones.
+	 *
+	 * @param array<string, mixed> $table The table.
+	 *
+	 * @return list<array<string, mixed>> The fields.
+	 */
+	private function importableFields(array $table): array {
+		$fields = [];
+		foreach ((array) ($table['fields'] ?? []) as $field) {
+			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::COMPUTED, true) === false) {
+				$fields[] = $field;
+			}
 		}
 
+		return $fields;
+	}//end importableFields()
+
+	/**
+	 * The rows of a table, keyed by record id.
+	 *
+	 * @param array<string, mixed>           $table  The table.
+	 * @param list<array<string, mixed>>     $fields The importable fields.
+	 *
+	 * @return array<string, mixed> The rows.
+	 */
+	private function rows(array $table, array $fields): array {
 		$rows = [];
 		foreach ((array) ($table['records'] ?? []) as $record) {
 			if (is_array($record) === true) {
@@ -187,8 +215,8 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
-	}//end table()
+		return $rows;
+	}//end rows()
 
 	/**
 	 * One Airtable field as a BaseColumn.
@@ -206,25 +234,40 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 		$options = (array) ($field['options'] ?? []);
 
 		if ($type === 'multipleRecordLinks') {
-			return new BaseColumn(
-				name: $name,
-				type: BaseColumn::TYPE_LINK,
-				linkTable: ($namesById[(string) ($options['linkedTableId'] ?? '')] ?? null),
-				multiple: (($options['prefersSingleRecordLink'] ?? false) !== true),
-				primary: $primary
-			);
+			return $this->linkColumn(name: $name, options: $options, namesById: $namesById, primary: $primary);
 		}
 
 		if ($type === 'number') {
+			$numberType = BaseColumn::TYPE_NUMBER;
 			if ((int) ($options['precision'] ?? 0) === 0) {
-				return new BaseColumn(name: $name, type: BaseColumn::TYPE_INTEGER, primary: $primary);
+				$numberType = BaseColumn::TYPE_INTEGER;
 			}
 
-			return new BaseColumn(name: $name, type: BaseColumn::TYPE_NUMBER, primary: $primary);
+			return new BaseColumn(name: $name, type: $numberType, primary: $primary);
 		}
 
 		return new BaseColumn(name: $name, type: (self::TYPES[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
 	}//end column()
+
+	/**
+	 * The column for a field that links to records of another table.
+	 *
+	 * @param string                $name      The column name.
+	 * @param array<string, mixed>  $options   The field's options.
+	 * @param array<string, string> $namesById Table names by table id.
+	 * @param bool                  $primary   Whether it is the primary field.
+	 *
+	 * @return BaseColumn The link column.
+	 */
+	private function linkColumn(string $name, array $options, array $namesById, bool $primary): BaseColumn {
+		return new BaseColumn(
+			name: $name,
+			type: BaseColumn::TYPE_LINK,
+			linkTable: ($namesById[(string) ($options['linkedTableId'] ?? '')] ?? null),
+			multiple: (($options['prefersSingleRecordLink'] ?? false) !== true),
+			primary: $primary
+		);
+	}//end linkColumn()
 
 	/**
 	 * One record's values by column name; an empty cell, which Airtable leaves out, is null.

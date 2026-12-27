@@ -201,26 +201,54 @@ class OutboundAddressGuard {
 	private function inAnyRange(string $ipAddress, array $ranges): bool {
 		$packed = (string) inet_pton(ip: $ipAddress);
 		foreach ($ranges as $range) {
-			[$subnet, $bits] = explode(separator: '/', string: $range);
-			$subnetPacked    = (string) inet_pton(ip: $subnet);
-			if (strlen(string: $subnetPacked) !== strlen(string: $packed)) {
-				continue;
-			}
-
-			$mask = str_pad(
-				string: str_repeat(string: "\xff", times: intdiv(num1: (int) $bits, num2: 8)),
-				length: strlen(string: $packed),
-				pad_string: "\x00"
-			);
-			if (((int) $bits % 8) !== 0) {
-				$mask[intdiv(num1: (int) $bits, num2: 8)] = chr(codepoint: 0xff & (0xff << (8 - ((int) $bits % 8))));
-			}
-
-			if (($packed & $mask) === ($subnetPacked & $mask)) {
+			if ($this->inRange(packed: $packed, range: $range) === true) {
 				return true;
 			}
-		}//end foreach
+		}
 
 		return false;
 	}//end inAnyRange()
+
+
+	/**
+	 * Whether a packed address falls in one CIDR range of the same family.
+	 *
+	 * @param string $packed The address, as inet_pton gives it.
+	 * @param string $range  A CIDR range of either family.
+	 *
+	 * @return boolean True when the range is of the address's family and contains it.
+	 */
+	private function inRange(string $packed, string $range): bool {
+		[$subnet, $bits] = explode(separator: '/', string: $range);
+		$subnetPacked    = (string) inet_pton(ip: $subnet);
+		if (strlen(string: $subnetPacked) !== strlen(string: $packed)) {
+			return false;
+		}
+
+		$mask = $this->prefixMask(bits: (int) $bits, length: strlen(string: $packed));
+
+		return ($packed & $mask) === ($subnetPacked & $mask);
+	}//end inRange()
+
+
+	/**
+	 * The byte mask of a prefix length.
+	 *
+	 * @param integer $bits   The prefix length in bits.
+	 * @param integer $length The address length in bytes.
+	 *
+	 * @return string The mask: the first $bits bits set, the rest clear.
+	 */
+	private function prefixMask(int $bits, int $length): string {
+		$mask = str_pad(
+			string: str_repeat(string: "\xff", times: intdiv(num1: $bits, num2: 8)),
+			length: $length,
+			pad_string: "\x00"
+		);
+		if (($bits % 8) !== 0) {
+			$mask[intdiv(num1: $bits, num2: 8)] = chr(codepoint: 0xff & (0xff << (8 - ($bits % 8))));
+		}
+
+		return $mask;
+	}//end prefixMask()
 }//end class

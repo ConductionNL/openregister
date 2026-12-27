@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilderInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
+use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsInterface;
 use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -119,12 +120,8 @@ class GeoController extends Controller {
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$listing = $this->listing->renderScopedListing(
-			register: $register,
-			schema: $schema,
-			objectService: $objectService,
-			withheldParams: self::GEO_SEARCH_BODY_KEYS
-		);
+		$withheld = self::GEO_SEARCH_BODY_KEYS;
+		$listing  = $this->listing->renderScopedListing(register: $register, schema: $schema, objectService: $objectService, withheldParams: $withheld);
 
 		return $this->geoFilteredListing(listing: $listing, filters: $filters);
 	}//end geoSearch()
@@ -159,13 +156,9 @@ class GeoController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function geoJson(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: 406);
+		$crs = $this->negotiatedCrs();
+		if ($crs instanceof JSONResponse) {
+			return $crs;
 		}
 
 		$params = $this->request->getParams();
@@ -208,13 +201,9 @@ class GeoController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function wfs(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: 406);
+		$crs = $this->negotiatedCrs();
+		if ($crs instanceof JSONResponse) {
+			return $crs;
 		}
 
 		$params = $this->request->getParams();
@@ -227,6 +216,28 @@ class GeoController extends Controller {
 
 		return $this->geoCollectionResponse(collection: $crs->applyTo(collection: $response), contentCrs: $crs->contentCrs());
 	}//end wfs()
+
+	/**
+	 * The response CRS the client negotiated, or the refusal: 501 without a feature builder, 406 for a CRS this server cannot serve.
+	 *
+	 * @return GeoResponseCrsInterface|JSONResponse The servable CRS, or the refusal to answer.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function negotiatedCrs(): GeoResponseCrsInterface|JSONResponse {
+		if ($this->geoFeatureBuilder === null) {
+			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
+		}
+
+		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
+		if ($crs->isServable() === false) {
+			return new JSONResponse(data: $crs->refusal(), statusCode: 406);
+		}
+
+		return $crs;
+	}//end negotiatedCrs()
 
 	/**
 	 * A FeatureCollection already in the requested CRS, naming that CRS when one was asked for.
