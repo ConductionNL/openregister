@@ -2612,6 +2612,11 @@ Service/ExampleSet/ExampleSetRegisters.php,82,Service,Configuration,Configuratio
 Service/ExampleSet/ExampleSetRemover.php,242,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetRemover.php,0,,Configuration
 Service/ExampleSet/ExampleSetRewriter.php,120,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetRewriter.php,0,,Configuration
 Service/ExampleSet/ExampleSetStore.php,339,Service,Access,Access/Service/ExampleSet/ExampleSetStore.php,0,66,Configuration
+Service/ExampleSet/ExampleSetCreate.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetCreate.php,0,,Configuration
+Service/ExampleSet/ExampleSetOwnership.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetOwnership.php,0,,Configuration
+Service/ExampleSet/ExampleSetSchemaReads.php,120,Service,Access,Access/Service/ExampleSet/ExampleSetSchemaReads.php,0,,Configuration
+Service/ExampleSet/ExampleSetStoreParts.php,80,Service,Access,Access/Service/ExampleSet/ExampleSetStoreParts.php,0,,Configuration
+Service/ExampleSet/ExampleSetValidation.php,60,Service,Access,Access/Service/ExampleSet/ExampleSetValidation.php,0,,Configuration
 Service/ExampleSet/ExampleSetTalkConversations.php,143,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTalkConversations.php,0,,Configuration
 Service/ExampleSet/ExampleSetTalkStore.php,68,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTalkStore.php,0,,Configuration
 Service/ExampleSet/ExampleSetTaskChecklist.php,37,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskChecklist.php,0,,Configuration
