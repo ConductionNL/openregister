@@ -92,6 +92,17 @@ class NarrowMagicJsonColumnsCommand extends Command {
 			return $this->listPending(output: $output);
 		}
 
+		return $this->narrow(output: $output);
+	}//end execute()
+
+	/**
+	 * Narrow every pending table and report each one left as it is.
+	 *
+	 * @param OutputInterface $output The console output.
+	 *
+	 * @return int FAILURE when a table could not be narrowed.
+	 */
+	private function narrow(OutputInterface $output): int {
 		$result = $this->narrower->narrowPending();
 		foreach ($result['failed'] as $table => $reason) {
 			$output->writeln(sprintf('<error>%s: left as it is: %s</error>', $table, $reason));
@@ -103,7 +114,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 		}
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end narrow()
 
 	/**
 	 * Print the tables that still hold JSON in LONGTEXT, with their size.

@@ -247,6 +247,17 @@ class OAuth2TokenRefreshJob extends TimedJob {
 			->setSchema(CredentialBrokerStoreInterface::SCHEMA)
 			->findAll(config: [], _rbac: false, _multitenancy: false);
 
+		return self::activeTokenSets(objects: $objects);
+	}//end activeTokenSetCredentials()
+
+	/**
+	 * The active token-set credentials among stored credential objects, by uuid.
+	 *
+	 * @param array $objects The credential objects.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function activeTokenSets(array $objects): array {
 		$candidates = [];
 		foreach ($objects as $object) {
 			$data = $object->jsonSerialize();
@@ -261,5 +272,5 @@ class OAuth2TokenRefreshJob extends TimedJob {
 		}
 
 		return $candidates;
-	}//end activeTokenSetCredentials()
+	}//end activeTokenSets()
 }//end class
