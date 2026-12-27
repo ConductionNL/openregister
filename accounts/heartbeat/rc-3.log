@@ -871,3 +871,5 @@
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:53:06Z rc-3 end ConductionNL/learniq#3614 slices in PR #3666 (cancel three weeks, standby scenario); closed integriq#5188 #5189 #5190 and portaliq#5348 (already built); labelled openregister#17792 in-review
 - 2026-12-26T21:53:06Z rc-3 run-end 20m reason:work-done-for-this-run stories:ConductionNL/learniq#3614,ConductionNL/integriq#5188,ConductionNL/integriq#5189,ConductionNL/integriq#5190,ConductionNL/portaliq#5348
+2026-12-27T01:43:40Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
