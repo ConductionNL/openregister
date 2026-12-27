@@ -89,9 +89,7 @@ final class TaskDueSoonWarning {
 			return false;
 		}
 
-		$timer = $event->getTimer();
-		$uuid = (string)$timer->getSubjectUuid();
-
+		$uuid = (string)$event->getTimer()->getSubjectUuid();
 		if ($this->isOpenWithDeadline(uuid: $uuid) === false) {
 			return false;
 		}
@@ -101,15 +99,29 @@ final class TaskDueSoonWarning {
 			return false;
 		}
 
-		$entry = new TaskAuditEntry(
-			uuid: $uuid,
+		return $this->recordWarning(entry: self::warningEntry(event: $event, marker: $marker));
+	}//end onRungFired()
+
+	/**
+	 * The audit entry that warns the task's deadline is near, filed by the timer that fired.
+	 *
+	 * @param FlowTimerFiredEvent $event  The fired escalation rung.
+	 * @param string              $marker The deadline marker.
+	 *
+	 * @return TaskAuditEntry The entry.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	private static function warningEntry(FlowTimerFiredEvent $event, string $marker): TaskAuditEntry {
+		$timer = $event->getTimer();
+
+		return new TaskAuditEntry(
+			uuid: (string)$timer->getSubjectUuid(),
 			action: self::ACTION,
 			actor: 'flow-timer:' . (string)$timer->getUuid(),
 			reason: sprintf('The deadline %s is near (escalation rung %s).', $marker, (string)$event->getRungKey())
 		);
-
-		return $this->recordWarning(entry: $entry);
-	}//end onRungFired()
+	}//end warningEntry()
 
 	/**
 	 * Whether the task exists, is still open and still has a deadline.

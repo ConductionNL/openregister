@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -67,15 +68,27 @@ class FlowCalendarDue {
 			return null;
 		}
 
+		$moment = $this->momentOf(placement: $placement, dateValue: $dateValue);
+		if ($moment === null) {
+			return null;
+		}
+
+		return DateTime::createFromImmutable(DateTimeImmutable::createFromInterface($moment));
+	}//end dueAt()
+
+	/**
+	 * The placement's moment counted from its date value; null when it cannot be counted, which is logged.
+	 *
+	 * @param FlowCalendarPlacement $placement The calendar trigger placed on an object.
+	 * @param string                $dateValue The object's date value.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function momentOf(FlowCalendarPlacement $placement, string $dateValue): ?DateTimeImmutable {
 		$config = $placement->config();
 		try {
-			$calendar = null;
-			$slug = trim((string)($config['workingCalendar'] ?? ''));
-			if ($slug !== '') {
-				$calendar = $this->calendars->resolve(calendarSlug: $slug, organisation: $placement->flow->getOrganisation());
-			}
-
-			$moment = $this->clock->moment(value: $dateValue, offset: trim((string)($config['offset'] ?? '')), calendar: $calendar);
+			$calendar = $this->calendarOf(placement: $placement, config: $config);
+			return $this->clock->moment(value: $dateValue, offset: trim((string)($config['offset'] ?? '')), calendar: $calendar);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowCalendarIndex] A calendar trigger\'s moment cannot be counted: ' . $e->getMessage(),
@@ -83,11 +96,22 @@ class FlowCalendarDue {
 			);
 			return null;
 		}
+	}//end momentOf()
 
-		if ($moment === null) {
+	/**
+	 * The working calendar the trigger names, resolved for the flow's organisation; null when it names none.
+	 *
+	 * @param FlowCalendarPlacement $placement The calendar trigger placed on an object.
+	 * @param array<string, mixed>  $config    The trigger's configuration.
+	 *
+	 * @return WorkingCalendar|null
+	 */
+	private function calendarOf(FlowCalendarPlacement $placement, array $config): ?WorkingCalendar {
+		$slug = trim((string)($config['workingCalendar'] ?? ''));
+		if ($slug === '') {
 			return null;
 		}
 
-		return DateTime::createFromImmutable(DateTimeImmutable::createFromInterface($moment));
-	}//end dueAt()
+		return $this->calendars->resolve(calendarSlug: $slug, organisation: $placement->flow->getOrganisation());
+	}//end calendarOf()
 }//end class
