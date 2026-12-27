@@ -24,8 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
+use OCA\OpenRegister\Db\JobRun;
+use OCA\OpenRegister\Exception\JobRunRefusedException;
+use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * The job list, the container that builds a job, and the recorder that records the run-now.
@@ -47,4 +51,76 @@ final readonly class OperationsRunNowServices {
 		public JobRunRecorder $recorder,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the class is a registered job without an argument, the case run now serves.
+	 *
+	 * A queued job with an argument was asked for by something that already
+	 * decided it should happen.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return bool True when the job list has it; false when it has not or cannot say.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 */
+	public function isRegistered(string $class): bool {
+		try {
+			return $this->jobList->has($class, null);
+		} catch (Throwable $exception) {
+			return false;
+		}
+	}//end isRegistered()
+
+	/**
+	 * Start the job once, recorded as a manual run by this actor.
+	 *
+	 * @param string $class The job class.
+	 * @param string $actor The uid asking for it.
+	 *
+	 * @return void
+	 *
+	 * @throws JobRunRefusedException When the job cannot be built or is not a background job.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 */
+	public function startByHand(string $class, string $actor): void {
+		$job = $this->resolve(class: $class);
+
+		$this->recorder->around(
+			start: new JobRunStart(jobClass: $class, context: new JobRunContext(cause: JobRun::CAUSE_MANUAL, actor: $actor)),
+			work: function () use ($job): void {
+				$job->start($this->jobList);
+			}
+		);
+	}//end startByHand()
+
+	/**
+	 * Build the job.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return IJob The job.
+	 *
+	 * @throws JobRunRefusedException When it cannot be built.
+	 */
+	private function resolve(string $class): IJob {
+		try {
+			$job = $this->container->get($class);
+		} catch (Throwable $exception) {
+			throw new JobRunRefusedException(
+				message: 'This job could not be built: '.$exception->getMessage(),
+				reason: 'unresolvable'
+			);
+		}
+
+		if (($job instanceof IJob) === false) {
+			throw new JobRunRefusedException(
+				message: 'The class "'.$class.'" is not a background job.',
+				reason: 'not-a-job'
+			);
+		}
+
+		return $job;
+	}//end resolve()
 }//end class
