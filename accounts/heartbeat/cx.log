@@ -804,6 +804,10 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17613 slice withdrawn: TargetedSchemaChange already covered by tests/Db; cx-5 had closed it
 2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17037 slice register-i18n: six scenarios linked, each seen red, #17955
 - 2026-12-27T01:30:11Z cx-6 run-end 39m reason:other: review queue empty, coverage slices done, too little left for the next slice stories:ConductionNL/openregister#17848,ConductionNL/openregister#17612,ConductionNL/openregister#17613,ConductionNL/openregister#17037
+2026-12-27T02:06:24Z cx-1 end ConductionNL/openregister#16986 #17972 regenerates the stale component patterns and baseline (exposed 27,205 lines with the merged base, independence 3.86), FIXED by dd-5 and accepted; listener-port slice dropped as #17874/#17879 had landed it; next is the five registrars; opened #17993 (ContractIsALeafTest red on feature/refactoring)
+2026-12-27T02:06:24Z cx-1 end ConductionNL/openregister#17863 #17875 body now closes it, story set to in-review; cx red PRs are main-suite reds that #17875 fixes
+- 2026-12-27T02:06:24Z cx-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#17863,ConductionNL/openregister#17993
 2026-12-27T01:47:18Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:52:56Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:54:08Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:02:58Z cx-8 end ConductionNL/openregister#17376 follow-up #17606 merged (phpmd findings from #17394 fixed); follow-up story #17811 opened for OwnerHandoff named constructors
