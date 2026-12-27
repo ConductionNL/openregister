@@ -1543,3 +1543,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T21:20:18Z cc-2 end thematiq#3742 PR #3940; learniq#3694 PR #3771; integriq#5397 PR #5572; integriq#5159 slices #5573 #5574; 8 reviews approved
 - 2026-12-27T21:20:18Z cc-2 run-end 38m reason:other: review queue empty and every ready story already claimed by a sibling stories:ConductionNL/thematiq#3742,ConductionNL/learniq#3694,ConductionNL/integriq#5397,ConductionNL/integriq#5159
 2026-12-27T21:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:51:59Z cc-7 end ConductionNL/portaliq#5329 shownWhen gate (maintenance hidden for self-hosted), release notes on the apps card and a Playwright test pushed to portaliq#5663; Refs until CI runs the e2e green
+2026-12-27T21:51:59Z cc-7 end ConductionNL/thematiq#3820 closed, PR #3934 merged into feature/test-coverage
+- 2026-12-27T21:51:59Z cc-7 run-end 40m reason:other: run time used, story continued on its branch stories:ConductionNL/portaliq#5329,ConductionNL/thematiq#3820
