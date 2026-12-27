@@ -68,19 +68,6 @@ use Throwable;
  */
 class FlowRunService implements FlowRunServiceInterface {
 	/**
-	 * How long one run may take, in minutes, when nothing overrides it.
-	 *
-	 * An hour is far above any flow that is working normally and far below
-	 * "forever", which is what the ceiling was before: a run had no time limit
-	 * at all, and the only thing that ever stopped a long one was the stale
-	 * reaper mistaking it for dead — which did not stop it, it only relabelled
-	 * it while it kept running.
-	 *
-	 * @var integer
-	 */
-	private const DEFAULT_MAX_RUNTIME_MINUTES = 60;
-
-	/**
 	 * Minutes a running run must go untouched before cancel treats its process as gone;
 	 * the worker's stale reaper reads the same setting.
 	 */
@@ -169,6 +156,33 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function resultWriter(): FlowRunResultWriter {
 		return new FlowRunResultWriter(stores: $this->stores, history: $this->stepHistory(), logger: $this->logger, container: $this->container);
 	}//end resultWriter()
+
+	/**
+	 * Which published step a direct-invoke run names, and the caller's config it accepts.
+	 *
+	 * @return FlowNodeCallerConfig The lookup.
+	 */
+	private function callerConfig(): FlowNodeCallerConfig {
+		return new FlowNodeCallerConfig(registry: $this->walk->registry, logger: $this->logger);
+	}//end callerConfig()
+
+	/**
+	 * Builds each pass's run guard, with the flow's runtime ceiling.
+	 *
+	 * @return FlowRunGuardFactory The factory.
+	 */
+	private function guards(): FlowRunGuardFactory {
+		return new FlowRunGuardFactory(mapper: $this->stores->mapper, logger: $this->logger, appConfig: $this->walk->appConfig);
+	}//end guards()
+
+	/**
+	 * Builds the context a node is dispatched with.
+	 *
+	 * @return FlowNodeContext The builder.
+	 */
+	private function nodeContext(): FlowNodeContext {
+		return new FlowNodeContext(history: $this->stepHistory(), state: $this->flowState());
+	}//end nodeContext()
 
 	/**
 	 * The stream walk for this pass, or null when the service was built without stream persistence.
@@ -299,13 +313,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @return FlowRunStart The start, before its streams are attached.
 	 */
 	private function contextualStart(FlowRunPass $pass, bool $resuming): FlowRunStart {
-		$guard = $this->guardFor(run: $pass->run, flow: $pass->flow);
-		$context = $this->nodeContextFor(run: $pass->run, guard: $guard);
+		$guard = $this->guards()->guardFor(run: $pass->run, flow: $pass->flow);
+		$context = $this->nodeContext()->forNode(run: $pass->run, guard: $guard);
 		$context['resuming'] = $resuming;
 
 		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
 	}//end contextualStart()
-
 
 	/**
 	 * Leave a run queued, so the worker advances it on its next pass.
@@ -382,112 +395,6 @@ class FlowRunService implements FlowRunServiceInterface {
 		(new FlowUnattributedRecorder(container: $this->container, logger: $this->logger))->record(refusal: $refusal);
 	}//end recordUnattributed()
 
-
-	/**
-	 * The node context a walk starts from, before its live handles are added.
-	 *
-	 * `triggeredBy` carries PROVENANCE into the node context — who caused the run.
-	 * Nothing else in lib/ ever wrote this key, so every trigger reached its nodes
-	 * ownerless and only hand-injected contexts (tests, harnesses) worked. An
-	 * explicit context value still wins for provenance, so a caller can record
-	 * that a run was made on someone's behalf. See or#2158.
-	 *
-	 * 🔴 `runAs` carries AUTHORIZATION, and comes from the RUN — never from the
-	 * context, even when the context names one. That asymmetry is the point.
-	 * Context is caller-supplied at queue time, so honouring a context `runAs`
-	 * would let any caller who can start a flow name the identity its steps
-	 * execute as, which is precisely the widening ADR-099 forbids: identity may
-	 * narrow along an invocation chain, and widening needs a grant checked
-	 * against the caller, not a key in a payload.
-	 *
-	 * The run's value is re-read on EVERY walk, including a resume, so a run
-	 * parked for weeks picks up its identity again rather than carrying a stale
-	 * copy forward in its stored context.
-	 *
-	 * @param FlowRun $run The run being executed.
-	 * @param boolean $resuming Whether this walk resumes a suspended run.
-	 *
-	 * @return array The starting context.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $resuming is a fact about the
-	 * run being reported into the context, not a mode switch on this method.
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
-	 */
-	private function baseContextFor(FlowRun $run, bool $resuming): array {
-		$context = ($run->getContext() ?? []);
-
-		$context['runUuid'] = $run->getUuid();
-		$context['resuming'] = $resuming;
-		$context['triggeredBy'] = ($context['triggeredBy'] ?? $run->getTriggeredBy());
-
-		// Assignment, not coalesce: the run wins over anything the stored context
-		// carries. See the docblock — a context-supplied acting identity would be
-		// an authoring-time privilege escalation.
-		$context[self::RUN_AS_CONTEXT_KEY] = $run->getRunAs();
-		// Same rule as runAs: from the run, never the stored context, so a
-		// step handing it to the broker as `actingUserId` cannot be steered.
-		$context[FlowCredentialIdentity::CONTEXT_KEY] = ($run->getCredentialIdentity() ?? $run->getRunAs());
-		$context[self::FLOW_ID_CONTEXT_KEY] = $run->getFlowId();
-
-		return $context;
-	}//end baseContextFor()
-
-	/**
-	 * Assemble the context a walk's steps are handed.
-	 *
-	 * Three things travel as OBJECTS rather than values, for one shared reason:
-	 * `IFlowNode::execute()` takes `$context` by value, so a plain array could
-	 * only ever be read. A handle survives the copy and buys every node write
-	 * access without changing the signature any node implements.
-	 *
-	 * They answer different questions, and conflating them is the trap:
-	 *
-	 * - the TOKEN is what the run carries — a correlation id, a resolved
-	 *   reference. Belongs to the run and dies with it.
-	 * - the RESUME STATE is how far each node got. Belongs to the node, and only
-	 *   between a suspension and the resume that answers it.
-	 * - the GUARD is the run's liveness signal and deadline. Also handed to the
-	 *   dispatcher, which checkpoints between steps — but between-steps is not
-	 *   enough alone, because a single step that runs past the threshold gets
-	 *   the run failed underneath it. A node working in pages checkpoints
-	 *   itself; one that returns quickly never needs to.
-	 *
-	 * The context reports a fresh walk (`resuming` false); a caller that
-	 * resumes a suspended run sets `resuming` itself.
-	 *
-	 * @param FlowRun      $run   The run being executed.
-	 * @param FlowRunGuard $guard The run's liveness handle.
-	 *
-	 * @return array The node context.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-must-be-able-to-resume-from-where-it-stopped
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowToken::fromArray and
-	 * FlowResumeState::fromArray are stateless rehydrators for value objects;
-	 * injecting a factory to call them would add a dependency without removing
-	 * any coupling. Carried over from executePass(), which held the same suppression
-	 * for the same two calls before they moved here.
-	 */
-	private function nodeContextFor(FlowRun $run, FlowRunGuard $guard): array {
-		$context = $this->baseContextFor(run: $run, resuming: false);
-
-		$context[FlowToken::CONTEXT_KEY] = FlowToken::fromArray(($context[FlowToken::CONTEXT_KEY] ?? null));
-		$context[FlowResumeState::CONTEXT_KEY] = FlowResumeState::fromArray(($context[FlowResumeState::CONTEXT_KEY] ?? null));
-		$context[FlowRunGuard::CONTEXT_KEY] = $guard;
-		$context[FlowStepReport::CONTEXT_KEY] = new FlowStepReport();
-
-		// ATTRIBUTION. Read BEFORE the walk: the audit rows are written during
-		// it, so the base has to be predicted. See {@see FlowStepHistory}.
-		$context[FlowRunContext::CONTEXT_RUN] = (string)$run->getUuid();
-		$context[FlowRunContext::CONTEXT_BASE] = $this->stepHistory()->baseFor(runUuid: (string)$run->getUuid());
-
-		$this->flowState()->attach(run: $run, context: $context);
-
-		return $context;
-	}//end nodeContextFor()
-
 	/**
 	 * The acting-identity scope for the dispatchers this service builds.
 	 *
@@ -520,67 +427,6 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->runAsScope;
 	}//end identityScope()
-
-
-
-	/**
-	 * The liveness-and-deadline handle for one run of one flow.
-	 *
-	 * @param FlowRun $run The run being executed.
-	 * @param array $flow The resolved flow document being run.
-	 *
-	 * @return FlowRunGuard The guard for this walk.
-	 *
-	 * @spec openspec/specs/flow-stale-runs/spec.md
-	 */
-	private function guardFor(FlowRun $run, array $flow): FlowRunGuard {
-		return new FlowRunGuard(
-			mapper: $this->stores->mapper,
-			logger: $this->logger,
-			clock: new FlowRunGuardClock(
-				runUuid: (string)$run->getUuid(),
-				// Monotonic seconds, as FlowRunGuardClock::now() reads them.
-				startedAt: ((float) hrtime(true) / 1.0e9),
-				budget: $this->runtimeBudgetSeconds(flow: $flow)
-			)
-		);
-
-	}//end guardFor()
-
-	/**
-	 * Seconds one run of this flow may take before it is stopped.
-	 *
-	 * Three layers, most specific first: the flow's own `limits.maxRuntimeMinutes`,
-	 * then the instance's `flow_max_runtime_minutes`, then an hour. A flow that
-	 * legitimately runs longer says so on itself rather than forcing the ceiling
-	 * up for every flow on the instance.
-	 *
-	 * Zero at either layer means "no ceiling", for an operator running
-	 * deliberately long imports who would rather see them finish than be killed.
-	 *
-	 * @param array $flow The resolved flow document being run.
-	 *
-	 * @return integer The budget in seconds, or 0 for unlimited.
-	 *
-	 * @spec openspec/specs/flow-stale-runs/spec.md
-	 */
-	private function runtimeBudgetSeconds(array $flow): int {
-		$limits = (array)($flow['limits'] ?? []);
-		if (array_key_exists('maxRuntimeMinutes', $limits) === true) {
-			return (max(0, (int)$limits['maxRuntimeMinutes']) * 60);
-		}
-
-		$minutes = self::DEFAULT_MAX_RUNTIME_MINUTES;
-		if ($this->walk->appConfig !== null) {
-			$minutes = (int)$this->walk->appConfig->getValueString(
-				'openregister',
-				'flow_max_runtime_minutes',
-				(string)self::DEFAULT_MAX_RUNTIME_MINUTES
-			);
-		}
-
-		return (max(0, $minutes) * 60);
-	}//end runtimeBudgetSeconds()
 
 	/**
 	 * Queue a run without executing it.
@@ -790,7 +636,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	public function hasActiveRun(string $flowId): bool {
 		return $this->stores->mapper->hasActiveRun(flowId: $flowId);
 	}//end hasActiveRun()
-
 
 	/**
 	 * Cancel a queued or suspended run, or a running run whose process is gone.
@@ -1236,13 +1081,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function runPinnedNode(FlowRunPass $pinned, array $config): FlowRun {
 		$run = $pinned->run;
 		$nodeId = $this->nodeIdOf(run: $run);
-		$step = $this->stepById(pinned: $pinned->flow, nodeId: $nodeId);
+		$step = $this->callerConfig()->stepById(pinned: $pinned->flow, nodeId: $nodeId);
 		if ($step === null) {
 			return $this->failMissingNode(run: $run, nodeId: $nodeId);
 		}
 
 		$this->setRunning(run: $run);
-		$this->invokeNode(pinned: $pinned, step: $this->withCallerConfig(step: $step, config: $config));
+		$this->invokeNode(pinned: $pinned, step: $this->callerConfig()->withCallerConfig(step: $step, config: $config));
 
 		return $this->saveTouched(run: $run);
 	}//end runPinnedNode()
@@ -1271,17 +1116,18 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function invokeNode(FlowRunPass $pinned, array $step): void {
 		$run = $pinned->run;
 		$items = FlowItems::fromSubject(subject: $pinned->subject);
-		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
-		$context = $this->nodeContextFor(run: $run, guard: $guard);
+		$guard = $this->guards()->guardFor(run: $run, flow: $pinned->flow);
+		$context = $this->nodeContext()->forNode(run: $run, guard: $guard);
 		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
 		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));
+		$outcome = new FlowNodeCallOutcome(history: $this->stepHistory(), logger: $this->logger);
 
 		try {
 			$output = FlowItems::normalise(value: $dispatcher->dispatch(step: $step, items: $items, context: $context));
-			$this->completeNodeRun(call: $call, output: $output);
+			$outcome->complete(call: $call, output: $output);
 		} catch (Throwable $e) {
-			$this->failNode(call: $call, error: $e);
+			$outcome->fail(call: $call, error: $e);
 		}
 	}//end invokeNode()
 
@@ -1312,144 +1158,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	}//end saveTouched()
 
 	/**
-	 * Overlay the caller's config onto the published step, when the caller sent any.
-	 *
-	 * @param array<string, mixed> $step   The published step.
-	 * @param array<string, mixed> $config The caller's config.
-	 *
-	 * @return array<string, mixed> The step to dispatch.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function withCallerConfig(array $step, array $config): array {
-		if ($config === []) {
-			return $step;
-		}
-
-		$step['config'] = array_merge(
-			(array)($step['config'] ?? []),
-			$this->callerConfigFor(stepType: (string)($step['type'] ?? ''), config: $config)
-		);
-
-		return $step;
-	}//end withCallerConfig()
-
-	/**
-	 * Record a single-node run that did not complete: a suspension the
-	 * single-node path cannot honour, or a thrown failure.
-	 *
-	 * @param FlowNodeCallRun $call  The run and the hop being recorded.
-	 * @param Throwable       $error What the dispatch threw.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function failNode(FlowNodeCallRun $call, Throwable $error): void {
-		if ($error instanceof FlowSuspension) {
-			$this->failSuspendedNode(call: $call, suspension: $error);
-			return;
-		}
-
-		$this->failThrownNode(call: $call, error: $error);
-	}//end failNode()
-
-	/**
-	 * Find one step by id in a resolved graph's `nodes` list.
-	 *
-	 * @param array<string, mixed> $pinned The resolved (published) graph.
-	 * @param string $nodeId The step id to find.
-	 *
-	 * @return array<string, mixed>|null The step, or null when no node carries that id.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function stepById(array $pinned, string $nodeId): ?array {
-		foreach ((array)($pinned['nodes'] ?? []) as $candidate) {
-			if ((string)($candidate['id'] ?? '') === $nodeId) {
-				return $candidate;
-			}
-		}
-
-		return null;
-	}//end stepById()
-
-	/**
-	 * Keep only the caller's keys that the node declares it reads.
-	 *
-	 * The caller of a direct invocation may read the subject, which is not the
-	 * same as being the flow's author: a key the node's own vocabulary
-	 * ({@see IFlowNodeConfigKeys::configKeys()}, else the keys of its
-	 * {@see IFlowNodeConfigForm}) does not list is one the author never meant
-	 * to expose, so it never reaches the node. A node that declares neither
-	 * takes nothing from the caller (fail closed): the published step's own
-	 * config is all it runs with.
-	 *
-	 * @param string $stepType The published step's node type.
-	 * @param array $config The caller's config.
-	 *
-	 * @return array The caller's config limited to the node's declared keys.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
-	 */
-	private function callerConfigFor(string $stepType, array $config): array {
-		$node = $this->registeredNode(stepType: $stepType);
-		if ($node === null) {
-			return [];
-		}
-
-		$declared = $this->declaredConfigKeys(node: $node);
-		if ($declared === null) {
-			$this->logger->warning(
-				message: '[FlowRunService] A direct-invoke caller sent config to a node that declares no config keys; it was ignored.',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $stepType, 'keys' => array_keys($config)]
-			);
-
-			return [];
-		}
-
-		return array_intersect_key($config, array_flip($declared));
-	}//end callerConfigFor()
-
-	/**
-	 * The registered node of a step type, or null for a type the registry does not
-	 * know: the dispatcher refuses an unknown type itself; nothing of the caller's reaches it.
-	 *
-	 * @param string $stepType The published step's node type.
-	 *
-	 * @return mixed The node, or null.
-	 */
-	private function registeredNode(string $stepType): mixed {
-		try {
-			return $this->walk->registry->get(type: $stepType);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end registeredNode()
-
-	/**
-	 * The config keys a node declares, through either config interface.
-	 *
-	 * @param mixed $node The registered node.
-	 *
-	 * @return string[]|null The declared keys, or null when the node declares none.
-	 */
-	private function declaredConfigKeys(mixed $node): ?array {
-		if ($node instanceof IFlowNodeConfigKeys) {
-			return array_map(static fn ($key): string => (string)$key, $node->configKeys());
-		}
-
-		if ($node instanceof IFlowNodeConfigForm) {
-			return array_map(
-				static fn ($field): string => (string)(((array)$field)['key'] ?? ''),
-				$node->configForm()
-			);
-		}
-
-		return null;
-	}//end declaredConfigKeys()
-
-	/**
 	 * Fail a run whose named node is not part of the graph it is pinned to.
 	 *
 	 * The node existed when the caller resolved it (moments ago, in the
@@ -1475,115 +1183,6 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->stores->mapper->update($run);
 	}//end failMissingNode()
-
-	/**
-	 * The log entry of a single node that completed, with the step's report when it filed one.
-	 *
-	 * @param FlowNodeCallRun   $call   The hop being recorded, the items in and the node context.
-	 * @param array<int, mixed> $output What the node produced.
-	 *
-	 * @return array<string, mixed> The log entry.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function completedEntry(FlowNodeCallRun $call, array $output): array {
-		$entry = $call->hop->logEntry(status: 'completed', detail: ['itemsIn' => $call->itemsIn, 'itemsOut' => count($output)]);
-
-		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if ($report instanceof FlowStepReport === true) {
-			$detail = $report->take();
-			if ($detail !== []) {
-				$entry['report'] = $detail;
-			}
-		}
-
-		return $entry;
-	}//end completedEntry()
-
-	/**
-	 * Record a single node that completed: its output, the completed status and its log entry.
-	 *
-	 * @param FlowNodeCallRun   $call   The run and the hop being recorded.
-	 * @param array<int, mixed> $output What the node produced.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function completeNodeRun(FlowNodeCallRun $call, array $output): void {
-		$entry = $this->completedEntry(call: $call, output: $output);
-		$run = $call->run;
-		$run->setItems($output);
-		$run->setStatus(FlowRun::STATUS_COMPLETED);
-		$run->setLog(array_merge(($run->getLog() ?? []), [$entry]));
-		$this->stepHistory()->record(run: $run, entries: [$entry]);
-	}//end completeNodeRun()
-
-	/**
-	 * Fail a run whose one node suspended — NOT SUPPORTED, deliberately, for
-	 * now: this endpoint is a synchronous "run this and hand back the
-	 * result" call — the contract the config-form-driven callers (a
-	 * case-detail button) are built around. A node that suspends here has
-	 * nothing to resume it: there is no graph position to wake into, only
-	 * the one isolated hop this method ran. Reported as a clear failure
-	 * rather than silently parking a run nothing will ever signal.
-	 *
-	 * @param FlowNodeCallRun $call       The run and the node that suspended, its type and start.
-	 * @param FlowSuspension  $suspension What the node asked to wait for.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function failSuspendedNode(FlowNodeCallRun $call, FlowSuspension $suspension): void {
-		$run = $call->run;
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError(
-			'This node suspended, which the direct-invoke endpoint does not '
-			. 'support — it must complete synchronously: ' . $suspension->getMessage()
-		);
-		$run->setLog(array_merge(($run->getLog() ?? []), [$call->hop->logEntry(status: 'failed', detail: ['reason' => 'suspended-unsupported'])]));
-	}//end failSuspendedNode()
-
-	/**
-	 * Fail a run whose one node threw.
-	 *
-	 * @param FlowNodeCallRun $call  The run and the node that threw, its type and start.
-	 * @param Throwable       $error What the node threw.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function failThrownNode(FlowNodeCallRun $call, Throwable $error): void {
-		$this->warnNodeFailed(call: $call, error: $error);
-
-		$run = $call->run;
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($error->getMessage());
-		$run->setLog(array_merge(($run->getLog() ?? []), [$call->hop->logEntry(status: 'failed', detail: ['error' => $error->getMessage()])]));
-	}//end failThrownNode()
-
-	/**
-	 * Log a direct-invoked node that threw.
-	 *
-	 * @param FlowNodeCallRun $call  The run and the node that threw.
-	 * @param Throwable       $error What the node threw.
-	 *
-	 * @return void
-	 */
-	private function warnNodeFailed(FlowNodeCallRun $call, Throwable $error): void {
-		$this->logger->warning(
-			message: '[FlowRunService] Direct-invoked node failed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $call->run->getUuid(),
-				'node' => $call->hop->nodeId,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end warnNodeFailed()
 
 	/**
 	 * Refresh the subject's fields on a resumed run's stored items, in place.
@@ -1663,9 +1262,6 @@ class FlowRunService implements FlowRunServiceInterface {
 		return $run;
 
 	}//end failUnresolvableVersion()
-
-
-
 
 	/**
 	 * The items a run starts from, read from a seed exactly as a caller sent it.
