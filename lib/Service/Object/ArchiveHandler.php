@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\FreezeTerms;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -288,12 +289,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists.
 	 */
 	private function find(ObjectStateRequest $request): array {
-		return $this->recording->objects->findAcrossAllSources(
-			identifier: $request->identifier,
-			includeDeleted: false,
-			_rbac: true,
-			_multitenancy: true
-		);
+		return $this->recording->objects->findAcross(find: new MagicIdentifierFind(identifier: $request->identifier));
 	}//end find()
 
 	/**

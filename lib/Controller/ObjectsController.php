@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
@@ -444,12 +445,10 @@ class ObjectsController extends Controller implements
 
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			return $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
+			return $magicMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: $registerIdScope),
 				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: $registerIdScope
+				_multitenancy: $read->scoped
 			);
 		} catch (\Throwable $e) {
 			return [];
