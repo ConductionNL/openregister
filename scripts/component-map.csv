@@ -52,7 +52,7 @@ AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/A
 AppHost/Search/AbstractSchemaSearchProvider.php,149,AppHost,Platform,Platform/AppHost/Search/AbstractSchemaSearchProvider.php,0,,Integrations
 AppHost/Service/AppHostSettingsService.php,203,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsService.php,0,,Integrations
 AppHost/Service/FeatureToggleService.php,157,AppHost,Platform,Platform/AppHost/Service/FeatureToggleService.php,0,,Integrations
-AppHost/Service/GenericActionAuthService.php,88,AppHost,Platform,Platform/AppHost/Service/GenericActionAuthService.php,22,,Integrations
+AppHost/Service/GenericActionAuthService.php,88,AppHost,Platform,Platform/AppHost/Service/GenericActionAuthService.php,22,,Platform
 AppHost/Service/GenericSettingsService.php,50,AppHost,Platform,Platform/AppHost/Service/GenericSettingsService.php,0,,Integrations
 AppHost/Service/GenericStoreService.php,239,AppHost,Platform,Platform/AppHost/Service/GenericStoreService.php,63,,Integrations
 AppHost/Service/LocalStoreRegistry.php,87,AppHost,Platform,Platform/AppHost/Service/LocalStoreRegistry.php,0,,Integrations
@@ -1422,6 +1422,7 @@ Kernel/Contracts/CalculationRecomputeQueueInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/PromotionRefusedException.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AppContainerFinderInterface.php,7,Kernel,Kernel,Kernel/Contracts/AppContainerFinderInterface.php,0,,Kernel
 Kernel/Contracts/AdministrativeRetentionPeriod.php,,Kernel,,,,,Kernel
+Kernel/Contracts/ActionGrantGroups.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AppIdentity.php,6,Kernel,Kernel,Kernel/Contracts/AppIdentity.php,0,,Kernel
 Kernel/Contracts/UploadMalwareCheckInterface.php,84,Kernel,Kernel,Kernel/Contracts/UploadMalwareCheckInterface.php,0,,Kernel
 Kernel/Contracts/UploadRefusalInterface.php,53,Kernel,Kernel,Kernel/Contracts/UploadRefusalInterface.php,0,,Kernel

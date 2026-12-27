@@ -137,7 +137,6 @@
   ".*/conftest[.]py"
  ],
  "forbidden_edges": [
-  "lib/AppHost/Repair/GenericInitializeActions.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/AppInfo/Application.php -> lib/AppHost/AppHostRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/FeatureToggleRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/ObservabilityRegistrar.php",
@@ -474,7 +473,6 @@
   "lib/Service/NotificationsServiceRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Service/Object/CorrectionAuditing.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/ObjectAction/ObjectActionHistory.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/OpenRegisterActionAuthService.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/Service/Party/PartyIndicatorGuard.php -> lib/Db/ContactLink.php",
   "lib/Service/Party/PartyIndicatorGuard.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Service/Party/PartyLinkWriter.php -> lib/Db/ContactLink.php",

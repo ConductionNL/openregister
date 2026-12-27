@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ActionGrantGroups;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -75,7 +76,7 @@ class GenericActionAuthService {
 	 *
 	 * @var string
 	 */
-	public const EVERYONE = '@authenticated';
+	public const EVERYONE = ActionGrantGroups::EVERYONE;
 
 	/**
 	 * Constructor.

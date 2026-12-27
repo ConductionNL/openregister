@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Store;
 
-use OCA\OpenRegister\AppHost\Service\GenericActionAuthService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
+use OCA\OpenRegister\Kernel\Contracts\ActionGrantGroups;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
@@ -164,7 +164,7 @@ class StoreActionAuthorizer {
 
 		$uid = $user->getUID();
 		if ($this->groupManager->isAdmin($uid) === true
-			|| in_array(GenericActionAuthService::EVERYONE, $groups, true) === true
+			|| in_array(ActionGrantGroups::EVERYONE, $groups, true) === true
 		) {
 			return true;
 		}
