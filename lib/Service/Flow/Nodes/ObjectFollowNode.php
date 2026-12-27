@@ -387,22 +387,34 @@ class ObjectFollowNode implements
 			return ['outcome' => 'refused', 'reason' => 'may not read the object'];
 		}
 
-		$present = $this->follows->isFollowing(userId: $follower->getUID(), objectUuid: $uuid);
-		if ($present === true && $notify === null) {
-			return ['outcome' => 'present'];
-		}
-
-		$this->restore(
+		return $this->followReadable(
 			userId: $follower->getUID(),
 			follow: ['objectUuid' => $uuid, 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema(), 'notify' => $notify]
 		);
+	}//end follow()
+
+	/**
+	 * Make an account follow an object it may read; an existing follow only gets a new notify switch.
+	 *
+	 * @param string                                                                      $userId The follower.
+	 * @param array{objectUuid: string, register: string, schema: string, notify: bool|null} $follow The follow to write.
+	 *
+	 * @return array{outcome: string} `followed` or `present`.
+	 */
+	private function followReadable(string $userId, array $follow): array {
+		$present = $this->follows->isFollowing(userId: $userId, objectUuid: $follow['objectUuid']);
+		if ($present === true && $follow['notify'] === null) {
+			return ['outcome' => 'present'];
+		}
+
+		$this->restore(userId: $userId, follow: $follow);
 
 		if ($present === true) {
 			return ['outcome' => 'present'];
 		}
 
 		return ['outcome' => 'followed'];
-	}//end follow()
+	}//end followReadable()
 
 	/**
 	 * Write the follow, unless this is a dry run.

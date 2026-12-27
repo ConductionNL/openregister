@@ -58,7 +58,7 @@ final class MailObjectBinding {
 		$self = self::selfBlock(json: $json);
 		$uuid = self::uuidOf(json: $json, self: $self);
 		$register = self::positiveId(value: ($self['register'] ?? null));
-		if (is_string($uuid) === false || $uuid === '' || $register === null || $linkedBy === '') {
+		if (self::isNonEmptyString(value: $uuid) === false || $register === null || $linkedBy === '') {
 			return null;
 		}
 
@@ -92,6 +92,17 @@ final class MailObjectBinding {
 
 		return $self;
 	}//end selfBlock()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * A positive integer id from an int or a digit string, else null.

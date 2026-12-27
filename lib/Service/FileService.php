@@ -98,7 +98,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
-use OCA\OpenRegister\Support\ContentDisposition;
+use OCA\OpenRegister\Files\Service\File\ContentDisposition;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\Files\File;
@@ -1523,7 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		int|string|Register|null $_register = null,
 		int|string|null $registerId = null,
 		ObjectEntity|string|null $objectEntity = null,
-		?string $fileName = null,
+		string|null $fileName = null,
 	): File {
 		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
 		if (($target instanceof FileTarget) === false) {

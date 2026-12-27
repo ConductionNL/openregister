@@ -75,18 +75,32 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 			$this->auditTrailMapper->insert(entity: self::auditEntry(denial: $event));
 		} catch (Exception $e) {
 			// Audit is best-effort: log a warning and let the denial proceed.
-			$this->logger->warning(
-				message: '[FolderManagementHandler] Failed to write folder_access_denied audit entry: '.$e->getMessage(),
-				context: [
-					'file'   => __FILE__,
-					'line'   => __LINE__,
-					'folder' => $event->folderId,
-					'actor'  => $event->actorUid,
-					'reason' => $event->reason,
-				]
-			);
+			$this->warnUnaudited(denial: $event, error: $e);
 		}
 	}//end handle()
+
+	/**
+	 * Log a denial whose audit row could not be written.
+	 *
+	 * @param FolderAccessDeniedEvent $denial The denial.
+	 * @param Exception               $error  Why the write failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md
+	 */
+	private function warnUnaudited(FolderAccessDeniedEvent $denial, Exception $error): void {
+		$this->logger->warning(
+			message: '[FolderManagementHandler] Failed to write folder_access_denied audit entry: '.$error->getMessage(),
+			context: [
+				'file'   => __FILE__,
+				'line'   => __LINE__,
+				'folder' => $denial->folderId,
+				'actor'  => $denial->actorUid,
+				'reason' => $denial->reason,
+			]
+		);
+	}//end warnUnaudited()
 
 	/**
 	 * The `folder_access_denied` audit entry for a denial.
