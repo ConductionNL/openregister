@@ -59,7 +59,7 @@ use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;

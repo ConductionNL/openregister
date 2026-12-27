@@ -72,9 +72,8 @@ class TaskAbsenceListener implements IEventListener {
 			return;
 		}
 
-		[$mode, $data] = $absence;
 		try {
-			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $mode, data: $data));
+			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $absence['mode'], data: $absence['data']));
 		} catch (Throwable $failure) {
 			// The absence itself is saved either way; only the rerouting is lost.
 			$this->logger->warning(
@@ -85,19 +84,21 @@ class TaskAbsenceListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * The job mode and the absence an out-of-office event carries, or null for any other event.
+	 * Whether the event starts or ends an absence, with the absence's data; null for any other event.
 	 *
-	 * @param Event $event The event.
+	 * @param Event $event The dispatched event.
 	 *
-	 * @return array{0: string, 1: IOutOfOfficeData}|null
+	 * @return array{mode: string, data: IOutOfOfficeData}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private static function absenceOf(Event $event): ?array {
 		if ($event instanceof OutOfOfficeStartedEvent) {
-			return [TaskSubstitutionJob::MODE_START, $event->getData()];
+			return ['mode' => TaskSubstitutionJob::MODE_START, 'data' => $event->getData()];
 		}
 
 		if ($event instanceof OutOfOfficeEndedEvent) {
-			return [TaskSubstitutionJob::MODE_END, $event->getData()];
+			return ['mode' => TaskSubstitutionJob::MODE_END, 'data' => $event->getData()];
 		}
 
 		return null;

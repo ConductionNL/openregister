@@ -80,6 +80,22 @@ class ImageBurner implements ImageBurnerInterface {
 			return $this->burnTiff(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
+		return $this->burnRaster(bytes: $bytes, format: $format, regions: $regions, fileName: $fileName);
+	}//end burn()
+
+	/**
+	 * Burn the regions into a single-page image GD decodes, and re-encode it in its own format.
+	 *
+	 * @param string            $bytes    The image.
+	 * @param string            $format   The GD format.
+	 * @param list<ImageRegion> $regions  The decided regions.
+	 * @param string            $fileName The file, for messages.
+	 *
+	 * @return string The burned image.
+	 *
+	 * @throws ImageRegionNotBurnableException When the image does not decode or a region names another page.
+	 */
+	private function burnRaster(string $bytes, string $format, array $regions, string $fileName): string {
 		$image = $this->decode(bytes: $bytes, fileName: $fileName);
 		$width = imagesx($image);
 		$height = imagesy($image);
@@ -92,7 +108,7 @@ class ImageBurner implements ImageBurnerInterface {
 		}
 
 		return $this->encode(image: $image, format: $format);
-	}//end burn()
+	}//end burnRaster()
 
 	/**
 	 * Refuse a region that addresses a page other than the first of a standalone image.

@@ -134,7 +134,7 @@ class MigrationHandlerNotFoundIdTest extends TestCase {
 
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
-		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$mapper->method('findInTable')->willReturn($object);
 		$mapper->method('update')->willReturnArgument(0);
 
 		$dataManip = $this->createMock(DataManipulationHandler::class);

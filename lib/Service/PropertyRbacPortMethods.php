@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
  * Port-facing methods of PropertyRbacHandler; uses its `rules` and getUnauthorizedProperties().
@@ -66,12 +66,12 @@ trait PropertyRbacPortMethods {
 	 * @param Schema $schema Schema containing the lifecycle annotation
 	 * @param array $object Object data to resolve against
 	 *
-	 * @return StateFieldRules The hidden, read-only and required lists
+	 * @return StateFieldRulesInterface The hidden, read-only and required lists
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
-	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules {
+	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRulesInterface {
 		return $this->rules->stateFieldRules->resolve(schema: $schema, data: $object);
 	}//end stateFieldRulesFor()
 

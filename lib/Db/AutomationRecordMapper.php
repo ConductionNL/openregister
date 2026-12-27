@@ -66,18 +66,8 @@ class AutomationRecordMapper extends QBMapper {
 	public function findFiltered(AutomationRecordFilter $filter): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
-
-		foreach (['kind' => $filter->kind, 'schema_id' => $filter->schema, 'object_uuid' => $filter->object] as $column => $value) {
-			if ($value !== '') {
-				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
-			}
-		}
-
-		if ($filter->keyPrefix !== '') {
-			$qb->andWhere($qb->expr()->like('automation_key', $qb->createNamedParameter($this->db->escapeLikeParameter($filter->keyPrefix) . '%')));
-		}
-
-		self::whereRecordedWithin(qb: $qb, filter: $filter);
+		self::whereEquals(qb: $qb, filter: $filter);
+		$this->whereRange(qb: $qb, filter: $filter);
 
 		$qb->orderBy('recorded_at', 'DESC')
 			->addOrderBy('id', 'DESC')
@@ -88,14 +78,34 @@ class AutomationRecordMapper extends QBMapper {
 	}//end findFiltered()
 
 	/**
-	 * Narrow the query to records recorded within the filter's since and until, where it names them.
+	 * Narrow the query to the filter's kind, schema and object, where given.
 	 *
-	 * @param IQueryBuilder          $qb     The query being built.
+	 * @param IQueryBuilder          $qb     The query to narrow.
 	 * @param AutomationRecordFilter $filter The filter.
 	 *
 	 * @return void
 	 */
-	private static function whereRecordedWithin(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
+	private static function whereEquals(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
+		foreach (['kind' => $filter->kind, 'schema_id' => $filter->schema, 'object_uuid' => $filter->object] as $column => $value) {
+			if ($value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
+		}
+	}//end whereEquals()
+
+	/**
+	 * Narrow the query to the filter's key prefix and recorded window, where given.
+	 *
+	 * @param IQueryBuilder          $qb     The query to narrow.
+	 * @param AutomationRecordFilter $filter The filter.
+	 *
+	 * @return void
+	 */
+	private function whereRange(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
+		if ($filter->keyPrefix !== '') {
+			$qb->andWhere($qb->expr()->like('automation_key', $qb->createNamedParameter($this->db->escapeLikeParameter($filter->keyPrefix) . '%')));
+		}
+
 		if ($filter->since !== null) {
 			$qb->andWhere($qb->expr()->gte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->since))));
 		}
@@ -103,7 +113,7 @@ class AutomationRecordMapper extends QBMapper {
 		if ($filter->until !== null) {
 			$qb->andWhere($qb->expr()->lte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->until))));
 		}
-	}//end whereRecordedWithin()
+	}//end whereRange()
 
 	/**
 	 * Delete every record written before a moment.

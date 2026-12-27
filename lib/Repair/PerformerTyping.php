@@ -144,21 +144,32 @@ final class PerformerTyping {
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	public function report(IOutput $output): void {
-		foreach ($this->ambiguous as $line) {
-			$output->warning(
-				'AMBIGUOUS, left as it is: ' . $line
-					. '. Today both may answer, so choosing one would silently narrow who can. Set the type by hand.'
-			);
-		}
-
-		foreach ($this->unresolvable as $line) {
-			$output->warning(
-				'UNRESOLVABLE, left as it is: ' . $line
-					. '. Nothing on this instance answers to that name; the flow was already broken before this step ran.'
-			);
+		foreach ($this->warnings() as $warning) {
+			$output->warning($warning);
 		}
 
 	}//end report()
+
+	/**
+	 * The warnings to report: every ambiguous name first, then every unresolvable one.
+	 *
+	 * @return list<string> The warning lines.
+	 */
+	private function warnings(): array {
+		$ambiguous = array_map(
+			fn (string $line): string => 'AMBIGUOUS, left as it is: ' . $line
+				. '. Today both may answer, so choosing one would silently narrow who can. Set the type by hand.',
+			$this->ambiguous
+		);
+		$unresolvable = array_map(
+			fn (string $line): string => 'UNRESOLVABLE, left as it is: ' . $line
+				. '. Nothing on this instance answers to that name; the flow was already broken before this step ran.',
+			$this->unresolvable
+		);
+
+		return array_merge($ambiguous, $unresolvable);
+
+	}//end warnings()
 
 	/**
 	 * The flow's nodes with their performers typed, or null when none changed.
@@ -199,13 +210,26 @@ final class PerformerTyping {
 			}
 		}
 
-		if ($typedNodes === $nodes) {
+		return $this->changedOrNull(before: $nodes, after: $typedNodes);
+
+	}//end typedEachNode()
+
+	/**
+	 * The new value when it differs from the old one, or null when nothing changed.
+	 *
+	 * @param array $before The value as it was.
+	 * @param array $after  The value after typing.
+	 *
+	 * @return array|null The new value, or null to leave it alone.
+	 */
+	private function changedOrNull(array $before, array $after): ?array {
+		if ($after === $before) {
 			return null;
 		}
 
-		return $typedNodes;
+		return $after;
 
-	}//end typedEachNode()
+	}//end changedOrNull()
 
 	/**
 	 * One step's config with its performers typed, or null when none changed.
@@ -235,21 +259,16 @@ final class PerformerTyping {
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typedFields(array $config, string $step): ?array {
-		$changed = false;
+		$typedConfig = $config;
 		foreach (self::FIELDS as $name => $impliedType) {
 			$field = new PerformerField(impliedType: $impliedType, where: $step . ' field "' . $name . '"');
 			$typed = $this->typeValue(value: ($config[$name] ?? null), field: $field);
 			if ($typed !== null) {
-				$config[$name] = $typed;
-				$changed = true;
+				$typedConfig[$name] = $typed;
 			}
 		}
 
-		if ($changed === false) {
-			return null;
-		}
-
-		return $config;
+		return $this->changedOrNull(before: $config, after: $typedConfig);
 
 	}//end typedFields()
 
@@ -275,13 +294,26 @@ final class PerformerTyping {
 			return null;
 		}
 
+		return $this->shapedLike(value: $value, out: $out);
+
+	}//end typeValue()
+
+	/**
+	 * Typed entries in the shape the value was stored in: a list stays a list, one entry stays one.
+	 *
+	 * @param mixed $value The stored value.
+	 * @param array $out   Its typed entries.
+	 *
+	 * @return mixed The list, or its first entry (null when there is none).
+	 */
+	private function shapedLike(mixed $value, array $out): mixed {
 		if ($this->isList(value: $value) === true) {
 			return $out;
 		}
 
 		return ($out[0] ?? null);
 
-	}//end typeValue()
+	}//end shapedLike()
 
 	/**
 	 * Type each entry, counting every entry that changed as pending.
@@ -289,7 +321,7 @@ final class PerformerTyping {
 	 * @param array          $entries The stored entries.
 	 * @param PerformerField $field   The field they are stored in.
 	 *
-	 * @return array The typed entries, without the empty ones.
+	 * @return array The typed entries, without the empty ones: an empty string is not a performer and is not kept.
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
@@ -297,21 +329,30 @@ final class PerformerTyping {
 		$out = [];
 		foreach ($entries as $entry) {
 			$typed = $this->typeOneEntry(entry: $entry, field: $field);
-			if ($typed === null) {
-				// An empty string is not a performer and is not kept.
-				continue;
+			if ($typed !== null) {
+				$out[] = $typed;
+				$this->countIfTyped(entry: $entry, typed: $typed);
 			}
-
-			if ($typed !== $entry) {
-				$this->pending++;
-			}
-
-			$out[] = $typed;
 		}
 
 		return $out;
 
 	}//end typeEntries()
+
+	/**
+	 * Count an entry as pending when typing changed it.
+	 *
+	 * @param mixed $entry The stored entry.
+	 * @param mixed $typed What typing made of it.
+	 *
+	 * @return void
+	 */
+	private function countIfTyped(mixed $entry, mixed $typed): void {
+		if ($typed !== $entry) {
+			$this->pending++;
+		}
+
+	}//end countIfTyped()
 
 	/**
 	 * The entries a stored value holds, or null when it holds none.
@@ -358,6 +399,14 @@ final class PerformerTyping {
 	 * somebody wrote down; it stays exactly as it is, and the guard keeps
 	 * reading it under its old, wider meaning, so nothing regresses.
 	 *
+	 * An entry that is already typed (an array) has nothing to decide.
+	 *
+	 * 🔴 A TEMPLATE IS NOT A NAME. `{{ case.assignee }}` is resolved per item
+	 * when the step runs, so there is nothing here to look up and nothing broken
+	 * about it. Found on the dev instance, where the first draft reported it as
+	 * "already broken": a false alarm that would have sent somebody looking for
+	 * a flow that is working correctly.
+	 *
 	 * @param mixed          $entry One stored entry.
 	 * @param PerformerField $field The field it is stored in.
 	 *
@@ -366,23 +415,13 @@ final class PerformerTyping {
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typeOneEntry(mixed $entry, PerformerField $field): mixed {
-		// Already typed: nothing to decide.
-		if (is_array($entry) === true) {
+		if (is_array($entry) === true || str_contains((string)$entry, '{{') === true) {
 			return $entry;
 		}
 
 		$name = trim((string)$entry);
 		if ($name === '') {
 			return null;
-		}
-
-		// 🔴 A TEMPLATE IS NOT A NAME. `{{ case.assignee }}` is resolved per
-		// item when the step runs, so there is nothing here to look up and
-		// nothing broken about it. Found on the dev instance, where the first
-		// draft reported it as "already broken" — a false alarm that would
-		// have sent somebody looking for a flow that is working correctly.
-		if (str_contains($name, '{{') === true) {
-			return $entry;
 		}
 
 		return ($this->typedName(name: $name, field: $field) ?? $entry);
@@ -393,6 +432,8 @@ final class PerformerTyping {
 	 * The `{type, id}` a bare name certainly means, or null when it is not certain.
 	 *
 	 * A null answer has been reported as ambiguous or unresolvable, by name.
+	 * When the field name already says what kind it is, there is nothing
+	 * ambiguous to resolve.
 	 *
 	 * @param string         $name  The trimmed stored string.
 	 * @param PerformerField $field The field it is stored in.
@@ -400,26 +441,51 @@ final class PerformerTyping {
 	 * @return array{type: string, id: string}|null The typed reference, or null to leave it.
 	 */
 	private function typedName(string $name, PerformerField $field): ?array {
-		// The field name already says what kind it is, so there is nothing
-		// ambiguous to resolve.
 		if ($field->impliedType !== null) {
 			return ['type' => $field->impliedType, 'id' => $name];
 		}
 
+		return $this->resolvedName(name: $name, field: $field);
+
+	}//end typedName()
+
+	/**
+	 * The `{type, id}` of a name no field implies a kind for, found by asking which kinds answer to it.
+	 *
+	 * Exactly one kind types the name; none or several are reported and leave it.
+	 *
+	 * @param string         $name  The trimmed stored string.
+	 * @param PerformerField $field The field it is stored in.
+	 *
+	 * @return array{type: string, id: string}|null The typed reference, or null to leave it.
+	 */
+	private function resolvedName(string $name, PerformerField $field): ?array {
 		$kinds = $this->kinds->kindsAnsweringTo(name: $name);
 		if (count($kinds) === 1) {
 			return ['type' => $kinds[0], 'id' => $name];
 		}
 
-		if ($kinds === []) {
-			$this->unresolvable[] = '"' . $name . '" at ' . $field->where;
-
-			return null;
-		}
-
-		$this->ambiguous[] = '"' . $name . '" at ' . $field->where . ' names a ' . implode(' and a ', $kinds);
+		$this->recordUntyped(where: '"' . $name . '" at ' . $field->where, kinds: $kinds);
 
 		return null;
 
-	}//end typedName()
+	}//end resolvedName()
+
+	/**
+	 * Record a name that stays untyped: unresolvable when no kind answers to it, ambiguous when several do.
+	 *
+	 * @param string       $where The quoted name and where it is stored.
+	 * @param list<string> $kinds The kinds that answer to the name (none, or more than one).
+	 *
+	 * @return void
+	 */
+	private function recordUntyped(string $where, array $kinds): void {
+		if ($kinds === []) {
+			$this->unresolvable[] = $where;
+			return;
+		}
+
+		$this->ambiguous[] = $where . ' names a ' . implode(' and a ', $kinds);
+
+	}//end recordUntyped()
 }//end class
