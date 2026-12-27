@@ -135,31 +135,52 @@ class DraftRemovalRecord {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public function write(RemovedDraft $removed): bool {
-		$draft = $removed->draft;
 		$facts = $this->facts(removed: $removed);
+		[$actorId, $actorName] = self::jobActor();
 
-		$actorId = null;
-		$actorName = null;
-		if (self::$actingJob !== null) {
-			$actorId = self::JOB_ACTOR_PREFIX . self::$actingJob;
-			$actorName = self::$actingJob;
+		return $this->record(
+			entry: new ObjectAuditEntry(object: $removed->draft, action: self::ACTION, context: $facts, actorId: $actorId, actorName: $actorName)
+		);
+	}//end write()
+
+	/**
+	 * The acting job as the entry's actor id and name, or no actor outside a job.
+	 *
+	 * @return array{0: string|null, 1: string|null} The actor id and name.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	private static function jobActor(): array {
+		if (self::$actingJob === null) {
+			return [null, null];
 		}
 
+		return [self::JOB_ACTOR_PREFIX . self::$actingJob, self::$actingJob];
+	}//end jobActor()
+
+	/**
+	 * Write the entry, or log that it could not be written.
+	 *
+	 * @param ObjectAuditEntry $entry The removal's entry; its context holds the removal's facts.
+	 *
+	 * @return bool True when the entry was written.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	private function record(ObjectAuditEntry $entry): bool {
 		try {
-			$this->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(object: $draft, action: self::ACTION, context: $facts, actorId: $actorId, actorName: $actorName)
-			);
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 
 			return true;
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				message: '[DraftRemovalRecord] A draft was removed and its audit-trail entry could not be written',
-				context: ($facts + ['uuid' => (string)$draft->getUuid(), 'exception' => $exception->getMessage()])
+				context: ($entry->context + ['uuid' => (string)$entry->object->getUuid(), 'exception' => $exception->getMessage()])
 			);
 
 			return false;
 		}
-	}//end write()
+	}//end record()
 
 	/**
 	 * What the entry says beside its own columns (actor, moment, register, schema, object).
