@@ -121,7 +121,8 @@ def cmd_claim(a):
         print(f"lost: assigned to {others}")
         sys.exit(3)
     if not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
-        print(f"lost: {claimlock.holder(f'{o}/{r}#{n}', CLAIM_HOURS)[0]} of your account has it")
+        h = claimlock.holder(f"{o}/{r}#{n}", CLAIM_HOURS)
+        print(f"lost: {h[0]} of your account has it" if h else "lost: the lock push lost the race every time; try again")
         sys.exit(3)
     gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.assignee]})
     gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["status:claimed"]})
