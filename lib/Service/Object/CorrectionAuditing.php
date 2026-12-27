@@ -86,7 +86,7 @@ final class CorrectionAuditing {
 		// schema, or the row was sealed between the save and here. Write the
 		// correction as its own entry so the act is recorded either way.
 		return $this->amendLastEntry(object: $object, context: $context) ?? $this->writeCorrectionEntry(object: $object, context: $context);
-	}//end recordCorrection()
+	}//end record()
 
 	/**
 	 * Write the correction as an audit entry of its own.

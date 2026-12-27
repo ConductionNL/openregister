@@ -84,7 +84,7 @@ final class FlowInlineRun {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId, 'run' => $run->getUuid()]
 			);
 		}
-	}//end runInlineLogged()
+	}//end runLogged()
 
 	/**
 	 * Execute a just-queued run inline when its flow asked to be synchronous.
