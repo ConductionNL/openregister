@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * Removes the content-search chunks of a permanently deleted object.
  *
  * @template-implements IEventListener<ObjectDeletedEvent>
+ *
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class ObjectChunksPruneListener implements IEventListener {
 	use HandlesObjectDeletion;
