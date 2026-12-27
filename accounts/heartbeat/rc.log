@@ -772,3 +772,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T07:44:55Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
 2026-12-27T07:44:55Z rc-6 progress: approved integriq#5490,5494; pipelinq#5993; openregister#18282,18286,18222,18157,18165,18168,18173; stackiq#3200,3206,3210
 - 2026-12-27T07:44:55Z rc-6 run-end 40m reason:other: review queue worked, remaining PRs claimed by sibling workers; no story built stories:none
+2026-12-27T07:50:26Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
