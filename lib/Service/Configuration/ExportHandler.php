@@ -29,13 +29,13 @@ use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -87,6 +87,7 @@ class ExportHandler {
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
+	 * @param DeclaredGroupCollectorInterface|null $groupCollector Reads the group ids the export declares; null exports no scope map.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
@@ -94,6 +95,7 @@ class ExportHandler {
 		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
+		private readonly ?DeclaredGroupCollectorInterface $groupCollector = null,
 	) {
 	}//end __construct()
 
@@ -625,7 +627,10 @@ class ExportHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function attachDeclaredScopes(array $openApiSpec): array {
-		$collector = new RbacGroupCollector();
+		$collector = $this->groupCollector;
+		if ($collector === null) {
+			return $openApiSpec;
+		}
 
 		$raw = array_merge(
 			$collector->fromAuthorizationOwners(owners: ($openApiSpec['components']['registers'] ?? [])),

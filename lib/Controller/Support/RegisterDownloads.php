@@ -103,14 +103,7 @@ final class RegisterDownloads {
 	 */
 	public function pdf(Register $register, Schema $schema): JSONResponse|DataDownloadResponse {
 		try {
-			$user = $this->services->session->userSession->getUser();
-			$pdf = $this->services->transfer->get()->exportService->exportToPdf(
-				request: new ObjectExportRequest(
-					register: $register,
-					schema: $schema,
-					currentUser: $user,
-				)
-			);
+			$pdf = $this->pdfOf(register: $register, schema: $schema);
 		} catch (ExportTooLargeException $e) {
 			return $this->tooLarge(refusal: $e);
 		} catch (OfficeServerRequiredException $e) {
@@ -120,6 +113,27 @@ final class RegisterDownloads {
 		$stem = $this->schemaStem(register: $register, schema: $schema);
 		return new DataDownloadResponse($pdf, $this->stamped(stem: $stem, extension: 'pdf'), 'application/pdf');
 	}//end pdf()
+
+	/**
+	 * The schema's objects as a PDF, as the signed-in user may read them.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @throws ExportTooLargeException When the export is above the limit.
+	 * @throws OfficeServerRequiredException When no office server renders the PDF.
+	 */
+	private function pdfOf(Register $register, Schema $schema): string {
+		return $this->services->transfer->get()->exportService->exportToPdf(
+			request: new ObjectExportRequest(
+				register: $register,
+				schema: $schema,
+				currentUser: $this->services->session->userSession->getUser(),
+			)
+		);
+	}//end pdfOf()
 
 	/**
 	 * A register's configuration as a JSON download.

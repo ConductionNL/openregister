@@ -66,16 +66,6 @@ use Symfony\Component\Uid\Uuid;
 class RevealFlusher implements RevealFlusherInterface {
 
 	/**
-	 * How many rows go into one insert.
-	 *
-	 * The mapper chunks and seals per chunk, so this is the size of one sealed
-	 * window rather than an arbitrary batch: a list read of forty is one.
-	 *
-	 * @var integer
-	 */
-	public const CHUNK = 100;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RevealRecording           $recording What the read path collected, and the logger.
@@ -256,50 +246,48 @@ class RevealFlusher implements RevealFlusherInterface {
 	 * @return array<string, int|string> The changed field.
 	 */
 	private static function changedFor(array $entry): array {
-		// D-3's process entry carries the run rather than an object, so the
-		// two shapes are distinguishable in the trail without a second action.
-		$changed = self::subjectOf(entry: $entry);
+		$changed = ['property' => (string)($entry['property'] ?? '')];
 
-		// An identifier match carries who asked through which app and whether
-		// it matched, never the number that was matched.
+		if (($entry['process'] ?? null) !== null) {
+			$changed = self::processChanged(entry: $entry);
+		}
+
 		if (is_array($entry['match'] ?? null) === true) {
-			$changed = array_merge($changed, self::matchOf(match: $entry['match']));
+			$changed += self::matchChanged(match: $entry['match']);
 		}
 
 		return $changed;
 	}//end changedFor()
 
 	/**
-	 * The changed property, or for a process entry its process, run and reveal count.
+	 * The changed block of a process entry. D-3's process entry carries the run rather than an object, so
+	 * the two shapes are distinguishable in the trail without a second action.
 	 *
-	 * @param array<string, mixed> $entry One entry from the collector.
+	 * @param array<string, mixed> $entry The reveal entry.
 	 *
-	 * @return array<string, int|string>
+	 * @return array<string, mixed> The process, run and revealed count.
 	 */
-	private static function subjectOf(array $entry): array {
-		if (($entry['process'] ?? null) === null) {
-			return ['property' => (string)($entry['property'] ?? '')];
-		}
-
+	private static function processChanged(array $entry): array {
 		return [
-			'process' => (string)$entry['process'],
-			'run' => (string)($entry['run'] ?? ''),
+			'process'  => (string)$entry['process'],
+			'run'      => (string)($entry['run'] ?? ''),
 			'revealed' => (int)($entry['revealed'] ?? 0),
 		];
-	}//end subjectOf()
+	}//end processChanged()
 
 	/**
-	 * Who asked through which app and whether it matched; never the matched number.
+	 * The changed block of an identifier match: who asked through which app and whether it matched,
+	 * never the number that was matched.
 	 *
-	 * @param array<string, mixed> $match The entry's identifier match.
+	 * @param array<string, mixed> $match The entry's match block.
 	 *
-	 * @return array{identifierMatch: string, callingApp: string, matched: int}
+	 * @return array<string, mixed> The identifier match, calling app and matched count.
 	 */
-	private static function matchOf(array $match): array {
+	private static function matchChanged(array $match): array {
 		return [
 			'identifierMatch' => (string)($match['identifier'] ?? ''),
-			'callingApp' => (string)($match['callingApp'] ?? ''),
-			'matched' => (int)($match['matched'] ?? 0),
+			'callingApp'      => (string)($match['callingApp'] ?? ''),
+			'matched'         => (int)($match['matched'] ?? 0),
 		];
-	}//end matchOf()
+	}//end matchChanged()
 }//end class

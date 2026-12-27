@@ -1488,7 +1488,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
 		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$reader->method('markSeen')->willReturnCallback(
-			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+			function (string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?\DateTime $seenAt=null): void {
 				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
 			}
 		);
