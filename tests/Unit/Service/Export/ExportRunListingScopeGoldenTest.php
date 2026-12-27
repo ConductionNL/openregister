@@ -132,4 +132,22 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 
 		$this->assertSame([[null, [], 50, 0]], $this->calls);
 	}//end testAnAdministratorIsNotScoped()
+
+	/**
+	 * The controller's entry point maps the caller's scope onto the viewer:
+	 * a caller is scoped to their own runs, one who sees every run is not.
+	 *
+	 * @return void
+	 */
+	public function testListVisibleToScopesByWhatTheCallerSees(): void {
+		$query = new ListQuery(limit: 10, offset: 5, filters: ['status' => 'served']);
+
+		$rows = $this->recorder->listVisibleTo(actor: 'alice', seesEveryRun: false, query: $query);
+		$this->recorder->listVisibleTo(actor: 'root', seesEveryRun: true, query: $query);
+
+		$this->assertSame([['alice', ['status' => 'served'], 10, 5], [null, ['status' => 'served'], 10, 5]], $this->calls);
+		$this->assertCount(1, $rows);
+		$this->assertSame([], $this->recorder->listVisibleTo(actor: null, seesEveryRun: true, query: $query));
+		$this->assertCount(2, $this->calls, 'A caller without an identity reached the mapper.');
+	}//end testListVisibleToScopesByWhatTheCallerSees()
 }//end class
