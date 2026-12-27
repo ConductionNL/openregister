@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -249,7 +250,7 @@ class HarvestPipelineImportGoldenTest extends TestCase {
 				mappingMapper: $mappings,
 				mappingService: $mappingService,
 				objectService: $objects,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$logger
 		);

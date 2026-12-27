@@ -139,22 +139,34 @@ class SpreadsheetExtractor {
 		$tempPath = stream_get_meta_data($tempFile)['uri'];
 		fwrite($tempFile, $content);
 		$spreadsheet = SpreadsheetIOFactory::load($tempPath);
+		$text        = $this->sheetsText(sheets: $spreadsheet->getAllSheets());
+		fclose($tempFile);
 
+		return $text;
+	}//end readText()
+
+	/**
+	 * The text of the sheets, each under a "Sheet:" line; empty when no sheet has a row.
+	 *
+	 * @param array<int, Worksheet> $sheets The workbook's sheets.
+	 *
+	 * @return string
+	 */
+	private function sheetsText(array $sheets): string {
 		$text = '';
 		$rows = '';
-		foreach ($spreadsheet->getAllSheets() as $sheet) {
+		foreach ($sheets as $sheet) {
 			$sheetRows = $this->sheetRows(sheet: $sheet);
-			$rows .= $sheetRows;
-			$text .= 'Sheet: ' . $sheet->getTitle() . "\n" . $sheetRows . "\n";
+			$rows     .= $sheetRows;
+			$text     .= 'Sheet: ' . $sheet->getTitle() . "\n" . $sheetRows . "\n";
 		}
 
-		fclose($tempFile);
 		if ($rows === '') {
 			return '';
 		}
 
 		return $text;
-	}//end readText()
+	}//end sheetsText()
 
 	/**
 	 * One sheet's non-empty rows, each as a tab-separated line.

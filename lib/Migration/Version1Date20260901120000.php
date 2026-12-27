@@ -31,11 +31,13 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use DateTime;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowStream;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\Schema\ITable;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -74,100 +76,139 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null when nothing changed.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One existence guard per table, column and index added.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) The same guards, multiplied; each is required for idempotency.
-	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
+		// Every step is idempotent; the schema is handed back whether or not one changed it.
 		$schema = $schemaClosure();
-		$changed = false;
-
-		if ($schema->hasTable(self::CLAIMS) === false) {
-			$table = $schema->createTable(self::CLAIMS);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-			$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('place', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('owner', Types::STRING, ['notnull' => true, 'length' => 128]);
-			$table->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			$table->addColumn('transition', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$table->addColumn('claimed_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-			$table->setPrimaryKey(['id']);
-			// The unique index IS the lock.
-			$table->addUniqueIndex(['run_uuid', 'place'], 'or_flowclaim_place_uq');
-			// The reaper's read.
-			$table->addIndex(['claimed_at'], 'or_flowclaim_at_idx');
-			// The per-pass ceiling's read.
-			$table->addIndex(['owner'], 'or_flowclaim_owner_idx');
-			$output->info(message: 'Created ' . self::CLAIMS);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::STREAMS) === false) {
-			$table = $schema->createTable(self::STREAMS);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-			$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('stream_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('ordinal_path', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('parent_stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			// The place currently holding this stream's token: "on what" a
-			// branch waits, and how a resumed run knows which token is whose.
-			$table->addColumn('place', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32]);
-			$table->addColumn('resume_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->addColumn('next_sequence', Types::INTEGER, ['notnull' => true, 'default' => 1]);
-			$table->addColumn('error', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->addColumn('updated', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['run_uuid', 'stream_id'], 'or_flowstream_id_uq');
-			$table->addIndex(['run_uuid', 'status'], 'or_flowstream_status_idx');
-			$output->info(message: 'Created ' . self::STREAMS);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::RUNS) === true) {
-			$runs = $schema->getTable(self::RUNS);
-			if ($runs->hasColumn('place_items') === false) {
-				$runs->addColumn('place_items', Types::JSON, ['notnull' => false, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($runs->hasColumn('firings') === false) {
-				$runs->addColumn('firings', Types::INTEGER, ['notnull' => true, 'default' => 0]);
-				$changed = true;
-			}
-		}
-
-		if ($schema->hasTable(self::STEPS) === true) {
-			$steps = $schema->getTable(self::STEPS);
-			if ($steps->hasColumn('stream_id') === false) {
-				$steps->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($steps->hasColumn('ordinal_path') === false) {
-				$steps->addColumn('ordinal_path', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
-				$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
-				$changed = true;
-			}
-		}
-
-		if ($changed === false) {
-			return $schema;
-		}
+		$this->createClaims(schema: $schema, output: $output);
+		$this->createStreams(schema: $schema, output: $output);
+		$this->addRunColumns(schema: $schema);
+		$this->addStepColumns(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Create the claims table, whose unique index is the place lock, when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output The migration output.
+	 *
+	 * @return void
+	 */
+	private function createClaims(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable(self::CLAIMS) === true) {
+			return;
+		}
+
+		$table = $schema->createTable(self::CLAIMS);
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
+		$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('place', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('owner', Types::STRING, ['notnull' => true, 'length' => 128]);
+		$table->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
+		$table->addColumn('transition', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
+		$table->addColumn('claimed_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
+		$table->setPrimaryKey(['id']);
+		// The unique index IS the lock.
+		$table->addUniqueIndex(['run_uuid', 'place'], 'or_flowclaim_place_uq');
+		// The reaper's read.
+		$table->addIndex(['claimed_at'], 'or_flowclaim_at_idx');
+		// The per-pass ceiling's read.
+		$table->addIndex(['owner'], 'or_flowclaim_owner_idx');
+		$output->info(message: 'Created ' . self::CLAIMS);
+	}//end createClaims()
+
+	/**
+	 * Create the streams table, one row per parallel stream of a run, when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output The migration output.
+	 *
+	 * @return void
+	 */
+	private function createStreams(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable(self::STREAMS) === true) {
+			return;
+		}
+
+		$table = $schema->createTable(self::STREAMS);
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
+		$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('stream_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('ordinal_path', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('parent_stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
+		// The place currently holding this stream's token: "on what" a
+		// branch waits, and how a resumed run knows which token is whose.
+		$table->addColumn('place', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
+		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32]);
+		$table->addColumn('resume_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->addColumn('next_sequence', Types::INTEGER, ['notnull' => true, 'default' => 1]);
+		$table->addColumn('error', Types::TEXT, ['notnull' => false, 'default' => null]);
+		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->addColumn('updated', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['run_uuid', 'stream_id'], 'or_flowstream_id_uq');
+		$table->addIndex(['run_uuid', 'status'], 'or_flowstream_status_idx');
+		$output->info(message: 'Created ' . self::STREAMS);
+	}//end createStreams()
+
+	/**
+	 * Add `place_items` and `firings` to the runs table where they are missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addRunColumns(ISchemaWrapper $schema): void {
+		if ($schema->hasTable(self::RUNS) === false) {
+			return;
+		}
+
+		$runs = $schema->getTable(self::RUNS);
+		self::addColumnIfMissing(table: $runs, name: 'place_items', type: Types::JSON, options: ['notnull' => false, 'default' => null]);
+		self::addColumnIfMissing(table: $runs, name: 'firings', type: Types::INTEGER, options: ['notnull' => true, 'default' => 0]);
+	}//end addRunColumns()
+
+	/**
+	 * Add `stream_id`, `ordinal_path` and the ordinal index to the steps table where they are missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addStepColumns(ISchemaWrapper $schema): void {
+		if ($schema->hasTable(self::STEPS) === false) {
+			return;
+		}
+
+		$steps = $schema->getTable(self::STEPS);
+		$stream  = ['notnull' => false, 'length' => 64, 'default' => null];
+		$ordinal = ['notnull' => false, 'length' => 255, 'default' => null];
+		self::addColumnIfMissing(table: $steps, name: 'stream_id', type: Types::STRING, options: $stream);
+		self::addColumnIfMissing(table: $steps, name: 'ordinal_path', type: Types::STRING, options: $ordinal);
+		if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
+			$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
+		}
+	}//end addStepColumns()
+
+	/**
+	 * Add a column when the table does not have it yet.
+	 *
+	 * @param ITable|Table         $table   The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param string               $name    The column.
+	 * @param string               $type    Its type.
+	 * @param array<string, mixed> $options Its options.
+	 *
+	 * @return void
+	 */
+	private static function addColumnIfMissing($table, string $name, string $type, array $options): void {
+		if ($table->hasColumn($name) === false) {
+			$table->addColumn($name, $type, $options);
+		}
+	}//end addColumnIfMissing()
 
 	/**
 	 * Back-fill streams for in-flight runs and stamp historical step rows.

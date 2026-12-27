@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -125,7 +126,7 @@ class HarvestItemDecisionTest extends TestCase {
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->objects,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -289,7 +290,7 @@ class HarvestItemDecisionTest extends TestCase {
 				['id' => 'r1', 'inputEntries' => ['"pre-existing-claim"'], 'outputEntries' => ['"reject"']],
 			],
 		]);
-		$resolver = new SyncConflictResolver();
+		$resolver = new SyncConflictResolver(new DecisionTableEvaluator());
 
 		$this->assertSame(
 			SyncConflictResolver::REJECT,
@@ -312,7 +313,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::LOCAL_WINS,
-			(new SyncConflictResolver())->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
 		);
 	}
 
@@ -327,7 +328,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			(new SyncConflictResolver())->strategyFor($source, SyncConflictResolver::REASON_LOCAL_DELETED, 'ds-1', [])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_DELETED, 'ds-1', [])
 		);
 	}
 
