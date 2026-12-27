@@ -857,6 +857,8 @@ Db/MagicMapper/DeferredChange.php,,Db,,,,,Core
 Db/MagicMapper/DeferredEventQueue.php,,Db,,,,,Core
 Db/MagicMapper/LinkedEntityRef.php,,Db,,,,,Kernel
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
+Db/MagicMapper/MagicFacetQueryInterface.php,,Db,,,,,Core
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
 Db/MagicMapper/MagicBulkHandler.php,457,Db,Service,Service/Db/MagicMapper/MagicBulkHandler.php,0,,Core
 Db/MagicMapper/ComparableFilterValue.php,60,Db,Service,Service/Db/MagicMapper/ComparableFilterValue.php,0,,Core
@@ -4699,7 +4701,7 @@ Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
-Repair/RegisterDescriptorImport.php,,Repair,,,,,Integrations
+Repair/RegisterDescriptorImport.php,,Repair,,,,,Platform
 Repair/ReportUnpublishedSchedules.php,,Repair,,,,,Processes
 Repair/SchemaListing.php,,Repair,,,,,Core
 Repair/TaskSubjectLocationBackfill.php,,Repair,,,,,Processes
