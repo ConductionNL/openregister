@@ -355,3 +355,5 @@ pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE ex
 - 2026-12-26T16:20:34Z jc-3 run-end 45m reason:other: review queue empty, one refactoring slice opened stories:ConductionNL/openregister#16978
 2026-12-26T23:39:19Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T14:38:17Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

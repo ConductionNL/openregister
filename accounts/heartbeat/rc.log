@@ -921,3 +921,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:53:38Z rc-1 end ConductionNL/learniq#3614 slices portfolioEvidence PR 3750, registerRequests PR 3751; ConductionNL/decidiq#3237 slices PR 3441, 3442; ConductionNL/opencatalogi#4016 PR 4017
 - 2026-12-27T13:58:44Z rc-1 end ConductionNL/learniq#3614 slice PR 3752; ConductionNL/learniq#3753 filed and built, PR 3754
 - 2026-12-27T14:12:37Z rc-1 run-end 38m reason:other: ladder worked down to cleanup slices and the time guard; reviews posted (6 approved), PRs opened stories:ConductionNL/opencatalogi#4016,ConductionNL/decidiq#3237,ConductionNL/learniq#3614,ConductionNL/learniq#3753
+- 2026-12-27T14:20:50Z rc-5 end ConductionNL/portaliq#5084 six coverage slices (PRs 5606-5610, 5612) plus 5608 accepted; reviews: dossiq#10597 approve, larpinq#1537 fixed, openregister#16502 partial
+- 2026-12-27T14:20:50Z rc-5 run-end 26m reason:other: queue consumed by sibling workers, cleanup slices done, context heavy stories:ConductionNL/portaliq#5084,ConductionNL/portaliq#5091
+2026-12-27T14:26:30Z rc-4 end ConductionNL/portaliq#5540 PR #5611 merges main into feature/test-coverage and fixes the registrar and risky tests; slice PR #5613 on #5084; 14 reviews posted (13 approvals, nextcloud-vue#3713 left unreviewed after auto mode refused the post)
+- 2026-12-27T14:26:30Z rc-4 run-end 34m reason:other: review queue empty and no buildable story left for the time; the nextcloud-vue#3713 approval post was refused by auto mode stories:ConductionNL/portaliq#5540,ConductionNL/portaliq#5084
+2026-12-27T14:28:45Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:32:49Z rc-1 run-end 8m reason:other: auto mode blocked a git fetch in the pipelinq clone (story 5643 merge of main into feature/refactoring) stories:ConductionNL/pipelinq#5643
+2026-12-27T14:37:00Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:40:36Z rc-6 end ConductionNL/shillinq#4222 slices lease-exemptions, inventory-cogs-posting, ccm-rule-engine, wbso-sno (PRs 4604-4607); ConductionNL/dossiq#10354 slices zaakportaal (10604-10607) and vth-module (10608-10613); 11 reviews approved, 1 hand-back accepted
+- 2026-12-27T14:40:36Z rc-6 run-end 38m reason:other: coverage slices ran to the end of the time window stories:ConductionNL/shillinq#4222,ConductionNL/dossiq#10354
