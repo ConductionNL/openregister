@@ -110,7 +110,7 @@ class ExampleSetRunJob extends QueuedJob {
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
 		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
 		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
-			$this->defer(set: $argument['set'], deferral: ($deferrals + 1), limit: $limit);
+			$this->defer(set: $argument['set'], deferral: ($deferrals + 1));
 			return;
 		}
 
@@ -125,16 +125,15 @@ class ExampleSetRunJob extends QueuedJob {
 	 *
 	 * @param string  $set      The set to run.
 	 * @param integer $deferral The how-manieth wait this is.
-	 * @param integer $limit    memory_limit in bytes.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
 	 */
-	private function defer(string $set, int $deferral, int $limit): void {
+	private function defer(string $set, int $deferral): void {
 		$this->logger->info(
 			'[ExampleSetRunJob] Deferred the run of '.$set.' to a fresh cron process',
-			['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => $deferral]
+			['used' => $this->memoryInUse(), 'limit' => self::limitBytes(limit: (string) ini_get('memory_limit')), 'deferrals' => $deferral]
 		);
 		$this->jobs->scheduleAfter(
 			self::class,
