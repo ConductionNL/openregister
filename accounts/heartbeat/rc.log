@@ -1001,3 +1001,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:16:45Z rc-2 note: two more reviews after the run-end line above, learniq 3760 and dossiq 10636 (APPROVE); run used 42m
 2026-12-27T17:16:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:27:23Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:30:15Z rc-4 end ConductionNL/stackiq#3028 eight refactoring slices in PRs 3334, 3336, 3337, 3338, 3339, 3341, 3342, 3343; seven reviews posted (shillinq#4647, keepiq#2565, keepiq#2660, openregister#18982, thematiq#3913, decidiq#3449 approved; keepiq#2658 fixed and handed back)
+- 2026-12-27T17:30:15Z rc-4 run-end 41m reason:other: review queue empty or claimed by other workers, 45 minutes used on refactoring slices stories:ConductionNL/stackiq#3028
+2026-12-27T17:35:26Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
