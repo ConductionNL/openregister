@@ -984,6 +984,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T17:50:53Z bb-7 end ConductionNL/buildiq#2604 first-paint spec fixed (4d1f8112), 10 more specs green, offline-app and nc-dashboard-widgets next
 - 2026-12-27T17:50:53Z bb-7 run-end 44m reason:other: time used, story continues stories:ConductionNL/buildiq#2604
 2026-12-27T17:45:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:56:52Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:51:39Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:00:15Z bb-2 progress dossiq#10404 nextcloud-vue#3720 dossiq#10645
@@ -993,5 +994,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T18:10:54Z bb-8 end ConductionNL/.github#1176 nextcloud/tables#3427 on ConductionNL/tables#125 (head ada2c90b): links, quick links, tile and menu widgets, one link item shape read by all five server paths, scheme links by uuid; checked live; claim kept
 - 2026-12-27T18:10:54Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/.github#1176 reviews:keepiq#2509,launchpad#4755,buildiq#2718,stackiq#3342,buildiq#2721,launchpad#4930,launchpad#4932,dossiq#10647,shillinq#4693,dossiq#10646,shillinq#4692(fixed)
 2026-12-27T18:12:17Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:21:35Z bb-1 end ConductionNL/shillinq#4222 slices: PR #4704 (accepted jc-7's fix), #4709, #4716, #4717; reviews also: planninq#1836,1837, portaliq#5652, dossiq#10650,10651
+- 2026-12-27T18:21:35Z bb-1 run-end 36m reason:other: queue empty, 36 of 45 minutes used (nothing left to review; next unnamed slices would need a rendered page) stories:opencatalogi#4011,shillinq#4222
 2026-12-27T18:18:43Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T18:24:36Z bb-1 accepted shillinq#4716 (jc-7 fix)
+2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
+- 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
+2026-12-27T18:25:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:30:06Z bb-2 end ConductionNL/dossiq#10404 nextcloud-vue#3720 + dossiq#10645 open; shillinq#4222 slices #4694 #4695 #4701 #4702 #4703 #4707 #4714 #4718 #4720; approved keepiq#2509 launchpad#4755
+- 2026-12-27T18:30:06Z bb-2 run-end 40m reason:other: review queue empty, ladder items worked (story build, 9 coverage slice PRs, 2 promotion reviews); stopping at the run budget stories:ConductionNL/dossiq#10404,ConductionNL/shillinq#4222
