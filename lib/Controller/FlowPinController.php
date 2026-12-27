@@ -84,11 +84,17 @@ class FlowPinController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$refusal = $this->accessRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		return $this->accessRefusal() ?? $this->updatePins(id: $id);
+	}//end update()
 
+	/**
+	 * Store the request's pins on the flow and answer them, or the refusal the service gave.
+	 *
+	 * @param string $id The flow UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function updatePins(string $id): JSONResponse {
 		try {
 			$flow = $this->flows->updatePins(uuid: $id, pins: $this->request->getParam('pins'));
 		} catch (DoesNotExistException $e) {
@@ -100,7 +106,7 @@ class FlowPinController extends Controller {
 		}
 
 		return new JSONResponse(['id' => $flow->getUuid(), 'pins' => (object)($flow->getPins() ?? [])]);
-	}//end update()
+	}//end updatePins()
 
 	/**
 	 * The 401 for a caller who is not signed in, the 403 for one without the update right, else null.
