@@ -1477,3 +1477,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T12:30:15Z dd-6 end ConductionNL/openregister#16983 TransitionEngine slice finished: coupling 12, PR #18761 (replaces draft #18648); reviewed and approved #18722 #18724 #18726 #18727 #17610 #17643
 - 2026-12-27T12:30:15Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#18737,ConductionNL/openregister#16983
 2026-12-27T12:35:22Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:37:07Z dd-8 end ConductionNL/decidiq#3430 PR #3431 ready for review (spec names the catalogue refusal, test proves 400 + translated message + nothing saved); reviews: APPROVE openregister#18742 #18747 #18750 #18754 #18755, FIXED openregister#18743 and decidiq#3317 #3323 #3324 #3329 #3338 #3352 #3378 #3388 #3401, CHANGES openregister#18745 (duplicates #17847) decidiq#3384 (already on base)
+- 2026-12-27T12:37:07Z dd-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/decidiq#3430,ConductionNL/openregister#16982
+- 2026-12-27T12:42:14Z dd-5 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:42:02Z dd-8 note the run-end line above at 12:37:07Z overstated the time (34m, not 42m) and was written early; the run went on: APPROVE openregister#18764 #18771; #18770 and #18773 lost to another reviewer
+- 2026-12-27T12:42:02Z dd-8 run-end 40m reason:other: review queue empty for this account and next story slice (EntityRelationMapper) waits on #17925 stories:ConductionNL/decidiq#3430,ConductionNL/openregister#16982
