@@ -57,7 +57,7 @@ class UnauditedReadCallersTest extends TestCase {
 		'lib/Service/Operations/ReindexSelectionService.php' => 'System reindex; the object goes to the search index, not to a caller.',
 		'lib/Service/Import/BaseImportFiles.php' => 'An import attaching a file to an object it just wrote; the file write is the event.',
 		'lib/Service/Flow/Nodes/WriteFileNode.php' => 'Resolves the object a flow writes a file on, after the write right is checked; nothing is read out.',
-		'lib/Service/Flow/Nodes/AuditTrailNode.php' => 'Resolves the object only to its uuid, to read its trail as the acting identity; the object is not handed on.',
+		'lib/Service/Flow/Nodes/AuditTrailReader.php' => 'Resolves the object only to its uuid, to read its trail as the acting identity; the object is not handed on.',
 		'lib/Listener/SlotOccupantAuditListener.php' => 'Reads the object for the audit entry this listener writes itself.',
 		'lib/Search/FileHitSearch.php' => 'A search hit, checked as the caller, the way a list or search result is; per-object reads are not audited for lists.',
 	];
