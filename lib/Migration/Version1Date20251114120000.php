@@ -109,5 +109,5 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 		if ($table->hasColumn($column) === true) {
 			$output->info(message: '   ⚠️  ' . $column . ' column already exists');
 		}
-	}//end changeSchema()
+	}//end addColumn()
 }//end class
