@@ -260,6 +260,13 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 		$this->assertSame([], $this->warnings);
 	}//end testANonOpenSchemaRefusesWhenTheCascadeFails()
 
+	/**
+	 * A schema that says open grants an undecidable question and logs a warning naming the object and what was missing.
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#scenario-a-schema-that-says-open-is-honoured-and-still-logged
+	 *
+	 * @return void
+	 */
 	public function testAnOpenSchemaGrantsWhenTheCascadeFailsAndNamesTheObjectAndWhatWasMissing(): void {
 		$verdict = $this->asks($this->handler(), self::schema(['onUndecidable' => 'open']), 'update');
 
