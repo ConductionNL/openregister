@@ -1106,3 +1106,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T14:19:15Z cx-4 end ConductionNL/openregister#16981 EntityRelationsController coupling 28 to 17 in draft #18855, continues next run
 - 2026-12-27T14:19:15Z cx-4 run-end 33m reason:other: review queue empty for me (both claims lost), slices pushed, draft continues next run stories:ConductionNL/openregister#16986,ConductionNL/openregister#16981
 2026-12-27T14:26:03Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
