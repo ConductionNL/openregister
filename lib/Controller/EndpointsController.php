@@ -631,43 +631,26 @@ class EndpointsController extends Controller {
 	 */
 	private function logPage(?int $endpointId): JSONResponse {
 		[$limit, $offset] = $this->page();
-		$query = new ListQuery(limit: $limit, offset: $offset);
-		if ($this->isCurrentUserAdmin() === false) {
-			[$logs, $total] = $this->visibleLogPage(endpointId: $endpointId, query: $query);
-		} else {
-			[$logs, $total] = $this->anyLogPage(endpointId: $endpointId, query: $query);
-		}
+		[$logs, $total]   = $this->logsAndTotal(endpointId: $endpointId, query: new ListQuery(limit: $limit, offset: $offset));
 
 		return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
 	}//end logPage()
 
 	/**
-	 * One page of logs and its total, limited to the endpoints a non-admin can see.
-	 *
-	 * @param int|null  $endpointId The endpoint, or null for all visible endpoints.
-	 * @param ListQuery $query      The limit and offset.
-	 *
-	 * @return array{0: array, 1: int} The logs and their total.
-	 */
-	private function visibleLogPage(?int $endpointId, ListQuery $query): array {
-		$visibleIds = array_map(static fn (Endpoint $endpoint): int => (int)$endpoint->getId(), $this->services->endpointMapper->findAll());
-
-		return $this->services->endpointLogMapper->findPageWithin(
-			scope: new EndpointLogScope(visibleIds: $visibleIds, endpointId: $endpointId),
-			query: $query
-		);
-	}//end visibleLogPage()
-
-	/**
-	 * One page of logs and its total, of one endpoint or of all, for an admin.
+	 * One page of logs and its total, of one endpoint or of all, limited to visible endpoints for a non-admin.
 	 *
 	 * @param int|null  $endpointId The endpoint, or null for all endpoints.
 	 * @param ListQuery $query      The limit and offset.
 	 *
 	 * @return array{0: array, 1: int} The logs and their total.
 	 */
-	private function anyLogPage(?int $endpointId, ListQuery $query): array {
+	private function logsAndTotal(?int $endpointId, ListQuery $query): array {
 		$mapper = $this->services->endpointLogMapper;
+		if ($this->isCurrentUserAdmin() === false) {
+			$visibleIds = array_map(static fn (Endpoint $endpoint): int => (int)$endpoint->getId(), $this->services->endpointMapper->findAll());
+			return $mapper->findPageWithin(scope: new EndpointLogScope(visibleIds: $visibleIds, endpointId: $endpointId), query: $query);
+		}
+
 		if ($endpointId === null) {
 			return [$mapper->findAll(limit: $query->limit, offset: $query->offset), $mapper->countAll()];
 		}
@@ -676,5 +659,5 @@ class EndpointsController extends Controller {
 			$mapper->findByEndpoint(endpointId: $endpointId, limit: $query->limit, offset: $query->offset),
 			$mapper->countByEndpoints(endpointIds: [$endpointId]),
 		];
-	}//end anyLogPage()
+	}//end logsAndTotal()
 }//end class
