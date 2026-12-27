@@ -71,32 +71,38 @@ final class BulkObjectQuota {
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public function screen(array $rows, array $storedUuids, Closure $schemaOf, Closure $registerOf): array {
+		$tallies = $this->tallies(schemaOf: $schemaOf, registerOf: $registerOf);
 		$passed  = [];
 		$refused = [];
-		$tallies = [];
 		foreach ($rows as $row) {
-			$scope = self::scopeOf(row: $row, storedUuids: $storedUuids);
-			if ($scope === null) {
-				$passed[] = $row;
-				continue;
-			}
-
-			$key = implode('|', $scope);
-			if (array_key_exists($key, $tallies) === false) {
-				$tallies[$key] = $this->open(scope: $scope, schemaOf: $schemaOf, registerOf: $registerOf);
-			}
-
-			$tally = $tallies[$key];
+			// A row that is not counted has no tally, and a row without a tally is always admitted.
+			$tally = $tallies->for(scope: self::scopeOf(row: $row, storedUuids: $storedUuids));
 			if (self::admitted(tally: $tally) === true) {
 				$passed[] = $row;
 				continue;
 			}
 
 			$refused[] = self::refusal(row: $row, tally: $tally);
-		}//end foreach
+		}
 
 		return [$passed, $refused];
 	}//end screen()
+
+	/**
+	 * The tallies of one bulk save, opening each scope's tally with these resolvers.
+	 *
+	 * @param Closure $schemaOf   Resolves a schema reference to a Schema.
+	 * @param Closure $registerOf Resolves a register reference to its integer id.
+	 *
+	 * @return BulkQuotaTallies The tallies, none opened yet.
+	 *
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 */
+	private function tallies(Closure $schemaOf, Closure $registerOf): BulkQuotaTallies {
+		return new BulkQuotaTallies(
+			open: fn (array $scope): ?BulkQuotaTally => $this->open(scope: $scope, schemaOf: $schemaOf, registerOf: $registerOf)
+		);
+	}//end tallies()
 
 	/**
 	 * Whether a row is admitted under its scope's tally: always when the schema declares no cap.

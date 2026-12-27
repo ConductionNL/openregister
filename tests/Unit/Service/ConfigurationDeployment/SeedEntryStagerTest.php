@@ -45,9 +45,9 @@ final class SeedEntryStagerTest extends TestCase {
 			}
 		);
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot => ConfigurationSnapshot::absent(
-				address: new ConfigurationAddress(layer: $layer, layerRef: $ref, configKey: $key)
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot => ConfigurationSnapshot::absent(
+				address: $address
 			)
 		);
 

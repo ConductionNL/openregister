@@ -47,14 +47,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/web-push-delivery/spec.md
  */
 class WebPushDispatchJob extends QueuedJob {
-
-	/**
-	 * No buttons, no click routes and no body-click deeplink.
-	 *
-	 * @var array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
-	 */
-	private const NO_BUTTONS = ['actions' => [], 'urls' => [], 'url' => ''];
-
 	/**
 	 * Constructor.
 	 *
@@ -100,12 +92,14 @@ class WebPushDispatchJob extends QueuedJob {
 	}//end run()
 
 	/**
-	 * Hand the payload to the web-push service; a failure is logged, never escalated.
+	 * Deliver the payload to the recipient's subscriptions; a failure is logged, never raised.
 	 *
 	 * @param string               $uid     The recipient.
-	 * @param array<string, mixed> $payload The payload.
+	 * @param array<string, mixed> $payload The Service-Worker-facing payload.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
 	private function deliver(string $uid, array $payload): void {
 		try {
@@ -134,8 +128,6 @@ class WebPushDispatchJob extends QueuedJob {
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
 	private function buildPayload(array $argument): array {
-		$title     = (string)($argument['title'] ?? 'OpenRegister');
-		$body      = (string)($argument['body'] ?? '');
 		$originApp = rawurlencode((string)($argument['originApp'] ?? 'openregister'));
 
 		// Two parallel structures matching the Service Worker contract
@@ -146,8 +138,8 @@ class WebPushDispatchJob extends QueuedJob {
 		$buttons = $this->actionButtons(rawActions: ($argument['actions'] ?? []));
 
 		return [
-			'title' => $title,
-			'body' => $body,
+			'title' => (string)($argument['title'] ?? 'OpenRegister'),
+			'body' => (string)($argument['body'] ?? ''),
 			'icon' => '/index.php/apps/openregister/webpush/icon/' . $originApp,
 			'badge' => '/index.php/apps/openregister/webpush/badge/' . $originApp,
 			'tag' => (string)($argument['tag'] ?? ''),
@@ -165,31 +157,32 @@ class WebPushDispatchJob extends QueuedJob {
 	 */
 	private function actionButtons(mixed $rawActions): array {
 		if (is_array($rawActions) === false) {
-			return self::NO_BUTTONS;
+			return ['actions' => [], 'urls' => [], 'url' => ''];
 		}
 
 		return $this->buttonsOf(rawActions: $rawActions);
 	}//end actionButtons()
 
 	/**
-	 * The buttons of the actions that carry a url, keyed `action-<index>`; the first (or
-	 * primary) one also drives the body-click deeplink.
+	 * The buttons of the declared actions that have a URL, keyed `action-<index>`.
 	 *
-	 * @param array<array-key, mixed> $rawActions The job argument's `actions`.
+	 * @param array<int|string, mixed> $rawActions The declared actions.
 	 *
 	 * @return array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
 	 */
 	private function buttonsOf(array $rawActions): array {
-		$buttons = self::NO_BUTTONS;
+		$buttons = ['actions' => [], 'urls' => [], 'url' => ''];
 		foreach ($rawActions as $idx => $action) {
 			$url = $this->actionUrl(action: $action);
 			if ($url === '') {
 				continue;
 			}
 
+			// First (or primary) action drives the body-click deeplink.
 			$buttons['url'] = $this->bodyClickUrl(current: $buttons['url'], action: $action);
-			$actionKey      = 'action-' . (string)$idx;
-			$buttons['actions'][]        = ['action' => $actionKey, 'title' => $this->actionLabel(action: $action)];
+
+			$actionKey = 'action-' . (string)$idx;
+			$buttons['actions'][] = ['action' => $actionKey, 'title' => $this->actionLabel(action: $action)];
 			$buttons['urls'][$actionKey] = $url;
 		}
 
