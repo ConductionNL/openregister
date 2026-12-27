@@ -1029,6 +1029,7 @@ import {
 	helpAnnotation,
 	helpTextsFrom,
 } from './codeListAnnotations.js'
+import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
 import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
@@ -1626,28 +1627,10 @@ export default {
 			 * @spec exclude UI watcher — resets type-specific form fields when the property type changes.
 			 */
 			handler(newVal, oldVal) {
-				if (newVal.type !== oldVal.type) {
-					// switch types between boolean and non boolean, as boolean type expects a boolean, but others expect a string
-					if (newVal.type === 'boolean') this.properties.default = false
-					if (newVal.type !== 'boolean' && oldVal.type === 'boolean')
-						this.properties.default = ''
-
-					// when number and integer are not selected anymore, set number and integer specific properties to 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.minimum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.maximum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.multipleOf = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMin = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMax = 0
-
-					// when array is not selected anymore, set array specific properties to 0
-					if (newVal.type !== 'array') this.properties.minItems = 0
-					if (newVal.type !== 'array') this.properties.maxItems = 0
-				}
+				Object.assign(
+					this.properties,
+					typeChangeResets(newVal.type, oldVal.type),
+				)
 			},
 		},
 	},
@@ -2121,52 +2104,7 @@ export default {
 		 * @spec exclude Modal hydration plumbing — merges the stored property over the form defaults.
 		 */
 		mergedPropertyDefinition(schemaProperty) {
-			const objectConfiguration = schemaProperty.objectConfiguration
-			const items = schemaProperty.items
-			const itemsObjectConfiguration = items && items.objectConfiguration
-			return {
-				...this.properties, // Preserve default structure
-				...schemaProperty, // Override with existing values
-				order: schemaProperty.order ?? 0,
-				minLength: schemaProperty.minLength ?? 0,
-				maxLength: schemaProperty.maxLength ?? 0,
-				minimum: schemaProperty.minimum ?? 0,
-				maximum: schemaProperty.maximum ?? 0,
-				multipleOf: schemaProperty.multipleOf ?? 0,
-				minItems: schemaProperty.minItems ?? 0,
-				maxItems: schemaProperty.maxItems ?? 0,
-				oneOf: schemaProperty.oneOf ?? [],
-				// Preserve nested configurations with existing values or defaults
-				objectConfiguration: {
-					...this.properties.objectConfiguration,
-					...(objectConfiguration || {}),
-					queryParams:
-						objectConfiguration && objectConfiguration.queryParams
-							? objectConfiguration.queryParams
-							: '',
-				},
-
-				fileConfiguration: {
-					...this.properties.fileConfiguration,
-					...(schemaProperty.fileConfiguration || {}),
-				},
-
-				// Ensure items configuration is properly loaded
-				items: {
-					...this.properties.items,
-					...(items || {}),
-					objectConfiguration: {
-						...this.properties.items.objectConfiguration,
-						...(itemsObjectConfiguration || {}),
-
-						queryParams:
-							itemsObjectConfiguration
-							&& itemsObjectConfiguration.queryParams
-								? itemsObjectConfiguration.queryParams
-								: '',
-					},
-				},
-			}
+			return mergePropertyDefinition(this.properties, schemaProperty)
 		},
 
 		/**
