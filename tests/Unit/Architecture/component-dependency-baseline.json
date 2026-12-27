@@ -317,7 +317,6 @@
   "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
   "lib/Repair/AbstractRegisterImportStep.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/AppRegisterDescriptor.php -> lib/Repair/RegisterDescriptorImport.php",
-  "lib/Repair/GiveFederationSharesALifetime.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
   "lib/Repair/ImportDsarRegisters.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/InitializeFlowActions.php -> lib/AppHost/Repair/GenericInitializeActions.php",

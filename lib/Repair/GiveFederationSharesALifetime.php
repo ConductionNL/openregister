@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -47,15 +47,15 @@ class GiveFederationSharesALifetime implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db       The database.
-	 * @param ShareLifetime   $lifetime How long a share is served.
-	 * @param LoggerInterface $logger   Logger.
+	 * @param IDBConnection                    $db       The database.
+	 * @param FederationShareLifetimeInterface $lifetime How long a share is served.
+	 * @param LoggerInterface                  $logger   Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly ShareLifetime $lifetime,
+		private readonly FederationShareLifetimeInterface $lifetime,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -101,6 +101,6 @@ class GiveFederationSharesALifetime implements IRepairStep {
 			return;
 		}
 
-		$output->info(sprintf('%d federated share(s) now expire in %d days.', $count, ShareLifetime::DAYS));
+		$output->info(sprintf('%d federated share(s) now expire in %d days.', $count, FederationShareLifetimeInterface::DAYS));
 	}//end run()
 }//end class
