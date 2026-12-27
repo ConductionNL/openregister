@@ -256,25 +256,50 @@ class RevealFlusher implements RevealFlusherInterface {
 	 * @return array<string, int|string> The changed field.
 	 */
 	private static function changedFor(array $entry): array {
-		$changed = ['property' => (string)($entry['property'] ?? '')];
-
 		// D-3's process entry carries the run rather than an object, so the
 		// two shapes are distinguishable in the trail without a second action.
-		if (($entry['process'] ?? null) !== null) {
-			$changed['process'] = (string)$entry['process'];
-			$changed['run'] = (string)($entry['run'] ?? '');
-			$changed['revealed'] = (int)($entry['revealed'] ?? 0);
-			unset($changed['property']);
-		}
+		$changed = self::subjectOf(entry: $entry);
 
 		// An identifier match carries who asked through which app and whether
 		// it matched, never the number that was matched.
 		if (is_array($entry['match'] ?? null) === true) {
-			$changed['identifierMatch'] = (string)($entry['match']['identifier'] ?? '');
-			$changed['callingApp']      = (string)($entry['match']['callingApp'] ?? '');
-			$changed['matched']         = (int)($entry['match']['matched'] ?? 0);
+			$changed = array_merge($changed, self::matchOf(match: $entry['match']));
 		}
 
 		return $changed;
 	}//end changedFor()
+
+	/**
+	 * The changed property, or for a process entry its process, run and reveal count.
+	 *
+	 * @param array<string, mixed> $entry One entry from the collector.
+	 *
+	 * @return array<string, int|string>
+	 */
+	private static function subjectOf(array $entry): array {
+		if (($entry['process'] ?? null) === null) {
+			return ['property' => (string)($entry['property'] ?? '')];
+		}
+
+		return [
+			'process' => (string)$entry['process'],
+			'run' => (string)($entry['run'] ?? ''),
+			'revealed' => (int)($entry['revealed'] ?? 0),
+		];
+	}//end subjectOf()
+
+	/**
+	 * Who asked through which app and whether it matched; never the matched number.
+	 *
+	 * @param array<string, mixed> $match The entry's identifier match.
+	 *
+	 * @return array{identifierMatch: string, callingApp: string, matched: int}
+	 */
+	private static function matchOf(array $match): array {
+		return [
+			'identifierMatch' => (string)($match['identifier'] ?? ''),
+			'callingApp' => (string)($match['callingApp'] ?? ''),
+			'matched' => (int)($match['matched'] ?? 0),
+		];
+	}//end matchOf()
 }//end class
