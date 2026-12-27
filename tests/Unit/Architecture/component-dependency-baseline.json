@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -389,12 +389,11 @@
   "lib/Service/Config/ShareableConfigCatalogue.php -> lib/AppHost/Store/DeclaredShareableType.php",
   "lib/Service/Configuration/ConfigurationImportRecords.php -> lib/Db/MappingMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Db/MappingMapper.php",
+  "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Db/MappingMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Db/SchemaCatalog.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Authorization/GroupProvisioner.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Schema/SchemaVersioningService.php",
-  "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/TenantKeyService.php",
   "lib/Service/Configuration/ConfigurationServiceRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Service/Authorization/RbacGroupCollector.php",
   "lib/Service/Configuration/ImportHandler.php -> lib/Db/MagicMapperInterface.php",
