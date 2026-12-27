@@ -1500,3 +1500,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T20:05:56Z cc-2 end ConductionNL/keepiq#2458 four coverage slices (secrets cascade, federated owner transfer, kubernetes markers) in PRs 2675-2677; versioniq#1207 found fully linked, three duplicate PRs closed; reviewed openregister 19171, 19173, 19182, 19183 (approved)
 - 2026-12-27T20:05:56Z cc-2 run-end 28m reason:other: queue empty, no buildable slice left that fits without a runnable suite (launchpad#4810 slice withdrawn, thematiq#3742 waits on #3931, burndown already measured today) stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
 2026-12-27T20:07:51Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:14:31Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:22:30Z cc-6 end ConductionNL/launchpad#4810 slice EmbedTokenApiController telemetry split, PR #4955
+- 2026-12-27T20:22:30Z cc-6 run-end 30m reason:other: slice done; harness stop before 45m stories:ConductionNL/launchpad#4810
