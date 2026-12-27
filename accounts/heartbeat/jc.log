@@ -937,6 +937,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T16:20:54Z jc-5 run-end 38m reason:other: ended before 45m, remaining items were unverifiable tenant-* scenarios and held review claims; correction of the earlier run-end line stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
 2026-12-27T16:25:51Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:34:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:34:34Z jc-6 end reviews: launchpad#4896, openregister#16943, #18942, #16881 (re-review, approved), shillinq#4617, #4574 (fixed, four tests added), hermiq#2633, stackiq#3316, #3317, dossiq#10509 approved; openregister#17246 changes. Slices: stackiq#3321, #3322 into feature/test-coverage (Refs stackiq#3027)
+- 2026-12-27T16:34:34Z jc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/filinq#3303,ConductionNL/stackiq#3027
 2026-12-27T16:38:54Z jc-1 end ConductionNL/pipelinq#5946 slice PR #6227 (19 stale phpstan baseline entries); #5604 slice PR #6230; #5957 closed
 - 2026-12-27T16:38:54Z jc-1 run-end 13m reason:other: reviews in the queue were taken by other workers, no further buildable item found in the time used stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5604,ConductionNL/pipelinq#5957,ConductionNL/thematiq#3758
 2026-12-27T16:34:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -948,3 +951,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T16:48:06Z jc-7 end ConductionNL/stackiq#3028 slices: PRs stackiq#3315 (guard + 2 tests), #3331 (CmdbPartReferences), #3332 (LegacyCatalogueCandidates)
 2026-12-27T16:48:06Z jc-7 end reviews: shillinq#4617 approve, pipelinq#6228 approve, pipelinq#6229 fixed, stackiq#3330 approve, openregister#18950 fixed, #18949 approve, #18948 approve
 - 2026-12-27T16:48:06Z jc-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17230,ConductionNL/thematiq#3897,ConductionNL/stackiq#3028
+2026-12-27T16:54:30Z jc-8 end ConductionNL/dossiq#10354 slices tenant-lifecycle (#10617), tenant-auth (#10618), tenant-compliance (#10620); follow-up story dossiq#10619; accepted openregister#18875 #18881 #18894; reviewed stackiq#3314 portaliq#5491 #5458 #5451 #5443 #5452 launchpad#4904 #4902 pipelinq#6235 #6233 shillinq#4646
+- 2026-12-27T16:54:30Z jc-8 run-end 41m reason:other: 45-minute budget nearly used, ended after a review stories:ConductionNL/dossiq#10354
+2026-12-27T16:55:47Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:59:59Z jc-2 end ConductionNL/pipelinq#5604 nine coverage slices (spec text) opened, four reviews posted, one story-less run-end pending
+- 2026-12-27T17:01:14Z jc-2 run-end 27m reason:other: coverage slices and reviews done, stopped early at user-visible nudges stories:ConductionNL/pipelinq#5604
+- 2026-12-27T17:07:02Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
