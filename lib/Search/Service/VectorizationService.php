@@ -23,16 +23,16 @@
 
 namespace OCA\OpenRegister\Search\Service;
 
-use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
+use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory;
+use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
+use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
+use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity;
-use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory;
-use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
-use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
 /**
  * VectorizationService
@@ -162,8 +162,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Log a batch that failed after its strategy was found.
 	 *
-	 * @param string     $entityType Entity type.
-	 * @param \Exception $error      The failure, rethrown by the caller.
+	 * @param string $entityType Entity type.
+	 * @param \Exception $error The failure, rethrown by the caller.
 	 *
 	 * @return void
 	 */
@@ -215,8 +215,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Vectorize every entity of a batch and tally the outcome.
 	 *
-	 * @param array            $entities The entities to vectorize
-	 * @param VectorizationRun $run      Strategy, processing options and entity type
+	 * @param array $entities The entities to vectorize
+	 * @param VectorizationRun $run Strategy, processing options and entity type
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>, total_entities: int}
 	 */
@@ -238,8 +238,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Log the start of processing a run's entities.
 	 *
-	 * @param string $entityType  Entity type
-	 * @param int    $entityCount How many entities the run holds
+	 * @param string $entityType Entity type
+	 * @param int $entityCount How many entities the run holds
 	 *
 	 * @return void
 	 */
@@ -259,7 +259,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * Log a completed batch and build its result.
 	 *
 	 * @param string $entityType Entity type
-	 * @param array  $tally      The batch's tally, with how many entities it held
+	 * @param array $tally The batch's tally, with how many entities it held
 	 *
 	 * @return array The vectorization result.
 	 */
@@ -282,7 +282,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * Log a completed batch with its counts.
 	 *
 	 * @param string $entityType Entity type
-	 * @param array  $tally      The batch's tally, with how many entities it held
+	 * @param array $tally The batch's tally, with how many entities it held
 	 *
 	 * @return void
 	 */
@@ -306,8 +306,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * An entity may produce multiple vectors (e.g., file with multiple chunks).
 	 *
-	 * @param mixed            $entity Entity to vectorize
-	 * @param VectorizationRun $run    Strategy and processing options
+	 * @param mixed $entity Entity to vectorize
+	 * @param VectorizationRun $run Strategy and processing options
 	 *
 	 * @return ((int|string)[][]|int)[] Processing results
 	 *
@@ -326,7 +326,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 */
 	private function vectorizeEntity($entity, VectorizationRun $run): array {
 		$strategy = $run->strategy;
-		$target   = new VectorizedEntity(entity: $entity, strategy: $strategy, entityId: $strategy->getEntityIdentifier($entity));
+		$target = new VectorizedEntity(entity: $entity, strategy: $strategy, entityId: $strategy->getEntityIdentifier($entity));
 
 		// Strategy extracts vectorization items from entity.
 		// For objects: usually 1 item (serialized object).
@@ -350,13 +350,13 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Whether an entity's items are embedded in batches: parallel mode, a batch size above one and more than one item.
 	 *
-	 * @param array $items   The entity's items.
+	 * @param array $items The entity's items.
 	 * @param array $options Processing options.
 	 *
 	 * @return bool True for batched embedding.
 	 */
 	private function runsInBatches(array $items, array $options): bool {
-		$mode      = $options['mode'] ?? 'serial';
+		$mode = $options['mode'] ?? 'serial';
 		$batchSize = $options['batch_size'] ?? 50;
 
 		return $mode === 'parallel' && $batchSize > 1 && count($items) > 1;
@@ -365,7 +365,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Embed an entity's items in batches and tally them.
 	 *
-	 * @param VectorizedEntity  $target  The entity, its strategy and identifier.
+	 * @param VectorizedEntity $target The entity, its strategy and identifier.
 	 * @param array<int, array> $batches The item batches.
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
@@ -383,7 +383,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * Embed an entity's items one at a time and tally them.
 	 *
 	 * @param VectorizedEntity $target The entity, its strategy and identifier.
-	 * @param array            $items  The items.
+	 * @param array $items The items.
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
@@ -399,8 +399,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Vectorize one entity, turning a failure into one listed error.
 	 *
-	 * @param mixed            $entity Entity to vectorize
-	 * @param VectorizationRun $run    Strategy, processing options and entity type
+	 * @param mixed $entity Entity to vectorize
+	 * @param VectorizationRun $run Strategy, processing options and entity type
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
@@ -422,8 +422,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Log an entity that could not be vectorized.
 	 *
-	 * @param string                                  $entityType Entity type
-	 * @param array{entityId: mixed, error: string} $failure    The entity's id and the error
+	 * @param string $entityType Entity type
+	 * @param array{entityId: mixed, error: string} $failure The entity's id and the error
 	 *
 	 * @return void
 	 */
@@ -444,23 +444,23 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * Add one part's counts and errors to a running tally.
 	 *
 	 * @param array $tally The running tally.
-	 * @param array $part  The part to add.
+	 * @param array $part The part to add.
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
 	private function addTally(array $tally, array $part): array {
 		$tally['total_items'] += $part['total_items'];
-		$tally['vectorized']  += $part['vectorized'];
-		$tally['failed']      += $part['failed'];
-		$tally['errors']       = array_merge($tally['errors'], $part['errors']);
+		$tally['vectorized'] += $part['vectorized'];
+		$tally['failed'] += $part['failed'];
+		$tally['errors'] = array_merge($tally['errors'], $part['errors']);
 		return $tally;
 	}//end addTally()
 
 	/**
 	 * Embed and store one item; a failure is one listed error.
 	 *
-	 * @param VectorizedEntity               $target The entity, its strategy and identifier
-	 * @param array{0: int|string, 1: array} $item   The item's index and the item
+	 * @param VectorizedEntity $target The entity, its strategy and identifier
+	 * @param array{0: int|string, 1: array} $item The item's index and the item
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
@@ -488,7 +488,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 */
 	private static function itemFailure(array $error): array {
 		$part = self::NO_ITEMS;
-		$part['failed']   = 1;
+		$part['failed'] = 1;
 		$part['errors'][] = $error;
 		return $part;
 	}//end itemFailure()
@@ -499,46 +499,53 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * An item without an embedding is a listed failure; a failing request
 	 * (or store) counts the whole batch as failed and is only logged.
 	 *
-	 * @param VectorizedEntity  $target The entity, its strategy and identifier
-	 * @param array<int, array> $batch  The items
+	 * @param VectorizedEntity $target The entity, its strategy and identifier
+	 * @param array<int, array> $batch The items
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
 	private function vectorizeItemBatch(VectorizedEntity $target, array $batch): array {
 		$part = self::NO_ITEMS;
 		try {
-			$texts      = array_map(fn (array $item): string => $item['text'], $batch);
+			$texts = array_map(fn (array $item): string => $item['text'], $batch);
 			$embeddings = $this->vectorService->generateBatchEmbeddings($texts);
 
 			foreach ($batch as $index => $item) {
-				$part = $this->addTally(
-					tally: $part,
-					part: $this->storeBatchItem(
-						target: $target,
-						embedded: ['index' => $index, 'item' => $item, 'embeddingData' => ($embeddings[$index] ?? null)]
-					)
-				);
+				$embedded = ['index' => $index, 'item' => $item, 'embeddingData' => ($embeddings[$index] ?? null)];
+				$part = $this->addTally(tally: $part, part: $this->storeBatchItem(target: $target, embedded: $embedded));
 			}
 		} catch (\Exception $e) {
 			$part['failed'] += count($batch);
-			$this->logger->error(
-				message: '[VectorizationService] Batch processing failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entityId' => $target->entityId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logItemBatchFailure(target: $target, error: $e);
 		}//end try
 
 		return $part;
 	}//end vectorizeItemBatch()
 
 	/**
+	 * Log that a batch of items could not be vectorised.
+	 *
+	 * @param VectorizedEntity $target The entity, its strategy and identifier
+	 * @param \Exception $error Why the batch failed
+	 *
+	 * @return void
+	 */
+	private function logItemBatchFailure(VectorizedEntity $target, \Exception $error): void {
+		$this->logger->error(
+			message: '[VectorizationService] Batch processing failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityId' => $target->entityId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logItemBatchFailure()
+
+	/**
 	 * Store one item of a batch, or list it as failed when it has no embedding.
 	 *
-	 * @param VectorizedEntity                                     $target   The entity, its strategy and identifier
+	 * @param VectorizedEntity $target The entity, its strategy and identifier
 	 * @param array{index: int, item: array, embeddingData: mixed} $embedded The item, its index and its batch embedding
 	 *
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
@@ -579,7 +586,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	/**
 	 * Store a vector using strategy-provided metadata
 	 *
-	 * @param VectorizedEntity                     $target   Original entity and its strategy
+	 * @param VectorizedEntity $target Original entity and its strategy
 	 * @param array{item: array, embeddingData: array} $embedded The vectorization item (with text) and its embedding result
 	 *
 	 * @return void

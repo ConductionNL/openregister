@@ -33,8 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use DateTime;
+use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -80,16 +80,16 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 * is retried as an increment, which is why the insert failure is not simply
 	 * swallowed.
 	 *
-	 * @param ApiCallKey $key    The caller, route, method and version.
-	 * @param DateTime   $moment When the last of the calls happened.
-	 * @param int        $calls  How many calls to add, at least one.
+	 * @param ApiCallKey $key The caller, route, method and version.
+	 * @param DateTime $moment When the last of the calls happened.
+	 * @param int $calls How many calls to add, at least one.
 	 *
 	 * @return bool True when the calls were counted.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
 	#[\Override]
-	public function count(ApiCallKey $key, DateTime $moment, int $calls=1): bool {
+	public function count(ApiCallKey $key, DateTime $moment, int $calls = 1): bool {
 		$calls = max(1, $calls);
 		if ($this->increment(key: $key, moment: $moment, calls: $calls) > 0) {
 			return true;
@@ -111,9 +111,9 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	/**
 	 * A first record for a combination, counting its first calls.
 	 *
-	 * @param ApiCallKey $key    The caller, route, method and version.
-	 * @param DateTime   $moment When the call happened.
-	 * @param int        $calls  How many calls it counts.
+	 * @param ApiCallKey $key The caller, route, method and version.
+	 * @param DateTime $moment When the call happened.
+	 * @param int $calls How many calls it counts.
 	 *
 	 * @return ApiCallRecord The record, not yet inserted.
 	 */
@@ -129,7 +129,6 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 		$record->setLastSeen($moment);
 
 		return $record;
-
 	}//end newRecord()
 
 	/**
@@ -157,7 +156,6 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 		}
 
 		return $this->findEntities(query: $qb);
-
 	}//end findInPeriod()
 
 	/**
@@ -170,8 +168,8 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 * empty string and is returned like any other.
 	 *
 	 * @param array<int, string> $prefixes The route prefixes.
-	 * @param DateTime           $from     The earliest last call.
-	 * @param int                $limit    The most principals to return.
+	 * @param DateTime $from The earliest last call.
+	 * @param int $limit The most principals to return.
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
@@ -183,6 +181,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			return [];
 		}
 
+		$result = $this->callersQuery(prefixes: $prefixes, from: $from, limit: $limit)->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return array_map(self::caller(...), $rows);
+	}//end findCallersOfRoutes()
+
+	/**
+	 * The query for the principals that called the route prefixes since a moment, most calls first.
+	 *
+	 * @param array<int, string> $prefixes The route prefixes; not empty.
+	 * @param DateTime $from The earliest last call.
+	 * @param int $limit The most principals to return.
+	 *
+	 * @return IQueryBuilder The query.
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 */
+	private function callersQuery(array $prefixes, DateTime $from, int $limit): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('principal')
 			->selectAlias($qb->func()->sum('call_count'), 'calls')
@@ -195,25 +212,29 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->addOrderBy('principal', 'ASC')
 			->setMaxResults(max(1, $limit));
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
+		return $qb;
+	}//end callersQuery()
 
-		return array_map(
-			static fn (array $row): array => [
-				'principal' => (string)($row['principal'] ?? ''),
-				'calls' => (int)($row['calls'] ?? 0),
-				'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
-			],
-			$rows
-		);
-	}//end findCallersOfRoutes()
+	/**
+	 * One caller, from one grouped row.
+	 *
+	 * @param array<string, mixed> $row The row: principal, summed calls and latest call.
+	 *
+	 * @return array{principal: string, calls: int, lastSeen: string|null} The caller.
+	 */
+	private static function caller(array $row): array {
+		return [
+			'principal' => (string)($row['principal'] ?? ''),
+			'calls' => (int)($row['calls'] ?? 0),
+			'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
+		];
+	}//end caller()
 
 	/**
 	 * How many principals called any of the given route prefixes since a moment.
 	 *
 	 * @param array<int, string> $prefixes The route prefixes.
-	 * @param DateTime           $from     The earliest last call.
+	 * @param DateTime $from The earliest last call.
 	 *
 	 * @return int The number of distinct principals.
 	 *
@@ -241,7 +262,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	/**
 	 * A condition: the route is one of the prefixes or continues one with `/`.
 	 *
-	 * @param IQueryBuilder      $qb       The query.
+	 * @param IQueryBuilder $qb The query.
 	 * @param array<int, string> $prefixes The route prefixes.
 	 *
 	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The condition.
@@ -294,15 +315,14 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->where($qb->expr()->lt('last_seen', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 
 		return (int)$qb->executeStatement();
-
 	}//end pruneBefore()
 
 	/**
 	 * Increment an existing row, if there is one.
 	 *
-	 * @param ApiCallKey $key    The caller, route, method and version.
-	 * @param DateTime   $moment When the call happened.
-	 * @param int        $calls  How many calls to add.
+	 * @param ApiCallKey $key The caller, route, method and version.
+	 * @param DateTime $moment When the call happened.
+	 * @param int $calls How many calls to add.
 	 *
 	 * @return int The number of rows updated: one, or none.
 	 *
@@ -313,7 +333,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 		$qb->update(self::TABLE)
 			->set(
 				'call_count',
-				$qb->createFunction($qb->getColumnName('call_count') . ' + ' . (string) $qb->createNamedParameter($calls, IQueryBuilder::PARAM_INT))
+				$qb->createFunction($qb->getColumnName('call_count') . ' + ' . (string)$qb->createNamedParameter($calls, IQueryBuilder::PARAM_INT))
 			)
 			->set('last_seen', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->where($qb->expr()->eq('principal', $qb->createNamedParameter($key->principal)))
@@ -323,6 +343,5 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->andWhere($qb->expr()->eq('client', $qb->createNamedParameter($key->client)));
 
 		return (int)$qb->executeStatement();
-
 	}//end increment()
 }//end class

@@ -45,7 +45,7 @@ class FileChunkSearch {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db     The database.
+	 * @param IDBConnection $db The database.
 	 * @param LoggerInterface $logger Logs a failed query.
 	 */
 	public function __construct(
@@ -60,26 +60,43 @@ class FileChunkSearch {
 	 * Ranked by `ts_rank` on PostgreSQL; elsewhere an unranked substring match
 	 * that scores every row 0.0. A query failure degrades to `[]`.
 	 *
-	 * @param string       $words   The words to look for.
+	 * @param string $words The words to look for.
 	 * @param array<mixed> $fileIds The files to look in; none means no hits.
-	 * @param int          $limit   The most chunks to return.
+	 * @param int $limit The most chunks to return.
 	 *
 	 * @return list<array{fileId: int, rank: float, text: string}> The matching chunks, best first.
 	 *
 	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public function searchFileChunks(string $words, array $fileIds, int $limit): array {
-		$ids   = self::fileIdList(fileIds: $fileIds);
+		$ids = self::fileIdList(fileIds: $fileIds);
 		$words = trim($words);
 		if ($ids === [] || $words === '') {
 			return [];
 		}
 
+		return array_map(self::hit(...), $this->matchingRows(words: $words, ids: $ids, limit: max(1, $limit)));
+	}//end searchFileChunks()
+
+	/**
+	 * The matching chunk rows, ranked on PostgreSQL; a query failure is logged and yields none.
+	 *
+	 * @param string $words The trimmed words to look for.
+	 * @param list<int> $ids The files to look in; not empty.
+	 * @param int $limit The most chunks to return, at least 1.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private function matchingRows(string $words, array $ids, int $limit): array {
 		try {
-			$rows = $this->unrankedRows(words: $words, ids: $ids, limit: max(1, $limit));
+			$rows = $this->unrankedRows(words: $words, ids: $ids, limit: $limit);
 			if ($this->isPostgres() === true) {
-				$rows = $this->rankedRows(words: $words, ids: $ids, limit: max(1, $limit));
+				$rows = $this->rankedRows(words: $words, ids: $ids, limit: $limit);
 			}
+
+			return $rows;
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
@@ -87,16 +104,22 @@ class FileChunkSearch {
 			);
 			return [];
 		}
+	}//end matchingRows()
 
-		return array_map(
-			static fn (array $row): array => [
-				'fileId' => (int)$row['source_id'],
-				'rank' => (float)($row['score'] ?? 0.0),
-				'text' => (string)($row['text_content'] ?? ''),
-			],
-			$rows
-		);
-	}//end searchFileChunks()
+	/**
+	 * One hit, from one chunk row.
+	 *
+	 * @param array<string, mixed> $row The chunk row.
+	 *
+	 * @return array{fileId: int, rank: float, text: string} The hit.
+	 */
+	private static function hit(array $row): array {
+		return [
+			'fileId' => (int)$row['source_id'],
+			'rank' => (float)($row['score'] ?? 0.0),
+			'text' => (string)($row['text_content'] ?? ''),
+		];
+	}//end hit()
 
 	/**
 	 * Which of the given files have extracted text (at least one chunk).
@@ -120,7 +143,7 @@ class FileChunkSearch {
 			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
 
 		$result = $qb->executeQuery();
-		$found  = array_map(static fn (mixed $value): int => (int)$value, $result->fetchAll(\PDO::FETCH_COLUMN));
+		$found = array_map(static fn (mixed $value): int => (int)$value, $result->fetchAll(\PDO::FETCH_COLUMN));
 		$result->closeCursor();
 
 		return array_values(array_unique($found));
@@ -162,16 +185,16 @@ class FileChunkSearch {
 	/**
 	 * Ranked chunk rows on PostgreSQL.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids, positive integers only.
-	 * @param int       $limit The most rows.
+	 * @param string $words The words, trimmed.
+	 * @param list<int> $ids The file ids, positive integers only.
+	 * @param int $limit The most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, with `score`.
 	 */
 	private function rankedRows(string $words, array $ids, int $limit): array {
 		// The ids are integers by construction (fileIdList), so they are safe to place in the statement.
 		$tsVector = "to_tsvector('simple', text_content)";
-		$sql      = 'SELECT source_id, text_content, '
+		$sql = 'SELECT source_id, text_content, '
 			. 'ts_rank(' . $tsVector . ", plainto_tsquery('simple', :query)) AS score "
 			. 'FROM *PREFIX*' . self::TABLE . ' '
 			. "WHERE source_type = 'file' AND source_id IN (" . implode(',', $ids) . ') '
@@ -180,7 +203,7 @@ class FileChunkSearch {
 			. 'LIMIT ' . $limit;
 
 		$result = $this->db->executeQuery($sql, ['query' => $words]);
-		$rows   = $result->fetchAll();
+		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
@@ -189,9 +212,9 @@ class FileChunkSearch {
 	/**
 	 * Unranked chunk rows: a case-insensitive substring match.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids.
-	 * @param int       $limit The most rows.
+	 * @param string $words The words, trimmed.
+	 * @param list<int> $ids The file ids.
+	 * @param int $limit The most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
@@ -215,7 +238,7 @@ class FileChunkSearch {
 			->setMaxResults($limit);
 
 		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
+		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
