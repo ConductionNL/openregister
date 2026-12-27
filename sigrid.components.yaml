@@ -2004,6 +2004,7 @@ components:
       - ".*/lib/Service/Schemas/SemanticRoleHandler[.]php"
       - ".*/lib/Service/Schemas/SemanticRoleHandlerInterface[.]php"
       - ".*/lib/Service/Schemas/UniqueConflict[.]php"
+      - ".*/lib/Service/Schemas/UniqueConstraintDeclarations[.]php"
       - ".*/lib/Service/Schemas/UniqueConstraintEvaluator[.]php"
       - ".*/lib/Service/Schemas/UniqueConstraintEvaluatorInterface[.]php"
       - ".*/lib/Service/Search/ContentSnippetFinder[.]php"
