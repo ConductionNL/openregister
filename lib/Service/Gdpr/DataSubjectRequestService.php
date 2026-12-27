@@ -54,6 +54,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Gdpr\Erasure\AuditTrailPseudonymiser;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
@@ -99,12 +100,14 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @param SubjectRetentionGate $retentionGate Archival / legal-hold / immutability refusals.
 	 * @param DataSubjectDeadline  $deadline      EU art-12 deadline maths.
 	 * @param LoggerInterface      $logger        Logger.
+	 * @param AuditTrailPseudonymiser|null $trail  Takes the subject's values out of an erased object's audit trail.
 	 */
 	public function __construct(
 		private readonly SubjectRecords $records,
 		private readonly SubjectRetentionGate $retentionGate,
 		private readonly DataSubjectDeadline $deadline,
 		private readonly LoggerInterface $logger,
+		private readonly ?AuditTrailPseudonymiser $trail = null,
 	) {
 
 	}//end __construct()
@@ -536,6 +539,11 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		$ref = $this->refOf(entry: [], object: $object);
 		try {
 			$this->records->writer->save(object: $object);
+			$this->trail?->pseudonymise(
+				objectUuid: (string) $object->getUuid(),
+				values: $this->subjectValues(match: $match, subjectId: $run->request->subjectId),
+				actorId: (string) $this->records->writer->currentUserId()
+			);
 			$run->record(bucket: 'erased', row: $ref);
 		} catch (\Throwable $e) {
 			$run->record(bucket: 'failed', row: ['object' => $ref, 'error' => $e->getMessage()]);
@@ -594,6 +602,23 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 */
 	private function pseudonymise(SubjectMatch $match, string $subjectId): void {
 		$object = $match->object;
+		$needles = $this->subjectValues(match: $match, subjectId: $subjectId);
+		$payload = $object->getObject();
+		$object->setObject($this->scrub(data: $payload, needles: $needles));
+
+	}//end pseudonymise()
+
+	/**
+	 * The subject's values to look for: its identifier and every matched GdprEntity value, lower-cased.
+	 *
+	 * @param SubjectMatch $match     The object with its GdprEntity hits.
+	 * @param string       $subjectId Subject identifier value.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
+	 */
+	private function subjectValues(SubjectMatch $match, string $subjectId): array {
 		$needles = [strtolower($subjectId)];
 		foreach ($match->matched as $hit) {
 			$value = strtolower((string)($hit['value'] ?? ''));
@@ -602,11 +627,8 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			}
 		}
 
-		$needles = array_values(array_unique($needles));
-		$payload = $object->getObject();
-		$object->setObject($this->scrub(data: $payload, needles: $needles));
-
-	}//end pseudonymise()
+		return array_values(array_unique($needles));
+	}//end subjectValues()
 
 	/**
 	 * Recursively scrub matching scalar values from a payload.

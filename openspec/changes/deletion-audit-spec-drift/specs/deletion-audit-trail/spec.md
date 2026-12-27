@@ -110,3 +110,31 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **AND** an audit trail entry MUST be created for each purged object with action `system.purge`, after its destruction record and before the row is deleted
 - **AND** a row the destruction refusals stop (destroy right, retention clocks, legal hold) MUST stay, and the run MUST report it
 - @e2e exclude a daily background job with no screen; covered by tests/Unit/Service/Deletion/ExpiredDeletionPurgeTest.php and tests/Unit/BackgroundJob/ExpiredDeletionPurgeJobTest.php (phpunit)
+
+### Requirement: GDPR right to erasure MUST be reconciled with audit trail retention for deletion records
+
+When a data subject exercises their right to erasure (AVG Article 17), deletion audit trail entries MUST balance the obligation to erase personal data with the legal obligation to retain audit records. Audit records are exempt from erasure under AVG Article 17(3)(b) (legal claims) and Article 17(3)(e) (archival in public interest).
+
+#### Scenario: Erasure request for personal data referenced in deletion audit trail
+- **GIVEN** a data subject requests erasure of all their personal data
+- **AND** deletion audit trail entries exist that reference this person's data in the `changed` field
+- **WHEN** the erasure is processed
+- **THEN** personal data within the `changed` field of relevant audit entries MUST be pseudonymized (replaced with hashed identifiers)
+- **AND** the `user` field MUST NOT be pseudonymized if it refers to the acting official (not the data subject)
+- **AND** the audit entry MUST remain in the chain to preserve integrity
+- **AND** a new audit entry with action `gdpr.pseudonymized` MUST record the pseudonymization operation, naming the rewritten entries and no value of the subject
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/AuditTrailPseudonymiserTest.php::testTheSubjectsValuesAreHashedAndTheChainResealed (phpunit)
+
+#### Scenario: Distinguish data subject from deleting actor
+- **GIVEN** user `medewerker-1` deletes an object containing personal data of citizen `burger-123`
+- **WHEN** `burger-123` requests erasure
+- **THEN** `medewerker-1` in the `user` field MUST NOT be erased (they are the actor)
+- **AND** personal data of `burger-123` in the `changed` field MUST be pseudonymized
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceTest.php::testEraseTakesTheSubjectOutOfTheObjectsAuditTrail and tests/Unit/Service/Gdpr/Erasure/AuditTrailPseudonymiserTest.php (phpunit)
+
+#### Scenario: Deletion audit retained during legal hold
+- **GIVEN** deletion audit trail entries are subject to a legal hold (per `archivering-vernietiging` spec)
+- **WHEN** an erasure request conflicts with the legal hold
+- **THEN** pseudonymization MUST still proceed (data minimization)
+- **BUT** the audit entry itself MUST NOT be deleted until the legal hold is lifted
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/AuditTrailPseudonymiserTest.php: the pseudonymiser only rewrites diffs and records the act; it has no delete (phpunit)

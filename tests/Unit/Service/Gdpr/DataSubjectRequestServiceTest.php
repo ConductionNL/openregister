@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Erasure\AuditTrailPseudonymiser;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
@@ -139,15 +140,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 			fn ($id) => $this->makeSchema(identifier: (string)$id, archival: false)
 		);
 
-		$this->service = new DataSubjectRequestService(records: new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
-				objectService: $this->objectService,
-				dsarService: $this->dsarService,
-				userSession: $this->userSession,
-				logger: $this->createMock(LoggerInterface::class)
-			)), retentionGate: new SubjectRetentionGate(
-				retentionService: $this->retentionService,
-				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
-			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class));
+		$this->service = $this->buildService();
 
 	}//end setUp()
 
@@ -545,6 +538,53 @@ class DataSubjectRequestServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('deletedReason', (array)$object->getDeleted());
 
 	}//end testErasePseudonymiseRedactsMatchingFields()
+
+	/**
+	 * The service under test, over this test's mocks.
+	 *
+	 * @param AuditTrailPseudonymiser|null $trail The audit trail pseudonymiser, when the test watches it.
+	 *
+	 * @return DataSubjectRequestService
+	 */
+	private function buildService(?AuditTrailPseudonymiser $trail = null): DataSubjectRequestService {
+		return new DataSubjectRequestService(records: new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
+				objectService: $this->objectService,
+				dsarService: $this->dsarService,
+				userSession: $this->userSession,
+				logger: $this->createMock(LoggerInterface::class)
+			)), retentionGate: new SubjectRetentionGate(
+				retentionService: $this->retentionService,
+				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
+			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class), trail: $trail);
+	}//end buildService()
+
+	/**
+	 * After the erased object is saved, the subject's values leave its audit trail too, attributed to the actor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
+	 */
+	public function testEraseTakesTheSubjectOutOfTheObjectsAuditTrail(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'Jane@Example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'obj']]);
+		$object = $this->buildObject('obj', ['email' => 'jane@example.org']);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->retentionService->method('hasActiveLegalHold')->willReturn(false);
+		$this->retentionService->method('validateNotImmutable')->willReturn(null);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
+			->with('obj', ['burger-123', 'jane@example.org'], $this->anything())
+			->willReturn([7]);
+
+		$summary = $this->buildService(trail: $trail)->erase(
+			new ErasureRequest(subjectId: 'burger-123', eraseMode: DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE)
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $summary['erased']);
+	}//end testEraseTakesTheSubjectOutOfTheObjectsAuditTrail()
 
 	/**
 	 * A dry-run reports matches but mutates nothing.
