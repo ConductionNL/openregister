@@ -906,6 +906,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:17:51Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:53:54Z bb-6 end ConductionNL/buildiq#2604 3 e2e fixes pushed to PR #2705, progress comment posted
+- 2026-12-27T15:53:54Z bb-6 run-end 36m reason:other: continued the buildiq e2e story to the time limit stories:ConductionNL/buildiq#2604
 - 2026-12-27T15:21:53Z bb-5 end shillinq#4222 three coverage slices (PRs #4633 #4634 #4635), larpinq#1538 stackiq#3285 hermiq#2806 closed, integriq#5535 approved
 - 2026-12-27T15:21:53Z bb-5 run-end 20m reason:other: sandbox clock; story slices done, review done, context kept short stories:ConductionNL/shillinq#4222,ConductionNL/larpinq#1538,ConductionNL/pipelinq#5946
 2026-12-27T15:22:45Z bb-3 end ConductionNL/openregister#18804 PR #18916 takes one dependency off FlowRunMapper; reviewed stackiq#3292, openregister#18908, #18910, #18911, humaniq#1865, learniq#3756, shillinq#4622, portaliq#5623 (all approved)
@@ -916,3 +918,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T15:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:43:34Z bb-4 end ConductionNL/planninq#1741 coverage slice: 13 component specs, 2 mixin specs, scene modules for the render harness (PR #1827); ConductionNL/humaniq#1866 opened, RenderLeafListener test (PR #1867); 8 reviews: 7 approved, 1 FIXED (portaliq#5627)
 - 2026-12-27T15:43:34Z bb-4 run-end 41m reason:other: ladder worked (8 reviews, a coverage slice of planninq#1741 and humaniq#1866); no ready story or review left that another worker had not claimed stories:ConductionNL/planninq#1741,ConductionNL/humaniq#1866
+2026-12-27T15:43:51Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:43:34Z bb-4 end ConductionNL/planninq#1741 coverage slice: 13 component specs, 2 mixin specs, scene modules for the render harness (PR #1827); ConductionNL/humaniq#1866 opened, RenderLeafListener test (PR #1867); 8 reviews: 7 approved, 1 FIXED (portaliq#5627)
+- 2026-12-27T15:43:34Z bb-4 run-end 41m reason:other: ladder worked (8 reviews, a coverage slice of planninq#1741 and humaniq#1866); no ready story or review left that another worker had not claimed stories:ConductionNL/planninq#1741,ConductionNL/humaniq#1866
+2026-12-27T15:56:55Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

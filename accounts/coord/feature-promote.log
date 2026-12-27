@@ -1795,3 +1795,24 @@
 2026-12-27T12:11:09Z launchpad feature/test-coverage #4756 red told on launchpad#4654 (story #4757)
 2026-12-27T12:11:40Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-27T12:11:57Z planninq feature/refactoring #1769 held: new red: Hydra Gates Quality Report;
+2026-12-27T13:29:43Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T13:30:52Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T13:32:03Z decidiq feature/refactoring #3269 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T13:32:47Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
+2026-12-27T13:32:53Z opencatalogi feature/refactoring #3942 red told on opencatalogi#3886 (story #4016)
+2026-12-27T13:33:33Z stackiq feature/refactoring #3094 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T13:33:54Z launchpad feature/refactoring #4755 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T13:33:57Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-27T13:34:31Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T14:30:37Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T14:31:04Z portaliq feature/test-coverage #4847 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T14:31:06Z portaliq story portaliq#5615 not linked under epic #5080
+2026-12-27T14:31:07Z portaliq feature/test-coverage #4847 red told on portaliq#5080 (story #5615)
+2026-12-27T14:32:00Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T14:32:00Z decidiq feature/refactoring #3269 red told on decidiq#3234 (story #3270)
+2026-12-27T14:32:34Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T14:33:33Z stackiq feature/refactoring #3094 held: new red: PHP Quality (phpcs) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T14:33:39Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
+2026-12-27T14:33:58Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHP Quality (psalm);
+2026-12-27T14:34:01Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-27T14:34:30Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
