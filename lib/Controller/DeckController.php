@@ -112,20 +112,32 @@ class DeckController extends Controller {
 		}
 
 		try {
-			$object = $this->validateObject(ref: $ref);
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			$result = $this->deckCardService->getCardsForObject($object->getUuid());
-
-			return new JSONResponse($result);
+			return $this->cardsOf(ref: $ref);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Object not found'], 404);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to list the Deck cards of an object');
 		}
 	}//end indexFor()
+
+	/**
+	 * The Deck cards linked to the addressed object, or a 404 when it is not found.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return JSONResponse The cards, or the 404.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws Exception When the cards cannot be read.
+	 */
+	private function cardsOf(ObjectRef $ref): JSONResponse {
+		$object = $this->validateObject(ref: $ref);
+		if ($object === null) {
+			return new JSONResponse(['error' => 'Object not found'], 404);
+		}
+
+		return new JSONResponse($this->deckCardService->getCardsForObject($object->getUuid()));
+	}//end cardsOf()
 
 	/**
 	 * Create or link a Deck card to an object.
