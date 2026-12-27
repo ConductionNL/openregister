@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -130,13 +131,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 			->from($this->getTableName())
 			->orderBy('id', 'DESC');
 
-		foreach (['status', 'organisation_id'] as $column) {
-			$value = ($query->filters[$column] ?? null);
-			if ($value !== null && $value !== '') {
-				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
-			}
-		}
-
+		self::applyFilters(qb: $qb, filters: $query->filters);
 		$limit = $query->limitOrNull();
 		if ($limit !== null && $limit > 0) {
 			$qb->setMaxResults($limit);
@@ -144,6 +139,23 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * Narrow the query to the given `status` and `organisation_id`; an empty filter does not narrow.
+	 *
+	 * @param IQueryBuilder        $qb      The query being built.
+	 * @param array<string, mixed> $filters The list filters.
+	 *
+	 * @return void
+	 */
+	private static function applyFilters(IQueryBuilder $qb, array $filters): void {
+		foreach (['status', 'organisation_id'] as $column) {
+			$value = ($filters[$column] ?? null);
+			if ($value !== null && $value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
+		}
+	}//end applyFilters()
 
 	/**
 	 * Insert a report, filling the uuid and the timestamps.
