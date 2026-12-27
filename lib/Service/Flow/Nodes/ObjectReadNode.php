@@ -388,6 +388,14 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}
 
+		// A paged read inside a repeat step ends the loop with its last page. The repeat
+		// step stops when its source returns no items, and the list form returns one
+		// item whatever the list holds, so a page past the end must return none, or
+		// the loop runs to its iteration limit on a source that has run dry.
+		if ($records === [] && ($run->step->config['paged'] ?? false) === true && is_int($json['iteration']['index'] ?? null) === true) {
+			return [];
+		}
+
 		$json[$this->outputKey(config: $run->step->config)] = $records;
 
 		return [FlowItems::item(json: $json, options: $options)];
