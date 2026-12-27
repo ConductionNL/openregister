@@ -153,7 +153,6 @@ final class A03InterfaceBindingsTest extends TestCase {
 		'Service/Object/SaveObject/LifecycleSeed.php' => MagicObjectFinderInterface::class,
 		'Service/Object/SaveObject/ObjectSlugStore.php' => MagicSlugStoreInterface::class,
 		'Service/Object/SaveObject/ReferenceExistence.php' => MagicObjectFinderInterface::class,
-		'Service/Object/SaveObject/RelationCascadeHandler.php' => MagicObjectFinderInterface::class,
 		'Service/Object/ValidateObject.php' => MagicObjectSearchInterface::class,
 		'Service/ObjectSource/ViewObjectSourceProvider.php' => MagicTableRowReaderInterface::class,
 		'Service/Relation/RelationGraphService.php' => MagicObjectFinderInterface::class,

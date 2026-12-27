@@ -209,6 +209,7 @@ class FlowTriggerListener implements IEventListener {
 			'actorType' => $event->getActorType(),
 			'actorId' => $event->getActorId(),
 			'visibility' => $event->getVisibility(),
+			'message' => $event->getMessage(),
 		];
 
 		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));

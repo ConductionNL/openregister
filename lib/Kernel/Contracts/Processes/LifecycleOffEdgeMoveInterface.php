@@ -51,4 +51,26 @@ interface LifecycleOffEdgeMoveInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function moveOffTheEdges(string $objectId, string $toState, string $app, string $reason): ObjectEntity;
+
+	/**
+	 * Move an object to a known state together with the fields that change with it.
+	 *
+	 * An import that writes a case of another case type writes the new type and that type's
+	 * state at once. The state is judged against the lifecycle of the object as it will be,
+	 * with `with` laid over the stored fields, and the move saves those fields with the state.
+	 * Without `with` this is {@see self::moveOffTheEdges()}.
+	 *
+	 * @param string                                                                       $objectId Object id, uuid or slug.
+	 * @param array{toState: string, app: string, reason: string, with?: array<string, mixed>} $move     The state, the app that
+	 *        checked the caller, the reason for the audit row, and the fields that change with the state.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException When the object has no
+	 *         lifecycle, the state is unknown or current, or the app or reason is empty.
+	 * @throws \OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException When the object does not exist.
+	 *
+	 * @spec openspec/changes/lifecycle-import-moves-with-its-fields/specs/object-lifecycle/spec.md
+	 */
+	public function moveOffTheEdgesWith(string $objectId, array $move): ObjectEntity;
 }//end interface

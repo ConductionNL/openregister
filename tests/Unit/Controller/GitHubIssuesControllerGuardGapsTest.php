@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
-use OCA\OpenRegister\Controller\GitHubIssuesController;
 use OCA\OpenRegister\Controller\Support\GitHubFailureResponses;
+use OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubGuards;
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Controller\GitHubIssuesController
+ * @covers \OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter
  * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesDomain
  * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform
  * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices
@@ -61,24 +61,33 @@ class GitHubIssuesControllerGuardGapsTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The controller under test.
+	 * The factory arguments, every collaborator a double.
 	 *
-	 * @return GitHubIssuesController The controller.
+	 * @return array<string, mixed> The named arguments.
 	 */
-	private function controller(): GitHubIssuesController {
-		return GitHubIssuesControllerFactory::create(
-			appName: 'openregister',
-			request: $this->createMock(IRequest::class),
-			githubHandler: $this->createMock(GitHubClientInterface::class),
-			guards: $this->createMock(GitHubGuards::class),
-			validator: $this->createMock(GitHubRequestValidator::class),
-			rateLimiter: $this->rateLimiter,
-			userSession: $this->createMock(IUserSession::class),
-			cacheFactory: $this->createMock(ICacheFactory::class),
-			logger: $this->createMock(LoggerInterface::class),
-			groupManager: $this->createMock(IGroupManager::class)
-		);
-	}//end controller()
+	private function arguments(): array {
+		return [
+			'appName' => 'openregister',
+			'request' => $this->createMock(IRequest::class),
+			'githubHandler' => $this->createMock(GitHubClientInterface::class),
+			'guards' => $this->createMock(GitHubGuards::class),
+			'validator' => $this->createMock(GitHubRequestValidator::class),
+			'rateLimiter' => $this->rateLimiter,
+			'userSession' => $this->createMock(IUserSession::class),
+			'cacheFactory' => $this->createMock(ICacheFactory::class),
+			'logger' => $this->createMock(LoggerInterface::class),
+			'groupManager' => $this->createMock(IGroupManager::class),
+		];
+	}//end arguments()
+
+	/**
+	 * The submit side under test.
+	 *
+	 * @return GitHubIssueSubmitter The submitter the controller's services build.
+	 */
+	private function submitter(): GitHubIssueSubmitter {
+		return GitHubIssuesControllerFactory::args(...$this->arguments())[1]->submitter;
+	}//end submitter()
 
 	/**
 	 * Without a cache backend the endpoints answer 503 rather than run unlimited.
@@ -88,7 +97,7 @@ class GitHubIssuesControllerGuardGapsTest extends TestCase {
 	public function testACachelessInstanceIsRefused(): void {
 		$this->rateLimiter->method('isOperational')->willReturn(false);
 
-		$response = (new ReflectionMethod(GitHubIssuesController::class, 'enforceRateLimiterOperational'))->invoke($this->controller());
+		$response = (new ReflectionMethod(GitHubIssueSubmitter::class, 'enforceRateLimiterOperational'))->invoke($this->submitter());
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['error' => 'rate_limiter_unavailable'], $response->getData());

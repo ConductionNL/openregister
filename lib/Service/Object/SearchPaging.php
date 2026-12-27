@@ -33,9 +33,11 @@ final class SearchPaging {
 	/**
 	 * The limit, offset and page of a paginated search.
 	 *
-	 * `_limit=0` is valid for count- or facets-only requests; the limit is
-	 * clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force an
-	 * unbounded load. A page gives the offset and an offset gives the page.
+	 * The limit is clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force
+	 * an unbounded load. A count- or facets-only read sends `_limit=1`: on the
+	 * list endpoint `_limit=0` means UNLIMITED (QueryLimit; objects-crud spec
+	 * 'limit supports an explicit unlimited value') and returns every row.
+	 * A page gives the offset and an offset gives the page.
 	 *
 	 * @param array $query The search query
 	 *

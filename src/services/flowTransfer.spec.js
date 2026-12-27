@@ -6,10 +6,16 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { actionLabel, exportFilename, hasWork, versionOutcome } from './flowTransfer.js'
+import {
+	actionLabel,
+	exportFilename,
+	hasWork,
+	versionOutcome,
+} from './flowTransfer.js'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
 }))
 
 describe('flowTransfer helpers', () => {
@@ -27,9 +33,15 @@ describe('flowTransfer helpers', () => {
 	})
 
 	it('says which version a flow ends up on', () => {
-		expect(versionOutcome({ action: 'update', draft: 'existing', draftVersion: 3 })).toBe('Updates draft version 3.')
-		expect(versionOutcome({ action: 'update', draft: null })).toBe('Details updated. The version stays the same.')
-		expect(versionOutcome({ action: 'failed', message: 'refused' })).toBe('refused')
+		expect(
+			versionOutcome({ action: 'update', draft: 'existing', draftVersion: 3 }),
+		).toBe('Updates draft version 3.')
+		expect(versionOutcome({ action: 'update', draft: null })).toBe(
+			'Details updated. The version stays the same.',
+		)
+		expect(versionOutcome({ action: 'failed', message: 'refused' })).toBe(
+			'refused',
+		)
 		expect(versionOutcome({ action: 'unchanged' })).toBe('')
 	})
 

@@ -48,6 +48,8 @@
 #                               figure is always reported, and only gated when set)
 #   MAX_SCHEMA_SCANS default 5
 #   MAX_COMMITS default 1
+#   WARMUP      default 10 (discarded creates before the measured runs; see
+#                               the warm-up comment below for why not 2)
 #
 # The summary and verdict live in lib/summarise.awk (tested by
 # tests/perf/summarise.test.sh, which needs no instance).
@@ -68,6 +70,7 @@ FLOOR_BUDGET_MS="${FLOOR_BUDGET_MS:-50}"
 BUDGET_MS="${BUDGET_MS:-}"
 MAX_SCHEMA_SCANS="${MAX_SCHEMA_SCANS:-5}"
 MAX_COMMITS="${MAX_COMMITS:-1}"
+WARMUP="${WARMUP:-10}"
 
 RUNS=20
 REGISTER="larpingapp"
@@ -80,7 +83,7 @@ while getopts "n:r:s:p:h" opt; do
         r) REGISTER="$OPTARG" ;;
         s) SCHEMA="$OPTARG" ;;
         p) PAYLOAD="$OPTARG" ;;
-        h) sed -n '2,58p' "$0"; exit 0 ;;
+        h) sed -n '2,60p' "$0"; exit 0 ;;
         *) exit 2 ;;
     esac
 done
@@ -166,14 +169,22 @@ case "${NC_AUTH#*:}" in
 esac
 
 echo "[perf] endpoint : $ENDPOINT"
-echo "[perf] runs     : $RUNS (plus 2 warm-up, discarded)"
+echo "[perf] runs     : $RUNS (plus $WARMUP warm-up, discarded)"
 echo "[perf] budget   : p95 minus floor < ${FLOOR_BUDGET_MS}ms${BUDGET_MS:+, p95 <= ${BUDGET_MS}ms}, schema scans <= ${MAX_SCHEMA_SCANS}, commits <= ${MAX_COMMITS}"
 echo
 
 # Warm-up: a cold PHP worker repays opcache + every lazy cache, and this
 # harness measures the WARM path. Discarded, but reported so a pathological
 # cold cost is still visible.
-for i in 1 2; do
+#
+# Why 10 and not 2: CI serves with PHP_CLI_SERVER_WORKERS=4 right after the
+# install and seed, and two creates do not warm that instance. Over 40
+# completed object-write-budget runs (20-21 Dec 2026) the samples slower than
+# 180 ms sat in measured runs 1-8 sixteen times and in runs 9-30 six times
+# (mean 115-136 ms against 96-105 ms), so 2 of 30 cold samples set the p95 and
+# 6 of 40 runs failed on them. Re-scored with runs 1-8 as warm-up, the same
+# logs fail once (a run whose late samples were slow too).
+for i in $(seq 1 "$WARMUP"); do
     r="$(one_run "warm$i")" || exit 2
     echo "[perf] warm-up $i: $(echo "$r" | awk '{printf "%.3fs http=%s schema_scans=%d commits=%d", $1, $2, $3, $5}')"
 done

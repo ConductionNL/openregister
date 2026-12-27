@@ -214,7 +214,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemovingAnImportDeletesItsObjectsAndForgetsTheJob(): void {
-		$this->audit->method('objectUuidsByImportJobId')->with('job-1')->willReturn(['u1', 'u2']);
+		$this->audit->method('findByImportJobId')->with('job-1', 'create')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$deleted = [];
 		$this->objects->method('deleteObject')->willReturnCallback(
 			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use (&$deleted): bool {
@@ -235,7 +235,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUndeletableObjectKeepsTheJob(): void {
-		$this->audit->method('objectUuidsByImportJobId')->willReturn(['u1', 'u2']);
+		$this->audit->method('findByImportJobId')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$this->objects->expects($this->exactly(2))->method('deleteObject')
 			->willReturnOnConsecutiveCalls($this->throwException(new RuntimeException('locked')), true);
 		$this->jobs->expects($this->never())->method('forget');

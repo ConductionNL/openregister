@@ -136,6 +136,26 @@ final class WriteOnlyPathWalker {
 	}//end read()
 
 	/**
+	 * Carry the stored values of the omitted write-only paths into the payload. A path with nothing stored
+	 * is left alone: restoring it would invent a key that never existed.
+	 *
+	 * @param array            $prepared The prepared update payload.
+	 * @param OmittedWriteOnly $omitted  The raw stored object and the declared paths absent from the payload.
+	 *
+	 * @return array The payload with the omitted write-only values carried forward.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-an-omitted-writeonly-value-must-be-preserved-on-save
+	 */
+	public function restoreOmitted(array $prepared, OmittedWriteOnly $omitted): array {
+		$stored = $omitted->stored;
+		foreach (array_filter($omitted->paths, fn ($path): bool => $this->exists(path: $path, object: $stored)) as $path) {
+			$prepared = $this->restore(prepared: $prepared, stored: new WriteOnlyValue(path: $path, value: $this->read(path: $path, object: $stored)));
+		}
+
+		return $prepared;
+	}//end restoreOmitted()
+
+	/**
 	 * Write one stored write-only value back into the payload at its declared path.
 	 *
 	 * The mirror of strip()'s body walk, inverted: that one descends and unsets,

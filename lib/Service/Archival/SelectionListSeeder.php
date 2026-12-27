@@ -174,7 +174,7 @@ class SelectionListSeeder implements SelectionListSeedingInterface {
 	 * @param SeedRun              $run The register and schema, and the stored rows.
 	 * @param array<string, mixed> $row The row to write.
 	 *
-	 * @return string created, updated, unchanged, kept or failed.
+	 * @return 'created'|'updated'|'unchanged'|'kept'|'failed' The outcome.
 	 */
 	private function write(SeedRun $run, array $row): string {
 		$existing = ($run->stored[$this->keyOf(row: $row)] ?? null);

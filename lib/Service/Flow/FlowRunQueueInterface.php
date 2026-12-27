@@ -118,6 +118,18 @@ interface FlowRunQueueInterface {
 	public function retry(FlowRun $run, ?string $retriedBy = null): ?FlowRun;
 
 	/**
+	 * Cancel a queued or suspended run: stop it with who cancelled it, never resume it, and publish its end.
+	 *
+	 * @param FlowRun $run         The run.
+	 * @param string  $cancelledBy Who cancels it.
+	 *
+	 * @return FlowRun|null The stopped run, or null when it is running or finished.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun;
+
+	/**
 	 * Deliver the external signal a suspended run is waiting for.
 	 *
 	 * The missing half of {@see FlowSuspension}. That exception has always

@@ -38,7 +38,7 @@ final class Y07PlatformFilesPortsTest extends TestCase {
 		$this->assertStringContainsString(needle: 'FilesRegistrar::register(context: $context);', haystack: $application);
 
 		$files = (string) file_get_contents(filename: self::LIB . 'Files/FilesRegistrar.php');
-		$this->assertSame(expected: 1, actual: substr_count(haystack: $files, needle: 'FilesMapperRegistrar::register(context: $context);'));
+		$this->assertSame(expected: 1, actual: substr_count(haystack: $files, needle: '(new FilesMapperRegistrar())->register(context: $context);'));
 	}//end testFilesRegistersItsOwnMappers()
 
 	/**

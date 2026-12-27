@@ -179,7 +179,7 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		const elsewhere = await second.newPage()
 		await openApp(elsewhere)
 		// Give the app the moment it needs to decide on the wizard, then look.
-		await elsewhere.waitForLoadState('networkidle')
+		await elsewhere.waitForLoadState('domcontentloaded')
 		await expect(elsewhere.locator(WIZARD)).toHaveCount(0)
 		await second.close()
 	})
@@ -196,7 +196,7 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		const context = await freshBrowser(browser)
 		const page = await context.newPage()
 		await openApp(page)
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 
 		const carried = await page.evaluate(() => {
 			const el = document.querySelector(

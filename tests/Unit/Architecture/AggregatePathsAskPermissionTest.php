@@ -68,6 +68,7 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/Aggregation/NativeAggregationRequest.php' => 'carries the native request AggregationRunner builds after it asks; computes nothing',
 		'lib/Service/GraphQL/ListRequest.php' => 'reads the groupBy argument for ListAggregations, which goes through AggregationRunner; computes nothing',
 		'lib/Controller/ObjectsController.php' => 'delegates to ObjectService and FacetHandler',
+		'lib/Search/Service/Reporting/ReportMultiValueGroups.php' => 'reads only property types to word a report note; the section is counted through AggregationRunner, which asks',
 		'lib/Db/MagicMapper.php' => 'delegates to its handlers',
 		'lib/Db/MagicMapper/MagicTableLifecycleInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',
@@ -82,6 +83,8 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		// returns no value to anybody.
 		'lib/Db/MagicMapper/MagicTableIndexer.php' => 'creates indexes from property definitions, reads no value',
 		'lib/Db/MagicMapper/MagicIndexDeclarations.php' => 'decides MagicTableIndexer\'s indexes from property definitions, reads no value',
+		'lib/Db/MagicMapper/MagicIndexDescriber.php' => 'describes MagicTableIndexer\'s indexes from property flags, reads no value',
+		'lib/Db/MagicMapper/MagicIndexDropper.php' => 'drops MagicTableIndexer\'s indexes whose property flag is gone, reads no value',
 
 		// Counts duplicate `_uuid` values per object table for a repair step and
 		// an occ command, so the unique index can be added. A metadata column,

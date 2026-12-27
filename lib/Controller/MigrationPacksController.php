@@ -43,24 +43,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices;
 use OCA\OpenRegister\Db\MigrationPack;
-use OCA\OpenRegister\Exception\MigrationPackRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponderInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface;
-use OCA\OpenRegister\Service\MigrationPack\PackRevision;
-use OCA\OpenRegister\Service\MigrationPackServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * MigrationPacksController handles CRUD + JSON import/export for migration packs.
@@ -76,32 +70,18 @@ class MigrationPacksController extends Controller {
 	public const MAX_PREVIEW_ROWS = MigrationPackRequestReaderInterface::MAX_PREVIEW_ROWS;
 
 	/**
-	 * Business logic.
+	 * The controller's collaborators.
 	 *
-	 * @var MigrationPackServiceInterface
+	 * @var MigrationPacksControllerServices
 	 */
-	private readonly MigrationPackServiceInterface $service;
+	private readonly MigrationPacksControllerServices $services;
 
 	/**
-	 * Session, group manager and logger.
+	 * Runs the write and preview operations.
 	 *
-	 * @var ControllerSession
+	 * @var MigrationPackOperations
 	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * Reads definitions, uploads and preview input.
-	 *
-	 * @var MigrationPackRequestReaderInterface
-	 */
-	private readonly MigrationPackRequestReaderInterface $requestReader;
-
-	/**
-	 * Builds every error response.
-	 *
-	 * @var MigrationPackErrorResponderInterface
-	 */
-	private readonly MigrationPackErrorResponderInterface $errors;
+	private readonly MigrationPackOperations $operations;
 
 	/**
 	 * Constructor.
@@ -116,10 +96,8 @@ class MigrationPacksController extends Controller {
 		MigrationPacksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->service = $services->service;
-		$this->session = $services->session;
-		$this->requestReader = $services->requestReader;
-		$this->errors = $services->errors;
+		$this->services   = $services;
+		$this->operations = new MigrationPackOperations(services: $services);
 	}//end __construct()
 
 	/**
@@ -128,7 +106,7 @@ class MigrationPacksController extends Controller {
 	 * @return ?string
 	 */
 	private function resolveUserId(): ?string {
-		$user = $this->session->userSession->getUser();
+		$user = $this->services->session->userSession->getUser();
 		if ($user === null) {
 			return null;
 		}
@@ -145,14 +123,10 @@ class MigrationPacksController extends Controller {
 	 */
 	private function readablePack(int $id): MigrationPack|JSONResponse {
 		if ($this->resolveUserId() === null) {
-			return $this->errors->notAuthenticated();
+			return $this->services->errors->notAuthenticated();
 		}
 
-		try {
-			return $this->service->find(id: $id);
-		} catch (DoesNotExistException $e) {
-			return $this->errors->notFound();
-		}
+		return $this->operations->find(id: $id);
 	}//end readablePack()
 
 	/**
@@ -165,11 +139,11 @@ class MigrationPacksController extends Controller {
 	private function refuseNonAdmin(): ?JSONResponse {
 		$userId = $this->resolveUserId();
 		if ($userId === null) {
-			return $this->errors->notAuthenticated();
+			return $this->services->errors->notAuthenticated();
 		}
 
-		if ($this->session->groupManager->isAdmin($userId) === false) {
-			return $this->errors->adminRequired();
+		if ($this->services->session->groupManager->isAdmin($userId) === false) {
+			return $this->services->errors->adminRequired();
 		}
 
 		return null;
@@ -200,10 +174,10 @@ class MigrationPacksController extends Controller {
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		if ($this->resolveUserId() === null) {
-			return $this->errors->notAuthenticated();
+			return $this->services->errors->notAuthenticated();
 		}
 
-		$packs = $this->service->findAll();
+		$packs = $this->services->service->findAll();
 		$items = array_map(static fn ($pack) => $pack->jsonSerialize(), $packs);
 
 		return new JSONResponse(data: ['results' => $items, 'total' => count($items)]);
@@ -298,7 +272,7 @@ class MigrationPacksController extends Controller {
 		}
 
 		$userId = (string)$this->resolveUserId();
-		$result = $this->importedDefinition(userId: $userId);
+		$result = $this->operations->import(request: $this->request, userId: $userId);
 		if ($result instanceof JSONResponse) {
 			return $result;
 		}
@@ -307,24 +281,6 @@ class MigrationPacksController extends Controller {
 
 		return new JSONResponse(data: $result->pack->jsonSerialize(), statusCode: self::importStatus(result: $result));
 	}//end import()
-
-	/**
-	 * Import the uploaded definition; a refusal or failure is answered.
-	 *
-	 * @param string $userId Who imports it
-	 *
-	 * @return MigrationPackImportResult|JSONResponse The result, or the error answer
-	 */
-	private function importedDefinition(string $userId): MigrationPackImportResult|JSONResponse {
-		try {
-			$definition = $this->requestReader->uploadedDefinition(request: $this->request);
-			return $this->service->importDefinition(definition: $definition, ownerUid: $userId);
-		} catch (MigrationPackRefusedException $e) {
-			return $this->errors->refused(exception: $e);
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'import', exception: $e);
-		}
-	}//end importedDefinition()
 
 	/**
 	 * The status of an import: 201 for a pack created, 200 for one replaced.
@@ -367,7 +323,7 @@ class MigrationPacksController extends Controller {
 	private function logImport(MigrationPackImportResult $result, string $userId): void {
 		$outcome = self::importOutcome(result: $result);
 		$pack    = $result->pack;
-		$this->session->logger->info(
+		$this->services->session->logger->info(
 			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) imported by {userId}: {outcome}',
 			context: [
 				'packSlug' => $pack->getPackSlug(),
@@ -399,7 +355,7 @@ class MigrationPacksController extends Controller {
 		}
 
 		$userId = (string)$this->resolveUserId();
-		$pack   = $this->createdPack(userId: $userId);
+		$pack   = $this->operations->create(request: $this->request, userId: $userId);
 		if ($pack instanceof JSONResponse) {
 			return $pack;
 		}
@@ -408,24 +364,6 @@ class MigrationPacksController extends Controller {
 
 		return new JSONResponse(data: $pack->jsonSerialize(), statusCode: 201);
 	}//end create()
-
-	/**
-	 * Create a pack from the request's definition; a refusal or failure is answered.
-	 *
-	 * @param string $userId Who creates it
-	 *
-	 * @return MigrationPack|JSONResponse The pack, or the error answer
-	 */
-	private function createdPack(string $userId): MigrationPack|JSONResponse {
-		try {
-			$definition = $this->requestReader->definition(request: $this->request);
-			return $this->service->create(definition: $definition, ownerUid: $userId);
-		} catch (MigrationPackRefusedException $e) {
-			return $this->errors->refused(exception: $e);
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'create', exception: $e);
-		}
-	}//end createdPack()
 
 	/**
 	 * Record who updated or deleted which pack.
@@ -437,7 +375,7 @@ class MigrationPacksController extends Controller {
 	 * @return void
 	 */
 	private function logChanged(MigrationPack $pack, int $id, string $verb): void {
-		$this->session->logger->info(
+		$this->services->session->logger->info(
 			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) ' . $verb . ' by {userId}',
 			context: ['packSlug' => $pack->getPackSlug(), 'packId' => $id, 'userId' => $this->resolveUserId()]
 		);
@@ -452,7 +390,7 @@ class MigrationPacksController extends Controller {
 	 * @return void
 	 */
 	private function logCreated(MigrationPack $pack, string $userId): void {
-		$this->session->logger->info(
+		$this->services->session->logger->info(
 			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) created by {userId}',
 			context: [
 				'packSlug' => $pack->getPackSlug(),
@@ -487,8 +425,8 @@ class MigrationPacksController extends Controller {
 			return $refusal;
 		}
 
-		$id   = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
-		$pack = $this->revisedOrAnswered(id: $id);
+		$id   = $this->services->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$pack = $this->operations->revise(request: $this->request, id: $id);
 		if ($pack instanceof JSONResponse) {
 			return $pack;
 		}
@@ -497,45 +435,6 @@ class MigrationPacksController extends Controller {
 
 		return new JSONResponse(data: $pack->jsonSerialize());
 	}//end update()
-
-	/**
-	 * Revise a pack; a missing pack, a refusal or a failure is answered.
-	 *
-	 * @param int $id The pack
-	 *
-	 * @return MigrationPack|JSONResponse The revised pack, or the error answer
-	 */
-	private function revisedOrAnswered(int $id): MigrationPack|JSONResponse {
-		try {
-			return $this->revisedPack(id: $id);
-		} catch (DoesNotExistException $e) {
-			return $this->errors->notFound();
-		} catch (MigrationPackRefusedException $e) {
-			return $this->errors->refused(exception: $e);
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'update', exception: $e, context: ['id' => $id]);
-		}
-	}//end revisedOrAnswered()
-
-	/**
-	 * Revise a pack with the request's definition, guarded by the updated-at the caller last saw.
-	 *
-	 * @param int $id The pack
-	 *
-	 * @return MigrationPack The revised pack
-	 *
-	 * @throws DoesNotExistException When the pack does not exist
-	 * @throws MigrationPackRefusedException When the definition or the expected updated-at is refused
-	 */
-	private function revisedPack(int $id): MigrationPack {
-		$definition = $this->requestReader->definition(request: $this->request);
-		$expected   = $this->requestReader->expectedUpdatedAt(request: $this->request);
-
-		return $this->service->revise(
-			id: $id,
-			revision: new PackRevision(definition: $definition, expectedUpdatedAt: $expected?->getTimestamp())
-		);
-	}//end revisedPack()
 
 	/**
 	 * Delete a migration pack. Admin only. The pack row is always the one
@@ -556,8 +455,8 @@ class MigrationPacksController extends Controller {
 			return $refusal;
 		}
 
-		$id   = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
-		$pack = $this->deletedOrAnswered(id: $id);
+		$id   = $this->services->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$pack = $this->operations->delete(id: $id);
 		if ($pack instanceof JSONResponse) {
 			return $pack;
 		}
@@ -566,23 +465,6 @@ class MigrationPacksController extends Controller {
 
 		return new JSONResponse(data: null, statusCode: 204);
 	}//end destroy()
-
-	/**
-	 * Delete a pack; a missing pack or a failure is answered.
-	 *
-	 * @param int $id The pack
-	 *
-	 * @return MigrationPack|JSONResponse The deleted pack, or the error answer
-	 */
-	private function deletedOrAnswered(int $id): MigrationPack|JSONResponse {
-		try {
-			return $this->service->delete(id: $id);
-		} catch (DoesNotExistException $e) {
-			return $this->errors->notFound();
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'delete', exception: $e, context: ['id' => $id]);
-		}
-	}//end deletedOrAnswered()
 
 	/**
 	 * Map sample rows through an unsaved pack definition. Admin only.
@@ -606,15 +488,6 @@ class MigrationPacksController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			$input   = $this->requestReader->previewInput(request: $this->request);
-			$results = $this->service->previewRows(definition: $input['definition'], rows: $input['rows']);
-		} catch (MigrationPackRefusedException $e) {
-			return $this->errors->refused(exception: $e);
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'preview', exception: $e);
-		}
-
-		return new JSONResponse(data: ['rows' => $results]);
+		return $this->operations->preview(request: $this->request);
 	}//end preview()
 }//end class
