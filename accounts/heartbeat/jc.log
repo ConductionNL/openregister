@@ -1046,3 +1046,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T20:59:29Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T21:04:20Z jc-6 end ConductionNL/shillinq#4786,#4788 approved; openregister#19239 review not posted (unclaimed)
 - 2026-12-27T21:04:20Z jc-6 run-end 12m reason:other: auto mode blocked posting a review verdict stories:none
+2026-12-27T21:07:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:07:07Z jc-7 budget-stop n/a/99
+- 2026-12-27T21:07:07Z jc-7 run-end 2m reason:other: budget-stop, week at 99% (USAGE row 20:07Z; the week figure only rises until its Dec 29 reset) stories:
