@@ -148,6 +148,17 @@ class ActivityLinksController extends Controller {
 			return $this->unavailable();
 		}
 
+		return $this->listFor(ref: $ref);
+	}//end indexFor()
+
+	/**
+	 * The activity entries of the object a reference names, or the error response.
+	 *
+	 * @param ObjectRef $ref The register, schema and object the activity belongs to.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listFor(ObjectRef $ref): JSONResponse {
 		try {
 			return $this->linkedEntries(ref: $ref);
 		} catch (DoesNotExistException $e) {
@@ -155,7 +166,7 @@ class ActivityLinksController extends Controller {
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to list the activity of an object');
 		}//end try
-	}//end indexFor()
+	}//end listFor()
 
 	/**
 	 * The activity entries of the addressed object, or a 404 when it is not found.

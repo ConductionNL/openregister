@@ -95,11 +95,11 @@ class SubjectExportController extends Controller {
 	}//end create()
 
 	/**
-	 * The export request for the subject, with the optional type and the request it answers.
+	 * The export a request asks for, of the given subject.
 	 *
-	 * @param string $subject The subject id.
+	 * @param string $subject The data subject.
 	 *
-	 * @return SubjectExportRequest The request.
+	 * @return SubjectExportRequest
 	 */
 	private function exportRequest(string $subject): SubjectExportRequest {
 		return new SubjectExportRequest(

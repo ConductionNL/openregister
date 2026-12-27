@@ -93,9 +93,7 @@ final class NestedSaveTransaction {
 			return $save();
 		}
 
-		if ($this->isOpen() === false && $this->db->inTransaction() === false) {
-			$heal();
-		}
+		$this->healOutsideTransaction(db: $this->db, heal: $heal);
 
 		$this->db->beginTransaction();
 		(new AfterCommitQueue())->open();
@@ -115,4 +113,18 @@ final class NestedSaveTransaction {
 		(new AfterCommitQueue())->commit();
 		return $result;
 	}//end run()
+
+	/**
+	 * Heal the connection before the outermost save, when no transaction is open on it.
+	 *
+	 * @param IDBConnection $db   The connection.
+	 * @param callable      $heal Repairs the connection's state.
+	 *
+	 * @return void
+	 */
+	private function healOutsideTransaction(IDBConnection $db, callable $heal): void {
+		if ($this->isOpen() === false && $db->inTransaction() === false) {
+			$heal();
+		}
+	}//end healOutsideTransaction()
 }//end class

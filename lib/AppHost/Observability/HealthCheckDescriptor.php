@@ -147,18 +147,30 @@ final class HealthCheckDescriptor {
 			rule: ['allowed' => self::SEVERITIES, 'message' => 'Invalid severity "%s" for health check (allowed: %s).']
 		);
 
-		$id = $raw['id'] ?? $type . '_' . $index;
-		if (is_string($id) === false || $id === '') {
-			throw new ObservabilityValidationException('Health check id must be a non-empty string.');
-		}
-
 		return new self(
-			id: $id,
+			id: self::idOf(id: $raw['id'] ?? $type . '_' . $index),
 			type: $type,
 			severity: $severity,
 			target: self::targetOf(type: $type, raw: $raw)
 		);
 	}//end fromArray()
+
+	/**
+	 * A health check id, checked to be a non-empty string.
+	 *
+	 * @param mixed $id The declared id, or the generated default.
+	 *
+	 * @return string
+	 *
+	 * @throws ObservabilityValidationException When it is not a non-empty string.
+	 */
+	private static function idOf(mixed $id): string {
+		if (is_string($id) === false || $id === '') {
+			throw new ObservabilityValidationException('Health check id must be a non-empty string.');
+		}
+
+		return $id;
+	}//end idOf()
 
 	/**
 	 * What a check of this type looks at: an app, an app config key, or nothing.

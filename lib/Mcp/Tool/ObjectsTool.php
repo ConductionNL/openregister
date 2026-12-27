@@ -370,34 +370,29 @@ class ObjectsTool extends AbstractTool {
 	 * @psalm-return array{success: true, message: string, data: mixed}
 	 */
 	private function saveNew(array $scope, array $data): array {
-		$objectData = array_merge(
-			$data,
-			[
-				'@self' => [
-					'register' => $scope['register'],
-					'schema' => $scope['schema'],
-				],
-			]
-		);
+		$objectData = array_merge($data, ['@self' => ['register' => $scope['register'], 'schema' => $scope['schema']]]);
+		$target     = new ObjectFindTarget(register: (int)$scope['register'], schema: (int)$scope['schema']);
+		$object     = $this->objectService->saveObject(object: $objectData, options: new ObjectSaveOptions(target: $target));
 
-		$object = $this->objectService->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: (int)$scope['register'], schema: (int)$scope['schema'])
-			)
-		);
-
-		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
-			message: 'Object created successfully'
-		);
+		return $this->formatSuccess(data: self::savedObject(object: $object), message: 'Object created successfully');
 	}//end saveNew()
+
+	/**
+	 * The row a create or an update answers with: identity, place and data.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function savedObject(ObjectEntity $object): array {
+		return [
+			'id' => $object->getId(),
+			'uuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'data' => $object->getObject(),
+		];
+	}//end savedObject()
 
 	/**
 	 * Update an existing object
@@ -434,16 +429,7 @@ class ObjectsTool extends AbstractTool {
 			)
 		);
 
-		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
-			message: 'Object updated successfully'
-		);
+		return $this->formatSuccess(data: self::savedObject(object: $object), message: 'Object updated successfully');
 	}//end updateObject()
 
 	/**

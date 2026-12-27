@@ -78,24 +78,24 @@ class FileDisclosuresController extends Controller {
 			);
 		}
 
-		$disclosures = array_map(self::disclosureRow(...), $this->mapper->findByFileId(fileId: $fileId));
+		$disclosures = array_map(self::row(...), $this->mapper->findByFileId(fileId: $fileId));
 
 		return new JSONResponse(data: ['fileId' => $fileId, 'disclosures' => $disclosures]);
 	}//end index()
 
 	/**
-	 * One disclosure as the list answers it: the service, host, time and size.
+	 * One disclosure as the API answers it.
 	 *
-	 * @param TextDisclosure $disclosure The disclosure.
+	 * @param TextDisclosure $disclosure The recorded disclosure.
 	 *
-	 * @return array<string, mixed> The row.
+	 * @return array<string, mixed>
 	 */
-	private static function disclosureRow(TextDisclosure $disclosure): array {
+	private static function row(TextDisclosure $disclosure): array {
 		return [
 			'service' => $disclosure->getService(),
 			'host' => $disclosure->getHost(),
 			'at' => $disclosure->getDisclosedAt()->format(DATE_ATOM),
 			'bytes' => $disclosure->getBytes(),
 		];
-	}//end disclosureRow()
+	}//end row()
 }//end class
