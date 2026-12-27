@@ -41,6 +41,12 @@ const FIRST_READ_BUDGET_MS = 10.0;
 
 if (PHP_SAPI !== 'cli') {
     // Served by the web server: one measurement, as the web server's user, in a warm worker.
+    // It signs in whichever user the query names, so it answers only the machine it runs on.
+    if (in_array((string) ($_SERVER['REMOTE_ADDR'] ?? ''), ['127.0.0.1', '::1'], true) === false) {
+        http_response_code(403);
+        exit(0);
+    }
+
     header('Content-Type: application/json');
     echo json_encode(value: measureOnce(
         nextcloud: dirname((string) $_SERVER['SCRIPT_FILENAME']),
