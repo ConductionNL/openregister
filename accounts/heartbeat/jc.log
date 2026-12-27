@@ -903,3 +903,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T09:13:39Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T09:39:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:24:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:45:45Z jc-1 end ConductionNL/filinq#3255 PR #3279 logs an unresolved base UUID; ConductionNL/shillinq#4328 PR #4571 first slice, 35 detail pages as 12 templates; reviewed openregister#18600 and #18602 (approved)
+- 2026-12-27T09:45:45Z jc-1 run-end 30m reason:other: ladder exhausted after two stories and two reviews; the rest of the queue lost review claims or waits on Ruben stories:ConductionNL/filinq#3255,ConductionNL/shillinq#4328
