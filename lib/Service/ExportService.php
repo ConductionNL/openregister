@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
+use OCA\OpenRegister\Service\Export\PdfFieldAccess;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -636,8 +637,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
 			properties: $schema->getProperties(),
-			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
-			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
+			fields: new PdfFieldAccess(
+				readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
+				value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
+			)
 		);
 
 		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());

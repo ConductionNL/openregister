@@ -57,22 +57,21 @@ final class RecordPdfRows {
 	 * @param string                              $title      The heading: the record's name or id.
 	 * @param string|null                         $uuid       The record's id, the first row.
 	 * @param array<string, array<string, mixed>> $properties The schema's properties, in order.
-	 * @param callable(string): bool              $readable   Whether the user may read a field.
-	 * @param callable(string): (string|null)     $value      A field's value as text.
+	 * @param PdfFieldAccess                      $fields     Whether the user may read a field, and its value as text.
 	 *
 	 * @return RowsTable The rows, one per readable field.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
-	public function table(string $title, ?string $uuid, array $properties, callable $readable, callable $value): RowsTable {
+	public function table(string $title, ?string $uuid, array $properties, PdfFieldAccess $fields): RowsTable {
 		$rows = self::idRows(uuid: $uuid);
 		foreach ($properties as $name => $property) {
 			$name = (string) $name;
-			if ($this->isShown(name: $name, property: $property) === false || $readable($name) !== true) {
+			if ($this->isShown(name: $name, property: $property) === false || ($fields->readable)($name) !== true) {
 				continue;
 			}
 
-			$rows[] = ['field' => $this->label(name: $name, property: $property), 'value' => $value($name)];
+			$rows[] = ['field' => $this->label(name: $name, property: $property), 'value' => ($fields->value)($name)];
 		}
 
 		return new RowsTable(title: $title, columns: self::COLUMNS, rows: $rows);
