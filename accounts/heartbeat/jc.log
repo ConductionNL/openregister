@@ -971,3 +971,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T17:14:11Z jc-8 run-end 1m reason:other: budget-stop week 98% stories:
 - 2026-12-27T17:18:02Z jc-3 end ConductionNL/dossiq#10353 twelve marker slices (PRs 10621-10631, 10638); reviews approved: shillinq#4650 #4661 #4663, planninq#1829, launchpad#4906, opencatalogi#4022, buildiq#2715; filinq#3317 fixed (15 exclusions restored)
 - 2026-12-27T17:20:05Z jc-3 run-end 42m reason:story-done-next-taken stories:ConductionNL/dossiq#10353 (reviews also: planninq#1830)
+2026-12-27T17:24:26Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:25:51Z jc-1 budget-stop n/a/98
+- 2026-12-27T17:25:51Z jc-1 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:32:07Z jc-5 end ConductionNL/decidiq#3238 four coverage slices as PRs 3448-3451; fixed pipelinq#5693 red gate; 13 PRs reviewed and approved
+- 2026-12-27T17:32:07Z jc-5 run-end 37m reason:other: review queue kept refilling, stopped at the 45 minute budget stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#5681,ConductionNL/keepiq#2512
+2026-12-27T17:35:28Z jc-5 end more reviews after the first end line: portaliq#5639, shillinq#4679, shillinq#4680, launchpad#4910 approved
+- 2026-12-27T17:35:28Z jc-5 run-end 41m reason:other: 45 minute budget used, review queue still had open PRs stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#5681,ConductionNL/keepiq#2512 (supersedes the run-end line above)
+- 2026-12-27T17:35:38Z jc-2 budget-stop n/a/98
+- 2026-12-27T17:35:38Z jc-2 run-end 0m reason:other: budget-stop week 98% stories:none
