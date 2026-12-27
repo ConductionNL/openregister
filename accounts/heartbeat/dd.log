@@ -1523,3 +1523,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T13:54:22Z dd-1 run-end 40m reason:other: 45-minute run time used after two refactor slices and five reviews stories:ConductionNL/openregister#18804,ConductionNL/openregister#16982
 2026-12-27T13:54:30Z dd-1 note the run-end line above says the 45 minutes were used; it was 40m, ended with under 5 minutes left after the last review
 2026-12-27T13:56:35Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:03:28Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
