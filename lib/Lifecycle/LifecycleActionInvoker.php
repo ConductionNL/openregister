@@ -67,6 +67,20 @@ final class LifecycleActionInvoker {
 			return $action->execute($context->objectData, $context->previousData, $context->parameters, $context->actionName);
 		}
 
+		return $this->executeByForm(action: $action, context: $context);
+	}//end execute()
+
+	/**
+	 * Call the execute() an action declares without the interface, with the context object or the separate arguments its signature takes.
+	 *
+	 * @param LifecycleActionInterface $action  The action.
+	 * @param LifecycleActionContext   $context The call's context.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the action declares no execute().
+	 */
+	private function executeByForm(LifecycleActionInterface $action, LifecycleActionContext $context): array {
 		if (method_exists($action, 'execute') === false) {
 			throw new RuntimeException(sprintf('Lifecycle action %s declares no execute().', $action::class));
 		}
@@ -77,5 +91,5 @@ final class LifecycleActionInvoker {
 		}
 
 		return $execute($context->objectData, $context->previousData, $context->parameters, $context->actionName);
-	}//end execute()
+	}//end executeByForm()
 }//end class
