@@ -533,12 +533,7 @@ final class QueryParser {
 	private function groupGraphPattern(): array {
 		$this->tokens->expect(value: '{');
 		if ($this->tokens->accept(value: 'SELECT') === true) {
-			$aggregated = $this->aggregated;
-			$this->aggregated = false;
-			$query = $this->select();
-			$this->aggregated = $aggregated;
-			$this->tokens->expect(value: '}');
-			return $query['algebra'];
+			return $this->subquery();
 		}
 
 		$algebra = ['op' => 'bgp', 'triples' => []];
@@ -553,6 +548,21 @@ final class QueryParser {
 
 		return $algebra;
 	}//end groupGraphPattern()
+
+	/**
+	 * A subquery's algebra, its SELECT already taken; aggregates inside it do not group the outer query.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function subquery(): array {
+		$aggregated = $this->aggregated;
+		$this->aggregated = false;
+		$query = $this->select();
+		$this->aggregated = $aggregated;
+		$this->tokens->expect(value: '}');
+
+		return $query['algebra'];
+	}//end subquery()
 
 	/**
 	 * One element of a group: triples, OPTIONAL, MINUS, GRAPH, SERVICE, FILTER, BIND, VALUES or a union.
@@ -691,20 +701,41 @@ final class QueryParser {
 			return ['op' => 'values', 'vars' => [$variable], 'rows' => $rows];
 		}
 
+		$variables = $this->variableList();
+		return ['op' => 'values', 'vars' => $variables, 'rows' => $this->dataRows(width: count($variables))];
+	}//end dataBlock()
+
+	/**
+	 * `( ?a ?b ... )`.
+	 *
+	 * @return list<string>
+	 */
+	private function variableList(): array {
 		$this->tokens->expect(value: '(');
 		$variables = [];
 		while ($this->tokens->accept(value: ')') === false) {
 			$variables[] = $this->variableName();
 		}
 
+		return $variables;
+	}//end variableList()
+
+	/**
+	 * `{ ( value ... ) ... }`, each row as wide as the variable list.
+	 *
+	 * @param int $width The number of variables.
+	 *
+	 * @return list<list<array<string,mixed>|null>>
+	 */
+	private function dataRows(int $width): array {
 		$this->tokens->expect(value: '{');
 		$rows = [];
 		while ($this->tokens->accept(value: '}') === false) {
-			$rows[] = $this->dataRow(width: count($variables));
+			$rows[] = $this->dataRow(width: $width);
 		}
 
-		return ['op' => 'values', 'vars' => $variables, 'rows' => $rows];
-	}//end dataBlock()
+		return $rows;
+	}//end dataRows()
 
 	/**
 	 * One `( value ... )` row of a VALUES block.
@@ -973,6 +1004,15 @@ final class QueryParser {
 			}
 		}
 
+		return $this->membershipOperator();
+	}//end relationalOperator()
+
+	/**
+	 * Take IN or NOT IN.
+	 *
+	 * @return string|null `in`, `notin`, or null.
+	 */
+	private function membershipOperator(): ?string {
 		if ($this->tokens->accept(value: 'IN') === true) {
 			return 'in';
 		}
@@ -984,7 +1024,7 @@ final class QueryParser {
 		}
 
 		return null;
-	}//end relationalOperator()
+	}//end membershipOperator()
 
 	/**
 	 * `+` and `-` over multiplicative expressions.
@@ -1124,14 +1164,24 @@ final class QueryParser {
 
 		$aggregate = ['op' => 'aggregate', 'name' => $name, 'distinct' => $distinct, 'args' => $arguments];
 		if ($this->tokens->accept(value: ';') === true) {
-			$this->tokens->expect(value: 'SEPARATOR');
-			$this->tokens->expect(value: '=');
-			$aggregate['separator'] = $this->term()['value'];
+			$aggregate['separator'] = $this->separator();
 		}
 
 		$this->tokens->expect(value: ')');
 		return $aggregate;
 	}//end aggregate()
+
+	/**
+	 * `SEPARATOR = "x"` of a GROUP_CONCAT, its `;` already taken.
+	 *
+	 * @return string
+	 */
+	private function separator(): string {
+		$this->tokens->expect(value: 'SEPARATOR');
+		$this->tokens->expect(value: '=');
+
+		return $this->term()['value'];
+	}//end separator()
 
 	/**
 	 * `( expression, ... )`, possibly empty.
@@ -1239,15 +1289,25 @@ final class QueryParser {
 			throw $this->tokens->error(expected: 'IRI');
 		}
 
-		$prefix = substr($token->value, 0, (int) strpos($token->value, ':') + 1);
+		return ['type' => 'iri', 'value' => $this->expandedName(name: $token->value)];
+	}//end iri()
+
+	/**
+	 * A prefixed name as the IRI its declared prefix stands for; the name's token is taken.
+	 *
+	 * @param string $name The prefixed name.
+	 *
+	 * @return string
+	 */
+	private function expandedName(string $name): string {
+		$prefix = substr($name, 0, (int) strpos($name, ':') + 1);
 		if (isset($this->prefixes[$prefix]) === false) {
 			throw $this->tokens->error(expected: sprintf("a declared prefix ('%s' is not declared)", $prefix));
 		}
 
 		$this->tokens->next();
-		$local = stripslashes(substr($token->value, strlen($prefix)));
-		return ['type' => 'iri', 'value' => $this->prefixes[$prefix].$local];
-	}//end iri()
+		return $this->prefixes[$prefix].stripslashes(substr($name, strlen($prefix)));
+	}//end expandedName()
 
 	/**
 	 * The value of an IRI token.
