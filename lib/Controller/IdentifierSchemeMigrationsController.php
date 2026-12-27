@@ -95,16 +95,31 @@ class IdentifierSchemeMigrationsController extends Controller {
 
 		try {
 			$run = $this->migrations->start($this->migrationRequest(schemaId: $id));
-		} catch (IdentifierSchemeMigrationRunningException $e) {
-			return new JSONResponse(['error' => $e->getMessage(), 'running' => $e->getRunning()], Http::STATUS_CONFLICT);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (IdentifierSchemeMigrationRunningException | DoesNotExistException | InvalidArgumentException $e) {
+			return self::startRefusal(error: $e);
 		}
 
 		return new JSONResponse($run, Http::STATUS_ACCEPTED);
 	}//end create()
+
+	/**
+	 * The answer to a migration that could not start: 409 while one runs, 404 for an unknown schema, else 400.
+	 *
+	 * @param IdentifierSchemeMigrationRunningException|DoesNotExistException|InvalidArgumentException $error Why it did not start.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function startRefusal(IdentifierSchemeMigrationRunningException|DoesNotExistException|InvalidArgumentException $error): JSONResponse {
+		if ($error instanceof IdentifierSchemeMigrationRunningException) {
+			return new JSONResponse(['error' => $error->getMessage(), 'running' => $error->getRunning()], Http::STATUS_CONFLICT);
+		}
+
+		if ($error instanceof DoesNotExistException) {
+			return new JSONResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(['error' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+	}//end startRefusal()
 
 	/**
 	 * The migration the request asks for on one schema, started by the current user.
