@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Twig\TokenStream;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) MappingTemplateEscapes is a stateless rewrite of its argument.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 final class MappingLexer extends Lexer {
 
@@ -42,7 +42,7 @@ final class MappingLexer extends Lexer {
 	 *
 	 * @return TokenStream The tokens.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function tokenize(Source $source): TokenStream {

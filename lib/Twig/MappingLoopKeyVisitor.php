@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Twig\NodeVisitor\NodeVisitorInterface;
 /**
  * Renames the implicit loop key of every `for` loop.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 
@@ -67,7 +67,7 @@ final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 	 *
 	 * @inheritDoc
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function enterNode(Node $node, Environment $env): Node {
@@ -93,7 +93,7 @@ final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 	 *
 	 * @inheritDoc
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function leaveNode(Node $node, Environment $env): Node {
@@ -105,7 +105,7 @@ final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 	 *
 	 * @return int The priority.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getPriority(): int {

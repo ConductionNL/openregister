@@ -8,6 +8,7 @@
  */
 import RegisterDetail from './RegisterDetail.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s) => s,
 	translatePlural: (app, s) => s,

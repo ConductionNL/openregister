@@ -20,12 +20,14 @@ Schema definitions MUST support point coordinates, polygons, and base registrati
 - WHEN the admin adds a property `locatie` with type `geo:point`
 - THEN the property MUST accept values in GeoJSON Point format: `{"type": "Point", "coordinates": [5.1214, 52.0907]}`
 - AND the coordinates MUST use WGS84 (EPSG:4326) by default
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testAPointAcceptsWgs84LongitudeFirstAndRejectsOutOfRangeValues (phpunit)
 
 #### Scenario: Define a polygon property
 - GIVEN a schema `gebieden`
 - WHEN the admin adds a property `grenzen` with type `geo:polygon`
 - THEN the property MUST accept GeoJSON Polygon format
 - AND the polygon MUST be validated for closure (first and last coordinate match)
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testAPolygonTakesAnOuterRingAndHolesAndNamesTheUnclosedRing (phpunit)
 
 #### Scenario: Define a BAG address reference
 - GIVEN a schema `vergunningen`
@@ -116,6 +118,7 @@ Schema definitions MUST support geospatial property types for storing coordinate
 - **AND** longitude MUST be the first element (per RFC 7946) and MUST be between -180 and 180
 - **AND** latitude MUST be the second element and MUST be between -90 and 90
 - **AND** invalid coordinates (e.g., `[999, 999]`) MUST be rejected with a 422 validation error
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testAPointAcceptsWgs84LongitudeFirstAndRejectsOutOfRangeValues (phpunit)
 
 #### Scenario: Define a polygon property with closure validation
 - **GIVEN** a schema `gebieden` is being configured
@@ -124,6 +127,7 @@ Schema definitions MUST support geospatial property types for storing coordinate
 - **AND** each ring MUST contain at least 4 coordinate positions
 - **AND** the first and last coordinate of each ring MUST be identical (closure validation)
 - **AND** a polygon with an unclosed ring MUST be rejected with a 422 error indicating which ring is unclosed
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testAPolygonTakesAnOuterRingAndHolesAndNamesTheUnclosedRing (phpunit)
 
 #### Scenario: Define a multipolygon property for complex boundaries
 - **GIVEN** a schema `gemeentegrenzen` requires storing municipalities that consist of multiple disconnected areas (e.g., islands)
@@ -131,12 +135,14 @@ Schema definitions MUST support geospatial property types for storing coordinate
 - **THEN** the property MUST accept GeoJSON MultiPolygon format
 - **AND** each constituent polygon MUST be individually validated for closure
 - **AND** the system MUST store and return all polygons as a single GeoJSON MultiPolygon feature
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testAMultiPolygonIsOneValueWhoseMembersAreEachValidated (phpunit)
 
 #### Scenario: Define a linestring property for routes
 - **GIVEN** a schema `wegwerkzaamheden` tracks road works
 - **WHEN** the admin adds a property `traject` with type `geo:linestring`
 - **THEN** the property MUST accept GeoJSON LineString format
 - **AND** the linestring MUST contain at least 2 coordinate positions
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testALineStringNeedsAtLeastTwoPositions (phpunit)
 
 #### Scenario: Define a BAG address reference property
 - **GIVEN** a schema `vergunningen` needs to reference official Dutch addresses

@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * findByUuid(), findDue(), findAwaitingConsent(), findSuspendedByCorrelationKey(), countRunsForFlow(), touch() and writeSubjects().
  *
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
  * @uses   \OCA\OpenRegister\Db\FlowRun
  */
 final class FlowRunMapperResumeAndCountTest extends TestCase {

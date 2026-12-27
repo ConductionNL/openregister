@@ -158,7 +158,7 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 *
 	 * @return mixed The same value.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function structured(mixed $value): mixed {
 		return $value;

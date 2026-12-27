@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Throwable;
 /**
  * Answers 202 with the run id, or the answer the trigger declares after advancing the run inline.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 final class FlowWebhookAnswers {
 
@@ -53,7 +53,7 @@ final class FlowWebhookAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function respond(array $config, FlowRun $run): JSONResponse {
 		$response = FlowWebhookResponse::declared(config: $config);
@@ -71,7 +71,7 @@ final class FlowWebhookAnswers {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public static function accepted(FlowRun $run): JSONResponse {
 		return new JSONResponse(['runId' => (string)$run->getUuid()], Http::STATUS_ACCEPTED);

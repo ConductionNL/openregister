@@ -557,6 +557,7 @@ the answer SHALL be 422 with the validation errors.
 - **GIVEN** schema `contract` made `einddatum` required after version 1.0.1, which has no `einddatum`
 - **WHEN** the editor reverts to 1.0.1
 - **THEN** the answer is 422 naming `einddatum`, and the record is unchanged
+- @e2e exclude covered by tests/Unit/Controller/RevertControllerTest.php::testRevertReturns422WhenRestoredDataFailsTheSchema and tests/Unit/Service/Object/RevertHandlerWriteGuardsTest.php::testAVersionWithoutANowRequiredFieldIsNotRestored (phpunit)
 
 ### Requirement: A refused revert answers a fixed sentence
 

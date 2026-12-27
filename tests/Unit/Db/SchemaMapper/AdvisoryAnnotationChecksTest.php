@@ -58,6 +58,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule
  * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

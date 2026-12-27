@@ -89,6 +89,8 @@
 			<template #tab-integrations>
 				<!-- Credential providers other apps declare: review, approve, reject, revoke -->
 				<DeclaredCredentialProviders />
+				<!-- Schema providers users import schemas from, with the nightly update check -->
+				<SchemaProviders />
 				<!-- Federated configuration sharing: sources, trusted keys, publish/install groups -->
 				<FederatedTrustConfiguration />
 				<!-- Export keys of the encrypted instance set: create, rotate, delete -->
@@ -139,6 +141,7 @@ import RbacConfiguration from './sections/RbacConfiguration.vue'
 import ReadEventVisibilityConfiguration from './sections/ReadEventVisibilityConfiguration.vue'
 import RegisterDescriptors from './sections/RegisterDescriptors.vue'
 import RetentionConfiguration from './sections/RetentionConfiguration.vue'
+import SchemaProviders from './sections/SchemaProviders.vue'
 import SearchConfiguration from './sections/SearchConfiguration.vue'
 import StatisticsOverview from './sections/StatisticsOverview.vue'
 import TranslationConfiguration from './sections/TranslationConfiguration.vue'
@@ -187,6 +190,7 @@ export default {
 		ExportKeysConfiguration,
 		FederatedTrustConfiguration,
 		DeclaredCredentialProviders,
+		SchemaProviders,
 		IntegrationRegistry,
 		Dialogs,
 	},

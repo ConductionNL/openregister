@@ -156,8 +156,8 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 
 	public function testANewStateMovesTheStoredObjectOffTheEdgesFirst(): void {
 		$move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$move->expects($this->once())->method('moveOffTheEdges')
-			->with('obj-1', 'closed', 'openregister', 'Imported by flow flow-9, run run-3.')
+		$move->expects($this->once())->method('moveOffTheEdgesWith')
+			->with('obj-1', ['toState' => 'closed', 'app' => 'openregister', 'reason' => 'Imported by flow flow-9, run run-3.', 'with' => []])
 			->willReturn(new ObjectEntity());
 
 		$this->import(move: $move)->beforeUpdate(
@@ -168,7 +168,9 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 
 	public function testTheDefaultStateFieldIsStatusAndAMissingRunReadsAsAQuestionMark(): void {
 		$move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$move->expects($this->once())->method('moveOffTheEdges')->with('obj-1', 'closed', 'openregister', 'Imported by flow ?, run ?.')->willReturn(new ObjectEntity());
+		$move->expects($this->once())->method('moveOffTheEdgesWith')
+			->with('obj-1', ['toState' => 'closed', 'app' => 'openregister', 'reason' => 'Imported by flow ?, run ?.', 'with' => []])
+			->willReturn(new ObjectEntity());
 		$plan          = $this->plan(['x-openregister-lifecycle' => []]);
 		$plan->context = [];
 
@@ -177,7 +179,7 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 
 	public function testNoMoveWithoutALifecycleAMatchOrAChangedState(): void {
 		$move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$move->expects($this->never())->method('moveOffTheEdges');
+		$move->expects($this->never())->method('moveOffTheEdgesWith');
 		$import    = $this->import(move: $move);
 		$lifecycle = ['x-openregister-lifecycle' => ['field' => 'status']];
 
@@ -186,6 +188,29 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 		$import->beforeUpdate($this->plan($lifecycle), $this->item(['status' => 'open'], $this->stored('open')));
 		$import->beforeUpdate($this->plan($lifecycle), $this->item(['status' => '  '], $this->stored('open')));
 		$import->beforeUpdate($this->plan($lifecycle), $this->item(['status' => 3], $this->stored('open')));
+	}
+
+	/**
+	 * An import that also changes the fields the lifecycle's edges are picked by (the case type, the
+	 * variant, the pinned template) moves them with the state, so the new state is judged by the
+	 * new type's edges.
+	 *
+	 * @return void
+	 */
+	public function testTheFieldsThatPickTheEdgesMoveWithTheState(): void {
+		$move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
+		$move->expects($this->once())->method('moveOffTheEdgesWith')
+			->with('obj-1', ['toState' => 'new-type-first', 'app' => 'openregister', 'reason' => 'Imported by flow flow-9, run run-3.', 'with' => ['caseType' => 'type-b', 'template' => 'tpl-b']])
+			->willReturn(new ObjectEntity());
+		$lifecycle = ['x-openregister-lifecycle' => [
+			'field' => 'status',
+			'edges' => ['schema' => 'workflowTemplate', 'pin' => 'template', 'match' => ['caseType' => 'caseType', 'variant' => 'variant'], 'list' => 'transitions'],
+		]];
+
+		$this->import(move: $move)->beforeUpdate(
+			$this->plan($lifecycle),
+			$this->item(['status' => 'new-type-first', 'caseType' => 'type-b', 'template' => 'tpl-b', 'title' => 'unrelated'], $this->stored('open'))
+		);
 	}
 
 	public function testANewStateWithoutAMoverIsRefused(): void {
