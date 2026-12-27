@@ -367,9 +367,7 @@ class ChangeGateListener implements IEventListener {
 	 */
 	private function hold(HeldChange $change): void {
 		$write    = $change->write;
-		$event    = $write->event;
 		$chainKey = $change->chainKey;
-		$changes  = $change->changes;
 		$base     = ($write->stored ?? self::reservedBase(written: $write->written));
 		$open     = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $chainKey);
 		if ($open !== null) {
@@ -379,15 +377,35 @@ class ChangeGateListener implements IEventListener {
 
 		$template = $this->chainTemplate(object: $write->written, chainKey: $chainKey);
 		if ($template === false) {
-			$this->refuseMisconfigured(event: $event, chainKey: $chainKey);
+			$this->refuseMisconfigured(event: $write->event, chainKey: $chainKey);
 			return;
 		}
 
-		$submitter = (string)$this->userSession->getUser()?->getUID();
-		$key       = $this->nextKey(objectUuid: (string)$base->getUuid());
+		$key = $this->nextKey(objectUuid: (string)$base->getUuid());
+		$this->queuePendingChange(change: $change, base: $base, key: $key, template: $template);
 
-		// The held write throws out of the save and its transaction rolls back;
-		// the pending change and its approval tasks are written once it has.
+		$write->event->setErrors(self::pendingAnswer(key: $key, objectUuid: (string)$base->getUuid(), chainKey: $chainKey));
+		$write->event->stopPropagation();
+
+	}//end hold()
+
+	/**
+	 * Write the pending change, and start its approval when the chain has a template, once the held write has settled.
+	 *
+	 * The held write throws out of the save and its transaction rolls back;
+	 * the pending change and its approval tasks are written once it has.
+	 *
+	 * @param HeldChange        $change   The held write.
+	 * @param ObjectEntity      $base     The record the change applies to.
+	 * @param string            $key      The pending change's key.
+	 * @param array<mixed>|null $template The chain's approval template, or null for none.
+	 *
+	 * @return void
+	 */
+	private function queuePendingChange(HeldChange $change, ObjectEntity $base, string $key, ?array $template): void {
+		$chainKey  = $change->chainKey;
+		$changes   = $change->changes;
+		$submitter = (string)$this->userSession->getUser()?->getUID();
 		(new AfterCommitQueue())->afterSettle(
 			function () use ($base, $key, $chainKey, $changes, $submitter, $template): void {
 				$this->drafts->createDraftVersion(object: $base, new: new NewDraft(key: $key, name: $chainKey, changes: $changes, actor: $submitter));
@@ -396,11 +414,7 @@ class ChangeGateListener implements IEventListener {
 				}
 			}
 		);
-
-		$event->setErrors(self::pendingAnswer(key: $key, objectUuid: (string)$base->getUuid(), chainKey: $chainKey));
-		$event->stopPropagation();
-
-	}//end hold()
+	}//end queuePendingChange()
 
 	/**
 	 * Refuse a gated write while a pending change of the same chain is still open on the record (409).
