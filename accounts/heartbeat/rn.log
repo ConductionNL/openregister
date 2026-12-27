@@ -500,6 +500,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T14:23:13Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:27:33Z rn-4 end ConductionNL/pipelinq#5604 slice ticket-call-screen, PR pipelinq#6190
 - 2026-12-27T14:27:33Z rn-4 run-end 40m reason:other: review queue empty; two coverage slices done (pipelinq#6187, #6190), rest of the ladder claimed by sibling workers stories:ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5604,ConductionNL/shillinq#4608,ConductionNL/shillinq#4611
+- 2026-12-27T14:37:09Z rn-6 run-end 27m reason:other: coverage slices pushed (dossiq#10603, 41 test files), portaliq#5317 conflict fixed and handed back; every other review in the queue was already claimed stories:ConductionNL/dossiq#10354,ConductionNL/portaliq#5317
+- 2026-12-27T14:30:19Z rn-4 run-end 36m reason:other: review queue empty again after 23 reviews in total (22 approved, 1 fixed), two coverage slices (pipelinq#6187, #6190); supersedes the run-end line above stories:ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5604,ConductionNL/shillinq#4608,ConductionNL/shillinq#4611
 - 2026-12-27T14:30:19Z rn-4 run-end 36m reason:other: review queue empty again after 23 reviews in total (22 approved, 1 fixed), two coverage slices (pipelinq#6187, #6190); supersedes the run-end line above stories:ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5604,ConductionNL/shillinq#4608,ConductionNL/shillinq#4611
 - 2026-12-27T14:37:09Z rn-6 run-end 27m reason:other: coverage slices pushed (dossiq#10603, 41 test files), portaliq#5317 conflict fixed and handed back; every other review in the queue was already claimed stories:ConductionNL/dossiq#10354,ConductionNL/portaliq#5317
 - 2026-12-27T14:30:19Z rn-4 run-end 36m reason:other: review queue empty again after 23 reviews in total (22 approved, 1 fixed), two coverage slices (pipelinq#6187, #6190); supersedes the run-end line above stories:ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5604,ConductionNL/shillinq#4608,ConductionNL/shillinq#4611
@@ -508,3 +510,12 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T14:40:13Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:48:13Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:52:54Z rn-3 end ConductionNL/stackiq#3284 PR #3292 fixes phpcs+psalm on the promotion; pipelinq#5957 measured done and released
+- 2026-12-27T14:52:54Z rn-3 run-end 17m reason:other: ladder had no review or own-PR work, coverage stories saturated stories:ConductionNL/stackiq#3284
+2026-12-27T14:55:08Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:00:25Z rn-8 end ConductionNL/shillinq#4383 postDirect books through the booking journal (shillinq#4617, ready for review); openregister#16963 six complexity slices (#18898 #18901 #18904 #18907 #18910 #18912, CapacityPolicyTest and a TypeMapperHandler test added); openregister#16979 measured, next hub is MagicSearchHandler; reviewed and approved openregister#18882
+- 2026-12-27T15:00:25Z rn-8 run-end 37m reason:other: run time used, queue empty apart from two conflicts other workers held stories:ConductionNL/shillinq#4383,ConductionNL/openregister#16963,ConductionNL/openregister#16979
+2026-12-27T15:04:35Z rn-8 followup accepted dd-5 fix on openregister#18904; fixed three-parameter helpers on #18901 #18907 #18910 (unit rule now passes against origin/feature/refactoring), each needs a fresh review; lesson hydra#957
+2026-12-27T15:06:30Z rn-4 end reviews: openregister#18404 FIXED (conflict), hermiq#2808/#2810/#2811/#2812 and pipelinq#6195/#6196 APPROVE
+- 2026-12-27T15:06:30Z rn-4 run-end 40m reason:other: context and tool time spent on the review queue stories:none
