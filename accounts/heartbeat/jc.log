@@ -836,3 +836,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:31:52Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:36:42Z jc-1 end ConductionNL/openregister#18100,#18095 approved two refactor PRs
+- 2026-12-27T07:36:42Z jc-1 run-end 10m reason:reviews-claimed-by-others stories:ConductionNL/openregister#18100,ConductionNL/openregister#18095
+2026-12-27T07:38:40Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
