@@ -66,8 +66,7 @@ final class ShapeGraph {
 	 * @throws InvalidArgumentException When a slice has an unknown format or does not parse.
 	 */
 	public static function fromSlices(array $slices): self {
-		$graph  = new Graph();
-		$hashes = [];
+		$graph = new Graph();
 		foreach (array_values($slices) as $index => $slice) {
 			$body   = (string)($slice['body'] ?? '');
 			$format = (self::FORMATS[strtolower((string)($slice['format'] ?? 'turtle'))] ?? null);
@@ -81,9 +80,21 @@ final class ShapeGraph {
 				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' does not parse: '.$failure->getMessage(), previous: $failure);
 			}
 
-			$hashes[] = hash('sha256', $body);
 		}
 
-		return new self(graph: $graph, fingerprint: hash('sha256', implode("\n", $hashes)));
+		return new self(graph: $graph, fingerprint: self::fingerprintOf(slices: $slices));
 	}//end fromSlices()
+
+	/**
+	 * The sha256 over the slice bodies, in order, without parsing them.
+	 *
+	 * @param array<int, array<string, mixed>> $slices The `shapes` entries.
+	 *
+	 * @return string
+	 */
+	public static function fingerprintOf(array $slices): string {
+		$hashes = array_map(static fn (array $slice): string => hash('sha256', (string)($slice['body'] ?? '')), array_values($slices));
+
+		return hash('sha256', implode("\n", $hashes));
+	}//end fingerprintOf()
 }//end class
