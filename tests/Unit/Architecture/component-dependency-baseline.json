@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -189,10 +189,6 @@
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableTarget.php",
   "lib/Controller/AgentsController.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/ArchivalController.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Controller/CalendarEventsController.php -> lib/Service/CalendarEventKey.php",
-  "lib/Controller/CalendarEventsController.php -> lib/Service/CalendarLinkServiceInterface.php",
-  "lib/Controller/CalendarEventsController.php -> lib/Service/CalendarPickerWindow.php",
-  "lib/Controller/CalendarEventsController.php -> lib/Service/LinkTarget.php",
   "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/TrimmedRequestParam.php",
   "lib/Controller/ChatController.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/ChatStreamController.php -> lib/Controller/Support/ChatStreamControllerServices.php",
@@ -216,7 +212,6 @@
   "lib/Controller/Support/AgentsControllerServices.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/Support/ArchivalMappers.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/Support/AuditObjectLogPages.php -> lib/Controller/Support/ResultWindow.php",
-  "lib/Controller/Support/CalendarEventsControllerServices.php -> lib/Service/CalendarLinkServiceInterface.php",
   "lib/Controller/Support/CalendarEventsControllerServices.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/ChatMappers.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/Support/ConnectionReporting.php -> lib/Service/Connection/ConnectionReporterInterface.php",
