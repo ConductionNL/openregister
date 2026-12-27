@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
