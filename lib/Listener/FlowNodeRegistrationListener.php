@@ -84,21 +84,24 @@ class FlowNodeRegistrationListener implements IEventListener {
 			return;
 		}
 
-		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
-		if ($this->code !== null) {
-			$nodes[] = $this->code;
-		}
-
-		if ($this->writeFile !== null) {
-			$nodes[] = $this->writeFile;
-		}
-
-		if ($this->mcpClient !== null) {
-			$nodes[] = $this->mcpClient;
-		}
-		foreach ($nodes as $node) {
+		foreach ($this->builtInNodes() as $node) {
 			$event->registerNode(node: $node);
 		}
-
 	}//end handle()
+
+	/**
+	 * Every built-in node, in registration order: the core, action and boundary nodes, then each optional step that is bound.
+	 *
+	 * @return list<\OCA\OpenRegister\Service\Flow\IFlowNode> The nodes.
+	 */
+	private function builtInNodes(): array {
+		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
+		foreach ([$this->code, $this->writeFile, $this->mcpClient] as $optional) {
+			if ($optional !== null) {
+				$nodes[] = $optional;
+			}
+		}
+
+		return $nodes;
+	}//end builtInNodes()
 }//end class
