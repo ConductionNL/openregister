@@ -58,7 +58,7 @@ class IdentityGuardListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param UniqueConstraintEvaluatorInterface $evaluator Reads the schema's identity.
-	 * @param SchemaMapperInterface              $schemas   Resolves the schema an object belongs to.
+	 * @param SchemaMapperInterface $schemas Resolves the schema an object belongs to.
 	 */
 	public function __construct(
 		private readonly UniqueConstraintEvaluatorInterface $evaluator,
@@ -81,30 +81,52 @@ class IdentityGuardListener implements IEventListener {
 			return;
 		}
 
-		$old = $event->getOldObject();
-		$new = $event->getNewObject();
-		if ($old === null || $new->isSoftDeleted() === true) {
-			return;
-		}
-
-		$changed = $this->changedProperty(old: $old, new: $new);
+		$changed = $this->changedIdentity(event: $event);
 		if ($changed === null) {
 			return;
 		}
 
-		$event->setErrors(
-			[
-				'code' => self::ERROR_CODE,
-				'message' => sprintf(
-					'The identity property %s cannot change once the object exists; it is changed only by a schema migration.',
-					$changed['property']
-				),
-				'property' => $changed['property'],
-				'constraint' => $changed['constraint'],
-			]
-		);
+		$event->setErrors(self::refusal(changed: $changed));
 		$event->stopPropagation();
 	}//end handle()
+
+	/**
+	 * The identity property the update changes, or null when there is nothing to judge.
+	 *
+	 * A create (no old object) and a soft delete change no identity.
+	 *
+	 * @param ObjectUpdatingEvent $event The update.
+	 *
+	 * @return array{property:string,constraint:string}|null The changed property and its constraint.
+	 */
+	private function changedIdentity(ObjectUpdatingEvent $event): ?array {
+		$old = $event->getOldObject();
+		$new = $event->getNewObject();
+		if ($old === null || $new->isSoftDeleted() === true) {
+			return null;
+		}
+
+		return $this->changedProperty(old: $old, new: $new);
+	}//end changedIdentity()
+
+	/**
+	 * The error that refuses a change to an identity property.
+	 *
+	 * @param array{property: string, constraint: string} $changed The property that changed and the constraint it belongs to.
+	 *
+	 * @return array<string, mixed> The error.
+	 */
+	private static function refusal(array $changed): array {
+		return [
+			'code' => self::ERROR_CODE,
+			'message' => sprintf(
+				'The identity property %s cannot change once the object exists; it is changed only by a schema migration.',
+				$changed['property']
+			),
+			'property' => $changed['property'],
+			'constraint' => $changed['constraint'],
+		];
+	}//end refusal()
 
 	/**
 	 * Whether an event is an object update the guard judges: not while a schema migration rewrites identities.
@@ -172,7 +194,7 @@ class IdentityGuardListener implements IEventListener {
 	 * A stored value that is absent or empty may be filled in. Scalars compare
 	 * as text, so `363` and `"363"` are the same key.
 	 *
-	 * @param mixed $stored  The stored value.
+	 * @param mixed $stored The stored value.
 	 * @param mixed $written The written value.
 	 *
 	 * @return bool True when a stored value would change.
