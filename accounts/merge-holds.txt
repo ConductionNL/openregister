@@ -1,47 +1,106 @@
-# PRs the pool merge held at 2026-12-27T08:01:16Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-27T08:54:44Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2356 new red: exporter-e2e lint-check;
 buildiq#2358 new red: exporter-e2e lint-check;
 buildiq#2359 new red: exporter-e2e lint-check;
+decidiq#3068 new red: E2E Tests (Playwright) Integration Tests (Newman) Vue Quality (eslint) lint-check;
 decidiq#3218 not mergeable (CONFLICTING)
 decidiq#3317 not mergeable (CONFLICTING)
 decidiq#3323 not mergeable (CONFLICTING)
 decidiq#3324 not mergeable (CONFLICTING)
+decidiq#3329 merge refused (unknown): gh: Pull Request has merge conflicts (HTTP 405) 
+decidiq#3338 not mergeable (CONFLICTING)
+decidiq#3352 not mergeable (CONFLICTING)
+decidiq#3384 not mergeable (CONFLICTING)
+decidiq#3401 not mergeable (CONFLICTING)
 dossiq#10170 new red: Install packages on a clean instance;
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
 dossiq#10506 not mergeable (CONFLICTING)
 dossiq#10511 not mergeable (CONFLICTING)
-dossiq#10526 merge refused (clean): gh: Merge already in progress (HTTP 405) 
 dossiq#10530 not mergeable (CONFLICTING)
-dossiq#10531 merge refused (clean): gh: Merge already in progress (HTTP 405) 
+dossiq#10532 not mergeable (CONFLICTING)
+dossiq#10555 not mergeable (CONFLICTING)
 dossiq#10556 not mergeable (CONFLICTING)
 dossiq#10557 not mergeable (CONFLICTING)
+dossiq#10569 not mergeable (CONFLICTING)
+dossiq#10572 not mergeable (CONFLICTING)
+dossiq#10581 not mergeable (CONFLICTING)
+hermiq#2331 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) REUSE compliance Security (composer);
 hermiq#2335 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2336 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+hermiq#2553 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+hermiq#2617 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite) Security (composer);
 hermiq#2733 not mergeable (CONFLICTING)
 integriq#4808 new red: E2E Tests (Playwright, shard 1 of 2) E2E Tests (Playwright, shard 2 of 2) Hydra Gates (axe) Integration Tests (Newman) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mariadb, install only) PHPUnit (PHP 8.4, NC stable35, pgsql);
 integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 launchpad#4756 not mergeable (CONFLICTING)
 launchpad#4839 not mergeable (CONFLICTING)
-launchpad#4844 not mergeable (CONFLICTING)
 launchpad#4849 not mergeable (CONFLICTING)
 launchpad#4850 not mergeable (CONFLICTING)
 launchpad#4851 not mergeable (CONFLICTING)
 launchpad#4852 not mergeable (CONFLICTING)
 launchpad#4854 not mergeable (CONFLICTING)
 launchpad#4856 not mergeable (CONFLICTING)
+learniq#3529 new red: Security (composer);
 learniq#3531 new red: Security (composer);
 learniq#3532 new red: Security (composer);
+learniq#3534 new red: Security (composer);
 learniq#3535 new red: Security (composer);
 openregister#16482 not mergeable (CONFLICTING)
-openregister#16515 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16517 new red: Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
+openregister#16499 not mergeable (CONFLICTING)
+openregister#16505 not mergeable (CONFLICTING)
 openregister#16556 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
 openregister#16570 not mergeable (CONFLICTING)
+openregister#16595 not mergeable (CONFLICTING)
+openregister#16614 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
 openregister#16619 not mergeable (CONFLICTING)
 openregister#16624 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
 openregister#16638 not mergeable (CONFLICTING)
 openregister#16649 not mergeable (CONFLICTING)
-openregister#16846 new red: Frontend Coverage Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16842 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#16870 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#16871 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#16894 not mergeable (CONFLICTING)
+openregister#16905 new red: Hydra Gates Newman API Test Suite;
+openregister#16913 not mergeable (CONFLICTING)
+openregister#16938 not mergeable (CONFLICTING)
+openregister#17055 new red: Newman API Test Suite;
+openregister#17057 new red: Frontend Coverage Newman API Test Suite;
+openregister#17073 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#17081 not mergeable (CONFLICTING)
+openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#17218 not mergeable (CONFLICTING)
+openregister#17222 not mergeable (CONFLICTING)
+openregister#17321 not mergeable (CONFLICTING)
+openregister#17366 not mergeable (CONFLICTING)
+openregister#17371 not mergeable (CONFLICTING)
+openregister#17405 new red: Hydra Gates;
+openregister#17443 new red: Newman API Test Suite;
+openregister#17444 new red: Hydra Gates;
+openregister#17449 new red: Newman API Test Suite;
+openregister#17451 new red: Newman API Test Suite;
+openregister#17456 new red: Newman API Test Suite;
+openregister#17486 not mergeable (CONFLICTING)
+openregister#17493 not mergeable (CONFLICTING)
+openregister#17529 not mergeable (CONFLICTING)
+openregister#17533 new red: Newman API Test Suite;
+openregister#17585 new red: Newman API Test Suite;
+openregister#17602 not mergeable (CONFLICTING)
+openregister#17640 new red: Newman API Test Suite;
+openregister#17641 new red: Newman API Test Suite;
+openregister#17645 new red: Newman API Test Suite;
+openregister#17675 new red: Newman API Test Suite;
+openregister#17676 new red: Newman API Test Suite;
+openregister#17677 new red: Newman API Test Suite;
+openregister#17678 new red: Newman API Test Suite;
+openregister#17679 new red: Newman API Test Suite;
+openregister#17700 new red: Newman API Test Suite;
+openregister#17704 not mergeable (CONFLICTING)
+openregister#17817 not mergeable (CONFLICTING)
+openregister#17831 not mergeable (CONFLICTING)
+openregister#17859 not mergeable (CONFLICTING)
+openregister#17909 new red: Hydra Gates;
+openregister#17926 new red: Newman API Test Suite;
+openregister#17998 new red: Newman API Test Suite;
