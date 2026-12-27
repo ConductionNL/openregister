@@ -22,3 +22,4 @@
 - 2026-12-27T08:35:14Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T09:18:16Z dd-4 end reviews: APPROVE ConductionNL/openregister#18128 #18155 #18163 #18290 #18299 #18367 (each with its unit tests run locally); own PR #17984 approved and accepted, waiting for the merge round
 - 2026-12-27T09:18:16Z dd-4 run-end 44m reason:other: run time used on the review queue (six reviews; claims on about 25 other PRs were lost to sibling reviewers) stories:none
+- 2026-12-27T09:35:13Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

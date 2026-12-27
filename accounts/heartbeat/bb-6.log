@@ -18,3 +18,8 @@
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:40:58Z bb-6 end ConductionNL/portaliq#5104 cost per month widget and billing address on PR #5514, shillinq#4558; zip of a year still open
 - 2026-12-27T06:40:58Z bb-6 run-end 28m reason:other: zip of a year needs a shell blob-download API and a shillinq file endpoint, too big to start safely in the time left; progress pushed, claim kept stories:ConductionNL/portaliq#5104
+- 2026-12-27T09:17:53Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:31:36Z bb-6 end ConductionNL/portaliq#5269 question posted (app switches need a write path decision), claim released
+- 2026-12-27T09:31:36Z bb-6 end ConductionNL/openregister#17037 slice: ObjecttypeSelection unit test, PR #18604 into feature/test-coverage
+- 2026-12-27T09:31:36Z bb-6 run-end 15m reason:other: auto mode refused posting an APPROVE review on decidiq#3269 (review unclaimed); no further reviews attempted stories:ConductionNL/portaliq#5269,ConductionNL/versioniq#1207,ConductionNL/openregister#17037
