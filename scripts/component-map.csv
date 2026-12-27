@@ -3580,6 +3580,7 @@ Service/Rbac/HierarchyAnnotationValidator.php,170,Service,Service,Service/Rbac/H
 Service/Rbac/HierarchyDescender.php,244,Service,Access,Access/Service/Rbac/HierarchyDescender.php,0,87,Core
 Service/Rbac/HierarchyGrantExpander.php,206,Service,Access,Access/Service/Rbac/HierarchyGrantExpander.php,0,109,Core
 Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/InheritedGrantLister.php,0,,Core
+Service/Rbac/MatrixRowFindings.php,92,Service,Access,Access/Service/Rbac/MatrixRowFindings.php,0,,Core
 Service/Rbac/MatrixRowWhere.php,70,Service,Access,Access/Service/Rbac/MatrixRowWhere.php,0,,Core
 Service/Rbac/MatrixRowsFromApps.php,109,Service,Access,Access/Service/Rbac/MatrixRowsFromApps.php,0,,Core
 Service/Rbac/MemberOfResolver.php,185,Service,Access,Access/Service/Rbac/MemberOfResolver.php,1,,Core
