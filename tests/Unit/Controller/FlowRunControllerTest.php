@@ -184,6 +184,11 @@ class FlowRunControllerTest extends TestCase {
 		);
 	}//end params()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-is-strictly-scoped-to-one-organisation
+	 */
 	public function testActiveWithNoResolvableOrganisationReturnsNothing(): void {
 		$this->params([]);
 		$this->activeOrganisation(null);
@@ -198,6 +203,11 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(0, $body['total']);
 	}//end testActiveWithNoResolvableOrganisationReturnsNothing()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-is-strictly-scoped-to-one-organisation
+	 */
 	public function testActiveScopesToTheCallersOrganisation(): void {
 		$this->params([]);
 		$this->activeOrganisation('org-a');
@@ -387,6 +397,11 @@ class FlowRunControllerTest extends TestCase {
 		}
 	}//end testBothReadsShareOneRowShapeAndNeverCarryTheMarkingItemsOrLog()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-returns-a-bounded-list-and-an-honest-total
+	 */
 	public function testActiveSummarisesEachRunWithItsFlowNameAndStep(): void {
 		$this->params(['limit' => 5]);
 		$this->activeOrganisation('org-a');
@@ -419,6 +434,12 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(42, $body['total']);
 	}//end testActiveSummarisesEachRunWithItsFlowNameAndStep()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-live-run-row-identifies-its-flow-by-name
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-live-run-row-says-where-the-run-currently-is
+	 */
 	public function testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves(): void {
 		$this->params([]);
 		$this->activeOrganisation('org-a');
@@ -439,6 +460,11 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertNull($row['step']);
 	}//end testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-returns-a-bounded-list-and-an-honest-total
+	 */
 	public function testActiveCapsTheRequestedLimit(): void {
 		$this->params(['limit' => 5000]);
 		$this->activeOrganisation('org-a');
@@ -462,6 +488,8 @@ class FlowRunControllerTest extends TestCase {
 	 * scoped one that happens to match everything return the same rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-run-history-surface-is-unchanged
 	 */
 	public function testTheHistoryReadIsScopedToTheCaller(): void {
 		$this->params([]);
