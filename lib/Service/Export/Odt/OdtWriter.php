@@ -233,7 +233,22 @@ class OdtWriter implements OdtWriterInterface {
 			$cellStyles['OR_TH'] = $houseStyle->headBackground;
 		}
 
-		$xml = '<office:automatic-styles>' . self::TABLE_STYLE;
+		return '<office:automatic-styles>' . self::TABLE_STYLE
+			. $this->paragraphStylesXml(paragraphStyles: $paragraphStyles, houseStyle: $houseStyle)
+			. self::cellStylesXml(cellStyles: $cellStyles)
+			. '</office:automatic-styles>';
+	}//end contentStyles()
+
+	/**
+	 * The paragraph styles, each in the house style's body or heading font.
+	 *
+	 * @param array<string, array{0: string, 1: string}> $paragraphStyles Paragraph and text properties per style name.
+	 * @param OdtHouseStyle|null                         $houseStyle      The house style, or null.
+	 *
+	 * @return string
+	 */
+	private function paragraphStylesXml(array $paragraphStyles, ?OdtHouseStyle $houseStyle): string {
+		$xml = '';
 		foreach ($paragraphStyles as $name => [$paragraph, $text]) {
 			$role = OdtFont::ROLE_BODY;
 			if (in_array($name, self::HEADING_STYLES, true) === true) {
@@ -245,6 +260,18 @@ class OdtWriter implements OdtWriterInterface {
 				. $this->fontName(houseStyle: $houseStyle, role: $role) . '" ' . $text . '/></style:style>';
 		}
 
+		return $xml;
+	}//end paragraphStylesXml()
+
+	/**
+	 * The table-cell styles, filled when a style names a background.
+	 *
+	 * @param array<string, string> $cellStyles Background colour per style name, empty for none.
+	 *
+	 * @return string
+	 */
+	private static function cellStylesXml(array $cellStyles): string {
+		$xml = '';
 		foreach ($cellStyles as $name => $background) {
 			$fill = '';
 			if ($background !== '') {
@@ -255,8 +282,8 @@ class OdtWriter implements OdtWriterInterface {
 				. '<style:table-cell-properties' . $fill . ' fo:border="0.25pt solid #cccccc" fo:padding="0.1cm"/></style:style>';
 		}
 
-		return $xml . '</office:automatic-styles>';
-	}//end contentStyles()
+		return $xml;
+	}//end cellStylesXml()
 
 	/**
 	 * The styles part: default font, A4 page layout and the page-number footer.
