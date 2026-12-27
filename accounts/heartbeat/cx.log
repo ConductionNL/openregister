@@ -1273,3 +1273,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T21:16:39Z cx-8 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:25:54Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:01:15Z cx-1 end ConductionNL/openregister#16965 13 parameter-list slices as PRs into feature/refactoring: #19276 #19278 #19288 #19292 #19293 #19295 #19297 #19299 #19300 #19301 #19304 #19306 #19307
+- 2026-12-27T22:01:15Z cx-1 run-end 37m reason:other: next slice (SchemaDeletionStores, 11 construction sites, needs a second change) does not fit; progress on the story stories:ConductionNL/openregister#16965
