@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\PortalPropertyRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Middleware\PortalPropertyMiddleware;
+use OCA\OpenRegister\Middleware\Support\PortalRouteValues;
 use OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -46,6 +47,7 @@ use RuntimeException;
  */
 #[CoversClass(PortalPropertyMiddleware::class)]
 #[UsesClass(PortalPropertyPolicy::class)]
+#[UsesClass(PortalRouteValues::class)]
 #[UsesClass(PortalPropertyRefusedException::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -121,7 +123,11 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new PortalPropertyMiddleware(request: $request, schemas: $schemas, container: $this->container, policy: new PortalPropertyPolicy());
+		return new PortalPropertyMiddleware(
+			request: $request,
+			route: new PortalRouteValues(request: $request, schemas: $schemas, container: $this->container),
+			policy: new PortalPropertyPolicy()
+		);
 	}//end middleware()
 
 	/**

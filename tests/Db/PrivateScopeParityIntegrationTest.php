@@ -50,6 +50,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
@@ -1363,7 +1364,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 			$entity->setAuthorization($authorization);
 		}
 
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$stored = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		if ($authorization === null) {
 			return;

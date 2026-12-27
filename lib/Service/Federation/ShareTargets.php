@@ -107,7 +107,7 @@ class ShareTargets {
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
-	public function registerSchemas(FederatedShareInterface $share): ?array {
+	public function registerSchemas(FederatedShareInterface $share): array|null {
 		$register = $this->register(share: $share);
 		if ($register === null) {
 			return null;
@@ -115,7 +115,7 @@ class ShareTargets {
 
 		$schemas = [];
 		foreach ($register->getSchemas() as $schemaRef) {
-			if (is_int($schemaRef) === false && is_string($schemaRef) === false) {
+			if (self::isSchemaRef(value: $schemaRef) === false) {
 				return null;
 			}
 
@@ -128,6 +128,19 @@ class ShareTargets {
 
 		return $schemas;
 	}//end registerSchemas()
+
+	/**
+	 * Whether a register's schema entry is a reference: an id or a slug.
+	 *
+	 * @param mixed $value The entry.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true int|string $value
+	 */
+	private static function isSchemaRef(mixed $value): bool {
+		return is_int($value) === true || is_string($value) === true;
+	}//end isSchemaRef()
 
 	/**
 	 * Whether the caller's own read reaches the one object an object-scope share names.
