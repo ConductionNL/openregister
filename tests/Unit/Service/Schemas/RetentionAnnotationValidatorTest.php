@@ -95,11 +95,28 @@ class RetentionAnnotationValidatorTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage("x-openregister-retention: inheritAppraisalFrom names 'title', which does not reference other objects.");
 
-		(new ArchivalDeclarationRefusals(logger: new NullLogger()))->checkRetention($schema);
+		(new ArchivalDeclarationRefusals(logger: new NullLogger(), retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator()))->checkRetention($schema);
+	}
+
+	public function testTheSchemaSaveAsksTheRetentionPort(): void {
+		$port = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RetentionAnnotationCheckInterface::class);
+		$port->expects($this->once())
+			->method('validate')
+			->with(['inheritAppraisalFrom' => ['subjects']], self::PROPERTIES)
+			->willReturn(['refused by the port']);
+
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+		$schema->setConfiguration(['x-openregister-retention' => ['inheritAppraisalFrom' => ['subjects']]]);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('refused by the port');
+
+		(new ArchivalDeclarationRefusals(logger: new NullLogger(), retentionCheck: $port))->checkRetention($schema);
 	}
 
 	public function testTheSchemaSaveAcceptsASoundOrAbsentDeclaration(): void {
-		$refusals = new ArchivalDeclarationRefusals(logger: new NullLogger());
+		$refusals = new ArchivalDeclarationRefusals(logger: new NullLogger(), retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator());
 		$schema   = new Schema();
 		$schema->setProperties(self::PROPERTIES);
 		$refusals->checkRetention($schema);

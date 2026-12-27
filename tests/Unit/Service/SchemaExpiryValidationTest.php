@@ -64,7 +64,7 @@ final class SchemaExpiryValidationTest extends TestCase {
 	 * @return ArchivalDeclarationRefusals
 	 */
 	private function refusals(): ArchivalDeclarationRefusals {
-		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class));
+		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class), retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator());
 	}//end refusals()
 
 	/**

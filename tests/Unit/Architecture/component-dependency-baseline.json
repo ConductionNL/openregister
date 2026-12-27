@@ -261,7 +261,6 @@
   "lib/Db/ProcessesMapperBindings.php -> lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/ProcessesMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/RunObjectLockMapper.php -> lib/Db/RunObjectLockMapperInterface.php",
-  "lib/Db/SchemaMapper/ArchivalDeclarationRefusals.php -> lib/Service/Schemas/RetentionAnnotationValidator.php",
   "lib/Db/SchemaMapper/CalculationAnnotationCheck.php -> lib/Service/Calculation/CalculationDeclarationException.php",
   "lib/Db/SchemaMapper/ProcessDeclarationRefusals.php -> lib/Service/BulkJob/ReversibilityDeclarationException.php",
   "lib/Db/SchemaMapper/ProcessDeclarationRefusals.php -> lib/Service/Decision/ReviewDeclarationException.php",

@@ -81,7 +81,7 @@ class AnonymisationProfileSaveTest extends TestCase {
 	 * @return ArchivalDeclarationRefusals
 	 */
 	private function refusals(): ArchivalDeclarationRefusals {
-		return new ArchivalDeclarationRefusals(logger: new NullLogger());
+		return new ArchivalDeclarationRefusals(logger: new NullLogger(), retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator());
 	}//end refusals()
 
 	/**
@@ -138,7 +138,7 @@ class AnonymisationProfileSaveTest extends TestCase {
 	 */
 	public function testTheArchivalSlotOfTheSaveRunsTheCheck(): void {
 		$event = new SchemaDeclarationChecksEvent();
-		(new ArchivalDeclarationChecksListener(logger: new NullLogger()))->handle(event: $event);
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator()))->handle(event: $event);
 
 		$archival = array_values(
 			array_filter(

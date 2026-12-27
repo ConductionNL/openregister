@@ -74,7 +74,7 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	private function listener(string $which): IEventListener {
 		$logger = $this->createMock(LoggerInterface::class);
 		return match ($which) {
-			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger),
+			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger, retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator()),
 			'reference-card' => new ReferenceCardDeclarationCheckListener(),
 			'unique-hint'    => new UniqueHintDeclarationCheckListener(),
 			'mcp'            => new McpDeclarationChecksListener(),

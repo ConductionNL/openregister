@@ -144,7 +144,7 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	public static function listeners(LoggerInterface $logger, ContainerInterface $container): array {
 		return [
 			new SchemaDeclarationChecksListener(logger: $logger, container: $container),
-			new ArchivalDeclarationChecksListener(logger: $logger),
+			new ArchivalDeclarationChecksListener(logger: $logger, retentionCheck: new \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator()),
 			new HandoffDeclarationChecksListener(),
 			new NotificationDeclarationCheckListener(logger: $logger),
 			new McpDeclarationChecksListener(),
