@@ -59,10 +59,10 @@ class DeploymentPreviewRefusalsForTest extends TestCase
         $draftService = $this->createMock(ConfigurationDraftService::class);
         $draftService->method('draftsIn')->willReturn($drafts);
         $store = $this->createMock(ConfigurationValueStore::class);
-        $store->method('read')->willReturnCallback(
-            static fn(string $layer, ?string $ref, string $key): ConfigurationSnapshot => match ($key) {
-                'rbac'  => new ConfigurationSnapshot(new ConfigurationAddress($layer, null, $key), ['enabled' => true], true, new ConfigurationProvenance('dep-1', 'admin')),
-                default => ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $ref, $key)),
+        $store->method('readAt')->willReturnCallback(
+            static fn (ConfigurationAddress $address): ConfigurationSnapshot => match ($address->configKey) {
+                'rbac'  => new ConfigurationSnapshot(new ConfigurationAddress($address->layer, null, $address->configKey), ['enabled' => true], true, new ConfigurationProvenance('dep-1', 'admin')),
+                default => ConfigurationSnapshot::absent($address),
             }
         );
         return new DeploymentPreviewService($draftService, $store, new ConfigurationKeyRegistry());

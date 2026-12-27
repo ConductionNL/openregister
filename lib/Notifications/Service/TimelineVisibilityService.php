@@ -205,7 +205,11 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 */
 	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			return $this->platform->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
+			return $this->platform->schemaMapper->find(
+				id: (string)$object->getSchema(),
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[TimelineVisibilityService] Schema for object ' . (string)$object->getUuid()

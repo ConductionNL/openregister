@@ -92,7 +92,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -155,7 +155,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-fail",
                 1,
                 2,
@@ -197,7 +197,7 @@
                 "1"
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -304,7 +304,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -367,7 +367,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -628,7 +628,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -741,7 +741,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -854,7 +854,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -974,7 +974,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1037,7 +1037,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1150,7 +1150,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -1255,7 +1255,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1364,7 +1364,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1427,7 +1427,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,

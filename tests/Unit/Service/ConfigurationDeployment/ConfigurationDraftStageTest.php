@@ -67,8 +67,9 @@ final class ConfigurationDraftStageTest extends TestCase {
 		);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			function (string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			function (ConfigurationAddress $address): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				$this->calls[] = 'store.read:' . $layer . '/' . var_export($layerRef, true) . '/' . $configKey;
 				return new ConfigurationSnapshot(new ConfigurationAddress($layer, $layerRef, $configKey), ['enabled' => true], true);
 			}

@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\FacetWeekRelabelInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering;
 use OCA\OpenRegister\Service\Flow\Timer\RecordTypeCalendars;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,7 +49,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingCalendarService $calendars Resolves a calendar by slug, or the instance calendar.
+	 * @param WorkingCalendarServiceInterface $calendars Resolves a calendar by slug, or the instance calendar.
 	 * @param LoggerInterface        $logger    Notes a calendar that cannot be resolved.
 	 *
 	 * @return void
@@ -57,7 +57,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function __construct(
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
