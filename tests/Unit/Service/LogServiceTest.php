@@ -2,6 +2,8 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -73,7 +75,7 @@ class LogServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$this->objectEntityMapper->method('findInTable')->willReturn($object);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->auditTrailMapper->method('findTrail')->willReturn(['log1', 'log2']);
@@ -88,7 +90,7 @@ class LogServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$this->objectEntityMapper->method('findInTable')->willReturn($object);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
@@ -148,8 +150,8 @@ class LogServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->objectEntityMapper->expects($this->never())->method('findAcrossAllSources');
 		$this->objectEntityMapper->expects($this->once())
-			->method('findInRegisterSchemaTable')
-			->with('hello-world', $register, $schema, false, false, true)
+			->method('findInTable')
+			->with(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: 'hello-world', includeDeleted: true), false, false)
 			->willReturn($object);
 		$this->auditTrailMapper->method('findTrail')->willReturn(['log1']);
 
@@ -159,7 +161,7 @@ class LogServiceTest extends TestCase {
 	public function testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound(): void {
 		$this->registerMapper->method('find')->willReturn($this->createRegister(1));
 		$this->schemaMapper->method('find')->willReturn($this->createSchema(2));
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')
+		$this->objectEntityMapper->method('findInTable')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('not in this register and schema'));
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
 
@@ -170,7 +172,7 @@ class LogServiceTest extends TestCase {
 	public function testGetLogsPropagatesAnAmbiguousSlug(): void {
 		$this->registerMapper->method('find')->willReturn($this->createRegister(1));
 		$this->schemaMapper->method('find')->willReturn($this->createSchema(2));
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')
+		$this->objectEntityMapper->method('findInTable')
 			->willThrowException(new \OCP\AppFramework\Db\MultipleObjectsReturnedException('two objects hold "dubbel"'));
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
 
@@ -186,9 +188,9 @@ class LogServiceTest extends TestCase {
 		$schema = $this->createSchema(2);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturnCallback(
-			function (string $id, $reg, $sch, bool $rbac, bool $multi, bool $includeDeleted) use ($live) {
-				if ($includeDeleted === true) {
+		$this->objectEntityMapper->method('findInTable')->willReturnCallback(
+			function (RegisterSchema $table, MagicIdentifierFind $find) use ($live) {
+				if ($find->includeDeleted === true) {
 					throw new \OCP\AppFramework\Db\MultipleObjectsReturnedException('a deleted and a live object hold "dubbel"');
 				}
 
@@ -203,9 +205,9 @@ class LogServiceTest extends TestCase {
 	public function testGetLogsStaysAmbiguousWhenNoHolderIsLive(): void {
 		$this->registerMapper->method('find')->willReturn($this->createRegister(1));
 		$this->schemaMapper->method('find')->willReturn($this->createSchema(2));
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturnCallback(
-			function (string $id, $reg, $sch, bool $rbac, bool $multi, bool $includeDeleted) {
-				if ($includeDeleted === true) {
+		$this->objectEntityMapper->method('findInTable')->willReturnCallback(
+			function (RegisterSchema $table, MagicIdentifierFind $find) {
+				if ($find->includeDeleted === true) {
 					throw new \OCP\AppFramework\Db\MultipleObjectsReturnedException('two deleted objects hold "dubbel"');
 				}
 
@@ -223,7 +225,7 @@ class LogServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$this->objectEntityMapper->method('findInTable')->willReturn($object);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->auditTrailMapper->method('findTrail')->willReturn(['a', 'b', 'c']);
@@ -238,7 +240,7 @@ class LogServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$this->objectEntityMapper->method('findInTable')->willReturn($object);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->auditTrailMapper->method('findTrail')->willReturn([]);
@@ -262,7 +264,7 @@ class LogServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$this->objectEntityMapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$this->objectEntityMapper->method('findInTable')->willReturn($object);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 

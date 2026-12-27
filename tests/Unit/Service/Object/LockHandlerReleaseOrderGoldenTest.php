@@ -38,6 +38,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Golden order of a lock release.
@@ -144,9 +146,9 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 				return ['object' => $object, 'register' => $this->register, 'schema' => $this->schema];
 			}
 		);
-		$this->magic->method('unlockObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, ?Register $register=null, ?Schema $schema=null, ?string $runUuid=null, bool $break=false): ObjectEntity {
-				$this->events[] = 'unlock-write:' . json_encode([$register === $this->register, $schema === $this->schema, $runUuid, $break]);
+		$this->magic->method('unlockIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity {
+				$this->events[] = 'unlock-write:' . json_encode([$table->register === $this->register, $table->schema === $this->schema, $unlock->runUuid, $unlock->break]);
 				$after = new ObjectEntity();
 				$after->setUuid(self::OBJ . '-after');
 				return $after;
@@ -223,7 +225,7 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 
 	public function testAnUnknownIdentifierReleasesTheAdvisoryLock(): void {
 		$this->magic->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('none'));
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertTrue($this->handler()->unlock(
 			request: new UnlockRequest(identifier: 'pending-key', advisory: false, runUuid: null, break: false)

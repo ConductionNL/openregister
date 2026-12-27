@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Schema;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -82,14 +83,28 @@ class UniqueUuidIndex {
 		}
 
 		foreach ($this->schema->getTable($fullName)->getIndexes() as $index) {
-			$columns = array_map('strtolower', $index->getColumns());
-			if ($columns === ['_uuid'] && ($index->isUnique() === true || $index->isPrimary() === true)) {
+			if (self::guardsTheUuid(index: $index) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isUnique()
+
+	/**
+	 * Whether an index is unique or primary on exactly the `_uuid` column, in any letter case.
+	 *
+	 * @param Index $index The index.
+	 *
+	 * @return bool
+	 */
+	private static function guardsTheUuid(Index $index): bool {
+		if (array_map('strtolower', $index->getColumns()) !== ['_uuid']) {
+			return false;
+		}
+
+		return $index->isUnique() === true || $index->isPrimary() === true;
+	}//end guardsTheUuid()
 
 	/**
 	 * The uuids more than one row of the table carries, with their row count.

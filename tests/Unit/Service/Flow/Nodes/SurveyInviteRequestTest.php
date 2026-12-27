@@ -19,12 +19,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SurveyInviteRequest on its own.
  */
 #[CoversClass(SurveyInviteRequest::class)]
+#[UsesClass(FlowNodeCall::class)]
 class SurveyInviteRequestTest extends TestCase {
 
 	/**

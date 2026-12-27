@@ -47,7 +47,12 @@ final class PlainQueryMatch {
 	 */
 	public function admits(array $filters, array $data): bool {
 		foreach ($filters as $property => $wanted) {
-			if ($this->meets(property: (string)$property, wanted: self::plainValues(wanted: $wanted), data: $data) === false) {
+			// A property starting with `_` is a query option, such as `_ids` or `_search`, not a plain condition.
+			if (str_starts_with((string)$property, '_') === true) {
+				return false;
+			}
+
+			if (self::meets(wanted: self::plainValues(wanted: $wanted), given: ($data[(string)$property] ?? null)) === false) {
 				return false;
 			}
 		}
@@ -56,17 +61,15 @@ final class PlainQueryMatch {
 	}//end admits()
 
 	/**
-	 * Whether the payload sets the property to one of the values.
+	 * Whether the payload's value is one of the plain values.
 	 *
-	 * @param string                    $property The condition's property.
-	 * @param array<int, scalar>|null   $wanted   The plain values, or null for a condition that is not plain.
-	 * @param array<string, mixed>      $data     The payload.
+	 * @param array<int, scalar>|null $wanted The plain values, or null for a condition that is not plain.
+	 * @param mixed                   $given  The payload's value for the condition's property.
 	 *
 	 * @return bool
 	 */
-	private function meets(string $property, ?array $wanted, array $data): bool {
-		$given = ($data[$property] ?? null);
-		if ($wanted === null || str_starts_with($property, '_') === true || is_scalar($given) === false) {
+	private static function meets(?array $wanted, mixed $given): bool {
+		if ($wanted === null || is_scalar($given) === false) {
 			return false;
 		}
 

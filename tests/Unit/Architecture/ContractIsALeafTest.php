@@ -234,6 +234,10 @@ class ContractIsALeafTest extends TestCase {
 			return true;
 		}
 
+		if ($this->isMappedAsKernel(class: $class) === true) {
+			return true;
+		}
+
 		if (preg_match('/^OCA\\\\OpenRegister\\\\Db\\\\(\w+)$/', $class, $match) !== 1) {
 			return false;
 		}
@@ -243,4 +247,36 @@ class ContractIsALeafTest extends TestCase {
 		return is_file($path) === true
 			&& preg_match('/\bextends\s+Entity\b/', (string)file_get_contents($path)) === 1;
 	}//end isKernelType()
+
+	/**
+	 * Whether the component map files a class under the Kernel component.
+	 *
+	 * @param string $class Fully qualified class name.
+	 *
+	 * @return bool
+	 */
+	private function isMappedAsKernel(string $class): bool {
+		$prefix = 'OCA\\OpenRegister\\';
+		if (str_starts_with($class, $prefix) === false) {
+			return false;
+		}
+
+		$file   = str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+		$handle = fopen(self::LIB . '/../scripts/component-map.csv', 'r');
+		if ($handle === false) {
+			return false;
+		}
+
+		$kernel = false;
+		while (($row = fgetcsv($handle, 0, ',', '"', '')) !== false) {
+			if ($row[0] === $file) {
+				$kernel = (end($row) === 'Kernel');
+				break;
+			}
+		}
+
+		fclose($handle);
+
+		return $kernel;
+	}//end isMappedAsKernel()
 }//end class

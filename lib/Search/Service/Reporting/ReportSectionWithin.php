@@ -44,7 +44,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function computingOrder(array $sections): array {
+	public function computingOrder(array $sections): array {
 		$byKey = self::positionsByKey(sections: $sections);
 		$order = [];
 		$state = [];
@@ -65,7 +65,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function limited(array $data, array $keys): array {
+	public function limited(array $data, array $keys): array {
 		$wanted = array_fill_keys($keys, true);
 		$groups = array_filter(
 			(array)($data['groups'] ?? []),
@@ -81,8 +81,10 @@ final class ReportSectionWithin {
 	 * @param array<string, mixed> $data The section's data.
 	 *
 	 * @return list<string> The keys.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function keysOf(array $data): array {
+	public function keysOf(array $data): array {
 		$keys = [];
 		foreach ((array)($data['groups'] ?? []) as $group) {
 			if (is_array($group) === true && array_key_exists('key', $group) === true) {
@@ -173,6 +175,22 @@ final class ReportSectionWithin {
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
+		self::refuseCombinations(section: $section, position: $position);
+
+		return $named;
+	}//end namedPosition()
+
+	/**
+	 * Refuse a `within` section that also asks for a comparison or several years.
+	 *
+	 * @param array<string, mixed> $section  The section.
+	 * @param int                  $position The section's position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section combines `within` with a comparison or `years`.
+	 */
+	private static function refuseCombinations(array $section, int $position): void {
 		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
 			if (($section[$option] ?? false) === true) {
 				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
@@ -182,9 +200,7 @@ final class ReportSectionWithin {
 		if (($section['years'] ?? 1) !== 1) {
 			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
-
-		return $named;
-	}//end namedPosition()
+	}//end refuseCombinations()
 
 	/**
 	 * The positions of the sections a metric section's expression names with WITHIN or GROUPS.

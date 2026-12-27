@@ -1328,7 +1328,7 @@ class MagicSearchHandler {
 	 * Apply the SAME multitenancy + RBAC access-control filters used by the
 	 * list/search path to an arbitrary query builder.
 	 *
-	 * The single-object read path (MagicMapper::findInRegisterSchemaTable)
+	 * The single-object read path (MagicMapper::findInTable)
 	 * historically skipped org/RBAC filtering entirely, creating a cross-org
 	 * IDOR: a non-admin in org B could read an org-A object by id even though
 	 * the list path correctly hid it. This method exposes the search path's
@@ -2345,27 +2345,48 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function boundaryConditionsSql(ConditionSqlRun $run): array {
-		$rbac       = ($run->query['_rbac'] ?? true);
 		$conditions = $this->organisationBoundaryConditionsSql(run: $run);
-		if ($rbac === true) {
-			$rbacCondition = $this->buildRbacConditionSql(schema: $run->schema(), tableName: $run->table->tableName);
-			if ($rbacCondition !== null) {
-				$conditions[] = $rbacCondition;
-			}
-
-			return $conditions;
+		if (($run->query['_rbac'] ?? true) === true) {
+			return array_merge($conditions, $this->rbacConditionsSql(run: $run));
 		}
 
 		// A read that skips RBAC (an administrator's) still honours a scale that binds administrators.
+		return array_merge($conditions, $this->administratorScaleConditionsSql(run: $run));
+	}//end boundaryConditionsSql()
+
+	/**
+	 * The RBAC condition of a read that applies RBAC; none when the schema grants the caller everything.
+	 *
+	 * @param ConditionSqlRun $run The condition pass: query, table, connection and platform.
+	 *
+	 * @return string[] The RBAC condition, or none.
+	 */
+	private function rbacConditionsSql(ConditionSqlRun $run): array {
+		$rbacCondition = $this->buildRbacConditionSql(schema: $run->schema(), tableName: $run->table->tableName);
+		if ($rbacCondition === null) {
+			return [];
+		}
+
+		return [$rbacCondition];
+	}//end rbacConditionsSql()
+
+	/**
+	 * The classification condition a scale that binds administrators puts on a read that skips RBAC.
+	 *
+	 * @param ConditionSqlRun $run The condition pass: query, table, connection and platform.
+	 *
+	 * @return string[] The classification condition, or none.
+	 */
+	private function administratorScaleConditionsSql(ConditionSqlRun $run): array {
 		$classification = $this->access->rbacHandler->administratorClassificationSql(
 			call: (new RbacAccessCall(schema: $run->schema()))->onTable(tableName: $run->table->tableName)
 		);
-		if ($classification !== null) {
-			$conditions[] = $classification;
+		if ($classification === null) {
+			return [];
 		}
 
-		return $conditions;
-	}//end boundaryConditionsSql()
+		return [$classification];
+	}//end administratorScaleConditionsSql()
 
 	/**
 	 * The organisation predicate of the union path, when multitenancy applies to the read
@@ -3874,6 +3895,22 @@ class MagicSearchHandler {
 		}
 
 		[$metadataFilters, $paths] = $this->nestedPaths->split(filters: $metadataFilters, properties: self::METADATA_PATH_ROOTS);
+
+		return array_merge(
+			$this->metadataPathsConditionsSql(run: $run, paths: $paths),
+			$this->metadataFieldsConditionsSql(run: $run, filters: $metadataFilters)
+		);
+	}//end buildMetadataFilterConditionsSql()
+
+	/**
+	 * The conditions of the `@self` keys that name a field inside a metadata column (`archive.nominatie`).
+	 *
+	 * @param ConditionSqlRun          $run   The condition pass: query, table, connection and platform.
+	 * @param array<int, array<mixed>> $paths The nested paths the filters named.
+	 *
+	 * @return string[] The SQL conditions.
+	 */
+	private function metadataPathsConditionsSql(ConditionSqlRun $run, array $paths): array {
 		$connection = $run->connection;
 		$quote      = static fn (string $text): string => (string)$connection->quote($text);
 		$conditions = [];
@@ -3883,13 +3920,28 @@ class MagicSearchHandler {
 			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: $target));
 		}
 
-		foreach ($metadataFilters as $field => $value) {
+		return $conditions;
+	}//end metadataPathsConditionsSql()
+
+	/**
+	 * The conditions of the `@self` keys that name a metadata column.
+	 *
+	 * @param ConditionSqlRun      $run     The condition pass: query, table, connection and platform.
+	 * @param array<string, mixed> $filters The `@self` key => value or operator bag.
+	 *
+	 * @return string[] The SQL conditions.
+	 *
+	 * @throws UnknownMetadataFieldException When a key names no metadata column.
+	 */
+	private function metadataFieldsConditionsSql(ConditionSqlRun $run, array $filters): array {
+		$conditions = [];
+		foreach ($filters as $field => $value) {
 			$column     = $this->quotedMetadataColumn(run: $run, field: $field);
 			$conditions = array_merge($conditions, $this->metadataValueConditionsSql(column: $column, value: $value));
 		}
 
 		return $conditions;
-	}//end buildMetadataFilterConditionsSql()
+	}//end metadataFieldsConditionsSql()
 
 	/**
 	 * The quoted metadata column a `@self` key names, with the connection that quotes its values
@@ -3967,17 +4019,11 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
 	private function metadataBagConditionsSql(QuotedSqlColumn $column, array $value): array {
-		$likeConditions = [];
-		if (array_key_exists(LikeOperator::KEY, $value) === true) {
-			$likeCondition = $this->likeConditionSql(column: $column, value: $value[LikeOperator::KEY]);
-			if ($likeCondition !== null) {
-				$likeConditions[] = $likeCondition;
-			}
-
-			unset($value[LikeOperator::KEY]);
-			if ($value === []) {
-				return $likeConditions;
-			}
+		$hasLike        = array_key_exists(LikeOperator::KEY, $value);
+		$likeConditions = $this->metadataLikeConditionsSql(column: $column, value: $value);
+		unset($value[LikeOperator::KEY]);
+		if ($hasLike === true && $value === []) {
+			return $likeConditions;
 		}
 
 		// No operator key at all: a bare list keeps its historical IN(...) meaning.
@@ -3985,17 +4031,50 @@ class MagicSearchHandler {
 			return [$this->metadataInConditionSql(column: $column, values: $value)];
 		}
 
-		// Three families, in the order they have always been emitted. They were
-		// one method until phpmd counted 486 paths through it; each family is
-		// independent of the others, so splitting them changes nothing but the
-		// number of ways to read the code.
+		return array_merge($likeConditions, $this->metadataOperatorFamiliesSql(column: $column, value: $value));
+	}//end metadataBagConditionsSql()
+
+	/**
+	 * The `like` condition of a metadata operator bag; none without a `like` key or for an empty pattern.
+	 *
+	 * @param QuotedSqlColumn      $column The column and the connection that quotes values.
+	 * @param array<string, mixed> $value  The operator bag.
+	 *
+	 * @return string[] The like condition, or none.
+	 */
+	private function metadataLikeConditionsSql(QuotedSqlColumn $column, array $value): array {
+		if (array_key_exists(LikeOperator::KEY, $value) === false) {
+			return [];
+		}
+
+		$likeCondition = $this->likeConditionSql(column: $column, value: $value[LikeOperator::KEY]);
+		if ($likeCondition === null) {
+			return [];
+		}
+
+		return [$likeCondition];
+	}//end metadataLikeConditionsSql()
+
+	/**
+	 * The comparison, list and null conditions of a metadata operator bag.
+	 *
+	 * Three families, in the order they have always been emitted. They were
+	 * one method until phpmd counted 486 paths through it; each family is
+	 * independent of the others, so splitting them changes nothing but the
+	 * number of ways to read the code.
+	 *
+	 * @param QuotedSqlColumn      $column The column and the connection that quotes values.
+	 * @param array<string, mixed> $value  The operator bag, without its `like` key.
+	 *
+	 * @return string[] The SQL conditions.
+	 */
+	private function metadataOperatorFamiliesSql(QuotedSqlColumn $column, array $value): array {
 		return array_merge(
-			$likeConditions,
 			$this->metadataComparisonConditionsSql(column: $column, value: $value),
 			$this->metadataListConditionsSql(column: $column, value: $value),
 			$this->metadataNullConditionsSql(column: $column->name, value: $value)
 		);
-	}//end metadataBagConditionsSql()
+	}//end metadataOperatorFamiliesSql()
 
 	/**
 	 * Quote every value in a bag, accepting a bare scalar as a one-item list
@@ -5809,17 +5888,7 @@ class MagicSearchHandler {
 			return false;
 		}
 
-		$whens = [];
-		$position = 0;
-		foreach (array_keys($recentViews) as $uuid) {
-			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string)$uuid).' THEN '.$position;
-			$position++;
-		}
-
-		$qb->addOrderBy(
-			$qb->createFunction('CASE t._uuid '.implode(' ', $whens).' ELSE '.$position.' END'),
-			'ASC'
-		);
+		$qb->addOrderBy($qb->createFunction('CASE t._uuid '.$this->rankBranches(qb: $qb, values: array_keys($recentViews))), 'ASC');
 
 		// A stable tie-break for anything the history did not place.
 		$qb->addOrderBy('t._id', 'ASC');
@@ -6439,16 +6508,9 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function listSearchPredicate(PatternedTermRun $search, SearchedProperty $property): string {
-		$run         = $search->run;
-		$field       = $property->field;
-		$pattern     = $search->pattern;
-		$matchType   = $this->columns->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
-		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
-		if ($listPattern !== null) {
-			$pattern = $run->qb()->createNamedParameter($listPattern);
-		}
-
-		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
+		$run       = $search->run;
+		$pattern   = $this->listPattern(search: $search, property: $property);
+		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $property->field), isPostgres: $run->scope->isPostgres);
 		if ($run->scope->folding !== null) {
 			return $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$pattern, nullSafe: false);
 		}
@@ -6459,6 +6521,26 @@ class MagicSearchHandler {
 
 		return "LOWER(CAST(t.{$quotedCol} AS CHAR)) LIKE {$pattern}";
 	}//end listSearchPredicate()
+
+	/**
+	 * The bound pattern a list property is matched with: an element pattern for its match type, else the run's `%term%`.
+	 *
+	 * @param PatternedTermRun $search   The term run with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property name and its (array) definition.
+	 *
+	 * @return IParameter|string The bound pattern.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function listPattern(PatternedTermRun $search, SearchedProperty $property): IParameter|string {
+		$matchType   = $this->columns->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($search->run->term()));
+		if ($listPattern !== null) {
+			return $search->run->qb()->createNamedParameter($listPattern);
+		}
+
+		return $search->pattern;
+	}//end listPattern()
 
 	/**
 	 * The bound pattern one property compares with on the substring path: the
@@ -6951,18 +7033,29 @@ class MagicSearchHandler {
 
 		$qb = $term->qb;
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
-		$whens = [];
-		foreach ($enum as $position => $value) {
-			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
-		}
-
-		$qb->addOrderBy(
-			$qb->createFunction('CASE '.$column.' '.implode(' ', $whens).' ELSE '.count($whens).' END'),
-			$term->direction
-		);
+		$qb->addOrderBy($qb->createFunction('CASE '.$column.' '.$this->rankBranches(qb: $qb, values: $enum)), $term->direction);
 
 		return true;
 	}//end applyRankedEnumOrder()
+
+	/**
+	 * The branches of a rank CASE: each value its position in the list, anything else after the last.
+	 *
+	 * The values are bound as named parameters, never written into the SQL.
+	 *
+	 * @param IQueryBuilder     $qb     The query the parameters are bound on.
+	 * @param array<int, mixed> $values The values in rank order.
+	 *
+	 * @return string `WHEN :a THEN 0 WHEN :b THEN 1 ELSE 2 END`.
+	 */
+	private function rankBranches(IQueryBuilder $qb, array $values): string {
+		$whens = [];
+		foreach (array_values($values) as $position => $value) {
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
+		}
+
+		return implode(' ', $whens).' ELSE '.count($whens).' END';
+	}//end rankBranches()
 
 	/**
 	 * The ranked enum of a property, in rank order, or null when it is not a non-empty ranked enum
@@ -7084,28 +7177,60 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	private function applyReferenceOrder(SortRequest $sort, FieldOrder $term): bool {
-		$field = $term->field;
+		$path = $this->referencePath(sort: $sort, field: $term->field);
+		if ($path === null) {
+			return false;
+		}
+
+		$referenceOrder = $this->requireReferenceOrder(sort: $sort, field: $term->field);
+		$sort->referenceAliases++;
+		$expression = $referenceOrder($path[0], $path[1], 'ro'.$sort->referenceAliases);
+		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
+
+		return true;
+	}//end applyReferenceOrder()
+
+	/**
+	 * The property and the referenced field of an order key such as `owner.name`, when the
+	 * property is one of the schema's; null for a plain key or an `@self` key.
+	 *
+	 * @param SortRequest $sort  The schema being ordered.
+	 * @param string      $field The order key.
+	 *
+	 * @return array{0: string, 1: string}|null The property and the referenced field.
+	 */
+	private function referencePath(SortRequest $sort, string $field): ?array {
 		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
-			return false;
+			return null;
 		}
 
-		[$property, $referencedField] = explode('.', $field, 2);
-		if (array_key_exists($property, $sort->schema->getProperties()) === false) {
-			return false;
+		$path = explode('.', $field, 2);
+		if (array_key_exists($path[0], $sort->schema->getProperties()) === false) {
+			return null;
 		}
 
+		return [$path[0], $path[1]];
+	}//end referencePath()
+
+	/**
+	 * The reference order of the search; a search that names no register cannot order on a reference.
+	 *
+	 * @param SortRequest $sort  The sort request.
+	 * @param string      $field The order key, for the refusal.
+	 *
+	 * @return \Closure The reference order expression builder.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the search names no register.
+	 */
+	private function requireReferenceOrder(SortRequest $sort, string $field): \Closure {
 		if ($sort->referenceOrder === null) {
 			throw new RelatedRowFilterNotSupportedException(
 				message: sprintf('_order[%s] cannot be ordered on here: this search does not name a register.', $field)
 			);
 		}
 
-		$sort->referenceAliases++;
-		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
-		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
-
-		return true;
-	}//end applyReferenceOrder()
+		return $sort->referenceOrder;
+	}//end requireReferenceOrder()
 
 	/**
 	 * The relevance order of a search: similarity of the name to the search term.
@@ -7479,8 +7604,7 @@ class MagicSearchHandler {
 		$qb             = $term->qb;
 		$columnName     = $this->sanitizeColumnName(name: $term->field);
 		$propertyConfig = $sort->schema->getProperties()[$term->field];
-		$isText = $this->isTextProperty(propertyConfig: $propertyConfig);
-		if ($isText === true) {
+		if ($this->isTextProperty(propertyConfig: $propertyConfig) === true) {
 			// Text orders without regard to case, as OpenRegister's own lists
 			// do: "Leverancier accreditatie" before "Leverancier IBAN-wijziging"
 			// (cloud check, 9 October 2026). LOWER() exists on PostgreSQL,
@@ -7494,11 +7618,23 @@ class MagicSearchHandler {
 			return "t.{$columnName}";
 		}
 
+		return $this->nullsAsCreated(qb: $qb, columnName: $columnName);
+	}//end buildPropertySortExpression()
+
+	/**
+	 * A date column's sort expression that orders a missing date as the object's creation.
+	 *
+	 * @param IQueryBuilder $qb         The query (used for identifier quoting).
+	 * @param string        $columnName The sanitised column name.
+	 *
+	 * @return IQueryFunction `COALESCE(t.<column>, t._created)`.
+	 */
+	private function nullsAsCreated(IQueryBuilder $qb, string $columnName): IQueryFunction {
 		$propertyColumn = $qb->getColumnName($columnName, 't');
-		$createdColumn = $qb->getColumnName('_created', 't');
+		$createdColumn  = $qb->getColumnName('_created', 't');
 
 		return $qb->createFunction("COALESCE({$propertyColumn}, {$createdColumn})");
-	}//end buildPropertySortExpression()
+	}//end nullsAsCreated()
 
 	/**
 	 * Whether a sort column's real type is a date or timestamp, so it may fall back to `_created` for nulls.
@@ -7613,25 +7749,34 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
 	private function convertRowToObjectEntity(array $row, TableSearch $search): ?ObjectEntity {
-		$register  = $search->table->register;
-		$schema    = $search->table->schema;
-		$tableName = $search->tableName;
 		try {
-			$objectEntity = new ObjectEntity();
-			$columns      = $this->splitRowColumns(row: $row, schema: $schema);
-
-			$this->applyRowMetadata(entity: $objectEntity, metadata: $columns['metadata']);
-			$objectEntity->setRegister((string)$register->getId());
-			$objectEntity->setSchema((string)$schema->getId());
-			$objectEntity->setObject($columns['object']);
-
-			return $objectEntity;
+			return $this->rowEntity(row: $row, search: $search);
 		} catch (\Exception $e) {
-			$this->logUnconvertedRow(e: $e, context: ['tableName' => $tableName, 'columns' => array_keys($row)]);
+			$this->logUnconvertedRow(e: $e, context: ['tableName' => $search->tableName, 'columns' => array_keys($row)]);
 
 			return null;
-		}//end try
+		}
 	}//end convertRowToObjectEntity()
+
+	/**
+	 * Build the ObjectEntity of one magic-table row: its metadata, its register and schema, its values.
+	 *
+	 * @param array       $row    The database row.
+	 * @param TableSearch $search The register, schema and table the row came from.
+	 *
+	 * @return ObjectEntity The entity.
+	 */
+	private function rowEntity(array $row, TableSearch $search): ObjectEntity {
+		$objectEntity = new ObjectEntity();
+		$columns      = $this->splitRowColumns(row: $row, schema: $search->table->schema);
+
+		$this->applyRowMetadata(entity: $objectEntity, metadata: $columns['metadata']);
+		$objectEntity->setRegister((string)$search->table->register->getId());
+		$objectEntity->setSchema((string)$search->table->schema->getId());
+		$objectEntity->setObject($columns['object']);
+
+		return $objectEntity;
+	}//end rowEntity()
 
 	/**
 	 * Log a row that could not be turned into an ObjectEntity.
@@ -7669,30 +7814,37 @@ class MagicSearchHandler {
 	 */
 	private function splitRowColumns(array $row, Schema $schema): array {
 		$schemaMaps          = $this->getSchemaColumnMaps(schema: $schema);
-		$propertyFormats     = ($schemaMaps['formats'] ?? []);
 		$columnToPropertyMap = $schemaMaps['columns'];
-		$metadata            = [];
-		$object = [];
+		$split = ['metadata' => [], 'object' => []];
 
 		foreach ($row as $column => $value) {
 			$metadataField = $this->columnRoles->field(column: $column, columnToPropertyMap: $columnToPropertyMap);
 			if ($metadataField !== null) {
-				$metadata[$metadataField] = $value;
+				$split['metadata'][$metadataField] = $value;
 				continue;
 			}
 
 			$propertyName          = $columnToPropertyMap[$column] ?? $this->columnNameToPropertyName(columnName: $column);
-			$object[$propertyName] = $this->convertRowValue(
-				value: $value,
-				property: [
-					'type'   => ($schemaMaps['types'][$propertyName] ?? $this->propertyReadType(definition: null)),
-					'format' => ($propertyFormats[$propertyName] ?? null),
-				]
-			);
+			$split['object'][$propertyName] = $this->convertRowValue(value: $value, property: $this->readShape(name: $propertyName, maps: $schemaMaps));
 		}
 
-		return ['metadata' => $metadata, 'object' => $object];
+		return $split;
 	}//end splitRowColumns()
+
+	/**
+	 * The type and format a property's column value is read as; an undeclared property reads as text.
+	 *
+	 * @param string               $name The property name.
+	 * @param array<string, mixed> $maps The schema's column maps (`types`, `formats`).
+	 *
+	 * @return array{type: mixed, format: mixed} The read shape.
+	 */
+	private function readShape(string $name, array $maps): array {
+		return [
+			'type'   => ($maps['types'][$name] ?? $this->propertyReadType(definition: null)),
+			'format' => ($maps['formats'][$name] ?? null),
+		];
+	}//end readShape()
 
 	/**
 	 * A column value as its schema property type and format read it.

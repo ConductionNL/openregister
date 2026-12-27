@@ -40,6 +40,13 @@ use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 final class TaskFormInlineSave {
 
 	/**
+	 * Saves the subject with the accepted values merged in, translating refusals.
+	 *
+	 * @var TaskFormObjectSave
+	 */
+	private readonly TaskFormObjectSave $save;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The ordinary object write.
@@ -49,10 +56,10 @@ final class TaskFormInlineSave {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserSession $userSession,
+		IUserSession $userSession,
 		private readonly ?FlowRunContext $runContext = null,
 	) {
-
+		$this->save = new TaskFormObjectSave(objects: $objects, userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -85,7 +92,7 @@ final class TaskFormInlineSave {
 		$this->runContext?->push(frame: new FlowRunFrame(runUuid: self::actingRun(task: $task), nodeId: 'task-form', sequence: 0));
 
 		try {
-			TaskSubjectMergedSave::write(objects: $this->objects, actor: $this->userSession->getUser(), object: $object, accepted: $accepted);
+			$this->save->writeMerged(object: $object, accepted: $accepted);
 		} finally {
 			// In a `finally`, so a refused write does not leave the request
 			// pretending to be a run for everything that follows it.
