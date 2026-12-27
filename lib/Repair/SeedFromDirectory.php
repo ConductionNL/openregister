@@ -75,11 +75,30 @@ class SeedFromDirectory implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$report = $this->importedReport(output: $output);
-		if ($report === null) {
+		try {
+			$report = $this->importer->import();
+		} catch (Throwable $e) {
+			$output->warning('Seed directory import failed: ' . $e->getMessage());
 			return;
 		}
 
+		if ($report === null) {
+			$output->info('No seed directory configured (' . SeedDirectoryInterface::CONFIG_KEY . ')');
+			return;
+		}
+
+		$this->report(output: $output, report: $report);
+	}//end run()
+
+	/**
+	 * Write the outcome of an import: its summary, and each failure when it did not succeed.
+	 *
+	 * @param IOutput               $output The repair output.
+	 * @param SeedOutcomeInterface $report The outcome of the import.
+	 *
+	 * @return void
+	 */
+	private function report(IOutput $output, SeedOutcomeInterface $report): void {
 		if ($report->status() === SeedOutcomeInterface::STATUS_SUCCESS) {
 			$output->info($report->summary());
 			return;
@@ -89,27 +108,5 @@ class SeedFromDirectory implements IRepairStep {
 		foreach ($report->failures() as $failure) {
 			$output->warning('  ' . $failure['reason']);
 		}
-	}//end run()
-
-	/**
-	 * Import the seed directory, or null after saying why nothing was imported.
-	 *
-	 * @param IOutput $output The repair output.
-	 *
-	 * @return SeedOutcomeInterface|null The import's report; null when it failed or no directory is configured.
-	 */
-	private function importedReport(IOutput $output): ?SeedOutcomeInterface {
-		try {
-			$report = $this->importer->import();
-		} catch (Throwable $e) {
-			$output->warning('Seed directory import failed: ' . $e->getMessage());
-			return null;
-		}
-
-		if ($report === null) {
-			$output->info('No seed directory configured (' . SeedDirectoryInterface::CONFIG_KEY . ')');
-		}
-
-		return $report;
-	}//end importedReport()
+	}//end report()
 }//end class

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  */
 class ChunkMapperCountsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
