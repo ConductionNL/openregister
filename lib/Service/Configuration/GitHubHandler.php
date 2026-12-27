@@ -1748,8 +1748,11 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @return array<string, string>
 	 */
 	private static function textFields(mixed $source, array $names): array {
-		$source = is_array($source) === true ? $source : [];
-		$text   = [];
+		if (is_array($source) === false) {
+			$source = [];
+		}
+
+		$text = [];
 		foreach ($names as $name) {
 			$text[$name] = (string)($source[$name] ?? '');
 		}
@@ -1765,7 +1768,9 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @return array{total_count: int, '+1': int}
 	 */
 	private static function reactionCounts(mixed $reactions): array {
-		$reactions = is_array($reactions) === true ? $reactions : [];
+		if (is_array($reactions) === false) {
+			$reactions = [];
+		}
 
 		return ['total_count' => (int)($reactions['total_count'] ?? 0), '+1' => (int)($reactions['+1'] ?? 0)];
 	}//end reactionCounts()

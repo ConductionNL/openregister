@@ -1940,7 +1940,11 @@ class FilesController extends Controller {
 		$file     = [];
 		foreach ($defaults as $key => $default) {
 			$column = ($files[$key] ?? null);
-			$entry  = is_int($default) === true ? $this->uploadNumber(column: $column, index: $index) : $this->uploadColumn(column: $column, index: $index);
+			$entry  = $this->uploadColumn(column: $column, index: $index);
+			if (is_int($default) === true) {
+				$entry = $this->uploadNumber(column: $column, index: $index);
+			}
+
 			$file[$key] = ($entry ?? $default);
 		}
 
