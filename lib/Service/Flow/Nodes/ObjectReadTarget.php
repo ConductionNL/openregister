@@ -58,6 +58,8 @@ class ObjectReadTarget {
 	 * @return Register The resolved register.
 	 *
 	 * @throws UnexpectedValueException When it does not resolve.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function register(array $config): Register {
 		$identifier = trim((string)($config['register'] ?? ''));
@@ -87,6 +89,8 @@ class ObjectReadTarget {
 	 * @return Schema The resolved schema.
 	 *
 	 * @throws UnexpectedValueException When it does not resolve.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function schema(array $config, Register $register): Schema {
 		$identifier = trim((string)($config['schema'] ?? ''));

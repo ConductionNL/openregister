@@ -54,6 +54,8 @@ class FlowPaletteEntry {
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @throws \Throwable Whatever the node's metadata throws; the registry's palette() drops and logs that node.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function of(IFlowNode $node, int|string $id): array {
 		$entry = [

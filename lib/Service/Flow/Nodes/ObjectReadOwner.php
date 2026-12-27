@@ -25,10 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
-use OCP\IUser;
-use OCP\IUserManager;
 use RuntimeException;
+use OCP\IUserManager;
+use OCP\IUser;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 
 /**
  * Resolves and checks the run's acting identity for an object read.
@@ -57,6 +57,8 @@ class ObjectReadOwner {
 	 * @return IUser The run owner.
 	 *
 	 * @throws RuntimeException When the run carries no resolvable owner.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function resolve(array $context): IUser {
 		$uid  = $this->ownerUid(context: $context);
