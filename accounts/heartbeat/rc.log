@@ -1000,3 +1000,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:12:43Z rc-2 run-end 38m reason:other: ladder worked to the end, review queue empty and coverage slices handed on stories:ConductionNL/pipelinq#5604,ConductionNL/shillinq#4222
 - 2026-12-27T17:16:45Z rc-2 note: two more reviews after the run-end line above, learniq 3760 and dossiq 10636 (APPROVE); run used 42m
 2026-12-27T17:16:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:27:23Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
