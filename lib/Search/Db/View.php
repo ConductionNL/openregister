@@ -538,22 +538,22 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 		// call (like Agent::hydrate()) is positional and also falls outside
 		// CustomSniffs.Functions.NamedParameters's reach, which only flags
 		// literal `$this->methodName()` call sites.
-		$fields = [
-			'uuid' => $object['uuid'] ?? null,
-			'name' => $object['name'] ?? null,
-			'description' => $object['description'] ?? null,
-			'owner' => $object['owner'] ?? null,
-			'isPublic' => $object['isPublic'] ?? false,
-			'isDefault' => $object['isDefault'] ?? false,
-			'query' => $object['query'] ?? [],
-			'presentation' => $object['presentation'] ?? null,
-			'sharedWith' => $object['sharedWith'] ?? [],
-			'favoredBy' => $object['favoredBy'] ?? [],
+		$defaults = [
+			'uuid' => null,
+			'name' => null,
+			'description' => null,
+			'owner' => null,
+			'isPublic' => false,
+			'isDefault' => false,
+			'query' => [],
+			'presentation' => null,
+			'sharedWith' => [],
+			'favoredBy' => [],
 		];
 
-		foreach ($fields as $key => $value) {
+		foreach ($defaults as $key => $default) {
 			$method = 'set' . ucfirst($key);
-			$this->$method($value);
+			$this->$method($object[$key] ?? $default);
 		}
 
 		return $this;

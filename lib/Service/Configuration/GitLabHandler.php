@@ -377,20 +377,33 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function fileEntry(array $item, array $configData): array {
-		$info = $configData['info'] ?? [];
-		$xOpenReg = $configData['x-openregister'] ?? [];
 		return [
 			'path' => $item['path'],
 			'id' => $item['id'] ?? null,
-			'config' => [
-				'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($item['path']),
-				'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
-				'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
-				'app' => $xOpenReg['app'] ?? null,
-				'type' => $xOpenReg['type'] ?? 'manual',
-			],
+			'config' => self::fileConfig(path: $item['path'], configData: $configData),
 		];
 	}//end fileEntry()
+
+	/**
+	 * What a configuration file says about itself: `info` first, then `x-openregister`, then a default.
+	 *
+	 * @param string               $path       The file's path, whose base name is the fallback title.
+	 * @param array<string, mixed> $configData The parsed configuration.
+	 *
+	 * @return array{title: mixed, description: mixed, version: mixed, app: mixed, type: mixed}
+	 */
+	private static function fileConfig(string $path, array $configData): array {
+		$info = $configData['info'] ?? [];
+		$xOpenReg = $configData['x-openregister'] ?? [];
+		$described = [];
+		foreach (['title' => basename($path), 'description' => '', 'version' => '1.0.0'] as $key => $default) {
+			$described[$key] = $info[$key] ?? $xOpenReg[$key] ?? $default;
+		}
+
+		$described['app'] = $xOpenReg['app'] ?? null;
+		$described['type'] = $xOpenReg['type'] ?? 'manual';
+		return $described;
+	}//end fileConfig()
 
 	/**
 	 * Get project information by namespace/project path
