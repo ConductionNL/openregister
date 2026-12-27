@@ -287,7 +287,8 @@ class ImportHandlerSeedLookupCharacterisationTest extends TestCase {
 	private function seedUuid(mixed $answer): mixed {
 		$this->searchAnswer = $answer;
 		$table = new RegisterSchema(register: self::register(4, 'pub', [], null), schema: self::schema(5, 'page', null));
-		return $this->call('findExistingSeedUuid', [$table, 'home']);
+		$targets = new \OCA\OpenRegister\Service\Configuration\SeedReferenceTargets(objectService: $this->objectService, logger: $this->logger);
+		return $targets->findExistingSeedUuid(table: $table, slug: 'home');
 	}//end seedUuid()
 
 	public function testTheSeedSearchIsScopedToRegisterSchemaAndSlug(): void {
