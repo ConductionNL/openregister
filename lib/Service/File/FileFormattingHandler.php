@@ -27,9 +27,6 @@ use OCP\Files\InvalidPathException;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
-use OCP\IUserSession;
-use OCP\Lock\LockedException;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file formatting and filtering operations.
@@ -64,11 +61,11 @@ class FileFormattingHandler {
 	private ?FileHandlerSupportInterface $fileService = null;
 
 	/**
-	 * Builds the lock envelope shown to authenticated callers.
+	 * The lock fields and the locked-file stub, shown to authenticated callers only.
 	 *
-	 * @var FileLockEnvelope
+	 * @var FileLockFields
 	 */
-	private readonly FileLockEnvelope $lockEnvelope;
+	private readonly FileLockFields $lockFields;
 
 	/**
 	 * Filters and pages a formatted listing.
@@ -78,11 +75,11 @@ class FileFormattingHandler {
 	private readonly FileListFilter $listFilter;
 
 	/**
-	 * Session used to gate lock fields for authenticated callers only.
+	 * The session that gates lock fields for authenticated callers only.
 	 *
-	 * @var IUserSession
+	 * @var FileSession
 	 */
-	private readonly IUserSession $userSession;
+	private readonly FileSession $session;
 
 	/**
 	 * Adds the OR-side metadata row's fields; null when no mapper was given.
@@ -91,12 +88,6 @@ class FileFormattingHandler {
 	 */
 	private readonly ?FileOrMetadata $orMetadata;
 
-	/**
-	 * Logger for logging operations.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Constructor for FileFormattingHandler.
@@ -115,9 +106,8 @@ class FileFormattingHandler {
 		?FileMapperInterface $fileMapper = null,
 		private readonly ?PublishedDigestReader $publishedDigests = null,
 	) {
-		$this->userSession = $session->userSession;
-		$this->logger = $session->logger;
-		$this->lockEnvelope = new FileLockEnvelope(lockManager: $lockManager, logger: $session->logger);
+		$this->session = $session;
+		$this->lockFields = new FileLockFields(lockManager: $lockManager, logger: $session->logger);
 		$this->listFilter = new FileListFilter();
 		$orMetadata = null;
 		if ($fileMapper !== null) {
@@ -166,8 +156,8 @@ class FileFormattingHandler {
 	 */
 	public function formatFile(Node $file): array {
 		$metadata = $this->baseMetadata(file: $file);
-		if ($this->userSession->getUser() !== null) {
-			$metadata = $this->withLock(fileId: (int)$file->getId(), metadata: $metadata);
+		if ($this->session->userSession->getUser() !== null) {
+			$metadata = $this->lockFields->withLock(fileId: (int)$file->getId(), metadata: $metadata);
 		}
 
 		if ($this->orMetadata !== null) {
@@ -232,32 +222,18 @@ class FileFormattingHandler {
 	 * @return list<array<string, mixed>> The formatted files and stubs.
 	 */
 	private function formatEach(array $files): array {
-		$isAuthenticated = $this->userSession->getUser() !== null;
+		$isAuthenticated = $this->session->userSession->getUser() !== null;
 		$formattedFiles = [];
 		foreach ($files as $file) {
-			$formattedFiles[] = $this->formatOrStub(file: $file, isAuthenticated: $isAuthenticated);
+			$formattedFiles[] = $this->lockFields->formatOrStub(
+				file: $file,
+				isAuthenticated: $isAuthenticated,
+				format: fn (): array => $this->formatFile(file: $file)
+			);
 		}
 
 		return $formattedFiles;
 	}//end formatEach()
-
-	/**
-	 * One file formatted, or its stub when it raised LockedException.
-	 *
-	 * @param Node $file            The file node.
-	 * @param bool $isAuthenticated Whether the request has a user session.
-	 *
-	 * @return array<string, mixed> The formatted file or its stub.
-	 */
-	private function formatOrStub(Node $file, bool $isAuthenticated): array {
-		try {
-			return $this->formatFile(file: $file);
-		} catch (LockedException $lockedException) {
-			$stub = $this->buildLockedStubEntry(file: $file, isAuthenticated: $isAuthenticated);
-			$this->logLockedStub(stub: $stub, reason: $lockedException->getMessage());
-			return $stub;
-		}
-	}//end formatOrStub()
 
 	/**
 	 * The metadata every formatted file carries: node properties, share links
@@ -320,26 +296,6 @@ class FileFormattingHandler {
 	}//end nodeProperties()
 
 	/**
-	 * Add the `locked` flag and, when there is one, the lock envelope.
-	 *
-	 * Only called for authenticated callers.
-	 *
-	 * @param int                  $fileId   The file id.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the lock fields.
-	 */
-	private function withLock(int $fileId, array $metadata): array {
-		$lockEnvelope = $this->lockEnvelope->forFile(fileId: $fileId);
-		$metadata['locked'] = $lockEnvelope !== null;
-		if ($lockEnvelope !== null) {
-			$metadata['lock'] = $lockEnvelope;
-		}
-
-		return $metadata;
-	}//end withLock()
-
-	/**
 	 * Turn `key:value` labels into metadata fields.
 	 *
 	 * A label whose key is not yet set (or set to null) becomes that field and
@@ -391,69 +347,4 @@ class FileFormattingHandler {
 		return ['key' => $key, 'value' => trim($parts[1])];
 	}//end labelField()
 
-	/**
-	 * Build a minimal stub entry for a file that raised `LockedException`
-	 * during formatting.
-	 *
-	 * For authenticated callers the stub carries the standard `locked`/`lock`
-	 * fields populated with best-effort lock metadata; for anonymous callers
-	 * it omits both fields entirely so the authentication gate is honoured
-	 * even on the error path. See design.md Decisions 3 and 6.
-	 *
-	 * @param Node $file            The file node that failed to format.
-	 * @param bool $isAuthenticated Whether the request has a user session.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function buildLockedStubEntry(Node $file, bool $isAuthenticated): array {
-		$stub = ['id' => (int)$file->getId(), 'title' => $file->getName(), 'error' => 'locked'];
-		if ($isAuthenticated === false) {
-			return $stub;
-		}
-
-		return $this->withStubLock(stub: $stub, lock: $this->lockEnvelope->forFile(fileId: (int)$file->getId()));
-	}//end buildLockedStubEntry()
-
-	/**
-	 * The stub's `locked` flag and, when one was found, its lock envelope.
-	 *
-	 * Only called for authenticated callers.
-	 *
-	 * @param array<string, mixed>      $stub The stub.
-	 * @param array<string, mixed>|null $lock The best-effort lock envelope.
-	 *
-	 * @return array<string, mixed> The stub with its lock fields.
-	 */
-	private function withStubLock(array $stub, ?array $lock): array {
-		$stub['locked'] = true;
-		if ($lock !== null) {
-			$stub['lock'] = $lock;
-		}
-
-		return $stub;
-	}//end withStubLock()
-
-	/**
-	 * Log that a locked file is listed as a stub.
-	 *
-	 * @param array<string, mixed> $stub   The stub entry, with its best-effort lock envelope when one was found.
-	 * @param string               $reason The LockedException message.
-	 *
-	 * @return void
-	 */
-	private function logLockedStub(array $stub, string $reason): void {
-		$fileId = $stub['id'];
-		$name = $stub['title'];
-		$lock = ($stub['lock'] ?? null);
-		$this->logger->info(
-			message: "[FileFormattingHandler] formatFiles: file {$name} (ID: {$fileId}) is locked, emitting stub entry",
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister',
-				'fileId' => $fileId, 'name' => $name,
-				'lockType' => $lock['type'] ?? null,
-				'lockOwner' => $lock['owner'] ?? null,
-				'reason' => $reason,
-			]
-		);
-	}//end logLockedStub()
 }//end class
