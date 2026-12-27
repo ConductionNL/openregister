@@ -293,6 +293,39 @@ final class ObjectSourceWiring {
 	}//end boot()
 
 	/**
+	 * Add another component's providers to the registry on its first read, after the built-in ones.
+	 *
+	 * Installs a loader, so nothing is built at boot. Without a registry nothing is added; a provider
+	 * that cannot be resolved is logged and skipped.
+	 *
+	 * @param mixed        $server          Server container (passed in from boot()).
+	 * @param list<string> $providerClasses The provider classes, in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 */
+	public static function bootProviders($server, array $providerClasses): void {
+		try {
+			$registry = $server->get(ObjectSourceRegistry::class);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		$registry->addLoader(
+			static function (ObjectSourceRegistry $registry) use ($server, $providerClasses): void {
+				foreach ($providerClasses as $providerClass) {
+					try {
+						$registry->addProvider($server->get($providerClass));
+					} catch (\Throwable $e) {
+						self::warnUnregistered(server: $server, message: '[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
+					}
+				}
+			}
+		);
+	}//end bootProviders()
+
+	/**
 	 * Add every built-in provider to the registry, in order, skipping one that fails to resolve.
 	 *
 	 * @param mixed                $server   Server container (passed in from boot()).

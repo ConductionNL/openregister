@@ -83,7 +83,7 @@ use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
@@ -772,36 +772,8 @@ final class IntegrationWiring {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function bootObjectSources($server): void {
-		try {
-			$registry = $server->get(ObjectSourceRegistry::class);
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		$registry->addLoader(
-			static function (ObjectSourceRegistry $registry) use ($server): void {
-				self::addObjectSourceProviders(server: $server, registry: $registry);
-			}
-		);
+		ObjectSourceRegistrar::bootProviders(server: $server, providerClasses: self::OBJECT_SOURCE_PROVIDERS);
 	}//end bootObjectSources()
-
-	/**
-	 * Resolve this component's object-source providers and add them to the registry; one that cannot be resolved is logged and skipped.
-	 *
-	 * @param mixed                $server   Server container.
-	 * @param ObjectSourceRegistry $registry The shared object source registry.
-	 *
-	 * @return void
-	 */
-	private static function addObjectSourceProviders($server, ObjectSourceRegistry $registry): void {
-		foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
-			try {
-				$registry->addProvider($server->get($providerClass));
-			} catch (\Throwable $e) {
-				self::bootLogger(server: $server)?->warning('[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
-			}
-		}
-	}//end addObjectSourceProviders()
 
 	/**
 	 * Install the lazy leaf loader on the shared IntegrationRegistry.
