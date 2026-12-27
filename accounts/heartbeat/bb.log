@@ -1111,4 +1111,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:18:58Z bb-2 end ConductionNL/shillinq#4581 PRs open for 4581, 4470, 4472, 4222 slice; keepiq#2544, integriq#5461, design-system#1597, buildiq#2645 (with nextcloud-vue#3724)
 - 2026-12-27T21:18:58Z bb-2 run-end 32m reason:other: stopped at 32 of 45 minutes, session context was long; next stories not started stories:integriq#5461,design-system#1597,shillinq#4222,shillinq#4470,shillinq#4472,shillinq#4581,keepiq#2544,buildiq#2645
+2026-12-27T21:22:03Z bb-1 end ConductionNL/shillinq#4222 20 coverage slices opened into feature/test-coverage (PRs 4776-4807), 6 reviews posted (5 approved, 1 changes requested on humaniq#1879)
+- 2026-12-27T21:22:03Z bb-1 run-end 38m reason:other: context and tool time used on 20 coverage slices and 6 reviews; the free untested-method list for shillinq is exhausted stories:ConductionNL/shillinq#4222
 2026-12-27T21:24:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
