@@ -53,3 +53,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:34:41Z cb-6 run-end 23m reason:other: story slices done, queue empty, context long stories:ConductionNL/humaniq#1748
 - 2026-12-27T21:35:54Z cb-5 end ConductionNL/shillinq#4374 slice 3 BankStatementLine PR #4816
 - 2026-12-27T21:35:54Z cb-5 run-end 30m reason:other: story slice done, next slices left to later runs stories:ConductionNL/shillinq#4374
+- 2026-12-27T21:37:31Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:44:27Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
