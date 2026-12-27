@@ -792,18 +792,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($writer === null
-			|| $this->isInjectOnly(provider: $provider) === false
-			|| $kind === self::KIND_OUTSIDE_VAULT || OutsideCustody::isOutside(data: $data) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $request->credentialId);
-		}
-
-		$uuid  = (string)$credential->getUuid();
+		$writer = $this->fieldWriterFor(data: $data, credentialId: $request->credentialId);
+		$uuid   = (string)$credential->getUuid();
 		$scope = $this->scopeOf(data: $data);
 
 		return $writer->updateFields(
@@ -812,6 +802,45 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, scope: $scope, data: $data)
 		);
 	}//end applyFieldChanges()
+
+	/**
+	 * The writer that updates an inject-only credential's fields in place, for a credential held here.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return InjectableSecretWriter The writer.
+	 *
+	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not inject-only,
+	 *                                         is held in an outside vault or keeps its secret in custody.
+	 */
+	private function fieldWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+		$writer = $this->outbound->tokens->secretWriter;
+		if ($writer === null || $this->heldHereInjectOnly(data: $data, credentialId: $credentialId) === false) {
+			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $credentialId);
+		}
+
+		return $writer;
+	}//end fieldWriterFor()
+
+	/**
+	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return bool True when an app may have the credential's fields updated.
+	 *
+	 * @throws CredentialAccessDeniedException When the provider is unknown.
+	 */
+	private function heldHereInjectOnly(array $data, string $credentialId): bool {
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+
+		return $this->isInjectOnly(provider: $provider) === true
+			&& $kind !== self::KIND_OUTSIDE_VAULT && OutsideCustody::isOutside(data: $data) === false
+			&& $this->secretStaysInside(kind: $kind) === false;
+	}//end heldHereInjectOnly()
 
 	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
@@ -2015,40 +2044,79 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function assertOrganisationMember(array $data, CredentialAdmissionRequest $ask): void {
-		$organisation = (string)($data['organisation'] ?? '');
-		if ($organisation === '') {
-			$this->deny(reason: 'organisation credential has no organisation', credentialId: $ask->credentialId);
-		}
+		$organisation = $this->organisationOf(data: $data, credentialId: $ask->credentialId);
 
 		// Session present: the session identity is authoritative and the asserted acting
 		// organisation is ignored — membership is resolved exactly as before.
 		if ($this->sessionUser() !== null) {
-			if ($this->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
-				$this->deny(reason: 'caller is not a member of the credential organisation', credentialId: $ask->credentialId);
-			}
-
+			$this->assertSessionMember(organisation: $organisation, credentialId: $ask->credentialId);
 			return;
 		}
 
+		if ($this->sessionlessAdmits(organisation: $organisation, ask: $ask) === false) {
+			$this->deny(
+				reason: 'sessionless organisation resolution requires a matching acting organisation or an acting member',
+				credentialId: $ask->credentialId
+			);
+		}
+	}//end assertOrganisationMember()
+
+	/**
+	 * The organisation of an organisation credential, which must name one.
+	 *
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return string The organisation.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential names no organisation.
+	 */
+	private function organisationOf(array $data, string $credentialId): string {
+		$organisation = (string)($data['organisation'] ?? '');
+		if ($organisation === '') {
+			$this->deny(reason: 'organisation credential has no organisation', credentialId: $credentialId);
+		}
+
+		return $organisation;
+	}//end organisationOf()
+
+	/**
+	 * Refuses a signed-in caller who is not a member of the credential's organisation.
+	 *
+	 * @param string $organisation The credential's organisation.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the session user is not a member.
+	 */
+	private function assertSessionMember(string $organisation, string $credentialId): void {
+		if ($this->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
+			$this->deny(reason: 'caller is not a member of the credential organisation', credentialId: $credentialId);
+		}
+	}//end assertSessionMember()
+
+	/**
+	 * Whether a sessionless, in-process caller may use an organisation credential.
+	 *
+	 * @param string                     $organisation The credential's organisation.
+	 * @param CredentialAdmissionRequest $ask          The asserted acting organisation and acting user.
+	 *
+	 * @return bool True when the caller asserts this organisation or acts for an enabled member.
+	 */
+	private function sessionlessAdmits(string $organisation, CredentialAdmissionRequest $ask): bool {
 		// Sessionless (in-process by construction — request input never reaches
 		// actingOrganisationId). Admit when the trusted caller asserts THIS
 		// credential's organisation; matching decouples resolution from any one user.
 		if ($ask->actingOrganisationId !== null && $ask->actingOrganisationId === $organisation) {
-			return;
+			return true;
 		}
 
 		// Sessionless, acting for a named person: admitted only when that person is an
 		// enabled member of the organisation, so the assertion never reaches a credential
 		// its user could not use in a session of their own.
-		if ($this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true) {
-			return;
-		}
-
-		$this->deny(
-			reason: 'sessionless organisation resolution requires a matching acting organisation or an acting member',
-			credentialId: $ask->credentialId
-		);
-	}//end assertOrganisationMember()
+		return $this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true;
+	}//end sessionlessAdmits()
 
 	/**
 	 * Whether a sessionless caller's asserted user may use an organisation credential.
