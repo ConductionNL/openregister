@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface;
 
 /**
@@ -47,6 +48,26 @@ final class ReportReadLog {
 		private readonly ReadRecorderInterface $reads,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether a template asks for its reads to be logged; checked before anything is read.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException When `logReads` is set to anything but true or false.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function wanted(array $template): bool {
+		$option = ($template['logReads'] ?? false);
+		if (is_bool($option) === false) {
+			throw new InvalidArgumentException('A report template\'s `logReads` MUST be true or false.');
+		}
+
+		return $option;
+	}//end wanted()
 
 	/**
 	 * Log a read of every object the render counted, once per object.

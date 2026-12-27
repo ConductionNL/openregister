@@ -211,7 +211,9 @@ class ReportReadLogTest extends TestCase {
 	public function testANonBooleanOptionIsRefusedBeforeAnythingIsRead(): void {
 		$query = $this->createMock(ReportSectionQuery::class);
 		$query->expects($this->never())->method('data');
-		$generator = new ReportTemplateGenerator($query, $this->createMock(ReportRenderService::class));
+		$rows  = $this->createMock(ReportRowReader::class);
+		$rows->expects($this->never())->method('entities');
+		$generator = new ReportTemplateGenerator($query, $this->createMock(ReportRenderService::class), readLog: new ReportReadLog($rows, $this->recorder()));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('`logReads` MUST be true or false');
