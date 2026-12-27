@@ -845,3 +845,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T10:47:18Z rc-7 end ConductionNL/opencatalogi#3888 reviewed #3992, carried #3861+#3976+#3992 into ready PR #3999 for stable2.1
 2026-12-27T10:47:18Z rc-7 end ConductionNL/buildiq#2605 slice platform-properties: PR #2703 (markup title, phone page), both run green on the stack; opened buildiq#2704 (lock drift on feature/test-coverage)
 - 2026-12-27T10:47:18Z rc-7 run-end 37m reason:other: time used; reviews pipelinq#6059 #6061, decidiq#3408 #3426 #3419, dossiq#10593 #10596, opencatalogi#3992 approved stories:ConductionNL/opencatalogi#3888,ConductionNL/buildiq#2605,ConductionNL/openregister#16977
+- 2026-12-27T10:49:20Z rc-7 note opencatalogi#3999 back to draft: branch name, psalm, phpmd and PHPUnit red on the bridge (see PR comment)
