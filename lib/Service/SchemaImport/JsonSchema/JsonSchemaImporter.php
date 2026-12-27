@@ -159,7 +159,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
     {
         [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
         $loaded = $this->load(provider: $source->provider, url: $this->fetchUrl(provider: $source->provider, file: $file));
-        [$target, $name] = $this->picked(loaded: $loaded['decoded'], file: $file, source: $source);
+        [$target, $name] = $this->picked(loaded: $loaded['decoded'], source: $source);
         $fetchUrl   = $loaded['fetched']->url;
         $resolution = $this->mapper->map(provider: $source->provider, source: new RefDocument(document: $target, fetchUrl: $fetchUrl));
         $upstream   = $this->upstreamOf(source: $source, loaded: $loaded + ['pointer' => $pointer]);
@@ -171,13 +171,13 @@ class JsonSchemaImporter implements SchemaDialectImporter
      * The document, or the definition the reference's pointer finds in it, with its name.
      *
      * @param array<string, mixed> $loaded The decoded document.
-     * @param string               $file   The reference without its pointer.
      * @param SourceReference      $source The provider and reference.
      *
      * @return array{0: array<string, mixed>, 1: string} The target schema and its name.
      */
-    private function picked(array $loaded, string $file, SourceReference $source): array
+    private function picked(array $loaded, SourceReference $source): array
     {
+        $file    = explode('#', $source->reference, 2)[0];
         $pointer = (string) substr($source->reference, (strlen($file) + 1));
         if (str_contains($source->reference, '#') === false || $pointer === '') {
             return [$loaded, $this->nameOf(file: $file)];

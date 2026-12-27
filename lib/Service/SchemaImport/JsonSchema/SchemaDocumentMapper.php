@@ -87,14 +87,28 @@ class SchemaDocumentMapper
             context: new RefContext(provider: $provider, bound: $this->bound)
         );
 
-        $required = array_map('strval', (array) ($flat['required'] ?? []));
-        foreach ($resolution->properties as $name => $property) {
-            $resolution->properties[$name] = $this->cleaned(property: (array) $property, required: in_array((string) $name, $required, true));
-        }
-
+        $resolution->properties = $this->cleanedAll(properties: $resolution->properties, required: (array) ($flat['required'] ?? []));
         $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings']);
         return $resolution;
     }//end map()
+
+    /**
+     * Clean every resolved property, flagging the ones the schema requires.
+     *
+     * @param array<string, mixed> $properties The resolved properties.
+     * @param array<int, mixed>    $required   The required property names.
+     *
+     * @return array<string, mixed> The cleaned properties.
+     */
+    private function cleanedAll(array $properties, array $required): array
+    {
+        $names = array_map('strval', $required);
+        foreach ($properties as $name => $property) {
+            $properties[$name] = $this->cleaned(property: (array) $property, required: in_array((string) $name, $names, true));
+        }
+
+        return $properties;
+    }//end cleanedAll()
 
     /**
      * Flatten a document and collect the notices on the way.
@@ -122,22 +136,38 @@ class SchemaDocumentMapper
     {
         $document += ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
         foreach ((array) ($document['allOf'] ?? []) as $member) {
-            $member = $this->member(member: (array) $member, scope: $state->scope);
-            if ($member === null || $state->depth > 5) {
-                $state->warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
-                continue;
+            $part = $this->flattenedMember(member: (array) $member, state: $state);
+            if ($part !== null) {
+                $document = $this->mergePart(document: $document, part: $part);
             }
-
-            $state->depth++;
-            $part = $this->flatten(document: $member, state: $state);
-            $state->depth--;
-            $document = $this->mergePart(document: $document, part: $part);
         }
 
         $state->warnings = array_merge($state->warnings, $this->unmappedVariants(document: $document));
         unset($document['allOf'], $document['oneOf'], $document['anyOf']);
         return $document;
     }//end flatten()
+
+    /**
+     * Flatten one allOf member, or note that it was left out.
+     *
+     * @param array<string, mixed> $member The allOf member.
+     * @param FlattenState         $state  The scope, the nesting depth and the notices.
+     *
+     * @return array<string, mixed>|null The flattened member, or null when it could not be merged.
+     */
+    private function flattenedMember(array $member, FlattenState $state): ?array
+    {
+        $resolved = $this->member(member: $member, scope: $state->scope);
+        if ($resolved === null || $state->depth > 5) {
+            $state->warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
+            return null;
+        }
+
+        $state->depth++;
+        $part = $this->flatten(document: $resolved, state: $state);
+        $state->depth--;
+        return $part;
+    }//end flattenedMember()
 
     /**
      * Merge one flattened allOf member: its properties after the document's own, its required names first.
