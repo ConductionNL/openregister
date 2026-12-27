@@ -104,6 +104,13 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	private const PROCESSED_KEYS = ['created', 'updated', 'unchanged', 'conflicts', 'shadowed', 'rejected'];
 
 	/**
+	 * Records what a batch fetcher gathered, and what it could not.
+	 *
+	 * @var HarvestBatchRecords
+	 */
+	private readonly HarvestBatchRecords $batchRecords;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SyncRecordMapperInterface $syncRecordMapper Per-record tracking persistence
@@ -117,6 +124,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?HarvestHttpClient $http = null,
 	) {
+		$this->batchRecords = new HarvestBatchRecords(syncRecordMapper: $syncRecordMapper, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -159,8 +167,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 */
 	public function runBatch(HarvestRun $harvest, IBatchSourceFetcher $fetcher): array {
 		$batch   = $this->gatherBatch(harvest: $harvest, fetcher: $fetcher);
-		$fetched = $this->fetchedRecords(harvest: $harvest, batch: $batch);
-		$this->recordBatchErrors(harvest: $harvest, batch: $batch);
+		$fetched = $this->batchRecords->fetched(harvest: $harvest, batch: $batch);
+		$this->batchRecords->recordErrors(harvest: $harvest, batch: $batch);
 
 		$summary = $this->import(harvest: $harvest, records: $fetched);
 		$summary['errors']   = ((int)$summary['errors'] + count($batch->errors));
@@ -196,44 +204,6 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	}//end gatherBatch()
 
 	/**
-	 * A fetched tracking record for every item the batch returned.
-	 *
-	 * @param HarvestRun   $harvest The run.
-	 * @param HarvestBatch $batch   The batch.
-	 *
-	 * @return array<int, SyncRecord>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SyncRecordInputs is a stateless factory over its arguments; there is nothing to inject.
-	 */
-	private function fetchedRecords(HarvestRun $harvest, HarvestBatch $batch): array {
-		$execution = SyncRecordInputs::execution(source: $harvest->source, executionId: $harvest->executionId);
-		$fetched   = [];
-		foreach ($batch->items as $externalId => $raw) {
-			$record = $this->syncRecordMapper->createPending(execution: $execution, externalId: (string)$externalId);
-			$record->setRawData($raw);
-			$record->setAttempts(1);
-			$this->syncRecordMapper->transitionStatus(record: $record, newStatus: SyncRecordStatus::FETCHED);
-			$fetched[] = $record;
-		}
-
-		return $fetched;
-	}//end fetchedRecords()
-
-	/**
-	 * Record every per-item error the batch names.
-	 *
-	 * @param HarvestRun   $harvest The run.
-	 * @param HarvestBatch $batch   The batch.
-	 *
-	 * @return void
-	 */
-	private function recordBatchErrors(HarvestRun $harvest, HarvestBatch $batch): void {
-		foreach ($batch->errorsById() as $externalId => $message) {
-			$this->recordItemError(harvest: $harvest, externalId: $externalId, message: $message);
-		}
-	}//end recordBatchErrors()
-
-	/**
 	 * The tombstone pass's counters after a complete batch; nothing after an incomplete one.
 	 *
 	 * @param HarvestRun   $harvest The run.
@@ -264,7 +234,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 */
 	private function finishBatch(array $summary, HarvestBatch $batch): array {
 		$summary['complete']  = $batch->complete;
-		$summary['errorList'] = self::errorList(batch: $batch);
+		$summary['errorList'] = $this->batchRecords->errorList(batch: $batch);
 		$summary['status']    = $this->deriveStatus(summary: $summary);
 		if ($batch->complete === false && $summary['status'] === 'success') {
 			$summary['status'] = 'partial';
@@ -272,80 +242,6 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		return $summary;
 	}//end finishBatch()
-
-	/**
-	 * Record a per-item error: the id keeps its last good data, under status fetch_error.
-	 *
-	 * The run's own record of the id copies rawData, contentHash, objectUuid and
-	 * lastAppliedAt from the id's previous record, so the next run compares
-	 * against the last good import and the linked object is left as it is. An id
-	 * with no previous record gets a record with the error and no object.
-	 *
-	 * @param HarvestRun $harvest    The run.
-	 * @param string     $externalId The errored id.
-	 * @param string     $message    The fetcher's message.
-	 *
-	 * @return void
-	 */
-	private function recordItemError(HarvestRun $harvest, string $externalId, string $message): void {
-		$record = $this->errorRecord(harvest: $harvest, externalId: $externalId);
-		$record->setAttempts(1);
-		$this->syncRecordMapper->recordFailure(
-			record: $record,
-			failure: SyncRecordInputs::failure(status: SyncRecordStatus::FETCH_ERROR, message: $message)
-		);
-		$this->logger->warning(
-			message: sprintf('[HarvestPipeline] Fetcher reported an error for %s: %s', $externalId, $message),
-			context: ['source' => $harvest->source->getUuid(), 'execution' => $harvest->executionId]
-		);
-	}//end recordItemError()
-
-	/**
-	 * The run's record for an errored id, carrying the id's last good data when it has a previous record.
-	 *
-	 * @param HarvestRun $harvest    The run.
-	 * @param string     $externalId The errored id.
-	 *
-	 * @return SyncRecord
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SyncRecordInputs is a stateless factory over its arguments; there is nothing to inject.
-	 */
-	private function errorRecord(HarvestRun $harvest, string $externalId): SyncRecord {
-		$previous = $this->syncRecordMapper->findByExternalId(sourceId: (int)$harvest->source->getId(), externalId: $externalId);
-		$record   = $this->syncRecordMapper->createPending(
-			execution: SyncRecordInputs::execution(source: $harvest->source, executionId: $harvest->executionId),
-			externalId: $externalId
-		);
-		if ($previous !== null) {
-			$record->setRawData($previous->getRawData());
-			$record->setContentHash($previous->getContentHash());
-			$record->setObjectUuid($previous->getObjectUuid());
-			$record->setLastAppliedAt($previous->getLastAppliedAt());
-		}
-
-		return $record;
-	}//end errorRecord()
-
-	/**
-	 * The batch's errors as the summary lists them, at most MAX_SUMMARY_ERRORS.
-	 *
-	 * @param HarvestBatch $batch The batch.
-	 *
-	 * @return list<array{externalId: string|null, message: string}> The errors.
-	 */
-	private static function errorList(HarvestBatch $batch): array {
-		$list = [];
-		foreach (array_slice($batch->errors, 0, self::MAX_SUMMARY_ERRORS) as $error) {
-			$externalId = ($error['externalId'] ?? null);
-			if ($externalId !== null) {
-				$externalId = (string)$externalId;
-			}
-
-			$list[] = ['externalId' => $externalId, 'message' => (string)($error['message'] ?? '')];
-		}
-
-		return $list;
-	}//end errorList()
 
 	/**
 	 * Gather stage: identify records and create pending tracking rows.
