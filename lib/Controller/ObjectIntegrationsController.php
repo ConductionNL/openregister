@@ -497,32 +497,42 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	private function createOnce(string $integrationId, ObjectRef $object): JSONResponse {
-		$payload = $this->collectPayload();
+		$payload  = $this->collectPayload();
 		$replayed = false;
-		$response = self::created(
-			response: $this->dispatcher->dispatch(
-				integrationId: $integrationId,
-				callback: function ($provider) use ($integrationId, $object, $payload, &$replayed): array {
-					$result = $this->idempotency->run(
-						request: new IntegrationCreateRequest(
-							key: (string)$this->request->getHeader('Idempotency-Key'),
-							integrationId: $integrationId,
-							object: $object,
-							payload: $payload
-						),
-						create: fn (): array => (new IntegrationProviderInvoker())->create($provider, $object, $payload)
-					);
-					$replayed = $result['replayed'];
+		$create   = function ($provider) use ($integrationId, $object, $payload, &$replayed): array {
+			$result   = $this->idempotentCreate(provider: $provider, integrationId: $integrationId, object: $object, payload: $payload);
+			$replayed = $result['replayed'];
 
-					return $result['answer'];
-				}
-			)
-		);
+			return $result['answer'];
+		};
+		$response = self::created(response: $this->dispatcher->dispatch(integrationId: $integrationId, callback: $create));
 
 		$response->addHeader('Idempotent-Replayed', json_encode($replayed));
 
 		return $response;
 	}//end createOnce()
+
+	/**
+	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
+	 *
+	 * @param \OCA\OpenRegister\Service\Integration\IntegrationProvider $provider      The resolved provider.
+	 * @param string                                                     $integrationId Integration id.
+	 * @param ObjectRef                                                  $object        The object.
+	 * @param array<string, mixed>                                       $payload       The create payload.
+	 *
+	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
+	 */
+	private function idempotentCreate($provider, string $integrationId, ObjectRef $object, array $payload): array {
+		return $this->idempotency->run(
+			request: new IntegrationCreateRequest(
+				key: (string)$this->request->getHeader('Idempotency-Key'),
+				integrationId: $integrationId,
+				object: $object,
+				payload: $payload
+			),
+			create: fn (): array => (new IntegrationProviderInvoker())->create($provider, $object, $payload)
+		);
+	}//end idempotentCreate()
 
 	/**
 	 * PUT /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
