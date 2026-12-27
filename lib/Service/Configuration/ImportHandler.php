@@ -483,6 +483,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Which listed objects an import has, and how one that is skipped or fails is reported.
+	 *
+	 * @var ListedObjectsPass|null
+	 */
+	private ?ListedObjectsPass $listedObjects = null;
+
+	/**
 	 * Gives every seed another seed references its stored or fresh UUID.
 	 *
 	 * @var SeedReferenceTargets|null
@@ -536,6 +543,15 @@ class ImportHandler {
 	private function shippedMemory(): ShippedSeedMemory {
 		return $this->shippedMemory ??= new ShippedSeedMemory(appConfig: $this->appConfig, logger: $this->logger);
 	}//end shippedMemory()
+
+	/**
+	 * The ListedObjectsPass, made on first use.
+	 *
+	 * @return ListedObjectsPass
+	 */
+	private function listedObjects(): ListedObjectsPass {
+		return $this->listedObjects ??= new ListedObjectsPass(logger: $this->logger);
+	}//end listedObjects()
 
 	/**
 	 * The SeedReferenceTargets, made on first use.
@@ -3659,8 +3675,8 @@ class ImportHandler {
 	private function importListedObjects(ImportRun $run): void {
 		$run->actingUser = $this->resolveActingUser();
 		$retry = [];
-		foreach ($this->listedSeedObjects(data: $run->data) as $objectData) {
-			if ($this->skipSluglessListedObject(run: $run, objectData: $objectData) === true) {
+		foreach ($this->listedObjects()->listedSeedObjects(data: $run->data) as $objectData) {
+			if ($this->listedObjects()->skipSluglessListedObject(run: $run, objectData: $objectData) === true) {
 				continue;
 			}
 
@@ -3671,27 +3687,6 @@ class ImportHandler {
 
 		$this->retryListedObjects(run: $run, retry: $retry);
 	}//end importListedObjects()
-
-	/**
-	 * Skip and count a listed object without `@self.slug`: there is nothing to find it by.
-	 *
-	 * @param ImportRun            $run        The import run.
-	 * @param array<string, mixed> $objectData The listed object.
-	 *
-	 * @return bool True when the object was skipped.
-	 */
-	private function skipSluglessListedObject(ImportRun $run, array $objectData): bool {
-		if (empty($objectData['@self']['slug'] ?? null) === false) {
-			return false;
-		}
-
-		$run->result['skipped']['objects']++;
-		$this->logger->warning(
-			message: '[ImportHandler] Listed object skipped: it has no @self.slug to find it by',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $run->appId, 'uuid' => ($objectData['@self']['id'] ?? null)]
-		);
-		return true;
-	}//end skipSluglessListedObject()
 
 	/**
 	 * Import a listed object on the first pass; a failure is logged and left for the retry.
@@ -3737,101 +3732,10 @@ class ImportHandler {
 					$run->refusedByListener = true;
 				}
 
-				$this->recordFailedObject(run: $run, failure: $this->failedObjectEntry(objectData: $objectData, error: $e));
+				$this->listedObjects()->recordFailedObject(run: $run, failure: ListedObjectsPass::failedObjectEntry(objectData: $objectData, error: $e));
 			}
 		}
 	}//end retryListedObjects()
-
-	/**
-	 * The seed objects a configuration lists, from `components.objects` and the top-level `objects`.
-	 *
-	 * Both authoring locations seed; the lists are merged and de-duplicated by
-	 * `@self` identity (uuid, else register/schema/slug), so a re-import never
-	 * duplicates.
-	 *
-	 * @param array $data The configuration data.
-	 *
-	 * @return list<array> The seed objects, first occurrence kept.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function listedSeedObjects(array $data): array {
-		$candidates = array_merge(
-			$this->seedCandidates(seedBucket: ($data['components']['objects'] ?? null)),
-			$this->seedCandidates(seedBucket: ($data['objects'] ?? null))
-		);
-
-		return $this->firstOccurrences(candidates: $candidates);
-	}//end listedSeedObjects()
-
-	/**
-	 * The seed candidates without later duplicates of the same `@self` identity.
-	 *
-	 * A candidate without an identity is always kept.
-	 *
-	 * @param list<array> $candidates The seed candidates, in order.
-	 *
-	 * @return list<array> The seed objects, first occurrence kept.
-	 */
-	private function firstOccurrences(array $candidates): array {
-		$seedObjects = [];
-		$seedSeen = [];
-		foreach ($candidates as $seedCandidate) {
-			$seedKey = $this->seedIdentity(seedSelf: $seedCandidate['@self'] ?? []);
-			if ($seedKey !== '' && isset($seedSeen[$seedKey]) === true) {
-				continue;
-			}
-
-			if ($seedKey !== '') {
-				$seedSeen[$seedKey] = true;
-			}
-
-			$seedObjects[] = $seedCandidate;
-		}
-
-		return $seedObjects;
-	}//end firstOccurrences()
-
-	/**
-	 * The seed objects of one authoring location: its array entries, when it is a list.
-	 *
-	 * @param mixed $seedBucket `components.objects` or the top-level `objects`.
-	 *
-	 * @return list<array> The seed candidates, in order.
-	 */
-	private function seedCandidates(mixed $seedBucket): array {
-		if (is_array($seedBucket) === false) {
-			return [];
-		}
-
-		$candidates = [];
-		foreach ($seedBucket as $seedCandidate) {
-			if (is_array($seedCandidate) === true) {
-				$candidates[] = $seedCandidate;
-			}
-		}
-
-		return $candidates;
-	}//end seedCandidates()
-
-	/**
-	 * The identity a seed object is de-duplicated by: its uuid (or `id`), else register/schema/slug.
-	 *
-	 * @param array $seedSelf The object's `@self`.
-	 *
-	 * @return string The identity, '' when it has none.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#requirement-top-level-objects-array-is-an-accepted-seed-object-source
-	 */
-	private function seedIdentity(array $seedSelf): string {
-		$seedKey = (string)($seedSelf['uuid'] ?? $seedSelf['id'] ?? '');
-		if ($seedKey === '') {
-			$seedKey = trim(($seedSelf['register'] ?? '') . '/' . ($seedSelf['schema'] ?? '') . '/' . ($seedSelf['slug'] ?? ''), '/');
-		}
-
-		return $seedKey;
-	}//end seedIdentity()
 
 	/**
 	 * Flush the seed ledgers, merge OpenConnector's import, store the version and import seed data.
@@ -4444,6 +4348,38 @@ class ImportHandler {
 	 *
 	 * @param ImportRun            $run     The import; its result is updated in place.
 	 * @param array<string, mixed> $failure The entry {@see failedObjectEntry()} built.
+
+	/**
+	 * The ledger of the versions the seed objects were last shipped at.
+	 *
+	 * @return SeedVersionLedger
+	 */
+	private function seedVersions(): SeedVersionLedger {
+		if ($this->seedVersions === null) {
+			$this->seedVersions = new SeedVersionLedger(appConfig: $this->appConfig);
+		}
+
+		return $this->seedVersions;
+	}//end seedVersions()
+
+	/**
+	 * The ledger of the hashes of the content the seed objects were last shipped with.
+	 *
+	 * @return SeedVersionLedger
+	 */
+	private function seedHashes(): SeedVersionLedger {
+		if ($this->seedHashes === null) {
+			$this->seedHashes = new SeedVersionLedger(appConfig: $this->appConfig, prefix: 'imported_seed_hashes_');
+		}
+
+		return $this->seedHashes;
+	}//end seedHashes()
+
+	/**
+	 * Remember the hash of the content a seed object was shipped with, when the import knows its app.
+	 *
+	 * @param ListedSeed           $seed    The listed object's target; it has no key without an app.
+	 * @param array<string, mixed> $shipped The seed as listed.
 	 *
 	 * @return void
 	 *
@@ -4499,6 +4435,31 @@ class ImportHandler {
 			'refusedByListener' => ($error instanceof HookStoppedException),
 		];
 	}//end failedObjectEntry()
+	private function rememberShippedContent(ListedSeed $seed, array $shipped): void {
+		$seedKey = $seed->seedKey();
+		if ($seedKey === null) {
+			return;
+		}
+
+		$this->seedHashes()->recordVersions(appId: (string)$seed->appId, versions: [$seedKey => $this->shippedContent->hash(shipped: $shipped)]);
+	}//end rememberShippedContent()
+
+	/**
+	 * Remember the version a seed object was shipped at, when the import knows its app.
+	 *
+	 * @param ListedSeed $seed    The listed object's target; it has no key without an app.
+	 * @param string     $version The shipped version.
+	 *
+	 * @return void
+	 */
+	private function rememberShippedVersion(ListedSeed $seed, string $version): void {
+		$seedKey = $seed->seedKey();
+		if ($seedKey === null) {
+			return;
+		}
+
+		$this->seedVersions()->recordVersions(appId: (string)$seed->appId, versions: [$seedKey => $version]);
+	}//end rememberShippedVersion()
 
 	/**
 	 * Resolve `@ref:<slug>` seed-reference tokens to target object UUIDs.

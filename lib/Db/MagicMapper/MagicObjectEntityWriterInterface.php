@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -34,21 +35,18 @@ use OCA\OpenRegister\Db\Schema;
  */
 interface MagicObjectEntityWriterInterface {
 	/**
-	 * Insert ObjectEntity into register+schema table.
+	 * Insert an object into its register+schema table.
 	 *
-	 * @param ObjectEntity $entity The object entity to insert.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectInsert $insert The object, whether hooks run and whether a taken identifier is refused.
 	 *
-	 * @throws Exception If insertion fails.
+	 * @throws Exception If the insert fails or is refused.
 	 *
-	 * @return ObjectEntity The inserted object entity.
+	 * @return ObjectEntity The inserted object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function insertObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, bool $dispatchEvents, bool $failIfExists
-	): ObjectEntity;
+	public function insertObjectIn(RegisterSchema $table, MagicObjectInsert $insert): ObjectEntity;
 
 	/**
 	 * Update ObjectEntity in register+schema table.

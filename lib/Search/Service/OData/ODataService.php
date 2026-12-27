@@ -539,11 +539,7 @@ class ODataService {
 			$row = $item;
 		}
 
-		$self = [];
-		if (is_array(($row['@self'] ?? null)) === true) {
-			$self = $row['@self'];
-		}
-
+		$self = $this->selfBlock(row: $row);
 		$data = $readable($row);
 		unset($data['@self']);
 		$meta = [
@@ -555,6 +551,21 @@ class ODataService {
 		];
 		return [$data, $meta];
 	}//end rowRecordAndMeta()
+
+	/**
+	 * The row's `@self` block, or an empty array when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The metadata block.
+	 */
+	private function selfBlock(array $row): array {
+		if (is_array(($row['@self'] ?? null)) === true) {
+			return $row['@self'];
+		}
+
+		return [];
+	}//end selfBlock()
 
 	/**
 	 * Resolve a pair the caller may read.
