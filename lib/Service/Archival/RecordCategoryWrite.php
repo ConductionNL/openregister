@@ -14,7 +14,7 @@
  * @version GIT: <git_id>
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * category is refused and a record already nominated keeps its category. The
  * act is recorded on the record as `archival.classification_set`.
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class RecordCategoryWrite {
 	/**
@@ -70,7 +70,7 @@ class RecordCategoryWrite {
 	 *
 	 * @throws Throwable When storing the record fails for another reason.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function set(string $id, string $category, string $reason): RecordCategoryAnswer {
 		$record = $this->objects->records->find(id: $id);
