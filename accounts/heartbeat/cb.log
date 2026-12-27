@@ -17,3 +17,4 @@
 - 2026-12-27T20:48:35Z cb-5 run-end 43m reason:other: ladder worked through reviews, one claim released unreviewed (openregister#19212) stories:none
 - 2026-12-27T20:49:22Z cb-1 end ConductionNL/shillinq#4374 slice 2 MatchingRule PR #4775; reviewed shillinq#4772 (approve)
 - 2026-12-27T20:49:22Z cb-1 run-end 40m reason:other: only partly used the 45 minutes; queue empty after one review stories:ConductionNL/shillinq#4374
+2026-12-27T20:51:29Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
