@@ -36,6 +36,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\History\StateHistoryRebuildInterface;
@@ -156,43 +157,73 @@ class StateHistoryRebuildJob extends TimedJob {
 	#[\Override]
 	protected function run($argument): void {
 		try {
-			if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {
-				return;
-			}
-
-			$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
-			$uuids = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
-
-			if ($uuids === []) {
-				// The end. Clearing the flag is what makes this a repair rather
-				// than a nightly re-derivation of the whole instance.
-				$this->appConfig->setValueBool('openregister', self::FLAG, false);
-				$this->appConfig->setValueString('openregister', self::CURSOR, '');
-				$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
-				return;
-			}
-
-			$written = 0;
-			foreach ($uuids as $uuid) {
-				$written += $this->rebuildOne(objectUuid: $uuid);
-			}
-
-			// The cursor moves even when a batch wrote nothing: most objects
-			// have no lifecycle property, and a cursor that only advanced on
-			// success would walk the same batch forever.
-			$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
-
-			$this->logger->info(
-				'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
-				['objects' => count($uuids), 'written' => $written]
-			);
+			$this->rebuildNextBatch();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[StateHistoryRebuildJob] Batch failed, the cursor stands: {error}',
 				['error' => $e->getMessage(), 'exception' => $e]
 			);
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * While the rebuild is switched on, rebuild the batch after the cursor, or
+	 * finish when none is left.
+	 *
+	 * @return void
+	 */
+	private function rebuildNextBatch(): void {
+		if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {
+			return;
+		}
+
+		$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
+		$uuids = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
+		if ($uuids === []) {
+			$this->finish();
+			return;
+		}
+
+		$this->rebuildBatch(uuids: $uuids);
+	}//end rebuildNextBatch()
+
+	/**
+	 * End the rebuild: clear the flag and the cursor.
+	 *
+	 * Clearing the flag is what makes this a repair rather than a nightly
+	 * re-derivation of the whole instance.
+	 *
+	 * @return void
+	 */
+	private function finish(): void {
+		$this->appConfig->setValueBool('openregister', self::FLAG, false);
+		$this->appConfig->setValueString('openregister', self::CURSOR, '');
+		$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
+	}//end finish()
+
+	/**
+	 * Rebuild one batch of objects and move the cursor past it.
+	 *
+	 * The cursor moves even when a batch wrote nothing: most objects have no
+	 * lifecycle property, and a cursor that only advanced on success would
+	 * walk the same batch forever.
+	 *
+	 * @param array<int, string> $uuids The objects of this batch, in cursor order.
+	 *
+	 * @return void
+	 */
+	private function rebuildBatch(array $uuids): void {
+		$written = 0;
+		foreach ($uuids as $uuid) {
+			$written += $this->rebuildOne(objectUuid: $uuid);
+		}
+
+		$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
+		$this->logger->info(
+			'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
+			['objects' => count($uuids), 'written' => $written]
+		);
+	}//end rebuildBatch()
 
 	/**
 	 * Rebuild one object, if its schema declares a lifecycle property.
@@ -225,32 +256,48 @@ class StateHistoryRebuildJob extends TimedJob {
 	 * @return array{property: string, register: string, schema: string}|null The context.
 	 */
 	private function contextFor(string $objectUuid): array|null {
-		$row = $this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1));
-		$entry = ($row[0] ?? null);
+		$entry = ($this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1))[0] ?? null);
 		if ($entry === null) {
 			return null;
 		}
 
+		$schema = $this->schemaOf(schemaId: (int)$entry->getSchema());
+		$property = $this->lifecyclePropertyOf(schema: $schema);
+		if ($schema === null || $property === '') {
+			return null;
+		}
+
+		return ['property' => $property, 'register' => (string)$entry->getRegisterUuid(), 'schema' => (string)$schema->getSlug()];
+	}//end contextFor()
+
+	/**
+	 * The schema with this id, or null when it cannot be read.
+	 *
+	 * @param int $schemaId The schema id the audit entry names.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaOf(int $schemaId): ?Schema {
 		try {
-			$schema = $this->schemas->find((int)$entry->getSchema(), _multitenancy: false, _rbac: false);
+			return $this->schemas->find($schemaId, _multitenancy: false, _rbac: false);
 		} catch (Throwable) {
 			return null;
 		}
+	}//end schemaOf()
 
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+	/**
+	 * The lifecycle property a schema declares, or '' when it declares none.
+	 *
+	 * @param Schema|null $schema The schema.
+	 *
+	 * @return string The property name.
+	 */
+	private function lifecyclePropertyOf(?Schema $schema): string {
+		$annotation = (($schema?->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false) {
-			return null;
+			return '';
 		}
 
-		$property = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-		if ($property === '') {
-			return null;
-		}
-
-		return [
-			'property' => $property,
-			'register' => (string)$entry->getRegisterUuid(),
-			'schema' => (string)$schema->getSlug(),
-		];
-	}//end contextFor()
+		return (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
+	}//end lifecyclePropertyOf()
 }//end class
