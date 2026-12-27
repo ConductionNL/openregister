@@ -160,6 +160,17 @@ class ObjectResourceProvider implements IProvider {
 			return false;
 		}
 
+		return $this->isReadable(ref: $ref);
+	}//end canAccessResource()
+
+	/**
+	 * Whether the read path returns the referenced object to the signed-in user.
+	 *
+	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
+	 *
+	 * @return bool
+	 */
+	private function isReadable(array $ref): bool {
 		try {
 			$object = $this->objects->find(
 				id: $ref['uuid'],
@@ -172,7 +183,7 @@ class ObjectResourceProvider implements IProvider {
 		}
 
 		return $object !== null;
-	}//end canAccessResource()
+	}//end isReadable()
 
 	/**
 	 * Whether a user is given and is the one signed in.
