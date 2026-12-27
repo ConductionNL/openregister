@@ -817,7 +817,14 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T02:24:12Z cx-4 run-end 39m reason:other: time used, cleanup slices continue next run stories:ConductionNL/openregister#16960,ConductionNL/openregister#17970
 2026-12-27T02:10:41Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:15:00Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:46:55Z cx-8 end ConductionNL/portaliq#5269 head, tabs, apps grid and tab counts (page-head-tab-counts) on #5422 head bded34cd, rendered signed in; Updates count and keepiq count next
+- 2026-12-27T02:46:55Z cx-8 run-end 33m reason:other: story continues, progress comment posted, claim kept stories:ConductionNL/portaliq#5269
 2026-12-27T02:26:12Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:33:43Z cx-5 end ConductionNL/openregister#16960 seven unit-size slices opened: #17994 #18005 #18019 #18025 #18035 #18044 #18057
 - 2026-12-27T02:33:43Z cx-5 run-end 41m reason:other: 45-minute budget nearly used after seven cleanup slices stories:ConductionNL/openregister#16960
+2026-12-27T02:46:15Z cx-7 end ConductionNL/openregister#17856 PR #18031 ready (replaces draft #17867): near filter lists nearest first with _geo_distance; #17294 merged main in; #16960 slices in PRs #18038 #18043 #18045 #18050 #18069 #18075 #18083
+- 2026-12-27T02:46:15Z cx-7 run-end 37m reason:other: wrap-up before the 45-minute mark, last free review (#17222) too large for the time left stories:ConductionNL/openregister#17856,ConductionNL/openregister#16960,ConductionNL/openregister#17182
+2026-12-27T02:49:25Z cx-8 end ConductionNL/portaliq#5269 tab counts now render with the menu in the header (#5422 head 050965ae)
+- 2026-12-27T02:49:25Z cx-8 run-end 36m reason:other: story continues, Updates count fixed and rendered, claim kept stories:ConductionNL/portaliq#5269
+2026-12-27T02:47:19Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
