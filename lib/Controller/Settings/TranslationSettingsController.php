@@ -156,22 +156,35 @@ class TranslationSettingsController extends Controller {
 	private function providers(): array {
 		$providers = [];
 		foreach (self::TASK_TYPES as $taskType) {
-			try {
-				$provider = $this->taskProcessing->getPreferredProvider($taskType);
-			} catch (Throwable $missing) {
-				continue;
+			$provider = $this->providerFor(taskType: $taskType);
+			if ($provider !== null) {
+				$providers[] = $provider;
 			}
-
-			$id          = $provider->getId();
-			$app         = explode(':', $id, 2)[0];
-			$providers[] = [
-				'taskType' => $taskType,
-				'id'       => $id,
-				'name'     => $provider->getName(),
-				'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
-			];
 		}
 
 		return $providers;
 	}//end providers()
+
+	/**
+	 * The provider Nextcloud prefers for one task type, or null when it has none.
+	 *
+	 * @param string $taskType The task type.
+	 *
+	 * @return array{taskType: string, id: string, name: string, local: bool}|null
+	 */
+	private function providerFor(string $taskType): ?array {
+		try {
+			$provider = $this->taskProcessing->getPreferredProvider($taskType);
+		} catch (Throwable $missing) {
+			return null;
+		}
+
+		$id = $provider->getId();
+		return [
+			'taskType' => $taskType,
+			'id'       => $id,
+			'name'     => $provider->getName(),
+			'local'    => in_array(explode(':', $id, 2)[0], self::LOCAL_PROVIDER_APPS, true),
+		];
+	}//end providerFor()
 }//end class

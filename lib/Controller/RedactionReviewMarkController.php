@@ -92,16 +92,28 @@ class RedactionReviewMarkController extends Controller {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$mark = new RedactionReviewMark();
-		$mark->setFileId($fileId);
-		$mark->setRunFingerprint(RedactionRunFingerprint::of(detections: $this->services->relations->findDetectionsForReview(fileId: $fileId)));
-		$mark->setCheckedBy($user->getUID());
-		$mark->setCheckedAt(new DateTime());
-
-		$stored = $this->services->marks->insert(entity: $mark);
+		$stored = $this->services->marks->insert(entity: $this->newMark(fileId: $fileId, checkedBy: $user->getUID()));
 
 		return new JSONResponse(data: $stored->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * A new, unsaved review mark on a file, by this person, now, over the file's current detections.
+	 *
+	 * @param int    $fileId    The file.
+	 * @param string $checkedBy The person who checked it.
+	 *
+	 * @return RedactionReviewMark The mark.
+	 */
+	private function newMark(int $fileId, string $checkedBy): RedactionReviewMark {
+		$mark = new RedactionReviewMark();
+		$mark->setFileId($fileId);
+		$mark->setRunFingerprint(RedactionRunFingerprint::of(detections: $this->services->relations->findDetectionsForReview(fileId: $fileId)));
+		$mark->setCheckedBy($checkedBy);
+		$mark->setCheckedAt(new DateTime());
+
+		return $mark;
+	}//end newMark()
 
 	/**
 	 * Whether this request was signed in with an app password rather than by a person in a session.

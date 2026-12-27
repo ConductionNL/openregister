@@ -101,6 +101,17 @@ final class ObjectReadBatch {
 			return $refusal;
 		}
 
+		return new JSONResponse(data: ['results' => $this->results(reads: $reads)]);
+	}//end respond()
+
+	/**
+	 * Each read's result, in the order asked; a read asked twice is answered once.
+	 *
+	 * @param mixed $reads The well-formed `reads` body parameter.
+	 *
+	 * @return array<int, mixed> The results.
+	 */
+	private function results(mixed $reads): array {
 		$answered = [];
 		$results  = [];
 		foreach ($reads as $read) {
@@ -112,8 +123,8 @@ final class ObjectReadBatch {
 			$results[] = $answered[$key];
 		}
 
-		return new JSONResponse(data: ['results' => $results]);
-	}//end respond()
+		return $results;
+	}//end results()
 
 	/**
 	 * One read's result: its GET's status, body and headers.

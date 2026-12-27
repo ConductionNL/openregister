@@ -37,6 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
@@ -177,16 +178,11 @@ class ScopesController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-rbac-department-role-matrix/tasks.md
 	 */
 	public function matrixPreview(string $id, string $user = ''): JSONResponse {
-		$caller = $this->session->userSession->getUser();
-		if ($caller === null || $this->session->groupManager->isAdmin($caller->getUID()) === false) {
+		if ($this->callerIsAdmin() === false) {
 			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
 		}
 
-		$target = null;
-		if (trim($user) !== '') {
-			$target = $this->userManager?->get(trim($user));
-		}
-
+		$target = $this->previewedUser(user: $user);
 		if ($target === null) {
 			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -200,4 +196,30 @@ class ScopesController extends Controller {
 
 		return new JSONResponse(['schema' => $schema->getId(), 'user' => $target->getUID()] + $preview);
 	}//end matrixPreview()
+
+	/**
+	 * Whether the caller is a signed-in administrator.
+	 *
+	 * @return bool
+	 */
+	private function callerIsAdmin(): bool {
+		$caller = $this->session->userSession->getUser();
+
+		return $caller !== null && $this->session->groupManager->isAdmin($caller->getUID()) === true;
+	}//end callerIsAdmin()
+
+	/**
+	 * The user a matrix preview is for, or null when none is named or found.
+	 *
+	 * @param string $user The user id as given.
+	 *
+	 * @return IUser|null
+	 */
+	private function previewedUser(string $user): ?IUser {
+		if (trim($user) === '') {
+			return null;
+		}
+
+		return $this->userManager?->get(trim($user));
+	}//end previewedUser()
 }//end class
