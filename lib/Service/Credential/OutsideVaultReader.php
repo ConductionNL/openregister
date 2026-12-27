@@ -157,13 +157,7 @@ final class OutsideVaultReader {
 			return $this->tokens[$reference->connection];
 		}
 
-		$data  = $this->call(
-			connection: $reference->connection,
-			method: 'post',
-			url: $connection->address().'/v1/auth/approle/login',
-			options: ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]]
-		);
-		$token = ($data['auth']['client_token'] ?? null);
+		$token = ($this->appRoleLogin(connection: $connection, reference: $reference)['auth']['client_token'] ?? null);
 		if (is_string($token) === false || $token === '') {
 			$this->logger->warning('[OutsideVaultReader] The outside vault gave no token on login', ['connection' => $reference->connection]);
 			throw new CredentialUpstreamException('The outside vault refused the login.');
@@ -172,6 +166,25 @@ final class OutsideVaultReader {
 		$this->tokens[$reference->connection] = $token;
 		return $token;
 	}//end token()
+
+	/**
+	 * Log in to the vault with the connection's AppRole.
+	 *
+	 * @param OutsideVaultConnection $connection The connection, with its role id and secret id.
+	 * @param VaultReference         $reference  The reference, for the connection uuid.
+	 *
+	 * @return array<string, mixed> The vault's answer.
+	 *
+	 * @throws CredentialUpstreamException When the vault cannot be reached or refuses.
+	 */
+	private function appRoleLogin(OutsideVaultConnection $connection, VaultReference $reference): array {
+		return $this->call(
+			connection: $reference->connection,
+			method: 'post',
+			url: $connection->address().'/v1/auth/approle/login',
+			options: ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]]
+		);
+	}//end appRoleLogin()
 
 	/**
 	 * One call to the vault, decoded; a transport failure or a non-2xx status raises.
