@@ -1047,6 +1047,7 @@ import {
 	messagesFromRows,
 	titlesFromRows,
 } from './languageRows.js'
+import { objectHandlingSelect } from './objectHandling.js'
 import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
 import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
 import {
@@ -1464,50 +1465,7 @@ export default {
 		 * @spec exclude UI display helper — static object-handling select configuration.
 		 */
 		objectConfiguration() {
-			return {
-				handling: {
-					inputLabel: 'Object Handling',
-					multiple: false,
-					options: [
-						{
-							value: 'nested-object',
-							label: t('openregister', 'Nested object'),
-							description: t(
-								'openregister',
-								'Store the data inside the parent object',
-							),
-						},
-						{
-							value: 'nested-schema',
-							label: t('openregister', 'Nested schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, shown inside the parent in responses',
-							),
-						},
-						{
-							value: 'related-schema',
-							label: t('openregister', 'Related schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, linked by its ID',
-							),
-						},
-						{
-							value: 'uri',
-							label: t('openregister', 'URI reference'),
-							description: t(
-								'openregister',
-								'Link to an external object by its URI',
-							),
-						},
-					],
-
-					reduce: (option) => option.value,
-					label: 'label',
-					getOptionLabel: (option) => option.label || option.value || '',
-				},
-			}
+			return { handling: objectHandlingSelect() }
 		},
 
 		/**

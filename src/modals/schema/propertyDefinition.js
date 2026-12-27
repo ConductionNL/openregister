@@ -90,6 +90,38 @@ function itemsOf(defaults, stored) {
 }
 
 /**
+ * The file configuration laid over its defaults.
+ *
+ * @param {object} defaults The form's default file configuration.
+ * @param {object|undefined} stored The stored file configuration.
+ * @return {object}
+ */
+function fileConfigurationOf(defaults, stored) {
+	return { ...defaults, ...(stored || {}) }
+}
+
+/**
+ * The nested configurations of the stored property laid over the defaults.
+ *
+ * @param {object} defaults The form's property definition.
+ * @param {object} stored The stored property.
+ * @return {{objectConfiguration: object, fileConfiguration: object, items: object}}
+ */
+function nestedConfigurationsOf(defaults, stored) {
+	return {
+		objectConfiguration: objectConfigurationOf(
+			defaults.objectConfiguration,
+			stored.objectConfiguration,
+		),
+		fileConfiguration: fileConfigurationOf(
+			defaults.fileConfiguration,
+			stored.fileConfiguration,
+		),
+		items: itemsOf(defaults.items, stored.items),
+	}
+}
+
+/**
  * The form's property definition with the stored property laid over it.
  *
  * @param {object} defaults The form's property definition.
@@ -102,15 +134,7 @@ export function mergePropertyDefinition(defaults, stored) {
 		...stored,
 		...zeroDefaults(stored),
 		oneOf: stored.oneOf ?? [],
-		objectConfiguration: objectConfigurationOf(
-			defaults.objectConfiguration,
-			stored.objectConfiguration,
-		),
-		fileConfiguration: {
-			...defaults.fileConfiguration,
-			...(stored.fileConfiguration || {}),
-		},
-		items: itemsOf(defaults.items, stored.items),
+		...nestedConfigurationsOf(defaults, stored),
 	}
 }
 
