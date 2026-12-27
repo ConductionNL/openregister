@@ -74,18 +74,44 @@ final class MetricSourceShape {
 			throw new ObservabilityValidationException($error);
 		}
 
-		if (is_array($source['groupBy'] ?? null) === false || $source['groupBy'] === []) {
-			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
-		}
-
+		self::requireGroupBy(name: $name, source: $source);
 		foreach ($sets as $set) {
-			if (is_array($set) === false || $set === []) {
-				throw new ObservabilityValidationException($error);
-			}
-
+			self::requireLabelSet(set: $set, error: $error);
 			self::validateColumnMap(label: sprintf('Metric "%s" zeroLabels', $name), map: $set);
 		}
 	}//end validateZeroLabels()
+
+	/**
+	 * Require the non-empty `groupBy` that `zeroLabels` is read against.
+	 *
+	 * @param string               $name   Metric name (for messages).
+	 * @param array<string, mixed> $source Raw source block.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When the source is not grouped.
+	 */
+	private static function requireGroupBy(string $name, array $source): void {
+		if (is_array($source['groupBy'] ?? null) === false || $source['groupBy'] === []) {
+			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
+		}
+	}//end requireGroupBy()
+
+	/**
+	 * Require a `zeroLabels` entry to be a non-empty label object.
+	 *
+	 * @param mixed  $set   One entry of the list.
+	 * @param string $error The message to fail with.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When the entry is not a non-empty object.
+	 */
+	private static function requireLabelSet(mixed $set, string $error): void {
+		if (is_array($set) === false || $set === []) {
+			throw new ObservabilityValidationException($error);
+		}
+	}//end requireLabelSet()
 
 	/**
 	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table or object source.

@@ -130,16 +130,8 @@ class VeventComponents {
 	 * @return Component The component.
 	 */
 	private function toComponent(VCalendar $document, string $name, array $props): Component {
-		$component = $document->createComponent($name, [], false);
-		if ($name === 'VEVENT') {
-			$component = $this->newEvent(document: $document);
-		}
-
-		foreach ($props as $propName => $entry) {
-			if (is_array($entry) === false || $entry === []) {
-				continue;
-			}
-
+		$component = $this->emptyComponent(document: $document, name: $name);
+		foreach ($this->filledEntries(props: $props) as $propName => $entry) {
 			if ($this->isComponentList(entry: $entry) === true) {
 				foreach ($entry as $child) {
 					$component->add($this->toComponent(document: $document, name: (string)$propName, props: $child));
@@ -155,6 +147,33 @@ class VeventComponents {
 
 		return $component;
 	}//end toComponent()
+
+	/**
+	 * An empty component of the named kind; a VEVENT also answers property names as array keys.
+	 *
+	 * @param VCalendar $document The document the component belongs to.
+	 * @param string    $name     The component name.
+	 *
+	 * @return Component The empty component.
+	 */
+	private function emptyComponent(VCalendar $document, string $name): Component {
+		if ($name === 'VEVENT') {
+			return $this->newEvent(document: $document);
+		}
+
+		return $document->createComponent($name, [], false);
+	}//end emptyComponent()
+
+	/**
+	 * The property entries that hold something to add: lists that are not empty.
+	 *
+	 * @param array<string, mixed> $props The property map.
+	 *
+	 * @return array<string, array> The non-empty list entries, keyed as given.
+	 */
+	private function filledEntries(array $props): array {
+		return array_filter($props, static fn ($entry): bool => (is_array($entry) === true && $entry !== []));
+	}//end filledEntries()
 
 	/**
 	 * A property entry as a list of value pairs.
