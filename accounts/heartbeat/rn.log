@@ -603,3 +603,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T18:44:01Z rn-1 end ConductionNL/keepiq#2458 three coverage slice PRs (#2667, #2668, #2669), four reviews approved
 2026-12-27T18:44:01Z rn-1 run-end 15m reason:other: harness reminders ended the run early; ladder items 1-2 done, slices left for the next run stories:ConductionNL/keepiq#2458
 2026-12-27T18:48:00Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:54:50Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:48:40Z rn-4 end ConductionNL/thematiq#3754 recorded three dark set runs on PR #3891 (duplicated by rn-8)
+- 2026-12-27T19:48:40Z rn-4 run-end 60m reason:other: one long browser run used the time; findings pushed and story comment posted stories:ConductionNL/thematiq#3754
