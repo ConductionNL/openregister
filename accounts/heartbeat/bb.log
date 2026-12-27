@@ -1007,3 +1007,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T18:32:48Z bb-3 end ConductionNL/hydra#954 PR design-system#1602, measure still to run, claim kept
 2026-12-27T18:32:48Z bb-3 end ConductionNL/shillinq#4222 PR #4697 (slice); ConductionNL/versioniq#1207 PRs #1293 #1294 (slices)
 - 2026-12-27T18:32:48Z bb-3 run-end 36m reason:other: stories done, claims kept for continuation, review queue empty stories:ConductionNL/openregister#17626,ConductionNL/hermiq#2657,ConductionNL/hydra#954,ConductionNL/shillinq#4222,ConductionNL/versioniq#1207
+2026-12-27T18:30:06Z bb-2 end ConductionNL/dossiq#10404 nextcloud-vue#3720 + dossiq#10645 open; shillinq#4222 slices #4694 #4695 #4701 #4702 #4703 #4707 #4714 #4718 #4720; approved keepiq#2509 launchpad#4755
+- 2026-12-27T18:30:06Z bb-2 run-end 40m reason:other: review queue empty, ladder items worked (story build, 9 coverage slice PRs, 2 promotion reviews); stopping at the run budget stories:ConductionNL/dossiq#10404,ConductionNL/shillinq#4222
+2026-12-27T18:32:19Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
