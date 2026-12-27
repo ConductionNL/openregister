@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use OCA\OpenRegister\Formats\LicensePlateNlFormat;
 
@@ -186,9 +186,9 @@ final class NlLicensePlates {
 	 */
 	private function plate(string $candidate, int $offset, array $found): array {
 		return [
-			'type' => EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+			'type' => EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 			'value' => $candidate,
-			'category' => EntityRecognitionHandler::CATEGORY_PERSONAL_DATA,
+			'category' => EntityVocabulary::CATEGORY_PERSONAL_DATA,
 			'position_start' => $offset,
 			'position_end' => ($offset + strlen($candidate)),
 			'confidence' => $found[1],

@@ -468,7 +468,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 *
 	 * @return Schema|null The admitted schema, or null to fall back to the global lookup.
 	 */
-	private function admittedInRegister(ConfigLookup $lookup, string $slugOrUuid, Register $register): ?Schema {
+	private function admittedInRegister(ConfigLookup $lookup, string $slugOrUuid, Register $register): Schema|null {
 		$scoped = (new SchemaRefInRegister(schemas: $this->mappers->schemaMapper))->findInRegister(schemaRef: $slugOrUuid, register: $register);
 		if ($scoped === null) {
 			return null;

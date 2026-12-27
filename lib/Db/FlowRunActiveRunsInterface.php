@@ -108,7 +108,7 @@ interface FlowRunActiveRunsInterface {
 	 * STARVED in the queue reads as "still going", so the guard refuses every
 	 * later tick of that flow and the whole schedule stops. That is a real
 	 * failure, not a hypothetical — it is why queued runs now expire
-	 * ({@see expireQueuedBefore}) rather than waiting indefinitely.
+	 * ({@see FlowRun\FlowRunQueueExpirer}) rather than waiting indefinitely.
 	 *
 	 * @param string $flowId The flow's uuid.
 	 *

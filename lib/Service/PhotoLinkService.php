@@ -499,7 +499,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @return array{name:string,coverPhotoUrl:?string,photoCount:?int,lastEdited:?DateTime}|null
 	 */
-	private function fetchAlbumInfo(AlbumLinkRun $run, ?string $requiredOwner = null): ?array {
+	private function fetchAlbumInfo(AlbumLinkRun $run, string|null $requiredOwner = null): array|null {
 		$mapper = $this->getAlbumMapper();
 		$album  = $this->findAlbum(mapper: $mapper, albumId: $run->albumId);
 		if ($album === null) {

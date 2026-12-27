@@ -40,6 +40,7 @@ use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
@@ -625,7 +626,8 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$expired = $this->mapper->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$expirer = new FlowRunQueueExpirer(runs: $this->mapper);
+			$expired = $expirer->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
 			$this->logExpiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
 			// Expiry is housekeeping; it must never cost the pass its ability

@@ -165,7 +165,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @return string|null The reason.
 	 */
-	private function refusal(string $path, ?array $conflict): ?string {
+	private function refusal(string $path, array|null $conflict): string|null {
 		if ($this->session->getUser() === null) {
 			return 'accepting a shipped definition needs an actor, and there is no session; it is never done by an unattended path';
 		}

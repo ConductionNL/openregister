@@ -357,17 +357,30 @@ class MagicBulkRowPreparer {
 	 * @return mixed The normalised value, or $value unchanged when not applicable.
 	 */
 	private function normalizeDateProperty(mixed $value, mixed $propertyFormat): mixed {
-		if (in_array($propertyFormat, ['date-time', 'date'], true) === false || $value === null) {
+		if (self::isDateValue(value: $value, format: $propertyFormat) === false) {
 			return $value;
 		}
 
-		if ($value instanceof \DateTimeInterface === false && is_string($value) === false) {
-			return $value;
+		if ($propertyFormat === 'date') {
+			return $this->dateTimeNormalizer->formatDateForDatabase($value);
 		}
 
-		return match ($propertyFormat) {
-			'date' => $this->dateTimeNormalizer->formatDateForDatabase($value),
-			default => $this->dateTimeNormalizer->formatForDatabase($value),
-		};
+		return $this->dateTimeNormalizer->formatForDatabase($value);
 	}//end normalizeDateProperty()
+
+	/**
+	 * Whether a value of a date or date-time property is a date to normalise (a DateTime or a string).
+	 *
+	 * @param mixed $value  The value.
+	 * @param mixed $format The property's format.
+	 *
+	 * @return bool True when the value should be formatted for the database.
+	 */
+	private static function isDateValue(mixed $value, mixed $format): bool {
+		if (in_array($format, ['date-time', 'date'], true) === false) {
+			return false;
+		}
+
+		return $value instanceof \DateTimeInterface === true || is_string($value) === true;
+	}//end isDateValue()
 }//end class

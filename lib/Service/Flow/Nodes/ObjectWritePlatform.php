@@ -48,11 +48,11 @@ final class ObjectWritePlatform {
 	public function __construct(
 		public readonly IUserManager $userManager,
 		public readonly IAppConfig $appConfig,
-		public readonly ?LifecycleStatesKeeperInterface $lifecycleKeeper = null,
-		public readonly ?LifecycleOffEdgeMoveInterface $lifecycleMove = null,
-		public readonly ?ObjectWriteValidationInterface $validator = null,
-		public readonly ?LifecycleTransientInputsInterface $transientInputs = null,
-		public readonly ?RecordOwnerAssignmentInterface $ownership = null,
+		public readonly LifecycleStatesKeeperInterface|null $lifecycleKeeper = null,
+		public readonly LifecycleOffEdgeMoveInterface|null $lifecycleMove = null,
+		public readonly ObjectWriteValidationInterface|null $validator = null,
+		public readonly LifecycleTransientInputsInterface|null $transientInputs = null,
+		public readonly RecordOwnerAssignmentInterface|null $ownership = null,
 	) {
 	}//end __construct()
 }//end class

@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Repair;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\IdCursor;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -56,12 +56,12 @@ class CheckFlowTimerInvariants implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param FlowTimerMapperInterface $timers The timer table.
-	 * @param TaskMapper $tasks The task table, for subject existence and terminality.
+	 * @param TaskMapperInterface $tasks The task table, for subject existence and terminality.
 	 * @param LoggerInterface $logger Diagnostics.
 	 */
 	public function __construct(
 		private readonly FlowTimerMapperInterface $timers,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly LoggerInterface $logger,
 	) {
 

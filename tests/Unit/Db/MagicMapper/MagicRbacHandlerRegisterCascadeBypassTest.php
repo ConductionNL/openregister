@@ -649,15 +649,15 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$inherited = $this->createSchema(authorization: null);
 		$search = $this->searchHandler();
 
-		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $inherited));
-		$this->assertTrue($search->organisationlessRowsAdmittedByRbac(schema: $inherited));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $inherited));
+		$this->assertTrue($search->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $inherited));
 
 		$ownBlock = $this->createSchema(authorization: ['read' => ['instructors']]);
-		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $ownBlock));
-		$this->assertFalse($search->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
 
 		$markedBlock = $this->createSchema(authorization: ['read' => [['group' => 'instructors', 'crossOrganisation' => true]]]);
-		$this->assertTrue($search->organisationBoundaryWaivedByRbac(schema: $markedBlock));
+		$this->assertTrue($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $markedBlock));
 
 	}//end testAggregationQuestionsFollowTheListDecision()
 
