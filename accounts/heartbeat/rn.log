@@ -238,3 +238,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T00:33:24Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:39:59Z rn-1 end ConductionNL/integriq#5159 11 scenarios linked, PR 5424
 - 2026-12-27T00:39:59Z rn-1 run-end 25m reason:slice-done stories:ConductionNL/integriq#5159
+2026-12-27T00:41:21Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
