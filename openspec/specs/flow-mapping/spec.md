@@ -103,6 +103,7 @@ Every function an app contributes through `RegisterMappingFunctionsEvent` SHALL 
 #### Scenario: An app cannot replace a built-in function
 - **WHEN** an app registers a function named `max`
 - **THEN** the registration is refused, Twig's `max` keeps working, and a warning names `openregister` and the app.
+- @e2e exclude mapping engine behaviour with no screen of its own; asserted by phpunit:MappingServiceSandboxGoldenTest::testAnAppCannotReplaceTheBuiltInMax (an app's `max` is recorded as a clash `max: [openregister, someapp]`, `{{ max(1, 5) }}` still renders 5, and one warning names both owners)
 
 #### Scenario: Existing registrations keep working
 - **WHEN** an app calls `registerFunction()` without an owner, with a callable in `OCA\Integriq\`
