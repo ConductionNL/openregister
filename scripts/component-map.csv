@@ -6774,3 +6774,8 @@ Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
 Service/Sharing/DeclaredObjectLinkMint.php,,Service,,,,,Core
+Db/WebhookDeliveryOutcome.php,,Db,,,,,Integrations
+Db/WebhookSecretSeal.php,,Db,,,,,Integrations
+Service/UserMigration/ExportValues.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
