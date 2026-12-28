@@ -63,6 +63,8 @@ use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
+use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\RetentionService;
@@ -150,6 +152,22 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 			);
 		}
 	}//end testAtMostTenFilesNameTheClassItself()
+
+	/**
+	 * ObjectService reaches the renderer through RenderObjectInterface, which carries every call it makes.
+	 *
+	 * @return void
+	 */
+	public function testObjectServiceRendersThroughTheInterface(): void {
+		$type = (new \ReflectionProperty(class: ObjectReadServices::class, property: 'renderHandler'))->getType();
+		$this->assertSame(expected: RenderObjectInterface::class, actual: (string)$type);
+		foreach (['render', 'renderEntity', 'getObjectsCache', 'renderRows'] as $method) {
+			$this->assertTrue(
+				condition: method_exists(object_or_class: RenderObjectInterface::class, method: $method),
+				message: 'RenderObjectInterface declares ' . $method
+			);
+		}
+	}//end testObjectServiceRendersThroughTheInterface()
 
 	/**
 	 * The lib/ files, other than the class and its interface, whose code names the class.
