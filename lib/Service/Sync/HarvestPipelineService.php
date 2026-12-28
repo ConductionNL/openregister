@@ -585,8 +585,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		return HarvestSourceRules::guarded(
 			source: $target->source,
-			payload: $mapped,
-			externalId: (string)$record->getExternalId()
+			item: ['payload' => $mapped, 'externalId' => (string)$record->getExternalId()]
 		);
 	}//end writablePayload()
 

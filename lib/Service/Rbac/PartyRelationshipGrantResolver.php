@@ -249,7 +249,7 @@ class PartyRelationshipGrantResolver {
 		);
 		$current = [];
 		foreach ($records as $uuid => $data) {
-			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
+			$relationship = PartyRelationship::fromData(record: ['uuid' => (string)$uuid, 'data' => $data], declaration: $declaration);
 			if (self::isGrantingTo(relationship: $relationship, party: $party, types: $types) === true
 				&& $relationship->isCurrentOn(now: $now) === true
 			) {
