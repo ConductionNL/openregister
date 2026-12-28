@@ -706,22 +706,32 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$act = new TaskAct(verb: 'claim', actor: $actor);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
 
-		return $this->transactional(
-			mutation: function () use ($task, $act): Task {
-				$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
-				if ($won === false) {
-					throw new TaskConflictException(
-						message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
-					);
-				}
-
-				$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
-				$this->appendAudit(task: $fresh, act: $act);
-
-				return $fresh;
-			}
-		);
+		return $this->transactional(mutation: fn (): Task => $this->claimOpen(task: $task, act: $act));
 	}//end claim()
+
+	/**
+	 * Claim an open task for the act's actor and audit it; the caller runs this in a transaction.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The claim act; its actor becomes the assignee.
+	 *
+	 * @throws TaskConflictException When another claim won, or the task is no longer open.
+	 *
+	 * @return Task The claimed task, read back.
+	 */
+	private function claimOpen(Task $task, TaskAct $act): Task {
+		$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
+		if ($won === false) {
+			throw new TaskConflictException(
+				message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
+			);
+		}
+
+		$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
+		$this->appendAudit(task: $fresh, act: $act);
+
+		return $fresh;
+	}//end claimOpen()
 
 	/**
 	 * Unclaim: the assignee returns the task to its pool.
