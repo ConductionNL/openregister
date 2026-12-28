@@ -1344,3 +1344,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T11:35:00Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:41:46Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:53:57Z rc-8 end ConductionNL/hermiq#2933 closed (psalm green on #2911); keepiq#2792 closed (PHPUnit green on #2742); keepiq#2771 closed (#2509 merged); PRs hermiq#2939 and buildiq#2818 into feature/refactoring; 8 reviews approved (planninq#1881 #1883 #1884, hermiq#2936 #2937, learniq#3937, decidiq#3499, portaliq#5753)
+- 2026-12-28T11:53:57Z rc-8 run-end 39m reason:other: review queue empty, every listed review taken by siblings; promotions stackiq#3094 and versioniq#1338 still running CI stories:ConductionNL/hermiq#2933,ConductionNL/keepiq#2792,ConductionNL/keepiq#2771,ConductionNL/buildiq#2782,ConductionNL/hermiq#2605,ConductionNL/stackiq#3284,ConductionNL/.github#1185
