@@ -650,15 +650,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Reset ignored filters tracking for this search.
 		$this->ignoredFilters = [];
 
-		// Extract options from query (prefixed with _).
-		// `_limit` is normalised to a positive row count or null (= unlimited).
-		// Doctrine reads null on setMaxResults() as "retrieve all results", so
-		// this is the one place that decides whether the SQL carries a LIMIT.
-		// Before normalisation `_limit=0` reached setMaxResults(0) and produced
-		// `LIMIT 0` — an empty page, HTTP 200, no explanation.
-		$limit = QueryLimit::normalise($query['_limit'] ?? null);
-		$offset = $this->pageOffset(query: $query, limit: $limit);
-
 		// Build filtered query (applies all WHERE conditions).
 		$queryBuilder = $this->buildFilteredQuery(query: $query, table: self::readTableOf(search: $tableSearch));
 
@@ -671,19 +662,54 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Relevance column and sorting, BEFORE pagination so the query optimizer
 		// can use indexes for ORDER BY … LIMIT instead of sorting the full result set.
 		$this->selectAndOrderPage(qb: $queryBuilder, read: $read);
-
-		$queryBuilder->setMaxResults($limit)
-			->setFirstResult($offset);
+		$this->limitToPage(qb: $queryBuilder, query: $query);
 
 		$objects = $this->executeSearchQuery(qb: $queryBuilder, search: $tableSearch);
-		// `@self.viewedAt` on a `_recent` page (read-history-on-audit-trail).
-		$this->applyViewedAt(objects: $objects, recentViews: ($query['_recentViews'] ?? null));
-		// `@self.childCount` on a `_childCount=true` page of a hierarchy (records-tree-view).
-		$this->applyChildCounts(objects: $objects, query: $query, tableSearch: $tableSearch);
+		$this->annotatePage(objects: $objects, read: $read);
 		$this->markHiddenParents(objects: $objects, hiddenParents: $hiddenParents, tableSearch: $tableSearch);
 
 		return $objects;
 	}//end searchTable()
+
+	/**
+	 * Limit the query to the requested page (`_limit` with `_offset` or `_page`).
+	 *
+	 * `_limit` is normalised to a positive row count or null (= unlimited).
+	 * Doctrine reads null on setMaxResults() as "retrieve all results", so
+	 * this is the one place that decides whether the SQL carries a LIMIT.
+	 * Before normalisation `_limit=0` reached setMaxResults(0) and produced
+	 * `LIMIT 0` — an empty page, HTTP 200, no explanation.
+	 *
+	 * @param IQueryBuilder $qb    The filtered, ordered query.
+	 * @param array         $query The search parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function limitToPage(IQueryBuilder $qb, array $query): void {
+		$limit = QueryLimit::normalise($query['_limit'] ?? null);
+		$qb->setMaxResults($limit)
+			->setFirstResult($this->pageOffset(query: $query, limit: $limit));
+	}//end limitToPage()
+
+	/**
+	 * Add the page-level annotations a search asked for to its objects.
+	 *
+	 * `@self.viewedAt` on a `_recent` page (read-history-on-audit-trail), and
+	 * `@self.childCount` on a `_childCount=true` page of a hierarchy (records-tree-view).
+	 *
+	 * @param ObjectEntity[] $objects The page's objects.
+	 * @param TableQuery     $read    The search query and the table searched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function annotatePage(array $objects, TableQuery $read): void {
+		$this->applyViewedAt(objects: $objects, recentViews: ($read->query['_recentViews'] ?? null));
+		$this->applyChildCounts(objects: $objects, query: $read->query, tableSearch: $read->tableSearch);
+	}//end annotatePage()
 
 	/**
 	 * Select the page's columns, with a relevance score when fuzzy search asks for one, and apply its order.
@@ -3950,52 +3976,43 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$values = self::filterValues(value: $value);
-
-		// Single value (or empty): the JSON array contains this value.
-		if (count($values) <= 1) {
-			$json = self::quotedJsonArray(column: $column, value: ($values[0] ?? ''));
-			return $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
+		// One containment check per value; several values match ANY of them (OR logic).
+		$orParts = [];
+		foreach ($this->arrayFilterValues(value: $value) as $v) {
+			$jsonValue = $column->connection->quote(json_encode([$v]));
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
 		}
 
-		// Multiple values: the JSON array contains ANY of them (OR logic).
-		$orParts = [];
-		foreach ($values as $one) {
-			$json      = self::quotedJsonArray(column: $column, value: $one);
-			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
+		if (count($orParts) === 1) {
+			return $orParts[0];
 		}
 
 		return '(' . implode(' OR ', $orParts) . ')';
 	}//end buildArrayPropertyConditionSql()
 
 	/**
-	 * A filter value as a list of values: an array as it is, anything else as its only value.
+	 * The values an array-property filter checks for, one containment check each.
 	 *
-	 * @param mixed $value The filter value.
+	 * A single value, or a list of at most one, is one check; a missing or null
+	 * value then checks for the empty string. A longer list is checked as given.
 	 *
-	 * @return array The values.
-	 */
-	private static function filterValues(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [$value];
-	}//end filterValues()
-
-	/**
-	 * One value as a quoted JSON array, the operand of a containment check.
+	 * @param mixed $value The filter value (single value or array of values).
 	 *
-	 * @param QuotedSqlColumn $column The JSON column and the connection that quotes values.
-	 * @param mixed           $value  The value the array must contain.
-	 *
-	 * @return string The quoted JSON literal.
+	 * @return array The values to check for.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private static function quotedJsonArray(QuotedSqlColumn $column, mixed $value): string {
-		return $column->connection->quote(json_encode([$value]));
-	}//end quotedJsonArray()
+	private function arrayFilterValues(mixed $value): array {
+		if (is_array($value) === false) {
+			return [$value ?? ''];
+		}
+
+		if (count($value) <= 1) {
+			return [$value[0] ?? ''];
+		}
+
+		return $value;
+	}//end arrayFilterValues()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path

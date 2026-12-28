@@ -54,17 +54,29 @@ use OCA\OpenRegister\Service\WriteCause;
 class DerivedToolVerbs {
 
 	/**
+	 * Reads and checks the arguments of a call; it holds no state, so the verbs build their own.
+	 *
+	 * @var DerivedToolArguments
+	 */
+	private readonly DerivedToolArguments $arguments;
+
+	/**
+	 * Shapes what a call returns; it holds no state, so the verbs build their own.
+	 *
+	 * @var DerivedToolResults
+	 */
+	private readonly DerivedToolResults $results;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService RBAC-enforcing object read/write facade.
-	 * @param DerivedToolArguments      $arguments     Reads and checks the arguments of a call.
-	 * @param DerivedToolResults        $results       Shapes what a call returns.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly DerivedToolArguments $arguments,
-		private readonly DerivedToolResults $results,
 	) {
+		$this->arguments = new DerivedToolArguments();
+		$this->results   = new DerivedToolResults();
 	}//end __construct()
 
 	/**

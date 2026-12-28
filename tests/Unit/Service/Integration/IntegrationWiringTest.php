@@ -123,7 +123,7 @@ class IntegrationWiringTest extends TestCase {
 			$this->assertArrayHasKey($service, $this->factories);
 		}
 
-		foreach (array_keys(BuiltinIntegrationServices::FACTORIES) as $provider) {
+		foreach (array_keys(BuiltinIntegrationServices::factories()) as $provider) {
 			$this->assertArrayHasKey($provider, $this->factories);
 		}
 	}//end testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered()
@@ -142,7 +142,7 @@ class IntegrationWiringTest extends TestCase {
 	 */
 	public function testTheMailLinkServiceIsBoundByIntegrationsOnly(): void {
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
-		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 	}//end testTheMailLinkServiceIsBoundByIntegrationsOnly()
 
 	/**
@@ -158,7 +158,7 @@ class IntegrationWiringTest extends TestCase {
 		];
 		foreach ($helpers as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 		}
 	}//end testTheWebhookHelpersAreBoundByIntegrationsOnly()
 
@@ -508,7 +508,7 @@ class IntegrationWiringTest extends TestCase {
 			] as $contract => $service
 		) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract] ?? null, $contract);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::BINDINGS, $contract);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::bindings(), $contract);
 		}
 	}//end testTheFormerServiceBindingsEntriesAreIntegrationsOwn()
 }//end class
