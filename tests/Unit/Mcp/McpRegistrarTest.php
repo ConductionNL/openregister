@@ -12,14 +12,14 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Mcp\McpWiring;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\McpRegistrar
- * @uses \OCA\OpenRegister\Mcp\McpProviderDiscovery
- * @uses \OCA\OpenRegister\Mcp\McpWiring
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\McpRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpWiring::class)]
 class McpRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

@@ -30,6 +30,8 @@ use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,10 +39,10 @@ use RuntimeException;
 /**
  * A barred person keeps their history and writes nothing more.
  *
- * @covers \OCA\OpenRegister\Middleware\PrincipalBarMiddleware
- * @covers \OCA\OpenRegister\Middleware\PrincipalBarredException
- * @uses \OCA\OpenRegister\Middleware\InboundCall
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\PrincipalBarMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\PrincipalBarredException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
 class PrincipalBarMiddlewareTest extends TestCase {
 
 	/**
