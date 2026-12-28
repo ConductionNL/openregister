@@ -31,9 +31,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
-use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
-use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
-use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
+use OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -53,18 +51,14 @@ class FlowNodeRegistrationListener implements IEventListener {
 	 *
 	 * @param CoreFlowNodes     $core     Shaping, branching, routing and object steps.
 	 * @param ActionFlowNodes   $actions  Reshaping, messaging, human and lock steps.
-	 * @param BoundaryFlowNodes      $boundary The case-layer steps and the entry points.
-	 * @param CodeNodeInterface|null $code     The code step, registered last; it hides itself without its runner.
-	 * @param WriteFileNodeInterface|null $writeFile The write-file step (flow-parity-mapping-and-webhooks 6.4).
-	 * @param McpClientNodeInterface|null $mcpClient The step that calls a tool on an external MCP server (REQ-FMCP-002).
+	 * @param BoundaryFlowNodes $boundary The case-layer steps and the entry points.
+	 * @param OptionalFlowNodes $optional The code, write-file and MCP client steps, registered last; each may be absent.
 	 */
 	public function __construct(
 		private readonly CoreFlowNodes $core,
 		private readonly ActionFlowNodes $actions,
 		private readonly BoundaryFlowNodes $boundary,
-		private readonly ?CodeNodeInterface $code=null,
-		private readonly ?WriteFileNodeInterface $writeFile=null,
-		private readonly ?McpClientNodeInterface $mcpClient=null,
+		private readonly OptionalFlowNodes $optional,
 	) {
 
 	}//end __construct()
@@ -84,18 +78,7 @@ class FlowNodeRegistrationListener implements IEventListener {
 			return;
 		}
 
-		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
-		if ($this->code !== null) {
-			$nodes[] = $this->code;
-		}
-
-		if ($this->writeFile !== null) {
-			$nodes[] = $this->writeFile;
-		}
-
-		if ($this->mcpClient !== null) {
-			$nodes[] = $this->mcpClient;
-		}
+		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes(), ...$this->optional->nodes()];
 		foreach ($nodes as $node) {
 			$event->registerNode(node: $node);
 		}

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -79,7 +80,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuard;
-use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck;
@@ -153,6 +154,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
@@ -224,7 +228,7 @@ final class FlowWiringTest extends TestCase {
 
 		$this->services = [
 			FlowAccess::class => $this->createMock(FlowAccess::class),
-			FlowService::class => $this->createMock(FlowService::class),
+			FlowServiceInterface::class => $this->createMock(FlowServiceInterface::class),
 			FlowNodeRegistryInterface::class => $this->createMock(FlowNodeRegistryInterface::class),
 			FlowRunAsScope::class => $this->createMock(FlowRunAsScope::class),
 		];
@@ -465,6 +469,7 @@ final class FlowWiringTest extends TestCase {
 				CurrentFlowRunInterface::class             => FlowRunContext::class,
 				ScheduleFlowStoreInterface::class          => ScheduleFlowStore::class,
 				ScheduleRefusalReportInterface::class      => ScheduleRefusals::class,
+				ScheduleRefusalsInterface::class           => ScheduleRefusals::class,
 				SequenceServiceInterface::class            => SequenceService::class,
 				NodeRightsMapInterface::class              => FlowNodeRightsGuard::class,
 				ProcessingReadsInterface::class            => ReadHistoryService::class,
@@ -522,7 +527,7 @@ final class FlowWiringTest extends TestCase {
 				ObjectQuotaInterface::class                => ObjectQuotaService::class,
 				PartyParentInterface::class                => PartyParent::class,
 				LifecycleStatesKeeperInterface::class      => LifecycleStatesKeeper::class,
-				\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
+				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
 				UnreadCountsInterface::class               => UnreadCountCalculator::class,
 				SaveBoundaryInterface::class               => AutoTransitionPass::class,
 				ElevationAttributionInterface::class       => ObjectActionElevationAttribution::class,
@@ -583,7 +588,7 @@ final class FlowWiringTest extends TestCase {
 		$built = ($this->factories[FlowRunnableGuard::class])($this->container);
 
 		self::assertInstanceOf(FlowRunnableGuard::class, $built);
-		self::assertSame($this->services[FlowService::class], self::field($built, 'flows'));
+		self::assertSame($this->services[FlowServiceInterface::class], self::field($built, 'flows'));
 		self::assertSame($this->services[FlowAccess::class], self::field($built, 'access'));
 	}//end testTheRunnableGuardGetsFlowsAndAccess()
 

@@ -26,7 +26,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkFieldTypes;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkJson;
-use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -82,7 +82,7 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.TooManyFields) One field per column of the link table; the four
  *                                        people-on-objects columns (user, validity, note) took it past fifteen.
  */
-class ContactLink extends Entity implements JsonSerializable, ContactLinkInterface {
+class ContactLink extends Entity implements JsonSerializable, PartyLinkRecordInterface {
 
 	/**
 	 * The object uuid.
@@ -255,11 +255,6 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 * The prefix of a user link's contact uid.
 	 */
 	public const USER_UID_PREFIX = 'user:';
-
-	/**
-	 * The prefix of a party link's contact uid.
-	 */
-	public const PARTY_UID_PREFIX = 'party:';
 
 	/**
 	 * Constructor.

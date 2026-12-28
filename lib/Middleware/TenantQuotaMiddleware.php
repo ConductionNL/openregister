@@ -131,12 +131,31 @@ class TenantQuotaMiddleware extends Middleware {
 			return;
 		}
 
-		if ($this->isStatusExempt(controller: $controller, methodName: $methodName) === false) {
+		$this->enforce(
+			statusExempt: $this->isStatusExempt(controller: $controller, methodName: $methodName),
+			organisation: $organisation,
+			user: $user
+		);
+	}//end beforeController()
+
+	/**
+	 * Refuse a request the organisation's status or request quota does not allow.
+	 *
+	 * @param bool                                                      $statusExempt Whether the request is on the way out of a refused organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
+	 * @param IUser                                                     $user         The signed-in user
+	 *
+	 * @return void
+	 *
+	 * @throws TenantQuotaExceededException
+	 */
+	private function enforce(bool $statusExempt, object $organisation, IUser $user): void {
+		if ($statusExempt === false) {
 			$this->assertStatusAllows(organisation: $organisation, user: $user);
 		}
 
 		$this->checkRequestQuota(organisation: $organisation);
-	}//end beforeController()
+	}//end enforce()
 
 	/**
 	 * Whether the request is part of the way out of a refused organisation.

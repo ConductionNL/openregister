@@ -181,7 +181,8 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 			return array_merge($verdict, $refusal);
 		}
 
-		$live = $this->store->read(layer: $verdict['layer'], layerRef: $verdict['layerRef'], configKey: $verdict['key']);
+		$address = new ConfigurationAddress(layer: $verdict['layer'], layerRef: $verdict['layerRef'], configKey: $verdict['key']);
+		$live    = $this->store->readAt(address: $address);
 		$verdict['from'] = $live->value;
 		$verdict['fromPresent'] = $live->present;
 

@@ -67,7 +67,7 @@ trait MultiTenancyTrait {
 	use EntityRbacTrait;
 
 	/**
-	 * Apply organisation filter to a query builder with advanced multi-tenancy support.
+	 * Apply the organisation filter described by an options object, with advanced multi-tenancy support.
 	 *
 	 * This method provides comprehensive organisation filtering including:
 	 * - Hierarchical organisation support (active org + all parents)
@@ -92,41 +92,11 @@ trait MultiTenancyTrait {
 	 * - Organisation C (parent: B)
 	 * When C is active, entities from A, B, and C are visible.
 	 *
-	 * @param IQueryBuilder $qb The query builder
-	 * @param string $columnName The column name for organisation
-	 * @param bool $allowNullOrg Whether admins can see NULL organisation entities
-	 * @param string $tableAlias Optional table alias
-	 * @param bool $multiTenancyEnabled Whether multitenancy is enabled (default: true)
+	 * @param IQueryBuilder             $qb      The query builder
+	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings
 	 *
 	 * @spec openspec/specs/deprecate-published-metadata/spec.md#REQ-5 (MultiTenancyTrait Documentation —
 	 *       published/depublished column bypass removed; Register/Schema visibility now governed by RBAC only)
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control multitenancy filtering behavior
-	 */
-	protected function applyOrganisationFilter(
-		IQueryBuilder $qb,
-		string $columnName = 'organisation',
-		bool $allowNullOrg = false,
-		string $tableAlias = '',
-		bool $multiTenancyEnabled = true,
-	): void {
-		$options = new OrganisationFilterOptions(
-			columnName: $columnName, allowNullOrg: $allowNullOrg,
-			tableAlias: $tableAlias, multiTenancyEnabled: $multiTenancyEnabled
-		);
-		$this->applyOrganisationScope(qb: $qb, options: $options);
-	}//end applyOrganisationFilter()
-
-	/**
-	 * Apply the organisation filter described by an options object.
-	 *
-	 * The same filter as applyOrganisationFilter(), which builds the options
-	 * and delegates here.
-	 *
-	 * @param IQueryBuilder             $qb      The query builder
-	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings
 	 *
 	 * @return void
 	 */

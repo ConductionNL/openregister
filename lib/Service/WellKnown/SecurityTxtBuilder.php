@@ -36,7 +36,7 @@ namespace OCA\OpenRegister\Service\WellKnown;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Support\AppConfigValue;
+use OCA\OpenRegister\Service\Outbound\AppConfigValue;
 use OCP\IAppConfig;
 
 /**

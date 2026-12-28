@@ -158,8 +158,12 @@ class RegisterModelService {
 			$edges[] = $this->edge(
 				from: $from,
 				target: $ref,
-				label: ['property' => (string)$name, 'cardinality' => $cardinality, 'inverse' => self::text(value: ($property['inversedBy'] ?? null))],
-				source: 'property'
+				label: [
+					'property' => (string)$name,
+					'cardinality' => $cardinality,
+					'inverse' => self::text(value: ($property['inversedBy'] ?? null)),
+					'source' => 'property',
+				]
 			);
 		}
 
@@ -226,22 +230,25 @@ class RegisterModelService {
 		return $this->edge(
 			from: $from,
 			target: $target,
-			label: ['property' => $name, 'cardinality' => $cardinality, 'inverse' => self::text(value: ($entry['inverseOf'] ?? null))],
-			source: 'declared'
+			label: [
+				'property' => $name,
+				'cardinality' => $cardinality,
+				'inverse' => self::text(value: ($entry['inverseOf'] ?? null)),
+				'source' => 'declared',
+			]
 		);
 	}//end declaredEdge()
 
 	/**
 	 * One edge; a target that does not resolve leaves it dangling.
 	 *
-	 * @param string                                                         $from   The schema id.
-	 * @param string                                                         $target The reference as declared.
-	 * @param array{property: string, cardinality: string, inverse: ?string} $label  The property, one or many, and the inverse.
-	 * @param string                                                         $source `property` or `declared`.
+	 * @param string                                                                         $from   The schema id.
+	 * @param string                                                                         $target The reference as declared.
+	 * @param array{property: string, cardinality: string, inverse: ?string, source: string} $label The property, one or many, the inverse, the source.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function edge(string $from, string $target, array $label, string $source): array {
+	private function edge(string $from, string $target, array $label): array {
 		$to = $this->refs->resolveSchemaReference(reference: $target, scope: RelationCascadeHandler::SYSTEM_SCOPE);
 
 		return [
@@ -250,7 +257,7 @@ class RegisterModelService {
 			'property' => $label['property'],
 			'cardinality' => $label['cardinality'],
 			'inverse' => $label['inverse'],
-			'source' => $source,
+			'source' => $label['source'],
 			'target' => $target,
 			'dangling' => ($to === null),
 		];

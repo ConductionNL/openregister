@@ -100,12 +100,9 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 
 			return true;
 		} catch (Throwable) {
-			// Another request inserted the same combination between our update
-			// and our insert. The row exists now, so the increment that failed
-			// to find it a moment ago will find it.
+			// Another request inserted the row between our update and our insert: increment it now.
 			return ($this->increment(key: $key, moment: $moment, calls: $calls) > 0);
 		}//end try
-
 	}//end count()
 
 	/**
@@ -150,15 +147,24 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->andWhere($qb->expr()->lte('last_seen', $qb->createNamedParameter($period->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->orderBy('call_count', 'DESC')
 			->setMaxResults(max(1, $period->limit));
+		$this->filterApiVersion(qb: $qb, apiVersion: $period->apiVersion);
 
-		$apiVersion = $period->apiVersion;
+		return $this->findEntities(query: $qb);
+	}//end findInPeriod()
+
+	/**
+	 * Narrow a query to one contract version, when one is given.
+	 *
+	 * @param IQueryBuilder $qb         The query.
+	 * @param string|null   $apiVersion The contract version, or null or empty for every version.
+	 *
+	 * @return void
+	 */
+	private function filterApiVersion(IQueryBuilder $qb, ?string $apiVersion): void {
 		if ($apiVersion !== null && $apiVersion !== '') {
 			$qb->andWhere($qb->expr()->eq('api_version', $qb->createNamedParameter($apiVersion)));
 		}
-
-		return $this->findEntities(query: $qb);
-
-	}//end findInPeriod()
+	}//end filterApiVersion()
 
 	/**
 	 * The principals that called any of the given route prefixes since a moment, busiest first.
@@ -183,6 +189,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			return [];
 		}
 
+		$qb = $this->callersQuery(prefixes: $prefixes, from: $from);
+		$qb->setMaxResults(max(1, $limit));
+
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return array_map(static fn (array $row): array => self::caller(row: $row), $rows);
+	}//end findCallersOfRoutes()
+
+	/**
+	 * The query summing each principal's calls to the prefixes since a moment, most calls first.
+	 *
+	 * @param array<int, string> $prefixes The route prefixes, at least one.
+	 * @param DateTime           $from     The earliest last call.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function callersQuery(array $prefixes, DateTime $from): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('principal')
 			->selectAlias($qb->func()->sum('call_count'), 'calls')
@@ -192,22 +217,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->andWhere($this->routeMatches(qb: $qb, prefixes: $prefixes))
 			->groupBy('principal')
 			->orderBy('calls', 'DESC')
-			->addOrderBy('principal', 'ASC')
-			->setMaxResults(max(1, $limit));
+			->addOrderBy('principal', 'ASC');
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
+		return $qb;
+	}//end callersQuery()
 
-		return array_map(
-			static fn (array $row): array => [
-				'principal' => (string)($row['principal'] ?? ''),
-				'calls' => (int)($row['calls'] ?? 0),
-				'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
-			],
-			$rows
-		);
-	}//end findCallersOfRoutes()
+	/**
+	 * One caller as the gate shows it, from one summed row.
+	 *
+	 * @param array<string, mixed> $row The row: principal, calls and last_call.
+	 *
+	 * @return array{principal: string, calls: int, lastSeen: string|null}
+	 */
+	private static function caller(array $row): array {
+		return [
+			'principal' => (string)($row['principal'] ?? ''),
+			'calls' => (int)($row['calls'] ?? 0),
+			'lastSeen' => self::moment(value: ($row['last_call'] ?? null)),
+		];
+	}//end caller()
 
 	/**
 	 * How many principals called any of the given route prefixes since a moment.
@@ -231,12 +259,23 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 			->where($qb->expr()->gte('last_seen', $qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->andWhere($this->routeMatches(qb: $qb, prefixes: $prefixes));
 
+		return $this->fetchCount(qb: $qb);
+	}//end countCallersOfRoutes()
+
+	/**
+	 * Run a COUNT query and read its one value as an integer.
+	 *
+	 * @param IQueryBuilder $qb The count query.
+	 *
+	 * @return int
+	 */
+	private function fetchCount(IQueryBuilder $qb): int {
 		$result = $qb->executeQuery();
-		$count = $result->fetchOne();
+		$count  = $result->fetchOne();
 		$result->closeCursor();
 
 		return (int)$count;
-	}//end countCallersOfRoutes()
+	}//end fetchCount()
 
 	/**
 	 * A condition: the route is one of the prefixes or continues one with `/`.
@@ -315,14 +354,25 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 				'call_count',
 				$qb->createFunction($qb->getColumnName('call_count') . ' + ' . (string) $qb->createNamedParameter($calls, IQueryBuilder::PARAM_INT))
 			)
-			->set('last_seen', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
-			->where($qb->expr()->eq('principal', $qb->createNamedParameter($key->principal)))
+			->set('last_seen', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE));
+		$this->whereKey(qb: $qb, key: $key);
+
+		return (int)$qb->executeStatement();
+	}//end increment()
+
+	/**
+	 * Narrow a query to the one row of a caller, route, method, version and client.
+	 *
+	 * @param IQueryBuilder $qb  The query.
+	 * @param ApiCallKey    $key The caller, route, method and version.
+	 *
+	 * @return void
+	 */
+	private function whereKey(IQueryBuilder $qb, ApiCallKey $key): void {
+		$qb->where($qb->expr()->eq('principal', $qb->createNamedParameter($key->principal)))
 			->andWhere($qb->expr()->eq('route', $qb->createNamedParameter($key->route)))
 			->andWhere($qb->expr()->eq('method', $qb->createNamedParameter($key->method)))
 			->andWhere($qb->expr()->eq('api_version', $qb->createNamedParameter($key->apiVersion)))
 			->andWhere($qb->expr()->eq('client', $qb->createNamedParameter($key->client)));
-
-		return (int)$qb->executeStatement();
-
-	}//end increment()
+	}//end whereKey()
 }//end class
