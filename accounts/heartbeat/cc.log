@@ -994,3 +994,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T22:21:40Z cc-2 end ConductionNL/dossiq#10898 PR #10901 (delegation names the advice task, decision ref on task still open); reviewed integriq#5781 (approve)
 - 2026-12-28T22:21:40Z cc-2 run-end 38m reason:coverage slices found fully covered by name search, no pcov report in time stories:ConductionNL/dossiq#10898
 2026-12-28T22:22:23Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:43:53Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:53:38Z cc-1 end ConductionNL/openregister#20965 cycle-below-parent fix pushed on branch, PR waits on #17477
+- 2026-12-28T22:53:38Z cc-1 run-end 12m reason:other: review queue all claimed by siblings, only story blocked on #17477; stopped early on instruction-less context stalls stories:ConductionNL/openregister#20965
