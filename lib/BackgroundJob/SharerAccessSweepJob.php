@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -57,14 +57,14 @@ class SharerAccessSweepJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory            $time         Time factory for TimedJob.
-	 * @param SharerFolderAccess      $sharerAccess Reads and ends the sharer views.
+	 * @param SharerViewsEndingInterface      $sharerAccess Reads and ends the sharer views.
 	 * @param FolderManagementHandler $folders      The openregister account, which gives the views.
 	 * @param ObjectReaderInterface   $objects      Finds the object a view's folder belongs to.
 	 * @param LoggerInterface         $logger       Diagnostics.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SharerFolderAccess $sharerAccess,
+		private readonly SharerViewsEndingInterface $sharerAccess,
 		private readonly FolderManagementHandler $folders,
 		private readonly ObjectReaderInterface $objects,
 		private readonly LoggerInterface $logger,
