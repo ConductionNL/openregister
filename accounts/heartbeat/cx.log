@@ -1847,6 +1847,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T21:12:32Z cx-2 run-end 39m reason:other: queue empty and slice work done; ending near the budget with a progress comment on #19396 stories:ConductionNL/openregister#19396
 2026-12-28T21:10:57Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:14:53Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:22:02Z cx-3 end ConductionNL/openregister#19396 slice PRs #21002 (BaseImportRollback) #21022 (DeclaredProviderResolver) into feature/refactoring; reviews: FIXED #21001 (stale component yaml), FIXED #21011 (missing class aliases for planninq), APPROVE #21000 #21010; priority PRs of cx approved, waiting on CI runners
+- 2026-12-28T21:22:02Z cx-3 run-end 43m reason:other: 45-minute budget used after four reviews and two refactoring slices stories:ConductionNL/openregister#19396,ConductionNL/openregister#21001,ConductionNL/openregister#21011
 2026-12-28T21:25:22Z cx-4 end ConductionNL/openregister#19396 three interfacing slices (#21006 #21020 #21031), six reviews approved
 - 2026-12-28T21:25:22Z cx-4 run-end 41m reason:other: review queue drained, slices of the cleanup story done; next slice left in the story comment stories:ConductionNL/openregister#19396
 2026-12-28T21:26:02Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
