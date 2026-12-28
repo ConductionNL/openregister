@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -69,9 +70,8 @@ use ReflectionClass;
  * Lazy use inside a method body is fine and is the fix: both classes now
  * resolve through the container at call time, behind an `interface_exists()`
  * guard.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ContextChatVersionGuardTest extends TestCase {
 	/**
 	 * Classes the container resolves that sit near the Context Chat feature.
