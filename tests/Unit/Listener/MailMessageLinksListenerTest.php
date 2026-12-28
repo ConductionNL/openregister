@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Mail\Events {
 
-use PHPUnit\Framework\Attributes\CoversClass;
-
 	if (class_exists(BeforeMessageDeletedEvent::class) === false) {
 		/**
 		 * Stands in for Mail's event, which the listener matches by class name.
@@ -55,12 +53,13 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 	use OCA\OpenRegister\Listener\MailMessageLinksListener;
 	use OCA\OpenRegister\Service\EmailLinkReconciler;
 	use OCP\EventDispatcher\Event;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\MockObject\MockObject;
 	use PHPUnit\Framework\TestCase;
 	use Psr\Log\LoggerInterface;
 	use RuntimeException;
 
-	#[CoversClass(\OCA\OpenRegister\Listener\MailMessageLinksListener::class)]
+	#[CoversClass(MailMessageLinksListener::class)]
 	class MailMessageLinksListenerTest extends TestCase {
 
 		/** @var EmailLinkReconciler&MockObject */
