@@ -726,11 +726,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		$this->writes()->rewrite(
-			data: $data,
-			uuid: (string)$credential->getUuid(),
-			secret: $secret,
-			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
-			appId: $request->appId
+			write: [
+				'data'  => $data,
+				'uuid'  => (string)$credential->getUuid(),
+				'plain' => $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
+				'appId' => $request->appId,
+			],
+			secret: $secret
 		);
 	}//end rewriteInjectable()
 
@@ -804,11 +806,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$uuid = (string)$credential->getUuid();
 
 		return $this->writes()->updateFields(
-			data: $data,
-			uuid: $uuid,
-			changes: $changes,
-			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
-			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
+			write: [
+				'data'     => $data,
+				'uuid'     => $uuid,
+				'heldHere' => $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
+				'read'     => fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data),
+			],
+			changes: $changes
 		);
 	}//end applyFieldChanges()
 

@@ -71,11 +71,8 @@ final class InjectableSecretWritesTest extends TestCase {
 		$writer->expects($this->once())->method('write')->with('cred-1', 'new-token', 'personal', 'alice');
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-			data: self::personal(),
-			uuid: 'cred-1',
-			secret: 'new-token',
-			plain: true,
-			appId: 'integriq'
+			write: ['data' => self::personal(), 'uuid' => 'cred-1', 'plain' => true, 'appId' => 'integriq'],
+			secret: 'new-token'
 		);
 
 		$this->assertSame(['info [CredentialBroker] secret rewritten in place by integriq: cred-1 []'], $this->logged);
@@ -86,11 +83,8 @@ final class InjectableSecretWritesTest extends TestCase {
 		$writer->expects($this->once())->method('write')->with('cred-2', 's', 'organisation', 'bob');
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-			data: ['scope' => 'organisation', 'owner' => 'bob'],
-			uuid: 'cred-2',
-			secret: 's',
-			plain: true,
-			appId: 'integriq'
+			write: ['data' => ['scope' => 'organisation', 'owner' => 'bob'], 'uuid' => 'cred-2', 'plain' => true, 'appId' => 'integriq'],
+			secret: 's'
 		);
 	}
 
@@ -100,11 +94,8 @@ final class InjectableSecretWritesTest extends TestCase {
 
 		try {
 			(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-				data: self::personal(),
-				uuid: 'cred-1',
-				secret: 'never-logged',
-				plain: false,
-				appId: 'integriq'
+				write: ['data' => self::personal(), 'uuid' => 'cred-1', 'plain' => false, 'appId' => 'integriq'],
+				secret: 'never-logged'
 			);
 			$this->fail('A rewrite of a credential that is not a plain secret must be refused.');
 		} catch (CredentialAccessDeniedException $e) {
@@ -120,11 +111,8 @@ final class InjectableSecretWritesTest extends TestCase {
 		$this->expectException(CredentialAccessDeniedException::class);
 
 		(new InjectableSecretWrites(writer: null, logger: $this->logger()))->rewrite(
-			data: self::personal(),
-			uuid: 'cred-1',
-			secret: 's',
-			plain: true,
-			appId: 'integriq'
+			write: ['data' => self::personal(), 'uuid' => 'cred-1', 'plain' => true, 'appId' => 'integriq'],
+			secret: 's'
 		);
 	}
 
@@ -141,11 +129,8 @@ final class InjectableSecretWritesTest extends TestCase {
 			->willReturn('v2');
 
 		$version = (new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->updateFields(
-			data: self::personal(),
-			uuid: 'cred-1',
-			changes: $changes,
-			heldHere: true,
-			read: $read
+			write: ['data' => self::personal(), 'uuid' => 'cred-1', 'heldHere' => true, 'read' => $read],
+			changes: $changes
 		);
 
 		$this->assertSame('v2', $version);
@@ -158,11 +143,8 @@ final class InjectableSecretWritesTest extends TestCase {
 		$this->expectException(CredentialAccessDeniedException::class);
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->updateFields(
-			data: self::personal(),
-			uuid: 'cred-1',
-			changes: new CredentialFieldChanges(set: ['a' => 1]),
-			heldHere: false,
-			read: static fn (): ?string => null
+			write: ['data' => self::personal(), 'uuid' => 'cred-1', 'heldHere' => false, 'read' => static fn (): ?string => null],
+			changes: new CredentialFieldChanges(set: ['a' => 1])
 		);
 	}
 
