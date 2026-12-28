@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Oas;
 
+use OCA\OpenRegister\Support\NameList;
+
 /**
  * Sanitises property definitions for the generated OpenAPI document.
  *
@@ -27,44 +29,9 @@ class OasPropertySanitizer {
 	/**
 	 * OpenAPI schema keywords a property definition keeps, in output order.
 	 *
-	 * @var list<string>
+	 * The names are in oas-property-keywords.json, beside this class, read through NameList.
 	 */
-	private const PROPERTY_KEYWORDS = [
-		'type',
-		'format',
-		'description',
-		'example',
-		'examples',
-		'default',
-		'enum',
-		'const',
-		'multipleOf',
-		'maximum',
-		'exclusiveMaximum',
-		'minimum',
-		'exclusiveMinimum',
-		'maxLength',
-		'minLength',
-		'pattern',
-		'maxItems',
-		'minItems',
-		'uniqueItems',
-		'maxProperties',
-		'minProperties',
-		'required',
-		'properties',
-		'items',
-		'additionalProperties',
-		'allOf',
-		'anyOf',
-		'oneOf',
-		'not',
-		'$ref',
-		'nullable',
-		'readOnly',
-		'writeOnly',
-		'title',
-	];
+	private const PROPERTY_KEYWORDS_FILE = __DIR__ . '/oas-property-keywords.json';
 
 	/**
 	 * The types a definition may declare.
@@ -166,7 +133,7 @@ class OasPropertySanitizer {
 	 */
 	private function keywordsOf(array $definition): array {
 		$clean = [];
-		foreach (self::PROPERTY_KEYWORDS as $keyword) {
+		foreach (NameList::read(file: self::PROPERTY_KEYWORDS_FILE) as $keyword) {
 			if (($definition[$keyword] ?? null) !== null) {
 				$clean[$keyword] = $definition[$keyword];
 			}
