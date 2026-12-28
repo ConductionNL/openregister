@@ -2765,7 +2765,11 @@ Service/File/FileVersioningHandler.php,139,Service,Service,Service/File/FileVers
 Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/FolderManagementHandler.php,0,31,Core
 Service/File/FolderBindActor.php,,Service,,,,,Core
 Service/File/FolderBindGuard.php,,Service,,,,,Core
+Service/File/FolderCaller.php,,Service,,,,,Core
 Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
+Service/File/FolderRecordMappers.php,,Service,,,,,Core
+Service/File/FolderSignals.php,,Service,,,,,Core
+Service/File/FolderTree.php,,Service,,,,,Core
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
