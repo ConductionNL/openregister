@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version002006000Date20251013000000;
+use OCA\OpenRegister\Migration\Version1Date20250410070338;
 use OCA\OpenRegister\Migration\Version1Date20251102160000;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
@@ -54,6 +55,7 @@ class TableMigrationGoldenTest extends TestCase {
 				Version1Date20260325000003::class,
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
+			'configurations'                   => [Version1Date20250410070338::class, ['openregister_configurations']],
 			'search index'                     => [Version1Date20261205140000::class, ['openregister_search_index']],
 			'object index'                     => [Version1Date20261205150000::class, ['openregister_object_index']],
 			'audit tombstones'                 => [Version1Date20261208230000::class, ['openregister_audit_tombstones']],
