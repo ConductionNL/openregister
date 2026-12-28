@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -107,7 +106,7 @@ final class EntityEditAuditor {
 	public function recordCreated(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->rows->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
 
-		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $entity, verb: 'created'), changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $entity, verb: 'created'), changed: $changed);
 	}//end recordCreated()
 
 	/**
@@ -131,7 +130,7 @@ final class EntityEditAuditor {
 			$changed = self::versions(old: $old, new: $new) + ['fields' => $fields];
 		}
 
-		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $new, verb: 'updated'), changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $new, verb: 'updated'), changed: $changed);
 	}//end recordUpdated()
 
 	/**
@@ -165,7 +164,7 @@ final class EntityEditAuditor {
 			'sha256' => hash('sha256', (string)json_encode($entity->jsonSerialize())),
 		];
 
-		return $this->write(row: $this->rows->row(edit: new AuditedEdit(entity: $entity, verb: 'deleted'), changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $entity, verb: 'deleted'), changed: $changed);
 	}//end recordDeleted()
 
 	/**
@@ -336,13 +335,15 @@ final class EntityEditAuditor {
 	}//end propertyNames()
 
 	/**
-	 * Write one row; a failure is logged at ERROR and returns 0.
+	 * Write the row of one edit; a failure is logged at ERROR and returns 0.
 	 *
-	 * @param AuditTrail $row The row.
+	 * @param AuditedEdit          $edit    The entity and the verb of the edit.
+	 * @param array<string, mixed> $changed The changes the row records.
 	 *
 	 * @return int
 	 */
-	private function write(AuditTrail $row): int {
+	private function write(AuditedEdit $edit, array $changed): int {
+		$row = $this->rows->row(edit: $edit, changed: $changed);
 		return (new AuditRowWriter(mapper: $this->mapper, logger: $this->logger))->write(
 			rows: [$row],
 			failure: '[EntityEditAuditor] Could not record a ' . $row->getAction() . ' edit; the edit itself was stored'

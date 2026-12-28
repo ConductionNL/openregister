@@ -42,7 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use Closure;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -101,7 +100,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 		$caps     = new AuditSealCaps(maxRows: $maxRows, deadline: $this->deadline(maxSeconds: $maxSeconds));
 		$pass     = new AuditSealPass(caps: $caps);
 		if ($onWindow !== null) {
-			$pass = new AuditSealPass(caps: $caps, onWindow: Closure::fromCallable($onWindow));
+			$pass = new AuditSealPass(caps: $caps, onWindow: $onWindow(...));
 		}
 
 		$counters = $this->sealWindowsAfter(afterId: $lastLink, pass: $pass);
