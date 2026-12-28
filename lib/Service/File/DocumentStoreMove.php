@@ -767,8 +767,9 @@ class DocumentStoreMove {
 	private function writeCopy(File $file, array $versions, DocumentCopyInto $into): File {
 		$parent = $into->parent;
 		$run = $into->run;
-		$written = $this->writeVersions(name: $file->getName(), versions: $versions, parent: $parent);
-		$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $written['copy'], stream: $file->fopen('r'));
+		$slot = new DocumentCopySlot(parent: $parent, name: $file->getName());
+		$written = $this->writeVersions(slot: $slot, versions: $versions);
+		$copy = $this->writeInto(slot: $slot, copy: $written['copy'], stream: $file->fopen('r'));
 		foreach ($written['rows'] as $versionRow) {
 			$this->ledger->record(run: $run, entry: $this->ledger->versionEntry(oldId: (int)$file->getId(), newId: (int)$copy->getId(), version: $versionRow));
 			$run->outcome->versions++;
@@ -780,21 +781,16 @@ class DocumentStoreMove {
 	/**
 	 * Write the earlier versions oldest first into the copy, starting from a node of that name an earlier run left.
 	 *
-	 * @param string       $name     The file's name.
-	 * @param list<object> $versions The earlier versions, oldest first.
-	 * @param Folder       $parent   Where the copy goes.
+	 * @param DocumentCopySlot $slot     The copy's folder and name.
+	 * @param list<object>     $versions The earlier versions, oldest first.
 	 *
 	 * @return array{copy: Node|null, rows: list<array{time: int, sha: string}>}
 	 */
-	private function writeVersions(string $name, array $versions, Folder $parent): array {
-		$copy = null;
-		if ($parent->nodeExists($name) === true) {
-			$copy = $parent->get($name);
-		}
-
+	private function writeVersions(DocumentCopySlot $slot, array $versions): array {
+		$copy = $slot->existing();
 		$rows = [];
 		foreach ($versions as $version) {
-			$copy = $this->writeInto(parent: $parent, name: $name, copy: $copy, stream: $this->content->versions->read(version: $version));
+			$copy = $this->writeInto(slot: $slot, copy: $copy, stream: $this->content->versions->read(version: $version));
 			$sha = DocumentStreamHash::sha256(stream: $this->content->versions->read(version: $version));
 			$rows[] = ['time' => (int)$version->getTimestamp(), 'sha' => $sha];
 		}
@@ -805,25 +801,19 @@ class DocumentStoreMove {
 	/**
 	 * Write bytes into the copy, creating it on the first write.
 	 *
-	 * @param Folder    $parent Where the copy goes.
-	 * @param string    $name   Its name.
-	 * @param Node|null $copy   The copy so far, or a node of that name an earlier run left.
-	 * @param resource  $stream The bytes.
+	 * @param DocumentCopySlot $slot   The copy's folder and name.
+	 * @param Node|null        $copy   The copy so far, or a node of that name an earlier run left.
+	 * @param resource         $stream The bytes.
 	 *
 	 * @return File
 	 */
-	private function writeInto(Folder $parent, string $name, ?Node $copy, $stream): File {
+	private function writeInto(DocumentCopySlot $slot, ?Node $copy, $stream): File {
 		if ($copy instanceof File === true) {
 			$copy->putContent($stream);
 			return $copy;
 		}
 
-		$created = $parent->newFile($name, $stream);
-		if ($created instanceof File === false) {
-			throw new RuntimeException('the copy could not be created');
-		}
-
-		return $created;
+		return $slot->create(stream: $stream);
 	}//end writeInto()
 
 	/**
