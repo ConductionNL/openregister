@@ -32,84 +32,6 @@ use Exception;
 final class SchemaPropertyInheritance {
 
 	/**
-	 * Fields a child may override freely.
-	 */
-	private const METADATA_FIELDS = [
-		'title',
-		'description',
-		'order',
-		'icon',
-		'placeholder',
-		'help',
-		'example',
-		'examples',
-		'$comment',
-		'deprecated',
-		'readOnly',
-		'writeOnly',
-		'default',
-		'x-order',
-		'x-display',
-		'x-tabName',
-		'x-section',
-		'ui:order',
-		'ui:widget',
-		'ui:options',
-	];
-
-	/**
-	 * Fields whose change is checked against the parent's value.
-	 */
-	private const VALIDATION_FIELDS = [
-		'type',
-		'format',
-		'pattern',
-		'enum',
-		'const',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'minLength',
-		'maxLength',
-		'minItems',
-		'maxItems',
-		'minProperties',
-		'maxProperties',
-		'multipleOf',
-		'uniqueItems',
-		'required',
-		'additionalProperties',
-		'patternProperties',
-		'dependencies',
-		'if',
-		'then',
-		'else',
-	];
-
-	/**
-	 * Constraints a child may not change once the parent sets them, with their violation message.
-	 */
-	private const FIXED_VALUE_MESSAGES = [
-		'format' => "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
-		'pattern' => "Schema '%s': Property '%s' pattern cannot be changed from '%s' to '%s'",
-	];
-
-	/**
-	 * Numeric bounds, with the direction in which a child would relax them and its comparison sign.
-	 */
-	private const BOUND_RELAXATIONS = [
-		'minimum' => ['decreased', -1],
-		'minLength' => ['decreased', -1],
-		'minItems' => ['decreased', -1],
-		'minProperties' => ['decreased', -1],
-		'maximum' => ['increased', 1],
-		'maxLength' => ['increased', 1],
-		'maxItems' => ['increased', 1],
-		'maxProperties' => ['increased', 1],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string $schemaId The child schema, for violation messages.
@@ -223,7 +145,7 @@ final class SchemaPropertyInheritance {
 	private function mergeValue(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
 
-		if (in_array($key, self::METADATA_FIELDS) === true) {
+		if (in_array($key, self::tables()['metadataFields']) === true) {
 			return $childValue;
 		}
 
@@ -246,7 +168,7 @@ final class SchemaPropertyInheritance {
 	 */
 	private function mergeConstraintOrObject(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
-		if (in_array($key, self::VALIDATION_FIELDS) === true) {
+		if (in_array($key, self::tables()['validationFields']) === true) {
 			$this->assertNotRelaxed(constraint: (string) $key, pair: $pair);
 			return $childValue;
 		}
@@ -340,8 +262,8 @@ final class SchemaPropertyInheritance {
 		match (true) {
 			$constraint === 'type' => $this->assertTypeNotWidened(pair: $pair),
 			$constraint === 'enum' => $this->assertEnumNotWidened(pair: $pair),
-			isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
-			isset(self::BOUND_RELAXATIONS[$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
+			isset(self::tables()['fixedValueMessages'][$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
+			isset(self::tables()['boundRelaxations'][$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
 			default => null,
 		};
 	}//end assertNotRelaxed()
@@ -425,7 +347,7 @@ final class SchemaPropertyInheritance {
 	private function assertFixedValueKept(string $constraint, array $pair): void {
 		[$parentValue, $childValue] = $pair;
 		if ($parentValue !== null && $parentValue !== $childValue) {
-			$this->refuse(format: self::FIXED_VALUE_MESSAGES[$constraint], args: [$parentValue, $childValue]);
+			$this->refuse(format: self::tables()['fixedValueMessages'][$constraint], args: [$parentValue, $childValue]);
 		}
 	}//end assertFixedValueKept()
 
@@ -445,7 +367,7 @@ final class SchemaPropertyInheritance {
 			return;
 		}
 
-		[$direction, $sign] = self::BOUND_RELAXATIONS[$constraint];
+		[$direction, $sign] = self::tables()['boundRelaxations'][$constraint];
 		if (($childValue <=> $parentValue) === $sign) {
 			$format = "Schema '%s': Property '%s' %s cannot be %s from %s to %s (relaxes constraint)";
 			$this->refuse(format: $format, args: [$constraint, $direction, $parentValue, $childValue]);
@@ -483,4 +405,25 @@ final class SchemaPropertyInheritance {
 	private function refuse(string $format, array $args = []): never {
 		throw new Exception(sprintf($format, $this->schemaId, $this->path, ...$args));
 	}//end refuse()
+	/**
+	 * The field tables, read once per process from schema-property-inheritance.json beside this class.
+	 *
+	 * `metadataFields` a child may override freely; `validationFields` are checked against the
+	 * parent's value; `fixedValueMessages` are the constraints a child may not change once the
+	 * parent sets them, with their violation message; `boundRelaxations` are the numeric bounds,
+	 * with the direction in which a child would relax them and its comparison sign.
+	 *
+	 * @return array{metadataFields: list<string>, validationFields: list<string>,
+	 *     fixedValueMessages: array<string, string>, boundRelaxations: array<string, array{0: string, 1: int}>} The tables.
+	 *
+	 * @spec exclude Internal helper of SchemaMapper schema extension, pinned by SchemaPropertyInheritanceGoldenTest.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/schema-property-inheritance.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class
