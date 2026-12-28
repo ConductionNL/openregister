@@ -1260,3 +1260,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T02:12:39Z rc-6 run-end 15m reason:other: queue empty and the ladder offered nothing buildable beyond one refactor slice; stories:ConductionNL/openregister#16960,ConductionNL/portaliq#5232 (reviews: hermiq#2873,#2874, openregister#19668,#19669)
 2026-12-28T02:09:51Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:16:21Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:38:31Z rc-7 end ConductionNL/pipelinq#6319 inventory and retire-in-app-customer-portal change in PR pipelinq#6326; rows posted on #6320-#6322
+2026-12-28T02:38:31Z rc-7 end ConductionNL/pipelinq#6293 suite green on PHPUnit 13.5 in PRs pipelinq#6328 and #6329 (stacked on #6299)
+2026-12-28T02:42:01Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
