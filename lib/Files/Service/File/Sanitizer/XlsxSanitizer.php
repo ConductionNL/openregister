@@ -427,7 +427,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	private function commentCount(OoxmlPackage $package, array $relationships): int {
 		$count = 0;
 		foreach ($relationships as $relationship) {
-			$count += $this->commentsIn(package: $package, type: basename($relationship['type']), target: $relationship['target']);
+			$count += $this->commentsIn(package: $package, relationship: $relationship);
 		}
 
 		return $count;
@@ -492,14 +492,14 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	/**
 	 * How many comments a related comments part holds; 0 for any other part.
 	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param string       $type    The relationship type's last segment.
-	 * @param string|null  $target  The related part.
+	 * @param OoxmlPackage                                     $package      The package.
+	 * @param array{id: string, type: string, target: string|null} $relationship The relationship: its type's last segment must be `comments`.
 	 *
 	 * @return int
 	 */
-	private function commentsIn(OoxmlPackage $package, string $type, ?string $target): int {
-		if ($type !== 'comments' || $target === null) {
+	private function commentsIn(OoxmlPackage $package, array $relationship): int {
+		$target = $relationship['target'];
+		if (basename($relationship['type']) !== 'comments' || $target === null) {
 			return 0;
 		}
 
