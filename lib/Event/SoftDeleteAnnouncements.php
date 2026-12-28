@@ -54,13 +54,6 @@ final class SoftDeleteAnnouncements {
 	private const MAX_KEPT = 4096;
 
 	/**
-	 * Recorded stamps, keyed by consumer, then by stamp key.
-	 *
-	 * @var array<string, array<string, true>>
-	 */
-	private static array $recorded = [];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string $consumer The listener that records, e.g. 'activity'.
@@ -113,7 +106,7 @@ final class SoftDeleteAnnouncements {
 	 */
 	public function isFirst(ObjectEntity $object): bool {
 		$key  = $object->getUuid() . '|' . json_encode($object->getDeleted());
-		$kept = (self::$recorded[$this->consumer] ?? []);
+		$kept = $this->recorded();
 		if (isset($kept[$key]) === true) {
 			return false;
 		}
@@ -123,8 +116,25 @@ final class SoftDeleteAnnouncements {
 			array_shift($kept);
 		}
 
-		self::$recorded[$this->consumer] = $kept;
+		$this->recorded(kept: $kept);
 
 		return true;
 	}//end isFirst()
+
+	/**
+	 * The stamps this consumer recorded in this process; replaced first when given.
+	 *
+	 * @param array<string, true>|null $kept The stamps to keep, or null to only read them.
+	 *
+	 * @return array<string, true>
+	 */
+	private function recorded(?array $kept=null): array {
+		// A method's static variable is shared by every instance of this final class.
+		static $recorded = [];
+		if ($kept !== null) {
+			$recorded[$this->consumer] = $kept;
+		}
+
+		return ($recorded[$this->consumer] ?? []);
+	}//end recorded()
 }//end class

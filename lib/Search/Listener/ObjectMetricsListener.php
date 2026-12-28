@@ -48,7 +48,6 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\SoftDeleteAnnouncements;
-use OCA\OpenRegister\Search\Service\MetricOutcome;
 use OCA\OpenRegister\Search\Service\MetricRecord;
 use OCA\OpenRegister\Search\Service\MetricsService;
 use OCA\OpenRegister\Search\Service\MetricSubject;
@@ -159,7 +158,6 @@ class ObjectMetricsListener implements IEventListener {
 				entityId: $object->getUuid(),
 				userId: $this->currentUserId()
 			),
-			outcome: new MetricOutcome(status: 'success', durationMs: null, errorMessage: null),
 			metadata: [
 				'register' => (string)($object->getRegister() ?? ''),
 				'schema' => (string)($object->getSchema() ?? ''),
