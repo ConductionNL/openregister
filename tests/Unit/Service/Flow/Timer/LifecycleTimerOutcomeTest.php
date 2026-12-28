@@ -62,6 +62,7 @@ class LifecycleTimerOutcomeTest extends TestCase {
 		$timer->setSubjectUuid('round-1');
 		$timer->setPurpose(FlowTimer::PURPOSE_EXPIRY);
 		$timer->setOnExpiry($onExpiry);
+		$timer->setMetadata(['lifecycleTransition' => 'close-booking']);
 
 		return $timer;
 	}//end timer()
@@ -99,6 +100,22 @@ class LifecycleTimerOutcomeTest extends TestCase {
 		self::assertFalse($this->outcome->appliesTo($timer));
 		self::assertFalse($this->outcome->apply($timer));
 	}//end testOtherTimersAreLeftToTheTaskOutcomes()
+
+	/**
+	 * A transition outcome on a timer the reconciler did not arm never runs on the system path.
+	 */
+	public function testATimerNotArmedForThatTransitionIsLeftAlone(): void {
+		$this->engine->expects(self::never())->method('transitionAsSystem');
+
+		$foreign = $this->timer('object', 'transition:close-booking');
+		$foreign->setMetadata(null);
+		$other = $this->timer('object', 'transition:approve');
+
+		foreach ([$foreign, $other] as $timer) {
+			self::assertFalse($this->outcome->appliesTo($timer));
+			self::assertFalse($this->outcome->apply($timer));
+		}
+	}//end testATimerNotArmedForThatTransitionIsLeftAlone()
 
 	/**
 	 * An object that left the source state (or a guard that refuses) stays where it is.

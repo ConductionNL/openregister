@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
 use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -106,7 +107,7 @@ class LifecycleTimerOutcome {
 	}//end apply()
 
 	/**
-	 * The transition name of a `transition:<name>` outcome, or null for any other outcome.
+	 * The transition name of a `transition:<name>` outcome the lifecycle reconciler armed, or null for any other timer.
 	 *
 	 * @param FlowTimer $timer The timer.
 	 *
@@ -120,6 +121,14 @@ class LifecycleTimerOutcome {
 
 		$action = trim(substr($outcome, strlen('transition:')));
 		if ($action === '') {
+			return null;
+		}
+
+		// Only a timer the lifecycle reconciler armed names its transition in the metadata. Any other
+		// timer with a transition outcome on an object (a wettelijk one armed by a flow, say) must not
+		// move the object on the system path, which skips the caller's own rights.
+		$armedFor = (($timer->getMetadata() ?? [])[LifecycleScheduleReconciler::METADATA_TRANSITION] ?? null);
+		if ($armedFor !== $action) {
 			return null;
 		}
 
