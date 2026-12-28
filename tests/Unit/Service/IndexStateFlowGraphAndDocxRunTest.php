@@ -24,15 +24,15 @@ use OCA\OpenRegister\Service\Flow\EdgeArrival;
 use OCA\OpenRegister\Service\Flow\FlowGraph;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
- * @covers \OCA\OpenRegister\Service\Flow\FlowGraph
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
 final class IndexStateFlowGraphAndDocxRunTest extends TestCase {
 
 	/**

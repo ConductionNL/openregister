@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,17 +48,17 @@ use OCA\OpenRegister\Service\EntityLink;
 
 /**
  * Allowed and refused outcomes of the linked-entity write paths.
- *
- * @covers \OCA\OpenRegister\Service\LinkedEntityService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\EntityLink
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Db\Register
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class LinkedEntityServiceWriteAccessGoldenTest extends TestCase {
 
 	/** @var MagicMapperInterface&MockObject */

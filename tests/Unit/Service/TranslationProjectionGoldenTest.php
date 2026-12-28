@@ -26,25 +26,26 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\TranslationProjectionService
- * @covers \OCA\OpenRegister\Service\TranslationRowWriter
- * @uses \OCA\OpenRegister\Service\Object\PropertySourceLanguage
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Translation
- * @uses \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses \OCA\OpenRegister\Db\TranslationEdit
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Service\SourceLanguageLookup
- *
  * @spec openspec/specs/register-i18n/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\TranslationProjectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PropertySourceLanguage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SourceLanguageLookup::class)]
 class TranslationProjectionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/translation-projection-golden.json';
 

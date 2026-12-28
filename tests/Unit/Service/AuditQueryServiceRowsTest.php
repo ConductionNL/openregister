@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditQueryService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Driven directly: these two units read only the rows they are given.
- *
- * @covers \OCA\OpenRegister\Service\AuditQueryService
- * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Service\AuditQueryService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class AuditQueryServiceRowsTest extends TestCase {
 
 	/**

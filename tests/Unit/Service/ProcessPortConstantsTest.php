@@ -26,12 +26,11 @@ use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\OperationsRuns;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class ProcessPortConstantsTest extends TestCase {
 
 	/**

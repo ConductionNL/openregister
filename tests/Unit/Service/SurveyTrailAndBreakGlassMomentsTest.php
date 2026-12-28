@@ -22,13 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use OCA\OpenRegister\Service\SearchTrailStatistics;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Survey\SurveyRules
- * @covers \OCA\OpenRegister\Service\SearchTrailStatistics
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- */
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailStatistics::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
 final class SurveyTrailAndBreakGlassMomentsTest extends TestCase {
 
 	public function testASurveyVersionRisesOnlyOnceAnswersExist(): void {

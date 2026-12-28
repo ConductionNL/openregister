@@ -20,13 +20,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class UrnBuildForTest extends TestCase {
 
 	/**

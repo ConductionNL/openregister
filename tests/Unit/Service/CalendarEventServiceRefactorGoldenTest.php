@@ -17,6 +17,8 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,17 +31,17 @@ use RuntimeException;
  *
  * The random UID and the wall-clock DTSTAMP of a created event are masked so the
  * record does not depend on the run.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEventService
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- * @uses \OCA\OpenRegister\Service\CalendarScanRun
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\StoredEvent
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEventService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\StoredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
 class CalendarEventServiceRefactorGoldenTest extends TestCase {
 
 	/**

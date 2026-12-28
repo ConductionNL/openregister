@@ -81,6 +81,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -88,30 +90,29 @@ use ReflectionClass;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Files\Db\File
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Service\File\FileListOptions
- * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
- * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
- * @uses \OCA\OpenRegister\Support\ContentDisposition
- * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses \OCA\OpenRegister\Service\File\FileOverwrite
- * @uses \OCA\OpenRegister\Service\File\FolderAccessCheck
- * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\ContentDisposition::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileOverwrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 final class FileServiceFacadeTest extends TestCase {
 
 	/**

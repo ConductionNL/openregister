@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -36,10 +38,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\BookmarkLinkService
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- */
+#[CoversClass(\OCA\OpenRegister\Service\BookmarkLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class BookmarkLinkServiceTailW12Test extends TestCase {

@@ -30,18 +30,18 @@ use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\ComplianceServiceRegistrar
- * @covers \OCA\OpenRegister\Service\ComplianceServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses   \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\GdprRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
 final class ComplianceServiceRegistrarTest extends TestCase {
 
 	/**
