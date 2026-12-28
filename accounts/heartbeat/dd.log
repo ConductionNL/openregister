@@ -1923,3 +1923,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T02:41:55Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:49:02Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:55:29Z dd-1 end ConductionNL/openregister#19377 three slice-2 PRs (#19699 Service/Object, #19702 30 mid-sized Service dirs, #19712 tests outside Unit); slice 3 started on feature/19377/phpunit-13-config (composer ^13.5 + xml schema, no PR yet); reviews: FIXED #19700 (two test-guard fixes); #19711 unclaimed (run out of time)
+- 2026-12-28T02:55:29Z dd-1 run-end 43m reason:other: about 45 minutes used stories:ConductionNL/openregister#19377,ConductionNL/openregister#19700
