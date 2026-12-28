@@ -54,4 +54,19 @@ interface ObjectOwnershipInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function reassign(array $identifiers, OwnershipReassignment $reassignment): array;
+
+	/**
+	 * Hand the records to another owner, the records alone and not their children.
+	 *
+	 * The same audited change as reassign() without cascading, for a caller outside Core
+	 * that has only the new owner's uid.
+	 *
+	 * @param array<int, int|string> $identifiers The record ids or uuids.
+	 * @param string                 $newOwner    The uid of the new owner.
+	 *
+	 * @return array<string, mixed> What changed.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function handOver(array $identifiers, string $newOwner): array;
 }//end interface

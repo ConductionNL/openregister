@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
@@ -63,7 +62,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
@@ -356,8 +354,8 @@ class ExampleSetStoreTest extends TestCase {
 		)->willReturn($saved);
 		$system    = [];
 		$ownership = $this->createMock(ObjectGrantsInterface::class);
-		$ownership->method('reassign')->willReturnCallback(
-			static function (array $identifiers, OwnershipReassignment $reassignment) use (&$system): array {
+		$ownership->method('handOver')->willReturnCallback(
+			static function (array $identifiers, string $newOwner) use (&$system): array {
 				$system[] = (new SystemOperationContext())->isActive();
 				return ['failed' => ($identifiers === ['gone'] ? [['identifier' => 'gone', 'reason' => 'not found']] : [])];
 			}

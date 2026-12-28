@@ -76,6 +76,21 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	}//end reassign()
 
 	/**
+	 * Hand the records to another owner, the records alone and not their children.
+	 *
+	 * @param array<int, int|string> $identifiers The record ids or uuids.
+	 * @param string                 $newOwner    The uid of the new owner.
+	 *
+	 * @return array<string, mixed> What changed.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function handOver(array $identifiers, string $newOwner): array {
+		return $this->reassign(identifiers: $identifiers, reassignment: new OwnershipReassignment(newOwner: $newOwner, cascade: false));
+	}//end handOver()
+
+	/**
 	 * Share an object on the given terms.
 	 *
 	 * @param ObjectEntity $object  The object.

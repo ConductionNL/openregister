@@ -129,7 +129,7 @@ class ExampleSetStorePartsTest extends TestCase {
 	 */
 	public function testAnOwnerIsHandedOverAsTheSystemAndFailuresAreNamed(): void {
 		$grants = $this->createMock(ObjectGrantsInterface::class);
-		$grants->expects($this->once())->method('reassign')->willReturn(['failed' => [['reason' => 'held'], ['reason' => 'gone']]]);
+		$grants->expects($this->once())->method('handOver')->with(['o-1'], 'jan')->willReturn(['failed' => [['reason' => 'held'], ['reason' => 'gone']]]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectGrantsInterface::class)->willReturn($grants);
 

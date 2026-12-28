@@ -118,6 +118,15 @@ final class ObjectGrantsTest extends TestCase {
 		$this->assertSame(['moved' => 1], $this->grants->reassign(identifiers: ['u-1'], reassignment: $reassignment));
 	}
 
+	public function testHandOverReassignsTheRecordsAloneToTheNewOwner(): void {
+		$this->ownership->expects($this->once())->method('reassign')->with(
+			['u-1', 'u-2'],
+			$this->callback(static fn (OwnershipReassignment $reassignment): bool => $reassignment->newOwner === 'pieter' && $reassignment->cascade === false)
+		)->willReturn(['failed' => []]);
+
+		$this->assertSame(['failed' => []], $this->grants->handOver(identifiers: ['u-1', 'u-2'], newOwner: 'pieter'));
+	}
+
 	public function testGrantRevokeAndListGoToTheSharingService(): void {
 		$object  = new ObjectEntity();
 		$request = $this->blank(class: GrantRequest::class);

@@ -30,7 +30,6 @@ use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -89,10 +88,9 @@ final class ExampleSetOwnership {
 			return 'OpenRegister\'s object service is not available';
 		}
 
-		$reassignment = new OwnershipReassignment(newOwner: $owner, cascade: false);
 		try {
 			$outcome = $service->runAsSystem(
-				fn () => $this->container->get(ObjectGrantsInterface::class)->reassign(identifiers: [$id], reassignment: $reassignment)
+				fn () => $this->container->get(ObjectGrantsInterface::class)->handOver(identifiers: [$id], newOwner: $owner)
 			);
 		} catch (Throwable $e) {
 			return $e->getMessage();
