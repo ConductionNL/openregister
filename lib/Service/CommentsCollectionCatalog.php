@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
@@ -99,25 +100,24 @@ class CommentsCollectionCatalog {
 	}//end names()
 
 	/**
-	 * Whether a collection accepts an object of a register and schema.
+	 * Whether a collection accepts an object, by the object's register and schema.
 	 *
 	 * The legacy collection accepts every object; an app's collection accepts
 	 * only the pairs that app claimed.
 	 *
-	 * @param string $collection The collection name.
-	 * @param int    $registerId The object's register id.
-	 * @param int    $schemaId   The object's schema id.
+	 * @param string       $collection The collection name.
+	 * @param ObjectEntity $object     The object the comments are about.
 	 *
 	 * @return bool True when the collection accepts the object.
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
 	 */
-	public function accepts(string $collection, int $registerId, int $schemaId): bool {
+	public function accepts(string $collection, ObjectEntity $object): bool {
 		if ($collection === self::LEGACY_COLLECTION) {
 			return true;
 		}
 
-		return $this->deepLinks->resolve(registerId: $registerId, schemaId: $schemaId)?->appId === $collection;
+		return $this->deepLinks->resolve(registerId: (int)$object->getRegister(), schemaId: (int)$object->getSchema())?->appId === $collection;
 
 	}//end accepts()
 
