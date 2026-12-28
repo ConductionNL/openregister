@@ -588,6 +588,50 @@ final class ObjectReadNodeTest extends TestCase {
 	}//end testAPagedReadStartsAtItsPass()
 
 	/**
+	 * A paged read past the last page returns no item, so the repeat step ends.
+	 *
+	 * @return void
+	 */
+	public function testAPagedReadPastTheEndReturnsNoItem(): void {
+		$this->objects->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => ($config['offset'] === 0 ? [$this->entity('uuid-1', ['holder' => 'issue-7'])] : [])
+		);
+		$read = fn (int $pass): array => $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['iteration' => ['index' => $pass]])],
+			config: $this->config(['paged' => true, 'limit' => 100]),
+			context: $this->ownedContext
+		));
+
+		$this->assertCount(1, $read(0));
+		$this->assertSame([], $read(1));
+
+	}//end testAPagedReadPastTheEndReturnsNoItem()
+
+	/**
+	 * An unpaged read, or a paged read outside a repeat step, keeps its item when nothing matches.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyReadOutsideARepeatKeepsItsItem(): void {
+		$this->objects->method('findAll')->willReturn([]);
+
+		$unpaged = $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['iteration' => ['index' => 3]])],
+			config: $this->config(),
+			context: $this->ownedContext
+		));
+		$outside = $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: [])],
+			config: $this->config(['paged' => true]),
+			context: $this->ownedContext
+		));
+
+		$this->assertCount(1, $unpaged);
+		$this->assertCount(1, $outside);
+
+	}//end testAnEmptyReadOutsideARepeatKeepsItsItem()
+
+	/**
 	 * Without `paged`, or outside a repeat step, the read starts at the first object.
 	 *
 	 * @return void
