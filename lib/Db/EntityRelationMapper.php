@@ -138,13 +138,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
 		$this->decisionWriter = new EntityRelationDecisionWriter(
-			mapper: $this,
-			db: $db,
-			auditTrailMapper: $auditTrailMapper,
+			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
+			notices: new EntityRelationDecisionNotices(auditTrailMapper: $auditTrailMapper, entityEvents: $entityEvents),
 			userSession: $userSession,
-			entityEvents: $entityEvents,
 			logger: $logger,
-			decisionRules: $this->decisionRules,
 		);
 	}//end __construct()
 
