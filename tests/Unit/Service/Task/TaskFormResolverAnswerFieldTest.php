@@ -16,10 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRunMapper;
-use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFormsInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
@@ -73,7 +73,7 @@ final class TaskFormResolverAnswerFieldTest extends TestCase {
 				runs: $this->createMock(FlowRunMapper::class),
 				flows: $this->createMock(FlowMapper::class),
 				published: $this->createMock(FlowPublishedGraph::class),
-				formLinks: $this->createMock(FormLinkMapper::class)
+				formLinks: $this->createMock(originalClassName: LinkedFormsInterface::class)
 			),
 			reader: new TaskFormReader(
 				sources: new TaskFormSources(schemas: $schemas, engine: $this->createMock(TransitionEngine::class)),

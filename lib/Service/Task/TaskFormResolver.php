@@ -37,10 +37,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use DateTime;
+use DateTimeInterface;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FormLink;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedForm;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCP\IL10N;
 use Throwable;
@@ -481,14 +482,14 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	/**
 	 * What the link's cached snapshot says, and whether the form is usable.
 	 *
-	 * @param FormLink $link The subject's link to the form.
+	 * @param LinkedForm $link The subject's link to the form.
 	 *
 	 * @return array<string, mixed> The description keys the link decides.
 	 */
-	private function linkedValues(FormLink $link): array {
-		$status = (string)($link->getStatus() ?? 'open');
-		$expiresAt = $link->getExpiresAt();
-		$values = ['formHash' => $link->getFormHash(), 'title' => $link->getTitle(), 'status' => $status, 'expiresAt' => $expiresAt?->format('c')];
+	private function linkedValues(LinkedForm $link): array {
+		$status = (string)($link->status ?? 'open');
+		$expiresAt = $link->expiresAt;
+		$values = ['formHash' => $link->formHash, 'title' => $link->title, 'status' => $status, 'expiresAt' => $expiresAt?->format('c')];
 		$values['error'] = $this->unusableReason(status: $status, expiresAt: $expiresAt);
 		if ($values['error'] === null) {
 			$values['state'] = self::STATE_READY;
@@ -503,9 +504,9 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 * @param TaskForm $declaration The declaration.
 	 * @param TaskInterface $task The task, for its subject anchor.
 	 *
-	 * @return FormLink|null The link, or null.
+	 * @return LinkedForm|null The link, or null.
 	 */
-	private function linkOf(TaskForm $declaration, TaskInterface $task): ?FormLink {
+	private function linkOf(TaskForm $declaration, TaskInterface $task): ?LinkedForm {
 		$objectUuid = trim((string)$task->getObjectUuid());
 		if ($objectUuid === '' || $declaration->formId === null) {
 			return null;
@@ -518,11 +519,11 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 * Why a linked form cannot be filled in: its status, or its expiry.
 	 *
 	 * @param string $status The link's status.
-	 * @param DateTime|null $expiresAt The link's expiry.
+	 * @param DateTimeInterface|null $expiresAt The link's expiry.
 	 *
 	 * @return string|null The reason, or null when the form is usable.
 	 */
-	private function unusableReason(string $status, ?DateTime $expiresAt): ?string {
+	private function unusableReason(string $status, ?DateTimeInterface $expiresAt): ?string {
 		if (in_array($status, ['archived', 'closed', 'draft'], true) === true) {
 			return $this->l10n->t('The form is %1$s and cannot be filled in.', [$status]);
 		}
@@ -533,11 +534,11 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	/**
 	 * Why an expired linked form cannot be filled in.
 	 *
-	 * @param DateTime|null $expiresAt The link's expiry.
+	 * @param DateTimeInterface|null $expiresAt The link's expiry.
 	 *
 	 * @return string|null The reason, or null when it has not expired.
 	 */
-	private function expiryReason(?DateTime $expiresAt): ?string {
+	private function expiryReason(?DateTimeInterface $expiresAt): ?string {
 		if ($expiresAt !== null && $expiresAt < new DateTime()) {
 			return $this->l10n->t('The form expired on %1$s and cannot be filled in.', [$expiresAt->format('Y-m-d')]);
 		}

@@ -32,10 +32,10 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FormLink;
-use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedForm;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFormsInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormFields;
@@ -90,9 +90,9 @@ class TaskFormResolverGoldenTest extends TestCase {
 	/**
 	 * The form link, or null.
 	 *
-	 * @var FormLink|null
+	 * @var LinkedForm|null
 	 */
-	private ?FormLink $link = null;
+	private ?LinkedForm $link = null;
 
 	/**
 	 * Whether the schema read fails.
@@ -134,9 +134,9 @@ class TaskFormResolverGoldenTest extends TestCase {
 				return $this->graph;
 			}
 		);
-		$links = $this->createMock(FormLinkMapper::class);
+		$links = $this->createMock(originalClassName: LinkedFormsInterface::class);
 		$links->method('findFormLink')->willReturnCallback(
-			function (string $objectUuid, int $formId): ?FormLink {
+			function (string $objectUuid, int $formId): ?LinkedForm {
 				$this->calls[] = 'link:' . $objectUuid . ':' . $formId;
 				return $this->link;
 			}
@@ -242,18 +242,15 @@ class TaskFormResolverGoldenTest extends TestCase {
 	 * @param string|null $status  The status.
 	 * @param string|null $expires The expiry.
 	 *
-	 * @return FormLink
+	 * @return LinkedForm
 	 */
-	private static function link(?string $status, ?string $expires): FormLink {
-		$link = new FormLink();
-		$link->setFormHash('hash-1');
-		$link->setTitle('Intake');
-		$link->setStatus($status);
+	private static function link(?string $status, ?string $expires): LinkedForm {
+		$expiresAt = null;
 		if ($expires !== null) {
-			$link->setExpiresAt(new DateTime($expires));
+			$expiresAt = new DateTime($expires);
 		}
 
-		return $link;
+		return new LinkedForm(formHash: 'hash-1', title: 'Intake', status: $status, expiresAt: $expiresAt);
 	}//end link()
 
 	/**

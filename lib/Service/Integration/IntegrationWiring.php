@@ -230,6 +230,7 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface::class => \OCA\OpenRegister\Service\MappingService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFormsInterface::class => \OCA\OpenRegister\Service\LinkedFormReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
 		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
 		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,

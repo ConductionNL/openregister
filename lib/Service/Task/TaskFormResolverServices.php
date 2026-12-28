@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FormLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFormsInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 
 /**
@@ -39,13 +39,13 @@ final class TaskFormResolverServices {
 	 * @param FlowRunMapperInterface $runs Reads the run for its flow and version pin.
 	 * @param FlowMapperInterface $flows Reads the live flow, for an unpinned draft test run only.
 	 * @param FlowPublishedGraph $published Resolves the pinned graph of a run.
-	 * @param FormLinkMapperInterface $formLinks Reads the subject's bound Forms form.
+	 * @param LinkedFormsInterface   $formLinks Reads the subject's bound Forms form.
 	 */
 	public function __construct(
 		public readonly FlowRunMapperInterface $runs,
 		public readonly FlowMapperInterface $flows,
 		public readonly FlowPublishedGraph $published,
-		public readonly FormLinkMapperInterface $formLinks,
+		public readonly LinkedFormsInterface $formLinks,
 	) {
 	}//end __construct()
 }//end class

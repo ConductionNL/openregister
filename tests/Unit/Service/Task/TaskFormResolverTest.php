@@ -18,11 +18,11 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
-use OCA\OpenRegister\Db\FormLink;
-use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedForm;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFormsInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Task\TaskForm
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FormLink
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedForm
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
@@ -64,7 +64,7 @@ class TaskFormResolverTest extends TestCase {
 
 	private FlowPublishedGraph&MockObject $published;
 
-	private FormLinkMapper&MockObject $formLinks;
+	private LinkedFormsInterface&MockObject $formLinks;
 
 	private SchemaMapper&MockObject $schemas;
 
@@ -76,7 +76,7 @@ class TaskFormResolverTest extends TestCase {
 		$this->runs = $this->createMock(FlowRunMapper::class);
 		$this->flows = $this->createMock(FlowMapper::class);
 		$this->published = $this->createMock(FlowPublishedGraph::class);
-		$this->formLinks = $this->createMock(FormLinkMapper::class);
+		$this->formLinks = $this->createMock(originalClassName: LinkedFormsInterface::class);
 		$this->schemas = $this->createMock(SchemaMapper::class);
 		$this->engine = $this->createMock(TransitionEngine::class);
 
@@ -407,11 +407,7 @@ class TaskFormResolverTest extends TestCase {
 	public function testAnOpenExternalFormIsReady(): void {
 		$this->runs->method('findByUuid')->willReturn($this->pinnedRun(version: 1));
 		$this->published->method('ofRun')->willReturn($this->graphWith(['formKind' => 'external', 'formId' => 9]));
-		$link = new FormLink();
-		$link->setFormId(9);
-		$link->setFormHash('abc');
-		$link->setTitle('Intake');
-		$link->setStatus('open');
+		$link = new LinkedForm(formHash: 'abc', title: 'Intake', status: 'open', expiresAt: null);
 		$this->formLinks->method('findFormLink')->with('obj-1', 9)->willReturn($link);
 
 		$form = $this->resolver->describe(task: $this->taskOfRun())['form'];
@@ -429,13 +425,8 @@ class TaskFormResolverTest extends TestCase {
 		$this->runs->method('findByUuid')->willReturn($this->pinnedRun(version: 1));
 		$this->published->method('ofRun')->willReturn($this->graphWith(['formKind' => 'external', 'formId' => 9]));
 
-		$expired = new FormLink();
-		$expired->setFormId(9);
-		$expired->setStatus('open');
-		$expired->setExpiresAt(new DateTime('2020-01-01'));
-		$archived = new FormLink();
-		$archived->setFormId(9);
-		$archived->setStatus('archived');
+		$expired = new LinkedForm(formHash: null, title: null, status: 'open', expiresAt: new DateTime('2020-01-01'));
+		$archived = new LinkedForm(formHash: null, title: null, status: 'archived', expiresAt: null);
 		$this->formLinks->method('findFormLink')->willReturnOnConsecutiveCalls($expired, $archived, null);
 
 		foreach (['expired', 'archived', 'no longer linked'] as $expected) {
