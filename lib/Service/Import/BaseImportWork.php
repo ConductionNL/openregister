@@ -112,7 +112,7 @@ final class BaseImportWork {
 			'register' => $pass->registerId,
 			'schemas'  => $pass->schemaIds,
 			'order'    => $order['order'],
-			'tables'   => $this->importTables(pass: $pass, order: $order['order'], staged: $staged),
+			'tables'   => $this->importTables(pass: $pass, plan: ['order' => $order['order'], 'staged' => $staged]),
 			'links'    => $pass->proposal['outcomes'],
 		];
 
@@ -122,15 +122,15 @@ final class BaseImportWork {
 	/**
 	 * Import every table in load order, reporting progress after each, then write the deferred links.
 	 *
-	 * @param BaseImportPass   $pass   The run so far.
-	 * @param list<string>     $order  The tables in load order.
-	 * @param BaseStagedImport $staged The job and its staged export.
+	 * @param BaseImportPass                                      $pass The run so far.
+	 * @param array{order: list<string>, staged: BaseStagedImport} $plan The tables in load order, and the job with its staged export.
 	 *
 	 * @return list<array<string, mixed>> The table outcomes.
 	 */
-	private function importTables(BaseImportPass $pass, array $order, BaseStagedImport $staged): array {
+	private function importTables(BaseImportPass $pass, array $plan): array {
+		$staged = $plan['staged'];
 		$tables = [];
-		foreach ($order as $table) {
+		foreach ($plan['order'] as $table) {
 			$tables[] = $this->tableImport->import(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: false, path: $staged->path));
 			$this->progress(jobId: $staged->jobId(), tables: $tables);
 		}
