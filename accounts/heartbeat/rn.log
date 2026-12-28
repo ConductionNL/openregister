@@ -931,3 +931,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T06:20:48Z rn-2 run-end 40m reason:other: review queue emptied and no further story fit the time left stories:ConductionNL/opencatalogi#4074,ConductionNL/stackiq#3284
 2026-12-28T06:22:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:23:03Z rn-2 note: one more review (portaliq#5734) approved after the run-end line; 12 approvals in total this run
+2026-12-28T06:43:30Z rn-8 end ConductionNL/.github#1176 tables#3427 done: psalm clean (01600ad), link widgets Playwright spec 4 green (bdb320c), insight STATE: done
