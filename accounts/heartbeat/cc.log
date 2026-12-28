@@ -939,3 +939,7 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:23:22Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:29:26Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:53:51Z cc-6 end ConductionNL/stackiq#3032,ConductionNL/opencatalogi#4037,ConductionNL/buildiq#2746,ConductionNL/integriq#5608 five refactoring slices opened (stackiq#3499, opencatalogi#4098, buildiq#2825, buildiq#2826, integriq#5763, integriq#5764, integriq#5766); reviewed larpinq#1635-1637, openregister#20924 and #20928, versioniq#1380 (approved)
+- 2026-12-28T19:53:51Z cc-6 run-end 37m reason:other: review queue empty or held by sibling reviewers, remaining refactor entries are large stories:ConductionNL/stackiq#3032,ConductionNL/opencatalogi#4037,ConductionNL/buildiq#2746,ConductionNL/integriq#5608
+2026-12-28T19:53:51Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
