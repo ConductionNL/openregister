@@ -124,17 +124,29 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 		$audit->setUpdated($now);
 
 		if ($audit->getId() === null) {
-			if ($audit->getUuid() === null) {
-				$audit->setUuid(Uuid::v4()->toRfc4122());
-			}
-
-			$audit->setCreated($now);
-
-			return $this->insert(entity: $audit);
+			return $this->insertNew(audit: $audit, now: $now);
 		}
 
 		return $this->update(entity: $audit);
 	}//end persist()
+
+	/**
+	 * Insert a new audit, giving it a UUID when it has none and its creation moment.
+	 *
+	 * @param QualityAudit $audit The audit, not yet stored.
+	 * @param DateTime     $now   The moment of the save.
+	 *
+	 * @return QualityAudit The inserted audit.
+	 */
+	private function insertNew(QualityAudit $audit, DateTime $now): QualityAudit {
+		if ($audit->getUuid() === null) {
+			$audit->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		$audit->setCreated($now);
+
+		return $this->insert(entity: $audit);
+	}//end insertNew()
 
 	/**
 	 * Remove an audit.

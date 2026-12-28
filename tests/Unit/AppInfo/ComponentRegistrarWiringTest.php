@@ -126,9 +126,9 @@ class ComponentRegistrarWiringTest extends TestCase
     public static function components(): array
     {
         return [
-            'files'         => [FilesRegistrar::BINDINGS],
+            'files'         => [FilesRegistrar::bindings()],
             'mcp'           => [McpRegistrar::BINDINGS],
-            'notifications' => [NotificationsRegistrar::BINDINGS],
+            'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
             'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
@@ -138,7 +138,7 @@ class ComponentRegistrarWiringTest extends TestCase
             'files mappers' => [FilesMapperRegistrar::BINDINGS],
             'integrations mappers' => [IntegrationsMapperRegistrar::BINDINGS],
             'processes mappers' => [ProcessesMapperRegistrar::BINDINGS],
-            'search'        => [SearchRegistrar::BINDINGS],
+            'search'        => [SearchRegistrar::bindings()],
         ];
     }//end components()
 

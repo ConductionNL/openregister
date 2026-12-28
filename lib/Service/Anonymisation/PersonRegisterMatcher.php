@@ -100,6 +100,17 @@ class PersonRegisterMatcher {
 			return [];
 		}
 
+		return self::nameSet(names: $names);
+	}//end normalisedNames()
+
+	/**
+	 * Names, normalised, as a set; a name that normalises to nothing is left out.
+	 *
+	 * @param list<string> $names The register's names.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function nameSet(array $names): array {
 		$set = [];
 		foreach ($names as $name) {
 			$normalised = PersonRegisterRun::normalise(name: $name);
@@ -109,5 +120,5 @@ class PersonRegisterMatcher {
 		}
 
 		return $set;
-	}//end normalisedNames()
+	}//end nameSet()
 }//end class

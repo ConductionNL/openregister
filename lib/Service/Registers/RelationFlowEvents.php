@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Registers;
 
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -66,7 +66,7 @@ final class RelationFlowEvents {
 	public function entityRelationDecisionUpdated(RelationDecisionUpdate $update): void {
 		$this->dispatcher->dispatchTyped(
 			new EntityRelationDecisionUpdatedEvent(
-				relation: $this->narrowing->narrow(entity: $update->relation, class: EntityRelation::class),
+				relation: $this->narrowing->narrow(entity: $update->relation, class: EntityRelationInterface::class),
 				changedFields: $update->changedFields,
 				actingUser: $update->actingUser
 			)
