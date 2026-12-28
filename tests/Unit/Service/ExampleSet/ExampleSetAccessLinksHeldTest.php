@@ -42,6 +42,7 @@ use RuntimeException;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ExampleSetRow::class)]
 #[UsesClass(LinkMintRequest::class)]
