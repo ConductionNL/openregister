@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -76,6 +77,7 @@ class FederatedConfigController extends Controller {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api{action}/federated-config/types', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function types(): JSONResponse {
 		return new JSONResponse(['types' => $this->services->service->types()]);
 	}//end types()
@@ -96,6 +98,7 @@ class FederatedConfigController extends Controller {
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
+	#[FrontpageRoute(verb: 'POST', url: '/api{action}/federated-config/bundle', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function bundle(): JSONResponse {
 		if ($this->services->access->canPublish(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to package configuration for sharing.'], Http::STATUS_FORBIDDEN);
@@ -145,6 +148,7 @@ class FederatedConfigController extends Controller {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[FrontpageRoute(verb: 'POST', url: '/api{action}/federated-config/install', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function install(): JSONResponse {
 		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return $this->refusedInstall();
@@ -189,6 +193,7 @@ class FederatedConfigController extends Controller {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[FrontpageRoute(verb: 'POST', url: '/api{action}/federated-config/publish', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function publish(): JSONResponse {
 		$user = $this->services->session->userSession->getUser();
 		if ($this->services->access->canPublish(user: $user) === false) {
@@ -213,6 +218,7 @@ class FederatedConfigController extends Controller {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api{action}/federated-config/trust', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function trust(): JSONResponse {
 		if ($this->isAdmin() === false) {
 			return new JSONResponse(['error' => 'Only an administrator may read the trust configuration.'], Http::STATUS_FORBIDDEN);
@@ -237,6 +243,7 @@ class FederatedConfigController extends Controller {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[FrontpageRoute(verb: 'PUT', url: '/api{action}/federated-config/trust', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function setTrust(): JSONResponse {
 		if ($this->isAdmin() === false) {
 			return $this->trustChangeRefused();
@@ -305,6 +312,7 @@ class FederatedConfigController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api{action}/federated-config/discover', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function discover(): JSONResponse {
 		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to browse shared configuration.'], Http::STATUS_FORBIDDEN);
@@ -342,6 +350,7 @@ class FederatedConfigController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api{action}/federated-config/fetch', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function fetch(): JSONResponse {
 		if ($this->services->access->canInstall(user: $this->services->session->userSession->getUser()) === false) {
 			return new JSONResponse(['error' => 'You are not allowed to fetch shared configuration.'], Http::STATUS_FORBIDDEN);
@@ -407,6 +416,12 @@ class FederatedConfigController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/api{action}/federated-config/public-key',
+		requirements: ['action' => '(?:/v1)?'],
+		defaults: ['action' => ''],
+	)]
 	public function publicKey(): JSONResponse {
 		return new JSONResponse(['publicKey' => $this->services->service->publicKey()]);
 	}//end publicKey()
