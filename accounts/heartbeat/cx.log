@@ -1630,3 +1630,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T12:27:42Z cx-4 run-end 41m reason:other: run time used, slices and reviews done stories:ConductionNL/openregister#16954
 2026-12-28T12:29:25Z cx-6 end ConductionNL/openregister#16965 slice PRs #20471 #20476 #20499 (three constructors 5 to 4 parameters, each with tests); review: fixed and handed back #20473 (addAll over the new-unit bound); priority PRs had nothing for cx (checks queued, own account's PRs)
 - 2026-12-28T12:29:25Z cx-6 run-end 40m reason:other: run window used after three slices and one review, next slice (FilePublishingHandler with its parts bundle) too large for the minutes left stories:ConductionNL/openregister#16965
+2026-12-28T12:33:02Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
