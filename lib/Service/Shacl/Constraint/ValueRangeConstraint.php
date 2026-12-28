@@ -155,10 +155,11 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	/**
 	 * Compare two numeric lexical forms; a malformed one does not compare.
 	 *
-	 * Both are compared as PHP floats, so two decimals that differ only beyond
-	 * double precision (about 15 to 17 significant digits) compare as equal.
-	 * Register data rarely carries such values; an exact decimal comparison
-	 * would need bcmath.
+	 * Two plain decimal forms (digits with an optional sign and fraction, the
+	 * lexical space of xsd:decimal and the integer types) are compared exactly,
+	 * digit by digit, so decimals that differ only beyond double precision still
+	 * order correctly. Anything else numeric (an exponent, INF) is compared as a
+	 * PHP float, as xsd:double and xsd:float are.
 	 *
 	 * @param string $value The value's lexical form.
 	 * @param string $bound The bound's lexical form.
@@ -166,12 +167,66 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @return int|null
 	 */
 	private function compareNumbers(string $value, string $bound): ?int {
-		if (is_numeric(trim($value)) === false || is_numeric(trim($bound)) === false) {
+		$value = trim($value);
+		$bound = trim($bound);
+		if (is_numeric($value) === false || is_numeric($bound) === false) {
 			return null;
+		}
+
+		$plain = '/^[+-]?(\d+(\.\d*)?|\.\d+)$/';
+		if (preg_match($plain, $value) === 1 && preg_match($plain, $bound) === 1) {
+			return $this->compareDecimals(value: $value, bound: $bound);
 		}
 
 		return ((float)$value <=> (float)$bound);
 	}//end compareNumbers()
+
+	/**
+	 * Compare two plain decimal lexical forms exactly: -1, 0 or 1.
+	 *
+	 * @param string $value The value, matching [+-]?digits[.digits].
+	 * @param string $bound The bound, matching [+-]?digits[.digits].
+	 *
+	 * @return int
+	 */
+	private function compareDecimals(string $value, string $bound): int {
+		[$valueSign, $valueDigits] = $this->splitDecimal(lexical: $value);
+		[$boundSign, $boundDigits] = $this->splitDecimal(lexical: $bound);
+
+		if ($valueSign !== $boundSign) {
+			return ($valueSign <=> $boundSign);
+		}
+
+		$width = max(strlen($valueDigits[0]), strlen($boundDigits[0]));
+		$scale = max(strlen($valueDigits[1]), strlen($boundDigits[1]));
+		$left  = str_pad($valueDigits[0], $width, '0', STR_PAD_LEFT).str_pad($valueDigits[1], $scale, '0');
+		$right = str_pad($boundDigits[0], $width, '0', STR_PAD_LEFT).str_pad($boundDigits[1], $scale, '0');
+
+		return ((strcmp($left, $right) <=> 0) * $valueSign);
+	}//end compareDecimals()
+
+	/**
+	 * Split a plain decimal into its sign (-1, 0 or 1) and its integer and fraction digits without padding zeros.
+	 *
+	 * @param string $lexical The decimal, matching [+-]?digits[.digits].
+	 *
+	 * @return array{0: int, 1: array{0: string, 1: string}}
+	 */
+	private function splitDecimal(string $lexical): array {
+		$sign = 1;
+		if (str_starts_with($lexical, '-') === true) {
+			$sign = -1;
+		}
+
+		$parts    = explode('.', ltrim($lexical, '+-'), 2);
+		$integer  = ltrim($parts[0], '0');
+		$fraction = rtrim(($parts[1] ?? ''), '0');
+		if ($integer === '' && $fraction === '') {
+			return [0, ['', '']];
+		}
+
+		return [$sign, [$integer, $fraction]];
+	}//end splitDecimal()
 
 	/**
 	 * Compare two dates, times or dateTimes on the timeline. A value with a
