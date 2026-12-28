@@ -174,3 +174,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T15:34:39Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:35:24Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:06:24Z rn-1 end ConductionNL/pipelinq#6251 stackiq#3498 opened for the Veldhuis ticket environment link
+2026-12-28T19:06:24Z rn-1 end ConductionNL/openregister#20007 PR #20879 opened ready (class and table rename, main merged in)
+- 2026-12-28T19:06:24Z rn-1 run-end 32m reason:other: review queue held by sibling workers after 8 reviews; two stories advanced stories:ConductionNL/pipelinq#6251,ConductionNL/openregister#20007
