@@ -381,9 +381,8 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * A random sequence renders `{seq}` as the code of the number, which needs
 	 * the key of the permutation.
 	 *
-	 * @param int $sequenceValue The number taken from the counter.
+	 * @param SequenceDraw      $draw   The number taken from the counter, with the key a random sequence needs.
 	 * @param DateTimeInterface $moment The moment the object is being created.
-	 * @param string|null $randomKey The permutation key; required for a random sequence.
 	 *
 	 * @return string The rendered identifier.
 	 *
@@ -394,9 +393,9 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	#[\Override]
-	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string {
-		$number = (string)$sequenceValue;
-		$code = $this->randomCode(sequenceValue: $sequenceValue, randomKey: $randomKey);
+	public function render(SequenceDraw $draw, DateTimeInterface $moment): string {
+		$number = (string)$draw->value;
+		$code   = $this->randomCode(draw: $draw);
 
 		return (string)preg_replace_callback(
 			self::PLACEHOLDER,
@@ -412,38 +411,20 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	/**
 	 * The random code for a sequence value, or null for a counter sequence.
 	 *
-	 * @param int         $sequenceValue The sequence value.
-	 * @param string|null $randomKey     The key a random sequence is rendered with.
+	 * @param SequenceDraw $draw The sequence value, with the key a random sequence is rendered with.
 	 *
 	 * @return string|null The code.
 	 *
 	 * @throws LogicException When a random sequence is rendered without its key.
 	 */
-	private function randomCode(int $sequenceValue, ?string $randomKey): ?string {
+	private function randomCode(SequenceDraw $draw): ?string {
 		if ($this->random === null) {
 			return null;
 		}
 
-		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: self::requiredKey(randomKey: $randomKey)))
-			->encode(number: $sequenceValue);
+		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $draw->requiredKey()))
+			->encode(number: $draw->value);
 	}//end randomCode()
-
-	/**
-	 * The key a random sequence is rendered with; it cannot be missing.
-	 *
-	 * @param string|null $randomKey The key.
-	 *
-	 * @return string The key.
-	 *
-	 * @throws LogicException When it is missing or empty.
-	 */
-	private static function requiredKey(?string $randomKey): string {
-		if ($randomKey === null || $randomKey === '') {
-			throw new LogicException('A random sequence is rendered with its key.');
-		}
-
-		return $randomKey;
-	}//end requiredKey()
 
 	/**
 	 * Read back the sequence number and period a value was rendered from.

@@ -86,15 +86,14 @@ interface GeneratedIdentifierDeclarationInterface {
 	/**
 	 * Render one value of this identifier.
 	 *
-	 * @param int $sequenceValue The number taken from the counter.
+	 * @param SequenceDraw      $draw   The number taken from the counter, with the key a random sequence needs.
 	 * @param DateTimeInterface $moment The moment the object is being created.
-	 * @param string|null $randomKey The permutation key; required for a random sequence.
 	 *
 	 * @return string The rendered identifier.
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
-	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string;
+	public function render(SequenceDraw $draw, DateTimeInterface $moment): string;
 
 	/**
 	 * Whether this identifier is drawn from a random sequence.

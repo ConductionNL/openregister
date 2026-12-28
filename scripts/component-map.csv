@@ -3941,6 +3941,7 @@ Service/Schemas/GeneratedIdentifierDeclaration.php,214,Service,Service,Service/S
 Service/Schemas/GeneratedIdentifierException.php,18,Service,Service,Service/Schemas/GeneratedIdentifierException.php,0,,Core
 Service/Schemas/IdentityBreachCounter.php,62,Service,Service,Service/Schemas/IdentityBreachCounter.php,0,,Core
 Service/Schemas/RandomSequenceCode.php,82,Service,Service,Service/Schemas/RandomSequenceCode.php,0,,Core
+Service/Schemas/SequenceDraw.php,,Service,,,,,Core
 Service/Schemas/PropertySourceDeclaration.php,109,Service,Service,Service/Schemas/PropertySourceDeclaration.php,0,,Core
 Service/Schemas/PropertyTitles.php,80,Service,Service,Service/Schemas/PropertyTitles.php,0,,Core
 Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/Schemas/PropertyDeleteAndLanguageRules.php,0,,Core
