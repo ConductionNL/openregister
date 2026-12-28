@@ -52,15 +52,15 @@ class ReportAuditTrailEntriesTest extends TestCase {
 		yield from $entries;
 	}
 
-	public function testEachEntryIsOneRowNewestFirstThenById(): void {
+	public function testEachEntryIsOneRowNewestFirstThenTheLaterIdFirst(): void {
 		$table = (new ReportAuditTrailEntries())->table(['created', 'action', 'user'], self::generated(self::ENTRIES))['table'];
 
 		$this->assertSame(['created', 'action', 'user'], $table['columns']);
 		$this->assertSame(
 			[
 				['2026-03-01T09:00:00+00:00', 'create', 'bob'],
-				['2026-02-01T09:00:00+00:00', 'create', 'ann'],
 				['2026-02-01T09:00:00+00:00', 'update', 'ann'],
+				['2026-02-01T09:00:00+00:00', 'create', 'ann'],
 			],
 			$table['rows']
 		);
@@ -70,8 +70,8 @@ class ReportAuditTrailEntriesTest extends TestCase {
 		$rows = (new ReportAuditTrailEntries())->table(['action', 'changed'], self::ENTRIES)['table']['rows'];
 
 		$this->assertSame(['create', ''], $rows[0]);
-		$this->assertSame(['create', ''], $rows[1]);
-		$this->assertSame(['update', 'title, status'], $rows[2]);
+		$this->assertSame(['update', 'title, status'], $rows[1]);
+		$this->assertSame(['create', ''], $rows[2]);
 	}
 
 	public function testObjectNamesAreReadOnceForTheListedObjects(): void {

@@ -28,7 +28,7 @@ use Throwable;
 
 /**
  * An `entries` section on the audit trail: every entry the walk hands over is
- * one row, newest first and then by id, with the columns the section names.
+ * one row, newest first and then by id (the later id first), with the columns the section names.
  *
  * The walk is the caller's readable trail, so an entry about an object the user
  * may not read never reaches this class. The scoped list withholds the
@@ -118,7 +118,7 @@ final class ReportAuditTrailEntries {
 	}//end table()
 
 	/**
-	 * Newest first, then by id.
+	 * Newest first, then the later id first, as the audit report has always ordered them.
 	 *
 	 * @param array<string, mixed> $left  One entry.
 	 * @param array<string, mixed> $right The other.
@@ -126,7 +126,7 @@ final class ReportAuditTrailEntries {
 	 * @return int The order.
 	 */
 	private static function order(array $left, array $right): int {
-		return [self::moment(entry: $right), (int)($left['id'] ?? 0)] <=> [self::moment(entry: $left), (int)($right['id'] ?? 0)];
+		return [self::moment(entry: $right), (int)($right['id'] ?? 0)] <=> [self::moment(entry: $left), (int)($left['id'] ?? 0)];
 	}//end order()
 
 	/**
