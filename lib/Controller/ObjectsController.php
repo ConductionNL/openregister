@@ -114,6 +114,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
@@ -8788,8 +8789,7 @@ class ObjectsController extends Controller implements
 
 		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 			object: $object,
-			query: $query,
-			_rbac: $rbac
+			request: new ReferencedByRequest(query: $query, rbac: $rbac)
 		);
 	}//end referencingGroups()
 
