@@ -1,0 +1,10 @@
+[
+    "Objects are not exported: they belong to the organisation that holds them.",
+    "A watch names an object by its uuid; the object itself is not in this export.",
+    "Register and schema references are slugs; an import resolves them on the target and creates none.",
+    "Views are restored private.",
+    "Calendar feed tokens are listed by label, scope and dates; their values are not exported and an import creates none.",
+    "Your own notes and timeline entries are an archive to read; an import does not restore them.",
+    "Recently opened objects are listed by uuid and moment; an import does not restore them, the target reads its own audit trail.",
+    "Your own notification preferences are exported by key; an import restores each one this account has not set itself. Group defaults are not exported."
+]

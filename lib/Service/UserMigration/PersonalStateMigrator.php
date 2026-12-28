@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
+use OCA\OpenRegister\Support\NameList;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\UserMigration\IExportDestination;
@@ -126,21 +127,6 @@ class PersonalStateMigrator implements IMigrator {
 	public const FEED_SCOPE_SCHEMA = 'schema';
 
 	/**
-	 * The kinds the manifest counts under `contains`, in the order it lists them.
-	 *
-	 * @var list<string>
-	 */
-	private const MANIFEST_COUNTS = [
-		'views',
-		'watches',
-		'feedTokens',
-		'notes',
-		'timelineEntries',
-		'recents',
-		'notificationPreferences',
-	];
-
-	/**
 	 * What the export command says it writes.
 	 *
 	 * @var string
@@ -164,21 +150,11 @@ class PersonalStateMigrator implements IMigrator {
 	];
 
 	/**
-	 * The notes the manifest carries for whoever reads the export.
+	 * The notes the manifest carries for whoever reads the export, in personal-state-manifest-notes.json beside this class.
 	 *
-	 * @var list<string>
+	 * @var string
 	 */
-	private const MANIFEST_NOTES = [
-		'Objects are not exported: they belong to the organisation that holds them.',
-		'A watch names an object by its uuid; the object itself is not in this export.',
-		'Register and schema references are slugs; an import resolves them on the target and creates none.',
-		'Views are restored private.',
-		'Calendar feed tokens are listed by label, scope and dates; their values are not exported and an import creates none.',
-		'Your own notes and timeline entries are an archive to read; an import does not restore them.',
-		'Recently opened objects are listed by uuid and moment; an import does not restore them, the target reads its own audit trail.',
-		'Your own notification preferences are exported by key; an import restores each one this account has not set itself. '
-			. 'Group defaults are not exported.',
-	];
+	private const MANIFEST_NOTES_FILE = __DIR__ . '/personal-state-manifest-notes.json';
 
 	/**
 	 * Constructor.
@@ -363,7 +339,7 @@ class PersonalStateMigrator implements IMigrator {
 	 */
 	public static function manifest(array $counts): array {
 		$contains = [];
-		foreach (self::MANIFEST_COUNTS as $kind) {
+		foreach (array_keys(self::FILES) as $kind) {
 			$contains[$kind] = (int)($counts[$kind] ?? 0);
 		}
 
@@ -371,7 +347,7 @@ class PersonalStateMigrator implements IMigrator {
 			'contains' => $contains,
 			'objectsIncluded' => false,
 			'secretsIncluded' => false,
-			'notes' => self::MANIFEST_NOTES,
+			'notes' => NameList::read(file: self::MANIFEST_NOTES_FILE),
 		];
 	}//end manifest()
 
