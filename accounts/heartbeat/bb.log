@@ -1327,3 +1327,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T04:59:38Z bb-3 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:03:47Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:09:11Z bb-2 end ConductionNL/keepiq#2458 six coverage slices (#2738-#2745), four reviews approved (dossiq#10777, humaniq#1941, dossiq#10776, pipelinq#6357, humaniq#1946), #2739 accepted
+- 2026-12-28T05:09:11Z bb-2 run-end 20m reason:other: ladder reached cleanup slices, remaining coverage is end-to-end stories:ConductionNL/keepiq#2458

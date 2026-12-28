@@ -1975,3 +1975,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T04:52:43Z dd-1 run-end 40m reason:other: review and conflict queue worked until time ran out stories:ConductionNL/.github#1297
 2026-12-28T04:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:02:54Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:08:48Z dd-3 end ConductionNL/openregister#16958 slice PRs into feature/refactoring: #19839 (RegisterModelService, MdtoXmlGenerator), #19867 (LifecycleGraphMovesCheck, DecisionTableStore), #19885 (ExampleSetProfiles); reviews: APPROVE openregister#19829, #19836, #19834, #19866, #19874; FIXED #19869 (five-parameter helper and a 16-line ask, fixed in 51b21016)
+- 2026-12-28T05:08:48Z dd-3 run-end 42m reason:other: run used; review queue empty at the end, progress comment posted on the story stories:ConductionNL/openregister#16958
