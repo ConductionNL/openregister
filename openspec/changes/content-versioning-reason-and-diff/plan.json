@@ -13,7 +13,7 @@
     { "id": 4, "title": "1.4 The audit-trail list and detail dialog show the reason", "status": "done" },
     { "id": 5, "title": "2.1 Version diff route", "status": "done" },
     { "id": 6, "title": "2.2 Relation changes with ids and display name", "status": "done" },
-    { "id": 7, "title": "2.3 Diff requirement scenarios link their tests", "status": "todo" },
+    { "id": 7, "title": "2.3 Diff requirement scenarios link their tests", "status": "done" },
     { "id": 8, "title": "3.1 Default draft exclusion test", "status": "done" },
     { "id": 9, "title": "3.2 Drafts-tab promotion test", "status": "done" }
   ]

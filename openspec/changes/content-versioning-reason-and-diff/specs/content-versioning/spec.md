@@ -31,10 +31,10 @@ Users MUST be able to compare any two versions (draft vs published, any two hist
 - **WHEN** the user requests a diff between `1.0.2` and `1.0.5`
 - **THEN** the diff MUST show the relation change with both the reference IDs and a human-readable summary: `{"assignee": {"old": {"id": "contact-1", "display": "Jan de Vries"}, "new": {"id": "contact-2", "display": "Piet Jansen"}}}`
 - **AND** a referenced object the reader may not read MUST have `display: null`, so the diff never reveals its name
-- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt, and by newman:openregister-version-diff (tests/integration/openregister-version-diff.postman_collection.json, a default run-all.sh domain), requests 'diff: audit trail id against main names the relation change' and 'diff: two semantic versions'
 
 #### Scenario: A version the reader does not have
 - **GIVEN** a draft key the reader may not see, or a version the audit trail does not hold
 - **WHEN** the reader requests a diff with it as `from` or `to`
 - **THEN** the response MUST be 404 with no field data
-- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\VersionsControllerTest::testTheDiffOfAMissingVersionOrUnreadableObjectIs404
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\VersionsControllerTest::testTheDiffOfAMissingVersionOrUnreadableObjectIs404, and by newman:openregister-version-diff, requests 'diff: an audit trail id the object does not have is 404' and 'diff: a draft key the reader does not have is 404'
