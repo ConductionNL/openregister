@@ -53,6 +53,7 @@ components:
       - ".*/lib/Db/AuditTrail/AuditTrailSealedForm[.]php"
       - ".*/lib/Db/AuditTrail/AuditedChange[.]php"
       - ".*/lib/Db/AuditTrail/AuditedChangeDetails[.]php"
+      - ".*/lib/Db/AuditTrail/ComputedChangeMarker[.]php"
       - ".*/lib/Db/AuditTrail/HardeningChange[.]php"
       - ".*/lib/Db/AuditTrail/NamedActor[.]php"
       - ".*/lib/Db/AuditTrail/ObjectAuditEvent[.]php"

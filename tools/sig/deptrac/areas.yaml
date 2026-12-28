@@ -73,11 +73,11 @@ deptrac:
             - type: directory
               value: 'lib/Db/AuditTrail/AuditTrailSealedForm[.]php$'
             - type: directory
-              value: 'lib/Db/AuditTrail/ComputedChangeMarker[.]php$'
-            - type: directory
               value: 'lib/Db/AuditTrail/AuditedChange[.]php$'
             - type: directory
               value: 'lib/Db/AuditTrail/AuditedChangeDetails[.]php$'
+            - type: directory
+              value: 'lib/Db/AuditTrail/ComputedChangeMarker[.]php$'
             - type: directory
               value: 'lib/Db/AuditTrail/HardeningChange[.]php$'
             - type: directory

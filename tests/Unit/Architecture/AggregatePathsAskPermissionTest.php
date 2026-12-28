@@ -69,6 +69,7 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/GraphQL/ListRequest.php' => 'reads the groupBy argument for ListAggregations, which goes through AggregationRunner; computes nothing',
 		'lib/Controller/ObjectsController.php' => 'delegates to ObjectService and FacetHandler',
 		'lib/Search/Service/Reporting/ReportMultiValueGroups.php' => 'reads only property types to word a report note; the section is counted through AggregationRunner, which asks',
+		'lib/Db/AuditTrailMapper.php' => 'reads schema properties only to name the computed fields an entry rewrote; it summarises no value',
 		'lib/Db/MagicMapper.php' => 'delegates to its handlers',
 		'lib/Db/MagicMapper/MagicTableLifecycleInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',
