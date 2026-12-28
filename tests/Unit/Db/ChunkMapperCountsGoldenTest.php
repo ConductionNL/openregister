@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
- */
+#[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
 class ChunkMapperCountsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

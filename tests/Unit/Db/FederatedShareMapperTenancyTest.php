@@ -48,15 +48,16 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Organisation scoping on the federated-share queries a local session reaches.
- *
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class FederatedShareMapperTenancyTest extends TestCase {
 
 	/**

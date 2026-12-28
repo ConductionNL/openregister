@@ -33,18 +33,18 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 class FederatedShareMapperTableTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

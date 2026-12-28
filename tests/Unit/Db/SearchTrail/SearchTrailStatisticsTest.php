@@ -28,13 +28,13 @@ use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- * @uses   \OCA\OpenRegister\Db\SearchTrail\CreatedRange
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\CreatedRange::class)]
 class SearchTrailStatisticsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

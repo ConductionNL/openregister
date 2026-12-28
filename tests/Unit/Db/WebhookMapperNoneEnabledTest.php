@@ -25,15 +25,16 @@ use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInter
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findEnabled() and findForEvent() skip the table when the shared flag says no webhook is enabled.
- *
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses   \OCA\OpenRegister\Db\Webhook
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookMapperNoneEnabledTest extends TestCase {
 	use RecordsQueries;
 

@@ -23,13 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\TranslationEdit
- * @covers \OCA\OpenRegister\Db\TranslationFilter
- */
+#[CoversClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TranslationFilter::class)]
 final class TranslationValuesTest extends TestCase {
 	/**
 	 * The entity's outdated status is the filter's value, so the stored string did not change.

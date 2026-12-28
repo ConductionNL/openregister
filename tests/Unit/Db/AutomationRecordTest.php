@@ -31,19 +31,19 @@ use OCA\OpenRegister\Db\AutomationRecordScope;
 use OCA\OpenRegister\Db\AutomationRecordWindow;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The record serialises without recipients, the filter normalises request
  * parameters, and the mapper filters by key prefix and prunes by age.
- *
- * @covers \OCA\OpenRegister\Db\AutomationRecord
- * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
- * @covers \OCA\OpenRegister\Db\AutomationRecordPage
- * @covers \OCA\OpenRegister\Db\AutomationRecordScope
- * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
- * @covers \OCA\OpenRegister\Db\AutomationRecordMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordMapper::class)]
 final class AutomationRecordTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

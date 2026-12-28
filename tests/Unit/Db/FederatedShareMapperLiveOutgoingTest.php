@@ -30,14 +30,15 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator report reads every live outgoing share, across organisations.
- *
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 class FederatedShareMapperLiveOutgoingTest extends TestCase {
 
 	public function testOnlyLiveOutgoingSharesAreReadWithoutTheOrganisationFilter(): void {

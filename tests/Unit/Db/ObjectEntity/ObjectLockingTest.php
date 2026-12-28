@@ -21,11 +21,10 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity\ObjectLocking
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectLocking::class)]
 class ObjectLockingTest extends TestCase {
 
 	/**
