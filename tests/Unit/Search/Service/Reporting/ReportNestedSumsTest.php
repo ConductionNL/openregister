@@ -154,6 +154,16 @@ final class ReportNestedSumsTest extends TestCase {
 			'empty entries' => [['entries' => ''], '`entries`'],
 			'total section' => [['type' => 'total', 'entries' => 'devices'], 'grouped section'],
 			'pivot' => [['entries' => 'devices', 'columnBy' => 'day'], 'without `columnBy`'],
+			'items with currentValue' => [
+				['items' => 'pages', 'groupBy' => 'path', 'field' => 'count', 'currentValue' => ['via' => 'zaak']],
+				'`items` or `entries` cannot be combined with `currentValue`',
+			],
+			'entries with currentValue' => [['entries' => 'devices', 'currentValue' => []], 'cannot be combined with `currentValue`'],
+			'items with statusHistory' => [
+				['items' => 'pages', 'groupBy' => 'path', 'field' => 'count', 'statusHistory' => 'status'],
+				'`items` or `entries` cannot be combined with `statusHistory`',
+			],
+			'entries with statusHistory' => [['entries' => 'devices', 'statusHistory' => ['field' => 'status']], 'cannot be combined with `statusHistory`'],
 		];
 	}
 

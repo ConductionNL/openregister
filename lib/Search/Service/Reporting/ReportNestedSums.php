@@ -80,7 +80,8 @@ class ReportNestedSums {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the section names both, a non-sum metric, or misses a field it needs.
+	 * @throws InvalidArgumentException When the section names both, a non-sum metric, `currentValue` or `statusHistory`,
+	 *                                  or misses a field it needs.
 	 *
 	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
 	 */
@@ -107,6 +108,8 @@ class ReportNestedSums {
 			'`items` and `entries` MUST be on a grouped section without `columnBy`' => self::outsideGrouped(section: $section),
 			'name either `items` or `entries`, not both' => count(array_intersect_key($section, self::KEYS)) > 1,
 			'`items` and `entries` MUST use `metric: "sum"`' => (string)($section['metric'] ?? 'sum') !== 'sum',
+			'`items` or `entries` cannot be combined with `currentValue`' => array_key_exists('currentValue', $section),
+			'`items` or `entries` cannot be combined with `statusHistory`' => ($section['statusHistory'] ?? null) !== null,
 		];
 
 		$reason = array_search(true, $refusals, true);

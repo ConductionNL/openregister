@@ -375,6 +375,35 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame([], $this->runs);
 	}//end testANestedSectionThatCannotBeAnsweredIsRefusedBeforeAnythingIsRead()
 
+	public function testANestedSectionWithCurrentValueIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'entries' => 'devices', 'currentValue' => ['via' => 'zaak']]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+			$this->fail('a nested section with currentValue is refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`entries` cannot be combined with `currentValue`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testANestedSectionWithCurrentValueIsRefusedBeforeAnythingIsRead()
+
+	public function testANestedSectionUnderATemplateStatusHistoryIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['dataSource']['statusHistory'] = 'status';
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'items' => 'pages', 'groupBy' => 'path', 'field' => 'count']];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+			$this->fail('a nested section under a template-wide status history is refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`items` or `entries` cannot be combined with `statusHistory`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testANestedSectionUnderATemplateStatusHistoryIsRefusedBeforeAnythingIsRead()
+
 	public function testAnEntriesSectionNeedsNoGroupByToPassTheShapeCheck(): void {
 		$template = $this->template();
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'entries' => 'devices']];

@@ -191,7 +191,7 @@ class ReportSectionQuery {
 	 */
 	private function groupedRows(ReportSectionSource $source, array $request): array {
 		$section = $request['section'];
-		if (array_intersect_key($section, ['items' => true, 'entries' => true]) !== []) {
+		if (array_intersect_key($section, ReportNestedSums::KEYS) !== []) {
 			if ($this->objects === null) {
 				throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
 			}

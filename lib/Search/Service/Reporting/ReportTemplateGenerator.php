@@ -193,7 +193,8 @@ class ReportTemplateGenerator {
 	 * @throws InvalidArgumentException When the template has no sections or one is malformed.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportNestedSums::assertSection() is a pure shape check, run
-	 *   before anything is read, and needs no reader instance.
+	 *   before anything is read, and needs no reader instance. It sees a `statusHistory` the template's
+	 *   `dataSource` names, because every section inherits that one.
 	 */
 	private function sections(array $template): array {
 		$sections = ($template['sections'] ?? null);
@@ -201,11 +202,12 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException('A report template MUST carry a non-empty `sections` array.');
 		}
 
+		$inherited = array_intersect_key((array)($template['dataSource'] ?? []), ['statusHistory' => true]);
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
-			ReportNestedSums::assertSection(section: $section, index: $index);
+			ReportNestedSums::assertSection(section: $section + $inherited, index: $index);
 		}
 
 		return array_values($sections);

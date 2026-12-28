@@ -43,7 +43,7 @@ Some records are already aggregated. A daily traffic roll-up, for example, holds
 
 - The objects are read with the reader's rights, as every other section. A property the reader may not see refuses the report.
 - An item or entry without a number, or with a value that is not a number, adds nothing. An item without the `groupBy` field adds nothing either.
-- `metric` is `sum` (it may be left out). A section with another metric, with both `items` and `entries`, with a `columnBy`, or of another type than `grouped` is refused before anything is read.
+- `metric` is `sum` (it may be left out). A section with another metric, with both `items` and `entries`, with a `columnBy`, with `currentValue`, with a `statusHistory` (its own or the template's `dataSource`'s), or of another type than `grouped` is refused before anything is read.
 - `rows` works as on any grouped section: a listed key with no items appears with 0. The top-N options (`orderBy`, `direction`, `limit` and `other`) apply to the summed rows.
 - Every format (CSV, XLSX, ODS, HTML, PDF and JSON) renders the rows as any grouped section.
 - One section reads at most as many objects as a calculated SUMPRODUCT does; narrow the period or the filter when more match.

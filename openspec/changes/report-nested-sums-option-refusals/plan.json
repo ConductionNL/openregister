@@ -1,0 +1,5 @@
+{
+    "change": "report-nested-sums-option-refusals",
+    "tracking_issue": 19773,
+    "feature_branch": "feature/19773/nested-sums-option-refusals"
+}
