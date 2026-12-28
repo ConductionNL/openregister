@@ -46,7 +46,7 @@ use ReflectionNamedType;
 final class DbalSourceKernelContractsTest extends TestCase {
 
 	public function testTheFactoryIsBuiltWithTheCredentialReaderPort(): void {
-		$services = (new ReflectionClass(ObjectSourceWiring::class))->getConstant('SERVICES');
+		$services = ObjectSourceWiring::services();
 
 		$this->assertSame(CredentialSecretReaderInterface::class, $services[DbalConnectionFactory::class]['credentialStore']);
 	}
