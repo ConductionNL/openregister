@@ -48,6 +48,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Service\Object\QuietWrites;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Throwable;
@@ -99,7 +100,7 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
+			$this->dispatchQuietWhenAsked(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
@@ -111,6 +112,25 @@ class DeferredObjectEventJob extends QueuedJob {
 		}//end try
 
 	}//end run()
+
+	/**
+	 * Dispatch the event, inside the quiet-write scope when the write that queued it was quiet.
+	 *
+	 * @param array     $argument The job arguments; `quiet` true for a quiet write.
+	 * @param ObjectRef $ref      The object's reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/object-events/spec.md
+	 */
+	private function dispatchQuietWhenAsked(array $argument, ObjectRef $ref): void {
+		if (($argument['quiet'] ?? false) !== true) {
+			$this->dispatch(argument: $argument, ref: $ref);
+			return;
+		}
+
+		(new QuietWrites())->during(operation: fn () => $this->dispatch(argument: $argument, ref: $ref));
+	}//end dispatchQuietWhenAsked()
 
 	/**
 	 * The reference of the object a job is for.

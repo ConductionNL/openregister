@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Notifications\Service\ActivityService;
+use OCA\OpenRegister\Service\Object\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -86,6 +87,11 @@ class ActivityEventListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write puts nothing on anyone's activity stream.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->activityService->publishObjectUpdated(
 				$event->getNewObject(),

@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Exception\FlowRunExpired;
+use OCA\OpenRegister\Service\Object\QuietWrites;
 
 /**
  * Dispatches each step to the registered node that owns its type.
@@ -167,7 +168,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$startedAt = hrtime(true);
-		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));
+		$out       = $this->executeQuietWhenSuppressed(node: $node, call: $call->withContext(context: $context));
 		$tookMs    = (int)round((hrtime(true) - $startedAt) / 1_000_000);
 
 		// Reached only when the node RETURNED. A node that suspends throws, so
@@ -208,6 +209,28 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 
 		return null;
 	}//end guardFor()
+
+	/**
+	 * Execute the node, inside the quiet-write scope when its run suppresses events.
+	 *
+	 * Applied here rather than in the object-write node so that every write the
+	 * step makes is quiet, including those a contributed node or a leaf app makes
+	 * several calls deep.
+	 *
+	 * @param IFlowNode    $node The resolved node.
+	 * @param StepDispatch $call The step, its input items and the node context.
+	 *
+	 * @return array The output items.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-runs/spec.md
+	 */
+	private function executeQuietWhenSuppressed(IFlowNode $node, StepDispatch $call): array {
+		if ((new FlowRunEvents())->suppressed(context: $call->context) === false) {
+			return $this->executeScoped(node: $node, call: $call);
+		}
+
+		return (array)(new QuietWrites())->during(operation: fn (): array => $this->executeScoped(node: $node, call: $call));
+	}//end executeQuietWhenSuppressed()
 
 	/**
 	 * Execute the node — a CONTRIBUTED one inside the run's acting identity.
