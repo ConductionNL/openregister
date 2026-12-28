@@ -31,10 +31,6 @@ use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 
 /**
  * Copies each row of the flow table into an object of the `flow` schema, with the same uuid.
@@ -51,14 +47,14 @@ class FlowObjectCopy {
 	 *
 	 * @var string
 	 */
-	public const REGISTER = 'flows';
+	public const REGISTER = FlowObjectFields::REGISTER;
 
 	/**
 	 * The schema a flow is stored under.
 	 *
 	 * @var string
 	 */
-	public const SCHEMA = 'flow';
+	public const SCHEMA = FlowObjectFields::SCHEMA;
 
 	/**
 	 * How many flow rows one read of the table returns.
@@ -133,75 +129,82 @@ class FlowObjectCopy {
 	}//end flows()
 
 	/**
-	 * The uuids that already have a `flow` object, read without RBAC or tenant filtering.
+	 * A run over the flow table that writes when $apply is true, knowing which flows have their object.
 	 *
-	 * @return array<string, true> The uuids, as keys.
+	 * @param bool $apply Whether the run writes.
+	 *
+	 * @return FlowCopyRun The run.
 	 *
 	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md#requirement-every-flow-definition-is-copied-into-a-flow-object
 	 */
-	public function copiedUuids(): array {
-		$rows = $this->objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
-			filters: ['_limit' => false],
-			_rbac: false,
-			_multitenancy: false
-		);
-
+	public function startRun(bool $apply): FlowCopyRun {
 		$uuids = [];
-		if (is_array($rows) === false) {
-			return $uuids;
-		}
-
-		foreach ($rows as $row) {
+		foreach ($this->flowObjects() as $row) {
 			if ($row instanceof ObjectEntity && (string)$row->getUuid() !== '') {
-				$uuids[(string)$row->getUuid()] = true;
+				$uuids[] = (string)$row->getUuid();
 			}
 		}
 
-		return $uuids;
-	}//end copiedUuids()
+		return new FlowCopyRun(apply: $apply, copied: $uuids);
+	}//end startRun()
 
 	/**
-	 * Copy one flow into its object, or with $apply false say that it would.
+	 * The stored `flow` objects, of every owner and organisation.
 	 *
-	 * The object keeps the row's uuid, owner and organisation. It is written as a
-	 * new object only (failIfExists), so a race with another run cannot overwrite one.
+	 * @return array<int, mixed> The rows the search returned.
+	 */
+	private function flowObjects(): array {
+		$slugs = new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA);
+		$found = $this->objects->searchObjectsBySlug(target: $slugs, filters: ['_limit' => false], _rbac: false, _multitenancy: false);
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $found;
+	}//end flowObjects()
+
+	/**
+	 * Copy one flow into its object, or in a dry run say that it would.
 	 *
-	 * @param Flow                $flow   The stored flow.
-	 * @param array<string, true> $copied The uuids that already have an object; the copy adds to it.
-	 * @param bool                $apply  Whether to write.
+	 * @param Flow        $flow The stored flow.
+	 * @param FlowCopyRun $run  The run; a copied flow is added to it.
 	 *
 	 * @return string The outcome: one of the outcome constants.
 	 *
 	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md#requirement-every-flow-definition-is-copied-into-a-flow-object
 	 */
-	public function copy(Flow $flow, array &$copied, bool $apply): string {
+	public function copy(Flow $flow, FlowCopyRun $run): string {
 		$uuid = (string)$flow->getUuid();
 		if ($uuid === '') {
 			return self::NO_UUID;
 		}
 
-		if (isset($copied[$uuid]) === true) {
+		if ($run->has(uuid: $uuid) === true) {
 			return self::EXISTS;
 		}
 
-		if ($apply === false) {
+		if ($run->apply === false) {
 			return self::WOULD_COPY;
 		}
 
-		$this->objects->saveObject(
-			object: (new FlowObjectFields())->fromFlow(flow: $flow),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-				uuid: $uuid,
-				policy: new SavePolicy(failIfExists: true),
-				actor: new SaveActor(owner: $flow->getOwner(), organisation: $flow->getOrganisation())
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-		$copied[$uuid] = true;
+		$this->write(flow: $flow, uuid: $uuid);
+		$run->add(uuid: $uuid);
 
 		return self::COPIED;
 	}//end copy()
+
+	/**
+	 * Write the flow's object under its uuid, owner and organisation, as a new object only.
+	 *
+		 * @param Flow   $flow The stored flow.
+	 * @param string $uuid Its uuid.
+	 *
+	 * @return void
+	 */
+	private function write(Flow $flow, string $uuid): void {
+		$fields = new FlowObjectFields();
+		$data   = $fields->fromFlow(flow: $flow);
+		$this->objects->saveObject(object: $data, options: $fields->saveOptions(flow: $flow, uuid: $uuid), _rbac: false, _multitenancy: false);
+	}//end write()
 }//end class

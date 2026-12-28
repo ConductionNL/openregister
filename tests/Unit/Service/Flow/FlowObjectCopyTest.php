@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Flow\FlowCopyRun;
 use OCA\OpenRegister\Service\Flow\FlowObjectCopy;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -56,10 +57,10 @@ class FlowObjectCopyTest extends TestCase {
 
 	public function testADryRunWritesNothing(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$copied = [];
+		$run = new FlowCopyRun(apply: false);
 
-		$this->assertSame(FlowObjectCopy::WOULD_COPY, $this->copy->copy(flow: self::flow('f1'), copied: $copied, apply: false));
-		$this->assertSame([], $copied);
+		$this->assertSame(FlowObjectCopy::WOULD_COPY, $this->copy->copy(flow: self::flow('f1'), run: $run));
+		$this->assertFalse($run->has(uuid: 'f1'));
 	}
 
 	public function testApplyWritesTheObjectWithItsUuidOwnerAndOrganisation(): void {
@@ -78,34 +79,35 @@ class FlowObjectCopyTest extends TestCase {
 				false
 			)
 			->willReturn(new ObjectEntity());
-		$copied = [];
+		$run = new FlowCopyRun(apply: true);
 
-		$this->assertSame(FlowObjectCopy::COPIED, $this->copy->copy(flow: self::flow('f1'), copied: $copied, apply: true));
-		$this->assertSame(['f1' => true], $copied);
+		$this->assertSame(FlowObjectCopy::COPIED, $this->copy->copy(flow: self::flow('f1'), run: $run));
+		$this->assertTrue($run->has(uuid: 'f1'));
 	}
 
 	public function testAFlowThatHasItsObjectIsNotCopiedTwice(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$copied = ['f1' => true];
+		$run = new FlowCopyRun(apply: true, copied: ['f1']);
 
-		$this->assertSame(FlowObjectCopy::EXISTS, $this->copy->copy(flow: self::flow('f1'), copied: $copied, apply: true));
+		$this->assertSame(FlowObjectCopy::EXISTS, $this->copy->copy(flow: self::flow('f1'), run: $run));
 	}
 
 	public function testARowWithoutUuidIsSkipped(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$copied = [];
-
-		$this->assertSame(FlowObjectCopy::NO_UUID, $this->copy->copy(flow: self::flow(''), copied: $copied, apply: true));
+		$this->assertSame(FlowObjectCopy::NO_UUID, $this->copy->copy(flow: self::flow(''), run: new FlowCopyRun(apply: true)));
 	}
 
-	public function testCopiedUuidsReadsTheFlowObjectsUnscoped(): void {
+	public function testARunKnowsTheFlowObjectsReadUnscoped(): void {
 		$object = new ObjectEntity();
 		$object->setUuid('f1');
 		$this->objects->expects($this->once())->method('searchObjectsBySlug')
 			->with($this->anything(), ['_limit' => false], false, false)
 			->willReturn([$object, 'not an object']);
 
-		$this->assertSame(['f1' => true], $this->copy->copiedUuids());
+		$run = $this->copy->startRun(apply: true);
+		$this->assertTrue($run->apply);
+		$this->assertTrue($run->has(uuid: 'f1'));
+		$this->assertFalse($run->has(uuid: 'f2'));
 	}
 
 	public function testFlowsReadsEveryPage(): void {

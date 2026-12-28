@@ -19,10 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\FlowsToObjectsCommand;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Service\Flow\FlowCopyRun;
 use OCA\OpenRegister\Service\Flow\FlowObjectCopy;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -43,13 +43,13 @@ class FlowsToObjectsCommandTest extends TestCase {
 		$two = new Flow();
 		$two->setUuid('f2');
 		$this->copy->method('flows')->willReturn([$one, $two]);
-		$this->copy->method('copiedUuids')->willReturn(['f2' => true]);
-		$this->tester = new CommandTester(new FlowsToObjectsCommand(copy: $this->copy, logger: $this->createMock(LoggerInterface::class)));
+		$this->copy->method('startRun')->willReturnCallback(static fn (bool $apply): FlowCopyRun => new FlowCopyRun(apply: $apply, copied: ['f2']));
+		$this->tester = new CommandTester(new FlowsToObjectsCommand(copy: $this->copy));
 	}
 
 	public function testADryRunReportsWhatItWouldCopy(): void {
 		$this->copy->expects($this->exactly(2))->method('copy')
-			->with($this->anything(), $this->anything(), false)
+			->with($this->anything(), $this->callback(static fn (FlowCopyRun $run): bool => $run->apply === false))
 			->willReturnOnConsecutiveCalls(FlowObjectCopy::WOULD_COPY, FlowObjectCopy::EXISTS);
 
 		$this->assertSame(Command::SUCCESS, $this->tester->execute([]));
@@ -61,7 +61,7 @@ class FlowsToObjectsCommandTest extends TestCase {
 
 	public function testApplyCopies(): void {
 		$this->copy->expects($this->exactly(2))->method('copy')
-			->with($this->anything(), $this->anything(), true)
+			->with($this->anything(), $this->callback(static fn (FlowCopyRun $run): bool => $run->apply === true))
 			->willReturnOnConsecutiveCalls(FlowObjectCopy::COPIED, FlowObjectCopy::EXISTS);
 
 		$this->assertSame(Command::SUCCESS, $this->tester->execute(['--apply' => true]));
@@ -88,7 +88,7 @@ class FlowsToObjectsCommandTest extends TestCase {
 		$copy = $this->createMock(FlowObjectCopy::class);
 		$copy->method('flows')->willThrowException(new RuntimeException('no table'));
 		$copy->expects($this->never())->method('copy');
-		$tester = new CommandTester(new FlowsToObjectsCommand(copy: $copy, logger: $this->createMock(LoggerInterface::class)));
+		$tester = new CommandTester(new FlowsToObjectsCommand(copy: $copy));
 
 		$this->assertSame(Command::FAILURE, $tester->execute([]));
 		$this->assertStringContainsString('Could not read the flows: no table', $tester->getDisplay());

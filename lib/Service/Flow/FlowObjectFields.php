@@ -25,6 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 
 /**
  * The data of the `flow` object that stands for one stored flow.
@@ -37,6 +41,20 @@ use OCA\OpenRegister\Db\Flow;
  * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md#requirement-every-flow-definition-is-copied-into-a-flow-object
  */
 final class FlowObjectFields {
+	/**
+	 * The register the `flow` schema lives in (lib/Settings/flow_register.json).
+	 *
+	 * @var string
+	 */
+	public const REGISTER = 'flows';
+
+	/**
+	 * The schema a flow is stored under.
+	 *
+	 * @var string
+	 */
+	public const SCHEMA = 'flow';
+
 	/**
 	 * The fields of a flow row that are its definition, in schema order.
 	 *
@@ -95,4 +113,25 @@ final class FlowObjectFields {
 
 		return $data;
 	}//end fromFlow()
+
+	/**
+	 * How the object for one flow is saved: under its uuid, owner and organisation, as a new object only.
+	 *
+	 * The failIfExists policy keeps a race with another run from overwriting an object.
+	 *
+	 * @param Flow   $flow The stored flow.
+	 * @param string $uuid Its uuid.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 *
+	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md#requirement-every-flow-definition-is-copied-into-a-flow-object
+	 */
+	public function saveOptions(Flow $flow, string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid,
+			policy: new SavePolicy(failIfExists: true),
+			actor: new SaveActor(owner: $flow->getOwner(), organisation: $flow->getOrganisation())
+		);
+	}//end saveOptions()
 }//end class

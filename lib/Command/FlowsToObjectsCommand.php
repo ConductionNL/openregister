@@ -28,8 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Service\Flow\FlowCopyRun;
 use OCA\OpenRegister\Service\Flow\FlowObjectCopy;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -43,22 +44,37 @@ use Throwable;
  */
 class FlowsToObjectsCommand extends Command {
 	/**
-	 * Constructor.
+	 * The command's name.
 	 *
-	 * @param FlowObjectCopy  $copy   The copy.
-	 * @param LoggerInterface $logger Logger.
-	 *
-	 * @return void
+	 * @var string
 	 */
-	public function __construct(
-		private readonly FlowObjectCopy $copy,
-		private readonly LoggerInterface $logger,
-	) {
-		parent::__construct();
+	public const NAME = 'openregister:flows:to-objects';
+
+	/**
+	 * The outcome a flow that could not be written is counted under.
+	 *
+	 * @var string
+	 */
+	public const FAILED = 'failed';
+
+	/**
+	 * The outcomes the closing line counts, in order.
+	 *
+	 * @var list<string>
+	 */
+	private const COUNTED = [FlowObjectCopy::COPIED, FlowObjectCopy::WOULD_COPY, FlowObjectCopy::EXISTS, FlowObjectCopy::NO_UUID, self::FAILED];
+
+	/**
+	 * Takes the copy it runs.
+	 *
+	 * @param FlowObjectCopy $copy The copy.
+	 */
+	public function __construct(private readonly FlowObjectCopy $copy) {
+		parent::__construct(name: self::NAME);
 	}//end __construct()
 
 	/**
-	 * Define the command name, description and options.
+	 * Names the --apply option; without it the run only reports.
 	 *
 	 * @return void
 	 *
@@ -66,9 +82,8 @@ class FlowsToObjectsCommand extends Command {
 	 */
 	#[\Override]
 	protected function configure(): void {
-		$this->setName(name: 'openregister:flows:to-objects')
-			->setDescription('Copy every flow into an object of the flow schema, keeping its uuid. Dry run unless --apply.')
-			->addOption('apply', null, InputOption::VALUE_NONE, 'Actually write. Without it the command reports what it would do.');
+		$this->setDescription(description: 'Copy every flow into an object of the flow schema, keeping its uuid. Dry run unless --apply.');
+		$this->addOption(name: 'apply', mode: InputOption::VALUE_NONE, description: 'Write. Without it the command reports what it would do.');
 	}//end configure()
 
 	/**
@@ -77,43 +92,22 @@ class FlowsToObjectsCommand extends Command {
 	 * @param InputInterface  $input  Console input.
 	 * @param OutputInterface $output Console output.
 	 *
-	 * @return int The exit code: failure when a flow could not be read or written.
+	 * @return int The exit code: failure when the flows could not be read or one could not be written.
 	 *
 	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md#requirement-every-flow-definition-is-copied-into-a-flow-object
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$apply = ((bool)$input->getOption('apply') === true);
-		if ($apply === false) {
-			$output->writeln('<comment>DRY RUN: nothing is written. Re-run with --apply to write.</comment>');
-		}
-
-		try {
-			$flows  = $this->copy->flows();
-			$copied = $this->copy->copiedUuids();
-		} catch (Throwable $e) {
-			$output->writeln('<error>Could not read the flows: '.$e->getMessage().'</error>');
+		$started = $this->start(apply: ((bool)$input->getOption('apply') === true), output: $output);
+		if ($started === null) {
 			return Command::FAILURE;
 		}
 
-		$counts = [];
-		$failed = 0;
-		foreach ($flows as $flow) {
-			try {
-				$outcome = $this->copy->copy(flow: $flow, copied: $copied, apply: $apply);
-			} catch (Throwable $e) {
-				$outcome = 'failed: '.$e->getMessage();
-				$failed++;
-			}
+		[$counts, $lines] = $this->copyAll(flows: $started[0], run: $started[1]);
+		$output->writeln($lines);
+		$output->writeln(self::summary(counts: $counts));
 
-			$counts[$outcome] = (($counts[$outcome] ?? 0) + 1);
-			$output->writeln((string)$flow->getUuid().'  '.$outcome);
-		}
-
-		$output->writeln(self::summary(total: count($flows), counts: $counts, failed: $failed));
-		$this->logger->info('OpenRegister: flows to objects', ['apply' => $apply, 'flows' => count($flows), 'failed' => $failed]);
-
-		if ($failed > 0) {
+		if ($counts[self::FAILED] > 0) {
 			return Command::FAILURE;
 		}
 
@@ -121,22 +115,75 @@ class FlowsToObjectsCommand extends Command {
 	}//end execute()
 
 	/**
+	 * The flows and the run, or null when the flows cannot be read; a dry run says so first.
+	 *
+	 * @param bool            $apply  Whether the run writes.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return array{0: list<Flow>, 1: FlowCopyRun}|null The flows and the run, or null.
+	 */
+	private function start(bool $apply, OutputInterface $output): ?array {
+		if ($apply === false) {
+			$output->writeln('<comment>DRY RUN: nothing is written. Re-run with --apply to write.</comment>');
+		}
+
+		try {
+			return [$this->copy->flows(), $this->copy->startRun(apply: $apply)];
+		} catch (Throwable $e) {
+			$output->writeln('<error>Could not read the flows: '.$e->getMessage().'</error>');
+			return null;
+		}
+	}//end start()
+
+	/**
+	 * Copy every flow: the count per outcome and one line per flow.
+	 *
+	 * @param list<Flow>  $flows The flows.
+	 * @param FlowCopyRun $run   The run.
+	 *
+	 * @return array{0: array<string, int>, 1: list<string>} The counts and the lines.
+	 */
+	private function copyAll(array $flows, FlowCopyRun $run): array {
+		$counts = array_fill_keys(self::COUNTED, 0);
+		$lines  = [];
+		foreach ($flows as $flow) {
+			[$outcome, $lines[]] = $this->copyOne(flow: $flow, run: $run);
+			$counts[$outcome]++;
+		}
+
+		return [$counts, $lines];
+	}//end copyAll()
+
+	/**
+	 * Copy one flow: the outcome it counts under and the line that reports it.
+	 *
+	 * @param Flow        $flow The flow.
+	 * @param FlowCopyRun $run  The run.
+	 *
+	 * @return array{0: string, 1: string} The outcome and the line.
+	 */
+	private function copyOne(Flow $flow, FlowCopyRun $run): array {
+		try {
+			$outcome = $this->copy->copy(flow: $flow, run: $run);
+			return [$outcome, (string)$flow->getUuid().'  '.$outcome];
+		} catch (Throwable $e) {
+			return [self::FAILED, (string)$flow->getUuid().'  failed: '.$e->getMessage()];
+		}
+	}//end copyOne()
+
+	/**
 	 * The closing line: how many flows, and how many had each outcome.
 	 *
-	 * @param int                $total  The number of flows read.
 	 * @param array<string, int> $counts Flows per outcome.
-	 * @param int                $failed The number of flows that failed.
 	 *
 	 * @return string The line.
 	 */
-	private static function summary(int $total, array $counts, int $failed): string {
+	private static function summary(array $counts): string {
 		$parts = [];
-		foreach ([FlowObjectCopy::COPIED, FlowObjectCopy::WOULD_COPY, FlowObjectCopy::EXISTS, FlowObjectCopy::NO_UUID] as $outcome) {
-			$parts[] = $outcome.': '.($counts[$outcome] ?? 0);
+		foreach ($counts as $outcome => $count) {
+			$parts[] = $outcome.': '.$count;
 		}
 
-		$parts[] = 'failed: '.$failed;
-
-		return $total.' flows. '.implode(', ', $parts).'.';
+		return array_sum($counts).' flows. '.implode(', ', $parts).'.';
 	}//end summary()
 }//end class
