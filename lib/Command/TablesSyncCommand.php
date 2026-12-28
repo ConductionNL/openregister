@@ -110,6 +110,8 @@ class TablesSyncCommand extends Command {
 	 * @param OutputInterface    $output  Console output stream.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
 	private function reconcileUsers(array $userIds, OutputInterface $output): void {
 		if (empty($userIds) === true) {
