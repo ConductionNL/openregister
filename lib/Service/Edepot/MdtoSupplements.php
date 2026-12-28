@@ -70,17 +70,23 @@ class MdtoSupplements {
 	private readonly MdtoSequencePlacement $placement;
 
 	/**
+	 * The XML primitives. Stateless, so this class builds it itself.
+	 *
+	 * @var MdtoDocumentWriter
+	 */
+	private readonly MdtoDocumentWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher   $dispatcher The dispatcher the listeners hang on.
-	 * @param MdtoDocumentWriter $writer     The XML primitives.
 	 * @param LoggerInterface    $logger     Where dropped supplements are reported.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
-		private readonly MdtoDocumentWriter $writer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->writer = new MdtoDocumentWriter();
 		$this->schemaCheck = new MdtoSchemaCheck();
 		$this->placement   = new MdtoSequencePlacement();
 	}//end __construct()
