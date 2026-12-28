@@ -3464,8 +3464,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassHistory[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/BreakGlassMoments[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/BreakGlassPeople[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassPolicy[.]php$'
