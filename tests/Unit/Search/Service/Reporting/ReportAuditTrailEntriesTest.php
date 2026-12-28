@@ -34,9 +34,18 @@ use RuntimeException;
 class ReportAuditTrailEntriesTest extends TestCase {
 
 	private const ENTRIES = [
-		['id' => 4, 'created' => '2026-02-01T09:00:00+00:00', 'action' => 'update', 'objectUuid' => 'u-1', 'user' => 'ann', 'userName' => 'Ann', 'changed' => ['title' => ['old' => 'a', 'new' => 'b'], 'status' => ['old' => 'x', 'new' => 'y']]],
-		['id' => 2, 'created' => '2026-03-01T09:00:00+00:00', 'action' => 'create', 'objectUuid' => 'u-2', 'user' => 'bob', 'userName' => 'Bob', 'changed' => []],
-		['id' => 1, 'created' => '2026-02-01T09:00:00+00:00', 'action' => 'create', 'objectUuid' => 'u-1', 'user' => 'ann', 'userName' => 'Ann', 'changed' => null],
+		[
+			'id' => 4, 'created' => '2026-02-01T09:00:00+00:00', 'action' => 'update', 'objectUuid' => 'u-1', 'user' => 'ann', 'userName' => 'Ann',
+			'changed' => ['title' => ['old' => 'a', 'new' => 'b'], 'status' => ['old' => 'x', 'new' => 'y']],
+		],
+		[
+			'id' => 2, 'created' => '2026-03-01T09:00:00+00:00', 'action' => 'create', 'objectUuid' => 'u-2', 'user' => 'bob', 'userName' => 'Bob',
+			'changed' => [],
+		],
+		[
+			'id' => 1, 'created' => '2026-02-01T09:00:00+00:00', 'action' => 'create', 'objectUuid' => 'u-1', 'user' => 'ann', 'userName' => 'Ann',
+			'changed' => null,
+		],
 	];
 
 	private static function generated(array $entries): iterable {
@@ -97,6 +106,11 @@ class ReportAuditTrailEntriesTest extends TestCase {
 	}
 
 	/**
+	 * @param array<string, mixed> $section The section.
+	 * @param string               $named   What the message names.
+	 *
+	 * @return void
+	 *
 	 * @dataProvider refusedColumns
 	 */
 	public function testAColumnTheReadableTrailDoesNotCarryIsRefused(array $section, string $named): void {

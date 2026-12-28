@@ -34,7 +34,9 @@ use PHPUnit\Framework\TestCase;
 class ReportSectionRunTest extends TestCase {
 
 	private static function sectionRun(array $section): ReportSectionRun {
-		return new ReportSectionRun(new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen']], section: $section), $section, new ReportPeriod('2026-01-01', '2026-03-31'));
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen']], section: $section);
+
+		return new ReportSectionRun($source, $section, new ReportPeriod('2026-01-01', '2026-03-31'));
 	}
 
 	public function testASectionWithoutATypeIsGrouped(): void {
