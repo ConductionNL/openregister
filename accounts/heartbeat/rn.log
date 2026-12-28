@@ -943,3 +943,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T06:47:42Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:53:53Z rn-8 end ConductionNL/launchpad#5007 branch at 7acab60: demo accounts own files dated back, Maps label; calendar seed, KPI tiles and table width next (claim kept)
 - 2026-12-28T06:53:53Z rn-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1176,ConductionNL/launchpad#5007
+2026-12-28T07:08:49Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:10:55Z rn-4 start (logged late; first push of the start line failed)
+2026-12-28T07:10:55Z rn-4 end ConductionNL/larpinq#1453 3 slices (#1602 #1604 #1605) and planninq#1741 PR #1870 linking scenarios to existing tests
+- 2026-12-28T07:10:55Z rn-4 run-end 20m reason:other: ended early after tool refusals on commands; review queue held nothing for this account stories:ConductionNL/larpinq#1453,ConductionNL/planninq#1741
+2026-12-28T07:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
