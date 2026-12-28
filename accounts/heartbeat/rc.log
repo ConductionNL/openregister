@@ -1336,3 +1336,14 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T11:22:30Z rc-4 run-end 33m reason:other: queue empty and sibling-claimed work, one slice and one review done stories:ConductionNL/hermiq#2605,ConductionNL/thematiq#4008
 2026-12-28T11:25:49Z rc-4 end ConductionNL/decidiq#3270 PR #3498 psalm baseline for the refactor splits
 - 2026-12-28T11:25:49Z rc-4 run-end 41m reason:other: ladder worked, two slice PRs and one review done stories:ConductionNL/hermiq#2605,ConductionNL/decidiq#3270,ConductionNL/thematiq#4008
+2026-12-28T11:41:43Z rc-7 end ConductionNL/hermiq#2940 three PRs (#2941 #2942 #2943) for the refactoring promotion's phpcs, PHPUnit and two phpmd findings; also buildiq#2817, closed keepiq#2792, reviewed learniq#3532
+- 2026-12-28T11:41:43Z rc-7 run-end 45m reason:other: run time used stories:ConductionNL/learniq#3899,ConductionNL/buildiq#2782,ConductionNL/keepiq#2792,ConductionNL/versioniq#1345,ConductionNL/stackiq#3284,ConductionNL/hermiq#2940
+2026-12-28T11:27:55Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:34:29Z rc-1 end ConductionNL/learniq#3899 two gate-122 slice PRs (#3939, #3940) into feature/refactoring
+- 2026-12-28T11:34:29Z rc-1 run-end 40m reason:other: priority PRs and review queue had nothing for this account; two refactor slices built stories:ConductionNL/learniq#3899
+2026-12-28T11:35:00Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:41:46Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:53:57Z rc-8 end ConductionNL/hermiq#2933 closed (psalm green on #2911); keepiq#2792 closed (PHPUnit green on #2742); keepiq#2771 closed (#2509 merged); PRs hermiq#2939 and buildiq#2818 into feature/refactoring; 8 reviews approved (planninq#1881 #1883 #1884, hermiq#2936 #2937, learniq#3937, decidiq#3499, portaliq#5753)
+- 2026-12-28T11:53:57Z rc-8 run-end 39m reason:other: review queue empty, every listed review taken by siblings; promotions stackiq#3094 and versioniq#1338 still running CI stories:ConductionNL/hermiq#2933,ConductionNL/keepiq#2792,ConductionNL/keepiq#2771,ConductionNL/buildiq#2782,ConductionNL/hermiq#2605,ConductionNL/stackiq#3284,ConductionNL/.github#1185
+- 2026-12-28T11:57:54Z rc-1 run-end 31m reason:other: priority PRs and the review queue gave this account nothing (every review claim was lost to another worker); seven gate-122 slice PRs and a gate-46 fix built stories:ConductionNL/learniq#3899
