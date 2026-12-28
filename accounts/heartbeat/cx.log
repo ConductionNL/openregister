@@ -1544,3 +1544,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T08:30:15Z cx-5 run-end 38m reason:other: 45-minute budget nearly used, both stories continue as slices stories:ConductionNL/openregister#19398,ConductionNL/openregister#16965
 2026-12-28T08:32:57Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:40:00Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:43:55Z cx-7 end ConductionNL/openregister#17037 eight coverage PRs into feature/test-coverage (#20203 #20209 #20214 #20217 #20219 #20221 #20222 #20224); reviews: fixed #20174, approved #20176 #20178 #20196; priority PRs of cx checked, nothing actionable (CI queued or with other accounts)
+- 2026-12-28T08:43:55Z cx-7 run-end 33m reason:other: run window used, review queue empty stories:ConductionNL/openregister#17037,ConductionNL/openregister#16954
+2026-12-28T08:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
