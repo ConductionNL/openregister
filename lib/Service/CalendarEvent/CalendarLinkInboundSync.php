@@ -101,7 +101,7 @@ class CalendarLinkInboundSync {
 
 		$refreshed = 0;
 		foreach ($rows as $row) {
-			$this->applyEvent(link: $row, vevent: $vevent, object: $object);
+			$this->applyEvent(link: $row, event: ['vevent' => $vevent, 'object' => $object]);
 			$refreshed += (int) $this->write(link: $row, operation: 'refresh');
 		}
 
@@ -151,7 +151,7 @@ class CalendarLinkInboundSync {
 				$this->linkMapper->delete(entity: $row);
 				$removed++;
 			} catch (Throwable $e) {
-				$this->logFailure(link: $row, operation: 'delete', error: $e);
+				$this->logFailure(what: 'delete failed for event ' . (string) $row->getEventUid(), error: $e);
 			}
 		}
 
@@ -247,7 +247,7 @@ class CalendarLinkInboundSync {
 		$link->setLinkedBy(self::LINKED_BY);
 		$link->setLinkedAt(new DateTime());
 		$link->setTaggedWithXor(true);
-		$this->applyEvent(link: $link, vevent: $vevent, object: $object);
+		$this->applyEvent(link: $link, event: ['vevent' => $vevent, 'object' => $object]);
 
 		return $link;
 	}//end newLink()
@@ -304,13 +304,13 @@ class CalendarLinkInboundSync {
 	/**
 	 * Copy the event's cached fields and location onto a link row.
 	 *
-	 * @param CalendarLink          $link   The row.
-	 * @param mixed                 $vevent The VEVENT.
-	 * @param InboundCalendarObject $object Where the event now is.
+	 * @param CalendarLink                                        $link  The row.
+	 * @param array{vevent: mixed, object: InboundCalendarObject} $event The VEVENT, and where the event now is.
 	 *
 	 * @return void
 	 */
-	private function applyEvent(CalendarLink $link, mixed $vevent, InboundCalendarObject $object): void {
+	private function applyEvent(CalendarLink $link, array $event): void {
+		[$vevent, $object] = [$event['vevent'], $event['object']];
 		$link->setSummary(self::text(vevent: $vevent, property: 'SUMMARY'));
 		$link->setLocation(self::text(vevent: $vevent, property: 'LOCATION'));
 		$link->setDtstart(self::date(vevent: $vevent, property: 'DTSTART'));
@@ -333,7 +333,7 @@ class CalendarLinkInboundSync {
 			$this->linkMapper->update(entity: $link);
 			return true;
 		} catch (Throwable $e) {
-			$this->logFailure(link: $link, operation: $operation, error: $e);
+			$this->logFailure(what: $operation . ' failed for event ' . (string) $link->getEventUid(), error: $e);
 			return false;
 		}
 	}//end write()
@@ -341,15 +341,14 @@ class CalendarLinkInboundSync {
 	/**
 	 * Log a row that could not be written.
 	 *
-	 * @param CalendarLink $link      The row.
-	 * @param string       $operation What was attempted.
-	 * @param Throwable    $error     Why it failed.
+	 * @param string    $what  What was attempted and for which event, for example `refresh failed for event <uid>`.
+	 * @param Throwable $error Why it failed.
 	 *
 	 * @return void
 	 */
-	private function logFailure(CalendarLink $link, string $operation, Throwable $error): void {
+	private function logFailure(string $what, Throwable $error): void {
 		$this->logger->warning(
-			'Calendar link ' . $operation . ' failed for event ' . (string) $link->getEventUid() . ': ' . $error->getMessage(),
+			'Calendar link ' . $what . ': ' . $error->getMessage(),
 			['exception' => $error]
 		);
 	}//end logFailure()
