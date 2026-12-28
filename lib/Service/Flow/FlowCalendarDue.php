@@ -26,7 +26,7 @@ use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,14 +40,14 @@ class FlowCalendarDue {
 	/**
 	 * Constructor.
 	 *
-	 * @param WorkingCalendarService $calendars Resolves a named working calendar.
+	 * @param WorkingCalendarServiceInterface $calendars Resolves a named working calendar.
 	 * @param LoggerInterface        $logger    Logs a trigger that cannot be counted.
 	 * @param TriggerCalendarMoment  $clock     Counts a moment from a date value.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function __construct(
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly LoggerInterface $logger,
 		private readonly TriggerCalendarMoment $clock,
 	) {

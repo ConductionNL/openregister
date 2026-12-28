@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface;
 use OCP\Search\ISearchQuery;
 
@@ -64,8 +63,7 @@ final class ObjectsSchemaTarget {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterSchemaCatalogInterface $catalog      The schema catalog.
-	 * @param ObjectsProviderOutput          $output       The provider's logger and l10n.
+	 * @param SearchableSchemaIds            $schemaIds    Reads a schema's id and the schemas kept out of search.
 	 * @param SearchScopeCatalog             $scopeCatalog The searchable schemas described the way a scope names them.
 	 * @param SearchProviderIdentities       $identities   The identities the provider presents itself under.
 	 * @param ObjectsProviderArms|null       $arms         The file arm and index narrowing, when wired.
@@ -75,15 +73,14 @@ final class ObjectsSchemaTarget {
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
-		RegisterSchemaCatalogInterface $catalog,
-		ObjectsProviderOutput $output,
+		SearchableSchemaIds $schemaIds,
 		private readonly SearchScopeCatalog $scopeCatalog,
 		private readonly SearchProviderIdentities $identities,
 		?ObjectsProviderArms $arms=null,
 	) {
 		$this->fileHits       = $arms?->fileHits;
 		$this->indexNarrowing = $arms?->indexNarrowing;
-		$this->schemaIds      = new SearchableSchemaIds(catalog: $catalog, output: $output);
+		$this->schemaIds      = $schemaIds;
 	}//end __construct()
 
 	/**

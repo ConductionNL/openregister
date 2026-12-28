@@ -99,7 +99,6 @@ class TmloMdtoExportXsdTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			new MdtoXmlGenerator(
 				new MdtoValueSources($appConfig, $eventMapper, new MdtoSourceReader(values: new MdtoValueReader(), annotations: $this->objectAnnotations())),
-				$writer,
 				new MdtoBestandGenerator($writer),
 				$preconditions
 			)

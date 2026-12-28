@@ -1,0 +1,92 @@
+{
+    "_about": [
+        "Every settings domain SettingsDomainMap routes through the gate, and the addresses its write touches. The domain names are the DOMAIN_ constants of SettingsDomainMap.",
+        "An entry with no section takes the whole payload as its value. An entry with a section takes that key of the payload. An entry with a section and a field takes one scalar out of that section, which is how the flow and party settings travel: they are stored as loose keys rather than as a blob, and a draft has to address them the same way a deployment will."
+    ],
+    "domains": {
+        "llm": [
+            {
+                "key": "llm"
+            }
+        ],
+        "fileManagement": [
+            {
+                "key": "fileManagement"
+            }
+        ],
+        "objectManagement": [
+            {
+                "key": "objectManagement"
+            }
+        ],
+        "retention": [
+            {
+                "key": "retention"
+            }
+        ],
+        "archival": [
+            {
+                "key": "archival"
+            }
+        ],
+        "rbac": [
+            {
+                "key": "rbac"
+            }
+        ],
+        "organisation": [
+            {
+                "key": "organisation"
+            }
+        ],
+        "multitenancy": [
+            {
+                "key": "multitenancy"
+            }
+        ],
+        "settings": [
+            {
+                "key": "rbac",
+                "section": "rbac"
+            },
+            {
+                "key": "multitenancy",
+                "section": "multitenancy"
+            },
+            {
+                "key": "retention",
+                "section": "retention"
+            },
+            {
+                "key": "flow_run_retention_days",
+                "section": "flow",
+                "field": "retentionDays",
+                "cast": "string"
+            },
+            {
+                "key": "flow_audit_enabled",
+                "section": "flow",
+                "field": "auditEnabled",
+                "cast": "boolean"
+            },
+            {
+                "key": "flow_oversight_enabled",
+                "section": "flow",
+                "field": "oversightEnabled",
+                "cast": "boolean"
+            },
+            {
+                "key": "flow_kill_switch",
+                "section": "flow",
+                "field": "killSwitch",
+                "cast": "boolean"
+            },
+            {
+                "key": "party_query_cap",
+                "section": "party",
+                "field": "queryCap",
+                "cast": "integer"
+            }
+        ]
+    }
+}

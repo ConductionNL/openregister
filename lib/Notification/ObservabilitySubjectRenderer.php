@@ -58,31 +58,54 @@ class ObservabilitySubjectRenderer extends SubjectRenderer {
 	 */
 	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
-		$parameters = $notification->getSubjectParameters();
-		$minutes = (string) ($parameters['windowMinutes'] ?? 5);
-
 		if ($notification->getSubject() === self::SUBJECT_ERROR_RATE) {
-			$notification->setParsedSubject($l->t('OpenRegister error rate is over its alert threshold'));
-			$notification->setParsedMessage(
-				$l->t(
-					'%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.',
-					[(string) ($parameters['ratePercent'] ?? '?'), $minutes, (string) ($parameters['thresholdPercent'] ?? '?')]
-				)
-			);
+			$this->withErrorRateTexts(notification: $notification, l: $l);
 			return $this->withAppIcon(notification: $notification);
 		}
 
 		if ($notification->getSubject() === self::SUBJECT_RESPONSE_TIME) {
-			$notification->setParsedSubject($l->t('OpenRegister response time is over its alert threshold'));
-			$notification->setParsedMessage(
-				$l->t(
-					'The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.',
-					[$minutes, (string) ($parameters['p95Ms'] ?? '?'), (string) ($parameters['thresholdMs'] ?? '?')]
-				)
-			);
+			$this->withResponseTimeTexts(notification: $notification, l: $l);
 			return $this->withAppIcon(notification: $notification);
 		}
 
 		return null;
 	}//end render()
+
+	/**
+	 * Set the parsed subject and message of an error-rate alert.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withErrorRateTexts(INotification $notification, IL10N $l): void {
+		$parameters = $notification->getSubjectParameters();
+		$notification->setParsedSubject($l->t('OpenRegister error rate is over its alert threshold'));
+		$notification->setParsedMessage(
+			$l->t(
+				'%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.',
+				[(string) ($parameters['ratePercent'] ?? '?'), (string) ($parameters['windowMinutes'] ?? 5), (string) ($parameters['thresholdPercent'] ?? '?')]
+			)
+		);
+	}//end withErrorRateTexts()
+
+	/**
+	 * Set the parsed subject and message of a response-time alert.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withResponseTimeTexts(INotification $notification, IL10N $l): void {
+		$parameters = $notification->getSubjectParameters();
+		$notification->setParsedSubject($l->t('OpenRegister response time is over its alert threshold'));
+		$notification->setParsedMessage(
+			$l->t(
+				'The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.',
+				[(string) ($parameters['windowMinutes'] ?? 5), (string) ($parameters['p95Ms'] ?? '?'), (string) ($parameters['thresholdMs'] ?? '?')]
+			)
+		);
+	}//end withResponseTimeTexts()
 }//end class
