@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use OCA\OpenRegister\Repair\FillCalendarTimeZones;
+use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
 use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCA\OpenRegister\Service\File\ArchiveListing;
@@ -65,8 +66,7 @@ class RepairReportsAndListingTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn($configured);
 		$step = new FillCalendarTimeZones(
-			$this->createMock(ObjectOperationsInterface::class),
-			$config,
+			new CalendarTimeZoneSources($this->createMock(ObjectOperationsInterface::class), $config),
 			$logger ?? $this->createMock(LoggerInterface::class)
 		);
 

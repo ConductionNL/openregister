@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
+use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -33,9 +34,7 @@ final class ContentSnippetSourceTest extends TestCase {
 		$source = new ContentSnippetSource(
 			fileId: 42,
 			text: 'hello world',
-			anonymisedCopy: true,
-			verdict: 'clean',
-			published: false,
+			copy: new SnippetCopyState(anonymisedCopy: true, verdict: 'clean', published: false),
 			readableByCaller: true,
 		);
 

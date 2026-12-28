@@ -20,7 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationDecisionRules;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionStore;
 use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
@@ -70,13 +71,10 @@ class EntityRelationDecisionWriterTest extends TestCase {
 
 	private function writer(): EntityRelationDecisionWriter {
 		return new EntityRelationDecisionWriter(
-			mapper: $this->mapper,
-			db: $this->db,
-			auditTrailMapper: $this->audit,
+			store: new EntityRelationDecisionStore(mapper: $this->mapper, db: $this->db),
+			notices: new EntityRelationDecisionNotices(auditTrailMapper: $this->audit, entityEvents: $this->events),
 			userSession: $this->session,
-			entityEvents: $this->events,
 			logger: $this->logger,
-			decisionRules: new EntityRelationDecisionRules(),
 		);
 	}//end writer()
 

@@ -3971,42 +3971,52 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		// The JSON array contains ANY of the values (OR logic).
-		$orParts = [];
-		foreach (self::containedValues(value: $value) as $v) {
-			$jsonValue = $column->connection->quote(json_encode([$v]));
-			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
+		$values = self::filterValues(value: $value);
+
+		// Single value (or empty): the JSON array contains this value.
+		if (count($values) <= 1) {
+			$json = self::quotedJsonArray(column: $column, value: ($values[0] ?? ''));
+			return $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
-		if (count($orParts) === 1) {
-			return $orParts[0];
+		// Multiple values: the JSON array contains ANY of them (OR logic).
+		$orParts = [];
+		foreach ($values as $one) {
+			$json      = self::quotedJsonArray(column: $column, value: $one);
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
 		return '(' . implode(' OR ', $orParts) . ')';
 	}//end buildArrayPropertyConditionSql()
 
 	/**
-	 * The values an array property filter looks for.
+	 * A filter value as a list of values: an array as it is, anything else as its only value.
 	 *
-	 * A single value is one value. A list of at most one value (an empty list
-	 * included) is its first value, or the empty string when there is none.
+	 * @param mixed $value The filter value.
 	 *
-	 * @param mixed $value The filter value (single value or array of values).
-	 *
-	 * @return array<mixed> The values, at least one.
+	 * @return array The values.
 	 */
-	private static function containedValues(mixed $value): array {
-		$values = [$value];
+	private static function filterValues(mixed $value): array {
 		if (is_array($value) === true) {
-			$values = $value;
+			return $value;
 		}
 
-		if (count($values) <= 1) {
-			return [($values[0] ?? '')];
-		}
+		return [$value];
+	}//end filterValues()
 
-		return $values;
-	}//end containedValues()
+	/**
+	 * One value as a quoted JSON array, the operand of a containment check.
+	 *
+	 * @param QuotedSqlColumn $column The JSON column and the connection that quotes values.
+	 * @param mixed           $value  The value the array must contain.
+	 *
+	 * @return string The quoted JSON literal.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function quotedJsonArray(QuotedSqlColumn $column, mixed $value): string {
+		return $column->connection->quote(json_encode([$value]));
+	}//end quotedJsonArray()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path
@@ -6753,20 +6763,20 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$query    = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
 		$metadata = $run->qb()->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query);
-
 		return [$metadata, ...$this->stemmedPropertyPredicates(run: $run, query: $query)];
 	}//end stemmedSearchPredicates()
 
 	/**
-	 * The stemmed full-text predicates on the schema's substring-searchable properties, in schema order.
+	 * The stemmed match of each substring-searchable property of the run's schema.
 	 *
-	 * @param SearchTermRun $run   The term being searched, with a stemming config.
-	 * @param string        $query The tsquery SQL of the term.
+	 * @param SearchTermRun $run   The search: filter pass and leaf scope, whose scope stems.
+	 * @param string        $query The stemmed query of the term.
 	 *
-	 * @return array<int, IQueryFunction> One predicate per searchable property.
+	 * @return list<string|\Stringable> One predicate per searchable property.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedPropertyPredicates(SearchTermRun $run, string $query): array {
-		// Only reached from stemmedSearchPredicates(), which returns early without a stemming config.
 		$config     = (string)$run->scope->stemming;
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
@@ -6775,8 +6785,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$vector       = TextSearchSql::vector(config: $config, column: "t.{$quotedCol}");
-			$predicates[] = $run->qb()->createFunction($vector . ' @@ ' . $query);
+			$predicates[] = $run->qb()->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;
