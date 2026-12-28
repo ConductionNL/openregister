@@ -1763,6 +1763,7 @@ Middleware/TenantStatusException.php,16,Middleware,Access,Access/Middleware/Tena
 Middleware/UnknownMetadataFieldMiddleware.php,38,Middleware,Platform,Platform/Middleware/UnknownMetadataFieldMiddleware.php,0,,Platform
 Migration/Version1Date20261114113000.php,21,Migration,,,,,Platform
 Notification/AnnotationNotifier.php,172,Notification,Platform,Platform/Notification/AnnotationNotifier.php,0,,Notifications
+Notification/DeclaredNotificationActions.php,,Notification,,,,,Notifications
 Notification/Notifier.php,427,Notification,Platform,Platform/Notification/Notifier.php,0,,Notifications
 Notification/NotifierRegistrar.php,10,Notification,Platform,Platform/Notification/NotifierRegistrar.php,0,,Notifications
 Notifications/BackgroundJob/NotificationQueueFlushJob.php,112,Notifications,Notifications,Notifications/BackgroundJob/NotificationQueueFlushJob.php,0,,Notifications
@@ -7184,5 +7185,10 @@ Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
 Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
+Service/Schema/SchemaSlugMove.php,,Service,,,,,Core
+Service/Lifecycle/LifecycleEdgeShape.php,,Service,,,,,Processes
+Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
+Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
+Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
