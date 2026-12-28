@@ -417,3 +417,5 @@ pat-check cb6 as=clydebarcode-conduction expected=none pat=present source=PAT ty
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:37:39Z cb-4 end ConductionNL/dossiq#10353 eight coverage slices (PRs #10802, #10803, #10809, #10810, #10813, #10814, #10815, #10817); reviews: portaliq#5708, hermiq#2915 #2916 #2917, keepiq#2757 approved
 - 2026-12-28T06:37:39Z cb-4 run-end 40m reason:other: review queue emptied and coverage slices done, remaining items claimed by others stories:ConductionNL/dossiq#10353
+2026-12-28T06:44:36Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
