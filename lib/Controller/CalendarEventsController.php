@@ -542,7 +542,7 @@ class CalendarEventsController extends Controller {
 	 *
 	 * @return bool True for the 404-coded refusal.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/tasks.md
+	 * @spec openspec/changes/archive/2026-12-26-apphost-settings-plane/tasks.md
 	 */
 	private function isUnknownCalendar(Exception $error): bool {
 		return $error->getCode() === 404;

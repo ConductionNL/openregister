@@ -122,7 +122,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
 	 */
 	public function update(): JSONResponse {
 		return $this->create();
