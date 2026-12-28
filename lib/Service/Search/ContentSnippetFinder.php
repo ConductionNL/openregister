@@ -217,9 +217,7 @@ final class ContentSnippetFinder {
 			yield new ContentSnippetSource(
 				fileId: $fileId,
 				text: (string) $chunk->getTextContent(),
-				anonymisedCopy: true,
-				verdict: SnippetBuilder::CLEAN_VERDICT,
-				published: true,
+				copy: new SnippetCopyState(anonymisedCopy: true, verdict: SnippetBuilder::CLEAN_VERDICT, published: true),
 				readableByCaller: $readable,
 			);
 		}

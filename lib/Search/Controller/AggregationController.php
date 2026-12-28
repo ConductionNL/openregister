@@ -773,7 +773,10 @@ class AggregationController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope and AggregateReportPeriods are stateless helpers; there is nothing to inject.
 	 */
 	private function reportRows(array $result, AggregationReportSpec $spec, bool $series): array {
-		$rows = AggregateReportEnvelope::rows(groups: ($result['groups'] ?? []), groupFields: $spec->groupFields, metrics: $spec->entries);
+		$rows = AggregateReportEnvelope::rows(
+			groups: ($result['groups'] ?? []),
+			layout: ['groupFields' => $spec->groupFields, 'metrics' => $spec->entries]
+		);
 		if ($series === true && $this->isTrue(value: $this->request->getParam('trend')) === true) {
 			$names = AggregateReportEnvelope::metricNames(metrics: $spec->entries);
 			$rows = AggregateReportPeriods::withTrend(rows: $rows, column: (string)reset($names));
@@ -821,8 +824,10 @@ class AggregationController extends Controller {
 		try {
 			return $this->reportQuery()->withCreatedRange(
 				filter: $filter,
-				from: (string)$this->request->getParam('from', ''),
-				to: (string)$this->request->getParam('to', '')
+				period: [
+					'from' => (string)$this->request->getParam('from', ''),
+					'to' => (string)$this->request->getParam('to', ''),
+				]
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -924,10 +929,12 @@ class AggregationController extends Controller {
 		$entries     = $this->requestParams()->reportEntries(metrics: $this->requestParams()->parseMetricsParam());
 
 		return AggregateChartData::fromRows(
-			type: $type,
 			rows: ($data['results'] ?? []),
-			labelColumn: $groupFields[0],
-			metricColumns: array_values(AggregateReportEnvelope::metricNames(metrics: $entries))
+			layout: [
+				'type' => $type,
+				'labelColumn' => $groupFields[0],
+				'metricColumns' => array_values(AggregateReportEnvelope::metricNames(metrics: $entries)),
+			]
 		);
 	}//end chartData()
 
@@ -1056,7 +1063,7 @@ class AggregationController extends Controller {
 		$column  = self::primaryColumn(entries: $entries);
 		$out     = [];
 		foreach ($periods as $name => $period) {
-			$result = $this->reportQuery()->periodResult(run: $run, entry: $entries[0], period: $period);
+			$result = $this->reportQuery()->periodResult(run: $run, metric: $entries[0] + $period);
 			if ($result instanceof JSONResponse) {
 				return $result;
 			}

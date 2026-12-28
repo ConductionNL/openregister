@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 
@@ -367,16 +368,14 @@ interface TaskMapperInterface {
 	 *
 	 * Reads two timestamps per finished task of the window, no content.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's tasks.
-	 * @param DateTime $from         Tasks completed from this moment.
-	 * @param DateTime $to           Tasks completed up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's tasks completed in this window.
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function finishedByNodeInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
+	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array;
 
 	/**
 	 * How many OPEN tasks are overdue, instance-wide.

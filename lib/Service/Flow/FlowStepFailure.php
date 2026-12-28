@@ -93,7 +93,7 @@ final class FlowStepFailure {
 		$failure['entry'] = $hop->failedEntry(error: $error) + self::attemptField(retry: $retry, attempt: $failure['attempt']);
 
 		if ($state !== null && $retry?->allowsAnother(made: $before) === true) {
-			FlowStepAttempts::record(state: $state, step: $hop->name(), failed: $failure['attempt']);
+			FlowStepAttempts::recordFailure(state: $state, step: $hop->name());
 
 			return self::retrying(retry: $retry, failure: $failure);
 		}

@@ -36,13 +36,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Each collaborator taken from a bundle is exposed under its own name, and none is swapped.
+ * Each bundle is kept as given, and each collaborator is reached through its own bundle, none swapped.
  *
  * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FolderManagementHandlerServicesTest extends TestCase {
 	/**
-	 * Every collaborator lands on the property of its own name.
+	 * Every bundle lands on its own property and keeps the collaborators it was given.
 	 *
 	 * @return void
 	 */
@@ -57,22 +57,25 @@ class FolderManagementHandlerServicesTest extends TestCase {
 		$logger   = $this->createMock(LoggerInterface::class);
 		$events   = $this->createMock(IEventDispatcher::class);
 
-		$services = new FolderManagementHandlerServices(
-			tree: new FolderTree($root, $mounts),
-			records: new FolderRecordMappers($objects, $regs, $recorder),
-			caller: new FolderCaller($session, $groups),
-			signals: new FolderSignals($logger, $events)
-		);
+		$tree     = new FolderTree(rootFolder: $root, mountCache: $mounts);
+		$records  = new FolderRecordMappers(objectEntityMapper: $objects, registerMapper: $regs, folderRecorder: $recorder);
+		$caller   = new FolderCaller(userSession: $session, groupManager: $groups);
+		$signals  = new FolderSignals(logger: $logger, eventDispatcher: $events);
+		$services = new FolderManagementHandlerServices(tree: $tree, records: $records, caller: $caller, signals: $signals);
 
-		self::assertSame($root, $services->rootFolder);
-		self::assertSame($mounts, $services->mountCache);
-		self::assertSame($objects, $services->objectEntityMapper);
-		self::assertSame($regs, $services->registerMapper);
-		self::assertSame($recorder, $services->folderRecorder);
-		self::assertSame($session, $services->userSession);
-		self::assertSame($groups, $services->groupManager);
-		self::assertSame($logger, $services->logger);
-		self::assertSame($events, $services->eventDispatcher);
+		self::assertSame($tree, $services->tree);
+		self::assertSame($records, $services->records);
+		self::assertSame($caller, $services->caller);
+		self::assertSame($signals, $services->signals);
+		self::assertSame($root, $services->tree->rootFolder);
+		self::assertSame($mounts, $services->tree->mountCache);
+		self::assertSame($objects, $services->records->objectEntityMapper);
+		self::assertSame($regs, $services->records->registerMapper);
+		self::assertSame($recorder, $services->records->folderRecorder);
+		self::assertSame($session, $services->caller->userSession);
+		self::assertSame($groups, $services->caller->groupManager);
+		self::assertSame($logger, $services->signals->logger);
+		self::assertSame($events, $services->signals->eventDispatcher);
 	}//end testEachCollaboratorComesFromItsBundle()
 
 	/**

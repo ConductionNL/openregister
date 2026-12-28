@@ -1265,6 +1265,18 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			return $this->replaceMatched(plan: $plan, item: $item);
 		}
 
+		return $this->patchMatched(plan: $plan, item: $item);
+	}//end persistValidated()
+
+	/**
+	 * Patch the matched object with an item's payload.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
+	 *
+	 * @return ObjectEntity The patched object.
+	 */
+	private function patchMatched(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		return $this->objects->patchObject(
 			patch: new ObjectPatch(
 				objectId: (string)$item->matched->getUuid(),
@@ -1273,7 +1285,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 				currentUser: $plan->owner
 			)
 		);
-	}//end persistValidated()
+	}//end patchMatched()
 
 	/**
 	 * Replace the matched object with an item's payload.

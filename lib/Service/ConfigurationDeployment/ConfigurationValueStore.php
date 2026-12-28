@@ -205,11 +205,7 @@ class ConfigurationValueStore {
 	 * @return ConfigurationValue|null The row, or null.
 	 */
 	private function rowAt(ConfigurationAddress $address): ?ConfigurationValue {
-		return $this->values->findAtAddress(
-			layer: $address->layer,
-			layerRef: $address->layerRef,
-			configKey: $address->configKey
-		);
+		return $this->values->findAtAddress(address: $address);
 
 	}//end rowAt()
 

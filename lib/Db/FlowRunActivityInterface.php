@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
 
 /**
  * Per flow: the latest run and how many runs started since a moment.
@@ -39,15 +38,14 @@ interface FlowRunActivityInterface {
 	 *
 	 * The count half of a flow summary ({@see FlowRun\FlowRunActivitySummary}).
 	 *
-	 * @param array<int, string> $flowIds The flows to count.
-	 * @param DateTime           $since   The moment to count from.
-	 * @param FlowRunViewer      $viewer  The caller and the flows they own; a null requester means no scoping.
+	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
+	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
 	 *
 	 * @return array<string, int> Run count keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
-	public function countSinceByFlow(array $flowIds, DateTime $since, FlowRunViewer $viewer): array;
+	public function countSinceByFlow(FlowActivityWindow $window, FlowRunViewer $viewer): array;
 
 	/**
 	 * The newest visible run of each flow, without its log or marking.
