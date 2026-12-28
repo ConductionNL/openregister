@@ -1880,3 +1880,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T01:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:10:53Z dd-3 end ConductionNL/openregister#19557 partial review notes posted (all 12 controllers and 7 bundles checked, 249 tests green; no verdict, another worker took it); #16482 promotion conflicts with main (dirty, no checks), released
 - 2026-12-28T01:10:53Z dd-3 run-end 43m reason:other: about 45 minutes used; the run-end at 01:01 was early and is superseded by this line stories:ConductionNL/openregister#16954,ConductionNL/openregister#16970,ConductionNL/openregister#19584
+2026-12-28T01:13:55Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
