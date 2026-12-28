@@ -1797,3 +1797,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:32:02Z cx-6 end ConductionNL/openregister#19396 two interfacing slices: #20902 AnonymisationSubject, #20918 ConsentAsk; reviews approved: #20875 #20886 #20666 #20917
 - 2026-12-28T19:32:02Z cx-6 run-end 40m reason:other: review queue held only a 600-line PR, too large for the minutes left stories:ConductionNL/openregister#19396,ConductionNL/openregister#20875,ConductionNL/openregister#20886,ConductionNL/openregister#20666,ConductionNL/openregister#20917
+- 2026-12-28T19:32:53Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
