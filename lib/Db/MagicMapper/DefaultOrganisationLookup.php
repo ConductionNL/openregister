@@ -70,10 +70,21 @@ final class DefaultOrganisationLookup {
 		}
 
 		$this->read = true;
+		$this->uuid = $this->readUuid();
+
+		return $this->uuid;
+	}//end uuid()
+
+	/**
+	 * Read the configured Default Organisation's UUID; a failure is logged and reads as none.
+	 *
+	 * @return string|null The UUID.
+	 */
+	private function readUuid(): string|null {
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
-				$this->uuid = self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig());
+				return self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig());
 			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -82,8 +93,8 @@ final class DefaultOrganisationLookup {
 			);
 		}
 
-		return $this->uuid;
-	}//end uuid()
+		return null;
+	}//end readUuid()
 
 	/**
 	 * The value when it is a non-empty string, else null.
