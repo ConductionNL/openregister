@@ -848,3 +848,12 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T13:42:18Z cc-6 end ConductionNL/.github#1304 nothing-to-read list worked: 6 QUESTIONs + needs-ruben, portaliq#5234 in-review; claim kept
 - 2026-12-28T13:42:18Z cc-6 run-end 35m reason:other: state-branch push contention cost ~15 minutes; no ready story fit the time left stories:ConductionNL/.github#1304
 - 2026-12-28T13:53:32Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:03:27Z cc-7 end ConductionNL/decidiq#3497 PHPUnit fix for the test-coverage promotion in #3500; reviewed versioniq#1358 and #1364 (approved); coverage slices versioniq#1366, #1368, #1369; openregister#17549 left to cc-1 (#20600, built in parallel)
+- 2026-12-28T14:03:27Z cc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/decidiq#3497,ConductionNL/openregister#17549,ConductionNL/versioniq#1207
+2026-12-28T14:07:56Z cc-8 end ConductionNL/learniq#3964 learniq#3966 into feature/performance (risky golden test lists its registrars); claim kept
+2026-12-28T14:07:56Z cc-8 end ConductionNL/shillinq#4839 built as shillinq#4936 (daily job saves quarter-end hours alerts, 7 tests); claim kept until merge
+2026-12-28T14:07:56Z cc-8 end ConductionNL/portaliq#5339 closed (#5749 merged); ConductionNL/launchpad#5054 closed (PHPUnit green on #5001)
+2026-12-28T14:07:56Z cc-8 end reviews: approved keepiq#2817, planninq#1904, planninq#1892, planninq#1896, hermiq#2953
+- 2026-12-28T14:07:56Z cc-8 run-end 39m reason:other: review queue empty, coverage slices locked by siblings, stackiq#3432 waits on nextcloud-vue#3744 stories:ConductionNL/learniq#3964,ConductionNL/shillinq#4839,ConductionNL/portaliq#5339,ConductionNL/launchpad#5054
+- 2026-12-28T14:11:25Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
