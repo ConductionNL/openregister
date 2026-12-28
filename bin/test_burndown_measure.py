@@ -49,5 +49,24 @@ class E2eCounts(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.work, "integriq")))
 
 
+class UnitCoverage(unittest.TestCase):
+    def content(self, text):
+        import base64
+        return {"content": base64.b64encode(text.encode()).decode()}
+
+    def test_the_baseline_is_read_as_a_percentage(self):
+        with mock.patch.object(bm, "gh", return_value=self.content("99.26\n")):
+            self.assertEqual(bm.unit_coverage("integriq"), 99.26)
+
+    def test_no_baseline_reports_nothing(self):
+        with mock.patch.object(bm, "gh", return_value=None):
+            self.assertIsNone(bm.unit_coverage("versioniq"))
+
+    def test_a_baseline_that_is_not_a_percentage_reports_nothing(self):
+        for text in ("n/a", "180"):
+            with mock.patch.object(bm, "gh", return_value=self.content(text)):
+                self.assertIsNone(bm.unit_coverage("integriq"), text)
+
+
 if __name__ == "__main__":
     unittest.main()
