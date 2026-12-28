@@ -1315,6 +1315,28 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T04:16:38Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:24:58Z rc-4 end ConductionNL/larpinq#1453,ConductionNL/stackiq#3027 two coverage slices on stackiq (#3430, #3431), one on larpinq (#1595); opened stackiq#3432 (element pickers 404)
 - 2026-12-28T04:24:58Z rc-4 run-end 36m reason:other: ladder reached cleanup streams; own PRs and review queue empty, ready stories built or waiting on open PRs; coverage slices opened, stack left stopped stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/stackiq#3432
+2026-12-28T04:02:23Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:16:53Z rc-6 end ConductionNL/hermiq#2604 slices #2901 (new test), #2904 and #2906 (spec links); 11 PR reviews approved; story hermiq#2902 drafted
+- 2026-12-28T04:21:49Z rc-6 run-end 22m reason:other: ladder worked to the end (reviews 11 approved, 6 coverage slices); later claims lost races, tool refusals slowed pushes stories:ConductionNL/hermiq#2604,ConductionNL/hermiq#2902
+2026-12-28T04:16:38Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:24:58Z rc-4 end ConductionNL/larpinq#1453,ConductionNL/stackiq#3027 two coverage slices on stackiq (#3430, #3431), one on larpinq (#1595); opened stackiq#3432 (element pickers 404)
+- 2026-12-28T04:24:58Z rc-4 run-end 36m reason:other: ladder reached cleanup streams; own PRs and review queue empty, ready stories built or waiting on open PRs; coverage slices opened, stack left stopped stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/stackiq#3432
 2026-12-28T04:28:06Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:33:00Z rc-1 end ConductionNL/.github#1185 burndown refreshed (16/20 green, 322 open changes); reviewed learniq#3864, #3865
+2026-12-28T05:01:29Z rc-1 end ConductionNL/humaniq#1915 PR 1935; ConductionNL/humaniq#1914 PRs 1936-1940; ConductionNL/pipelinq#6323 PRs 6355 6358 6361 (+6356, 6357 test fixes); reviewed learniq#3864 #3865; burndown refreshed
+- 2026-12-28T05:01:29Z rc-1 run-end 38m reason:other: used the time on reviews, the burndown refresh and refactoring slices; ladder still has more baseline slices for the next run stories:ConductionNL/.github#1185,ConductionNL/humaniq#1915,ConductionNL/humaniq#1914,ConductionNL/pipelinq#6323,ConductionNL/versioniq#1327
+2026-12-28T04:35:59Z rc-1 end ConductionNL/humaniq#1915 PR 1935 (phpstan baseline slice); versioniq#1327 closed, versioniq#1207 and planninq#1741 verified covered
+- 2026-12-28T04:35:59Z rc-1 run-end 22m reason:other: reviews done, burndown refreshed, one refactor slice built; no further ready item fit in the remaining context stories:ConductionNL/.github#1185,ConductionNL/humaniq#1915,ConductionNL/versioniq#1327
+2026-12-28T04:40:58Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:34:33Z rc-2 start
+2026-12-28T04:38:13Z rc-2 end ConductionNL/integriq#5633 PR #5647 deletes the GitHub App screen, controllers, routes, services
+- 2026-12-28T04:38:13Z rc-2 run-end 15m reason:other: stopped after one story to report; PR #5647 open stories:ConductionNL/integriq#5633
+- 2026-12-28T04:49:57Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:53:03Z rc-8 end ConductionNL/integriq#5178 7.6 found done (openregister#16639), 7.1 parity PR #5640 (strippenkaart and CRM vs importer output); #5633 e2e for Register app + AppRegistrationTest off the old classes (branch, no PR yet); #5631 on hold, new story #5646 built as PR #5648 (inbound status map in the github-issues flows); coverage slices #5649 #5650 #5651 #5652 (integriq#5159); reviews: learniq#3874 fixed, dossiq#10774 launchpad#4996 thematiq#3980 stackiq#3436 approved
+- 2026-12-28T04:53:03Z rc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/integriq#5178,ConductionNL/integriq#5633,ConductionNL/integriq#5646,ConductionNL/integriq#5159
+2026-12-28T04:54:28Z rc-8 note: after the end line, reviewed and approved ConductionNL/openregister#19856; run used 39m
+2026-12-28T04:56:11Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:01:04Z rc-5 end ConductionNL/portaliq#5722,ConductionNL/dossiq#10777 reviewed and approved; versioniq#1207 and planninq#1742 slices checked, already done
+- 2026-12-28T05:01:04Z rc-5 run-end 38m reason:other: review queue emptied, then the coverage and refactor slices I opened (versioniq#1207, thematiq, launchpad, planninq#1742) were all already on their stream branches; siblings hold integriq and shillinq stories stories:ConductionNL/portaliq#5722,ConductionNL/dossiq#10777
