@@ -44,6 +44,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmUploadImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MigrateImportSourceSnapshotsTest extends TestCase {
 
 	private const BASELINE = ['name' => ['type' => 'string']];
