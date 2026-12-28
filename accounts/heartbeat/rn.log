@@ -917,3 +917,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T10:23:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T10:27:02Z rn-3 end ConductionNL/launchpad#5007 PR launchpad#5049 opened (QUESTION on Koppelingen table), ConductionNL/openregister#20295 PR openregister#20326, planninq#1741 slice PR planninq#1878; reviews: buildiq#2801, hermiq#2928, dossiq#10829, integriq#5631 (changes), integriq#5701, openregister#20325, learniq#3926, humaniq#1985
 - 2026-12-28T10:27:02Z rn-3 run-end 37m reason:other: review queue empty (remaining items claimed by sibling workers), stories built or sliced and PRs up stories:ConductionNL/launchpad#5007,ConductionNL/openregister#20295,ConductionNL/planninq#1741
+2026-12-28T10:37:08Z rn-5 end ConductionNL/openregister#20315 PR openregister#20346; #20297 PR #20328, #20295 PR #20338, #20292 closed as already fixed, #20293 set to draft (class absent on base)
+- 2026-12-28T10:37:08Z rn-5 run-end 35m reason:other: stopped at 35m, the rest of the review queue is claimed or belongs to sibling workers of my account stories:thematiq#4002,openregister#20297,openregister#20295,openregister#20315
+2026-12-28T10:33:56Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:40:01Z rn-5 note openregister#20338 closed as duplicate of TaskFieldReader work; #20295 closed
