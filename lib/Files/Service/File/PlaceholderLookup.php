@@ -34,17 +34,13 @@ final class PlaceholderLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<int, string>                         $skippedValues Entity values never to redact.
-	 * @param array<string, array{id: int, type: string}> $entityRows    The file's entity rows, keyed by value.
-	 * @param PlaceholderIdTranslator                    $translator    Turns an entity id into a scope-local number.
-	 * @param array<string, array<int, string>>          $grounds       The exception grounds of each value, in stored order.
-	 * @param array<string, array{form: string, n?: int}> $maskForms     The mask form per entity type.
+	 * @param PlaceholderStoredRows                       $stored     The file's skipped values, entity rows and grounds.
+	 * @param PlaceholderIdTranslator                     $translator Turns an entity id into a scope-local number.
+	 * @param array<string, array{form: string, n?: int}> $maskForms  The mask form per entity type.
 	 */
 	public function __construct(
-		public readonly array $skippedValues,
-		public readonly array $entityRows,
+		public readonly PlaceholderStoredRows $stored,
 		public readonly PlaceholderIdTranslator $translator,
-		public readonly array $grounds=[],
 		public readonly array $maskForms=[],
 	) {
 	}//end __construct()
@@ -59,7 +55,7 @@ final class PlaceholderLookup {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isSkipped(mixed $text): bool {
-		return in_array($text, $this->skippedValues, true);
+		return in_array($text, $this->stored->skippedValues, true);
 	}//end isSkipped()
 
 	/**
@@ -72,11 +68,11 @@ final class PlaceholderLookup {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rowFor(int|string $text): ?array {
-		if (isset($this->entityRows[$text]) === false) {
+		if (isset($this->stored->entityRows[$text]) === false) {
 			return null;
 		}
 
-		return $this->entityRows[$text];
+		return $this->stored->entityRows[$text];
 	}//end rowFor()
 
 	/**
@@ -89,7 +85,7 @@ final class PlaceholderLookup {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public function groundsFor(int|string $text): array {
-		return ($this->grounds[trim((string) $text)] ?? []);
+		return ($this->stored->grounds[trim((string) $text)] ?? []);
 	}//end groundsFor()
 
 	/**
