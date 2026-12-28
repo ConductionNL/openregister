@@ -224,7 +224,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 		$uuids = self::rowUuids(rows: $rows);
 		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
 		if ($uuids !== []) {
-			$tally = (new AdoptionRollback(organisationMapper: $this->stores->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
+			$tally = (new AdoptionRollback(organisationMapper: $this->stores->organisationMapper, dryRun: $dryRun))->run(uuids: $uuids, output: $output);
 		}
 
 		$output->writeln(
