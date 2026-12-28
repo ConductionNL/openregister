@@ -4,6 +4,6 @@
 - [x] 2. Migration: `openregister_photo_exif` (file_id, etag, exif_metadata, created) with a unique index on file_id; unit test
 - [x] 3. `PhotoExifCache`: read by file id and etag, extract with `exif_read_data` on a miss, strip when `photos.stripGps` is on, store; unit tests for both scenarios
 - [ ] 4. `GET /api/photo-links/{albumId}/photos/{fileId}/exif` with the photo-links access check; controller test and Newman request
-- [ ] 5. The `photos.stripGps` admin setting (default off) in the settings handler
+- [x] 5. The `photos.stripGps` admin setting (default off) in the settings handler
 - [ ] 6. Link both scenarios to their tests
 - [ ] 7. Follow-up story in nextcloud-vue: the lightbox reads the endpoint

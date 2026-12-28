@@ -55,6 +55,13 @@ class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
 
 	/**
+	 * The app config key of the photo GPS switch; PhotoExifCache reads the same key.
+	 *
+	 * @var string
+	 */
+	private const PHOTOS_STRIP_GPS_KEY = 'photos.stripGps';
+
+	/**
 	 * The JSON settings sections and the default of every key in them.
 	 *
 	 * Multitenancy is enabled by default, for proper data isolation.
@@ -225,6 +232,10 @@ class ConfigurationSettingsHandler {
 				) ?? [],
 				// REQ-HSA-011: how long administrative audit rows are kept.
 				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
+			],
+			// Whether GPS is dropped from a photo's cached EXIF; off by default.
+			'photos' => [
+				'stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false),
 			],
 		];
 	}//end operationalSettings()
@@ -441,6 +452,7 @@ class ConfigurationSettingsHandler {
 
 		$this->storePartyCap(party: $data['party'] ?? null);
 		$this->storeFlowSettings(flow: $data['flow'] ?? null);
+		$this->storePhotoSettings(photos: $data['photos'] ?? null);
 		$this->storeAuditSettings(audit: $data['audit'] ?? null);
 		if ($retention !== null) {
 			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $retention);
@@ -452,6 +464,23 @@ class ConfigurationSettingsHandler {
 			}
 		}
 	}//end storeSubmittedSections()
+
+	/**
+	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
+	 *
+	 * @param mixed $photos The submitted photos section; null stores nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function storePhotoSettings($photos): void {
+		if (is_array($photos) === false || array_key_exists('stripGps', $photos) === false) {
+			return;
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, (bool) $photos['stripGps']);
+	}//end storePhotoSettings()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than
