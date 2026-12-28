@@ -149,10 +149,9 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 			return $this->everyComponent(pattern: $pattern, searchProperties: $searchProperties);
 		}
 
-		return $this->source->searchResults(
-			scope: $this->scope,
-			query: new CalendarSearchQuery(pattern: $pattern, options: $options, limit: $limit, offset: $offset)
-		);
+		$page  = new CalendarSearchPage(limit: $limit, offset: $offset);
+		$query = new CalendarSearchQuery(criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options), page: $page);
+		return $this->source->searchResults(scope: $this->scope, query: $query);
 	}//end search()
 
 	/**
@@ -167,7 +166,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	private function everyComponent(string $pattern, array $searchProperties): array {
 		$this->everyResult ??= $this->source->searchResults(
 			scope: $this->scope,
-			query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null)
+			query: new CalendarSearchQuery()
 		);
 		return (new VeventComponents())->components(results: $this->everyResult, searchProperties: $searchProperties, pattern: $pattern);
 	}//end everyComponent()

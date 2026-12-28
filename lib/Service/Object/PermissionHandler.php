@@ -39,8 +39,6 @@ use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
-use OCA\OpenRegister\Service\Rbac\ObjectClassification;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -1120,14 +1118,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		$userId = $this->callerId(userId: $ask->userId);
-		$logger = $this->data->logger;
-		$gate   = new ClassificationReadGate(
-			classification: new ObjectClassification(logger: $logger),
-			clearances: new ClearanceResolver(logger: $logger),
-			logger: $logger
-		);
 
-		return $gate->refusal(
+		return ClassificationReadGate::withLogger(logger: $this->data->logger)->refusal(
 			schema: $ask->schema,
 			object: $ask->object,
 			caller: new ClassificationCaller(

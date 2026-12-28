@@ -132,6 +132,6 @@ final class PartyRecipientsTest extends TestCase {
 	}//end testOnlyAnAddressMarkedUnverifiedIsSaidSo()
 
 	public function testThePortIsBoundInTheProcessesWiring(): void {
-		$this->assertSame(PartyRecipients::class, FlowWiring::BINDINGS[PartyRecipientsInterface::class]);
+		$this->assertSame(PartyRecipients::class, FlowWiring::bindings()[PartyRecipientsInterface::class]);
 	}//end testThePortIsBoundInTheProcessesWiring()
 }//end class

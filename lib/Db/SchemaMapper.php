@@ -2896,7 +2896,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$slug,
 			implode(', ', $unknown)
 		);
-		$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
+		$message .= ' Typo? See AnnotationVocabulary::keys() for the declared keys.';
 		$this->logger->warning($message);
 	}//end warnUnknownAnnotationKeys()
 

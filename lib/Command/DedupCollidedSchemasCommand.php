@@ -156,14 +156,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 * @return array<int, array<string, mixed>> Collision rows.
 	 */
 	private function findCollisions(?string $registerSlug, ?string $schemaId): array {
-		$sql    = self::COLLISIONS_SQL;
-		$params = [];
-		if ($schemaId !== null) {
-			$sql .= ' AND s.id = :sid';
-			$params['sid'] = (int)$schemaId;
-		}
-
-		$sql .= ' ORDER BY s.id, r.id';
+		[$sql, $params] = self::collisionsQuery(schemaId: $schemaId);
 
 		$rows = $this->db->executeQuery($sql, $params)->fetchAll();
 
@@ -174,6 +167,24 @@ class DedupCollidedSchemasCommand extends Command {
 		return self::groupsInvolving(rows: $rows, registerSlug: $registerSlug);
 
 	}//end findCollisions()
+
+	/**
+	 * Build the collision query and its parameters, narrowed to one schema when asked.
+	 *
+	 * @param string|null $schemaId Optional schema id filter.
+	 *
+	 * @return array{0: string, 1: array<string, int>} The SQL and its parameters.
+	 */
+	private static function collisionsQuery(?string $schemaId): array {
+		$sql    = self::COLLISIONS_SQL;
+		$params = [];
+		if ($schemaId !== null) {
+			$sql .= ' AND s.id = :sid';
+			$params['sid'] = (int)$schemaId;
+		}
+
+		return [$sql . ' ORDER BY s.id, r.id', $params];
+	}//end collisionsQuery()
 
 	/**
 	 * Keep whole collision groups that involve the requested register.
@@ -326,7 +337,7 @@ class DedupCollidedSchemasCommand extends Command {
 		}
 
 		$this->db->executeStatement(sprintf('ALTER TABLE *PREFIX*%s RENAME TO %s', $old, $new));
-		$this->restampSchema(table: $new, oldId: $schemaId, newId: $newId);
+		$this->restampSchema(table: $new, ids: ['old' => $schemaId, 'new' => $newId]);
 
 		// A renamed table holds its rows under a new name: the object index no longer says where they live.
 		$this->objectIndex?->markIncomplete(reason: 'table ' . $old . ' renamed to ' . $new);
@@ -342,16 +353,15 @@ class DedupCollidedSchemasCommand extends Command {
 	 * on the larpingapp split — 139 rows sat at `_schema = 21` inside
 	 * `openregister_table_8_5440` until this ran.
 	 *
-	 * @param string $table The renamed table, with its prefix placeholder.
-	 * @param int    $oldId The original schema id.
-	 * @param int    $newId The clone's schema id.
+	 * @param string                     $table The renamed table, with its prefix placeholder.
+	 * @param array{old: int, new: int} $ids   The original schema id and the clone's schema id.
 	 *
 	 * @return void
 	 */
-	private function restampSchema(string $table, int $oldId, int $newId): void {
+	private function restampSchema(string $table, array $ids): void {
 		$this->db->executeStatement(
 			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $table),
-			['new' => (string)$newId, 'old' => (string)$oldId]
+			['new' => (string)$ids['new'], 'old' => (string)$ids['old']]
 		);
 	}//end restampSchema()
 
