@@ -4516,6 +4516,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuthDenialWarning[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkJobOutcomeCsv[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkJobParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkJobsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkJobsDomain[.]php$'

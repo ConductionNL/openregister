@@ -2279,6 +2279,8 @@ components:
       - ".*/lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRedeclareController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php"
       - ".*/lib/Controller/Support/ActionParameters[.]php"
       - ".*/lib/Controller/Support/AuthDenialWarning[.]php"
+      - ".*/lib/Controller/Support/BulkJobOutcomeCsv[.]php"
+      - ".*/lib/Controller/Support/BulkJobParams[.]php"
       - ".*/lib/Controller/Support/BulkJobsControllerServices[.]php"
       - ".*/lib/Controller/Support/BulkJobsDomain[.]php"
       - ".*/lib/Controller/Support/BulkJobsPlatform[.]php"
