@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck;
+use OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWhileDisabledInterface;
@@ -85,8 +86,8 @@ final class FlowTriggerNodeCheckTest extends TestCase {
 		$trigger->expects($this->exactly(2))->method('validateConfig');
 		$check = new FlowTriggerNodeCheck();
 
-		$this->assertSame(['cron' => '* * * * *'], $check->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't', 'config' => ['cron' => '* * * * *']], enabled: true));
-		$this->assertSame([], $check->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => ' t ', 'config' => 'x'], enabled: true));
+		$this->assertSame(['cron' => '* * * * *'], $check->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('t', $trigger), savedBy: null, enabled: true), node: ['type' => 't', 'config' => ['cron' => '* * * * *']]));
+		$this->assertSame([], $check->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('t', $trigger), savedBy: null, enabled: true), node: ['type' => ' t ', 'config' => 'x']));
 	}//end testATriggerNodesAcceptedConfigIsReturned()
 
 	/**
@@ -100,7 +101,7 @@ final class FlowTriggerNodeCheckTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('needs a cron');
-		(new FlowTriggerNodeCheck())->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't'], enabled: true);
+		(new FlowTriggerNodeCheck())->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('t', $trigger), savedBy: null, enabled: true), node: ['type' => 't']);
 	}//end testATriggerNodesRefusalPropagates()
 
 	/**
@@ -113,7 +114,7 @@ final class FlowTriggerNodeCheckTest extends TestCase {
 		$trigger->expects($this->once())->method('validateConfigWhileDisabled')->with(['cron' => '']);
 		$trigger->expects($this->never())->method('validateConfig');
 
-		$this->assertSame(['cron' => ''], (new FlowTriggerNodeCheck())->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't', 'config' => ['cron' => '']], enabled: false));
+		$this->assertSame(['cron' => ''], (new FlowTriggerNodeCheck())->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('t', $trigger), savedBy: null, enabled: false), node: ['type' => 't', 'config' => ['cron' => '']]));
 	}//end testADisabledFlowUsesTheWhileDisabledCheck()
 
 	/**
@@ -126,8 +127,8 @@ final class FlowTriggerNodeCheckTest extends TestCase {
 		$step->expects($this->never())->method('validateConfig');
 		$check = new FlowTriggerNodeCheck();
 
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: ['type' => 's'], enabled: true));
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: ['type' => 'other'], enabled: true));
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: [], enabled: true));
+		$this->assertNull($check->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('s', $step), savedBy: null, enabled: true), node: ['type' => 's']));
+		$this->assertNull($check->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('s', $step), savedBy: null, enabled: true), node: ['type' => 'other']));
+		$this->assertNull($check->checkedConfigOf(run: new FlowTriggerValidationRun(registry: $this->registry('s', $step), savedBy: null, enabled: true), node: []));
 	}//end testNodesThatAreNotResolvableTriggersAreSkipped()
 }//end class
