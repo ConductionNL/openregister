@@ -173,7 +173,13 @@ class MagicBulkUpsertSql {
 	public static function changedPredicate(array $columns, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
 		$parts = [];
 		foreach ($columns as $column) {
-			$parts[] = self::columnChanged(column: $column, isPostgres: $isPostgres, fullTableName: $fullTableName, freezeSlug: $freezeSlug);
+			$frozen = ($column === '_slug' && $freezeSlug === true);
+			if ($isPostgres === true) {
+				$parts[] = self::postgresColumnChanged(column: $column, fullTableName: $fullTableName, frozen: $frozen);
+				continue;
+			}
+
+			$parts[] = self::mysqlColumnChanged(column: $column, frozen: $frozen);
 		}
 
 		if ($parts === []) {
@@ -184,36 +190,45 @@ class MagicBulkUpsertSql {
 	}//end changedPredicate()
 
 	/**
-	 * Whether one column's stored value would change.
+	 * Whether one column's stored value would change, on PostgreSQL: compared as
+	 * text, because a `json` column has no equality operator.
 	 *
 	 * @param string $column        The column name.
-	 * @param bool   $isPostgres    True for `ON CONFLICT`, false for MySQL/MariaDB.
-	 * @param string $fullTableName The table name, qualifying the stored value on PostgreSQL.
-	 * @param bool   $freezeSlug    Whether `_slug` takes frozenSlugClause().
+	 * @param string $fullTableName The table name, qualifying the stored value.
+	 * @param bool   $frozen        Whether the column is a `_slug` that keeps its stored value.
 	 *
 	 * @return string The condition.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whether the slug is frozen is the one fact the condition varies on.
 	 */
-	private static function columnChanged(string $column, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
-		$frozen = ($column === '_slug' && $freezeSlug === true);
-		if ($isPostgres === true) {
-			$stored   = "\"{$fullTableName}\".\"{$column}\"";
-			$incoming = "EXCLUDED.\"{$column}\"";
-			if ($frozen === true) {
-				$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
-			}
-
-			return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
+	private static function postgresColumnChanged(string $column, string $fullTableName, bool $frozen): string {
+		$stored   = "\"{$fullTableName}\".\"{$column}\"";
+		$incoming = "EXCLUDED.\"{$column}\"";
+		if ($frozen === true) {
+			$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
 		}
 
+		return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
+	}//end postgresColumnChanged()
+
+	/**
+	 * Whether one column's stored value would change, on MySQL/MariaDB.
+	 *
+	 * @param string $column The column name.
+	 * @param bool   $frozen Whether the column is a `_slug` that keeps its stored value.
+	 *
+	 * @return string The condition.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whether the slug is frozen is the one fact the condition varies on.
+	 */
+	private static function mysqlColumnChanged(string $column, bool $frozen): string {
 		$incoming = "VALUES(`{$column}`)";
 		if ($frozen === true) {
 			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
 		}
 
 		return "NOT (`{$column}` <=> {$incoming})";
-	}//end columnChanged()
+	}//end mysqlColumnChanged()
 
 	/**
 	 * The `_slug` assignment that keeps a stored slug and only fills an empty one.
