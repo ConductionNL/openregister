@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SurveyResultsController;
+use OCA\OpenRegister\Controller\Support\SurveyCaller;
 use OCA\OpenRegister\Controller\Support\SurveyReadGate;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
@@ -83,7 +84,7 @@ class SurveyResultsControllerTest extends TestCase {
 		$this->controller = new SurveyResultsController(
 			$this->createMock(IRequest::class),
 			$this->results,
-			new SurveyReadGate(results: $this->results, userSession: $this->session, groupManager: $this->groups)
+			new SurveyReadGate(results: $this->results, caller: new SurveyCaller(userSession: $this->session, groupManager: $this->groups))
 		);
 	}//end setUp()
 

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use OCA\OpenRegister\Controller\Support\SurveyCaller;
 use OCA\OpenRegister\Controller\Support\SurveyReadGate;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
  */
 #[CoversClass(SurveyReadGate::class)]
+#[CoversClass(SurveyCaller::class)]
 class SurveyReadGateTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class SurveyReadGateTest extends TestCase {
 		$this->results = $this->createMock(SurveyResults::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->groups  = $this->createMock(IGroupManager::class);
-		$this->gate    = new SurveyReadGate(results: $this->results, userSession: $this->session, groupManager: $this->groups);
+		$this->gate    = new SurveyReadGate(results: $this->results, caller: new SurveyCaller(userSession: $this->session, groupManager: $this->groups));
 	}//end setUp()
 
 	/**

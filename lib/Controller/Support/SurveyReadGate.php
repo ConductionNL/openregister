@@ -28,8 +28,6 @@ use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 
 /**
  * The survey when the signed-in caller is among its readers, else the 401, 404 or 403 to answer.
@@ -41,14 +39,12 @@ class SurveyReadGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param SurveyResults $results      The survey's records and rules.
-	 * @param IUserSession  $userSession  The caller.
-	 * @param IGroupManager $groupManager The caller's groups and the admin check.
+	 * @param SurveyResults $results The survey's records and rules.
+	 * @param SurveyCaller  $caller  The caller's session, groups and admin check.
 	 */
 	public function __construct(
 		private readonly SurveyResults $results,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		private readonly SurveyCaller $caller,
 	) {
 	}//end __construct()
 
@@ -63,7 +59,7 @@ class SurveyReadGate {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function readableSurvey(string $register, string $surveyUuid): array|JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
@@ -73,8 +69,8 @@ class SurveyReadGate {
 			return new JSONResponse(data: ['error' => 'Survey not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$groupIds = $this->groupManager->getUserGroupIds($user);
-		if ($this->results->mayRead(survey: $survey, groupIds: $groupIds, isAdmin: $this->groupManager->isAdmin($user->getUID())) === false) {
+		$groupIds = $this->caller->groupManager->getUserGroupIds($user);
+		if ($this->results->mayRead(survey: $survey, groupIds: $groupIds, isAdmin: $this->caller->groupManager->isAdmin($user->getUID())) === false) {
 			return new JSONResponse(data: ['error' => 'You are not among the readers of this survey'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
