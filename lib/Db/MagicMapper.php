@@ -16279,6 +16279,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The count.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function countBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): int {
 		$query = $this->preparedQuery(search: $search);
 		if ($query === null) {
@@ -16603,6 +16604,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<string, mixed>
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function searchPaginatedBy(MagicPaginatedSearch $search, bool $_rbac=true, bool $_multitenancy=true, ?string $_activeOrgUuid=null): array {
 		$request = $this->paginatedRequest(
 			search: $search,

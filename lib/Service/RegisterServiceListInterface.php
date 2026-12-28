@@ -63,4 +63,18 @@ interface RegisterServiceListInterface {
 		?array $_extend = [],
 		bool $_multitenancy = true,
 	): array;
+
+	/**
+	 * List registers for a typed search: a page, filters and raw search conditions.
+	 *
+	 * @param RegisterSearch $search        The page, filters and raw search conditions.
+	 * @param bool           $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return Register[] The registers.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flag (tenancy), passed by name.
+	 */
+	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array;
 }//end interface

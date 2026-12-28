@@ -76,4 +76,19 @@ interface MagicSearchCountsInterface {
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
 	public function countOrganisationless(array $filters, Schema $schema): int;
+
+	/**
+	 * Count the objects a typed search request matches.
+	 *
+	 * @param MagicSearchRequest $search        The search parameters and the ids and relation to narrow to.
+	 * @param bool               $_rbac         Whether to apply RBAC checks.
+	 * @param bool               $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return int The count.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 */
+	public function countBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): int;
 }//end interface

@@ -184,6 +184,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array {
 		return $this->storage->registerMapper->findListed(
 			listing: new RegisterListing(
