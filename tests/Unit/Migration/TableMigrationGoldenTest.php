@@ -12,6 +12,12 @@ use OCA\OpenRegister\Migration\Version1Date20251102160000;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Migration\Version1Date20260325000003;
+use OCA\OpenRegister\Migration\Version1Date20261114100018;
+use OCA\OpenRegister\Migration\Version1Date20261114100300;
+use OCA\OpenRegister\Migration\Version1Date20261114141600;
+use OCA\OpenRegister\Migration\Version1Date20261114170013;
+use OCA\OpenRegister\Migration\Version1Date20261114180006;
+use OCA\OpenRegister\Migration\Version1Date20261114181600;
 use OCA\OpenRegister\Tests\Support\MigrationShapeRecorderTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +56,12 @@ class TableMigrationGoldenTest extends TestCase {
 				Version1Date20260325000003::class,
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
+			'document moves'                   => [Version1Date20261114100018::class, ['openregister_document_moves']],
+			'custody'                          => [Version1Date20261114100300::class, ['openregister_custody']],
+			'foreign ids'                      => [Version1Date20261114141600::class, ['openregister_foreign_ids']],
+			'flow moments'                     => [Version1Date20261114170013::class, ['openregister_flow_moments']],
+			'upload sessions'                  => [Version1Date20261114180006::class, ['openregister_upload_sessions']],
+			'id scheme runs'                   => [Version1Date20261114181600::class, ['openregister_id_scheme_runs']],
 		];
 	}
 
