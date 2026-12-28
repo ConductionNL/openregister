@@ -631,3 +631,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T20:26:31Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T20:37:21Z cb-5 end ConductionNL/openregister#20970 opened PR #20983 (unlinkNote); integriq#5744 outbound flows pushed at e493e23
 - 2026-12-28T20:37:21Z cb-5 run-end 45m reason:other: all reviews held by siblings, priority PRs need only CI; built integriq#5744 outbound and openregister#20970 stories:ConductionNL/integriq#5744,ConductionNL/openregister#20970
+2026-12-28T20:38:16Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
