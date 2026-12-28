@@ -143,12 +143,24 @@ final class ConfigurationValidator {
 			return $this->afterRefusal(key: $key, value: $value, refusal: $e);
 		}
 
-		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: (string)$key) === true) {
-			$this->dropped[] = (string)$key;
-		}
+		$this->noteUnknownAnnotation(key: (string)$key, accepted: $accepted);
 
 		return $accepted;
 	}//end keptValues()
+
+	/**
+	 * Record an annotation key the vocabulary does not know and that kept no value, so SchemaMapper can warn.
+	 *
+	 * @param string $key      Configuration key.
+	 * @param array  $accepted The values the key keeps.
+	 *
+	 * @return void
+	 */
+	private function noteUnknownAnnotation(string $key, array $accepted): void {
+		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: $key) === true) {
+			$this->dropped[] = $key;
+		}
+	}//end noteUnknownAnnotation()
 
 	/**
 	 * Refuse a database source whose query is not a single read (design D-1).
@@ -293,21 +305,33 @@ final class ConfigurationValidator {
 	private function keptOnRefusal(int|string $key, mixed $value): array {
 		// An unreadable `draftLifetimeDays` is kept as `false` (drafts kept):
 		// dropping it would turn a typing error into "remove after 30 days".
-		$kept = [];
 		if ($key === 'draftLifetimeDays') {
-			$kept = [false];
+			return [false];
 		}
 
-		// A `linkedTypes` list keeps its known ids: one id whose app is not
-		// installed must not take the registered ones with it. The key is
-		// still recorded so the import warns about the id it left out.
 		if ($key === 'linkedTypes' && is_array($value) === true) {
-			$known = (new LinkedTypesRule())->knownLinkedTypes(value: $value);
-			if ($known !== []) {
-				$kept = [$known];
-			}
+			return $this->knownLinkedTypesKept(value: $value);
 		}
 
-		return $kept;
+		return [];
 	}//end keptOnRefusal()
+
+	/**
+	 * The known ids a refused `linkedTypes` list keeps, as a list of zero or one value.
+	 *
+	 * One id whose app is not installed must not take the registered ones with
+	 * it. The key is still recorded so the import warns about the id it left out.
+	 *
+	 * @param array $value The refused `linkedTypes` list.
+	 *
+	 * @return list<mixed> The known ids as one value, or none.
+	 */
+	private function knownLinkedTypesKept(array $value): array {
+		$known = (new LinkedTypesRule())->knownLinkedTypes(value: $value);
+		if ($known === []) {
+			return [];
+		}
+
+		return [$known];
+	}//end knownLinkedTypesKept()
 }//end class
