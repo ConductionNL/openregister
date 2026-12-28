@@ -93,6 +93,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the agent invokes that tool
 - **THEN** the system MUST let OpenRegister RBAC deny the invocation at invoke time
 - **AND** the annotation MUST NOT be used to grant access the RBAC layer would refuse
+- @e2e exclude tool invocation with no screen of its own; asserted by phpunit:Service\Mcp\McpReadOnlyHintAuthorizationTest::testAReadOnlyHintDoesNotGrantWhatRbacRefusesAtInvokeTime (a tool declaring readOnlyHint and scope read is still invoked, its RBAC refusal comes back as an error on both callTool and invokeTool) and Service\Capability\ToolHintClassifierTest::testClassifiesTheTool
 
 #### Scenario: A declared hint overrides a conflicting verb suffix
 
