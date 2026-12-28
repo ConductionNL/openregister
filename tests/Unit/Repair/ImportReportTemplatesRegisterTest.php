@@ -58,7 +58,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 						return true;
 					}
 				),
-				$this->equalTo('1.2.0'),
+				$this->equalTo('1.3.0'),
 				$this->equalTo(false)
 			));
 		$output->expects($this->once())->method('info')->with($this->stringContains('Report-templates register imported'));
