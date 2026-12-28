@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
+use OCA\OpenRegister\Service\RedactionPolicy\ProfileGrounds;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
@@ -192,6 +193,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private readonly ?DetectionPolicyInterface $policy;
 
 	/**
+	 * The chosen profile's grounds, or null for none.
+	 *
+	 * @var ProfileGrounds|null
+	 */
+	private readonly ?ProfileGrounds $grounds;
+
+	/**
 	 * The register of officials a person's capacity is read from (REQ-DKP-001).
 	 *
 	 * @var OfficialsDirectory|null
@@ -251,6 +259,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$this->fileSettings    = $rules->fileSettings;
 		$this->patternSets     = $rules->patternSets;
 		$this->policy          = $rules->policy;
+		$this->grounds         = $rules->grounds;
 		$this->officials       = $rules->people->officials;
 		$this->personRegisters = $rules->people->personRegisters;
 		$this->wireAnalyzeCollaborators();
@@ -578,12 +587,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return $detectedEntities;
 		}
 
-		return $this->policy->apply(
-			detected: $detectedEntities,
-			text: $text,
-			requestRef: self::requestRef(options: $options),
-			policyContext: self::policyContext(options: $options)
-		);
+		$applied = $this->policy->apply(detected: $detectedEntities, text: $text, requestRef: self::requestRef(options: $options));
+		if ($this->grounds === null) {
+			return $applied;
+		}
+
+		return $this->grounds->fill(detected: $applied, policyContext: self::policyContext(options: $options));
 	}//end applyPolicy()
 
 	/**
