@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices;
@@ -150,7 +151,7 @@ final class NotificationPreferenceResolveGoldenTest extends TestCase {
 
 		$keys = new NotificationPreferenceService(
 			config: $this->createMock(IConfig::class),
-			schemaMapper: $this->createMock(SchemaMapper::class),
+			schemas: new ReadableNotificationSchemas(schemaMapper: $this->createMock(SchemaMapper::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 		$store = [];
@@ -192,7 +193,7 @@ final class NotificationPreferenceResolveGoldenTest extends TestCase {
 
 		$service = new NotificationPreferenceService(
 			config: $config,
-			schemaMapper: $this->createMock(SchemaMapper::class),
+			schemas: new ReadableNotificationSchemas(schemaMapper: $this->createMock(SchemaMapper::class)),
 			logger: $this->createMock(LoggerInterface::class),
 			userGroups: new UserGroupServices(groupManager: $groupManager, userManager: $userManager)
 		);

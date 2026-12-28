@@ -47,8 +47,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
@@ -186,17 +184,15 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * Constructor.
 	 *
 	 * @param IConfig $config Nextcloud config for per-user values.
-	 * @param SchemaMapperInterface $schemaMapper Mapper used to enumerate accessible schemas.
+	 * @param ReadableNotificationSchemas $schemas The schemas a reader's notifications come from.
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param UserGroupServices|null $userGroups The user and group resolvers; null leaves the group layer empty.
-	 * @param ActiveOrganisationReaderInterface|null $organisations The reader's memberships; null lists the active organisation's schemas only.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
-		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly ReadableNotificationSchemas $schemas,
 		private readonly LoggerInterface $logger,
 		private readonly ?UserGroupServices $userGroups = null,
-		private readonly ?ActiveOrganisationReaderInterface $organisations = null,
 	) {
 	}//end __construct()
 
@@ -758,52 +754,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	}//end outranks()
 
 	/**
-	 * The schemas the reader's other organisations hold, beyond the active one's.
-	 *
-	 * An app's schemas belong to the organisation that imported them, so a
-	 * reader acting in another of their organisations would otherwise see an
-	 * empty list. Only organisations the reader is a member of count (and rows
-	 * held by no organisation); never another organisation's rows.
-	 *
-	 * @return array<int, Schema> The extra schemas.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function memberOrganisationSchemas(): array {
-		if ($this->organisations === null) {
-			return [];
-		}
-
-		$members = array_fill_keys($this->organisations->memberOrganisationUuids(), true);
-		if ($members === []) {
-			return [];
-		}
-
-		return $this->schemasOwnedBy(members: $members);
-	}//end memberOrganisationSchemas()
-
-	/**
-	 * Every schema, across tenants, that has no organisation or belongs to one of these.
-	 *
-	 * @param array<string, true> $members The member organisation uuids, as keys.
-	 *
-	 * @return array<int, Schema>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function schemasOwnedBy(array $members): array {
-		$extra = [];
-		foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
-			$organisation = trim((string)($schema->getOrganisation() ?? ''));
-			if ($organisation === '' || isset($members[$organisation]) === true) {
-				$extra[] = $schema;
-			}
-		}
-
-		return $extra;
-	}//end schemasOwnedBy()
-
-	/**
 	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
 	 *
 	 * @param Schema $schema The schema.
@@ -880,13 +830,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 */
 	private function readableSchemas(): ?array {
 		try {
-			$schemas   = $this->schemaMapper->findAll();
-			$activeIds = [];
-			foreach ($schemas as $schema) {
-				$activeIds[(int)$schema->getId()] = true;
-			}
-
-			return ['schemas' => array_merge($schemas, $this->memberOrganisationSchemas()), 'activeIds' => $activeIds];
+			return $this->schemas->read();
 		} catch (\Throwable $e) {
 			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
 			return null;
