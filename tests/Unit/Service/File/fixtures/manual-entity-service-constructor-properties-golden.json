@@ -2,8 +2,6 @@
     "chunkMapper": "chunkMapper",
     "db": "db",
     "entityOrganisation": "entityOrganisation",
-    "entityRelationMapper": "entityRelationMapper",
     "logger": "logger",
-    "matcher": "matcher",
-    "personCapacity": "personCapacity"
+    "matcher": "matcher"
 }
