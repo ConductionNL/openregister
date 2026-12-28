@@ -74,14 +74,14 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 		$tableName = $prefix . 'openregister_objects';
 
 		if (str_contains(get_class($platform), 'PostgreSQL') === true) {
-			$this->createPostgreSqlIndex(connection: $this->connection, tableName: $tableName, output: $output);
+			$this->createPostgreSqlIndex(tableName: $tableName, output: $output);
 			return;
 		}
 
 		if (str_contains(get_class($platform), 'MariaDb') === true
 			|| str_contains(get_class($platform), 'MySQL') === true
 		) {
-			$this->createMariaDbIndexes(connection: $this->connection, tableName: $tableName, output: $output);
+			$this->createMariaDbIndexes(tableName: $tableName, output: $output);
 			return;
 		}
 
@@ -91,14 +91,14 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	/**
 	 * Create a GIN index on PostgreSQL using jsonb cast.
 	 *
-	 * @param IDBConnection $connection Database connection
 	 * @param string $tableName Full table name with prefix
 	 * @param IOutput $output Migration output
 	 *
 	 * @return void
 	 */
-	private function createPostgreSqlIndex(IDBConnection $connection, string $tableName, IOutput $output): void {
-		$indexName = 'idx_or_objects_retention_gin';
+	private function createPostgreSqlIndex(string $tableName, IOutput $output): void {
+		$connection = $this->connection;
+		$indexName  = 'idx_or_objects_retention_gin';
 
 		$result = $connection->executeQuery(
 			'SELECT 1 FROM pg_indexes WHERE indexname = :idx',
@@ -125,13 +125,13 @@ class Version1Date20260322120000 extends SimpleMigrationStep {
 	 * MariaDB does not support GIN indexes, so we extract the most-queried
 	 * retention fields into virtual columns and index those instead.
 	 *
-	 * @param IDBConnection $connection Database connection
 	 * @param string $tableName Full table name with prefix
 	 * @param IOutput $output Migration output
 	 *
 	 * @return void
 	 */
-	private function createMariaDbIndexes(IDBConnection $connection, string $tableName, IOutput $output): void {
+	private function createMariaDbIndexes(string $tableName, IOutput $output): void {
+		$connection = $this->connection;
 		$columns = [
 			'retention_nominatie' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefnominatie'))",
 			'retention_status' => "JSON_UNQUOTE(JSON_EXTRACT(retention, '$.archiefstatus'))",
