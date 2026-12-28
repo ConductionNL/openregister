@@ -1241,3 +1241,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T08:40:57Z bb-4 run-end 37m reason:other: review queue emptied, then promotion fixes and gate-122 slices; the next worker takes the next unnamed slice stories:ConductionNL/humaniq#1978,ConductionNL/larpinq#1616,ConductionNL/stackiq#3463,ConductionNL/launchpad#5020
 2026-12-28T08:43:49Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:56:41Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:03:04Z bb-3 end ConductionNL/openregister#17371 resolved the conflict with main (baseline regenerated), pushed d0bd6518
+- 2026-12-28T09:03:04Z bb-3 run-end 14m reason:other: stopped early after one conflict fix, run not extended to 45m stories:ConductionNL/openregister#17371
