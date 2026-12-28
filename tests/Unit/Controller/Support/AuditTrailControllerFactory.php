@@ -48,6 +48,7 @@ final class AuditTrailControllerFactory {
 		?\OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker $revealMasker = null,
 		?\Psr\Log\LoggerInterface $logger = null,
 		?\OCA\OpenRegister\Service\Audit\AuditorGroup $auditorGroup = null,
+		?\OCA\OpenRegister\Service\Audit\AuditArchiveStore $archive = null,
 	): array {
 		return [
 			$request,
@@ -65,6 +66,7 @@ final class AuditTrailControllerFactory {
 				readers: new \OCA\OpenRegister\Controller\Support\AuditTrailReaders(
 					historyForReaders: $historyForReaders,
 					revealMasker: $revealMasker,
+					archive: $archive,
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\AuditTrailPlatform(
 					userSession: $userSession,

@@ -1649,6 +1649,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // Audit Trails — specific routes MUST come before parameterized {id} routes.
         ['name' => 'auditTrail#objects', 'url' => '/api/objects/{register}/{schema}/{id}/audit-trails', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'auditTrail#index', 'url' => '/api/audit-trails', 'verb' => 'GET'],
+        ['name' => 'auditTrail#archive', 'url' => '/api/audit-trails/archive', 'verb' => 'GET'],
         // The scoped sibling of index(). Open to any signed-in user and narrower
         // on purpose: only the entries of objects the caller may read, and
         // without the session/request/ip columns. Declared ABOVE `show`, whose

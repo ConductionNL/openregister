@@ -122,4 +122,47 @@ class AuditArchiveStore {
 			throw $failure;
 		}
 	}//end move()
+
+	/**
+	 * One page of archived rows, newest first by id, read after a cursor.
+	 *
+	 * @param array<string, string|int> $filters The filters: register, schema, object_uuid, action, user.
+	 * @param int                       $limit   The most rows in the page.
+	 * @param int                       $cursor  Only rows with a lower id; 0 starts at the newest.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, limit: int, cursor: int, nextCursor: int|null}
+	 */
+	public function archivePage(array $filters, int $limit, int $cursor): array {
+		$limit = max(1, min($limit, 500));
+		$qb    = $this->db->getQueryBuilder();
+		$qb->select('*')->from(self::ARCHIVE)->orderBy('id', 'DESC')->setMaxResults($limit + 1);
+		if ($cursor > 0) {
+			$qb->andWhere($qb->expr()->lt('id', $qb->createNamedParameter($cursor, IQueryBuilder::PARAM_INT)));
+		}
+
+		foreach (['register', 'schema'] as $numeric) {
+			if (isset($filters[$numeric]) === true && $filters[$numeric] !== '') {
+				$qb->andWhere($qb->expr()->eq($numeric, $qb->createNamedParameter((int)$filters[$numeric], IQueryBuilder::PARAM_INT)));
+			}
+		}
+
+		foreach (['object_uuid', 'action', 'user'] as $text) {
+			if (isset($filters[$text]) === true && $filters[$text] !== '') {
+				$qb->andWhere($qb->expr()->eq($text, $qb->createNamedParameter((string)$filters[$text])));
+			}
+		}
+
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		$next = null;
+		if (count($rows) > $limit) {
+			$rows = array_slice($rows, 0, $limit);
+			$last = end($rows);
+			$next = (int)$last['id'];
+		}
+
+		return ['results' => $rows, 'limit' => $limit, 'cursor' => $cursor, 'nextCursor' => $next];
+	}//end archivePage()
 }//end class

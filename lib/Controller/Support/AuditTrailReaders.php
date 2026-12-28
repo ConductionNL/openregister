@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Audit\AuditArchiveStore;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReadersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 
@@ -42,6 +43,7 @@ final class AuditTrailReaders {
 	public function __construct(
 		public readonly ObjectHistoryForReadersInterface $historyForReaders,
 		public readonly ?ExplicitRevealTrailMaskerInterface $revealMasker = null,
+		public readonly ?AuditArchiveStore $archive = null,
 	) {
 	}//end __construct()
 }//end class
