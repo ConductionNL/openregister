@@ -902,3 +902,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T08:42:17Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:45:23Z rc-3 run-end 10m reason:error: the commit, push and PR for integriq#5683 were refused by the tool permission check twice, not retried stories:ConductionNL/integriq#5683
+2026-12-28T09:35:02Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:41:44Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:45:08Z rc-3 end ConductionNL/openregister#17529 re-ran cancelled deploy check; approval review blocked by the session's auto mode safety check, not posted
+- 2026-12-28T09:45:08Z rc-3 run-end 12m reason:error: auto mode refused the review approval on openregister#17529 stories:none
