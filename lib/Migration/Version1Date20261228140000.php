@@ -70,6 +70,8 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	 * @param Table $archive The new, empty archive table.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Type::lookupName is DBAL's way to name a column's type
 	 */
 	public static function mirror(Table $source, Table $archive): void {
 		foreach ($source->getColumns() as $column) {
