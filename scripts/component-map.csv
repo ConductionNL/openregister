@@ -7180,6 +7180,7 @@ Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,N
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
 BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Db/MagicMapper/MagicSearchTables.php,,Db,,,,,Core
 Db/TenantedTable.php,,Db,,,,,Integrations
