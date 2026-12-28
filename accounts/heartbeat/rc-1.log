@@ -267,3 +267,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T17:52:32Z rc-1 review portaliq#5719 portaliq#5681 portaliq#5769 portaliq#5758 portaliq#5756 keepiq#2829 filinq#3387 integriq#5742 integriq#5741 openregister#20804 openregister#20806 learniq#3990 pipelinq#6363 hermiq#2911(CHANGES) dossiq#10879(CHANGES); closed portaliq#5596
 - 2026-12-28T17:57:12Z rc-1 end ConductionNL/stackiq#3284 PRs stackiq#3495 and #3496 open (gate 122 units, risky UsesClass); claim kept
 - 2026-12-28T17:57:12Z rc-1 run-end 38m reason:other: time used; 14 PRs reviewed, one story slice pushed stories:ConductionNL/stackiq#3284
+2026-12-28T20:28:19Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:52:19Z rc-1 end ConductionNL/stackiq#3132 PR stackiq#3503 up (stale test name in the spec); reviewed and approved openregister#20971, openregister#20984, learniq#4004, buildiq#2829, portaliq#5777, keepiq#2847
+- 2026-12-28T20:52:19Z rc-1 run-end 28m reason:other: review queue and ready stories were taken by siblings at every claim, remaining ready stories are Opus-sized or need a full PHP toolchain; stories:ConductionNL/stackiq#3132
