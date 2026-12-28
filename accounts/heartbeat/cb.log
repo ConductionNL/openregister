@@ -607,3 +607,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T18:49:47Z cb-1 end ConductionNL/pipelinq#6310 PR #6413 opened, spec aligned with code, test added
 - 2026-12-28T18:49:47Z cb-1 run-end 22m reason:other: one story done, run stopped early by me; own/priority PRs held by siblings, review queue only held same-account PRs stories:ConductionNL/pipelinq#6310
 2026-12-28T18:52:34Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:59:02Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:06:50Z cb-8 end ConductionNL/keepiq#2835,#2834,#2833,#2836 learniq#3995,#3997 pipelinq#6409,#6410,#6411 openregister#20860,#20856 stackiq#3498 reviews (8 approve, 2 fixed, 1 changes); pipelinq#6416 coverage slice of #5603; stackiq#3462 waits on merge round
+- 2026-12-28T19:06:50Z cb-8 run-end 39m reason:other: review queue empty, remaining assigned stories blocked or waiting on the merge round, next scenario slice not honestly coverable in the minutes left stories:ConductionNL/stackiq#3462,ConductionNL/pipelinq#5603
+2026-12-28T19:05:51Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
