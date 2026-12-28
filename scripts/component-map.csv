@@ -5607,6 +5607,7 @@ Listener/PersonalTokenGrantRevokedListener.php,,Listener,Access,Access/Listener/
 Service/Rbac/TokenGrantRenewals.php,,Service,Access,Access/Service/Rbac/TokenGrantRenewals.php,0,,Integrations
 Service/Rbac/TokenGrantPreview.php,,Service,Access,Access/Service/Rbac/TokenGrantPreview.php,0,,Core
 Search/FileHitSearch.php,,Search,,,,,Search
+Search/FileHitQuery.php,,Search,,,,,Search
 Kernel/Contracts/FileOwnerLookupInterface.php,,Kernel,,,,,Kernel
 Service/Import/RecordImport/FailedRowExport.php,,Service,,,,,Core
 Service/Import/RecordImport/ImportProgress.php,,Service,,,,,Core
