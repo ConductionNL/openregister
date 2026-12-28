@@ -53,8 +53,7 @@ final class TransferControllerFactory {
 				retention: $retention,
 				transferRun: $transferRun,
 			),
-			$userSession,
-			$groupManager,
+			new \OCA\OpenRegister\Controller\Support\TransferArchivist(userSession: $userSession, groupManager: $groupManager),
 		];
 	}
 

@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
+use OCA\OpenRegister\Controller\Support\TransferArchivist;
 use OCA\OpenRegister\Controller\Support\TransferControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
@@ -42,9 +43,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Controller for e-Depot transfer operations.
@@ -60,7 +59,7 @@ class TransferController extends Controller {
 	/**
 	 * The group whose members may approve a transfer list.
 	 */
-	public const ARCHIVIST_GROUP = 'archivaris';
+	public const ARCHIVIST_GROUP = TransferArchivist::GROUP;
 
 	/**
 	 * The audit action of an approved transfer list.
@@ -79,14 +78,12 @@ class TransferController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param TransferControllerServices $services The transfer controller services.
-	 * @param IUserSession $userSession Names the archivist who decided.
-	 * @param IGroupManager|null $groupManager Tells an archivist or administrator from other users.
+	 * @param TransferArchivist $archivist Names the caller, and tells an archivist or administrator from other users.
 	 */
 	public function __construct(
 		IRequest $request,
 		TransferControllerServices $services,
-		private readonly IUserSession $userSession,
-		private readonly ?IGroupManager $groupManager=null,
+		private readonly TransferArchivist $archivist,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
@@ -210,13 +207,12 @@ class TransferController extends Controller {
 	 * @return JSONResponse|null The 401 or 403, or null when the caller may approve.
 	 */
 	private function refuseNonArchivist(): ?JSONResponse {
-		$uid = $this->userSession->getUser()?->getUID();
+		$uid = $this->archivist->uid();
 		if ($uid === null) {
 			return new JSONResponse(data: ['error' => 'Not signed in'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$groups = $this->groupManager;
-		if ($groups !== null && ($groups->isInGroup($uid, self::ARCHIVIST_GROUP) === true || $groups->isAdmin($uid) === true)) {
+		if ($this->archivist->mayApprove(uid: $uid) === true) {
 			return null;
 		}
 
@@ -308,7 +304,7 @@ class TransferController extends Controller {
 			return $this->notFound(id: $id);
 		}
 
-		$decision['archivist'] = (string)($this->userSession->getUser()?->getUID() ?? '');
+		$decision['archivist'] = (string)($this->archivist->uid() ?? '');
 
 		try {
 			return new JSONResponse(data: $this->applyDecision(list: $list, decision: $decision));
