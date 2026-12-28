@@ -245,13 +245,14 @@ class GitHubHandlerSearchGoldenTest extends TestCase {
 			);
 		}
 
-		$handler = (new GitHubHandlerFactory())->build(
+		$handler = (new GitHubHandlerFactory(
 			client: $client,
 			appConfig: $appConfig,
 			config: $this->createMock(IConfig::class),
-			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
 			logger: $logger
+		))->build(
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		try {

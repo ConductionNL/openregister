@@ -92,13 +92,14 @@ class GitHubIssueSubmissionScenarioTest extends TestCase {
 			}
 		);
 
-		$handler = (new GitHubHandlerFactory())->build(
+		$handler = (new GitHubHandlerFactory(
 			client: $client,
 			appConfig: $appConfig,
 			config: $config,
-			cacheFactory: $cacheFactory,
-			attributionFormatter: $attribution,
 			logger: $logger
+		))->build(
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 
 		return $handler->createIssue(

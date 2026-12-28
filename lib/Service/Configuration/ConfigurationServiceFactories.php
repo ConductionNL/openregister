@@ -320,13 +320,16 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return (new GitHubHandlerFactory())->build(
-			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
-			appConfig: $container->get('OCP\IAppConfig'),
-			config: $container->get('OCP\IConfig'),
-			cacheFactory: $container->get('OCP\ICacheFactory'),
-			attributionFormatter: $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
+		$appConfig    = $container->get('OCP\IAppConfig');
+		$config       = $container->get('OCP\IConfig');
+		$cacheFactory = $container->get('OCP\ICacheFactory');
+		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
+		$logger       = $container->get('Psr\Log\LoggerInterface');
+
+		return (new GitHubHandlerFactory(client: $client, appConfig: $appConfig, config: $config, logger: $logger))->build(
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 	}//end buildGitHubHandler()
 

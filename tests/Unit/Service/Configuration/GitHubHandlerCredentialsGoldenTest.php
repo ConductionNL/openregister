@@ -170,13 +170,14 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = (new GitHubHandlerFactory())->build(
+		$handler = (new GitHubHandlerFactory(
 			client: $client,
 			appConfig: $this->appConfig(token: $appToken),
 			config: $this->config(token: $userToken),
-			cacheFactory: $this->cacheFactory(),
-			attributionFormatter: $this->attribution(),
 			logger: $this->logger()
+		))->build(
+			cacheFactory: $this->cacheFactory(),
+			attributionFormatter: $this->attribution()
 		);
 
 		try {

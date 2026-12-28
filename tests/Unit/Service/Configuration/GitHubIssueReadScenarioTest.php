@@ -97,13 +97,14 @@ class GitHubIssueReadScenarioTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = (new GitHubHandlerFactory())->build(
+		$handler = (new GitHubHandlerFactory(
 			client: $client,
 			appConfig: $appConfig,
 			config: $this->createMock(IConfig::class),
-			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
 			logger: $this->createMock(LoggerInterface::class)
+		))->build(
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		return $handler->listIssues(selection: new GitHubIssueSelection(owner: 'ConductionNL', repo: 'openregister', perPage: $perPage, labels: $labels));
