@@ -80,7 +80,18 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$table = $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails');
+		$this->createIndex(table: $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails'), output: $output);
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create the partial index on the audit trail; a failure is a warning, not an error.
+	 *
+	 * @param string  $table  The audit trail table's full name.
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function createIndex(string $table, IOutput $output): void {
 		try {
 			$this->connection->executeStatement(
 				'CREATE INDEX IF NOT EXISTS ' . self::INDEX . ' ON ' . $table . ' (id) WHERE hash IS NULL'
@@ -91,5 +102,5 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 		}
 
 		$output->info('Created ' . self::INDEX . ' (or it was already present).');
-	}//end afterTargetedSchemaChange()
+	}//end createIndex()
 }//end class
