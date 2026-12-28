@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
-use Exception;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\AppFramework\Controller;
@@ -71,6 +71,7 @@ class ExportRunsController extends Controller {
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param ExportRightService $rights      Decides whether the caller sees every run.
+	 * @param DateTimeNormalizerInterface $dates Parses the period bounds.
 	 */
 	public function __construct(
 		string $appName,
@@ -78,6 +79,7 @@ class ExportRunsController extends Controller {
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
 		private readonly ExportRightService $rights,
+		private readonly DateTimeNormalizerInterface $dates,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -161,13 +163,7 @@ class ExportRunsController extends Controller {
 	 * @return bool True when it parses
 	 */
 	private function isDate(string $value): bool {
-		try {
-			new DateTime($value);
-		} catch (Exception) {
-			return false;
-		}
-
-		return true;
+		return $this->dates->normalize(value: $value) !== null;
 	}//end isDate()
 
 	/**
@@ -204,7 +200,10 @@ class ExportRunsController extends Controller {
 		$period = [];
 		foreach (self::PERIOD_KEYS as $key) {
 			if (isset($filters[$key]) === true) {
-				$period[$key] = new DateTime($filters[$key]);
+				$bound = $this->dates->normalize(value: $filters[$key]);
+				if ($bound !== null) {
+					$period[$key] = DateTime::createFromImmutable($bound);
+				}
 			}
 		}
 

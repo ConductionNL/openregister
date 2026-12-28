@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ExportRunsController;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Db\ExportRun;
@@ -36,6 +37,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ExportRunsController
@@ -75,7 +77,7 @@ class ExportRunsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ExportRunsController('openregister', $request, $this->runs, $session, $this->rights);
+		return new ExportRunsController('openregister', $request, $this->runs, $session, $this->rights, new DateTimeNormalizer($this->createMock(LoggerInterface::class)));
 	}//end controller()
 
 	/**

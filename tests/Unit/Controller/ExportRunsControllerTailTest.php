@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ExportRunsController;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\Files\File;
@@ -28,10 +29,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(ExportRunsController::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(DateTimeNormalizer::class)]
 final class ExportRunsControllerTailTest extends TestCase {
 
 	public function testAnExportFileThatCannotBeOpenedIsGoneAndNotCounted(): void {
@@ -46,7 +49,7 @@ final class ExportRunsControllerTailTest extends TestCase {
 		$runs->method('openForDownload')->willReturn(['status' => 200, 'file' => $file]);
 		$runs->expects($this->never())->method('countDownload');
 
-		$controller = new ExportRunsController('openregister', $this->createMock(IRequest::class), $runs, $session, $this->createMock(ExportRightService::class));
+		$controller = new ExportRunsController('openregister', $this->createMock(IRequest::class), $runs, $session, $this->createMock(ExportRightService::class), new DateTimeNormalizer($this->createMock(LoggerInterface::class)));
 
 		$response = $controller->download(uuid: 'run-1');
 
