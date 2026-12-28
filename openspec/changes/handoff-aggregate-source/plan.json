@@ -1,0 +1,16 @@
+{
+  "change": "handoff-aggregate-source",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17450,
+  "feature_branch": "feature/17450/handoff-aggregate-source",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "Design the aggregate source in the x-openregister-handoff dialect", "status": "done" },
+    { "id": 2, "title": "Build the aggregate source next to HandoffSourceRef, leaving single-object handoffs untouched", "status": "todo" },
+    { "id": 3, "title": "Write back the delivery status per member", "status": "todo" },
+    { "id": 4, "title": "Unit tests for the four scenarios", "status": "todo" },
+    { "id": 5, "title": "Note in the PR that Pipelinq can drop its local time-entry batching service", "status": "todo" }
+  ]
+}
