@@ -81,18 +81,12 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 		 * @var ISchemaWrapper $schema
 		 */
 
-		$schema = $schemaClosure();
-		$changed = in_array(
-			true,
-			[
-				$this->extendPreviews(schema: $schema),
-				$schema->hasTable(self::ROWS) === true
-					&& $this->addMissingColumns(table: $schema->getTable(self::ROWS), columns: self::ROW_COLUMNS) === true,
-			],
-			true
-		);
+		$schema   = $schemaClosure();
+		$previews = $this->extendPreviews(schema: $schema);
+		$rows     = $schema->hasTable(self::ROWS) === true
+			&& $this->addMissingColumns(table: $schema->getTable(self::ROWS), columns: self::ROW_COLUMNS) === true;
 
-		if ($changed === true) {
+		if ($previews === true || $rows === true) {
 			$output->info('Added the import run lineage, prune mark, submitted row and row outcome columns');
 		}
 
@@ -112,13 +106,7 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 		}
 
 		$table   = $schema->getTable(self::PREVIEWS);
-		$changed = false;
-		if ($table->hasColumn('cause_run') === false) {
-			$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
-			$changed = true;
-		}
-
+		$changed = $this->addCauseRun(table: $table);
 		if ($table->hasColumn('rows_pruned_at') === false) {
 			$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
 			$changed = true;
@@ -126,6 +114,23 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 
 		return $changed;
 	}//end extendPreviews()
+
+	/**
+	 * Add the run that caused a preview, with its index, when it is missing.
+	 *
+	 * @param object $table The previews table (ITable or Doctrine Table).
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addCauseRun(object $table): bool {
+		if ($table->hasColumn('cause_run') === true) {
+			return false;
+		}
+
+		$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
+		$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
+		return true;
+	}//end addCauseRun()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.
