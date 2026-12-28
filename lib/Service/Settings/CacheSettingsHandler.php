@@ -53,62 +53,6 @@ use RuntimeException;
 class CacheSettingsHandler {
 
 	/**
-	 * The cache services each clear type empties, in clearing order.
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	private const CLEAR_TARGETS = [
-		'all' => ['object', 'schema', 'facet', 'distributed', 'names'],
-		'object' => ['object'],
-		'schema' => ['schema'],
-		'facet' => ['facet'],
-		'distributed' => ['distributed'],
-		'names' => ['names'],
-	];
-
-	/**
-	 * The object cache service block: output field => [stats key, default].
-	 *
-	 * @var array<string, array{0: string, 1: int}>
-	 */
-	private const SERVICE_FIELDS = [
-		'entries' => ['entries', 0],
-		'hits' => ['hits', 0],
-		'requests' => ['requests', 0],
-		'memoryUsage' => ['memoryUsage', 0],
-	];
-
-	/**
-	 * The names cache block: output field => [stats key, default].
-	 *
-	 * @var array<string, array{0: string, 1: int|float}>
-	 */
-	private const NAME_FIELDS = [
-		'cache_size' => ['name_cache_size', 0],
-		'hit_rate' => ['name_hit_rate', 0.0],
-		'hits' => ['name_hits', 0],
-		'misses' => ['name_misses', 0],
-		'warmups' => ['name_warmups', 0],
-	];
-
-	/**
-	 * The object cache statistics used when the object cache cannot be read.
-	 *
-	 * @var array<string, int|float>
-	 */
-	private const EMPTY_OBJECT_STATS = [
-		'entries' => 0,
-		'hits' => 0,
-		'requests' => 0,
-		'memoryUsage' => 0,
-		'name_cache_size' => 0,
-		'name_hit_rate' => 0.0,
-		'name_hits' => 0,
-		'name_misses' => 0,
-		'name_warmups' => 0,
-	];
-
-	/**
 	 * A cache whose statistics are not stored in the database: counting them would be a performance issue.
 	 *
 	 * @var array<string, int>
@@ -116,12 +60,17 @@ class CacheSettingsHandler {
 	private const UNTRACKED_SERVICE = ['entries' => 0, 'hits' => 0, 'requests' => 0, 'memoryUsage' => 0];
 
 	/**
-	 * The safe defaults reported when the statistics are unavailable, read once per process from
-	 * cache-unavailable-stats.json beside this class. Every service in it is an untracked one.
+	 * The handler's tables, read once per process from cache-settings-tables.json beside this class:
+	 *  - clearTargets:     the cache services each clear type empties, in clearing order.
+	 *  - serviceFields:    the object cache service block, output field => [stats key, default].
+	 *  - nameFields:       the names cache block, output field => [stats key, default].
+	 *  - emptyObjectStats: the object cache statistics used when the object cache cannot be read.
+	 *  - unavailableStats: the safe defaults reported when the statistics are unavailable; every
+	 *    service in it is an untracked one.
 	 *
-	 * @var array<string, mixed>|null
+	 * @var array<string, array<string, mixed>>|null
 	 */
-	private static ?array $unavailableStats = null;
+	private static ?array $tables = null;
 
 	/**
 	 * In-process cache for object cache stats with a short TTL to avoid
@@ -183,7 +132,7 @@ class CacheSettingsHandler {
 				sources: ['distributed' => $this->getDistributedCacheStats(), 'performance' => $this->getCachePerformanceMetrics()]
 			);
 		} catch (Exception $e) {
-			return self::unavailableStats() + [
+			return self::table(name: 'unavailableStats') + [
 				'lastUpdated' => (new DateTime())->format('c'),
 				'error' => 'Cache statistics unavailable: ' . $e->getMessage(),
 			];
@@ -204,11 +153,11 @@ class CacheSettingsHandler {
 		return [
 			'overview' => $this->cacheOverview(objectStats: $objectStats, averageHitTime: $sources['performance']['averageHitTime'] ?? 0.0),
 			'services' => [
-				'object' => $this->countsOf(stats: $objectStats, fields: self::SERVICE_FIELDS),
+				'object' => $this->countsOf(stats: $objectStats, fields: self::table(name: 'serviceFields')),
 				'schema' => self::UNTRACKED_SERVICE,
 				'facet' => self::UNTRACKED_SERVICE,
 			],
-			'names' => $this->countsOf(stats: $objectStats, fields: self::NAME_FIELDS) + ['enabled' => true],
+			'names' => $this->countsOf(stats: $objectStats, fields: self::table(name: 'nameFields')) + ['enabled' => true],
 			'distributed' => $sources['distributed'],
 			'performance' => $sources['performance'],
 			'lastUpdated' => (new DateTime())->format('c'),
@@ -276,7 +225,7 @@ class CacheSettingsHandler {
 			return $this->objectCacheHandler()->getStats();
 		} catch (Exception $e) {
 			// If no object cache stats available, use defaults.
-			return self::EMPTY_OBJECT_STATS;
+			return self::table(name: 'emptyObjectStats');
 		}
 	}//end freshObjectStats()
 
@@ -416,11 +365,11 @@ class CacheSettingsHandler {
 	public function clearCache(string $type = 'all', ?string $userId = null): array {
 		try {
 			$results = self::emptyClearResults(type: $type, userId: $userId);
-			if (isset(self::CLEAR_TARGETS[$type]) === false) {
+			if (isset(self::table(name: 'clearTargets')[$type]) === false) {
 				throw new InvalidArgumentException("Invalid cache type: {$type}");
 			}
 
-			foreach (self::CLEAR_TARGETS[$type] as $service) {
+			foreach (self::table(name: 'clearTargets')[$type] as $service) {
 				$results['results'][$service] = $this->clearService(service: $service, userId: $userId);
 			}
 
@@ -772,16 +721,18 @@ class CacheSettingsHandler {
 	}//end clearFailed()
 
 	/**
-	 * The safe defaults reported when the statistics are unavailable.
+	 * One of the handler's tables.
 	 *
-	 * @return array<string, mixed> The overview, services, names, distributed and performance blocks.
+	 * @param string $name The table: clearTargets, serviceFields, nameFields, emptyObjectStats or unavailableStats.
+	 *
+	 * @return array<string, mixed> The table.
 	 */
-	private static function unavailableStats(): array {
-		if (self::$unavailableStats === null) {
-			$json = (string) file_get_contents(__DIR__.'/cache-unavailable-stats.json');
-			self::$unavailableStats = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
+	private static function table(string $name): array {
+		if (self::$tables === null) {
+			$json = (string) file_get_contents(__DIR__.'/cache-settings-tables.json');
+			self::$tables = json_decode($json, true, 5, JSON_THROW_ON_ERROR);
 		}
 
-		return self::$unavailableStats;
-	}//end unavailableStats()
+		return self::$tables[$name];
+	}//end table()
 }//end class

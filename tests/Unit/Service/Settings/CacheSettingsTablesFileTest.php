@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pins the cache statistics reported when they are unavailable, read from the JSON file beside the handler.
+ * Pins CacheSettingsHandler's tables, read from the JSON file beside the handler.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Settings
@@ -26,19 +26,24 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\Service\Settings\CacheSettingsHandler
  */
-final class CacheUnavailableStatsFileTest extends TestCase {
+final class CacheSettingsTablesFileTest extends TestCase {
 
-	public function testTheDefaultsAreTheConstantTheyReplaced(): void {
-		$stats = (new ReflectionMethod(CacheSettingsHandler::class, 'unavailableStats'))->invoke(null);
+	public function testTheTablesAreTheConstantsTheyReplaced(): void {
+		$table  = new ReflectionMethod(CacheSettingsHandler::class, 'table');
+		$tables = [];
+		foreach (['clearTargets', 'serviceFields', 'nameFields', 'emptyObjectStats', 'unavailableStats'] as $name) {
+			$tables[$name] = $table->invoke(null, $name);
+		}
 
-		// The sha256 of serialize() of the UNAVAILABLE_STATS constant this file replaced, types included.
-		$this->assertSame('d7f2682e5fe3bbc5de27191e2399fefc3600e657312512b7a731a1f323891947', hash('sha256', serialize($stats)));
-		$this->assertIsFloat($stats['overview']['overallHitRate']);
-		$this->assertIsInt($stats['overview']['totalCacheSize']);
-	}//end testTheDefaultsAreTheConstantTheyReplaced()
+		// The sha256 of serialize() of the five constants these tables replaced, keyed as here, types included.
+		$this->assertSame('2a437c89c4dc49fd2d6e4b22b6c9db0c73e8c12961925312a04d36c37b3761d6', hash('sha256', serialize($tables)));
+		$this->assertIsFloat($tables['unavailableStats']['overview']['overallHitRate']);
+		$this->assertIsFloat($tables['nameFields']['hit_rate'][1]);
+		$this->assertIsInt($tables['emptyObjectStats']['entries']);
+	}//end testTheTablesAreTheConstantsTheyReplaced()
 
 	public function testEveryServiceInTheDefaultsIsAnUntrackedOne(): void {
-		$stats     = (new ReflectionMethod(CacheSettingsHandler::class, 'unavailableStats'))->invoke(null);
+		$stats     = (new ReflectionMethod(CacheSettingsHandler::class, 'table'))->invoke(null, 'unavailableStats');
 		$untracked = (new ReflectionClass(CacheSettingsHandler::class))->getConstant('UNTRACKED_SERVICE');
 
 		$this->assertSame(['object', 'schema', 'facet'], array_keys($stats['services']));
