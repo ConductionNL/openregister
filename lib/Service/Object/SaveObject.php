@@ -125,6 +125,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationScanner;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore;
@@ -288,24 +289,11 @@ class SaveObject implements SaveObjectInterface {
 	 * Per-request, single-slot and read immediately after the call that set it.
 	 * Nothing may hold it across saves.
 	 *
-	 * @var string|null
-	 */
-	private ?string $lastSaveOutcome = null;
-
-	/**
-	 * Whether the row being saved belongs to a dry-run streaming batch.
+	 * The record now lives in SaveVerdict, with the dry-run flag below; read it through verdict().
 	 *
-	 * Set by `saveStreamRow()` around exactly one row of a dry run and cleared
-	 * after it, whatever the row did. While it is set, the save runs with
-	 * `persist: false` and additionally: still refuses a register or schema this
-	 * organisation only consumes, refuses a schema served from an external
-	 * source (that write is delegated, so it cannot be previewed), writes no
-	 * cascaded or inversely related object, and publishes the verdict the real
-	 * write would have reached.
-	 *
-	 * @var boolean
+	 * @var SaveVerdict|null
 	 */
-	private bool $previewing = false;
+	private ?SaveVerdict $verdict = null;
 
 
 	/**
@@ -451,6 +439,15 @@ class SaveObject implements SaveObjectInterface {
 			dispatcher: $platform->eventDispatcher
 		);
 	}//end __construct()
+
+	/**
+	 * The verdict of the running save, built on first use.
+	 *
+	 * @return SaveVerdict The verdict.
+	 */
+	private function verdict(): SaveVerdict {
+		return ($this->verdict ??= new SaveVerdict());
+	}//end verdict()
 
 	/**
 	 * Refuse a write into a register or schema this organisation only consumes.
@@ -2591,7 +2588,7 @@ class SaveObject implements SaveObjectInterface {
 			return null;
 		}
 
-		if ($this->previewing === true) {
+		if ($this->verdict()->previewing === true) {
 			throw new Exception('A dry run cannot preview a write to a schema served from an external source.');
 		}
 
@@ -2617,7 +2614,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function guardSharedMasterData(ObjectSaveCall $call): void {
-		$writes = ($call->flags->persist === true || $this->previewing === true);
+		$writes = ($call->flags->persist === true || $this->verdict()->previewing === true);
 		if ($writes === true && (new OrganisationContext())->multitenancy(requested: $call->flags->multitenancy) === true) {
 			$this->refuseSharedMasterDataWrite(
 				target: new ObjectWriteTarget(registerId: $call->registerId, schemaId: $call->schemaId, uuid: $call->uuid)
@@ -3631,7 +3628,7 @@ class SaveObject implements SaveObjectInterface {
 			options: new ObjectUpdateOptions(silent: $call->flags->silent, oldObject: $oldObject)
 		);
 		$this->settleOrphans(parent: (string)$prepared->getUuid());
-		$this->lastSaveOutcome = self::updateOutcome(updated: $updatedObject, old: $oldObject);
+		$this->verdict()->outcome = self::updateOutcome(updated: $updatedObject, old: $oldObject);
 
 		return $updatedObject;
 	}//end persistUpdate()
@@ -3664,9 +3661,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 */
 	private function recordUnpersistedOutcome(ObjectEntity $prepared, array $stored): void {
-		$this->lastSaveOutcome = 'unchanged';
-		if ($this->previewing === true) {
-			$this->lastSaveOutcome = self::previewUpdateOutcome(prepared: $prepared->getObject(), stored: $stored);
+		$this->verdict()->outcome = 'unchanged';
+		if ($this->verdict()->previewing === true) {
+			$this->verdict()->outcome = self::previewUpdateOutcome(prepared: $prepared->getObject(), stored: $stored);
 		}
 	}//end recordUnpersistedOutcome()
 
@@ -3826,9 +3823,9 @@ class SaveObject implements SaveObjectInterface {
 
 		// Published last, from the verdict captured right after THIS row's insert,
 		// so the cascade and inverse-relation saves above cannot be mistaken for it.
-		$this->lastSaveOutcome = 'created';
+		$this->verdict()->outcome = 'created';
 		if ($mapperWriteAction === 'update') {
-			$this->lastSaveOutcome = 'updated';
+			$this->verdict()->outcome = 'updated';
 		}
 
 		return $savedEntity;
@@ -3875,8 +3872,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return ObjectEntity The same object.
 	 */
 	private function unsavedCreation(ObjectEntity $preparedObject): ObjectEntity {
-		if ($this->previewing === true) {
-			$this->lastSaveOutcome = 'created';
+		if ($this->verdict()->previewing === true) {
+			$this->verdict()->outcome = 'created';
 		}
 
 		return $preparedObject;
@@ -5132,9 +5129,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function consumeLastSaveOutcome(): ?string {
-		$outcome = $this->lastSaveOutcome;
+		$outcome = $this->verdict()->outcome;
 
-		$this->lastSaveOutcome = null;
+		$this->verdict()->outcome = null;
 
 		return $outcome;
 	}//end consumeLastSaveOutcome()
@@ -5220,7 +5217,7 @@ class SaveObject implements SaveObjectInterface {
 
 			// Clear the slot first: a row that reaches neither terminal path must
 			// not be classified with the PREVIOUS row's verdict.
-			$this->lastSaveOutcome = null;
+			$this->verdict()->outcome = null;
 			$target = new ObjectFindTarget(register: $run->register, schema: $run->schema);
 			$entity = $this->saveStreamedObject(run: $run, data: $rowData, target: $target);
 			$this->recordStreamOutcome(run: $run, uuid: (string)$entity->getUuid());
@@ -5258,7 +5255,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
-		$this->previewing = $run->dryRun;
+		$this->verdict()->previewing = $run->dryRun;
 		try {
 			return $this->saveObject(
 				data: $data,
@@ -5266,7 +5263,7 @@ class SaveObject implements SaveObjectInterface {
 				guards: new ObjectSaveGuards(persist: $run->dryRun === false)
 			);
 		} finally {
-			$this->previewing = false;
+			$this->verdict()->previewing = false;
 		}
 	}//end saveStreamedObject()
 
@@ -5454,7 +5451,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function cascadeAndWriteBack(CascadeRun $run, Schema $schema, array $data): array {
-		if ($this->previewing === true) {
+		if ($this->verdict()->previewing === true) {
 			return $data;
 		}
 

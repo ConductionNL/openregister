@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
@@ -306,11 +307,13 @@ final class SaveObjectTailW12Test extends TestCase {
 	}
 
 	private static function preview(SaveObject $handler): void {
-		(new ReflectionProperty(SaveObject::class, 'previewing'))->setValue($handler, true);
+		$verdict = new SaveVerdict();
+		$verdict->previewing = true;
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($handler, $verdict);
 	}
 
 	private static function outcome(SaveObject $handler): ?string {
-		return (new ReflectionProperty(SaveObject::class, 'lastSaveOutcome'))->getValue($handler);
+		return (new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)?->outcome;
 	}
 
 	public function testAnOverriddenDuplicateIsRecordedAgainstTheCreatedObject(): void {
