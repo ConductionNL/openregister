@@ -412,6 +412,18 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T11:54:30Z cb-3 run-end 12m reason:other: one review done (planninq#1788), shillinq#4609 reached a design choice and is left claimed with a progress comment; stopping early, not a budget stop stories:planninq#1741,shillinq#4609
 2026-12-28T11:58:31Z cb-4 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/shillinq#4609 receipt line linked to valuation via StockMove, PR #4930 head 38204c9d, ready for review
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/decidiq#3492 simple layout hides non-board cards, head 85691d3, e2e + screenshot pending (no OpenRegister in sandbox)
+- 2026-12-28T12:12:42Z cb-4 run-end 35m reason:other: sandbox lacks OpenRegister for the e2e/screenshot step; progress pushed and commented stories:ConductionNL/shillinq#4609,ConductionNL/decidiq#3492
 2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
 - 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
 2026-12-28T12:05:33Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:12:20Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:17:30Z cb-6 end ConductionNL/portaliq#5104 task 4 ticked, scenario traced to its tests (portaliq#5756)
+- 2026-12-28T12:17:30Z cb-6 run-end 30m reason:other: review queue held by siblings, took one small story slice; context low on this session stories:ConductionNL/portaliq#5104
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1989 PR #1990 (gate 122: TimeEntryPlacement slot value object)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/planninq#1885 PR #1887 (phpstan ignore for trait-read logger in diff scope)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/dossiq#10467 QUESTION posted (task-only write path missing), claim released, status:needs-ruben
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1748 slices UnitTrends #1991, ProcessFieldRepairScope #1992, HrDocumentSubject #1993
+- 2026-12-28T12:16:00Z cb-1 reviews approved: launchpad#5055, decidiq#3499, learniq#3936, pipelinq#5815, pipelinq#5589 (promotion; conflicts with main)
+- 2026-12-28T12:16:00Z cb-1 run-end 40m reason:other: no more reviewable PRs or free slices within the time left, claimed priority reviews were held by siblings stories:ConductionNL/humaniq#1989,ConductionNL/planninq#1885,ConductionNL/humaniq#1748,ConductionNL/dossiq#10467
