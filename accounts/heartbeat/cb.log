@@ -413,3 +413,5 @@ pat-check cb6 as=clydebarcode-conduction expected=none pat=present source=PAT ty
 - 2026-12-28T06:22:40Z cb-2 run-end 50m reason:other: review queue fully claimed by other workers, then 45 minutes used stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10353
 - 2026-12-28T06:23:34Z cb-7 run-end 12m reason:other: auto mode blocked GitHub writes (review post and story comment) stories:ConductionNL/launchpad#4758
 2026-12-28T06:29:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:37:58Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
