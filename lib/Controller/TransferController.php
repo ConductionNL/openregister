@@ -440,10 +440,21 @@ class TransferController extends Controller {
 	 *
 	 * @param string $transferListUuid The approved list.
 	 *
+	 * An execution that is already queued for the list is not queued again: approving
+	 * queues it, and the row action that hands an approved list over still calls create().
+	 *
 	 * @return JSONResponse The 202 response.
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
-		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
+		$argument = ['transferListId' => $transferListUuid, 'attempt' => 1];
+		if ($this->services->jobList->has(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument) === true) {
+			return new JSONResponse(
+				data: ['message' => 'Transfer already queued for execution', 'transferListUuid' => $transferListUuid, 'status' => 'queued'],
+				statusCode: Http::STATUS_ACCEPTED
+			);
+		}
+
+		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument);
 
 		$this->services->logger->info(
 			message: '[TransferController] Dispatched transfer execution',
