@@ -205,14 +205,11 @@ class JourneyRunService {
 	 * @return array<string, mixed> The bundle's and each item's outcome.
 	 */
 	private function commitRepeating(JourneyStepCommit $step): array {
-		$input = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $step->reference);
+		$reference = $this->presentedToken(token: ($step->submitter->draftId ?? $step->reference));
+		$input     = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $reference);
+		$submitter = $step->submitter->rescoped(scope: $step->journeyId, draftId: null);
 
-		return $this->store->commitRepeating(
-			input: $input,
-			writes: $step->writes,
-			submitter: $step->submitter->rescoped(scope: $step->journeyId, draftId: null),
-			reference: $this->presentedToken(token: ($step->submitter->draftId ?? $step->reference))
-		);
+		return $this->store->commitRepeating(step: new JourneyStepCommit(input: $input, writes: $step->writes, submitter: $submitter));
 	}//end commitRepeating()
 
 	/**

@@ -175,28 +175,15 @@ final class JourneyRunStore
 	/**
 	 * Commit a step with a write repeating per list item: the bundle first, then each item on its own.
 	 *
-	 * @param JourneyStepInput                 $input     The journey, the step and the answers.
-	 * @param array<int, array<string, mixed>> $writes    The step's writes.
-	 * @param FormSubmitter                    $submitter The submitter scoped to the journey, without a draft.
-	 * @param string|null                      $reference The run's resume token, when it has one.
+	 * @param JourneyStepCommit $step The journey, the step, the answers and the run's resume token (when it has one),
+	 *                                the step's writes, and the submitter scoped to the journey, without a draft.
 	 *
 	 * @return array<string, mixed> The bundle and each item's outcome by index.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
-	public function commitRepeating(JourneyStepInput $input, array $writes, FormSubmitter $submitter, ?string $reference): array {
-		return $this->repeating->commit(
-			step: new JourneyStepCommit(
-				input: new JourneyStepInput(
-					journeyId: $input->journeyId,
-					stepId: $input->stepId,
-					answers: $input->answers,
-					reference: $reference
-				),
-				writes: $writes,
-				submitter: $submitter
-			)
-		);
+	public function commitRepeating(JourneyStepCommit $step): array {
+		return $this->repeating->commit(step: $step);
 	}//end commitRepeating()
 
 	/**
