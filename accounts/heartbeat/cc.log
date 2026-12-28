@@ -937,3 +937,4 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T19:12:04Z cc-8 run-end 41m reason:other: remaining slices all locked by siblings near the 45-minute mark stories:ConductionNL/integriq#5668
 2026-12-28T19:16:39Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:23:22Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
