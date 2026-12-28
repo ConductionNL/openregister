@@ -663,6 +663,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T22:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:03:37Z cb-8 end ConductionNL/dossiq#10467 refined into dossiq#10896-#10899 (DECIDED acted on, blocked_by linked); review integriq#5774 approved; dossiq#10896 read path pushed (e65ab4c4, finished by a sibling in PR #10900)
 - 2026-12-28T22:03:37Z cb-8 run-end 38m reason:other: review queue and all four new stories held by siblings; no uncovered hermiq class left for a slice stories:ConductionNL/dossiq#10467,ConductionNL/dossiq#10896,ConductionNL/hermiq#2604
+2026-12-28T21:51:31Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:03:37Z cb-8 end ConductionNL/dossiq#10467 refined into dossiq#10896-#10899 (DECIDED acted on, blocked_by linked); review integriq#5774 approved; dossiq#10896 read path pushed (e65ab4c4, finished by a sibling in PR #10900)
+- 2026-12-28T22:03:37Z cb-8 run-end 38m reason:other: review queue and all four new stories held by siblings; no uncovered hermiq class left for a slice stories:ConductionNL/dossiq#10467,ConductionNL/dossiq#10896,ConductionNL/hermiq#2604
 - 2026-12-28T22:07:18Z cb-3 end ConductionNL/decidiq#3465 PR decidiq#3513 opened (quorum count removed, tests moved); ConductionNL/pipelinq#6317 findings posted, claim kept
 - 2026-12-28T22:07:18Z cb-3 run-end 33m reason:other: review queue fully claimed by siblings, one story built, one continued next run stories:decidiq#3465,pipelinq#6317
 2026-12-28T22:13:25Z cb-6 start
