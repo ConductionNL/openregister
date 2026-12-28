@@ -74,7 +74,7 @@ final class PlanRecursion {
 			return null;
 		}
 
-		$sql  = '(WITH RECURSIVE '.$this->q(name: 'walk').'('.$this->q(name: 'node').', '.$this->q(name: 'depth').') AS (';
+		$sql  = '(WITH RECURSIVE '.$this->quoted(name: 'walk').'('.$this->quoted(name: 'node').', '.$this->quoted(name: 'depth').') AS (';
 		$sql .= $this->steps(recursive: $recursive, edges: $edges->sql).') ';
 		$sql .= $this->rows(cap: $recursive->walk->cap).') AS '.$alias;
 
@@ -93,15 +93,15 @@ final class PlanRecursion {
 	 * @return string The two halves of the recursive union.
 	 */
 	private function steps(Recursive $recursive, string $edges): string {
-		$from  = $this->q(name: 'edge').'.'.$this->quotedIdentifier(name: $recursive->walk->edge->from);
-		$to    = $this->q(name: 'edge').'.'.$this->quotedIdentifier(name: $recursive->walk->edge->to);
-		$walk  = $this->q(name: 'walk');
-		$table = '('.$edges.') AS '.$this->q(name: 'edge');
+		$from  = $this->quoted(name: 'edge').'.'.$this->quotedIdentifier(name: $recursive->walk->edge->from);
+		$to    = $this->quoted(name: 'edge').'.'.$this->quotedIdentifier(name: $recursive->walk->edge->to);
+		$walk  = $this->quoted(name: 'walk');
+		$table = '('.$edges.') AS '.$this->quoted(name: 'edge');
 
 		$first = 'SELECT '.$to.', 1 FROM '.$table.' WHERE '.$from.' = ? AND '.$to.' IS NOT NULL';
-		$depth = $walk.'.'.$this->q(name: 'depth');
+		$depth = $walk.'.'.$this->quoted(name: 'depth');
 		$next  = 'SELECT '.$to.', '.$depth.' + 1 FROM '.$table;
-		$next .= ' INNER JOIN '.$walk.' ON '.$from.' = '.$walk.'.'.$this->q(name: 'node');
+		$next .= ' INNER JOIN '.$walk.' ON '.$from.' = '.$walk.'.'.$this->quoted(name: 'node');
 		$next .= ' WHERE '.$to.' IS NOT NULL AND '.$depth.' <= '.$recursive->walk->cap;
 
 		return $first.' UNION ALL '.$next;
@@ -115,13 +115,14 @@ final class PlanRecursion {
 	 * @return string The outer select.
 	 */
 	private function rows(int $cap): string {
-		$walk   = $this->q(name: 'walk');
-		$depth  = $walk.'.'.$this->q(name: 'depth');
-		$beyond = 'SELECT 1 FROM '.$walk.' AS '.$this->q(name: 'past').' WHERE '.$this->q(name: 'past').'.'.$this->q(name: 'depth').' > '.$cap;
-		$marker = 'CASE WHEN EXISTS ('.$beyond.') THEN 1 ELSE 0 END AS '.$this->q(name: 'truncated');
-		$node   = $walk.'.'.$this->q(name: 'node').' AS '.$this->q(name: 'node');
+		$walk   = $this->quoted(name: 'walk');
+		$depth  = $walk.'.'.$this->quoted(name: 'depth');
+		$past   = $this->quoted(name: 'past');
+		$beyond = 'SELECT 1 FROM '.$walk.' AS '.$past.' WHERE '.$past.'.'.$this->quoted(name: 'depth').' > '.$cap;
+		$marker = 'CASE WHEN EXISTS ('.$beyond.') THEN 1 ELSE 0 END AS '.$this->quoted(name: 'truncated');
+		$node   = $walk.'.'.$this->quoted(name: 'node').' AS '.$this->quoted(name: 'node');
 
-		return 'SELECT '.$node.', '.$depth.' AS '.$this->q(name: 'depth').', '.$marker.' FROM '.$walk.' WHERE '.$depth.' <= '.$cap;
+		return 'SELECT '.$node.', '.$depth.' AS '.$this->quoted(name: 'depth').', '.$marker.' FROM '.$walk.' WHERE '.$depth.' <= '.$cap;
 	}//end rows()
 
 	/**
@@ -138,7 +139,7 @@ final class PlanRecursion {
 			throw new InvalidPlan(message: 'A recursion alias or edge column must be a plain identifier');
 		}
 
-		return $this->q(name: $name);
+		return $this->quoted(name: $name);
 	}//end quotedIdentifier()
 
 	/**
@@ -148,7 +149,7 @@ final class PlanRecursion {
 	 *
 	 * @return string The quoted identifier.
 	 */
-	private function q(string $name): string {
+	private function quoted(string $name): string {
 		return $this->dialect->quoted(column: $name);
-	}//end q()
+	}//end quoted()
 }//end class
