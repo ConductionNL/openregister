@@ -82,7 +82,7 @@ class Version1Date20241019205009 extends SimpleMigrationStep {
 		foreach (self::TABLE_COLUMNS as $tableName => $columns) {
 			$table = $schema->getTable($tableName);
 			foreach ($columns as $column) {
-				$this->addMissingColumn(table: $table, tableName: $tableName, column: $column);
+				$this->addMissingColumn(target: ['table' => $table, 'name' => $tableName], column: $column);
 			}
 		}
 
@@ -92,13 +92,15 @@ class Version1Date20241019205009 extends SimpleMigrationStep {
 	/**
 	 * Add the column when the table lacks it: a uuid column with its index, or a version column.
 	 *
-	 * @param mixed  $table     The table being changed.
-	 * @param string $tableName The table's name, which names its uuid index.
-	 * @param string $column    The column, uuid or version.
+	 * @param array<string, mixed> $target The table being changed (`table`) and its name, which names its uuid index (`name`).
+	 * @param string               $column The column, uuid or version.
+	 *
+	 * @psalm-param array{table: mixed, name: string} $target
 	 *
 	 * @return void
 	 */
-	private function addMissingColumn(mixed $table, string $tableName, string $column): void {
+	private function addMissingColumn(array $target, string $column): void {
+		[$table, $tableName] = [$target['table'], $target['name']];
 		if ($table->hasColumn($column) === true) {
 			return;
 		}
