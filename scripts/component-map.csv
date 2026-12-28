@@ -6346,6 +6346,7 @@ Kernel/Contracts/FeatureTogglesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations
+Service/EmailLinkCopies.php,,Service,,,,,Integrations
 Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
