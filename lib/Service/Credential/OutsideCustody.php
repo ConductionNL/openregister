@@ -255,17 +255,31 @@ final class OutsideCustody {
 		}
 
 		try {
-			return new OutsideVaultConnection(
-				baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
-				authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
-				secret: $secret,
-				roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
-				mount: (string)($connection['vaultMount'] ?? 'secret')
-			);
+			return $this->openVaultConnection(connection: $connection, secret: $secret);
 		} catch (InvalidArgumentException $e) {
 			throw new CredentialUpstreamException('The outside vault connection is not configured correctly.');
 		}
 	}//end vaultConnection()
+
+	/**
+	 * Build the vault connection from the stored settings and its login secret.
+	 *
+	 * @param array<string, mixed> $connection The stored connection.
+	 * @param string               $secret     The login secret.
+	 *
+	 * @return OutsideVaultConnection
+	 *
+	 * @throws InvalidArgumentException When the settings do not make a valid connection.
+	 */
+	private function openVaultConnection(array $connection, string $secret): OutsideVaultConnection {
+		return new OutsideVaultConnection(
+			baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
+			authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
+			secret: $secret,
+			roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
+			mount: (string)($connection['vaultMount'] ?? 'secret')
+		);
+	}//end openVaultConnection()
 
 	/**
 	 * A stored credential, past RBAC and multitenancy, or null.

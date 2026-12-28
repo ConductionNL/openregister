@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCP\ICache;
 use OCP\ICacheFactory;

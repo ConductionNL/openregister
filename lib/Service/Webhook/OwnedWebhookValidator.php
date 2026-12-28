@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Webhook;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface;
 use OCP\IAppConfig;
 use Throwable;
@@ -75,24 +76,38 @@ class OwnedWebhookValidator {
 
 
 	/**
+	 * Resolves the register in scope.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Resolves the schemas in scope.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface  $registers   Resolves the register in scope.
-	 * @param SchemaMapperInterface    $schemas     Resolves the schemas in scope.
-	 * @param SchemaReadRightInterface $permissions The owner's read right on each schema.
-	 * @param WebhookMapperInterface   $webhooks    Counts the webhooks the owner has.
-	 * @param IAppConfig               $appConfig   Holds the per-owner cap.
+	 * @param RegisterSchemaCatalogInterface $catalog     Resolves the register and the schemas in scope.
+	 * @param SchemaReadRightInterface       $permissions The owner's read right on each schema.
+	 * @param WebhookMapperInterface         $webhooks    Counts the webhooks the owner has.
+	 * @param IAppConfig                     $appConfig   Holds the per-owner cap.
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly SchemaReadRightInterface $permissions,
 		private readonly WebhookMapperInterface $webhooks,
 		private readonly IAppConfig $appConfig,
 	) {
-		$this->fields = new OwnedWebhookFieldRules();
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
+		$this->fields    = new OwnedWebhookFieldRules();
 	}//end __construct()
 
 	/**
