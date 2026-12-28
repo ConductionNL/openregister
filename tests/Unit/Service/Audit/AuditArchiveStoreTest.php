@@ -51,6 +51,14 @@ final class AuditArchiveStoreTest extends TestCase {
 			$conditions[] = 'eq:' . $column;
 			return 'x';
 		});
+		$expr->method('neq')->willReturnCallback(static function (string $column) use (&$conditions): string {
+			$conditions[] = 'neq:' . $column;
+			return 'x';
+		});
+		$expr->method('isNotNull')->willReturnCallback(static function (string $column) use (&$conditions): string {
+			$conditions[] = 'isNotNull:' . $column;
+			return 'x';
+		});
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn($rows);
 		/** @var IQueryBuilder&MockObject $qb */
@@ -58,6 +66,7 @@ final class AuditArchiveStoreTest extends TestCase {
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('orderBy')->willReturnSelf();
+		$qb->method('where')->willReturnSelf();
 		$qb->method('andWhere')->willReturnSelf();
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturn(':p');
@@ -141,4 +150,25 @@ final class AuditArchiveStoreTest extends TestCase {
 		$store->archivePage(filters: [], limit: 0, cursor: 0);
 		$this->assertSame(expected: 2, actual: $max);
 	}//end testTheLimitIsBounded()
+
+	/**
+	 * Only sealed rows are offered for the move, oldest first and capped at the limit.
+	 *
+	 * A row the seal sweep has not reached yet stays live: the sweep reads the
+	 * live table only, so an unsealed row in the archive would never be sealed.
+	 *
+	 * @return void
+	 */
+	public function testOnlySealedRowsAreOfferedForTheMove(): void {
+		$maxResults = null;
+		$conditions = [];
+		$rows = [['id' => 3, 'hash' => 'h3']];
+		$store = $this->store(rows: $rows, maxResults: $maxResults, conditions: $conditions);
+
+		$found = $store->rowsCreatedBefore(cutoff: new \DateTimeImmutable('2024-01-01'), belowId: 10, limit: 25);
+
+		$this->assertSame(expected: $rows, actual: $found);
+		$this->assertSame(expected: 25, actual: $maxResults);
+		$this->assertSame(expected: ['lt:created', 'lt:id', 'isNotNull:hash', 'neq:hash'], actual: $conditions);
+	}//end testOnlySealedRowsAreOfferedForTheMove()
 }//end class

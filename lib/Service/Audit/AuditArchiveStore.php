@@ -66,7 +66,10 @@ class AuditArchiveStore {
 	}//end newestLiveId()
 
 	/**
-	 * Live rows created before a moment and below an id, oldest first.
+	 * Sealed live rows created before a moment and below an id, oldest first.
+	 *
+	 * Only sealed rows move: the seal sweep reads the live table alone, so a row
+	 * archived before it was sealed would stay unsealed and break the chain.
 	 *
 	 * @param DateTimeImmutable $cutoff  Rows created before this move.
 	 * @param int               $belowId Only rows with a lower id.
@@ -80,6 +83,8 @@ class AuditArchiveStore {
 			->from(self::LIVE)
 			->where($qb->expr()->lt('created', $qb->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_IMMUTABLE)))
 			->andWhere($qb->expr()->lt('id', $qb->createNamedParameter($belowId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNotNull('hash'))
+			->andWhere($qb->expr()->neq('hash', $qb->createNamedParameter('')))
 			->orderBy('id', 'ASC')
 			->setMaxResults($limit);
 		$result = $qb->executeQuery();
