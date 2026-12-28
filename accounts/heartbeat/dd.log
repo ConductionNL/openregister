@@ -2220,3 +2220,19 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:16:51Z dd-8 ConductionNL/.github#1181 #3464 navigation backfill built: tables#144 (draft), insight still partial
 2026-12-28T21:20:34Z dd-8 ConductionNL/.github#1181 #3461 slice 1 (template + generator) built: tables#145 (draft), insight partial
 2026-12-28T21:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:23:12Z dd-8 ConductionNL/.github#1181 #3461 done: tables#145 (draft), install and update checked live
+2026-12-28T21:27:47Z dd-8 ConductionNL/.github#1181 #3462 CI install job built: tables#146 (draft); #3461 fixed (occ import with tables)
+2026-12-28T21:28:06Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:28:30Z dd-6 end ConductionNL/openregister#17037 coverage slice PRs #21024 (flow-native-store), #21032 (apphost-public-pages), #21034 (integration-deck); reviews: approved #20999, fixed #20933 (CoversClass import in the wrong namespace block); follow-up story #21026; #20888 still waits on #19237 and #19488
+- 2026-12-28T21:28:30Z dd-6 run-end 39m reason:other: review queue empty, three coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#20888
+2026-12-28T21:29:48Z dd-8 ConductionNL/.github#1181 #3463 slice 1 (route, nav entry, shell page) built: tables#147 (draft), insight partial
+2026-12-28T21:35:45Z dd-7 end ConductionNL/openregister#16986 slice DelegationVerdict as PR #21025 (exposed -39 lines); reviewed #21007 #20933 #21013 (approved)
+2026-12-28T21:35:45Z dd-7 end ConductionNL/openregister#17037 coverage slices PR #21033 WebhookLogFieldTypes and PR #21035 AccessLinkFieldTypes
+- 2026-12-28T21:35:45Z dd-7 run-end 39m reason:other: run time used; review queue empty stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037
+2026-12-28T21:32:53Z dd-8 ConductionNL/.github#1181 #3463 checked in a browser: Tables' standalone mode gives the single-application view; findings in the note
+2026-12-28T21:34:38Z dd-8 ConductionNL/.github#1181 #3463 page title without Tables (740247dc), checked live
+2026-12-28T21:35:05Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:02:53Z dd-2 end ConductionNL/openregister#16986 slice PR #21012 (WorkingCalendarStore to Processes, BaseFieldTypeTables to Configuration, -180 exposed lines); reviewed openregister#17294, #17650, #20980 (all APPROVE); follow-up story openregister#20979; .github#1304 set to in-review (waits on openregister#20563)
+- 2026-12-28T21:02:53Z dd-2 run-end 42m reason:other: 45-minute budget used after three reviews and one cleanup slice stories:ConductionNL/openregister#16986,ConductionNL/openregister#17182,ConductionNL/openregister#17172,ConductionNL/.github#1304
+2026-12-28T21:39:12Z dd-8 end ConductionNL/.github#1181 #3461 done (tables#145), #3464 node menu backfill (tables#144), #3462 install job (tables#146), #3463 own address, title, browser checks (tables#147); reviewed openregister#21016 and #21038 (approved)
+- 2026-12-28T21:39:12Z dd-8 run-end 37m reason:other: 45-minute mark near, story kept claimed with progress comment stories:ConductionNL/.github#1181
