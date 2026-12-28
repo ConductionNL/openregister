@@ -27,16 +27,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * RegisterBundleEntryRules.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules
- * @uses \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class RegisterBundleEntryRulesTest extends TestCase {
 
 	private const OTHER_REGISTER = 'A register manager may not import another register';

@@ -30,6 +30,8 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 /**
  * Pins every request listIssues sends and the list it returns, for no label,
  * one label and an OR-merge over several labels, with and without a token.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubIssueQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitHubHandlerIssuesGoldenTest extends TestCase {
 
 	/**
