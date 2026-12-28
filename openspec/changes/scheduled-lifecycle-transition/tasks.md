@@ -4,7 +4,7 @@
 - [ ] 1.1 Schema save accepts `firesAt` on a transition and refuses an unknown or non-date property, `firesAt` with `autoWhen`, and `firesAt` in graph or provider mode (`LifecycleTransitionOptionsValidator`, `LifecycleAnnotationCheck`), with unit tests
 
 ## 2. Timers
-- [ ] 2.1 `FlowTimerFactory` accepts an enforcing outcome with legal effect `none` when the origin is `lifecycle`; the API arm path cannot set that origin; unit tests
+- [x] 2.1 `FlowTimerFactory` accepts an enforcing outcome with legal effect `none` when the origin is `lifecycle`; the API arm path cannot set that origin; unit tests
 - [ ] 2.2 `FlowTimerService::applyOutcome()` applies `transition:<name>` to an `object` subject through `TransitionEngine` on the system path, cancelling instead when the object left the `from` states; unit tests
 
 ## 3. Reconciler

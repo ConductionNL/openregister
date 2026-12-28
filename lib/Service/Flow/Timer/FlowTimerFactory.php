@@ -77,7 +77,7 @@ final class FlowTimerFactory {
 	public function build(array $config, FlowTimerAct $act): FlowTimer {
 		$timer = new FlowTimer();
 		$this->applySubject(timer: $timer, config: $config);
-		$this->applyKind(timer: $timer, config: $config);
+		$this->applyKind(timer: $timer, config: $config, act: $act);
 
 		$sla = $this->arithmetic->calculator->validateSla(sla: ($config['sla'] ?? null));
 		$this->applyBudget(timer: $timer, sla: $sla);
@@ -152,12 +152,13 @@ final class FlowTimerFactory {
 	 *
 	 * @param FlowTimer            $timer  The timer being built.
 	 * @param array<string, mixed> $config The configuration.
+	 * @param FlowTimerAct         $act    The arming identity, which says whether OpenRegister arms it from a lifecycle declaration.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowTimerValidationException On a refused value.
 	 */
-	private function applyKind(FlowTimer $timer, array $config): void {
+	private function applyKind(FlowTimer $timer, array $config, FlowTimerAct $act): void {
 		$purpose = (string)($config['purpose'] ?? FlowTimer::PURPOSE_DUE);
 		if (in_array($purpose, FlowTimer::PURPOSES, true) === false) {
 			throw new FlowTimerValidationException(message: sprintf("Timer purpose '%s' is refused: use due or expiry.", $purpose));
@@ -172,22 +173,31 @@ final class FlowTimerFactory {
 
 		$timer->setPurpose($purpose);
 		$timer->setLegalEffect($legalEffect);
-		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, onExpiry: $this->values->stringOrNull(value: ($config['onExpiry'] ?? null))));
+		$onExpiry = $this->values->stringOrNull(value: ($config['onExpiry'] ?? null));
+		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, onExpiry: $onExpiry, act: $act));
 	}//end applyKind()
 
 	/**
-	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk.
+	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk, or on
+	 * an expiry timer OpenRegister arms from a lifecycle declaration with a `transition:` outcome.
 	 *
-	 * @param FlowTimer   $timer    The timer being built, its purpose and legal effect set.
-	 * @param string|null $onExpiry The configured outcome.
+	 * @param FlowTimer    $timer    The timer being built, its purpose and legal effect set.
+	 * @param string|null  $onExpiry The configured outcome.
+	 * @param FlowTimerAct $act      The arming identity, which says whether OpenRegister arms it from a lifecycle declaration.
 	 *
 	 * @return string|null The outcome, or null for an advisory timer.
 	 *
 	 * @throws FlowTimerValidationException When an outcome is given where none may be.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
 	 */
-	private function validOnExpiry(FlowTimer $timer, ?string $onExpiry): ?string {
+	private function validOnExpiry(FlowTimer $timer, ?string $onExpiry, FlowTimerAct $act): ?string {
 		if ($onExpiry === null) {
 			return null;
+		}
+
+		if ($act->isLifecycle() === true && $timer->getPurpose() === FlowTimer::PURPOSE_EXPIRY && str_starts_with($onExpiry, 'transition:') === true) {
+			return $onExpiry;
 		}
 
 		$this->refuseAdvisory(timer: $timer, onExpiry: $onExpiry);
