@@ -409,14 +409,9 @@ class ReportTemplateGenerator {
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
 		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
-		$shaping = new ReportGroupShaping(vocabulary: $this->grouped->vocabulary, rollUps: $this->grouped->rollUps);
-		$data    = $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
+		$shaping = new ReportGroupShaping(grouped: $this->grouped);
 
-		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $run->source, section: $run->section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
-		}
-
-		return $data;
+		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 	}//end objectData()
 
 	/**
