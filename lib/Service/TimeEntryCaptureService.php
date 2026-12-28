@@ -199,10 +199,7 @@ class TimeEntryCaptureService {
 		$projectUuid = $this->projectFor(capture: $capture, clientUuid: $clientUuid);
 
 		$taskUuid = $this->rows->insert(
-			row: new TimeManagerNewRow(
-				table: TimeManagerRows::TASKS,
-				values: ['name' => $taskName, 'project_uuid' => $projectUuid, 'billable' => true]
-			),
+			row: new TimeManagerNewRow(table: TimeManagerRows::TASKS, values: ['name' => $taskName, 'project_uuid' => $projectUuid, 'billable' => true]),
 			owner: $capture->owner
 		);
 
