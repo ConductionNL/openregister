@@ -181,6 +181,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 
 - **WHEN** the client metadata endpoint is fetched
 - **THEN** it returns JSON whose client identifier is that endpoint's own URL and whose redirect target is this instance's callback
+- @e2e exclude a machine-read document with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testTheClientMetadataIdentifiesItselfByItsOwnUrl (client_id is the metadata URL, redirect_uris is this instance's callback), Service\Credential\OAuth2EndpointsTest (that URL is linkToRouteAbsolute of the clientMetadata route itself) and Platform\RoutePostureTest::testEveryPublicMethodNamesWhatGuardsIt (clientMetadata is a public document)
 
 #### Scenario: A per-instance registration stores no secret on the object
 
