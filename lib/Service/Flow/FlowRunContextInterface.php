@@ -64,4 +64,26 @@ interface FlowRunContextInterface extends CurrentFlowRunInterface {
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function current(): ?array;
+
+	/**
+	 * Enter a step: the writes it makes are attributed to this frame until it is popped.
+	 *
+	 * A frame without a run uuid marks a hop that is not attributable.
+	 *
+	 * @param FlowRunFrame $frame The run, node and step sequence of the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md
+	 */
+	public function push(FlowRunFrame $frame): void;
+
+	/**
+	 * Leave the innermost step, restoring the enclosing one if there is one. Popping an empty stack is not an error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md
+	 */
+	public function pop(): void;
 }//end interface
