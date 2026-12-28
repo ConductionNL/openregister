@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -180,4 +181,40 @@ class ReportConditionTest extends TestCase {
 
 		new ReportCondition($condition);
 	}//end testAMalformedConditionIsRefused()
+
+	/**
+	 * Objects whose own date range overlaps the period, with an open start or end, are the ones employed in it.
+	 *
+	 * @return void
+	 */
+	public function testThePeriodBoundsSelectTheRangesThatOverlapIt(): void {
+		$condition = new ReportCondition('(startDate IS NULL OR startDate <= PERIOD_END) AND (endDate IS NULL OR endDate >= period_start)');
+		$year = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
+		$rows = [
+			['startDate' => '2026-07-01', 'endDate' => null],
+			['startDate' => '2019-01-01', 'endDate' => '2026-01-01'],
+			['startDate' => '2026-12-31T23:30:00+01:00', 'endDate' => ''],
+			['startDate' => null, 'endDate' => null],
+			['startDate' => '2019-01-01', 'endDate' => '2025-12-31'],
+			['startDate' => '2027-01-01', 'endDate' => null],
+		];
+
+		$inYear  = $condition->forPeriod($year);
+		$matched = array_keys(array_filter($rows, fn (array $row): bool => $inYear->matches($row, self::today())));
+
+		$this->assertSame([0, 1, 2, 3], $matched);
+		$this->assertSame(['startDate', 'endDate'], $condition->fields());
+		$this->assertFalse($condition->matches($rows[0], self::today()), 'the condition itself keeps no period');
+	}//end testThePeriodBoundsSelectTheRangesThatOverlapIt()
+
+	/**
+	 * Without a period, a comparison with its bounds is false, as with an empty field.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPeriodItsBoundsCompareFalse(): void {
+		$condition = new ReportCondition('startDate <= PERIOD_END');
+
+		$this->assertFalse($condition->matches(['startDate' => '2026-01-01'], self::today()));
+	}//end testWithoutAPeriodItsBoundsCompareFalse()
 }//end class
