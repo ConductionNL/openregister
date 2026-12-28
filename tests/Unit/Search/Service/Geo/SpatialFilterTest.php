@@ -126,7 +126,7 @@ class SpatialFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchBindsTheCorePort(): void {
-		$this->assertSame(SpatialFilter::class, SearchWiring::BINDINGS[SpatialFilterInterface::class] ?? null);
+		$this->assertSame(SpatialFilter::class, SearchWiring::bindings()[SpatialFilterInterface::class] ?? null);
 		$this->assertContains(SpatialFilterInterface::class, class_implements(SpatialFilter::class));
 	}//end testSearchBindsTheCorePort()
 }//end class

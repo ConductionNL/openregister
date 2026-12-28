@@ -44,15 +44,14 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function computingOrder(array $sections): array {
-		$byKey = self::positionsByKey(sections: $sections);
-		$order = [];
-		$state = [];
+	public function computingOrder(array $sections): array {
+		$byKey    = self::positionsByKey(sections: $sections);
+		$progress = ['state' => [], 'order' => []];
 		foreach (array_keys($sections) as $position) {
-			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, state: $state, order: $order);
+			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, progress: $progress);
 		}
 
-		return $order;
+		return $progress['order'];
 	}//end computingOrder()
 
 	/**
@@ -65,7 +64,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function limited(array $data, array $keys): array {
+	public function limited(array $data, array $keys): array {
 		$wanted = array_fill_keys($keys, true);
 		$groups = array_filter(
 			(array)($data['groups'] ?? []),
@@ -81,8 +80,10 @@ final class ReportSectionWithin {
 	 * @param array<string, mixed> $data The section's data.
 	 *
 	 * @return list<string> The keys.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function keysOf(array $data): array {
+	public function keysOf(array $data): array {
 		$keys = [];
 		foreach ((array)($data['groups'] ?? []) as $group) {
 			if (is_array($group) === true && array_key_exists('key', $group) === true) {
@@ -116,36 +117,49 @@ final class ReportSectionWithin {
 	 *
 	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
 	 * @param int                                                                         $position The section to place.
-	 * @param array<int, string>                                                          $state    'busy' or 'done' per position.
-	 * @param list<int>                                                                   $order    The order so far.
+	 * @param array{state: array<int, string>, order: list<int>}                          $progress 'busy' or 'done' per position, and the order so far.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
 	 */
-	private static function visit(array $walk, int $position, array &$state, array &$order): void {
-		if (($state[$position] ?? '') === 'done') {
+	private static function visit(array $walk, int $position, array &$progress): void {
+		if (($progress['state'][$position] ?? '') === 'done') {
 			return;
 		}
 
-		if (($state[$position] ?? '') === 'busy') {
+		if (($progress['state'][$position] ?? '') === 'busy') {
 			throw new InvalidArgumentException(sprintf('Section %d is limited to itself through `within`; remove the cycle', $position));
 		}
 
-		$state[$position] = 'busy';
+		$progress['state'][$position] = 'busy';
+		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
+			self::visit(walk: $walk, position: $first, progress: $progress);
+		}
+
+		$progress['state'][$position] = 'done';
+		$progress['order'][]          = $position;
+	}//end visit()
+
+	/**
+	 * The positions a section must come after: the one its `within` names first, then those its expression reads.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The positions, in the order they are placed.
+	 *
+	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 */
+	private static function placedBefore(array $walk, int $position): array {
 		$named = self::namedPosition(walk: $walk, position: $position);
 		$leading = [];
 		if ($named !== null) {
 			$leading = [$named];
 		}
 
-		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
-			self::visit(walk: $walk, position: $first, state: $state, order: $order);
-		}
-
-		$state[$position] = 'done';
-		$order[] = $position;
-	}//end visit()
+		return array_merge($leading, self::expressionPositions(walk: $walk, position: $position));
+	}//end placedBefore()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.
@@ -164,15 +178,56 @@ final class ReportSectionWithin {
 			return null;
 		}
 
-		$named = null;
-		if (is_string($within) === true) {
-			$named = ($walk['byKey'][$within] ?? null);
-		}
-		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
+		$named = self::positionOfKey(walk: $walk, key: $within);
+		if (self::isGroupedAt(walk: $walk, position: $named) === false || self::isGrouped(section: $section) === false) {
 			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
+		self::refuseCombinations(section: $section, position: $position);
+
+		return $named;
+	}//end namedPosition()
+
+	/**
+	 * The position of the section a `within` names, or null when it names none.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk The sections and their positions by key.
+	 * @param mixed                                                                         $key  The `within` value.
+	 *
+	 * @return int|null The named section's position.
+	 */
+	private static function positionOfKey(array $walk, mixed $key): ?int {
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		return ($walk['byKey'][$key] ?? null);
+	}//end positionOfKey()
+
+	/**
+	 * Whether the section at a position exists and is grouped.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int|null                                                                    $position The position, null when none.
+	 *
+	 * @return bool
+	 */
+	private static function isGroupedAt(array $walk, ?int $position): bool {
+		return $position !== null && self::isGrouped(section: $walk['sections'][$position]) === true;
+	}//end isGroupedAt()
+
+	/**
+	 * Refuse a `within` section that also asks for a comparison or several years.
+	 *
+	 * @param array<string, mixed> $section  The section.
+	 * @param int                  $position The section's position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section combines `within` with a comparison or `years`.
+	 */
+	private static function refuseCombinations(array $section, int $position): void {
 		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
 			if (($section[$option] ?? false) === true) {
 				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
@@ -182,9 +237,7 @@ final class ReportSectionWithin {
 		if (($section['years'] ?? 1) !== 1) {
 			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
-
-		return $named;
-	}//end namedPosition()
+	}//end refuseCombinations()
 
 	/**
 	 * The positions of the sections a metric section's expression names with WITHIN or GROUPS.

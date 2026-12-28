@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Controller\FlowCodeTestController
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
@@ -98,8 +99,8 @@ final class FlowCodeTestControllerTest extends TestCase {
 			$this->callback(
 				static fn (CodeRun $run): bool => $run->items === [['json' => ['postcode' => '1234ab']]]
 					&& $run->mode === 'perItem'
-					&& $run->timeoutMs === 10000
-					&& $run->egress === []
+					&& $run->limits->timeoutMs === 10000
+					&& $run->limits->egress === []
 			)
 		)->willReturn(new CodeRunAnswer(items: [['json' => ['postcode' => '1234AB']]], logs: ['ran'], durationMs: 7));
 

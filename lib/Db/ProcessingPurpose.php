@@ -159,7 +159,7 @@ class ProcessingPurpose extends Entity implements JsonSerializable {
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (ProcessingPurposeFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ProcessingPurposeFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
