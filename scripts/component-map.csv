@@ -4997,6 +4997,7 @@ Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
+Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
 Service/ScheduledReportExporters.php,,Service,,,,,Configuration
