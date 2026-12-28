@@ -87,7 +87,7 @@ class PrincipalResolverRegistryCallersTest extends TestCase {
 	 */
 	public function testInterfaceDeclaresWhatCallersUse(): void {
 		$interface = new ReflectionClass(PrincipalResolverRegistryInterface::class);
-		foreach (['types', 'has', 'resolve', 'resolveAll'] as $method) {
+		foreach (['types', 'has', 'resolve', 'resolveAll', 'exists'] as $method) {
 			$this->assertTrue($interface->hasMethod($method), 'The interface lacks '.$method.'().');
 		}
 

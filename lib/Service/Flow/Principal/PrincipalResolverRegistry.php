@@ -187,6 +187,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
 	 */
+	#[\Override]
 	public function exists(PrincipalReference $reference): ?bool {
 		$this->load();
 

@@ -78,4 +78,19 @@ interface PrincipalResolverRegistryInterface {
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
 	public function resolveAll(array $references): array;
+
+	/**
+	 * Whether the principal a reference names exists, apart from who holds it.
+	 *
+	 * False for a type nothing on this instance resolves. Null when the type's
+	 * resolver cannot say: the caller then reports the reference as resolving
+	 * to nobody.
+	 *
+	 * @param PrincipalReference $reference The reference.
+	 *
+	 * @return bool|null Whether it exists, or null when unknown.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	public function exists(PrincipalReference $reference): ?bool;
 }//end interface
