@@ -197,6 +197,7 @@ use OCA\OpenRegister\Service\Object\SaveObjectStreamingInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectUpdaterInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
@@ -583,6 +584,7 @@ final class CoreServiceBindings {
 		SchemaWriteRightsInterface::class => SchemaWriteRights::class,
 		RevertHandlerInterface::class => RevertHandler::class,
 		RunLockReleaseInterface::class => RunLockRegistry::class,
+		ObjectSlugSeedInterface::class => ObjectSlugHandler::class,
 		ObjectSlugTargetInterface::class => ObjectSlugHandler::class,
 		SaveObjectCascadeInterface::class => SaveObject::class,
 		SaveObjectDefaultsInterface::class => SaveObject::class,
