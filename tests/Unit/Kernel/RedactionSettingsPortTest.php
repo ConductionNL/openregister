@@ -49,12 +49,12 @@ use ReflectionNamedType;
 final class RedactionSettingsPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[RedactionSettingsInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[RedactionSettingsInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, RedactionSettingsInterface::class));
 	}
 
 	public function testThePersonDetectionSourcesAreTheirOwnBoundRole(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[PersonDetectionSourcesInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[PersonDetectionSourcesInterface::class]);
 		$this->assertTrue(is_subclass_of(RedactionSettingsInterface::class, PersonDetectionSourcesInterface::class));
 		$this->assertTrue(is_subclass_of(PersonDetectionSourcesInterface::class, CapacityPolicyReaderInterface::class));
 		$this->assertSame(PersonDetectionSourcesInterface::class, $this->parameterType(class: PersonCapacity::class, name: 'fileSettings'));

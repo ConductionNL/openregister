@@ -129,12 +129,24 @@ class ObjectFavouriteController extends Controller {
 			return $favourite;
 		}
 
+		return $this->starredResponse(favourite: $favourite, ref: $ref);
+	}//end starForObject()
+
+	/**
+	 * The answer to a star: the favourite, flagged as favourite and watching, with the deprecation headers.
+	 *
+	 * @param Watcher   $favourite The favourite.
+	 * @param ObjectRef $ref       The object as addressed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function starredResponse(Watcher $favourite, ObjectRef $ref): JSONResponse {
 		$body = array_merge($favourite->jsonSerialize(), ['favourite' => true, 'watching' => true]);
 		return $this->deprecated(
 			response: new JSONResponse($body),
 			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
 		);
-	}//end starForObject()
+	}//end starredResponse()
 
 	/**
 	 * Star the resolved object for the caller, through the endpoint's error handling.

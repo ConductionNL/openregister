@@ -88,10 +88,7 @@ final class ViewKanbanBoard {
 		return [
 			'viewType' => 'kanban',
 			'groupByField' => $board->groupByField,
-			'columns' => $this->kanbanColumns(
-				board: $board,
-				columnQueries: $board->columnQueries(baseQuery: $baseQuery, columnValues: $columnValues)
-			),
+			'columns' => $this->kanbanColumns(board: $board, columnQueries: $board->columnQueries(baseQuery: $baseQuery, columnValues: $columnValues)),
 		];
 	}//end forView()
 

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
+use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -172,7 +173,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 			}
 		);
 
-		return new ExpiredObjectSweeper(store: $store, retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)), trail: $trail);
+		return new ExpiredObjectSweeper(outcomes: new ExpiredSweepOutcomes(store: $store, trail: $trail), retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end sweeper()
 
 	/**

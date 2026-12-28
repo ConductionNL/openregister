@@ -39,21 +39,27 @@ use OCP\AppFramework\Db\DoesNotExistException;
 class ActivityFeedReader {
 
 	/**
+	 * Reads the query into merge options. It holds no state, so the reader builds it.
+	 *
+	 * @var ActivityFeedCriteria
+	 */
+	private readonly ActivityFeedCriteria $criteria;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ActivityFeedService                $feed          Builds the merged page.
 	 * @param ActivityFeedExport                 $export        Writes rows as CSV.
-	 * @param ActivityFeedCriteria               $criteria      Reads the query into merge options.
 	 * @param ObjectOperationsInterface          $objectService Reads the object with the caller's rights.
 	 * @param ObjectTimelineInterface            $visibility    Decides which rows this caller may see.
 	 */
 	public function __construct(
 		private readonly ActivityFeedService $feed,
 		private readonly ActivityFeedExport $export,
-		private readonly ActivityFeedCriteria $criteria,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly ObjectTimelineInterface $visibility,
 	) {
+		$this->criteria = new ActivityFeedCriteria();
 	}//end __construct()
 
 	/**

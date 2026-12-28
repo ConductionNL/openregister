@@ -1,6 +1,5 @@
 {
     "accountPreparer": "accountPreparer",
     "logger": "logger",
-    "nameClash": "nameClash",
     "planner": "planner"
 }

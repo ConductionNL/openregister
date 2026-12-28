@@ -27,6 +27,7 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 
 final class FlowRunTablePartsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -51,7 +52,7 @@ final class FlowRunTablePartsTest extends TestCase {
 		$parts = $this->parts([[['uuid' => 'a']], [['flow_id' => 'f1', 'total' => 2]]]);
 
 		$this->assertSame(['a'], $parts->retention->byFlow('f1'));
-		$this->assertSame(['f1' => 2], $parts->flowCounts->countSince(['f1'], new DateTime('2026-12-01'), new FlowRunViewer(requesterUid: null, ownedFlowIds: [])));
+		$this->assertSame(['f1' => 2], $parts->flowCounts->countSince(new FlowActivityWindow(flowIds: ['f1'], since: new DateTime('2026-12-01')), new FlowRunViewer(requesterUid: null, ownedFlowIds: [])));
 		$this->assertSame(['#1 from(runs_table, NULL)', '#2 delete(runs_table, NULL)', '#3 from(runs_table, NULL)'], array_values(preg_grep('/from\(|delete\(/', $this->queryLog)));
 	}
 
@@ -64,5 +65,20 @@ final class FlowRunTablePartsTest extends TestCase {
 		$parts->flowCounts->latestIds(['f1'], new FlowRunViewer(requesterUid: null, ownedFlowIds: []));
 
 		$this->assertGreaterThan(count($this->queryLog), count($unscoped), 'a named viewer adds a visibility condition');
+	}
+
+	public function testFairSharesSplitsTheBatchBetweenTheWaitingFlows(): void {
+		$parts = $this->parts([]);
+		$asked = [];
+		$shares = $parts->fairShares(
+			waitingFlows: fn (int $flows): array => ['f1', 'f2'],
+			queuedRuns: function (string $flowId, int $runs) use (&$asked): array {
+				$asked[$flowId] = $runs;
+				return [$flowId . '-run'];
+			}
+		);
+
+		$this->assertSame(['f1-run', 'f2-run'], $shares->take(limit: 4));
+		$this->assertSame(['f1' => 2, 'f2' => 2], $asked);
 	}
 }//end class

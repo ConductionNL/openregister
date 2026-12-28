@@ -733,17 +733,17 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	public function testRestoreObjectThrowsWhenRegisterOrSchemaUnresolvable(): void {
-		// Partial mock: stub the public findAcrossAllSources to return an object
+		// Partial mock: stub the public findAcross to return an object
 		// with NO resolvable register/schema context.
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$entity = new ObjectEntity();
 		$entity->setUuid('orphan-uuid');
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => null,
@@ -759,7 +759,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	public function testRestoreObjectClearsDeleteMarkerWhenContextResolvable(): void {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
 			->getMock();
 
 		$entity = new ObjectEntity();
@@ -771,7 +771,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(2);
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => $register,
@@ -815,7 +815,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	private function restoreWithSlug(array $configuration, array $holders, array &$setColumns, array &$params): ObjectEntity {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema', 'findSlugHolders'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema', 'findSlugHolders'])
 			->getMock();
 		$this->slugHandler = $this->buildSlugHandler(
 			magicMapper: $mapper,
@@ -837,7 +837,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema->setId(2);
 		$schema->setConfiguration($configuration);
 
-		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
 		// Only the original slug is taken; its suffixed variant is free.
 		$mapper->method('findSlugHolders')->willReturnCallback(
@@ -999,7 +999,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	public function testARestoreMarksTheIndexRowLiveAgainUnderItsSlug(): void {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
 			->getMock();
 
 		$entity = new ObjectEntity();
@@ -1010,7 +1010,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$register->setId(1);
 		$schema = new Schema();
 		$schema->setId(2);
-		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
 
 		$qb = $this->createMock(IQueryBuilder::class);

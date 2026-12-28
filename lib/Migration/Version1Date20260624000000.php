@@ -53,26 +53,48 @@ class Version1Date20260624000000 extends SimpleMigrationStep {
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$changed = false;
 
-		// 1. Drop the SOLR index tracking column + index from the file_texts table.
-		if ($schema->hasTable('openregister_file_texts') === true) {
-			$fileTexts = $schema->getTable('openregister_file_texts');
+		$this->dropSolrTracking(schema: $schema, output: $output);
+		$this->dropPublicationColumns(schema: $schema, output: $output);
 
-			if ($fileTexts->hasIndex('file_texts_solr_idx') === true) {
-				$fileTexts->dropIndex('file_texts_solr_idx');
-				$output->info('   ✓ Dropped file_texts_solr_idx index');
-				$changed = true;
-			}
+		return $schema;
+	}//end changeSchema()
 
-			if ($fileTexts->hasColumn('indexed_in_solr') === true) {
-				$fileTexts->dropColumn('indexed_in_solr');
-				$output->info('   ✓ Dropped indexed_in_solr column from file_texts table');
-				$changed = true;
-			}
+	/**
+	 * Drop the SOLR index tracking column and its index from the file_texts table.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 * @param IOutput        $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function dropSolrTracking(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_file_texts') === false) {
+			return;
 		}
 
-		// 2. Drop the publication columns from the registers and schemas tables.
+		$fileTexts = $schema->getTable('openregister_file_texts');
+
+		if ($fileTexts->hasIndex('file_texts_solr_idx') === true) {
+			$fileTexts->dropIndex('file_texts_solr_idx');
+			$output->info('   ✓ Dropped file_texts_solr_idx index');
+		}
+
+		if ($fileTexts->hasColumn('indexed_in_solr') === true) {
+			$fileTexts->dropColumn('indexed_in_solr');
+			$output->info('   ✓ Dropped indexed_in_solr column from file_texts table');
+		}
+	}//end dropSolrTracking()
+
+	/**
+	 * Drop the publication columns from the registers and schemas tables.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 * @param IOutput        $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function dropPublicationColumns(ISchemaWrapper $schema, IOutput $output): void {
 		foreach (['openregister_registers', 'openregister_schemas'] as $tableName) {
 			if ($schema->hasTable($tableName) === false) {
 				continue;
@@ -84,15 +106,8 @@ class Version1Date20260624000000 extends SimpleMigrationStep {
 				if ($table->hasColumn($columnName) === true) {
 					$table->dropColumn($columnName);
 					$output->info('   ✓ Dropped ' . $columnName . ' column from ' . $tableName . ' table');
-					$changed = true;
 				}
 			}
 		}
-
-		if ($changed === false) {
-			return $schema;
-		}
-
-		return $schema;
-	}//end changeSchema()
+	}//end dropPublicationColumns()
 }//end class
