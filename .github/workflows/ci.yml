@@ -27,8 +27,10 @@ on:
     - cron: '46 2 * * 1'
     - cron: '46 23 * * *'
 
+# An `issues` run is a group of its own, as in the standalone issue-triage.yml
+# it replaces: no triage run ever cancels another.
 concurrency:
-  group: ci-${{ github.head_ref || github.ref_name }}${{ github.event_name != 'pull_request' && format('-{0}', github.event_name) || '' }}
+  group: ci-${{ github.head_ref || github.ref_name }}${{ github.event_name != 'pull_request' && format('-{0}', github.event_name) || '' }}${{ github.event_name == 'issues' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
@@ -40,12 +42,13 @@ jobs:
   # run=false, so every leg and the Quality Report report skipped instead of
   # pending (ADR-144).
   quality:
+    if: github.event_name != 'issues'
     permissions:
       contents: write
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/quality.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
     with:
       app-name: openregister
       php-version: '8.4'
@@ -85,7 +88,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
     with:
       branch-model: main
 
@@ -98,15 +101,16 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
 
   checks:
     # A draft pull request runs no CI (ADR-144).
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: github.event_name != 'issues' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     permissions:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/ci.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
     with:
       app-name: openregister
+
