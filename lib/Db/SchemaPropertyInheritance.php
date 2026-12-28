@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use Exception;
+use OCA\OpenRegister\Support\NameList;
 
 /**
  * Merges a child schema's properties over its resolved parent's.
@@ -33,59 +34,17 @@ final class SchemaPropertyInheritance {
 
 	/**
 	 * Fields a child may override freely.
+	 *
+	 * The names are in schema-property-metadata-fields.json, beside this class, read through NameList.
 	 */
-	private const METADATA_FIELDS = [
-		'title',
-		'description',
-		'order',
-		'icon',
-		'placeholder',
-		'help',
-		'example',
-		'examples',
-		'$comment',
-		'deprecated',
-		'readOnly',
-		'writeOnly',
-		'default',
-		'x-order',
-		'x-display',
-		'x-tabName',
-		'x-section',
-		'ui:order',
-		'ui:widget',
-		'ui:options',
-	];
+	private const METADATA_FIELDS_FILE = __DIR__ . '/schema-property-metadata-fields.json';
 
 	/**
 	 * Fields whose change is checked against the parent's value.
+	 *
+	 * The names are in schema-property-validation-fields.json, beside this class, read through NameList.
 	 */
-	private const VALIDATION_FIELDS = [
-		'type',
-		'format',
-		'pattern',
-		'enum',
-		'const',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'minLength',
-		'maxLength',
-		'minItems',
-		'maxItems',
-		'minProperties',
-		'maxProperties',
-		'multipleOf',
-		'uniqueItems',
-		'required',
-		'additionalProperties',
-		'patternProperties',
-		'dependencies',
-		'if',
-		'then',
-		'else',
-	];
+	private const VALIDATION_FIELDS_FILE = __DIR__ . '/schema-property-validation-fields.json';
 
 	/**
 	 * Constraints a child may not change once the parent sets them, with their violation message.
@@ -223,7 +182,7 @@ final class SchemaPropertyInheritance {
 	private function mergeValue(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
 
-		if (in_array($key, self::METADATA_FIELDS) === true) {
+		if (in_array($key, NameList::read(file: self::METADATA_FIELDS_FILE)) === true) {
 			return $childValue;
 		}
 
@@ -246,7 +205,7 @@ final class SchemaPropertyInheritance {
 	 */
 	private function mergeConstraintOrObject(int|string $key, array $pair): mixed {
 		[$parentValue, $childValue] = $pair;
-		if (in_array($key, self::VALIDATION_FIELDS) === true) {
+		if (in_array($key, NameList::read(file: self::VALIDATION_FIELDS_FILE)) === true) {
 			$this->assertNotRelaxed(constraint: (string) $key, pair: $pair);
 			return $childValue;
 		}

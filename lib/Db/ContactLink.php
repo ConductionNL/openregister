@@ -260,7 +260,7 @@ class ContactLink extends Entity implements JsonSerializable, PartyLinkRecordInt
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (ContactLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ContactLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
