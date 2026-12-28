@@ -30,6 +30,7 @@ use OCP\EventDispatcher\Event;
  * Event dispatched when an object is updated
  */
 class ObjectUpdatedEvent extends Event {
+	use QuietWrite;
 
 	/**
 	 * The updated object entity state

@@ -29,6 +29,8 @@ use OCP\EventDispatcher\Event;
  * An event about an object: the entity it happened to.
  */
 abstract class AbstractObjectEntityEvent extends Event {
+	use QuietWrite;
+
 	/**
 	 * Constructor for AbstractObjectEntityEvent.
 	 *

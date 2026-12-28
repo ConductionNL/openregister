@@ -37,6 +37,8 @@ use OCP\EventDispatcher\Event;
  * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
  */
 class ObjectActivatedEvent extends Event {
+	use QuietWrite;
+
 
 	/**
 	 * Constructor.

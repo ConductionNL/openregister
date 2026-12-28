@@ -23,6 +23,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,6 +67,13 @@ class ObjectEventGateTest extends TestCase {
 	 */
 	private array $softFlags = [];
 
+	/**
+	 * The quiet flag of each event dispatched, in order.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $quietFlags = [];
+
 	protected function setUp(): void {
 		// A webhook-like listener on the object events, and a cache-like listener that is also on the draft events.
 		$registered = [
@@ -80,6 +88,10 @@ class ObjectEventGateTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (Event $event) use ($registered): void {
+				if (method_exists($event, 'isQuiet') === true) {
+					$this->quietFlags[] = $event->isQuiet();
+				}
+
 				if ($event instanceof ObjectDeletedEvent) {
 					$this->softFlags[] = $event->isSoft();
 				}
@@ -232,4 +244,44 @@ class ObjectEventGateTest extends TestCase {
 		);
 		$this->assertSame(expected: [true, true, false], actual: $this->softFlags);
 	}//end testADeleteSaysWhetherItWasSoft()
+
+	/**
+	 * Spec scenario: inside a quiet write scope every event the gate dispatches says it is quiet, and still reaches its listeners.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testWritesInsideAQuietScopeDispatchQuietEvents(): void {
+		$scope = new QuietWriteScope();
+		$scope->run(
+			function (): void {
+				$this->gate->created(object: $this->object(status: 'active'));
+				$this->gate->updated(new: $this->object(status: 'active'), old: $this->object(status: 'active'));
+				$this->gate->softDeleted(object: $this->object(status: 'active'));
+				$this->gate->leftDraft(object: $this->object(status: 'active'), receivedAt: new DateTimeImmutable());
+				$this->gate->created(object: $this->object(status: 'draft'));
+			}
+		);
+
+		$this->assertSame(expected: [true, true, true, true, true, true], actual: $this->quietFlags);
+		$this->assertContains('bookkeeping: ObjectCreatedEvent', $this->received);
+		$this->assertSame(expected: [true], actual: $this->softFlags);
+	}//end testWritesInsideAQuietScopeDispatchQuietEvents()
+
+	/**
+	 * Spec scenario: a write outside a quiet scope, also right after one, is not quiet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testWritesOutsideAQuietScopeAreNotQuiet(): void {
+		$this->gate->created(object: $this->object(status: 'active'));
+		(new QuietWriteScope())->run(fn () => null);
+		$this->gate->updated(new: $this->object(status: 'active'));
+		$this->gate->deleted(object: $this->object(status: 'active'));
+
+		$this->assertSame(expected: [false, false, false], actual: $this->quietFlags);
+	}//end testWritesOutsideAQuietScopeAreNotQuiet()
 }//end class

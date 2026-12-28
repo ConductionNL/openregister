@@ -66,12 +66,31 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $events Nextcloud's dispatcher.
+	 * @param QuietWriteScope  $quiet  Whether the current writes are quiet.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $events,
+		private readonly QuietWriteScope $quiet = new QuietWriteScope(),
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Dispatch an object event, stamped quiet inside a quiet write scope.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectActivatedEvent $event The event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	private function dispatch(ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectActivatedEvent $event): void {
+		if ($this->quiet->isActive() === true) {
+			$event = $event->asQuiet();
+		}
+
+		$this->events->dispatchTyped($event);
+	}//end dispatch()
 
 	/**
 	 * An object was stored for the first time.
@@ -84,12 +103,12 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 */
 	public function created(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftCreatedEvent(object: $object));
+			$this->dispatch(event: new DraftCreatedEvent(object: $object));
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectCreatedEvent(object: $object));
+		$this->dispatch(event: new ObjectCreatedEvent(object: $object));
 	}//end created()
 
 	/**
@@ -132,12 +151,12 @@ class ObjectEventGate implements ObjectEventGateInterface {
 		// Still a draft, or the save that just left draft. The second is
 		// announced as a creation by leftDraft(), not as a change here.
 		if ($new->isDraft() === true || $old?->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftUpdatedEvent(newObject: $new, oldObject: $old));
+			$this->dispatch(event: new DraftUpdatedEvent(newObject: $new, oldObject: $old));
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectUpdatedEvent(newObject: $new, oldObject: $old));
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $new, oldObject: $old));
 	}//end updated()
 
 	/**
@@ -151,12 +170,12 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 */
 	public function deleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object));
+			$this->dispatch(event: new DraftDeletedEvent(object: $object));
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object));
+		$this->dispatch(event: new ObjectDeletedEvent(object: $object));
 	}//end deleted()
 
 	/**
@@ -170,12 +189,12 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 */
 	public function softDeleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped((new DraftDeletedEvent(object: $object))->asSoft());
+			$this->dispatch(event: (new DraftDeletedEvent(object: $object))->asSoft());
 
 			return;
 		}
 
-		$this->events->dispatchTyped((new ObjectDeletedEvent(object: $object))->asSoft());
+		$this->dispatch(event: (new ObjectDeletedEvent(object: $object))->asSoft());
 	}//end softDeleted()
 
 	/**
@@ -194,7 +213,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function leftDraft(ObjectEntity $object, DateTimeImmutable $receivedAt): void {
-		$this->events->dispatchTyped(new ObjectCreatedEvent(object: $object));
-		$this->events->dispatchTyped(new ObjectActivatedEvent(object: $object, receivedAt: $receivedAt));
+		$this->dispatch(event: new ObjectCreatedEvent(object: $object));
+		$this->dispatch(event: new ObjectActivatedEvent(object: $object, receivedAt: $receivedAt));
 	}//end leftDraft()
 }//end class
