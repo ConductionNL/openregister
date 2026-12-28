@@ -1,147 +1,212 @@
 <?php
 
 /**
+ * Unit tests for ExternalSourceConfig.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * How an external source's configuration and its mock answer are read: the
- * configuration from an array, an entity or a configured object, a mock body
- * only when it is a list, and the mock's status, timing, correlation id and
- * flattened headers with their defaults.
- *
- * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
-use JsonSerializable;
+use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\Service\Integration\ConnectorResponseReader;
 use OCA\OpenRegister\Service\Integration\ExternalSourceConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use stdClass;
 
-class ExternalSourceConfigTest extends TestCase
-{
-    /** @var LoggerInterface&MockObject */
-    private LoggerInterface $logger;
+/**
+ * Reading a source's configuration in every shape it comes in, and the mock body and meta built from it.
+ */
+#[CoversClass(ExternalSourceConfig::class)]
+#[UsesClass(ConnectorResponseReader::class)]
+#[UsesClass(ClassAliasMap::class)]
+final class ExternalSourceConfigTest extends TestCase {
 
-    /** @var ExternalSourceConfig The reader under test. */
-    private ExternalSourceConfig $config;
+	/**
+	 * The logger, to see the warning on a malformed mock body.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
 
-    protected function setUp(): void
-    {
-        $this->logger = $this->createMock(LoggerInterface::class);
-        $this->config = new ExternalSourceConfig(new ConnectorResponseReader(), $this->logger);
-    }
+	/**
+	 * The class under test.
+	 *
+	 * @var ExternalSourceConfig
+	 */
+	private ExternalSourceConfig $config;
 
-    public function testTheConfigurationIsReadFromEachShapeOfSource(): void
-    {
-        $entity = new class {
-            public function getObject(): array
-            {
-                return ['configuration' => ['from' => 'object']];
-            }
+	/**
+	 * Build the reader with a real response reader and a mocked logger.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->config = new ExternalSourceConfig(responses: new ConnectorResponseReader(), logger: $this->logger);
+	}//end setUp()
 
-            public function getConfiguration(): array
-            {
-                return ['from' => 'ignored'];
-            }
-        };
-        $serialisable = new class implements JsonSerializable {
-            public function jsonSerialize(): array
-            {
-                return ['configuration' => ['from' => 'json']];
-            }
-        };
-        $configured = new class {
-            public function getConfiguration(): array
-            {
-                return ['from' => 'configuration'];
-            }
-        };
+	/**
+	 * An array source answers its configuration key, and nothing when that is missing or not an array.
+	 *
+	 * @return void
+	 */
+	public function testAnArraySourceAnswersItsConfiguration(): void {
+		$this->assertSame(['mock' => true], $this->config->readSourceConfiguration(['configuration' => ['mock' => true]]));
+		$this->assertSame([], $this->config->readSourceConfiguration(['title' => 'no configuration']));
+		$this->assertSame([], $this->config->readSourceConfiguration(['configuration' => 'not an array']));
+	}//end testAnArraySourceAnswersItsConfiguration()
 
-        self::assertSame(['from' => 'array'], $this->config->readSourceConfiguration(['configuration' => ['from' => 'array']]));
-        self::assertSame(['from' => 'object'], $this->config->readSourceConfiguration($entity), 'getObject() wins over getConfiguration()');
-        self::assertSame(['from' => 'json'], $this->config->readSourceConfiguration($serialisable));
-        self::assertSame(['from' => 'configuration'], $this->config->readSourceConfiguration($configured));
-    }
+	/**
+	 * A scalar or null source has no configuration.
+	 *
+	 * @return void
+	 */
+	public function testAScalarSourceHasNone(): void {
+		$this->assertSame([], $this->config->readSourceConfiguration(null));
+		$this->assertSame([], $this->config->readSourceConfiguration('source-1'));
+		$this->assertSame([], $this->config->readSourceConfiguration(42));
+	}//end testAScalarSourceHasNone()
 
-    public function testAnythingElseHasNoConfiguration(): void
-    {
-        $badConfiguration = new class {
-            public function getConfiguration(): string
-            {
-                return 'not a list';
-            }
-        };
-        $badObject = new class {
-            public function getObject(): string
-            {
-                return 'not a list';
-            }
-        };
+	/**
+	 * An object source is read through getObject() first, then jsonSerialize(), then getConfiguration().
+	 *
+	 * @return void
+	 */
+	public function testAnObjectSourceIsReadInOrder(): void {
+		$entity = new class {
+			public function getObject(): array {
+				return ['configuration' => ['from' => 'getObject']];
+			}
 
-        self::assertSame([], $this->config->readSourceConfiguration('source-1'));
-        self::assertSame([], $this->config->readSourceConfiguration(null));
-        self::assertSame([], $this->config->readSourceConfiguration(new stdClass()));
-        self::assertSame([], $this->config->readSourceConfiguration(['configuration' => 'not a list']));
-        self::assertSame([], $this->config->readSourceConfiguration(['name' => 'no configuration']));
-        self::assertSame([], $this->config->readSourceConfiguration($badConfiguration));
-        self::assertSame([], $this->config->readSourceConfiguration($badObject));
-    }
+			public function jsonSerialize(): array {
+				return ['configuration' => ['from' => 'jsonSerialize']];
+			}
+		};
+		$this->assertSame(['from' => 'getObject'], $this->config->readSourceConfiguration($entity));
 
-    public function testAMockBodyIsUsedOnlyWhenItIsAList(): void
-    {
-        self::assertSame(['ok' => true], $this->config->resolveMockBody(['mockResponse' => ['ok' => true]], 's-1'));
-        self::assertSame([], $this->config->resolveMockBody([], 's-1'));
+		$serializable = new class {
+			public function jsonSerialize(): array {
+				return ['configuration' => ['from' => 'jsonSerialize']];
+			}
 
-        $this->logger->expects(self::once())->method('warning')->with(self::stringContains('mock source "s-2" has a non-array mockResponse'));
-        self::assertSame([], $this->config->resolveMockBody(['mockResponse' => 'OK'], 's-2'));
-    }
+			public function getConfiguration(): array {
+				return ['from' => 'getConfiguration'];
+			}
+		};
+		$this->assertSame(['from' => 'jsonSerialize'], $this->config->readSourceConfiguration($serializable));
 
-    public function testMockMetaDefaultsToA200InTwelveMillisecondsWithAGeneratedCorrelationId(): void
-    {
-        $meta = $this->config->mockMeta([]);
+		$configured = new class {
+			public function getConfiguration(): mixed {
+				return ['from' => 'getConfiguration'];
+			}
+		};
+		$this->assertSame(['from' => 'getConfiguration'], $this->config->readSourceConfiguration($configured));
+	}//end testAnObjectSourceIsReadInOrder()
 
-        self::assertSame(200, $meta['status']);
-        self::assertSame(12, $meta['durationMs']);
-        self::assertMatchesRegularExpression('/^MOCK-CID-[0-9a-f]{12}$/', $meta['correlationId']);
-        self::assertSame(['X-Correlation-ID' => $meta['correlationId']], $meta['headers']);
-    }
+	/**
+	 * An object without any of the readers, or whose reader answers no array, has no configuration.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableObjectHasNone(): void {
+		$this->assertSame([], $this->config->readSourceConfiguration(new \stdClass()));
 
-    public function testMockMetaOverridesAreReadAndHeadersFlattened(): void
-    {
-        $meta = $this->config->mockMeta([
-            'mockMeta' => [
-                'status'        => '404',
-                'durationMs'    => 250,
-                'correlationId' => 77,
-                'headers'       => ['Content-Type' => ['application/json', 'text/plain'], 'X-Correlation-ID' => 'given'],
-            ],
-        ]);
+		$scalarObject = new class {
+			public function getObject(): string {
+				return 'not an array';
+			}
+		};
+		$this->assertSame([], $this->config->readSourceConfiguration($scalarObject));
 
-        self::assertSame(404, $meta['status']);
-        self::assertSame(250, $meta['durationMs']);
-        self::assertSame('77', $meta['correlationId']);
-        self::assertSame(
-            ['Content-Type' => 'application/json', 'X-Correlation-ID' => 'given'],
-            $meta['headers'],
-            'a given correlation header is kept'
-        );
-    }
+		$scalarConfiguration = new class {
+			public function getConfiguration(): string {
+				return 'not an array';
+			}
+		};
+		$this->assertSame([], $this->config->readSourceConfiguration($scalarConfiguration));
+	}//end testAnUnreadableObjectHasNone()
 
-    public function testANullCorrelationOverrideFallsBackToAGeneratedOne(): void
-    {
-        $meta = $this->config->mockMeta(['mockMeta' => ['correlationId' => null, 'headers' => 'not a list']]);
+	/**
+	 * The mock body is the configured array, and empty without one.
+	 *
+	 * @return void
+	 */
+	public function testTheMockBodyIsTheConfiguredArray(): void {
+		$this->logger->expects($this->never())->method('warning');
 
-        self::assertMatchesRegularExpression('/^MOCK-CID-/', $meta['correlationId'], 'a null override falls back to a generated id');
-        self::assertArrayHasKey('X-Correlation-ID', $meta['headers']);
-    }
-}
+		$this->assertSame(['items' => [1, 2]], $this->config->resolveMockBody(['mockResponse' => ['items' => [1, 2]]], 'src-1'));
+		$this->assertSame([], $this->config->resolveMockBody([], 'src-1'));
+	}//end testTheMockBodyIsTheConfiguredArray()
+
+	/**
+	 * A mock body that is not an array is logged with the source id and answers empty.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedMockBodyIsLoggedAndEmpty(): void {
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('mock source "src-9" has a non-array mockResponse'));
+
+		$this->assertSame([], $this->config->resolveMockBody(['mockResponse' => 'oops'], 'src-9'));
+	}//end testAMalformedMockBodyIsLoggedAndEmpty()
+
+	/**
+	 * Without overrides the mock meta is a 200 in 12 ms with a generated correlation id, also as a header.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultMockMeta(): void {
+		$meta = $this->config->mockMeta([]);
+
+		$this->assertSame(200, $meta['status']);
+		$this->assertSame(12, $meta['durationMs']);
+		$this->assertMatchesRegularExpression('/^MOCK-CID-[0-9a-f]{12}$/', (string) $meta['correlationId']);
+		$this->assertSame(['X-Correlation-ID' => $meta['correlationId']], $meta['headers']);
+	}//end testTheDefaultMockMeta()
+
+	/**
+	 * Overrides set the status, duration and id; a header the override sets itself is kept, and headers are flattened.
+	 *
+	 * @return void
+	 */
+	public function testOverridesShapeTheMockMeta(): void {
+		$meta = $this->config->mockMeta(
+			[
+				'mockMeta' => [
+					'status'        => '503',
+					'durationMs'    => 250,
+					'correlationId' => 7,
+					'headers'       => ['X-Correlation-ID' => 'kept', 'Retry-After' => ['30', '60']],
+				],
+			]
+		);
+
+		$this->assertSame(503, $meta['status']);
+		$this->assertSame(250, $meta['durationMs']);
+		$this->assertSame('7', $meta['correlationId']);
+		$this->assertSame(['X-Correlation-ID' => 'kept', 'Retry-After' => '30'], $meta['headers']);
+	}//end testOverridesShapeTheMockMeta()
+
+	/**
+	 * An explicit null correlation id counts as none, so one is generated; a non-array override is ignored.
+	 *
+	 * @return void
+	 */
+	public function testANullCorrelationIdIsGenerated(): void {
+		$meta = $this->config->mockMeta(['mockMeta' => ['correlationId' => null]]);
+		$this->assertMatchesRegularExpression('/^MOCK-CID-[0-9a-f]{12}$/', (string) $meta['correlationId']);
+		$this->assertSame(['X-Correlation-ID' => $meta['correlationId']], $meta['headers']);
+
+		$ignored = $this->config->mockMeta(['mockMeta' => 'not an array']);
+		$this->assertSame(200, $ignored['status']);
+		$this->assertStringStartsWith('MOCK-CID-', (string) $ignored['correlationId']);
+	}//end testANullCorrelationIdIsGenerated()
+}//end class
