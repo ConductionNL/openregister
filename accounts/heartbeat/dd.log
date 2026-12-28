@@ -2206,3 +2206,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T17:38:38Z dd-8 end ConductionNL/openregister#17037 coverage slice PR #20789 (PropertyReadRules); ConductionNL/openregister#18065 PR #20798 (SourcesController coupling 23 to 12), EntityRelationsController slice in progress on feature/18065/entity-relations-controller-coupling (7dfae0f2f), lock kept
 - 2026-12-28T17:38:38Z dd-8 run-end 36m reason:other: review queue empty and priority PRs claimed by siblings; cleanup slices until the time was used stories:ConductionNL/openregister#17037,ConductionNL/openregister#18065
 2026-12-28T17:42:04Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:49:04Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:56:17Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:58:18Z dd-2 end ConductionNL/openregister#20793 PR #20804 (A03 roles partition fixed); slice EvidenceSourceRegistry test PR #20812 for #17037; reviewed #20811 APPROVE
+- 2026-12-28T17:58:18Z dd-2 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#20793,ConductionNL/openregister#17037
+2026-12-28T18:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
