@@ -47,26 +47,33 @@ final class SchemaPropertyInheritance {
 	private const VALIDATION_FIELDS_FILE = __DIR__ . '/schema-property-validation-fields.json';
 
 	/**
-	 * Constraints a child may not change once the parent sets them, with their violation message.
+	 * Constraints a child may not change once the parent sets them, with their violation message
+	 * (`fixedValueMessages`), and numeric bounds with the direction in which a child would relax
+	 * them and its comparison sign (`boundRelaxations`), in schema-property-relaxation-rules.json.
 	 */
-	private const FIXED_VALUE_MESSAGES = [
-		'format' => "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
-		'pattern' => "Schema '%s': Property '%s' pattern cannot be changed from '%s' to '%s'",
-	];
+	private const RULES_FILE = __DIR__ . '/schema-property-relaxation-rules.json';
 
 	/**
-	 * Numeric bounds, with the direction in which a child would relax them and its comparison sign.
+	 * The rules file once read, or null before the first read.
+	 *
+	 * @var array{fixedValueMessages: array<string, string>, boundRelaxations: array<string, array{0: string, 1: int}>}|null
 	 */
-	private const BOUND_RELAXATIONS = [
-		'minimum' => ['decreased', -1],
-		'minLength' => ['decreased', -1],
-		'minItems' => ['decreased', -1],
-		'minProperties' => ['decreased', -1],
-		'maximum' => ['increased', 1],
-		'maxLength' => ['increased', 1],
-		'maxItems' => ['increased', 1],
-		'maxProperties' => ['increased', 1],
-	];
+	private static ?array $rules = null;
+
+	/**
+	 * The relaxation rules, read from RULES_FILE once per request.
+	 *
+	 * @return array{fixedValueMessages: array<string, string>, boundRelaxations: array<string, array{0: string, 1: int}>}
+	 *
+	 * @throws \JsonException When the rules file is not valid JSON.
+	 */
+	private static function rules(): array {
+		if (self::$rules === null) {
+			self::$rules = json_decode((string) file_get_contents(self::RULES_FILE), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$rules;
+	}//end rules()
 
 	/**
 	 * Constructor.
@@ -299,8 +306,8 @@ final class SchemaPropertyInheritance {
 		match (true) {
 			$constraint === 'type' => $this->assertTypeNotWidened(pair: $pair),
 			$constraint === 'enum' => $this->assertEnumNotWidened(pair: $pair),
-			isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
-			isset(self::BOUND_RELAXATIONS[$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
+			isset(self::rules()['fixedValueMessages'][$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
+			isset(self::rules()['boundRelaxations'][$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
 			default => null,
 		};
 	}//end assertNotRelaxed()
@@ -374,7 +381,7 @@ final class SchemaPropertyInheritance {
 	/**
 	 * Reject a change of a format or pattern the parent sets.
 	 *
-	 * @param string $constraint The constraint, a key of FIXED_VALUE_MESSAGES.
+	 * @param string $constraint The constraint, a key of the rules' fixedValueMessages.
 	 * @param array  $pair       The parent's value and the child's value.
 	 *
 	 * @throws Exception If the child changes the parent's value.
@@ -384,14 +391,14 @@ final class SchemaPropertyInheritance {
 	private function assertFixedValueKept(string $constraint, array $pair): void {
 		[$parentValue, $childValue] = $pair;
 		if ($parentValue !== null && $parentValue !== $childValue) {
-			$this->refuse(format: self::FIXED_VALUE_MESSAGES[$constraint], args: [$parentValue, $childValue]);
+			$this->refuse(format: self::rules()['fixedValueMessages'][$constraint], args: [$parentValue, $childValue]);
 		}
 	}//end assertFixedValueKept()
 
 	/**
 	 * Reject a numeric bound moved in the direction that relaxes it.
 	 *
-	 * @param string $constraint The bound, a key of BOUND_RELAXATIONS.
+	 * @param string $constraint The bound, a key of the rules' boundRelaxations.
 	 * @param array  $pair       The parent's bound and the child's bound.
 	 *
 	 * @throws Exception If the child relaxes the bound.
@@ -404,7 +411,7 @@ final class SchemaPropertyInheritance {
 			return;
 		}
 
-		[$direction, $sign] = self::BOUND_RELAXATIONS[$constraint];
+		[$direction, $sign] = self::rules()['boundRelaxations'][$constraint];
 		if (($childValue <=> $parentValue) === $sign) {
 			$format = "Schema '%s': Property '%s' %s cannot be %s from %s to %s (relaxes constraint)";
 			$this->refuse(format: $format, args: [$constraint, $direction, $parentValue, $childValue]);
