@@ -1399,3 +1399,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:51:01Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:56:28Z bb-6 run-end 38m reason:other: every queued review was claimed by a sibling first, versioniq/larpinq/planninq have no untested classes, stackiq#3463 waits on merges of #3480/#3478 stories:ConductionNL/stackiq#3463
