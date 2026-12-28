@@ -1309,3 +1309,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T10:15:06Z rc-2 end keepiq#2792,versioniq#1345,hermiq#2933,learniq#3899,buildiq#2782 PRs opened for five red promotion checks; planninq#1812 and opencatalogi#4016 closed (promotions already merged); integriq#5662 phpcs clean at head; reviewed and approved openregister#20280, launchpad#4952
 - 2026-12-28T10:15:06Z rc-2 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2792,ConductionNL/versioniq#1345,ConductionNL/hermiq#2933,ConductionNL/learniq#3899,ConductionNL/buildiq#2782
 2026-12-28T10:16:44Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:28:37Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:50:50Z rc-1 end keepiq#2788,keepiq#2785 resolved two conflicts on rc slice PRs; relabelled three built stories status:in-review (shillinq#4901, #4906, openregister#17845)
+- 2026-12-28T10:50:50Z rc-1 run-end ~25m reason:other: every review claim lost to other workers, tool refusals slowed the last steps stories:keepiq#2771,shillinq#4901,shillinq#4906,openregister#17845
