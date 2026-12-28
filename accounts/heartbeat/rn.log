@@ -807,3 +807,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T02:04:27Z rn-8 end ConductionNL/hermiq#2604 six coverage slices: #2869 #2870 #2872 #2875 #2880 #2882; openregister#16962 measured, no free unit left
 2026-12-28T02:04:27Z rn-8 end reviews approved: pipelinq#6305, larpinq#1581, filinq#3337, launchpad#4978
 - 2026-12-28T02:04:27Z rn-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/pipelinq#6013,ConductionNL/hermiq#2604,ConductionNL/openregister#16962
+2026-12-28T02:08:45Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
