@@ -1324,6 +1324,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'schemaId' => $check->schema->getId(),
 				'action' => $check->action,
 				'userId' => $check->userId,
+				'object' => $check->object?->getUuid(),
 				'error' => $error->getMessage(),
 			]
 		);
@@ -1513,20 +1514,34 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		);
 
 		if ($granted === true) {
-			$this->data->logger->info(
-				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $check->schema->getId(),
-					'principal' => $principal,
-					'organisation' => (new OrganisationContext())->current(),
-				]
-			);
+			$this->logAppPrincipalAdmitted(check: $check, principal: $principal);
 		}
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * Record that an app principal acting for an organisation was admitted.
+	 *
+	 * @param PermissionCheck $check     The permission check that admitted it.
+	 * @param string          $principal The app principal's group id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function logAppPrincipalAdmitted(PermissionCheck $check, string $principal): void {
+		$this->data->logger->info(
+			message: '[PermissionHandler] An app principal acting for an organisation was admitted',
+			context: [
+				'file'         => __FILE__,
+				'line'         => __LINE__,
+				'schemaId'     => $check->schema->getId(),
+				'principal'    => $principal,
+				'organisation' => (new OrganisationContext())->current(),
+			]
+		);
+	}//end logAppPrincipalAdmitted()
 
 	/**
 	 * Whether the block has a rule naming the verb and does not open the schema with `public: true`.
@@ -2224,7 +2239,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		// `staging` records the denial and returns null (see stagedUnlessEnforced()).
 		return $this->stagedUnlessEnforced(
-			mode: $mode,
 			denial: $this->denialFor(question: $question, userId: $userId),
 			staging: ['action' => $question->action, 'userId' => $userId, 'context' => $context]
 		);
@@ -2638,7 +2652,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		return $this->stagedUnlessEnforced(
-			mode: $mode,
 			denial: $this->denialAnswer(question: $question),
 			staging: ['action' => $question->action] + $staging
 		);
@@ -2647,7 +2660,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	/**
 	 * The denial when the switch enforces; under `staging` it is recorded and null returned.
 	 *
-	 * @param DenyEnforcementMode  $mode    The deny enforcement switch.
+	 * The switch is read here again; it holds no state between the reads.
+	 *
 	 * @param array|null           $denial  The resolved denial, null for none.
 	 * @param array<string, mixed> $staging The `action`, `userId` (null: the session caller, read only when staging) and `context` to record.
 	 *
@@ -2655,7 +2669,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function stagedUnlessEnforced(DenyEnforcementMode $mode, ?array $denial, array $staging): ?array {
+	private function stagedUnlessEnforced(?array $denial, array $staging): ?array {
+		$mode = $this->denyEnforcementMode();
 		if ($denial === null || $mode->enforces() === true) {
 			return $denial;
 		}
@@ -4298,24 +4313,25 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function compiledMatrixRules(DepartmentMatrixCompiler $compiler, array $matrix): array {
 		$userId = $this->callerId(userId: null);
 
-		return $compiler->compile(matrix: $matrix, ownValues: $this->matrixOwnValues(compiler: $compiler, matrix: $matrix, userId: $userId));
+		return $compiler->compile(matrix: $matrix, ownValues: $this->matrixOwnValues(matrix: $matrix, userId: $userId));
 	}//end compiledMatrixRules()
 
 	/**
 	 * A user's own values for a matrix: the union of both declared sources.
 	 *
-	 * @param DepartmentMatrixCompiler $compiler The compiler.
-	 * @param array<string, mixed>     $matrix   The matrix declaration.
-	 * @param string|null              $userId   The user, or null for none.
+	 * The group values do not depend on the schema's declared actions, so a plain compiler reads them.
+	 *
+	 * @param array<string, mixed> $matrix The matrix declaration.
+	 * @param string|null          $userId The user, or null for none.
 	 *
 	 * @return list<string>
 	 */
-	private function matrixOwnValues(DepartmentMatrixCompiler $compiler, array $matrix, ?string $userId): array {
+	private function matrixOwnValues(array $matrix, ?string $userId): array {
 		$source = self::matrixUserSource(matrix: $matrix);
 
 		// Both sources may be declared; the caller's own values are the
 		// union. The person source is read only when it is declared.
-		$ownValues = $compiler->valuesFromGroups(source: $source, userGroups: $this->groupsOf(userId: $userId));
+		$ownValues = (new DepartmentMatrixCompiler())->valuesFromGroups(source: $source, userGroups: $this->groupsOf(userId: $userId));
 		if (trim((string)($source['schema'] ?? '')) !== '') {
 			$ownValues = array_values(
 				array_unique(array_merge($ownValues, $this->personValues()->valuesFor(source: $source, userId: $userId)))
@@ -4349,7 +4365,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		$compiler = new DepartmentMatrixCompiler(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
 		$matrix = $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix);
-		$values = $this->matrixOwnValues(compiler: $compiler, matrix: $matrix, userId: $user->getUID());
+		$values = $this->matrixOwnValues(matrix: $matrix, userId: $user->getUID());
 
 		return ['values' => $values, 'scopes' => $compiler->compile(matrix: $matrix, ownValues: $values)];
 	}//end previewDepartmentMatrix()
@@ -5108,43 +5124,74 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			$registerMapper = $this->data->container->get(RegisterMapperInterface::class);
-			// Multitenancy/RBAC scoping DISABLED: this loads the register purely to
-			// read its authorization + configuration policy for a security decision.
-			// Org-scoping this lookup would make a legitimate register unresolvable
-			// whenever the caller's active-organisation pointer differs from the
-			// register's organisation, fail-closing on legitimate access. Tenant
-			// isolation of object rows is enforced separately on the data reads.
-			$register = $registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
-			$auth = $register->getAuthorization();
-
-			$this->cachedRegisterAuth[$registerId] = $auth;
-			$this->cachedRegisterConfig[$registerId] = $register->getConfiguration();
-
-			return $auth;
+			return $this->loadRegisterPolicy(registerId: $registerId);
 		} catch (\Throwable $e) {
-			// Log — a sibling resolver (getRegisterForSchema) already logs on this
-			// exact shape; this one silently swallowed, so an authorization outage
-			// left no trace at all while granting full permissions.
-			$this->data->logger->error(
-				message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => $registerId,
-					'error' => $e->getMessage(),
-				]
-			);
-
 			// Deliberately NOT cached: caching the failure would turn a transient
 			// error into a permanent verdict for the rest of the request.
-			throw new AuthorizationUnresolvableException(
-				message: 'Unable to resolve authorization for register ' . $registerId,
-				code: 0,
-				previous: $e
-			);
-		}//end try
+			throw $this->registerAuthorizationUnresolvable(registerId: $registerId, error: $e);
+		}
 	}//end getRegisterAuthorization()
+
+	/**
+	 * Load a register and cache its authorization and configuration policy.
+	 *
+	 * Multitenancy/RBAC scoping is DISABLED: this loads the register purely to
+	 * read its authorization + configuration policy for a security decision.
+	 * Org-scoping this lookup would make a legitimate register unresolvable
+	 * whenever the caller's active-organisation pointer differs from the
+	 * register's organisation, fail-closing on legitimate access. Tenant
+	 * isolation of object rows is enforced separately on the data reads.
+	 *
+	 * @param int $registerId The register ID to load.
+	 *
+	 * @return array|null The register's authorization configuration.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-authorization-resolution-fails-closed
+	 */
+	private function loadRegisterPolicy(int $registerId): ?array {
+		$registerMapper = $this->data->container->get(RegisterMapperInterface::class);
+		$register       = $registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
+		$auth           = $register->getAuthorization();
+
+		$this->cachedRegisterAuth[$registerId]   = $auth;
+		$this->cachedRegisterConfig[$registerId] = $register->getConfiguration();
+
+		return $auth;
+	}//end loadRegisterPolicy()
+
+	/**
+	 * Log a failed register-authorization lookup and build the fail-closed exception.
+	 *
+	 * A sibling resolver (getRegisterForSchema) already logs on this exact shape;
+	 * this one used to swallow silently, so an authorization outage left no trace.
+	 *
+	 * @param int        $registerId The register whose authorization could not be read.
+	 * @param \Throwable $error      The failure from the lookup.
+	 *
+	 * @return AuthorizationUnresolvableException The exception to throw (access is denied).
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-authorization-resolution-fails-closed
+	 */
+	private function registerAuthorizationUnresolvable(
+		int $registerId,
+		\Throwable $error
+	): AuthorizationUnresolvableException {
+		$this->data->logger->error(
+			message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
+			context: [
+				'file'       => __FILE__,
+				'line'       => __LINE__,
+				'registerId' => $registerId,
+				'error'      => $error->getMessage(),
+			]
+		);
+
+		return new AuthorizationUnresolvableException(
+			message: 'Unable to resolve authorization for register ' . $registerId,
+			code: 0,
+			previous: $error
+		);
+	}//end registerAuthorizationUnresolvable()
 
 	/**
 	 * Get register configuration with per-request caching.

@@ -52,34 +52,54 @@ class Version1Date20261113140100 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_schemas') === false) {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_schemas');
-		$changed = false;
-		if ($table->hasColumn('classification') === false) {
-			$table->addColumn('classification', Types::STRING, ['notnull' => false, 'length' => 32]);
-			$table->addIndex(['classification'], 'idx_or_schemas_classification');
-			$changed = true;
+		$classification = $this->addClassification(schema: $schema);
+		$catalogue      = $this->addCatalogue(schema: $schema);
+		if ($classification === true || $catalogue === true) {
+			$output->info('Added classification and catalogue to openregister_schemas');
 		}
-
-		if ($table->hasColumn('catalogue') === false) {
-			$table->addColumn('catalogue', Types::JSON, ['notnull' => false]);
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
-		}
-
-		$output->info('Added classification and catalogue to openregister_schemas');
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the classification column and its index when the schemas table lacks them.
+	 *
+	 * @param ISchemaWrapper $schema The schema, with the schemas table.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addClassification(ISchemaWrapper $schema): bool {
+		$table = $schema->getTable('openregister_schemas');
+		if ($table->hasColumn('classification') === true) {
+			return false;
+		}
+
+		$table->addColumn('classification', Types::STRING, ['notnull' => false, 'length' => 32]);
+		$table->addIndex(['classification'], 'idx_or_schemas_classification');
+
+		return true;
+	}//end addClassification()
+
+	/**
+	 * Add the catalogue column when the schemas table lacks it.
+	 *
+	 * @param ISchemaWrapper $schema The schema, with the schemas table.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addCatalogue(ISchemaWrapper $schema): bool {
+		$table = $schema->getTable('openregister_schemas');
+		if ($table->hasColumn('catalogue') === true) {
+			return false;
+		}
+
+		$table->addColumn('catalogue', Types::JSON, ['notnull' => false]);
+
+		return true;
+	}//end addCatalogue()
 }//end class

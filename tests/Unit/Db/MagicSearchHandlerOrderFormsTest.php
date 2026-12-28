@@ -35,8 +35,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema

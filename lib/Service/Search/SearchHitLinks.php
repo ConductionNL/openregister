@@ -47,8 +47,8 @@ final class SearchHitLinks {
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
-		private readonly AppDeepLinksInterface $deepLinkRegistry,
-		private readonly SearchHitExcerpt $excerpt,
+		public readonly AppDeepLinksInterface $deepLinkRegistry,
+		public readonly SearchHitExcerpt $excerpt,
 	) {
 	}//end __construct()
 

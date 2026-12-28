@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireFingerprint;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob;
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanPass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -36,7 +36,7 @@ class ScheduledNotificationJobPredicatesTest extends TestCase {
 	 * @return mixed What it returns.
 	 */
 	private function call(string $method, array $arguments): mixed {
-		$class = new ReflectionClass(ScheduledNotificationJob::class);
+		$class = new ReflectionClass(ScheduledScanPass::class);
 		$job   = $class->newInstanceWithoutConstructor();
 
 		return $class->getMethod($method)->invokeArgs($job, $arguments);

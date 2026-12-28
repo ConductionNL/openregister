@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 
 /**
  * Order a table-by-table cross-schema search on the keys of the UNION path.

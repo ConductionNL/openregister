@@ -98,30 +98,43 @@ final class MagicTableAlterer {
 	 * @return array Column statistics.
 	 */
 	private function applySteps(TableStructureSync $sync): array {
-		$nullability = new MagicColumnNullability(ddl: $this->runner(), logger: $this->sql->logger);
-		$obsolete = new MagicObsoleteColumns(ddl: $this->runner(), logger: $this->sql->logger);
-
-		$added = (new MagicColumnAdder(db: $this->sql->db, logger: $this->sql->logger))->addMissing(sync: $sync);
-		$deRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: true));
-		$reRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: false));
-		$dropped = $obsolete->dropDuplicates(sync: $sync);
-		$released = $obsolete->release(sync: $sync);
-		$retyped = array_merge(
+		$stats = $this->requirementSteps(sync: $sync);
+		$stats['columnsRetyped'] = array_merge(
 			$this->retyper()->orderedJson(sync: $sync),
 			$this->retyper()->text(sync: $sync),
 			$this->widener()->widen(sync: $sync)
 		);
-		$defaulted = (new MagicColumnDefaults(db: $this->sql->db, ddl: $this->runner(), logger: $this->sql->logger))->apply(sync: $sync);
+		$defaults = new MagicColumnDefaults(db: $this->sql->db, ddl: $this->runner(), logger: $this->sql->logger);
+		$stats['columnsDefaulted'] = $defaults->apply(sync: $sync);
+
+		return $stats;
+	}//end applySteps()
+
+	/**
+	 * The first steps, in order: add missing columns, de-require, re-require,
+	 * drop duplicates and release obsolete columns (counted as de-required).
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array{columnsAdded: mixed, columnsDeRequired: array, columnsReRequired: mixed, columnsDropped: mixed} Column statistics.
+	 */
+	private function requirementSteps(TableStructureSync $sync): array {
+		$nullability = new MagicColumnNullability(ddl: $this->runner(), logger: $this->sql->logger);
+		$obsolete    = new MagicObsoleteColumns(ddl: $this->runner(), logger: $this->sql->logger);
+
+		$added      = (new MagicColumnAdder(db: $this->sql->db, logger: $this->sql->logger))->addMissing(sync: $sync);
+		$deRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: true));
+		$reRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: false));
+		$dropped    = $obsolete->dropDuplicates(sync: $sync);
+		$released   = $obsolete->release(sync: $sync);
 
 		return [
-			'columnsAdded' => $added,
+			'columnsAdded'      => $added,
 			'columnsDeRequired' => array_merge($deRequired, $released),
 			'columnsReRequired' => $reRequired,
-			'columnsDropped' => $dropped,
-			'columnsRetyped' => $retyped,
-			'columnsDefaulted' => $defaulted,
+			'columnsDropped'    => $dropped,
 		];
-	}//end applySteps()
+	}//end requirementSteps()
 
 	/**
 	 * The runner of tolerated statements.

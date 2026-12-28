@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 
 /**
@@ -33,10 +33,16 @@ use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
  */
 final class ImageRedactionTools {
 	/**
+	 * Finds values among OCR words. It holds no state, so the bundle builds it itself.
+	 *
+	 * @var OcrWordLocator
+	 */
+	public readonly OcrWordLocator $locator;
+
+	/**
 	 * Bundle the tools.
 	 *
 	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
-	 * @param OcrWordLocator              $locator   Finds values among OCR words.
 	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
@@ -46,11 +52,11 @@ final class ImageRedactionTools {
 	 */
 	public function __construct(
 		public readonly ImageRegionDetectorRegistry $detectors,
-		public readonly OcrWordLocator $locator,
 		public readonly ImageBurnerInterface $burner,
 		public readonly ?OfficeMediaBurner $media = null,
 		public readonly ?PdfPageImagesInterface $pdfImages = null,
 		public readonly ?PdfTextLayerWords $textLayer = null,
 	) {
+		$this->locator = new OcrWordLocator();
 	}//end __construct()
 }//end class

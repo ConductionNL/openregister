@@ -58,8 +58,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
  * @uses   \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Query\ReferencedField

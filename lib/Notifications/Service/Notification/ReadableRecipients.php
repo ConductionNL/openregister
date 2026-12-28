@@ -73,14 +73,9 @@ class ReadableRecipients {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($uids as $uid) {
-			if ($this->mayRead(uid: $uid, object: $object, schema: $schema) === true) {
-				$kept[] = $uid;
-			}
-		}
-
-		return $kept;
+		return array_values(
+			array_filter($uids, fn (string $uid): bool => $this->mayRead(uid: $uid, object: $object, schema: $schema) === true)
+		);
 	}//end filter()
 
 	/**

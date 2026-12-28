@@ -50,7 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper::class)]
 #[UsesClass(PdfReachableSerialiser::class)]
 #[UsesClass(PdfSanitizationReport::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass::class)]
 class PdfDocumentSanitizerFailureTest extends TestCase {
 

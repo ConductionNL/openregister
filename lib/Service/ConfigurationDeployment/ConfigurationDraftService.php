@@ -69,12 +69,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	private string $appName = AppIdentity::APP_ID;
 
 	/**
+	 * The declared vocabulary. It holds no state, so the service builds it itself.
+	 *
+	 * @var ConfigurationKeyRegistry
+	 */
+	private readonly ConfigurationKeyRegistry $registry;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftSetMapperInterface $sets      The draft sets.
 	 * @param ConfigurationDraftMapperInterface    $drafts    The pending values.
 	 * @param ConfigurationValueStore     $store     The live values.
-	 * @param ConfigurationKeyRegistry    $registry  The declared vocabulary.
 	 * @param IUserSession                $session   The current session.
 	 * @param IAppConfig                  $appConfig Nextcloud's app configuration.
 	 */
@@ -82,11 +88,10 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		private readonly ConfigurationDraftSetMapperInterface $sets,
 		private readonly ConfigurationDraftMapperInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly ConfigurationKeyRegistry $registry,
 		private readonly IUserSession $session,
 		private readonly IAppConfig $appConfig,
 	) {
-
+		$this->registry = new ConfigurationKeyRegistry();
 	}//end __construct()
 
 	/**

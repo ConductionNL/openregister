@@ -544,8 +544,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EntityChangesPage[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FormerSlugSignal[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprRegisterAccess[.]php$'
@@ -2278,8 +2276,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
-          value: 'lib/Service/Object/IntegrityAuditEntry[.]php$'
-        - type: directory
           value: 'lib/Service/Object/IntegrityCascadeControls[.]php$'
         - type: directory
           value: 'lib/Service/Object/IntegrityRelationIndex[.]php$'
@@ -2343,6 +2339,8 @@ deptrac:
           value: 'lib/Service/Object/MigrationStorage[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveAddress[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/MoveFitVerdicts[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveObject[.]php$'
         - type: directory
@@ -4260,7 +4258,7 @@ deptrac:
         - type: directory
           value: 'lib/Command/Support/RematerialiseStorage[.]php$'
         - type: directory
-          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
+          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRedeclareController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ActionParameters[.]php$'
         - type: directory
@@ -4341,6 +4339,8 @@ deptrac:
           value: 'lib/Controller/Support/FlowWebhookAdmission[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookAnswers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookCall[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
@@ -5230,6 +5230,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/ConditionRefusedException[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/ConditionOperandReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/ConditionTracer[.]php$'
         - type: directory
           value: 'lib/Service/Rules/ConditionTracerInterface[.]php$'
@@ -5475,6 +5477,8 @@ deptrac:
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRowCount[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRunLog[.]php$'
         - type: directory
@@ -6614,6 +6618,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CorrectionWrite[.]php$'
         - type: directory
+          value: 'lib/Service/Quality/QualityAuditDefinitionCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditPassRunner[.]php$'
@@ -6798,6 +6804,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialMints[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialRequestParts[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialServiceParts[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2Domain[.]php$'
@@ -6875,6 +6885,10 @@ deptrac:
           value: 'lib/Controller/Support/ObjectIntegrationsAccess[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/IntegrationProviderCalls[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
@@ -7594,6 +7608,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/CreateFileHandler[.]php$'
         - type: directory
+          value: 'lib/Service/File/FileValidationHandler[.]php$'
+        - type: directory
           value: 'lib/Service/File/CreateFileSources[.]php$'
         - type: directory
           value: 'lib/Service/File/DeleteFileHandler[.]php$'
@@ -7651,8 +7667,6 @@ deptrac:
           value: 'lib/Service/File/FileTransfer[.]php$'
         - type: directory
           value: 'lib/Service/File/FileUploadRun[.]php$'
-        - type: directory
-          value: 'lib/Service/File/FileValidationHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/FileVersioningHandler[.]php$'
         - type: directory
@@ -8563,6 +8577,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ReferrerRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReferrersRecipientValidator[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ReminderClock[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReminderDecision[.]php$'
         - type: directory

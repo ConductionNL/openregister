@@ -234,14 +234,8 @@ class TimelineEntriesProvider implements IFilteringProvider {
 			return SearchResult::complete(name: $this->getName(), entries: []);
 		}
 
-		$kind = self::filterText(query: $query, name: 'kind');
-
-		$hits = $this->entries()->findHits(
-			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
-		);
-
 		$rows = [];
-		foreach ($hits as $hit) {
+		foreach ($this->findHits(term: $term, kind: self::filterText(query: $query, name: 'kind')) as $hit) {
 			$rows[] = $this->format(entry: $hit['entry'], object: $hit['object']);
 		}
 
@@ -249,12 +243,26 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	}//end search()
 
 	/**
-	 * The value of a text filter as given, or null when it is absent, not a string or blank.
+	 * The entries that match, each with the object it sits on, at most one page.
 	 *
-	 * @param ISearchQuery $query The search query.
-	 * @param string       $name  The filter name.
+	 * @param string      $term The search term.
+	 * @param string|null $kind The entry kind to narrow to, or null for every kind.
 	 *
-	 * @return string|null
+	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits.
+	 */
+	private function findHits(string $term, ?string $kind): array {
+		return $this->entries()->findHits(
+			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
+		);
+	}//end findHits()
+
+	/**
+	 * A text filter of the query; null when it is absent, not text or blank.
+	 *
+	 * @param ISearchQuery $query The query.
+	 * @param string       $name  The filter's name.
+	 *
+	 * @return string|null The filter's text, untrimmed.
 	 */
 	private static function filterText(ISearchQuery $query, string $name): ?string {
 		$value = $query->getFilter($name)?->get();
@@ -264,6 +272,24 @@ class TimelineEntriesProvider implements IFilteringProvider {
 
 		return $value;
 	}//end filterText()
+
+	/**
+	 * A hit's title: the object's name, or its uuid, then the entry's kind when it has one.
+	 *
+	 * @param TimelineEntry $entry  The matching entry.
+	 * @param ObjectEntity  $object The object it sits on.
+	 *
+	 * @return string The title.
+	 */
+	private static function title(TimelineEntry $entry, ObjectEntity $object): string {
+		$objectTitle = (string)($object->getName() ?? $object->getUuid());
+		$kind = $entry->getKind();
+		if ($kind === null) {
+			return $objectTitle;
+		}
+
+		return $objectTitle.' · '.$kind;
+	}//end title()
 
 	/**
 	 * Build one hit.
@@ -278,19 +304,11 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @return SearchResultEntry The row.
 	 */
 	private function format(TimelineEntry $entry, ObjectEntity $object): SearchResultEntry {
-		$objectTitle = (string)($object->getName() ?? $object->getUuid());
-		$kind = $entry->getKind();
-
-		$title = $objectTitle;
-		if ($kind !== null) {
-			$title = $objectTitle.' · '.$kind;
-		}
-
 		$url = $this->objectUrl(object: $object);
 
 		return new SearchResultEntry(
 			'',
-			$title,
+			self::title(entry: $entry, object: $object),
 			$this->excerpt(text: $entry->getMessage()),
 			$url.'#entry-'.(string)$entry->getUuid(),
 			'icon-comment'
@@ -321,14 +339,10 @@ class TimelineEntriesProvider implements IFilteringProvider {
 			objectData: ['uuid' => $uuid, 'register' => $registerId, 'schema' => $schemaId]
 		);
 
-		if ($url === null) {
-			$url = $this->links->urls->linkToRoute(
-				'openregister.objects.show',
-				['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
-			);
-		}
-
-		return $url;
+		return $url ?? $this->links->urls->linkToRoute(
+			'openregister.objects.show',
+			['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
+		);
 	}//end objectUrl()
 
 	/**

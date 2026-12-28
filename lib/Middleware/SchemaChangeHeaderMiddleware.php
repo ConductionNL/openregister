@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 
 declare(strict_types=1);
@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use DateTime;
-use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogEntryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\AppFramework\Http\Response;
@@ -42,7 +42,7 @@ use Throwable;
  * The lookup is memoised per schema for the request, so a list answers with
  * one lookup however many objects it holds. A failing lookup adds nothing.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 class SchemaChangeHeaderMiddleware extends Middleware {
 
@@ -66,7 +66,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	/**
 	 * The latest breaking entry per schema parameter, for this request.
 	 *
-	 * @var array<string, SchemaChangelog|null>
+	 * @var array<string, SchemaChangelogEntryInterface|null>
 	 */
 	private array $memo = [];
 
@@ -77,7 +77,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 * @param SchemaMapperInterface    $schemas   Resolves the schema parameter.
 	 * @param SchemaEvolutionInterface $changelog The schema changelog.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -95,7 +95,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @return Response The response.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
@@ -119,14 +119,14 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	/**
 	 * Name the breaking change on the response: its version and time, and a link to the changelog.
 	 *
-	 * @param Response        $response The response.
-	 * @param SchemaChangelog $entry    The latest breaking changelog entry.
+	 * @param Response                      $response The response.
+	 * @param SchemaChangelogEntryInterface $entry    The latest breaking changelog entry.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
-	private function announce(Response $response, SchemaChangelog $entry): void {
+	private function announce(Response $response, SchemaChangelogEntryInterface $entry): void {
 		$response->addHeader(
 			self::HEADER,
 			sprintf('version="%s", at="%s", breaking', (string)$entry->getVersion(), $entry->getCreated()?->format(DATE_ATOM) ?? '')
@@ -142,9 +142,9 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @param string $schema The schema parameter: id, uuid or slug.
 	 *
-	 * @return SchemaChangelog|null The entry.
+	 * @return SchemaChangelogEntryInterface|null The entry.
 	 */
-	private function latestBreaking(string $schema): ?SchemaChangelog {
+	private function latestBreaking(string $schema): ?SchemaChangelogEntryInterface {
 		if ($schema === '') {
 			return null;
 		}
@@ -161,9 +161,9 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @param string $schema The schema parameter.
 	 *
-	 * @return SchemaChangelog|null The entry.
+	 * @return SchemaChangelogEntryInterface|null The entry.
 	 */
-	private function lookUp(string $schema): ?SchemaChangelog {
+	private function lookUp(string $schema): ?SchemaChangelogEntryInterface {
 		try {
 			$schemaId = (int)$this->schemas->find(id: $schema, _rbac: false, _multitenancy: false)->getId();
 
