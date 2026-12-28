@@ -38,7 +38,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 
@@ -69,17 +68,15 @@ class ScopesController extends Controller {
 	 *
 	 * @param IRequest $request Active HTTP request.
 	 * @param ControllerSession $session Session, group manager and logger.
-	 * @param ScopesControllerServices $services Register and schema lookups.
+	 * @param ScopesControllerServices $services Register and schema lookups, and the user lookup of the matrix preview.
 	 * @param PermissionHandlerInterface $permissionHandler RBAC evaluator that
 	 *                                             owns the rule chain.
-	 * @param IUserManager|null $userManager Finds the user a matrix preview is for.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ControllerSession $session,
-		ScopesControllerServices $services,
+		private readonly ScopesControllerServices $services,
 		private readonly PermissionHandlerInterface $permissionHandler,
-		private readonly ?IUserManager $userManager = null,
 	) {
 		$this->report = $services->scopeReport(permissionHandler: $permissionHandler);
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -220,6 +217,6 @@ class ScopesController extends Controller {
 			return null;
 		}
 
-		return $this->userManager?->get(trim($user));
+		return $this->services->userManager?->get(trim($user));
 	}//end previewedUser()
 }//end class

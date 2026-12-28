@@ -25,9 +25,10 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCP\IUserManager;
 
 /**
- * The register and schema lookups the scopes endpoint lists from.
+ * The register and schema lookups the scopes endpoint lists from, and the user lookup its matrix preview uses.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
  */
@@ -37,12 +38,14 @@ final readonly class ScopesControllerServices {
 	 *
 	 * @param RegisterMapperInterface $registerMapper Register lookup.
 	 * @param SchemaMapperInterface   $schemaMapper   Schema lookup.
+	 * @param IUserManager|null       $userManager    Finds the user a matrix preview is for.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
 	 */
 	public function __construct(
 		public RegisterMapperInterface $registerMapper,
 		public SchemaMapperInterface $schemaMapper,
+		public ?IUserManager $userManager = null,
 	) {
 	}//end __construct()
 

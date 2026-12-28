@@ -94,9 +94,8 @@ class ScopesControllerMatrixPreviewTest extends TestCase {
 		$this->controller = new ScopesController(
 			$this->createMock(IRequest::class),
 			new ControllerSession($this->session, $this->groups, new NullLogger()),
-			new ScopesControllerServices($this->createMock(RegisterMapperInterface::class), $this->schemas),
-			$this->permissions,
-			$this->users
+			new ScopesControllerServices($this->createMock(RegisterMapperInterface::class), $this->schemas, $this->users),
+			$this->permissions
 		);
 	}//end setUp()
 
