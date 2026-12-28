@@ -2281,3 +2281,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T22:43:50Z dd-8 end ConductionNL/openregister#16986 reviews: approved #21084 and #21083, fixed and handed back #20131; slices #21101, #21105 and #21110 into feature/refactoring
 - 2026-12-28T22:43:50Z dd-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#18115
 2026-12-28T22:49:16Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:56:04Z dd-2 end ConductionNL/openregister#18065 ManualEntityService coupling 20 to 12 and off the phpmd baseline, PR #21111 into feature/refactoring; EntityRelationMapper slice tried (21 to 20 only), reverted and released with a note
+- 2026-12-28T22:56:04Z dd-2 run-end 35m reason:other: two slices of #18065 done or attempted; review queue empty, both newly listed PRs claimed by other reviewers stories:ConductionNL/openregister#18065
