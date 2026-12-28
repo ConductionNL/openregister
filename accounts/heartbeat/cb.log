@@ -678,3 +678,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T22:20:25Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:30:28Z cb-6 end humaniq#1978 closed (promotion eslint check already green); stackiq#3463, nextcloud-vue#3745 released with comments; larpinq#1453 slice result posted
 - 2026-12-28T22:30:28Z cb-6 run-end 45m reason:other: no PR built; claimed stories were closed, waiting on merges, or needed Ruben's ruleset change; coverage slices already covered stories:humaniq#1978,stackiq#3463,larpinq#1453
+2026-12-28T22:28:24Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
