@@ -172,7 +172,7 @@ class EmailLinkReconciler {
 	private function settle(EmailLink $link, array|null $copy, array &$taken, int $expungedId): string {
 		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
 			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
-			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), mailMessageId: $copy['id'], mailMessageUid: $copy['uid']);
+			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), copy: $copy);
 			$this->moveObjectRelation(link: $link, toMessageId: $copy['id']);
 			return 'repointed';
 		}

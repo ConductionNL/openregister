@@ -103,7 +103,7 @@ final class MappingMapperListsTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		return new MappingMapper($this->database->idbConnection(), new MapperTenancy($this->database->idbConnection(), $organisations, $session, $groups), $caches, new NullLogger());
+		return new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($this->database->idbConnection(), new MapperTenancy($this->database->idbConnection(), $organisations, $session, $groups)), new \OCA\OpenRegister\Db\MappingMapperServices($caches, new NullLogger()));
 	}//end mapper()
 
 	public function testFindByRefReadsTheReferencesMappingsTheReaderSees(): void {

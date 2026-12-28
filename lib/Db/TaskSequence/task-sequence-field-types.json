@@ -1,0 +1,19 @@
+{
+    "uuid": "string",
+    "templateId": "string",
+    "templateVersion": "integer",
+    "templateSnapshot": "json",
+    "anchorObjectUuid": "string",
+    "registerId": "integer",
+    "schemaId": "integer",
+    "chainKey": "string",
+    "requesterId": "string",
+    "resolvedTier": "json",
+    "positionCursor": "integer",
+    "status": "string",
+    "outcome": "string",
+    "runUuid": "string",
+    "nodeId": "string",
+    "openedAt": "datetime",
+    "closedAt": "datetime"
+}

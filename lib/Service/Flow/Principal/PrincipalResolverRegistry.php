@@ -115,6 +115,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function has(string $type): bool {
 		$this->load();
 
@@ -186,6 +187,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
 	 */
+	#[\Override]
 	public function exists(PrincipalReference $reference): ?bool {
 		$this->load();
 
@@ -263,6 +265,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolveAll(array $references): array {
 		$ids = [];
 		foreach ($references as $reference) {
