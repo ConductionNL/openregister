@@ -417,7 +417,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		return array_filter(
 			$notifications,
 			static fn (mixed $spec, int|string $name): bool => is_array($spec) === true
-				&& self::reminderAllows(spec: $spec, name: (string)$name, context: $context) === true,
+				&& self::reminderAllows(rule: ['name' => (string)$name, 'spec' => $spec], context: $context) === true,
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end firableRules()
@@ -431,20 +431,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * other scheduled rule on the schema would send the reminder past its
 	 * count and its stop condition.
 	 *
-	 * @param array<string, mixed> $spec    The rule.
-	 * @param string               $name    The rule's key.
-	 * @param array<string, mixed> $context The dispatch context.
+	 * @param array{name: string, spec: array<string, mixed>} $rule    The rule's key and the rule.
+	 * @param array<string, mixed>                           $context The dispatch context.
 	 *
 	 * @return boolean True when the rule may fire.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private static function reminderAllows(array $spec, string $name, array $context): bool {
+	private static function reminderAllows(array $rule, array $context): bool {
 		if (array_key_exists('reminderSequence', $context) === true) {
-			return $name === (string)($context['notificationName'] ?? '');
+			return $rule['name'] === (string)($context['notificationName'] ?? '');
 		}
 
-		return is_array($spec['reminder'] ?? null) === false;
+		return is_array($rule['spec']['reminder'] ?? null) === false;
 	}//end reminderAllows()
 
 	/**
