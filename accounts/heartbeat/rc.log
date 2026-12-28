@@ -1401,4 +1401,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T13:50:51Z rc-3 run-end 25m reason:other: reviewed learniq#3962, #3963, #3959 (all approved); review queue empty; priority PRs need nothing from rc (20082 approved, 17786 CI queued) stories:none
 2026-12-28T13:56:18Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:02:51Z rc-1 end buildiq#2782 PR #2819 (risky test), hermiq#2940 PR #2956 (risky tests), hermiq#2604 slices #2954 #2955
+- 2026-12-28T14:02:51Z rc-1 run-end 43m reason:other: ladder worked to the time limit; the review queue was empty, state-branch lock pushes were slow under load stories:ConductionNL/buildiq#2782,ConductionNL/hermiq#2940,ConductionNL/hermiq#2604
 2026-12-28T14:02:35Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
