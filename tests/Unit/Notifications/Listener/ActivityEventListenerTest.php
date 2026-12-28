@@ -156,4 +156,18 @@ class ActivityEventListenerTest extends TestCase {
 		$this->activityService->expects($this->never())->method($this->anything());
 		$this->listener->handle($event);
 	}
+
+	/**
+	 * Spec scenario: a quiet object event publishes no activity.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietObjectEventPublishesNoActivity(): void {
+		$this->activityService->expects($this->never())->method($this->anything());
+
+		$object = new ObjectEntity();
+		$this->listener->handle((new ObjectCreatedEvent(object: $object))->asQuiet());
+		$this->listener->handle((new ObjectUpdatedEvent(newObject: $object, oldObject: $object))->asQuiet());
+		$this->listener->handle((new \OCA\OpenRegister\Event\ObjectDeletedEvent(object: $object))->asQuiet());
+	}
 }

@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\QuietEvent;
 use OCA\OpenRegister\Service\Object\QuietWriteScope;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -85,4 +88,17 @@ class QuietWriteScopeTest extends TestCase {
 		$this->assertTrue($quiet->isQuiet());
 		$this->assertSame($event->getObject(), $quiet->getObject());
 	}//end testAsQuietCopiesTheEvent()
+
+	/**
+	 * QuietEvent answers true only for a quiet object event, subclasses included, and false for any other event.
+	 *
+	 * @return void
+	 */
+	public function testQuietEventKnowsOnlyQuietObjectEvents(): void {
+		$object = new ObjectEntity();
+
+		$this->assertTrue(QuietEvent::is(event: (new DraftCreatedEvent(object: $object))->asQuiet()));
+		$this->assertFalse(QuietEvent::is(event: new ObjectCreatedEvent(object: $object)));
+		$this->assertFalse(QuietEvent::is(event: new Event()));
+	}//end testQuietEventKnowsOnlyQuietObjectEvents()
 }//end class

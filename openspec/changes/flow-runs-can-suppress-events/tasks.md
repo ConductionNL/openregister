@@ -4,5 +4,5 @@
 - [x] 2. Ambient quiet-write scope; events carry `isQuiet()`; ObjectEventGate stamps them
 - [ ] 3. Run flag: trigger config + run context, carried on the token, applied by the step dispatcher
 - [x] 4. Deferred event job carries the flag
-- [ ] 5. Notification, activity, webhook and flow-trigger listeners skip quiet events
+- [x] 5. Notification, activity, webhook and flow-trigger listeners skip quiet events
 - [ ] 6. Tests; docs

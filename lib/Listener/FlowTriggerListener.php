@@ -49,6 +49,7 @@ use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\QuietEvent;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
@@ -112,6 +113,11 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write (a resync or backfill flow) tells no one: see QuietWrite.
+		if (QuietEvent::is(event: $event) === true) {
+			return;
+		}
+
 		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}

@@ -240,4 +240,21 @@ class AnnotationNotificationListenerTest extends TestCase {
 
 		$this->makeListener()->handle((new ObjectDeletedEvent(object: $this->fixtureObject()))->asSoft());
 	}
+
+	/**
+	 * Spec scenario: a quiet ObjectCreatedEvent on a schema with a notification rule dispatches no notification.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietObjectEventDispatchesNoNotification(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+		$this->dispatcher->expects($this->never())->method('dispatch');
+
+		$object = new ObjectEntity();
+		$object->setSchema('1');
+		$listener = $this->makeListener();
+		$listener->handle((new ObjectCreatedEvent(object: $object))->asQuiet());
+		$listener->handle((new ObjectUpdatedEvent(newObject: $object, oldObject: $object))->asQuiet());
+	}
 }

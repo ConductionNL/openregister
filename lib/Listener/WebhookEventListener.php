@@ -52,6 +52,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Event\OrganisationCreatedEvent;
 use OCA\OpenRegister\Event\OrganisationDeletedEvent;
 use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
+use OCA\OpenRegister\Event\QuietEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
@@ -175,6 +176,11 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write (a resync or backfill flow) tells no one: see QuietWrite.
+		if (QuietEvent::is(event: $event) === true) {
+			return;
+		}
+
 		$eventClass = get_class($event);
 
 		// No webhook for this event: return before the entity is serialised.

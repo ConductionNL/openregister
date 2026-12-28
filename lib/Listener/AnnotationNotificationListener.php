@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Event\QuietEvent;
 use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -103,6 +104,11 @@ class AnnotationNotificationListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write (a resync or backfill flow) tells no one: see QuietWrite.
+		if (QuietEvent::is(event: $event) === true) {
+			return;
+		}
+
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->handleTransitioned(event: $event);
 			return;

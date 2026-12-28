@@ -30,7 +30,7 @@
     {
       "id": 5,
       "title": "Notification, activity, webhook and flow-trigger listeners skip quiet events",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 6,

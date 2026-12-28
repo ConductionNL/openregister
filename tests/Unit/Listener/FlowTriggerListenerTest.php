@@ -329,4 +329,20 @@ class FlowTriggerListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectCreatedEvent($this->object()));
 	}
+
+	/**
+	 * Spec scenario: a quiet object event queues no object-triggered flow.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietObjectEventQueuesNoFlow(): void {
+		$this->triggers->expects($this->never())->method('fire');
+
+		$object = new ObjectEntity();
+		$object->setRegister('16');
+		$object->setUuid('9b1c0000-0000-4000-8000-000000000001');
+		$this->listener->handle((new ObjectCreatedEvent(object: $object))->asQuiet());
+		$this->listener->handle((new \OCA\OpenRegister\Event\ObjectUpdatedEvent(newObject: $object, oldObject: $object))->asQuiet());
+		$this->listener->handle((new \OCA\OpenRegister\Event\ObjectDeletedEvent(object: $object))->asQuiet());
+	}
 }

@@ -1032,4 +1032,21 @@ class WebhookEventListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 	}
+
+	/**
+	 * Spec scenario: a quiet object event reaches no webhook; it is not even looked up.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietObjectEventDeliversNoWebhook(): void {
+		$service = $this->createMock(WebhookService::class);
+		$service->expects($this->never())->method('hasWebhooksFor');
+		$service->expects($this->never())->method('dispatchEvent');
+		$listener = new WebhookEventListener($service, $this->logger);
+
+		$object = new ObjectEntity();
+		$listener->handle((new ObjectCreatedEvent(object: $object))->asQuiet());
+		$listener->handle((new ObjectUpdatedEvent(newObject: $object, oldObject: $object))->asQuiet());
+		$listener->handle((new \OCA\OpenRegister\Event\ObjectDeletedEvent(object: $object))->asQuiet());
+	}
 }
