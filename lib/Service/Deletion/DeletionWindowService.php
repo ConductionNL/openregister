@@ -219,7 +219,7 @@ class DeletionWindowService {
 		$deletedAt = $this->deletedAtOf(metadata: $metadata, moment: $moment);
 		$retention = $this->recordedRetention(metadata: $metadata, schema: $query->schema);
 
-		$destroyableFrom = $this->destroyableFromOf(metadata: $metadata, deletedAt: $deletedAt, retention: $retention);
+		$destroyableFrom = $this->destroyableFromOf(metadata: $metadata, fallback: $deletedAt->modify('+' . $retention->days . ' days'));
 
 		return new DeletionWindow(
 			destroyableFrom: $destroyableFrom,
@@ -253,18 +253,17 @@ class DeletionWindowService {
 	}//end deletedAtOf()
 
 	/**
-	 * When the object may be destroyed, from the recorded metadata, else deletion plus retention.
+	 * When the object may be destroyed, from the recorded metadata, else the fallback.
 	 *
-	 * @param array<string, mixed> $metadata  The deletion metadata.
-	 * @param DateTimeImmutable    $deletedAt When it was deleted.
-	 * @param DeletionRetention    $retention The retention that applies.
+	 * @param array<string, mixed> $metadata The deletion metadata.
+	 * @param DateTimeImmutable    $fallback Deletion plus retention.
 	 *
 	 * @return DateTimeImmutable
 	 */
-	private function destroyableFromOf(array $metadata, DateTimeImmutable $deletedAt, DeletionRetention $retention): DateTimeImmutable {
+	private function destroyableFromOf(array $metadata, DateTimeImmutable $fallback): DateTimeImmutable {
 		return $this->parseDate(
 			value: ($metadata['destroyableFrom'] ?? $metadata['purgeDate'] ?? null),
-			fallback: $deletedAt->modify('+' . $retention->days . ' days')
+			fallback: $fallback
 		);
 	}//end destroyableFromOf()
 
