@@ -240,3 +240,5 @@
 2026-12-27T23:31:09Z cc-2 end ConductionNL/opencatalogi#4003 PR 4034 opened, admin-settings inventory complete for literal keys
 2026-12-27T23:31:09Z cc-2 end ConductionNL/shillinq#4675 PR 4852 opened, failure reason and queued rate-limit
 - 2026-12-27T23:31:09Z cc-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4003,ConductionNL/shillinq#4675
+- 2026-12-28T00:48:10Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
