@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -36,7 +35,6 @@ class CalculationTrialServiceTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$this->trials = new CalculationTrialService(
-			new CalculationAnnotationValidator(),
 			new CalculationEvaluator(new PlaceholderResolver($userSession)),
 			$this->createMock(CalculationPayloadBuilder::class),
 		);
