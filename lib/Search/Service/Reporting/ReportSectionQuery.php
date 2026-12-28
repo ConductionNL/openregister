@@ -307,7 +307,8 @@ class ReportSectionQuery {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
-				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => ['field' => $field, 'dates' => $dates], 'rank' => $rank, 'period' => $source->period];
+				$value = ['field' => $field, 'dates' => $dates];
+				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => $value, 'rank' => $rank, 'period' => $source->period];
 				return match (true) {
 					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
 					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),
