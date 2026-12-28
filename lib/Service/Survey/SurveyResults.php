@@ -110,16 +110,28 @@ class SurveyResults {
 			$shown = $answerSets;
 		}
 
-		return [
-			'survey' => (string)($survey['id'] ?? ''),
-			'version' => (int)($survey['version'] ?? 1),
-			'anonymity' => (string)($survey['anonymity'] ?? SurveyRules::ATTRIBUTED),
+		return self::header(survey: $survey) + [
 			'withheld' => $disclosure['withheld'],
 			'count' => $disclosure['count'],
 			'reason' => $disclosure['reason'],
 			'answerSets' => $shown,
 		];
 	}//end results()
+
+	/**
+	 * The survey's identity in a result: its id, version and anonymity.
+	 *
+	 * @param array<string, mixed> $survey The survey, as survey() returned it.
+	 *
+	 * @return array{survey: string, version: int, anonymity: string} The header.
+	 */
+	private static function header(array $survey): array {
+		return [
+			'survey' => (string)($survey['id'] ?? ''),
+			'version' => (int)($survey['version'] ?? 1),
+			'anonymity' => (string)($survey['anonymity'] ?? SurveyRules::ATTRIBUTED),
+		];
+	}//end header()
 
 	/**
 	 * The survey's answers as an export table: one row per answer set, one column per question.
@@ -140,10 +152,7 @@ class SurveyResults {
 			throw new SurveyResultsWithheldException(count: $disclosure['count'], reason: $disclosure['reason']);
 		}
 
-		$questions = $this->records->questions(
-			within: SurveyPlace::inRegister(register: $register),
-			surveyUuid: (string)($survey['id'] ?? '')
-		);
+		$questions = $this->questionsOf(register: $register, survey: $survey);
 
 		return new SurveyAnswerTable(
 			title: (string)($survey['title'] ?? ''),
@@ -151,6 +160,21 @@ class SurveyResults {
 			rows: $this->shaper->rows(export: new SurveyExport(survey: $survey, questions: $questions, answerSets: $answerSets))
 		);
 	}//end exportTable()
+
+	/**
+	 * The survey's questions, read in its register.
+	 *
+	 * @param string               $register The register id, uuid or slug.
+	 * @param array<string, mixed> $survey   The survey, as survey() returned it.
+	 *
+	 * @return array<int, array<string, mixed>> The questions.
+	 */
+	private function questionsOf(string $register, array $survey): array {
+		return $this->records->questions(
+			within: SurveyPlace::inRegister(register: $register),
+			surveyUuid: (string)($survey['id'] ?? '')
+		);
+	}//end questionsOf()
 
 	/**
 	 * The survey's answer sets, with the respondent removed where the survey is anonymous.

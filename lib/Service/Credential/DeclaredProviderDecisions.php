@@ -86,12 +86,18 @@ class DeclaredProviderDecisions {
 	];
 
 	/**
+	 * Computes the digest a decision is pinned to; stateless, so this class builds its own.
+	 *
+	 * @var DeclarationValidator
+	 */
+	private readonly DeclarationValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DeclaredProviderLoader    $loader        The discovered declarations.
 	 * @param DeclaredProviderResolver  $resolver      The current admission state.
 	 * @param DeclaredProviderApprovals $approvals     The read side, forgotten after a write.
-	 * @param DeclarationValidator      $validator     Computes the digest the decision is pinned to.
 	 * @param ObjectOperationsInterface $objectService Writes the approval record.
 	 * @param LoggerInterface           $logger        Logs a failed write, secret-free.
 	 *
@@ -101,10 +107,10 @@ class DeclaredProviderDecisions {
 		private readonly DeclaredProviderLoader $loader,
 		private readonly DeclaredProviderResolver $resolver,
 		private readonly DeclaredProviderApprovals $approvals,
-		private readonly DeclarationValidator $validator,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->validator = new DeclarationValidator();
 	}//end __construct()
 
 	/**

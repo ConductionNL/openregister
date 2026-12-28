@@ -263,6 +263,18 @@ class GrantConstraints {
 			return true;
 		}
 
+		return $this->endsAfter(until: $until, now: $now);
+	}//end stillRunning()
+
+	/**
+	 * Whether a stated end lies after the given moment; an unreadable end never does.
+	 *
+	 * @param mixed             $until The entry's `until` value.
+	 * @param DateTimeInterface $now   The moment the question is asked.
+	 *
+	 * @return bool True when the end parses and is still ahead.
+	 */
+	private function endsAfter(mixed $until, DateTimeInterface $now): bool {
 		if (is_string($until) === false || trim($until) === '') {
 			return false;
 		}
@@ -273,7 +285,7 @@ class GrantConstraints {
 		}
 
 		return $ends > $now->getTimestamp();
-	}//end stillRunning()
+	}//end endsAfter()
 
 	/**
 	 * Whether an entry's area covers the place the question is asked.
@@ -311,8 +323,8 @@ class GrantConstraints {
 	private function areaCovered(array $scopedTo, array $area): bool {
 		$named = false;
 		foreach (['registers' => 'register', 'schemas' => 'schema'] as $listKey => $areaKey) {
-			$list = ($scopedTo[$listKey] ?? null);
-			if (is_array($list) === false || $list === []) {
+			$list = $this->listOf(source: $scopedTo, key: $listKey);
+			if ($list === []) {
 				continue;
 			}
 
@@ -324,6 +336,23 @@ class GrantConstraints {
 
 		return $named;
 	}//end areaCovered()
+
+	/**
+	 * The list under a key, or an empty list when it is missing or not a list.
+	 *
+	 * @param array<string, mixed> $source The array to read.
+	 * @param string               $key    The key.
+	 *
+	 * @return array<int|string, mixed> The list.
+	 */
+	private function listOf(array $source, string $key): array {
+		$list = ($source[$key] ?? null);
+		if (is_array($list) === false) {
+			return [];
+		}
+
+		return $list;
+	}//end listOf()
 
 	/**
 	 * Whether a list names one area, by slug or by id.

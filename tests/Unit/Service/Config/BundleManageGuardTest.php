@@ -245,9 +245,14 @@ class BundleManageGuardTest extends TestCase {
 	}
 
 	public function testEveryImporterSeedBucketIsListed(): void {
-		$importer = (string)file_get_contents(__DIR__ . '/../../../../lib/Service/Configuration/ImportHandler.php');
+		// The import reads its seed buckets in ImportHandler and in the ListedObjectsPass it hands the bundle to.
+		$importer = '';
+		foreach (['ImportHandler.php', 'ListedObjectsPass.php'] as $file) {
+			$importer .= (string)file_get_contents(__DIR__ . '/../../../../lib/Service/Configuration/' . $file);
+		}
+
 		foreach (["['components']['objects']", "['objects']", "['x-openregister']['seedData']"] as $read) {
-			$this->assertStringContainsString($read, $importer, 'ImportHandler reads ' . $read);
+			$this->assertStringContainsString($read, $importer, 'The import reads ' . $read);
 		}
 
 		$this->assertSame(

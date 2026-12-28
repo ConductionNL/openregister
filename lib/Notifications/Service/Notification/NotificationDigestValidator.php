@@ -34,44 +34,23 @@ use DateTimeZone;
 final class NotificationDigestValidator {
 
 	/**
-	 * Every diagnostic this class reports: fault => [error code, sprintf format].
+	 * Every diagnostic this class reports, read once from notification-digest-faults.json:
+	 * `faults` maps fault => [error code, sprintf format].
+	 *
+	 * @var array<string, array<string, array{0: string, 1: string}>>|null
 	 */
-	private const FAULTS = [
-		'digest-malformed'              => ['notification-digest-malformed', 'Notification "%s" `digest` must be an object.'],
-		'digest-and-coalesce'           => [
-			'notification-digest-and-coalesce-mutually-exclusive',
-			'Notification "%s" declares both a rolling `coalesce` window and a fixed-time '
-			.'`digest` schedule; a rule may declare at most one batching mechanism.',
-		],
-		'digest-bad-schedule'           => [
-			'notification-digest-bad-schedule',
-			'Notification "%s" `digest.schedule` must be "daily" or "weekly".',
-		],
-		'digest-bad-time'               => ['notification-digest-bad-time', 'Notification "%s" `digest.at` must be an "HH:MM" time string.'],
-		'digest-bad-timezone'           => [
-			'notification-digest-bad-timezone',
-			'Notification "%s" `digest.timezone` must be a valid IANA timezone name.',
-		],
-		'digest-weekday-not-allowed'    => [
-			'notification-digest-weekday-not-allowed',
-			'Notification "%s" `digest.weekday` is only allowed when `schedule` is "weekly".',
-		],
-		'digest-weekly-missing-weekday' => [
-			'notification-digest-weekly-missing-weekday',
-			'Notification "%s" `digest.weekday` (0-6) is required when `schedule` is "weekly".',
-		],
-	];
+	private static ?array $faultTables = null;
 
 	/**
 	 * One error as the annotation reports it.
 	 *
-	 * @param string $fault A key of self::FAULTS.
+	 * @param string $fault A key of the `faults` table.
 	 * @param string $name  The rule key the format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, string $name): array {
-		[$code, $format] = self::FAULTS[$fault];
+		[$code, $format] = self::faultTable(name: 'faults')[$fault];
 
 		return ['code' => $code, 'message' => sprintf($format, $name)];
 	}//end fault()
@@ -198,4 +177,22 @@ final class NotificationDigestValidator {
 			return false;
 		}
 	}//end isValidTimezone()
+
+	/**
+	 * One of the tables read from notification-digest-faults.json.
+	 *
+	 * @param string $name The table: faults.
+	 *
+	 * @return array<string, array{0: string, 1: string}> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function faultTable(string $name): array {
+		if (self::$faultTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/notification-digest-faults.json');
+			self::$faultTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$faultTables[$name];
+	}//end faultTable()
 }//end class

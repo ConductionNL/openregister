@@ -82,19 +82,16 @@ abstract class ExampleSetEngineRows {
 	/**
 	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
 	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end, which may not lie before the install day.
+	 * @param string $field     The field name.
+	 * @param mixed  $value     The filled value.
+	 * @param mixed  $notBefore The install day for an end, which may not lie before it; null for a start.
 	 *
 	 * @return string
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only; both callers name it.
-	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		return (new ExampleSetEngineReads())->dateRefusal(field: $field, value: $value, context: $context, isEnd: $isEnd);
+	protected function dateRefusal(string $field, mixed $value, mixed $notBefore): string {
+		return (new ExampleSetEngineReads())->dateRefusal(field: $field, value: $value, notBefore: $notBefore);
 	}//end dateRefusal()
 
 	/**

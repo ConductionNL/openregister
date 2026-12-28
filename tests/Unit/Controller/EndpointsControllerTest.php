@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\EndpointsController;
 use OCA\OpenRegister\Db\Endpoint;
 use OCA\OpenRegister\Db\EndpointLog;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\EndpointLogMapper;
 use OCA\OpenRegister\Db\EndpointMapper;
 use OCA\OpenRegister\Service\EndpointService;
@@ -541,7 +542,7 @@ class EndpointsControllerTest extends TestCase {
 			]);
 		$this->endpointLogMapper->expects($this->once())
 			->method('findByEndpoint')
-			->with(1, 10, 20)
+			->with(1, new ListQuery(limit: 10, offset: 20))
 			->willReturn([]);
 
 		$result = $this->controller->logs(1);
@@ -664,9 +665,9 @@ class EndpointsControllerTest extends TestCase {
 
 		$this->endpointLogMapper->expects($this->once())
 			->method('findByEndpoint')
-			->willReturnCallback(function (int $endpointId, ?int $limit, ?int $offset) use ($paginatedLogs) {
+			->willReturnCallback(function (int $endpointId, ListQuery $query) use ($paginatedLogs) {
 				$this->assertEquals(5, $endpointId);
-				$this->assertEquals(10, $limit);
+				$this->assertEquals(10, $query->limit);
 				return $paginatedLogs;
 			});
 		$this->endpointLogMapper->expects($this->once())->method('countByEndpoints')->with([5])->willReturn(3);

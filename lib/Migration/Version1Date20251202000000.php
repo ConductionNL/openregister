@@ -42,32 +42,9 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20251202000000 extends SimpleMigrationStep {
 	/**
-	 * The tables that get the timestamps: table name => the noun the column comments use.
+	 * The JSON file beside this migration that holds the tables it changes (table => noun), the column comments and the closing lines it prints.
 	 */
-	private const TABLES = [
-		'openregister_schemas'   => 'schema',
-		'openregister_registers' => 'register',
-	];
-
-	/**
-	 * The timestamp columns, each with its comment; %s is what a row of the table is.
-	 */
-	private const COMMENTS = [
-		'published'   => 'Publication timestamp. When set, %s becomes publicly accessible regardless of organisation restrictions.',
-		'depublished' => 'Depublication timestamp. When set, %s becomes inaccessible after this date/time.',
-	];
-
-	/**
-	 * The lines printed at the end.
-	 */
-	private const CLOSING = [
-		'✅ Publication fields added successfully',
-		'🎯 Features enabled:',
-		'   • Publication timestamps for schemas and registers',
-		'   • Depublication timestamps for schemas and registers',
-		'   • Publication-based multi-tenancy bypass support',
-		'   • Consistent publication handling across objects, schemas, and registers',
-	];
+	private const DATA_FILE = __DIR__ . '/publication-fields.json';
 
 	/**
 	 * Add publication fields to schemas and registers tables
@@ -87,11 +64,11 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		$output->info('🔧 Adding publication fields to schemas and registers tables...');
-		foreach (self::TABLES as $table => $noun) {
-			$this->addTimestamps(schema: $schema, output: $output, table: $table, noun: $noun);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['tables'] as $table => $noun) {
+			$this->addTimestamps(output: $output, target: ['schema' => $schema, 'table' => $table, 'noun' => $noun]);
 		}
 
-		array_map(static fn (string $line) => $output->info($line), self::CLOSING);
+		array_map(static fn (string $line) => $output->info($line), (new MigrationData())->read(file: self::DATA_FILE)['closing']);
 
 		return $schema;
 	}//end changeSchema()
@@ -99,38 +76,46 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 	/**
 	 * Give one table its published and depublished columns, or say the table is missing.
 	 *
-	 * @param ISchemaWrapper $schema The schema
-	 * @param IOutput        $output Migration output
-	 * @param string         $table  The table name
-	 * @param string         $noun   What a row of the table is, for the comments
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`), the table name (`table`) and what a row of the
+	 *                                     table is, for the comments (`noun`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string, noun: string} $target
 	 *
 	 * @return void
 	 */
-	private function addTimestamps(ISchemaWrapper $schema, IOutput $output, string $table, string $noun): void {
+	private function addTimestamps(IOutput $output, array $target): void {
+		[$schema, $table, $noun] = [$target['schema'], $target['table'], $target['noun']];
 		if ($schema->hasTable($table) === false) {
 			$output->info('⚠️  '.ucfirst($noun).'s table does not exist!');
 			return;
 		}
 
-		foreach (array_keys(self::COMMENTS) as $column) {
-			$this->ensureColumn(table: $schema->getTable($table), output: $output, column: $column, noun: $noun);
+		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['comments']) as $column) {
+			$this->ensureColumn(
+				output: $output,
+				target: ['table' => $schema->getTable($table), 'column' => $column, 'noun' => $noun]
+			);
 		}
 	}//end addTimestamps()
 
 	/**
 	 * Add a nullable timestamp column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object  $table  The table (the server's own table type)
-	 * @param IOutput $output Migration output
-	 * @param string  $column The column name, a key of COMMENTS
-	 * @param string  $noun   What a row of the table is, for the comment and the messages
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The table (`table`, the server's own table type), the column name
+	 *                                     (`column`, a key of the `comments` in DATA_FILE) and what a row of the
+	 *                                     table is, for the comment and the messages (`noun`).
+	 *
+	 * @psalm-param array{table: object, column: string, noun: string} $target
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $column, string $noun): void {
+	private function ensureColumn(IOutput $output, array $target): void {
+		[$table, $column, $noun] = [$target['table'], $target['column'], $target['noun']];
 		$label = $noun.'s';
 		if ($table->hasColumn($column) === false) {
-			$comment = sprintf(self::COMMENTS[$column], $noun);
+			$comment = sprintf((new MigrationData())->read(file: self::DATA_FILE)['comments'][$column], $noun);
 			$table->addColumn($column, Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => $comment]);
 			$output->info('   ✓ Added '.$column.' column to '.$label.' table');
 		}

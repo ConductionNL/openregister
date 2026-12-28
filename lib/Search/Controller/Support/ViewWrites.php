@@ -80,7 +80,7 @@ final class ViewWrites {
 		private readonly ViewResponses $responses,
 		private readonly IRequest $request,
 	) {
-		$this->viewService = $services->viewService;
+		$this->viewService = $services->views->viewService;
 		$this->viewers     = $services->viewers;
 		$this->checks      = new ViewWriteChecks(viewers: $services->viewers, responses: $responses);
 		$this->edits       = new ViewEdits(alerts: $services->alerts);

@@ -351,29 +351,28 @@ final class NotificationTriggerMatcher {
 	private static function operatorMatches(array $filter, array $read): bool {
 		$operator = (string) ($filter['operator'] ?? 'equals');
 		if (in_array($operator, ['in', 'notIn'], true) === true) {
-			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $read['actual'], type: $read['type']);
+			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), read: $read);
 		}
 
-		return (new FilterValueComparison())->same(actual: $read['actual'], expected: ($filter['value'] ?? ''), type: $read['type']);
+		return (new FilterValueComparison())->same(read: $read, expected: ($filter['value'] ?? ''));
 	}//end operatorMatches()
 
 	/**
 	 * Whether a value is in (or, for notIn, absent from) a filter's values.
 	 *
-	 * @param mixed  $values The filter's values; anything but a list never matches.
-	 * @param bool   $within True for the in operator, false for notIn.
-	 * @param mixed  $actual The value the object holds.
-	 * @param string $type   The comparison type.
+	 * @param mixed                              $values The filter's values; anything but a list never matches.
+	 * @param bool                               $within True for the in operator, false for notIn.
+	 * @param array{actual: mixed, type: string} $read   The object's value and the type both sides are read as.
 	 *
 	 * @return bool
 	 */
-	private static function membershipMatches(mixed $values, bool $within, mixed $actual, string $type): bool {
+	private static function membershipMatches(mixed $values, bool $within, array $read): bool {
 		if (is_array($values) === false) {
 			return false;
 		}
 
 		$compare = new FilterValueComparison();
-		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
+		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(read: $read, expected: $value));
 
 		return $present === $within;
 	}//end membershipMatches()

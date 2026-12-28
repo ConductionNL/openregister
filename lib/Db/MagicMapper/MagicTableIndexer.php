@@ -92,21 +92,19 @@ final class MagicTableIndexer {
 	/**
 	 * Build the indexer.
 	 *
-	 * @param IDBConnection    $db     The connection.
-	 * @param LoggerInterface  $logger Receives the outcome.
-	 * @param MagicPgTrgmProbe $trgm   Says whether trigram indexes can be made.
-	 * @param MagicUnaccentProbe|null $unaccent Says whether the folded expression exists; asked of the connection when null.
-	 * @param string|null      $textSearchConfig The text search configuration `_search` stems with on
-	 *                                           PostgreSQL, or null for no stemmed-match index.
+	 * @param IDBConnection             $db       The connection.
+	 * @param LoggerInterface           $logger   Receives the outcome.
+	 * @param MagicPgTrgmProbe          $trgm     Says whether trigram indexes can be made.
+	 * @param MagicPostgresIndexes|null $postgres The PostgreSQL-only indexes, with the unaccent probe and the text search
+	 *                                            configuration they need; null builds them with neither (no stemmed-match index).
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly MagicPgTrgmProbe $trgm,
-		?MagicUnaccentProbe $unaccent = null,
-		?string $textSearchConfig = null,
+		?MagicPostgresIndexes $postgres = null,
 	) {
-		$this->postgres = new MagicPostgresIndexes($db, $logger, $trgm, $unaccent, $textSearchConfig);
+		$this->postgres     = ($postgres ?? new MagicPostgresIndexes(db: $db, logger: $logger, trgm: $trgm));
 		$this->plain        = new MagicPlainIndexes(db: $db, logger: $logger);
 		$this->dropper      = new MagicIndexDropper(db: $db, logger: $logger, trgm: $trgm);
 		$this->declarations = new MagicIndexDeclarations();
@@ -241,7 +239,7 @@ final class MagicTableIndexer {
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
 			$run->quotedColumn = $this->plain->quotedColumn(run: $run);
 			$this->createPropertyIndexes(run: $run, propertyConfig: $propertyConfig);
-			if ($this->declarations->wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, property: [(string)$propertyName, $propertyConfig]) === true) {
 				$this->plain->createEqualityIndex(run: $run, isText: $this->declarations->isTextProperty(propertyConfig: $propertyConfig));
 			}
 		}

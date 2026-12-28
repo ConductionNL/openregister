@@ -236,13 +236,22 @@ class ObjectNoteNode implements
 				key: 'message',
 				label: $this->l10n->t('Note')
 			) + ['help' => $this->l10n->t('The text of the note. It can use fields of the item, such as {{body}}.'), 'required' => true],
-			$this->choiceField(
-				key: 'visibility',
-				label: $this->l10n->t('Visibility'),
-				options: ['internal' => $this->l10n->t('Internal (default)'), 'public' => $this->l10n->t('Public')]
-			),
+			$this->visibilityField(),
 		];
 	}//end targetFields()
+
+	/**
+	 * The form field that says who may see the note.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function visibilityField(): array {
+		return $this->choiceField(
+			key: 'visibility',
+			label: $this->l10n->t('Visibility'),
+			options: ['internal' => $this->l10n->t('Internal (default)'), 'public' => $this->l10n->t('Public')]
+		);
+	}//end visibilityField()
 
 	/**
 	 * The form fields for the source id, the dedupe and the author.
@@ -255,15 +264,7 @@ class ObjectNoteNode implements
 				key: 'externalId',
 				label: $this->l10n->t('Source id')
 			) + ['help' => $this->l10n->t('Optional. The id the note has in the system it is copied from, such as {{comment.id}}.')],
-			$this->choiceField(
-				key: 'dedupe',
-				label: $this->l10n->t('Skip notes already there'),
-				options: [
-					'none' => $this->l10n->t('Never (default)'),
-					'externalId' => $this->l10n->t('When the object has a note with the same source id'),
-					'message' => $this->l10n->t('When the object has a note with the same text'),
-				]
-			),
+			$this->dedupeField(),
 			$this->textField(
 				key: 'author',
 				label: $this->l10n->t('Author')
@@ -271,6 +272,23 @@ class ObjectNoteNode implements
 					. 'Empty: the account the flow runs as.')],
 		];
 	}//end dedupeFields()
+
+	/**
+	 * The form field that says which notes already on the object are not posted again.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function dedupeField(): array {
+		return $this->choiceField(
+			key: 'dedupe',
+			label: $this->l10n->t('Skip notes already there'),
+			options: [
+				'none' => $this->l10n->t('Never (default)'),
+				'externalId' => $this->l10n->t('When the object has a note with the same source id'),
+				'message' => $this->l10n->t('When the object has a note with the same text'),
+			]
+		);
+	}//end dedupeField()
 
 	/**
 	 * The form fields for a note copied from another system.
