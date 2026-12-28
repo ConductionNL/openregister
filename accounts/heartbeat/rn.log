@@ -1111,3 +1111,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T17:27:43Z rn-3 run-end 40m reason:other: review queue worked, later claims timed out or lost to siblings stories:none
 - 2026-12-28T17:32:55Z rn-4 end ConductionNL/keepiq#2456 audit-scenario tests in keepiq#2830; ConductionNL/shillinq#4942 spec rename in shillinq#4944; 13 reviews approved
 - 2026-12-28T17:32:55Z rn-4 run-end 38m reason:review queue emptied by siblings, two stories built, claims kept stories:ConductionNL/keepiq#2456,ConductionNL/shillinq#4942
+2026-12-28T17:34:46Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
