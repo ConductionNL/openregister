@@ -185,3 +185,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:08:55Z rc-6 end ConductionNL/openregister#19881,#19879 approved; dossiq#10703 review blocked by auto mode, unclaimed
 - 2026-12-28T05:08:55Z rc-6 run-end 12m reason:other: auto mode blocked the dossiq#10703 review post, stopped instead of working around it stories:ConductionNL/openregister#19881,ConductionNL/openregister#19879
+2026-12-28T07:02:46Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
