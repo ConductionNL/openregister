@@ -124,6 +124,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationScanRun;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationScanner;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore;
@@ -141,7 +142,6 @@ use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use InvalidArgumentException;
@@ -230,16 +230,20 @@ class SaveObject implements SaveObjectInterface {
 	private const URL_PATH_IDENTIFIER = 'openregister.objects.show';
 
 	/**
-	 * Stamps `@self.version` on create and bumps it on update.
+	 * The helpers a save writes through: version stamps, the nested-save transaction,
+	 * the own-identifier property and the reference event dispatcher. Built in the constructor
+	 * from the collaborators already passed in.
 	 *
-	 * Constructed here rather than injected: it is stateless, dependency-free
-	 * arithmetic over one string, and adding a required constructor parameter
-	 * to a signature this wide costs every manual construction in the test
-	 * suite for no isolation gained.
-	 *
-	 * @var ObjectVersionHandler
+	 * @var SaveObjectWriting
 	 */
-	private ObjectVersionHandler $versionHandler;
+	private readonly SaveObjectWriting $writing;
+
+	/**
+	 * Decides object slugs (#4037), built from the mappers already passed in.
+	 *
+	 * @var ObjectSlugHandler
+	 */
+	private ObjectSlugHandler $slugHandler;
 
 	/**
 	 * The helpers built on first use (reference checks, relation scan, defaults, orphan guard). Read it through memo().
@@ -255,12 +259,6 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private ?SaveLookups $lookups = null;
 
-	/**
-	 * Decides object slugs (#4037), built from the mappers already passed in.
-	 *
-	 * @var ObjectSlugHandler
-	 */
-	private ObjectSlugHandler $slugHandler;
 
 	/**
 	 * What the cascades of the running save collect (created sub-objects, permission modes, pending orphans). Read it through cascade().
@@ -309,12 +307,6 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private bool $previewing = false;
 
-	/**
-	 * Runs a save that writes nested objects as one database transaction.
-	 *
-	 * @var NestedSaveTransaction
-	 */
-	private readonly NestedSaveTransaction $nestedSave;
 
 	/**
 	 * How deep the schema graph is followed when tables are healed before a nested save.
@@ -410,12 +402,6 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private readonly LoggerInterface $logger;
 
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var IEventDispatcher|null
-	 */
-	private readonly ?IEventDispatcher $eventDispatcher;
 
 	/**
 	 * Constructor for SaveObject handler.
@@ -451,15 +437,18 @@ class SaveObject implements SaveObjectInterface {
 		$this->userSession = $platform->userSession;
 		$this->urlGenerator = $platform->urlGenerator;
 		$this->logger = $platform->logger;
-		$this->eventDispatcher = $platform->eventDispatcher;
-		$this->nestedSave = new NestedSaveTransaction(db: $platform->db);
 
-		$this->versionHandler = new ObjectVersionHandler();
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
 		$this->slugHandler = new ObjectSlugHandler(
 			store: new ObjectSlugStore(magicMapper: $this->objectEntityMapper, registerMapper: $this->registerMapper, log: $slugLog),
 			source: new ObjectSlugSource(hydrator: $this->properties->metaHydrationHandler),
 			log: $slugLog
+		);
+		$this->writing = new SaveObjectWriting(
+			versions: new ObjectVersionHandler(),
+			nestedSave: new NestedSaveTransaction(db: $platform->db),
+			ownId: new OwnIdProperty(),
+			dispatcher: $platform->eventDispatcher
 		);
 	}//end __construct()
 
@@ -925,7 +914,7 @@ class SaveObject implements SaveObjectInterface {
 			lookups: $this->lookups(),
 			saveCalls: $this->saveCalls(),
 			mapper: $this->unifiedObjectMapper,
-			events: new ReferenceEvents(dispatcher: $this->eventDispatcher, logger: $this->logger)
+			events: new ReferenceEvents(dispatcher: $this->writing->dispatcher, logger: $this->logger)
 		);
 	}//end referenceExistence()
 
@@ -938,7 +927,7 @@ class SaveObject implements SaveObjectInterface {
 		return $this->memo()->referenceValidator ??= new ReferenceValidator(
 			existence: $this->referenceExistence(),
 			filter: new ReferenceFilterGuard(lookups: $this->lookups(), mapper: $this->unifiedObjectMapper),
-			events: new ReferenceEvents(dispatcher: $this->eventDispatcher, logger: $this->logger),
+			events: new ReferenceEvents(dispatcher: $this->writing->dispatcher, logger: $this->logger),
 			logger: $this->logger
 		);
 	}//end referenceValidator()
@@ -2144,7 +2133,11 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = OwnIdProperty::split($data, $schema, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
+		[$uuid, $selfData, $data] = $this->writing->ownId->split(
+			data: $data,
+			schema: $schema,
+			split: fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid)
+		);
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -2192,7 +2185,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function saveInNestedTransaction(ObjectSaveCall $call): ObjectEntity {
 		try {
-			return $this->nestedSave->run(
+			return $this->writing->nestedSave->run(
 				opens: $this->opensWriteTransaction(call: $call),
 				heal: function () use ($call): void {
 					$this->healWriteTables(call: $call);
@@ -2200,7 +2193,7 @@ class SaveObject implements SaveObjectInterface {
 				save: fn (): ObjectEntity => $this->saveResolvedObject(call: $call)
 			);
 		} catch (\Throwable $e) {
-			if ($this->nestedSave->isOpen() === false) {
+			if ($this->writing->nestedSave->isOpen() === false) {
 				$this->cascade()->createdSubObjects = [];
 				$this->cascade()->pendingOrphans = [];
 			}
@@ -4108,7 +4101,7 @@ class SaveObject implements SaveObjectInterface {
 		$selfData = $creation->payload->selfData;
 		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $creation->flags->currentUser));
 		$this->values->expiry?->stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
-		$this->versionHandler->stampInitialVersion(entity: $objectEntity);
+		$this->writing->versions->stampInitialVersion(entity: $objectEntity);
 		$this->stampNewIdentity(objectEntity: $objectEntity);
 	}//end stampNewObjectSelf()
 
@@ -4519,7 +4512,7 @@ class SaveObject implements SaveObjectInterface {
 			$carriedVersion = (string)$selfData['version'];
 		}
 
-		$this->versionHandler->advanceVersion(entity: $existingObject, carried: $carriedVersion);
+		$this->writing->versions->advanceVersion(entity: $existingObject, carried: $carriedVersion);
 	}//end stampUpdateSelf()
 
 	/**
@@ -5747,7 +5740,7 @@ class SaveObject implements SaveObjectInterface {
 		unset($data['@self']);
 		$run->register = $this->updateRegister(register: $update->register);
 		$run->schema   = $this->updateSchema(schema: $update->schema);
-		$run->data     = OwnIdProperty::withoutIdentifier(data: $data, schema: $run->schema);
+		$run->data     = $this->writing->ownId->withoutIdentifier(data: $data, schema: $run->schema);
 
 		return $run;
 	}//end updateRunFor()
