@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
+use OCA\OpenRegister\Service\Consumer\CorsOriginReflection;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
@@ -591,21 +592,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-3/tasks.md#task-5
 	 */
 	public function corsAfterController(IRequest $request, Response $response): Response {
-		$origin = $request->getHeader('Origin');
-		if (empty($origin) === false) {
-			foreach ($response->getHeaders() as $header => $value) {
-				if (strtolower(string: $header) === 'access-control-allow-credentials'
-					&& strtolower(string: trim(string: $value)) === 'true'
-				) {
-					$msg = 'Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF';
-					throw new SecurityException($msg);
-				}
-			}
-
-			$response->addHeader('Access-Control-Allow-Origin', $origin);
-		}
-
-		return $response;
+		return (new CorsOriginReflection())->apply(request: $request, response: $response);
 	}//end corsAfterController()
 
 	/**
