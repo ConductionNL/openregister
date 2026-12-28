@@ -3726,6 +3726,7 @@ components:
       - ".*/lib/Mcp/Service/Chat/RetrievedContextBuilder[.]php"
       - ".*/lib/Mcp/Service/Chat/RetrievedSource[.]php"
       - ".*/lib/Mcp/Service/Chat/ToolManagementHandler[.]php"
+      - ".*/lib/Mcp/Service/Chat/ToolParameterSchema[.]php"
       - ".*/lib/Mcp/Service/Mcp/[^/]*"
       - ".*/lib/Mcp/Tool/[^/]*"
       - ".*/lib/Notifications/Controller/EmailsController[.]php"

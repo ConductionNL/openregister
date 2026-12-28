@@ -1652,6 +1652,7 @@ Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/Resp
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
 Mcp/Service/Chat/StreamYieldChannels.php,,Mcp,,,,,Platform
 Mcp/Service/Chat/ToolManagementHandler.php,194,Mcp,Mcp,Mcp/Service/Chat/ToolManagementHandler.php,1,,Integrations
+Mcp/Service/Chat/ToolParameterSchema.php,,Mcp,,,,,Integrations
 Mcp/Service/ChatService.php,241,Mcp,Mcp,Mcp/Service/ChatService.php,30,115,Integrations
 Mcp/Service/Mcp/McpAnnotationValidator.php,169,Mcp,Mcp,Mcp/Service/Mcp/McpAnnotationValidator.php,10,150,Integrations
 Mcp/Service/Mcp/McpProtocolService.php,82,Mcp,Mcp,Mcp/Service/Mcp/McpProtocolService.php,0,,Integrations
