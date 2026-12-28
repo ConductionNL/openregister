@@ -1287,3 +1287,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T03:20:14Z rc-3 end ConductionNL/hermiq#2604 coverage slices into feature/test-coverage: PRs #2888 (runner scratch home and push credential tests plus 7 spec links), #2889, #2890, #2891 (governed-cli-mcp-transport links), #2892, #2894 (agent-evals links), #2893 (temperature link)
 2026-12-28T03:20:14Z rc-3 review approved 20 PRs: portaliq#5697 #5685 #5681 #5698, integriq#5604 #5605, openregister#19720 #19728 #17081 #19735, filinq#3339, pipelinq#6339, learniq#3856 #3857, opencatalogi#4045, stackiq#3428, planninq#1861 #1862, dossiq#10746, buildiq#2750
 2026-12-28T03:20:14Z rc-3 run-end 37m reason:story-done-next-taken stories:ConductionNL/hermiq#2604
+2026-12-28T03:27:48Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
