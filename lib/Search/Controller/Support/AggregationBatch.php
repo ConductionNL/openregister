@@ -250,7 +250,7 @@ final class AggregationBatch {
 		$action   = (string)$read['kind'];
 
 		try {
-			$response = $this->dispatch(controller: $this->controllerFor(read: $read), action: $action, refs: [$register, $schema]);
+			$response = self::dispatch(controller: $this->controllerFor(read: $read), read: $read);
 		} catch (Throwable $e) {
 			$this->services->logger?->warning(
 				message: '[AggregationBatch] A ' . $action . ' read failed: ' . $e->getMessage(),
@@ -287,16 +287,16 @@ final class AggregationBatch {
 	 * Call the action a read names.
 	 *
 	 * @param AggregationController $controller The read's controller.
-	 * @param string                $action     One of {@see KINDS}.
-	 * @param array{0: string, 1: string} $refs  The register and schema.
+	 * @param array<string, mixed>  $read       A well-formed read: its `kind` (one of {@see KINDS}), `register` and `schema`.
 	 *
 	 * @return JSONResponse The action's response.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
-	private function dispatch(AggregationController $controller, string $action, array $refs): JSONResponse {
-		[$register, $schema] = $refs;
-		return match ($action) {
+	private static function dispatch(AggregationController $controller, array $read): JSONResponse {
+		$register = (string)$read['register'];
+		$schema   = (string)$read['schema'];
+		return match ((string)$read['kind']) {
 			'value' => $controller->value(register: $register, schema: $schema),
 			'grouped' => $controller->grouped(register: $register, schema: $schema),
 			default => $controller->timeseries(register: $register, schema: $schema),
