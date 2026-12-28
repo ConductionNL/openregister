@@ -65,7 +65,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Webhook delivery requires mapping, formatting, and logging dependencies
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
-class WebhookService {
+class WebhookService implements WebhookServiceInterface {
 
 	/**
 	 * HTTP client
@@ -365,6 +365,7 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-request-interception-must-support-pre-event-webhooks
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function dispatchEvent(
 		string|Event|null $eventName = null,
 		array|string|null $payload = null,
@@ -410,6 +411,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
+	#[\Override]
 	public function hasWebhooksFor(string $eventName): bool {
 		return $this->webhooksForEvent(eventName: $eventName) !== [];
 	}//end hasWebhooksFor()
@@ -692,6 +694,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function deliverWebhook(WebhookDelivery $delivery): bool {
 		$delivery = $this->sendableDelivery(delivery: $delivery);
 		if ($delivery === null) {
@@ -1054,6 +1057,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function previewPayload(Webhook $webhook, WebhookEvent $event): array {
 		return $this->payloadBuilder()->preview(webhook: $webhook, event: $event);
 	}//end previewPayload()
@@ -1219,6 +1223,7 @@ class WebhookService {
 	 *   (finds before-event webhooks for the event type, formats the request as a CloudEvent, delivers to each,
 	 *   and continues past per-webhook failures, returning the request data)
 	 */
+	#[\Override]
 	public function interceptRequest(IRequest $request, string $eventType): array {
 		// Fast path: a cached (or freshly computed) tenant-agnostic flag tells
 		// us whether ANY interception webhook exists for this event type. On

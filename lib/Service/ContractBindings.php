@@ -147,6 +147,7 @@ final class ContractBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		WebhookServiceInterface::class => WebhookService::class,
 		AppConfigurationImporterInterface::class => ConfigurationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
 		ApplicationServiceInterface::class => ApplicationService::class,
