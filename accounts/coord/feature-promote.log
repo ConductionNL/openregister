@@ -1879,3 +1879,11 @@
 2026-12-28T02:19:47Z learniq feature/performance #3559 red told on learniq#3607 (story #3839)
 2026-12-28T02:20:17Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs);
 2026-12-28T02:20:57Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
+2026-12-28T03:23:29Z learniq feature/performance #3559 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T03:24:00Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs);
+2026-12-28T03:24:36Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-28T03:24:51Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
+2026-12-28T03:25:17Z stackiq feature/refactoring #3094 held: new red: Hydra Gates;
+2026-12-28T03:25:19Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
+2026-12-28T03:25:36Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T03:25:38Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
