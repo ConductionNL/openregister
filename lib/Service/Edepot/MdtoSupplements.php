@@ -33,6 +33,7 @@ use DOMNode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
 use OCA\OpenRegister\Service\Archival\MdtoElementCatalogue;
+use OCA\OpenRegister\Support\NameList;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,33 +55,9 @@ class MdtoSupplements {
 	/**
 	 * The informatieobject sequence of MDTO-XML 1.0.1 (objectType, then its extension).
 	 *
-	 * @var list<string>
+	 * The names are in mdto-sequence.json, beside this class, read through NameList.
 	 */
-	public const SEQUENCE = [
-		'identificatie',
-		'naam',
-		'aggregatieniveau',
-		'classificatie',
-		'trefwoord',
-		'omschrijving',
-		'raadpleeglocatie',
-		'dekkingInTijd',
-		'dekkingInRuimte',
-		'taal',
-		'event',
-		'waardering',
-		'bewaartermijn',
-		'informatiecategorie',
-		'isOnderdeelVan',
-		'bevatOnderdeel',
-		'heeftRepresentatie',
-		'aanvullendeMetagegevens',
-		'gerelateerdInformatieobject',
-		'archiefvormer',
-		'betrokkene',
-		'activiteit',
-		'beperkingGebruik',
-	];
+	private const SEQUENCE_FILE = __DIR__ . '/mdto-sequence.json';
 
 	/**
 	 * The elements the XSD allows once; a supplement does not replace the record's own.
@@ -217,7 +194,7 @@ class MdtoSupplements {
 	 * @return DOMNode|null The node to insert before.
 	 */
 	private function successor(DOMElement $root, string $name): ?DOMNode {
-		$position = array_search($name, self::SEQUENCE, true);
+		$position = array_search($name, NameList::read(file: self::SEQUENCE_FILE), true);
 		foreach ($root->childNodes as $child) {
 			$childPosition = $this->sequencePosition(node: $child);
 			if ($childPosition !== false && $childPosition > $position) {
@@ -240,7 +217,7 @@ class MdtoSupplements {
 			return false;
 		}
 
-		return array_search($node->localName, self::SEQUENCE, true);
+		return array_search($node->localName, NameList::read(file: self::SEQUENCE_FILE), true);
 	}//end sequencePosition()
 
 	/**
