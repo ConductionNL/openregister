@@ -6580,6 +6580,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadableTrailRun[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/RegisterAuditRetention[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReportRemoval[.]php$'
         - type: directory
           value: 'lib/Service/Audit/SchemaEditHistory[.]php$'
