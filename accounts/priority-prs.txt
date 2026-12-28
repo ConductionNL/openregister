@@ -1,17 +1,12 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/openregister#20082  # workflow sync: quality.yml@1f4a94d3 with .github#1226; without it Hydra Gates times out on EVERY openregister PR. approve-workflow-sync row
-ConductionNL/openregister#19646  # duplicate x-openregister-demo-data key on main reds `validate` on every PR that merges main; #19703, #19715, #19890 fix the same and close once this merges
-ConductionNL/openregister#17786  # 17163 report engine: object expressions (approved; Hydra Gates red)
 ConductionNL/openregister#17537  # 17532 RDF terms and IRIs (approved; Hydra Gates red)
-ConductionNL/openregister#17866  # 17542 magic engine query plan (approved; checks queued)
 ConductionNL/openregister#17529  # 17165 templates as widget data source (approval dismissed)
 ConductionNL/openregister#17318  # 17178 computed metrics (approval dismissed)
 ConductionNL/openregister#17477  # 17174 hierarchy roll-ups (approval dismissed)
-ConductionNL/openregister#17371  # 17183 audit trail as data source (approval dismissed)
 ConductionNL/openregister#17321  # 17168 percentiles and histograms (changes requested)
 ConductionNL/openregister#17536  # 17522 SPARQL parser (conflict, changes requested)
-ConductionNL/openregister#17222  # 17166 pivot section (conflict, changes requested)
 ConductionNL/openregister#19493  # 19449 audit-trail chain section
 ConductionNL/openregister#20270  # 17167 relation path (replaces draft #17459; classify part split to #20268)
 ConductionNL/openregister#17204  # 17163 conditions and row lists (draft, being split)
