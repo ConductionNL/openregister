@@ -15,7 +15,7 @@ inventory).
 
 - A **relation path** `<relation>.<field>` may appear wherever a report section
   names a field: in a condition, as an operand of a `DATEDIFF` metric
-  expression, and as the `groupBy` of a grouped or classify section. The first
+  expression, and as the `groupBy` of a grouped section. The first
   segment is a relation property of the source schema; the rest is a field of
   the related object. One level of relation is supported.
 - The related objects of a render are read in **batches**: per relation, one
@@ -36,3 +36,9 @@ inventory).
   `unknown` group as it renders any other group; no writer needs its own code.
 - Existing templates render unchanged: a field name without a dot keeps its
   current meaning.
+
+## Out of scope
+
+Classify rules that read a relation path (a norm per case type) follow in
+openregister#20268: the classify section arrives with openregister#17163, and
+its rows get their relation paths filled once it is on main.

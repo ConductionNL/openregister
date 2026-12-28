@@ -3,12 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The system MUST support configurable report templates
-Report template sections MUST be able to read a field of a related object through a relation path `<relation>.<field>`, wherever a section names a field: in a condition, as an operand of a metric expression, and as the field a grouped or classify section groups by. The first segment MUST be a relation property of the section's source schema and the rest a field of the related object. The related objects of a render MUST be read in batches per relation, with the reading user's rights, and never with one query per object. An empty relation, a missing related object, or one the user may not read MUST give an empty value: a comparison with that side is false, and in grouping the object counts under the group `unknown`. No field of a related object the user may not read MAY appear in any output.
-
-#### Scenario: Target from a related object
-- **GIVEN** cases that relate through `caseType` to a case type holding `normDays`
-- **WHEN** a classify rule compares `DATEDIFF(startedAt, closedAt)` with `caseType.normDays`
-- **THEN** each case MUST be judged against the `normDays` of its own case type
+Report template sections MUST be able to read a field of a related object through a relation path `<relation>.<field>`, wherever a section names a field: in a condition, as an operand of a metric expression, and as the field a grouped section groups by. The first segment MUST be a relation property of the section's source schema and the rest a field of the related object. The related objects of a render MUST be read in batches per relation, with the reading user's rights, and never with one query per object. An empty relation, a missing related object, or one the user may not read MUST give an empty value: a comparison with that side is false, and in grouping the object counts under the group `unknown`. No field of a related object the user may not read MAY appear in any output.
 
 #### Scenario: Group by a field of a related object
 - **GIVEN** registrations that relate through `person` to a person who has a `department`
