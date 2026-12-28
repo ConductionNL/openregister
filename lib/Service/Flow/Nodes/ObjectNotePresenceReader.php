@@ -58,7 +58,10 @@ final class ObjectNotePresenceReader {
 	 *
 	 * @param string $uuid The object uuid.
 	 *
-	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What the object already carries.
+	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>,
+	 *     texts: array<int, string>} What the object already carries.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
 	 */
 	public function read(string $uuid): array {
 		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
