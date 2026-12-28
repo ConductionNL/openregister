@@ -4204,6 +4204,7 @@ Service/Interaction/WatcherAdminInterface.php,,Service,,,,,Notifications
 Service/Interaction/WatcherStore.php,,Service,,,,,Notifications
 Service/Interaction/WatcherCaller.php,,Service,,,,,Notifications
 Service/JsonLd/,,Service,,,,,Core
+Service/Rdf/,,Service,,,,,Core
 Service/Lifecycle/,,Service,,,,,Processes
 Service/Mcp/,,Service,,,,,Configuration
 Service/Merge/,,Service,,,,,Core

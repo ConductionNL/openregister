@@ -117,17 +117,37 @@ class FileNodeQuads {
 	 * @return string|null The literal.
 	 */
 	private function literal(mixed $value, ?string $type): ?string {
-		if (is_scalar($value) === false || (string) $value === '') {
+		$text = $this->text(value: $value);
+		if ($text === null) {
 			return null;
 		}
 
-		$text = (string) $value;
 		if ($type === null) {
 			return '"'.$text.'"';
 		}
 
 		return '"'.$text.'"^^'.$type;
 	}//end literal()
+
+	/**
+	 * A scalar value as text, or null for an empty or non-scalar value.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text.
+	 */
+	private function text(mixed $value): ?string {
+		if (is_scalar($value) === false) {
+			return null;
+		}
+
+		$text = (string) $value;
+		if ($text === '') {
+			return null;
+		}
+
+		return $text;
+	}//end text()
 
 	/**
 	 * One quad in this builder's graph.

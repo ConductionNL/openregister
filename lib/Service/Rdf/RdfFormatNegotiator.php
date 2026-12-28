@@ -141,14 +141,7 @@ class RdfFormatNegotiator {
 	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function firstInTableOrder(array $ranges): ?RdfFormat {
-		$best = $ranges[0];
-		$tied = [];
-		foreach ($ranges as $range) {
-			if ($range['q'] === $best['q'] && $range['rank'] === $best['rank']) {
-				$tied[] = $range['format'];
-			}
-		}
-
+		$tied = $this->tiedWithBest(ranges: $ranges);
 		foreach ($this->registry->all() as $format) {
 			if (in_array($format, $tied, true) === true) {
 				return $format;
@@ -157,6 +150,24 @@ class RdfFormatNegotiator {
 
 		return null;
 	}//end firstInTableOrder()
+
+	/**
+	 * The formats of the ranges with the same weight and specificity as the best one.
+	 *
+	 * @param array<int, array{format: RdfFormat|null, q: float, rank: int, order: int}> $ranges Sorted, best first.
+	 *
+	 * @return array<int, RdfFormat|null> The formats (null for a range that is no RDF type).
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
+	 */
+	private function tiedWithBest(array $ranges): array {
+		$best = $ranges[0];
+		$tied = array_filter(
+			$ranges,
+			static fn (array $range): bool => $range['q'] === $best['q'] && $range['rank'] === $best['rank']
+		);
+		return array_column($tied, 'format');
+	}//end tiedWithBest()
 
 	/**
 	 * The media ranges of an `Accept` header with their weight, specificity and position.
@@ -170,20 +181,39 @@ class RdfFormatNegotiator {
 	private function ranges(string $accept): array {
 		$ranges = [];
 		foreach (explode(',', $accept) as $order => $part) {
-			$segments = explode(';', $part);
-			$type = strtolower(trim($segments[0]));
-			if ($type !== '') {
-				$ranges[] = [
-					'format' => $this->registry->byMediaType(mediaType: $type),
-					'q' => $this->quality(segments: $segments),
-					'rank' => $this->specificity(type: $type),
-					'order' => $order,
-				];
+			$range = $this->range(part: $part, order: $order);
+			if ($range !== null) {
+				$ranges[] = $range;
 			}
 		}
 
 		return $ranges;
 	}//end ranges()
+
+	/**
+	 * One media range of an `Accept` header, or null when the part names no type.
+	 *
+	 * @param string $part  One comma-separated part of the header.
+	 * @param int    $order Its position in the header.
+	 *
+	 * @return array{format: RdfFormat|null, q: float, rank: int, order: int}|null The range.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
+	 */
+	private function range(string $part, int $order): ?array {
+		$segments = explode(';', $part);
+		$type     = strtolower(trim($segments[0]));
+		if ($type === '') {
+			return null;
+		}
+
+		return [
+			'format' => $this->registry->byMediaType(mediaType: $type),
+			'q' => $this->quality(segments: $segments),
+			'rank' => $this->specificity(type: $type),
+			'order' => $order,
+		];
+	}//end range()
 
 	/**
 	 * Specificity of a media range: explicit 2, subtype wildcard 1, `*`/`*` 0.

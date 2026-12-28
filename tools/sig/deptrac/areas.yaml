@@ -1898,6 +1898,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/JsonLd/[^/]*$'
         - type: directory
+          value: 'lib/Service/Rdf/[^/]*$'
+        - type: directory
           value: 'lib/Service/Lifecycle/StateFieldLists[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/StateFieldRules[.]php$'

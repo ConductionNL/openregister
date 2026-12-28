@@ -50,6 +50,13 @@ class UrnRelationTerms {
 	public const UNRESOLVED = QuadsFromJsonLd::OR_NAMESPACE.'unresolved';
 
 	/**
+	 * URN to its term, for the apply() call in progress.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $terms = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param UrnServiceInterface $urns Resolves this instance's URNs to object URLs.
@@ -67,24 +74,35 @@ class UrnRelationTerms {
 	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-every-syntax-must-carry-the-same-triples-as-the-json-ld
 	 */
 	public function apply(array $quads): array {
-		$terms = [];
-		$extra = [];
+		$this->terms = [];
+		$extra       = [];
 		foreach ($quads as $index => $quad) {
-			if (str_starts_with(strtolower($quad['object']), 'urn:') === false) {
-				continue;
-			}
-
 			$urn = $quad['object'];
-			if (array_key_exists($urn, $terms) === false) {
-				$terms[$urn] = $this->term(urn: $urn, index: count($terms));
-				$extra = array_merge($extra, $this->unresolvedQuads(urn: $urn, quad: array_merge($quad, ['object' => $terms[$urn]])));
+			if (str_starts_with(strtolower($urn), 'urn:') === true) {
+				$extra = array_merge($extra, $this->remember(urn: $urn, quad: $quad));
+				$quads[$index]['object'] = $this->terms[$urn];
 			}
-
-			$quads[$index]['object'] = $terms[$urn];
 		}
 
 		return array_merge($quads, $extra);
 	}//end apply()
+
+	/**
+	 * Resolve a URN once: store its term and return the quads an unresolved one adds.
+	 *
+	 * @param string                $urn  The URN.
+	 * @param array<string, string> $quad The quad holding it (its graph is reused).
+	 *
+	 * @return array<int, array<string, string>> The quads to add; none for a URN seen before or resolved.
+	 */
+	private function remember(string $urn, array $quad): array {
+		if (array_key_exists($urn, $this->terms) === true) {
+			return [];
+		}
+
+		$this->terms[$urn] = $this->term(urn: $urn, index: count($this->terms));
+		return $this->unresolvedQuads(urn: $urn, quad: array_merge($quad, ['object' => $this->terms[$urn]]));
+	}//end remember()
 
 	/**
 	 * The term a URN becomes: the resolved thing IRI, else a fresh blank node.

@@ -965,6 +965,7 @@ components:
       - ".*/lib/Service/Interaction/ReadStateService[.]php"
       - ".*/lib/Service/Interaction/ReadStateServiceInterface[.]php"
       - ".*/lib/Service/JsonLd/[^/]*"
+      - ".*/lib/Service/Rdf/[^/]*"
       - ".*/lib/Service/Lifecycle/StateFieldLists[.]php"
       - ".*/lib/Service/Lifecycle/StateFieldRules[.]php"
       - ".*/lib/Service/Lifecycle/StateFieldRulesInterface[.]php"
