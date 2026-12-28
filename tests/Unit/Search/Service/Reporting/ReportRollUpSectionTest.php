@@ -21,6 +21,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupShaping;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionWithin;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportRollUp::class)]
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportGroupShaping::class)]
+#[UsesClass(ReportGroupedExtras::class)]
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionWithin::class)]
 #[UsesClass(ReportContent::class)]
@@ -83,7 +85,7 @@ final class ReportRollUpSectionTest extends TestCase {
 		return new ReportTemplateGenerator(
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
 			$this->render(),
-			shaping: new ReportGroupShaping(rollUps: new ReportRollUpSection($reader))
+			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection($reader))
 		);
 	}//end generator()
 
