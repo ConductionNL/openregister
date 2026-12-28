@@ -57,7 +57,7 @@ final class FlowFilePlan {
 	public function all(array $items, array $config): array {
 		$writes = [];
 		foreach ($items as $index => $item) {
-			$writes[$index] = $this->planFor(index: (string)$index, json: self::jsonOf(item: $item), config: $config);
+			$writes[$index] = $this->planFor(item: new FlowFileItem(index: (string)$index, json: self::jsonOf(item: $item)), config: $config);
 		}
 
 		return $writes;
@@ -81,29 +81,29 @@ final class FlowFilePlan {
 	/**
 	 * What one item writes: the object, the file name, the decoded content and whether a new file is shared.
 	 *
-	 * @param string               $index  The item's position, for messages.
-	 * @param array<string, mixed> $json   The item's json.
+	 * @param FlowFileItem         $item   The item's position and json.
 	 * @param array<string, mixed> $config The node config.
 	 *
 	 * @return array{uuid: string, name: string, content: string, share: bool}
 	 *
 	 * @throws RuntimeException When the item names no object, the name or content is empty, or base64 is invalid.
 	 */
-	private function planFor(string $index, array $json, array $config): array {
-		$uuid = self::targetOf(json: $json, configured: ($config['uuid'] ?? null));
+	private function planFor(FlowFileItem $item, array $config): array {
+		$uuid = self::targetOf(json: $item->json, configured: ($config['uuid'] ?? null));
 		if ($uuid === '') {
 			throw new RuntimeException(
-				$this->presentation->l10n->t('Item %s names no object to write the file on: it has no uuid and the step names none.', [$index])
+				$this->presentation->l10n->t('Item %s names no object to write the file on: it has no uuid and the step names none.', [$item->index])
 			);
 		}
 
-		$name = trim(basename(str_replace('\\', '/', (string)FlowValueTemplate::render((string)$config['fileName'], $json))));
+		$name = trim(basename(str_replace('\\', '/', (string)FlowValueTemplate::render((string)$config['fileName'], $item->json))));
 		if ($name === '' || $name === '.' || $name === '..') {
 			throw new RuntimeException($this->presentation->l10n->t('The file name is empty for object %s.', [$uuid]));
 		}
 
 		$write            = ['uuid' => $uuid, 'name' => $name];
-		$write['content'] = $this->contentFor(json: $json, config: $config, write: $write);
+		$encoding         = ($config['encoding'] ?? WriteFileNode::ENCODING_TEXT);
+		$write['content'] = $this->contentFor(content: self::rawContent(json: $item->json, config: $config), write: $write + ['encoding' => $encoding]);
 
 		return $write + ['share' => (($config['share'] ?? false) === true)];
 	}//end planFor()
@@ -111,21 +111,19 @@ final class FlowFilePlan {
 	/**
 	 * The content one item writes: the step's content template, else the item's `content`, base64-decoded when the step says so.
 	 *
-	 * @param array<string, mixed>              $json   The item's JSON.
-	 * @param array<string, mixed>              $config The node config.
-	 * @param array{uuid: string, name: string} $write  The object and the file name, for messages.
+	 * @param mixed                                               $content The content the item asks for.
+	 * @param array{uuid: string, name: string, encoding: mixed} $write   The object and the file name, for messages, and the step's encoding.
 	 *
 	 * @return string
 	 *
 	 * @throws RuntimeException When there is no content or base64 is invalid.
 	 */
-	private function contentFor(array $json, array $config, array $write): string {
-		$content = self::rawContent(json: $json, config: $config);
+	private function contentFor(mixed $content, array $write): string {
 		if (is_scalar($content) === false || (string)$content === '') {
 			throw new RuntimeException($this->presentation->l10n->t('There is no content to write as "%s" on object %s.', [$write['name'], $write['uuid']]));
 		}
 
-		if (($config['encoding'] ?? WriteFileNode::ENCODING_TEXT) === WriteFileNode::ENCODING_BASE64) {
+		if ($write['encoding'] === WriteFileNode::ENCODING_BASE64) {
 			return $this->decodedBase64(content: (string)$content, name: $write['name']);
 		}
 

@@ -2982,6 +2982,7 @@ Service/Flow/Nodes/ExtendInputNode.php,180,Service,Flows,Flows/Service/Flow/Node
 Service/Flow/Nodes/ExtendInputNodeInterface.php,6,Service,Flows,Flows/Service/Flow/Nodes/ExtendInputNodeInterface.php,0,,Processes
 Service/Flow/Nodes/ExtendReferenceScope.php,,Service,Flows,Flows/Service/Flow/Nodes/ExtendReferenceScope.php,0,,Processes
 Service/Flow/Nodes/FilterNode.php,94,Service,Flows,Flows/Service/Flow/Nodes/FilterNode.php,0,,Processes
+Service/Flow/Nodes/FlowFileItem.php,,Service,,,,,Processes
 Service/Flow/Nodes/FlowStateNode.php,243,Service,Flows,Flows/Service/Flow/Nodes/FlowStateNode.php,0,,Processes
 Service/Flow/Nodes/IterateNode.php,136,Service,Flows,Flows/Service/Flow/Nodes/IterateNode.php,0,,Processes
 Service/Flow/Nodes/LinkObjectNode.php,138,Service,Flows,Flows/Service/Flow/Nodes/LinkObjectNode.php,0,,Processes
