@@ -434,7 +434,7 @@ final class DestructionListRun {
 	 *
 	 * @throws RuntimeException When the copy cannot be written or must be encrypted without a usable key; the message names why
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function copy(ObjectEntity $object): ?DestructionCopy {
