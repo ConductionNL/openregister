@@ -1838,3 +1838,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T23:49:06Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:56:11Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:03:00Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:16:21Z dd-7 end ConductionNL/openregister#16954 four unit-size slices opened as #19497 #19501 #19502 #19506 into feature/refactoring; review queue held only one conflict PR, not taken (no approvals posted from this session)
+- 2026-12-28T00:16:21Z dd-7 run-end 9m reason:other: four slices delivered; ending early by choice stories:ConductionNL/openregister#16954
