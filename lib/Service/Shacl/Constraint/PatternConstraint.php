@@ -32,13 +32,20 @@ use OCA\OpenRegister\Service\Shacl\UnsupportedPatternException;
 
 /**
  * `sh:pattern`: a value node whose text the pattern does not match, or a
- * blank node, is a result. The pattern is translated by PatternTranslator;
- * one that cannot be translated was refused at attach time, and should it
- * reach here every value node is a result, so the check fails closed.
+ * blank node, is a result. ShapeCompiler translates the pattern once with
+ * PatternTranslator and keeps the PCRE under COMPILED, so it is not translated
+ * again for every focus node; a pattern that cannot be translated is refused
+ * there. Parameters without COMPILED are translated here, and one that cannot
+ * be translated makes every value node a result, so the check fails closed.
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */
 final class PatternConstraint implements ConstraintComponent {
+
+	/**
+	 * The parameter under which ShapeCompiler keeps the translated PCRE.
+	 */
+	public const COMPILED = 'urn:openregister:shacl#compiledPattern';
 
 	/**
 	 * {@inheritDoc}
@@ -72,12 +79,15 @@ final class PatternConstraint implements ConstraintComponent {
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$pattern = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
-		$flags   = (string)($parameters[$this->parameters()[1]][0]['value'] ?? '');
-		try {
-			$pcre = (new PatternTranslator())->translate(pattern: $pattern, flags: $flags);
-		} catch (UnsupportedPatternException) {
-			return $values;
+		$pcre = ($parameters[self::COMPILED][0]['value'] ?? null);
+		if (is_string($pcre) === false) {
+			$pattern = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
+			$flags   = (string)($parameters[$this->parameters()[1]][0]['value'] ?? '');
+			try {
+				$pcre = (new PatternTranslator())->translate(pattern: $pattern, flags: $flags);
+			} catch (UnsupportedPatternException) {
+				return $values;
+			}
 		}
 
 		return array_values(

@@ -42,7 +42,7 @@ final class CompiledShapes {
 	/**
 	 * The version of the compiled tree's shape, part of the cache key.
 	 */
-	public const COMPILER_VERSION = '1';
+	public const COMPILER_VERSION = '2';
 
 	/**
 	 * How long a compiled tree stays in the distributed cache, in seconds.
