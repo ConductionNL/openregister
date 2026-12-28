@@ -2247,7 +2247,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 409 naming the schema, or null when the edit may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) LastAdministratorGuard is a stateless helper over its arguments; there is nothing to inject.
 	 */
