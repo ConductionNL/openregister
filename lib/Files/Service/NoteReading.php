@@ -189,6 +189,20 @@ class NoteReading {
 	}//end auditEdit()
 
 	/**
+	 * Audit the creation of a note on an object.
+	 *
+	 * @param ObjectEntityInterface $object The object.
+	 * @param array<string, mixed>  $note   The created note.
+	 *
+	 * @return bool Whether an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function auditCreate(ObjectEntityInterface $object, array $note): bool {
+		return $this->comments->store->versions->auditCreate(object: StoredEntity::object(object: $object), note: $note);
+	}//end auditCreate()
+
+	/**
 	 * Audit the lock of a note on an object.
 	 *
 	 * @param ObjectEntityInterface $object The object.

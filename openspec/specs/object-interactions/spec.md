@@ -479,9 +479,10 @@ The system SHALL provide tag management for categorizing objects and files. Tags
 All interaction mutations (note created, note deleted, task created, task completed, task deleted, file uploaded, file deleted) SHALL be reflected in the object's audit trail as defined by the [audit-trail-immutable](../audit-trail-immutable/spec.md) spec. The audit trail entries for interactions MUST be distinguishable from data mutation entries.
 
 #### Scenario: Note creation generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Files/Service/NoteVersionServiceCreateAuditTest.php (action, id and text; a lost entry is logged) and tests/Unit/Controller/NotesControllerRepliesTest.php testACreatedNoteIsAuditedOnItsObject / testARefusedNoteIsNotAudited (phpunit)
 - **GIVEN** user `behandelaar-1` creates a note on object `abc-123`
 - **WHEN** the note is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note content in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note id and content under `changed` (`noteId`, `message`)
 
 #### Scenario: Task completion generates audit entry
 @e2e exclude standalone CalDAV task completion has no OpenRegister screen; the Tasks tab drives flow tasks
