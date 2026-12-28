@@ -38,6 +38,13 @@ abstract class LeanStackTestCase extends TestCase {
 	protected IAppManager&MockObject $appManager;
 
 	/**
+	 * The distributed cache the listener plan is read from; empty unless a test stubs get().
+	 *
+	 * @var ICache&MockObject
+	 */
+	protected ICache&MockObject $cache;
+
+	/**
 	 * The server container before the test.
 	 *
 	 * @var mixed
@@ -56,9 +63,9 @@ abstract class LeanStackTestCase extends TestCase {
 		$this->appManager->method('isEnabledForAnyone')->willReturn(true);
 		$this->appManager->method('getAppInstalledVersions')->willReturn(['openregister' => '1.0.0']);
 		\OC::$server->registerService(IAppManager::class, fn () => $this->appManager);
-		$cache   = $this->createMock(ICache::class);
-		$factory = $this->createMock(ICacheFactory::class);
-		$factory->method('createDistributed')->willReturn($cache);
+		$this->cache = $this->createMock(ICache::class);
+		$factory     = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($this->cache);
 		\OC::$server->registerService(ICacheFactory::class, fn () => $factory);
 		$this->flags(flags: []);
 		$this->upgradePending(pending: false);
