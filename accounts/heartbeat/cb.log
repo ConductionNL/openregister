@@ -439,3 +439,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T07:25:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:21:46Z cb-2 end ConductionNL/dossiq#10711 slice 3 prep (mock/assert API fixes) in dossiq#10829, plus cov slices #10820/#10821/#10822 for #10354; 6 reviews approved
 - 2026-12-28T07:21:46Z cb-2 run-end 38m reason:context-full stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10354
+2026-12-28T07:37:37Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
