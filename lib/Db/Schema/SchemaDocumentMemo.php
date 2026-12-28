@@ -72,15 +72,27 @@ final class SchemaDocumentMemo
 
 		$key = hash('xxh128', $fingerprint);
 		if (isset(self::$documents[$key]) === false) {
-			if (count(self::$documents) >= self::LIMIT) {
-				self::$documents = [];
-			}
-
-			self::$documents[$key] = $render();
+			self::keep(key: $key, document: $render());
 		}
 
 		return self::$documents[$key];
 	}//end document()
+
+	/**
+	 * Keep a document under its key, emptying the memo first when it is full.
+	 *
+	 * @param string               $key      The fingerprint hash.
+	 * @param array<string, mixed> $document The rendered document.
+	 *
+	 * @return void
+	 */
+	private static function keep(string $key, array $document): void {
+		if (count(self::$documents) >= self::LIMIT) {
+			self::$documents = [];
+		}
+
+		self::$documents[$key] = $document;
+	}//end keep()
 
 	/**
 	 * How many documents the memo holds now.
