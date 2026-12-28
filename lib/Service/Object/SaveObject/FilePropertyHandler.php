@@ -58,72 +58,6 @@ use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 class FilePropertyHandler {
 
 	/**
-	 * Common file extensions that indicate downloadable files.
-	 *
-	 * @var list<string>
-	 */
-	private const COMMON_FILE_EXTENSIONS = [
-		// Documents.
-		'pdf',
-		'doc',
-		'docx',
-		'xls',
-		'xlsx',
-		'ppt',
-		'pptx',
-		'odt',
-		'ods',
-		'odp',
-		'rtf',
-		'txt',
-		'csv',
-		// Images.
-		'jpg',
-		'jpeg',
-		'png',
-		'gif',
-		'bmp',
-		'svg',
-		'webp',
-		'tiff',
-		'ico',
-		// Videos.
-		'mp4',
-		'avi',
-		'mov',
-		'wmv',
-		'flv',
-		'webm',
-		'mkv',
-		'3gp',
-		// Audio.
-		'mp3',
-		'wav',
-		'ogg',
-		'flac',
-		'aac',
-		'm4a',
-		'wma',
-		// Archives.
-		'zip',
-		'rar',
-		'7z',
-		'tar',
-		'gz',
-		'bz2',
-		'xz',
-		// Other common file types.
-		'xml',
-		'json',
-		'sql',
-		'exe',
-		'dmg',
-		'iso',
-		'deb',
-		'rpm',
-	];
-
-	/**
 	 * The keys a file object, as the file renderer returns it, may carry.
 	 *
 	 * @var list<string>
@@ -345,7 +279,7 @@ class FilePropertyHandler {
 		}
 
 		$extension = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
-		return in_array($extension, self::COMMON_FILE_EXTENSIONS) === true;
+		return in_array($extension, FileTypeTables::commonFileExtensions(), true) === true;
 	}//end hasFileExtension()
 
 	/**

@@ -2413,11 +2413,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — COMMON_FILE_EXTENSIONS
+	// Extension lists — FileTypeTables::commonFileExtensions()
 	// =========================================================================
 
 	public function testGetCommonFileExtensionsContainsExpectedTypes(): void {
-		$result = (new \ReflectionClassConstant(FilePropertyHandler::class, 'COMMON_FILE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\Object\SaveObject\FileTypeTables::commonFileExtensions();
 
 		$this->assertContains('pdf', $result);
 		$this->assertContains('jpg', $result);
