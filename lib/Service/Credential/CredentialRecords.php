@@ -39,11 +39,13 @@ final class CredentialRecords {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Loads and deletes the credential object.
+	 * @param CredentialStore           $store         Holds the credential's secret.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
+		private readonly CredentialStore $store,
 	) {
 	}//end __construct()
 
@@ -74,9 +76,8 @@ final class CredentialRecords {
 	/**
 	 * Remove a credential's object and its stored secret; both are tried, and a failure of either is reported.
 	 *
-	 * @param string          $credentialId The credential object UUID.
-	 * @param string          $scope        The scope the secret is stored under.
-	 * @param CredentialStore $store        The secret store.
+	 * @param string $credentialId The credential object UUID.
+	 * @param string $scope        The scope the secret is stored under.
 	 *
 	 * @return void
 	 *
@@ -84,7 +85,24 @@ final class CredentialRecords {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function forget(string $credentialId, string $scope, CredentialStore $store): void {
+	public function forget(string $credentialId, string $scope): void {
+		$failed = $this->failedRemovals(credentialId: $credentialId, scope: $scope);
+		if ($failed !== []) {
+			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
+		}
+	}//end forget()
+
+	/**
+	 * Try to remove both the credential object and its stored secret, and name what could not be removed.
+	 *
+	 * @param string $credentialId The credential object UUID.
+	 * @param string $scope        The scope the secret is stored under.
+	 *
+	 * @return array<int, string> 'credential object' and/or 'stored secret'; empty when both went.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function failedRemovals(string $credentialId, string $scope): array {
 		$failed = [];
 		try {
 			(new OAuth2CredentialObjects(objectService: $this->objectService))->delete(credentialId: $credentialId);
@@ -93,13 +111,11 @@ final class CredentialRecords {
 		}
 
 		try {
-			$store->delete($credentialId, $scope);
+			$this->store->delete($credentialId, $scope);
 		} catch (Throwable $e) {
 			$failed[] = 'stored secret';
 		}
 
-		if ($failed !== []) {
-			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
-		}
-	}//end forget()
+		return $failed;
+	}//end failedRemovals()
 }//end class

@@ -32,19 +32,19 @@ class CredentialRecordsTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn($entity);
 
-		$this->assertSame('github', (new CredentialRecords(objectService: $objects))->providerOf(credentialId: self::UUID));
+		$this->assertSame('github', (new CredentialRecords(objectService: $objects, store: $this->createMock(CredentialStore::class)))->providerOf(credentialId: self::UUID));
 	}//end testProviderOfReadsTheCredentialsProvider()
 
 	public function testProviderOfIsNullForAnUnknownCredentialOrProvider(): void {
 		$missing = $this->createMock(ObjectOperationsInterface::class);
 		$missing->method('find')->willThrowException(new RuntimeException('gone'));
-		$this->assertNull((new CredentialRecords(objectService: $missing))->providerOf(credentialId: self::UUID));
+		$this->assertNull((new CredentialRecords(objectService: $missing, store: $this->createMock(CredentialStore::class)))->providerOf(credentialId: self::UUID));
 
 		$entity = new ObjectEntity();
 		$entity->setObject(['provider' => 42]);
 		$odd = $this->createMock(ObjectOperationsInterface::class);
 		$odd->method('find')->willReturn($entity);
-		$this->assertNull((new CredentialRecords(objectService: $odd))->providerOf(credentialId: self::UUID));
+		$this->assertNull((new CredentialRecords(objectService: $odd, store: $this->createMock(CredentialStore::class)))->providerOf(credentialId: self::UUID));
 	}//end testProviderOfIsNullForAnUnknownCredentialOrProvider()
 
 	public function testForgetRemovesTheObjectAndTheSecret(): void {
@@ -53,7 +53,7 @@ class CredentialRecordsTest extends TestCase {
 		$store = $this->createMock(CredentialStore::class);
 		$store->expects($this->once())->method('delete')->with(self::UUID, 'organisation');
 
-		(new CredentialRecords(objectService: $objects))->forget(credentialId: self::UUID, scope: 'organisation', store: $store);
+		(new CredentialRecords(objectService: $objects, store: $store))->forget(credentialId: self::UUID, scope: 'organisation');
 	}//end testForgetRemovesTheObjectAndTheSecret()
 
 	public function testForgetTriesBothAndNamesEveryFailure(): void {
@@ -65,6 +65,6 @@ class CredentialRecordsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Could not remove the credential object and the stored secret of credential '.self::UUID);
 
-		(new CredentialRecords(objectService: $objects))->forget(credentialId: self::UUID, scope: 'personal', store: $store);
+		(new CredentialRecords(objectService: $objects, store: $store))->forget(credentialId: self::UUID, scope: 'personal');
 	}//end testForgetTriesBothAndNamesEveryFailure()
 }//end class

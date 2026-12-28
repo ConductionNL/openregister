@@ -1310,7 +1310,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		return (new CredentialRecords(objectService: $this->sources->objectService))->providerOf(credentialId: $credentialId);
+		return $this->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -1327,12 +1327,17 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		(new CredentialRecords(objectService: $this->sources->objectService))->forget(
-			credentialId: $credentialId,
-			scope: $scope,
-			store: $this->sources->credentialStore
-		);
+		$this->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
+
+	/**
+	 * The record operations over this broker's object service and secret store.
+	 *
+	 * @return CredentialRecords
+	 */
+	private function records(): CredentialRecords {
+		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
+	}//end records()
 
 	/**
 	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).
