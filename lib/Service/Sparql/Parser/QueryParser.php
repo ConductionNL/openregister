@@ -65,7 +65,7 @@ final class QueryParser {
 	private array $prefixes = [];
 
 	/**
-	 * Counter for fresh blank nodes.
+	 * Counter for fresh blank nodes, named `anon:<n>`: the colon keeps them apart from any written `_:label`.
 	 *
 	 * @var int
 	 */
@@ -972,7 +972,7 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh)];
+		$node = ['type' => 'bnode', 'value' => 'anon:'.(++$this->fresh)];
 		if ($this->tokens->accept(value: ']') === true) {
 			// `[]` is a plain blank node: as a subject it still needs a predicate.
 			return $node;

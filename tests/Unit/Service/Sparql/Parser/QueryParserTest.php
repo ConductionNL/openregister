@@ -130,6 +130,18 @@ final class QueryParserTest extends TestCase {
 	}//end testOnlyCountTakesAStar()
 
 	/**
+	 * A generated blank node never takes the name of a written one.
+	 *
+	 * @return void
+	 */
+	public function testAGeneratedBlankNodeDiffersFromAWrittenOne(): void {
+		$triples = (new QueryParser())->parse(text: 'SELECT * { [ <http://p> 1 ] <http://q> _:b1 }')['algebra']['pattern']['triples'];
+
+		$this->assertSame(expected: 'b1', actual: $triples[1][2]['value']);
+		$this->assertNotSame(expected: $triples[1][2]['value'], actual: $triples[1][0]['value']);
+	}//end testAGeneratedBlankNodeDiffersFromAWrittenOne()
+
+	/**
 	 * Grouping, having, select expressions, VALUES, MINUS, GRAPH and the filter of a group nest in spec order.
 	 *
 	 * @return void
