@@ -1,0 +1,98 @@
+{
+    "available": {
+        "state": "available",
+        "outcome": null
+    },
+    "enabled": {
+        "state": "enabled",
+        "outcome": null
+    },
+    "active": {
+        "state": "active",
+        "outcome": null
+    },
+    "completed": {
+        "state": "completed",
+        "outcome": null
+    },
+    "terminated": {
+        "state": "terminated",
+        "outcome": null
+    },
+    "disabled": {
+        "state": "disabled",
+        "outcome": null
+    },
+    "open": {
+        "state": "enabled",
+        "outcome": null
+    },
+    "pending": {
+        "state": "available",
+        "outcome": null
+    },
+    "todo": {
+        "state": "enabled",
+        "outcome": null
+    },
+    "reopen": {
+        "state": "enabled",
+        "outcome": "reopened"
+    },
+    "in_progress": {
+        "state": "active",
+        "outcome": null
+    },
+    "in-progress": {
+        "state": "active",
+        "outcome": null
+    },
+    "in-execution": {
+        "state": "active",
+        "outcome": null
+    },
+    "blocked": {
+        "state": "active",
+        "outcome": "blocked"
+    },
+    "done": {
+        "state": "completed",
+        "outcome": "done"
+    },
+    "resolved": {
+        "state": "completed",
+        "outcome": "resolved"
+    },
+    "approved": {
+        "state": "completed",
+        "outcome": "approved"
+    },
+    "rejected": {
+        "state": "completed",
+        "outcome": "rejected"
+    },
+    "waived": {
+        "state": "disabled",
+        "outcome": "waived"
+    },
+    "skipped": {
+        "state": "disabled",
+        "outcome": "skipped"
+    },
+    "cancelled": {
+        "state": "terminated",
+        "outcome": "cancelled"
+    },
+    "expired": {
+        "state": "terminated",
+        "outcome": "expired"
+    },
+    "error": {
+        "state": "terminated",
+        "outcome": "error"
+    },
+    "dead_letter": {
+        "state": "terminated",
+        "outcome": "dead_letter"
+    }
+}
