@@ -83,6 +83,8 @@ final class ObjectNotePosting {
 
 	/**
 	 * Finds a note a step names by its own id.
+	 *
+	 * @var ObjectNoteById
 	 */
 	private readonly ObjectNoteById $byId;
 
