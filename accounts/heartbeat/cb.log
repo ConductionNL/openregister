@@ -226,3 +226,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T03:17:27Z cb-1 end ConductionNL/pipelinq#5945 three phpmd slices (TimeBillingHandoffService, MigrateAvgVerzoekenToOrDsar, NotificationService) as PRs #6338, #6339, #6341; ConductionNL/dossiq#10353 two coverage slices (#10742, #10746); 8 reviews (7 approved, 1 fixed and handed back)
 - 2026-12-28T03:17:27Z cb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5945,ConductionNL/dossiq#10353
 2026-12-28T03:19:05Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:11:14Z cb-7 end ConductionNL/dossiq#10711 Controller coverage slice in PR #10751; rest-of-tests slice pushed, 3 new errors to fix
+- 2026-12-28T04:11:14Z cb-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/dossiq#10711,ConductionNL/humaniq#1910
