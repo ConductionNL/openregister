@@ -5962,6 +5962,8 @@ Controller/Support/PollLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ShareLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TimeTrackerLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/SourcePayload.php,,Controller,,,,,Integrations
+Controller/Support/SourceDatabaseActions.php,,Controller,,,,,Integrations
+Controller/Support/SourceSyncActions.php,,Controller,,,,,Integrations
 Service/Party/PartyRecipients.php,,Service,,,,,Processes
 Service/Object/CorrectionServiceInterface.php,,Service,,,,,Compliance
 Controller/Support/CorrectionsControllerServices.php,,Controller,,,,,Compliance
