@@ -279,7 +279,7 @@ class OrganisationController extends Controller {
 	 * @return void
 	 */
 	private function assignServices(OrganisationControllerServices $services): void {
-		$this->grantAuditor = $services->domain->grantAuditor;
+		$this->grantAuditor = $services->auditing->grantAuditor;
 		$this->organisationService = $services->domain->organisationService;
 		$this->organisationMapper = $services->mappers->organisationMapper;
 		$this->logger = $services->session->logger;
