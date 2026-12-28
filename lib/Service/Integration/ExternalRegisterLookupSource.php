@@ -34,10 +34,16 @@ use OCP\ICacheFactory;
  */
 final class ExternalRegisterLookupSource {
 	/**
+	 * Names the state of the read. It holds no state of its own, so the bundle builds it itself.
+	 *
+	 * @var ExternalRegisterDegrade
+	 */
+	public readonly ExternalRegisterDegrade $degrade;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param OpenConnectorHttpProvider $http    Reads the record from the source.
-	 * @param ExternalRegisterDegrade   $degrade Names the state of the read.
 	 * @param ICacheFactory             $caches  Holds an answer as long as its state allows.
 	 * @param ITimeFactory              $time    When the record was fetched.
 	 *
@@ -45,9 +51,9 @@ final class ExternalRegisterLookupSource {
 	 */
 	public function __construct(
 		public readonly OpenConnectorHttpProvider $http,
-		public readonly ExternalRegisterDegrade $degrade,
 		public readonly ICacheFactory $caches,
 		public readonly ITimeFactory $time,
 	) {
+		$this->degrade = new ExternalRegisterDegrade();
 	}//end __construct()
 }//end class
