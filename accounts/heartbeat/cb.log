@@ -602,3 +602,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T18:38:55Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:46:01Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:56:14Z cb-7 end ConductionNL/decidiq#3473 PR #3504: a round without presets counts a recused member out
+- 2026-12-28T18:56:14Z cb-7 run-end 56m reason:story-done-next-taken stories:ConductionNL/decidiq#3473,ConductionNL/humaniq#1994,ConductionNL/launchpad#5008
+2026-12-28T18:49:47Z cb-1 end ConductionNL/pipelinq#6310 PR #6413 opened, spec aligned with code, test added
+- 2026-12-28T18:49:47Z cb-1 run-end 22m reason:other: one story done, run stopped early by me; own/priority PRs held by siblings, review queue only held same-account PRs stories:ConductionNL/pipelinq#6310
+2026-12-28T18:52:34Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:59:02Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

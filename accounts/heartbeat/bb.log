@@ -1406,3 +1406,7 @@ pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT typ
 - 2026-12-28T18:22:53Z bb-4 run-end 27m reason:other: review queue held only claimed PRs after one approval; remaining ready stories need a full dev stack stories:ConductionNL/openregister#20821,ConductionNL/launchpad#4929,ConductionNL/dossiq#10839,ConductionNL/stackiq#3132
 2026-12-28T18:33:46Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:32:24Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:45:16Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:53:15Z bb-5 end ConductionNL/learniq#3986 built the @nextcloud/l10n 4 upgrade, PR #3997; reviewed and approved 9 PRs (openregister#20842,#20844,#20848,#20849,#20861; pipelinq#6408; launchpad#5079; learniq#3995; filinq#3389)
+- 2026-12-28T18:53:15Z bb-5 run-end 40m reason:other: priority PRs were all held by other workers; the review queue and one story used the run, stopped at the time budget stories:ConductionNL/learniq#3986
