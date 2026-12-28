@@ -53,6 +53,11 @@ use Throwable;
 class Version1Date20260812100000 extends SimpleMigrationStep
 {
     /**
+     * The closing report: indexes created or present, tables seen, and indexes refused.
+     */
+    private const INDEX_SUMMARY = 'Sharded-table identity indexes: %d created or already present across %d table(s), %d refused.';
+
+    /**
      * Constructor.
      *
      * @param IDBConnection $connection Used to index the existing sharded tables.
@@ -101,21 +106,10 @@ class Version1Date20260812100000 extends SimpleMigrationStep
             return;
         }
 
-        $tables = $this->connection->executeQuery(
-            "SELECT tablename FROM pg_tables WHERE tablename LIKE '%openregister\\_table\\_%'"
-        )->fetchAll();
-
+        $tables = $this->connection->executeQuery("SELECT tablename FROM pg_tables WHERE tablename LIKE '%openregister\\_table\\_%'")->fetchAll();
         [$indexed, $failed] = $this->indexTables(tables: $tables, output: $output);
 
-        $output->info(
-            sprintf(
-                'Sharded-table identity indexes: %d created or already present across %d table(s), %d refused.',
-                $indexed,
-                count($tables),
-                $failed
-            )
-        );
-
+        $output->info(sprintf(self::INDEX_SUMMARY, $indexed, count($tables), $failed));
     }//end postSchemaChange()
 
     /**
@@ -159,9 +153,7 @@ class Version1Date20260812100000 extends SimpleMigrationStep
         $failed  = 0;
         foreach (['slug', 'uri'] as $column) {
             try {
-                $this->connection->executeStatement(
-                    'CREATE INDEX IF NOT EXISTS "'.$table.'_'.$column.'_idx" ON "'.$table.'" (_'.$column.')'
-                );
+                $this->connection->executeStatement('CREATE INDEX IF NOT EXISTS "'.$table.'_'.$column.'_idx" ON "'.$table.'" (_'.$column.')');
                 $indexed++;
             } catch (Throwable $e) {
                 $failed++;

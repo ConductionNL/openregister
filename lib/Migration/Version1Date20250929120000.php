@@ -116,26 +116,32 @@ class Version1Date20250929120000 extends SimpleMigrationStep {
 		// All existing records should already have searchable = 1.
 		// We'll just verify this with a simple count query.
 		try {
-			// Count schemas to verify the column was added successfully.
-			$sql = 'SELECT COUNT(*) as total FROM `oc_openregister_schemas`';
-			$result = $this->connection->executeQuery($sql);
-			$row = $result->fetch();
-			$totalSchemas = $row['total'] ?? 0;
-
-			if ($totalSchemas > 0) {
-				$schemaMsg = "Found {$totalSchemas} existing schemas - all automatically set to searchable=true";
-				$output->info(message: $schemaMsg);
-			}
-
-			if ($totalSchemas === 0) {
-				$output->info(message: 'ℹ️  No existing schemas found - ready for new schemas with searchable control');
-			}
-
-			$output->info(message: '🎯 All schemas are now properly configured for SOLR indexing control');
+			$this->reportSchemaCount(output: $output);
 		} catch (\Exception $e) {
 			$output->info('❌ Failed to verify schemas: ' . $e->getMessage());
 			$output->info(message: '⚠️  This may indicate an issue with the searchable column');
 			$output->info('💡 Manual check: SELECT searchable FROM oc_openregister_schemas LIMIT 1');
-		}//end try
+		}
 	}//end postSchemaChange()
+
+	/**
+	 * Count the schemas, which verifies the column was added, and report what the default did to them.
+	 *
+	 * @param IOutput $output Migration output interface
+	 *
+	 * @return void
+	 */
+	private function reportSchemaCount(IOutput $output): void {
+		$row          = $this->connection->executeQuery('SELECT COUNT(*) as total FROM `oc_openregister_schemas`')->fetch();
+		$totalSchemas = $row['total'] ?? 0;
+		if ($totalSchemas > 0) {
+			$output->info(message: "Found {$totalSchemas} existing schemas - all automatically set to searchable=true");
+		}
+
+		if ($totalSchemas === 0) {
+			$output->info(message: 'ℹ️  No existing schemas found - ready for new schemas with searchable control');
+		}
+
+		$output->info(message: '🎯 All schemas are now properly configured for SOLR indexing control');
+	}//end reportSchemaCount()
 }//end class
