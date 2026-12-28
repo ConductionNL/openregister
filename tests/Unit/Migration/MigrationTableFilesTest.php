@@ -228,4 +228,49 @@ class MigrationTableFilesTest extends TestCase {
 		$this->assertTrue(array_is_list($data['summary']));
 		$this->assertCount(7, $data['summary']);
 	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: list<string>}>
+	 */
+	public static function nameLists(): array {
+		return [
+			'old processing activity columns' => ['old-processing-activity-columns.json', 'old_dutch_columns', ['naam', 'beschrijving']],
+			'linked entity columns'           => ['linked-entity-columns.json', 'linked_columns', ['_mail', '_contacts']],
+			'linked entity tables'            => ['linked-entity-columns.json', 'entity_tables', ['openregister_registers', 'openregister_schemas']],
+			'objects published indexes'       => [
+				'objects-published-indexes.json',
+				'objects_published_indexes',
+				['objects_published_idx', 'objects_depublished_idx'],
+			],
+		];
+	}
+
+	/**
+	 * @param string       $name  The data file's name in lib/Migration.
+	 * @param string       $key   The key that holds the list.
+	 * @param list<string> $first Its first entries.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider nameLists
+	 */
+	public function testEachNameListKeepsItsOrder(string $name, string $key, array $first): void {
+		$list = self::read($name)[$key];
+
+		$this->assertTrue(array_is_list($list));
+		$this->assertSame($first, array_slice($list, 0, count($first)));
+		$this->assertSame($list, array_values(array_unique($list)));
+	}
+
+	public function testTheColumnFilesOfTheLaterMigrationsKeepTheirShapes(): void {
+		$added = self::read('size-and-publication-columns.json')['added_columns'];
+		$this->assertSame(['openregister_schemas', 'openregister_objects', 'openregister_audit_trails'], array_keys($added));
+		$this->assertSame(['size', 'published', 'depublished'], array_keys($added['openregister_objects']));
+
+		$fileActions = self::read('file-action-columns.json')['file_action_columns'];
+		$this->assertSame(['description', 'category', 'locked_by', 'locked_at'], array_slice(array_keys($fileActions), 0, 4));
+
+		$views = self::read('view-columns.json')['view_columns'];
+		$this->assertSame(['query', 'favored_by'], array_keys($views));
+	}
 }

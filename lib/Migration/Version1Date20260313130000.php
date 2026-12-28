@@ -43,21 +43,10 @@ use Psr\Log\LoggerInterface;
 class Version1Date20260313130000 extends SimpleMigrationStep {
 
 	/**
-	 * The published-related indexes of the objects table.
-	 *
-	 * @var list<string>
+	 * The JSON file beside this migration that holds the published-state indexes it drops from the objects table.
 	 */
-	private const OBJECTS_PUBLISHED_INDEXES = [
-		'objects_published_idx',
-		'objects_depublished_idx',
-		'objects_published_depublished_idx',
-		'objects_register_schema_published_idx',
-		'objects_register_published_idx',
-		'objects_schema_published_idx',
-		'objects_org_published_idx',
-		'objects_created_published_idx',
-		'objects_updated_published_idx',
-	];
+	private const DATA_FILE = __DIR__ . '/objects-published-indexes.json';
+
 	/**
 	 * Constructor
 	 *
@@ -129,7 +118,7 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 
 		$table   = $schema->getTable($objectsTable);
 		$changed = $this->dropColumns(table: $table, tableName: $objectsTable, columns: ['published', 'depublished']);
-		foreach (self::OBJECTS_PUBLISHED_INDEXES as $indexName) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['objects_published_indexes'] as $indexName) {
 			$this->dropIndex(table: $table, index: $indexName, message: "Dropped index {$indexName}");
 		}
 
