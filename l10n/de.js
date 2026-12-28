@@ -4536,7 +4536,7 @@ OC.L10N.register(
     "Street name." : "Straßenname.",
     "Strictly confidential" : "Streng vertraulich",
     "String constraints" : "Zeichenketteneinschränkungen",
-    "string, integer, number, boolean or date; string when empty." : "Text, Ganzzahl, Zahl, Boolescher Wert oder Datum; Text, wenn leer.",
+    "string, integer, number, boolean or date; string when empty." : "string, integer, number, boolean oder date; string, wenn leer.",
     "Sub-steps: {count}" : "Teilschritte: {count}",
     "Subject" : "Betroffene Person",
     "Subject Identifier" : "Kennung der betroffenen Person",

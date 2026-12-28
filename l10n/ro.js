@@ -4536,7 +4536,7 @@ OC.L10N.register(
     "Street name." : "Numele străzii.",
     "Strictly confidential" : "Strict confidențial",
     "String constraints" : "Constrângeri pentru șiruri de caractere",
-    "string, integer, number, boolean or date; string when empty." : "text, întreg, număr, boolean sau dată; text când este gol.",
+    "string, integer, number, boolean or date; string when empty." : "string, integer, number, boolean sau date; string când este gol.",
     "Sub-steps: {count}" : "Subpași: {count}",
     "Subject" : "Persoană vizată",
     "Subject Identifier" : "Identificatorul persoanei vizate",

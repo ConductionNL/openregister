@@ -879,6 +879,7 @@
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
+  "lib/Kernel/Contracts/Search/ObjectAuditChainInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
@@ -1328,7 +1329,7 @@
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
-  "Search": 346
+  "Search": 353
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",

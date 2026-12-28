@@ -79,6 +79,13 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The period the section is rendered for, once the section query has set it; read by MONTHS_IN_PERIOD.
+	 *
+	 * @var ReportPeriod|null
+	 */
+	public ?ReportPeriod $period = null;
+
+	/**
 	 * Resolve a section's source.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -103,6 +110,22 @@ final class ReportSectionSource {
 		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The same source, rendered for a period.
+	 *
+	 * @param ReportPeriod $period The period.
+	 *
+	 * @return self A copy; this source is left as it is.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function inPeriod(ReportPeriod $period): self {
+		$copy = clone $this;
+		$copy->period = $period;
+
+		return $copy;
+	}//end inPeriod()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
