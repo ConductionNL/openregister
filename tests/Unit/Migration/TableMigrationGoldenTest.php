@@ -16,6 +16,7 @@ use OCA\OpenRegister\Migration\Version1Date20260502190000;
 use OCA\OpenRegister\Migration\Version1Date20260502200000;
 use OCA\OpenRegister\Migration\Version1Date20260511120000;
 use OCA\OpenRegister\Migration\Version1Date20260710000000;
+use OCA\OpenRegister\Migration\Version1Date20260430160000;
 use OCA\OpenRegister\Migration\Version1Date20261205140000;
 use OCA\OpenRegister\Migration\Version1Date20261205150000;
 use OCA\OpenRegister\Migration\Version1Date20261208230000;
@@ -62,6 +63,7 @@ class TableMigrationGoldenTest extends TestCase {
 			'notification subscriptions'       => [Version1Date20260502200000::class, ['openregister_notification_subscriptions']],
 			'notification dispatch log'        => [Version1Date20260511120000::class, ['openregister_notif_dispatch_log']],
 			'federated shares'                 => [Version1Date20260710000000::class, ['openregister_federated_shares']],
+			'processing activities'            => [Version1Date20260430160000::class, ['openregister_verwerkingsactiviteiten']],
 			'search index'                     => [Version1Date20261205140000::class, ['openregister_search_index']],
 			'object index'                     => [Version1Date20261205150000::class, ['openregister_object_index']],
 			'audit tombstones'                 => [Version1Date20261208230000::class, ['openregister_audit_tombstones']],

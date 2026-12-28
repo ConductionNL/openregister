@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Support\NameList;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
@@ -47,15 +46,6 @@ use Throwable;
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
  */
 class ExampleSetTasks extends ExampleSetEngineRows {
-	/**
-	 * The task fields a fragment may set, as a list of names in a JSON file beside
-	 * this class. Everything else a task carries comes from the engine's own defaults.
-	 *
-	 * @var string
-	 */
-	private const FIELDS_FILE = __DIR__ . '/example-set-task-fields.json';
-
-
 	/**
 	 * Constructor.
 	 *
@@ -104,14 +94,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 */
 	#[\Override]
 	public function refusal(array $data, array $users): string {
+		$checks = new ExampleSetTaskFieldChecks();
+
 		return $this->firstOf(
 			reasons: [
-				$this->fieldsRefusal(data: $data),
-				$this->peopleRefusal(data: $data, users: $users),
-				ExampleSetExternalTask::refusal(data: $data),
+				...$checks->shapeReasons(data: $data, users: $users),
 				$this->stateRefusal(data: $data),
-				ExampleSetTaskDates::refusal(data: $data, now: time()),
-				(new ExampleSetTaskChecklist())->refusal(data: $data),
+				...$checks->timingReasons(data: $data, now: time()),
 			]
 		);
 	}//end refusal()
@@ -320,68 +309,6 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 
 		return 'removed';
 	}//end revert()
-
-	/**
-	 * A field outside FIELDS, or a missing title or object.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function fieldsRefusal(array $data): string {
-		$unknown = array_diff(array_keys($data), NameList::read(file: self::FIELDS_FILE));
-		if ($unknown !== []) {
-			return 'field "'.implode('", "', $unknown).'" is not a task field a set may write';
-		}
-
-		return $this->neededRefusal(data: $data);
-	}//end fieldsRefusal()
-
-	/**
-	 * Why a task lacks its title or the object it is on, or ''.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function neededRefusal(array $data): string {
-		if (is_string($data['title'] ?? null) === false || trim($data['title']) === '') {
-			return 'a task needs a title';
-		}
-
-		if (is_string($data['objectUuid'] ?? null) === false || trim($data['objectUuid']) === '') {
-			return 'a task needs the object it is on (objectUuid)';
-		}
-
-		return '';
-	}//end neededRefusal()
-
-	/**
-	 * An assignee, completer or requester that is not one of the set's own accounts.
-	 *
-	 * @param array<string, mixed> $data  The filled task fields.
-	 * @param array<int, string>   $users The account ids the set creates or adopts.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-requester-and-expiry
-	 */
-	private function peopleRefusal(array $data, array $users): string {
-		$fields = ['assignee', 'completedBy', 'requester', 'claimedBy'];
-		if (ExampleSetExternalTask::isExternal(data: $data) === true) {
-			// A party is checked by externalRefusal(), never against the set's accounts.
-			$fields = ['completedBy', 'requester', 'claimedBy'];
-		}
-
-		foreach ($fields as $field) {
-			$uid = (string) ($data[$field] ?? '');
-			if ($uid !== '' && in_array($uid, $users, true) === false) {
-				return $field.' "'.$uid.'" is not an account the set creates or adopts';
-			}
-		}
-
-		return '';
-	}//end peopleRefusal()
 
 	/**
 	 * A state the task engine does not map.
