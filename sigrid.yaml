@@ -453,7 +453,6 @@ components:
       - ".*/lib/Db/AccessLink/[^/]*"
       - ".*/lib/Db/AuditRecording/[^/]*"
       - ".*/lib/Db/AuditTrail/ObjectAuditSeal[.]php"
-      - ".*/lib/Db/AuditTrail/PurposeRefusal[.]php"
       - ".*/lib/Db/AuditTrail/SharedMasterDataRefusal[.]php"
       - ".*/lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php"
       - ".*/lib/Db/AuditTrail/SlugBackfill[.]php"

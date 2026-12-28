@@ -6218,7 +6218,7 @@ Controller/InboundMessageController.php,,Controller,,,,,Files
 Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
-Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
+Kernel/Contracts/Core/Audit/PurposeRefusal.php,,Kernel,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Kernel

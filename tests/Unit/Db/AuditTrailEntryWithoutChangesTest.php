@@ -24,7 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;

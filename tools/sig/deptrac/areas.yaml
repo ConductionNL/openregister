@@ -874,8 +874,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/ObjectAuditSeal[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/PurposeRefusal[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/SharedMasterDataRefusal[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php$'

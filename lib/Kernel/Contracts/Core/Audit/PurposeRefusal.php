@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Database
- * @package  OCA\OpenRegister\Db\AuditTrail
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core\Audit
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,14 +20,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\AuditTrail;
+namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 
 /**
  * A read refused because no usable purpose (doelbinding) was named.
  *
- * The operation object of AuditTrailMapper::recordPurposeRefusal().
+ * The operation object of AuditTrailMapper::recordPurposeRefusal(). A Kernel contract type,
+ * because the audit recorder contracts name it and Compliance builds it.
  */
 final class PurposeRefusal {
 
