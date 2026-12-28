@@ -548,6 +548,6 @@ class IntegrationWiringTest extends TestCase {
 	 */
 	public function testTheRegistrarHandsOutTheWiringMap(): void {
 		$this->assertSame(expected: IntegrationWiring::bindings(), actual: \OCA\OpenRegister\Service\Integration\IntegrationRegistrar::bindings());
-		$this->assertCount(expectedCount: 107, haystack: IntegrationWiring::bindings());
+		$this->assertCount(expectedCount: 108, haystack: IntegrationWiring::bindings());
 	}//end testTheRegistrarHandsOutTheWiringMap()
 }//end class
