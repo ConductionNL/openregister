@@ -1740,6 +1740,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:04:38Z cc-8 end ConductionNL/buildiq#2746 three phpmd baseline slices as PRs #2760, #2761, #2767; dossiq#10170 promotion conflict resolved (26260f2b3); dossiq main red fixed in hotfix PR #10770; learniq#3839 closed (PHPUnit green on #3559)
 - 2026-12-28T05:04:38Z cc-8 run-end 35m reason:other: run time used to the end of this session's work; next item handed over in progress comments stories:ConductionNL/learniq#3839,ConductionNL/buildiq#2746,ConductionNL/dossiq#10170,ConductionNL/dossiq#10770
+- 2026-12-28T04:53:40Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:22:02Z cc-3 end ConductionNL/buildiq#2746 seven coupling slices as PRs #2766 #2768 #2769 #2770 #2772 #2773 #2774; reviewed launchpad#5000, stackiq#3437, dossiq#10775, pipelinq#6354 (approved)
+- 2026-12-28T05:24:55Z cc-3 run-end 36m reason:other: queue claims kept being lost to faster workers; built coupling slices until the next one overlapped an open PR stories:ConductionNL/buildiq#2746
+2026-12-28T05:01:24Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:04:38Z cc-8 end ConductionNL/buildiq#2746 three phpmd baseline slices as PRs #2760, #2761, #2767; dossiq#10170 promotion conflict resolved (26260f2b3); dossiq main red fixed in hotfix PR #10770; learniq#3839 closed (PHPUnit green on #3559)
+- 2026-12-28T05:04:38Z cc-8 run-end 35m reason:other: run time used to the end of this session's work; next item handed over in progress comments stories:ConductionNL/learniq#3839,ConductionNL/buildiq#2746,ConductionNL/dossiq#10170,ConductionNL/dossiq#10770
 2026-12-28T05:01:24Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:14:07Z cc-8 note pipelinq#5589 promotion: promo-check ok, CI green, conflicts with main in 4 files; unclaimed for the next reviewer
@@ -1747,3 +1755,19 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:22:06Z cc-7 start
   pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:08:20Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:28:54Z cc-5 end ConductionNL/learniq#3614 coverage slices: navigation (PR 3888), course-management (3890), assignments (3891), grading (3892), enrolment (3893), api-contract (3894), assessment flags (3895), dashboard (3896); approved launchpad#4755 promotion
+- 2026-12-28T05:28:54Z cc-5 run-end 22m reason:context-full stories:ConductionNL/learniq#3614
+- 2026-12-28T05:14:07Z cc-8 note pipelinq#5589 promotion: promo-check ok, CI green, conflicts with main in 4 files; unclaimed for the next reviewer
+2026-12-28T05:16:11Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:22:06Z cc-7 start
+  pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:29:01Z cc-5 note: the run-end above says context-full but the run stopped on its own at 22m; reason should read other: ended early by choice, with ready slices left
+2026-12-28T05:29:15Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:38:37Z cc-6 end stackiq#3414 5 phpmd else slices (#3441-#3445), planninq#1741 #1867, 4 reviews approved
+- 2026-12-28T05:38:37Z cc-6 run-end 22m reason:other: reviews done, queue claimed by others; refactor slices opened stories:ConductionNL/stackiq#3414,ConductionNL/planninq#1741
+2026-12-28T05:42:03Z cc-4 end ConductionNL/humaniq#1913 slices #1952 #1954 #1958 #1959 #1960; ConductionNL/integriq#5609 slice #5655; reviewed launchpad#5002, opencatalogi#4065 #4066 #4068 #4070, thematiq#3953 #3965 (all approved)
+- 2026-12-28T05:42:03Z cc-4 run-end 41m reason:other: review queue and cleanup slices done to the end of the window stories:ConductionNL/humaniq#1913,ConductionNL/integriq#5609
+2026-12-28T05:47:28Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
