@@ -1258,3 +1258,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T09:28:53Z bb-5 run-end 23m reason:time-used stories:ConductionNL/versioniq#1207
 2026-12-28T09:33:20Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:43:30Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:56:27Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:58:17Z bb-7 end reviews: launchpad#4950 APPROVE, launchpad#4914 APPROVE, launchpad#4866 FIXED (baseline), launchpad#4873 FIXED (baseline), launchpad#4952 FIXED (conflict + baseline); keepiq#2629 closed (empty diff); memory hydra#975
+- 2026-12-28T09:58:17Z bb-7 run-end 46m reason:other: time used, review queue worked (priority PRs all held by other workers) stories:ConductionNL/launchpad#4810,ConductionNL/keepiq#2459

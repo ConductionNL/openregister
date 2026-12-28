@@ -349,3 +349,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T09:36:16Z cb-6 review ConductionNL/versioniq#1346 APPROVE
 - 2026-12-28T09:36:16Z cb-6 run-end 25m reason:other: nothing further claimable; review queue entries held by other workers; stories:ConductionNL/shillinq#4609
 2026-12-28T09:46:58Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:51:13Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:58:21Z cb-7 end ConductionNL/.github#1178 #3474: import keeps form pages and their forms (tables 7199eaa, checked live with user_migration); quick log form draft tables#143 (ac970c3); location widget started on proto/3474-location (965f7159, no PR yet); claim kept
+- 2026-12-28T09:58:21Z cb-7 end reviews: APPROVE launchpad#5044, #5046
+- 2026-12-28T09:58:21Z cb-7 run-end 40m reason:other: time used; story continued to the location slice with claim kept stories:ConductionNL/.github#1178
+2026-12-28T09:58:12Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

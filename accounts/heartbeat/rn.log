@@ -894,5 +894,12 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T09:46:38Z rn-1 reviews approved: dossiq#10852 keepiq#2509 launchpad#4948 launchpad#4945
 2026-12-28T09:46:40Z rn-7 end ConductionNL/filinq#3347 PR #3362 (endpoint test for the skip-consent gate); #3084 slices PRs #3363 #3364 #3365 #3366 #3368 #3369 #3371 #3372; stories #3367 #3370 opened; pipelinq#6321 blocked-by #6320/#6322; openregister#16962 in-review; review of thematiq#3715 and one commit/PR step refused by auto mode
 - 2026-12-28T09:46:40Z rn-7 run-end 31m reason:other: auto mode refused a GitHub write twice (a review post and a commit/push/PR), so the run stopped there stories:ConductionNL/filinq#3347,ConductionNL/filinq#3084,ConductionNL/pipelinq#6321,ConductionNL/openregister#16962
+2026-12-28T09:50:02Z rn-3 start
+- pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL write=WRITE
+2026-12-28T09:50:37Z rn-2 end ConductionNL/integriq#5652,ConductionNL/dossiq#10739 reviewed (approve, changes)
+- 2026-12-28T09:50:37Z rn-2 run-end 38m reason:other: review queue empty after two reviews, all own PRs waiting on reviewers stories:ConductionNL/integriq#5652,ConductionNL/dossiq#10739
 - 2026-12-28T09:49:44Z rn-5 end ConductionNL/humaniq#1748 + hermiq#2604: two coverage slice PRs (humaniq#1981, hermiq#2934); approved openregister#17492, portaliq#5403, #5436, #5438
 - 2026-12-28T09:49:44Z rn-5 run-end 36m reason:other: review queue and priority PRs claimed by sibling workers, remaining coverage scenarios mostly already linked stories:ConductionNL/humaniq#1748,ConductionNL/hermiq#2604
+- 2026-12-28T09:51:52Z rn-1 end filinq#3361 PR filinq#3373 opened
+2026-12-28T09:54:36Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:58:12Z rn-1 end filinq#3367 PR filinq#3375; opencatalogi#4074 gate-66 fix 6b98abd
