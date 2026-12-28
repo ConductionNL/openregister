@@ -74,7 +74,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 
 		$schema = $seen['components']['schemas']['report-templates'];
 		$this->assertSame(['name', 'sections'], $schema['required']);
-		$this->assertSame(['total', 'grouped', 'series', 'metric'], $schema['properties']['sections']['items']['properties']['type']['enum']);
+		$this->assertSame(['total', 'grouped', 'series', 'metric', 'audit-chain'], $schema['properties']['sections']['items']['properties']['type']['enum']);
 		$this->assertSame(['report-templates'], $seen['components']['registers']['report-templates']['schemas']);
 		$this->assertStringContainsString('report-templates', $step->getName());
 	}//end testTheShippedDescriptorDeclaresTheReportTemplatesSchema()
