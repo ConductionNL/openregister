@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -324,6 +325,20 @@ class WebhookServiceTest extends TestCase {
 		$method->setAccessible(true);
 		return $method->invokeArgs($target, $args);
 	}//end invokeOn()
+
+	/**
+	 * The log preview of a response body, judged with the service's own address guard.
+	 *
+	 * @param string $body The response body.
+	 * @param string $url  The webhook target URL.
+	 *
+	 * @return string The preview.
+	 */
+	private function previewOf(string $body, string $url): string {
+		$isPrivateHost = (new \ReflectionMethod(objectOrMethod: $this->service, method: 'isPrivateHost'))->getClosure($this->service);
+
+		return (new WebhookResponseBodyPreview(isPrivateHost: $isPrivateHost))->preview(body: $body, url: $url);
+	}//end previewOf()
 
 	/**
 	 * Invoke a private method of the service's delivery recorder.
@@ -2676,7 +2691,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testCapResponseBodyKeepsShortBodies(): void {
 		$body = 'short response';
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 		$this->assertSame($body, $result);
 	}//end testCapResponseBodyKeepsShortBodies()
 
@@ -2686,7 +2701,7 @@ class WebhookServiceTest extends TestCase {
 	public function testCapResponseBodyTruncatesOversize(): void {
 		// 1.5 MB body.
 		$body = str_repeat('A', 1572864);
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 
 		// Truncated to 1 MB + suffix.
 		$this->assertLessThan(strlen($body), strlen($result));
@@ -2701,10 +2716,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testPreviewResponseBodyRedactsPrivateTargets(): void {
 		$body = 'internal-secret-data';
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'http://127.0.0.1/probe']
-		);
+		$result = $this->previewOf(body: $body, url: 'http://127.0.0.1/probe');
 
 		$this->assertStringContainsString('redacted', $result);
 		$this->assertStringNotContainsString('internal-secret-data', $result);
@@ -2716,10 +2728,7 @@ class WebhookServiceTest extends TestCase {
 	public function testPreviewResponseBodyTruncatesLongPublicBodies(): void {
 		// 2 KB body.
 		$body = str_repeat('B', 2048);
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'https://example.com/hook']
-		);
+		$result = $this->previewOf(body: $body, url: 'https://example.com/hook');
 
 		$this->assertLessThan(strlen($body), strlen($result));
 		$this->assertStringEndsWith('[truncated]', $result);
@@ -2819,10 +2828,7 @@ class WebhookServiceTest extends TestCase {
 	 * The log preview treats a reserved target as private.
 	 */
 	public function testPreviewResponseBodyRedactsReservedTargets(): void {
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => 'internal-secret-data', 'url' => 'http://0.0.0.0:8080/probe']
-		);
+		$result = $this->previewOf(body: 'internal-secret-data', url: 'http://0.0.0.0:8080/probe');
 
 		$this->assertStringNotContainsString('internal-secret-data', $result);
 	}//end testPreviewResponseBodyRedactsReservedTargets()

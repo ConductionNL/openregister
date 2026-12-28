@@ -268,29 +268,6 @@ class WebhookService {
 	}//end urlGuard()
 
 	/**
-	 * Truncate a response body for log-context use; see {@see WebhookResponseBodyPreview}.
-	 *
-	 * @param string $body Raw response body.
-	 * @param string $url Webhook target URL (for private-host detection).
-	 *
-	 * @return string The truncated/redacted preview.
-	 */
-	private function previewResponseBody(string $body, string $url): string {
-		return (new WebhookResponseBodyPreview(isPrivateHost: $this->isPrivateHost(...)))->preview(body: $body, url: $url);
-	}//end previewResponseBody()
-
-	/**
-	 * Cap a response body to the stored size for persistent storage.
-	 *
-	 * @param string $body Raw response body.
-	 *
-	 * @return string Body limited to the response-body cap.
-	 */
-	private function capResponseBody(string $body): string {
-		return $this->deliveryRecorder()->capResponseBody(body: $body);
-	}//end capResponseBody()
-
-	/**
 	 * The recorder of delivery outcomes, built on first use.
 	 *
 	 * @return WebhookDeliveryRecorder
@@ -300,7 +277,7 @@ class WebhookService {
 			logger: $this->logger,
 			webhookMapper: $this->stores->webhookMapper,
 			webhookLogMapper: $this->stores->webhookLogMapper,
-			previewBody: $this->previewResponseBody(...)
+			previewBody: (new WebhookResponseBodyPreview(isPrivateHost: $this->isPrivateHost(...)))->preview(...)
 		);
 
 		return $this->deliveryRecorder;
@@ -1063,7 +1040,7 @@ class WebhookService {
 		// exhaust log storage by returning multi-MB responses.
 		return [
 			'status_code' => $response->getStatusCode(),
-			'body' => $this->capResponseBody(body: (string)$response->getBody()),
+			'body' => $this->deliveryRecorder()->capResponseBody(body: (string)$response->getBody()),
 		];
 	}//end sendRequest()
 

@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\TestCase;
 
@@ -44,8 +45,9 @@ final class WebhookServiceUrlEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHostlessUrlPreviewsTheBody(): void {
-		$preview = (new \ReflectionMethod(WebhookService::class, 'previewResponseBody'))
-			->invoke($this->service(), '{"ok":true}', 'not a url');
+		$service       = $this->service();
+		$isPrivateHost = (new \ReflectionMethod(WebhookService::class, 'isPrivateHost'))->getClosure($service);
+		$preview       = (new WebhookResponseBodyPreview(isPrivateHost: $isPrivateHost))->preview(body: '{"ok":true}', url: 'not a url');
 
 		$this->assertSame('{"ok":true}', $preview);
 	}//end testAHostlessUrlPreviewsTheBody()
