@@ -265,9 +265,9 @@ class ComputedFieldHandler {
 		if (isset($this->orderBySchema[$key]) === false) {
 			$properties = $schema->getProperties();
 			$graph      = $this->dependencyGraph(properties: $properties, computedNames: $this->computedNames(properties: $properties));
-			$walk       = ['seen' => [], 'order' => []];
+			$walk       = ['graph' => $graph, 'seen' => [], 'order' => []];
 			foreach (array_keys($graph) as $node) {
-				self::placeAfterDependencies(node: (string)$node, graph: $graph, walk: $walk);
+				self::placeAfterDependencies(node: (string)$node, walk: $walk);
 			}
 
 			$this->orderBySchema[$key] = $walk['order'];
@@ -279,20 +279,22 @@ class ComputedFieldHandler {
 	/**
 	 * Place a node after every node it depends on.
 	 *
-	 * @param string                                                     $node  The computed property.
-	 * @param array<string, array<string>>                               $graph Computed property => the computed properties it references.
-	 * @param array{seen: array<string, true>, order: array<int, string>} $walk  The nodes already placed or being placed, and the order built so far.
+	 * The walk holds the graph (computed property => the computed properties it references), the nodes
+	 * already placed or being placed, and the order built so far.
+	 *
+	 * @param string                                                                          $node The computed property.
+	 * @param array{graph: array<string, array<string>>, seen: array<string, true>, order: list<string>} $walk The graph, seen nodes and order.
 	 *
 	 * @return void
 	 */
-	private static function placeAfterDependencies(string $node, array $graph, array &$walk): void {
+	private static function placeAfterDependencies(string $node, array &$walk): void {
 		if (isset($walk['seen'][$node]) === true) {
 			return;
 		}
 
 		$walk['seen'][$node] = true;
-		foreach ($graph[$node] ?? [] as $dependency) {
-			self::placeAfterDependencies(node: $dependency, graph: $graph, walk: $walk);
+		foreach ($walk['graph'][$node] ?? [] as $dependency) {
+			self::placeAfterDependencies(node: $dependency, walk: $walk);
 		}
 
 		$walk['order'][] = $node;
