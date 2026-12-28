@@ -4837,6 +4837,7 @@ Service/PersonLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PersonLinkTarget.php,,Service,,,,,Integrations
 Service/PersonLinkTargets.php,,Service,,,,,Integrations
 Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
+Service/Photos/AlbumPhotoFile.php,,Service,,,,,Integrations
 Service/Photos/ExifGpsStripper.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifCache.php,,Service,,,,,Integrations
 Service/Photos/PhotoExifReader.php,,Service,,,,,Integrations
