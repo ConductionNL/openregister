@@ -59,7 +59,6 @@ use OCA\OpenRegister\Service\Case\CasePlanProvenance;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Case\CasePlanStateMachine;
 use OCA\OpenRegister\Service\Case\CasePlanStore;
-use OCA\OpenRegister\Service\Case\CasePlanTransitions;
 use OCA\OpenRegister\Service\Case\CaseRealisationRuns;
 use OCA\OpenRegister\Service\Case\CaseRealisationService;
 use OCA\OpenRegister\Service\Case\CaseRealisationTasks;
@@ -322,7 +321,6 @@ class CaseUnitsGoldenTest extends TestCase {
 		return new CasePlanEnsurer(
 			store: new CasePlanStore(items: $this->items, audits: $this->audits, db: $this->db(), logger: new NullLogger()),
 			definitions: $this->definitions(),
-			transitions: new CasePlanTransitions(),
 			timers: $timers
 		);
 	}//end ensurer()
