@@ -51,28 +51,38 @@ final class NlGovConformanceReport {
 	];
 
 	/**
+	 * Set when the report is made.
+	 *
+	 * @param string $generatedAt When the report was made, ISO 8601.
+	 */
+	public function __construct(
+		private readonly string $generatedAt
+	) {
+	}//end __construct()
+
+	/**
 	 * Build the report.
 	 *
-	 * @param OasValidationReport       $report      The validation report of the generated document.
-	 * @param array<string, mixed>|null $probe       The last response probe ({probedAt, rules}), or null when none ran.
-	 * @param string                    $generatedAt When the report was made, ISO 8601.
+	 * @param OasValidationReport       $report The validation report of the generated document.
+	 * @param array<string, mixed>|null $probe  The last response probe ({probedAt, rules}), or null when none ran.
 	 *
 	 * @return array{ruleset: string, generatedAt: string, probedAt: string|null, rules: list<array<string, mixed>>, counts: array<string, int>}
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public function build(OasValidationReport $report, ?array $probe, string $generatedAt): array {
+	public function build(OasValidationReport $report, ?array $probe): array {
 		$found  = $this->findingsByRule(report: $report);
 		$probed = self::probedRules(probe: $probe);
 		$rules  = [];
 		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
-			$rules[] = $this->ruleResult(rule: $rule, findings: ($found[$rule['id']] ?? []), probed: ($probed[$rule['id']] ?? null));
+			$evidence = ['findings' => ($found[$rule['id']] ?? []), 'probed' => ($probed[$rule['id']] ?? null)];
+			$rules[]  = $this->ruleResult(rule: $rule, evidence: $evidence);
 		}
 
 		return [
 			'ruleset' => NlGovRuleCatalogue::RULESET_VERSION,
-			'generatedAt' => $generatedAt,
+			'generatedAt' => $this->generatedAt,
 			'probedAt' => self::probedAt(probe: $probe),
 			'rules' => $rules,
 			'counts' => self::countsOf(rules: $rules),
@@ -130,13 +140,14 @@ final class NlGovConformanceReport {
 	 * One rule's result and findings.
 	 *
 	 * @param array{id: string, title: string, kind: string, deviation: string|null} $rule     The catalogue entry.
-	 * @param list<array{path: string, message: string, deviation: bool}>             $findings What the document checks found for it.
-	 * @param mixed                                                                    $probed   What the probe found for it, or null.
+	 * @param array{findings: list<array<string, mixed>>, probed: mixed}             $evidence What the document checks and the probe (or null) found for it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function ruleResult(array $rule, array $findings, mixed $probed): array {
-		$result = $this->documentResult(rule: $rule, findings: $findings);
+	private function ruleResult(array $rule, array $evidence): array {
+		$findings = $evidence['findings'];
+		$probed   = $evidence['probed'];
+		$result   = $this->documentResult(rule: $rule, findings: $findings);
 		if (is_array($probed) === true) {
 			$result   = $this->withProbe(documentResult: $result, probed: $probed);
 			$findings = array_merge($findings, self::probeFindings(probed: $probed));
