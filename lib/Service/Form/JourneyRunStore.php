@@ -156,20 +156,15 @@ final class JourneyRunStore
 	/**
 	 * Commit a step's writes all or none.
 	 *
-	 * @param array<int, array<string, mixed>> $writes         The step's writes.
-	 * @param array<string, mixed>             $answers        The answers so far.
-	 * @param FormSubmitter                    $submitter      The submitter scoped to the journey.
-	 * @param string|null                      $idempotencyKey The Idempotency-Key of the step.
+	 * @param FormSubmission $submission     The step's writes, the answers so far and the submitter scoped to the journey.
+	 * @param string|null    $idempotencyKey The Idempotency-Key of the step.
 	 *
 	 * @return array<string, mixed> What the submit committed.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function commit(array $writes, array $answers, FormSubmitter $submitter, ?string $idempotencyKey): array {
-		return $this->submits->submit(
-			submission: new FormSubmission(writes: $writes, payload: $answers, submitter: $submitter),
-			idempotencyKey: $idempotencyKey
-		);
+	public function commit(FormSubmission $submission, ?string $idempotencyKey): array {
+		return $this->submits->submit(submission: $submission, idempotencyKey: $idempotencyKey);
 	}//end commit()
 
 	/**
@@ -189,17 +184,14 @@ final class JourneyRunStore
 	/**
 	 * Save a part-way run's answers into the draft of its destination.
 	 *
-	 * @param array<string, mixed> $destination The journey's first write.
-	 * @param array<string, mixed> $answers     The answers so far.
-	 * @param FormSubmitter        $submitter   The submitter scoped to the journey, owning the draft.
+	 * @param FormSubmission $submission The journey's first write as its only write, the answers so far,
+	 *                                   and the submitter scoped to the journey, owning the draft.
 	 *
 	 * @return array<string, mixed> The saved draft.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function saveDraft(array $destination, array $answers, FormSubmitter $submitter): array {
-		return $this->submits->saveDraft(
-			submission: new FormSubmission(writes: [$destination], payload: $answers, submitter: $submitter)
-		);
+	public function saveDraft(FormSubmission $submission): array {
+		return $this->submits->saveDraft(submission: $submission);
 	}//end saveDraft()
 }//end class

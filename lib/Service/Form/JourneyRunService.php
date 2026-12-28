@@ -189,10 +189,10 @@ class JourneyRunService {
 			return null;
 		}
 
+		$submitter = $this->scoped(journeyId: $step->journeyId, submitter: $step->submitter);
+
 		return $this->store->commit(
-			writes: $step->writes,
-			answers: $step->answers,
-			submitter: $this->scoped(journeyId: $step->journeyId, submitter: $step->submitter),
+			submission: new FormSubmission(writes: $step->writes, payload: $step->answers, submitter: $submitter),
 			idempotencyKey: $step->reference
 		);
 	}//end commitStep()
@@ -239,7 +239,7 @@ class JourneyRunService {
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId, ownerScope: self::TOKEN_SCOPE, ownerReference: $owner);
-		$draft  = $this->store->saveDraft(destination: $destination, answers: $input->answers, submitter: $scoped);
+		$draft  = $this->store->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
