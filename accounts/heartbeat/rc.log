@@ -1212,5 +1212,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T00:24:02Z rc-2 end ConductionNL/hermiq#2863 slices 1-2 PRs hermiq#2864, #2865; ConductionNL/shillinq#4860 slices 1-2 PR #4869; reviewed thematiq#3958, #3959, openregister#18027, launchpad#4966, humaniq#1902
 - 2026-12-28T00:24:02Z rc-2 run-end 55m reason:story-done-next-taken stories:ConductionNL/hermiq#2863,ConductionNL/shillinq#4860
 - 2026-12-28T00:41:55Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:53:35Z rc-8 end ConductionNL/keepiq#2456 merged main into keepiq#2689; opened keepiq#2724 (shown-item status line, reveal-once marker)
+2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10684 PR #10719
+2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10619 PR #10720
+2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10497 PR #10724 (seven drifted specs rewritten or retired)
+2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10453 alias routes, delegates and tests removed on branch; e2e, postman and release note next
+- 2026-12-28T00:53:35Z rc-8 run-end 38m reason:other: 45-minute budget nearly used, last story's remaining work needs a fresh run stories:ConductionNL/keepiq#2456,ConductionNL/dossiq#10684,ConductionNL/dossiq#10619,ConductionNL/dossiq#10497,ConductionNL/dossiq#10453,ConductionNL/pipelinq#6046,ConductionNL/stackiq#3132
 2026-12-28T00:50:09Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
