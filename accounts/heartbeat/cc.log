@@ -797,3 +797,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T11:23:30Z cc-8 run-end 54m reason:other: state-branch push contention (claim of dossiq#10457 lost every push race for 15 minutes) stories:ConductionNL/launchpad#5020,ConductionNL/shillinq#4304,ConductionNL/filinq#3359
 2026-12-28T11:25:38Z cc-2 end ConductionNL/learniq#3614 two coverage slices up as PRs #3935 (CoverageBuckets) and #3937 (SyncRows)
 - 2026-12-28T11:25:38Z cc-2 run-end 42m reason:other: priority PRs and small slices were all held by siblings or waiting on merges; state-branch pushes kept losing races stories:ConductionNL/learniq#3614
+2026-12-28T11:30:20Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
