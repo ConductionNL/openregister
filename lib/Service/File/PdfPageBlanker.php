@@ -243,7 +243,7 @@ class PdfPageBlanker {
 		$queue = $from;
 		while ($queue !== []) {
 			$oid    = array_pop($queue);
-			$object = isset($into[$oid]) === true ? null : $this->walkable(doc: $doc, oid: $oid);
+			$object = match (isset($into[$oid])) { true => null, false => $this->walkable(doc: $doc, oid: $oid) };
 			if ($object === null) {
 				continue;
 			}
