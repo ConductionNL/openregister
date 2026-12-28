@@ -31,7 +31,6 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 
 /**
  * ApplicationMapper handles database operations for Application entities
@@ -89,22 +88,20 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Initializes mapper with database connection and required dependencies
 	 * for multi-tenancy, RBAC, and event dispatching.
 	 *
-	 * @param IDBConnection $db Database connection for queries
-	 * @param MapperTenancyInterface $tenancy Multi-tenancy and RBAC checks (Core's port)
+	 * @param TenantedTable              $table        Database connection and the tenancy port (Core's port).
 	 * @param ApplicationEventsInterface $entityEvents Announces application events
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
+		TenantedTable $table,
 		ApplicationEventsInterface $entityEvents,
 	) {
 		// Initialize parent mapper with table name and entity class.
-		parent::__construct(db: $db, tableName: 'openregister_applications', entityClass: Application::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_applications', entityClass: Application::class);
 
 		// No app config and no logger: this mapper never handed the trait either, so the port gets neither.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_applications');
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_applications');
 		$this->entityEvents = $entityEvents;
 	}//end __construct()
 

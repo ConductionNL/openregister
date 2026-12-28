@@ -63,11 +63,7 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 		$tenancy = $this->createMock(MapperTenancyInterface::class);
 		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ApplicationMapper::class)
-			->setConstructorArgs([
-				$this->recordingDb(),
-				$tenancy,
-				$this->createMock(EntityEventsInterface::class),
-			])
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($this->recordingDb(), $tenancy), $this->createMock(EntityEventsInterface::class)])
 			->onlyMethods([])
 			->getMock();
 		$tenancy->method('verifyRbacPermission')->willReturnCallback(

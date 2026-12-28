@@ -100,7 +100,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}//end setUp()
 
 	public function testApplicationMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new ApplicationMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents());
+		$mapper = new ApplicationMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), $this->entityEvents());
 
 		$mapper->insert($this->given(new Application(), ['uuid' => 'a-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 5, 'uuid' => 'a-1', 'organisation' => 'org-1', 'name' => 'Old']]];
@@ -118,8 +118,8 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testAnApplicationOrSourceInsertedWithoutAUuidGetsOneAndOneWithAUuidKeepsIt(): void {
-		$applications = new ApplicationMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents());
-		$sources = new SourceMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
+		$applications = new ApplicationMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), $this->entityEvents());
+		$sources = new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), new \OCA\OpenRegister\Db\SourceMapperServices($this->entityEvents(), $this->createMock(IAppConfig::class)));
 		$v4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
 		$application = $this->given(new Application(), ['organisation' => 'org-1']);
@@ -155,7 +155,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testSourceMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new SourceMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
+		$mapper = new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), new \OCA\OpenRegister\Db\SourceMapperServices($this->entityEvents(), $this->createMock(IAppConfig::class)));
 
 		$mapper->insert($this->given(new Source(), ['uuid' => 's-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 7, 'uuid' => 's-1', 'organisation' => 'org-1', 'title' => 'Old']]];
