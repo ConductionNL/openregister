@@ -220,6 +220,7 @@ Command/PurgeObjectCommand.php,155,Command,Service,Service/Command/PurgeObjectCo
 Command/RechainAuditTrailCommand.php,87,Command,Compliance,Compliance/Command/RechainAuditTrailCommand.php,0,,Compliance
 Command/ReconcileMagicTablesCommand.php,229,Command,Configuration,Configuration/Command/ReconcileMagicTablesCommand.php,0,,Configuration
 Command/RelinkRegisterSchemasCommand.php,93,Command,Service,Service/Command/RelinkRegisterSchemasCommand.php,0,,Core
+Command/FlowsToObjectsCommand.php,,Command,,,,,Processes
 Command/RematerialiseCalculationsCommand.php,262,Command,Flows,Flows/Command/RematerialiseCalculationsCommand.php,0,,Processes
 Command/RematerialiseRun.php,53,Command,Flows,Flows/Command/RematerialiseRun.php,0,,Processes
 Command/ResetSchemaToShippedCommand.php,85,Command,Configuration,Configuration/Command/ResetSchemaToShippedCommand.php,0,,Configuration
