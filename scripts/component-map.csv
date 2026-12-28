@@ -3698,6 +3698,7 @@ Service/Rbac/ClassificationDeclarationValidator.php,230,Service,Access,Access/Se
 Service/Rbac/ClassificationLimits.php,126,Service,Access,Access/Service/Rbac/ClassificationLimits.php,0,,Core
 Service/Rbac/ClassificationListTerm.php,125,Service,Access,Access/Service/Rbac/ClassificationListTerm.php,0,,Core
 Service/Rbac/ClassificationReadGate.php,152,Service,Access,Access/Service/Rbac/ClassificationReadGate.php,0,,Core
+Service/Rbac/ClassificationClearanceRules.php,,Service,,,,,Core
 Service/Rbac/ClassificationScale.php,219,Service,Access,Access/Service/Rbac/ClassificationScale.php,0,,Core
 Service/Rbac/ClearanceResolver.php,97,Service,Access,Access/Service/Rbac/ClearanceResolver.php,0,,Core
 Service/Rbac/SecondFactorReadGate.php,248,Service,Access,Access/Service/Rbac/SecondFactorReadGate.php,0,,Core
