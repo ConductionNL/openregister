@@ -1,13 +1,13 @@
 <?php
 
 /**
- * DeepLinkRegistryServiceInterface: what callers outside the Service component use of DeepLinkRegistryService.
+ * DeepLinkRegistryServiceInterface: what callers outside Integrations use of DeepLinkRegistryService.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,12 +20,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkCollectorInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 
 /**
  * The deep-link registration and resolution other components call on DeepLinkRegistryService.
