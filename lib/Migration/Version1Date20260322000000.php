@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
@@ -99,12 +100,15 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 	/**
 	 * Add each organisation column the table does not have yet.
 	 *
-	 * @param ITable  $table  The organisations table.
-	 * @param IOutput $output Migration output
+	 * The native type stays `object`: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table $table  The organisations table.
+	 * @param IOutput      $output Migration output
 	 *
 	 * @return bool Whether any column was added
 	 */
-	private function addMissingOrganisationColumns(ITable $table, IOutput $output): bool {
+	private function addMissingOrganisationColumns(object $table, IOutput $output): bool {
 		$changed = false;
 
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['organisation_columns'] as $column => [$type, $columnOptions]) {
