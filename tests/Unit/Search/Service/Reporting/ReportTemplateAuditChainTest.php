@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(JsonReportWriter::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(NotAuthorizedException::class)]
+#[UsesClass(ReportContent::class)]
 #[UsesClass(ReportGroupedExtras::class)]
 #[UsesClass(AggregationControllerServices::class)]
 #[UsesClass(ReportPeriod::class)]

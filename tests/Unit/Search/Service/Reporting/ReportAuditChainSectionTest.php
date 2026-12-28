@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ObjectAuditChain::class)]
 #[CoversClass(ReportAuditUser::class)]
 #[CoversClass(AuditTrailReaders::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionSource::class)]
 final class ReportAuditChainSectionTest extends TestCase {
