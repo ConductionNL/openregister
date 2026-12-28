@@ -1424,3 +1424,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T14:47:37Z rc-2 end ConductionNL/stackiq#3284 PR #3491 up for review (risky tests); learniq#3899 closed
 2026-12-28T14:52:39Z rc-7 end ConductionNL/openregister#16961 two slice PRs into feature/refactoring (#20653 migrations' tables from JSON, #20659 checkAnonymisationProfile within 15 lines); reviews: APPROVE portaliq#5743 #5732, thematiq#4000, stackiq#3454, .github#1273 #1278 #1283 #1286 #1287 #1288; CHANGES thematiq#3937 (superseded) .github#1282 (phpstan .errors dropped); progress note on portaliq#5242
 - 2026-12-28T14:52:39Z rc-7 run-end 40m reason:other: time used (45m budget minus the late start) stories:ConductionNL/openregister#16961,ConductionNL/portaliq#5242,ConductionNL/hermiq#2940
+2026-12-28T14:55:48Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
