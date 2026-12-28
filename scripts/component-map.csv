@@ -2069,6 +2069,9 @@ Search/Service/Reporting/HtmlReportWriter.php,154,Search,Search,Search/Service/R
 Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Reporting/PdfReportWriter.php,0,,Search
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
+Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
@@ -2208,6 +2211,7 @@ Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
 Service/Audit/StoredGroupIds.php,,Service,,,,,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
+Service/Audit/ReadableAuditTrailEntries.php,30,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailEntries.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
 Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance
 Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configuration/Service/Audit/SecuritySettingAnnouncer.php,0,,Compliance
@@ -6249,6 +6253,8 @@ Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersio
 Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
+Service/Audit/AuditTrailIdRange.php,,Service,,,,,Compliance
+Service/Audit/ObjectAuditChain.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
@@ -6734,6 +6740,8 @@ Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/ReportGroupedSection.php,,Search,,,,,Search
+Search/Service/Reporting/ReportGroupedTable.php,,Search,,,,,Search
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
