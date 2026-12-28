@@ -280,3 +280,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T19:18:37Z cb-6 run-end 15m reason:other: FIXED review post refused by auto-mode classifier stories:ConductionNL/planninq#1840,ConductionNL/decidiq#3453,ConductionNL/openregister#16570
 2026-12-28T01:12:07Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:17:07Z cb-6 end ConductionNL/launchpad#4794 import side of metadata fields built, pushed 41d9c8f8
+- 2026-12-28T01:17:07Z cb-6 run-end 35m reason:other: queue empty, continued launchpad#4794 (assets next) stories:ConductionNL/launchpad#4794
