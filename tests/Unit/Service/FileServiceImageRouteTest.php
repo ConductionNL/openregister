@@ -63,6 +63,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
