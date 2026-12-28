@@ -7184,5 +7184,9 @@ Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
 Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
+Service/Schema/SchemaSlugMove.php,,Service,,,,,Core
+Service/Lifecycle/LifecycleEdgeShape.php,,Service,,,,,Processes
+Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
+Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
