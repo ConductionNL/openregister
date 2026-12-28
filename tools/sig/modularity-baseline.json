@@ -268,6 +268,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -796,6 +797,7 @@
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
   "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
+  "lib/Kernel/Contracts/ObjectNoteAsRightsInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -879,6 +881,7 @@
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
+  "lib/Kernel/Contracts/Search/ObjectAuditChainInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
@@ -1324,11 +1327,11 @@
   "Core": 16904,
   "Files": 79,
   "Integrations": 2031,
-  "Kernel": 14169,
+  "Kernel": 14224,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
-  "Search": 346
+  "Search": 353
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1543,6 +1546,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -1801,6 +1805,7 @@
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
   "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
+  "lib/Kernel/Contracts/ObjectNoteAsRightsInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -2132,7 +2137,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17014,
- "total_loc": 606686,
+ "kernel_loc": 17069,
+ "total_loc": 607113,
  "violation_degree": 0.0018
 }
