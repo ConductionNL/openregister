@@ -827,7 +827,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * 1. RBAC gate via mayAggregate() (read, a declared list, or a
 	 *    conditional read rule), then the read rule's row predicate.
-	 * 2. Read-through cache lookup via `AggregationCache::getAdhoc()` —
+	 * 2. Read-through cache lookup via `AggregationCache::get()` on the ad-hoc slot —
 	 *    cache key derives from `sha1(json_encode($query->toArray()))`
 	 *    prefixed with `adhoc:`. 60 s TTL. Invalidated on every
 	 *    object lifecycle event by `AggregationCacheInvalidationListener`.
@@ -1020,11 +1020,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function cachedAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$cached = $this->cache->getAdhoc(
-			registerSlug: (string)$run->register->getSlug(),
-			schemaSlug: (string)$run->schema->getSlug(),
-			query: $run->resolvedQuery
-		);
+		$cached = $this->cache->get(slot: $this->adhocSlot(run: $run));
 		if ($cached !== null) {
 			$cached['cached'] = true;
 		}
@@ -1045,14 +1041,24 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function storeAdhocEnvelope(AdhocAggregationRun $run, array $envelope): array {
-		$this->cache->setAdhoc(
-			registerSlug: (string)$run->register->getSlug(),
-			schemaSlug: (string)$run->schema->getSlug(),
-			query: $run->resolvedQuery,
-			result: $envelope
-		);
+		$this->cache->set(slot: $this->adhocSlot(run: $run), result: $envelope);
 		return $envelope;
 	}//end storeAdhocEnvelope()
+
+	/**
+	 * The cache slot of an ad-hoc run: its register and schema slugs and a hash of its resolved query.
+	 *
+	 * @param AdhocAggregationRun $run The ad-hoc run.
+	 *
+	 * @return AggregationSlot
+	 */
+	private function adhocSlot(AdhocAggregationRun $run): AggregationSlot {
+		$table = new RegisterSchemaRef(
+			register: (string)$run->register->getSlug(),
+			schema: (string)$run->schema->getSlug()
+		);
+		return AggregationSlot::fromAdhocQuery(table: $table, query: $run->resolvedQuery);
+	}//end adhocSlot()
 
 	/**
 	 * Compute the envelope: DBAL source, then native SQL, then the PHP bucketer.
