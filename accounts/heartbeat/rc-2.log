@@ -221,3 +221,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T07:11:22Z rc-2 run-end 37m reason:other: queue empty and the free coverage slices left are declarative, no scenario with a test to link or unit class to cover in the time left stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4223
 2026-12-28T07:15:10Z rc-2 end ConductionNL/larpinq#1605, ConductionNL/dossiq#10828 reviewed and approved; larpinq#1606 review post blocked by the session safety check, claim released
 - 2026-12-28T07:15:10Z rc-2 run-end 42m reason:other: a review post was blocked by the session safety check; queue otherwise worked down stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4223
+2026-12-28T10:35:21Z rc-2 start
+- pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-28T10:41:05Z rc-2 run-end 9m reason:other: the review post on portaliq#5453 was refused by the session safety check; claim released; reran cancelled CI on openregister#17866 stories:none

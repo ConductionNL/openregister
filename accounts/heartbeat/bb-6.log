@@ -27,3 +27,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T09:27:39Z bb-6 end ConductionNL/versioniq#1207 slice: InstalledApp unit test, PR #1346 into feature/test-coverage
 - 2026-12-28T09:27:39Z bb-6 run-end 33m reason:other: review claims on decidiq#3461 and learniq#3828 were lost to other workers, pipelinq#6322 waits on sibling PRs stories:ConductionNL/versioniq#1207
+- 2026-12-28T10:18:04Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:39:25Z bb-6 end ConductionNL/shillinq#4891 renamed to English, added HoursForecastRecalculation with tests; branch pushed, caller still to wire
+- 2026-12-28T10:39:25Z bb-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4882,ConductionNL/shillinq#4891
