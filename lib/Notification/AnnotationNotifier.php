@@ -292,9 +292,9 @@ class AnnotationNotifier implements INotifier {
 		// Link to the object; without it a click went nowhere (cloud check, `link: ""`).
 		$objectLink = $this->linkToObject(notification: $run->notification, params: $params);
 
-		$this->declaredActions->addAll(run: $run, actions: ($params['_actions'] ?? []), objectLink: $objectLink);
+		$this->declaredActions->add(run: $run, actions: ($params['_actions'] ?? []));
+		$this->declaredActions->addViewFallback(run: $run, objectLink: $objectLink);
 	}//end addActions()
-
 
 	/**
 	 * Set the notification link to the object, and return that link.

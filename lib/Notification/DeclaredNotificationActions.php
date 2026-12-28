@@ -52,32 +52,6 @@ final class DeclaredNotificationActions {
 	}//end __construct()
 
 	/**
-	 * Add the declared actions, and the "View" fallback when none of them rendered.
-	 *
-	 * Declared actions render when the rule provided any. The implicit "View"
-	 * action is the fallback when no declared action rendered — none declared
-	 * (back-compat) or every one resolved to an empty link — so a notification
-	 * never ships with zero actions when an object-detail target exists.
-	 *
-	 * @param NotificationPrepareRun $run        The notification, its localiser and locale.
-	 * @param mixed                  $actions    The notification's `_actions` parameter.
-	 * @param string|null            $objectLink The absolute link to the object, or null when there is none.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
-	 */
-	public function addAll(NotificationPrepareRun $run, mixed $actions, ?string $objectLink): void {
-		if (is_array($actions) === true && count($actions) > 0) {
-			$this->add(run: $run, actions: $actions);
-		}
-
-		if ($run->rendered === 0 && $objectLink !== null) {
-			$this->addViewAction(run: $run, link: $objectLink);
-		}
-	}//end addAll()
-
-	/**
 	 * Render the schema-declared action buttons via addParsedAction().
 	 *
 	 * Each action carries a per-locale `label` map, a `primary` flag, a
@@ -93,14 +67,19 @@ final class DeclaredNotificationActions {
 	 * client.
 	 *
 	 * @param NotificationPrepareRun $run     The notification, the recipient locale and the count so far.
-	 * @param array<int, mixed>      $actions Resolved actions (each element validated at runtime).
+	 * @param mixed                  $actions The notification's `_actions` parameter: resolved actions (each
+	 *                                        element validated at runtime); anything but an array adds none.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
-	public function add(NotificationPrepareRun $run, array $actions): void {
+	public function add(NotificationPrepareRun $run, mixed $actions): void {
+		if (is_array($actions) === false) {
+			return;
+		}
+
 		foreach ($actions as $action) {
 			if (is_array($action) === true) {
 				$this->addDeclaredAction(run: $run, action: $action);
@@ -244,6 +223,29 @@ final class DeclaredNotificationActions {
 
 		return $method;
 	}//end actionMethod()
+
+	/**
+	 * Add the primary "View" action when no declared action rendered.
+	 *
+	 * Declared actions render when the rule provided any. The implicit "View"
+	 * action is the fallback when no declared action rendered — none declared
+	 * (back-compat) or every one resolved to an empty link — so a notification
+	 * never ships with zero actions when an object-detail target exists.
+	 *
+	 * @param NotificationPrepareRun $run        The notification, its localiser and the count so far.
+	 * @param string|null            $objectLink The absolute link to the object, or null when there is none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+	 */
+	public function addViewFallback(NotificationPrepareRun $run, ?string $objectLink): void {
+		if ($run->rendered > 0 || $objectLink === null) {
+			return;
+		}
+
+		$this->addViewAction(run: $run, link: $objectLink);
+	}//end addViewFallback()
 
 	/**
 	 * Attach the primary "View" action, linking where the notification links.

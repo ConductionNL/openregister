@@ -108,7 +108,8 @@ final class DeclaredNotificationActionsTest extends TestCase {
 	public function testDeclaredActionsAreRendered(): void {
 		$run = $this->prepareRun(languageCode: 'nl');
 
-		$this->actions()->addAll(
+		$actions = $this->actions();
+		$actions->add(
 			run: $run,
 			actions: [
 				['label' => ['nl' => 'Bekijken', 'en' => 'View'], 'url' => '/apps/x/1', 'primary' => true],
@@ -116,9 +117,9 @@ final class DeclaredNotificationActionsTest extends TestCase {
 				['label' => ['en' => 'Reject'], 'url' => ''],
 				['label' => ['de' => 'Löschen'], 'url' => '/apps/x/2', 'method' => 'PATCH'],
 				'not an action',
-			],
-			objectLink: 'https://cloud.example/object'
+			]
 		);
+		$actions->addViewFallback(run: $run, objectLink: 'https://cloud.example/object');
 
 		$this->assertSame(3, $run->rendered);
 		$this->assertSame(
@@ -139,15 +140,14 @@ final class DeclaredNotificationActionsTest extends TestCase {
 	public function testLabelFallbacks(): void {
 		$run = $this->prepareRun(languageCode: 'nl');
 
-		$this->actions()->addAll(
+		$this->actions()->add(
 			run: $run,
 			actions: [
 				['label' => ['en' => 'Reject'], 'url' => '/a'],
 				['label' => ['en' => 'Approve 100%'], 'url' => '/b'],
 				['label' => 'junk', 'url' => '/c'],
 				['label' => [], 'url' => '/d'],
-			],
-			objectLink: null
+			]
 		);
 
 		$this->assertSame(['Reject', 'Approve 100%', 'Open', 'Open'], array_column($this->added, 'parsed'));
@@ -159,8 +159,10 @@ final class DeclaredNotificationActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testViewIsTheFallback(): void {
-		$run = $this->prepareRun(languageCode: 'nl');
-		$this->actions()->addAll(run: $run, actions: [['label' => ['en' => 'Reject'], 'url' => '']], objectLink: 'https://cloud.example/object');
+		$run     = $this->prepareRun(languageCode: 'nl');
+		$actions = $this->actions();
+		$actions->add(run: $run, actions: [['label' => ['en' => 'Reject'], 'url' => '']]);
+		$actions->addViewFallback(run: $run, objectLink: 'https://cloud.example/object');
 
 		$this->assertSame(
 			[['label' => 'view', 'parsed' => 'nl:View', 'primary' => true, 'link' => 'https://cloud.example/object', 'method' => IAction::TYPE_WEB]],
@@ -168,7 +170,9 @@ final class DeclaredNotificationActionsTest extends TestCase {
 		);
 
 		$this->added = [];
-		$this->actions()->addAll(run: $this->prepareRun(languageCode: 'nl'), actions: 'junk', objectLink: null);
+		$empty       = $this->prepareRun(languageCode: 'nl');
+		$this->actions()->add(run: $empty, actions: 'junk');
+		$this->actions()->addViewFallback(run: $empty, objectLink: null);
 		$this->assertSame([], $this->added);
 	}//end testViewIsTheFallback()
 }//end class
