@@ -194,6 +194,10 @@ final class NotificationContentValidator {
 			return $this->urlTargetErrors(href: (string)($target['href'] ?? ''), where: $where);
 		}
 
+		if ((new ObjectDetailSection())->refuses(target: $target) === true) {
+			return [$this->badTarget(message: $where.' target.section must be a section id of lowercase letters, digits and dashes.')];
+		}
+
 		return [];
 	}//end actionTargetErrors()
 
