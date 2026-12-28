@@ -27,11 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing The subject is the checked-in retirement contract itself.
+ * Covers nothing: The subject is the checked-in retirement contract itself.
  */
+#[CoversNothing]
 class HitlRetirementInventoryTest extends TestCase {
 
 	private const FIXTURES = __DIR__ . '/../../fixtures/approval-consolidation';

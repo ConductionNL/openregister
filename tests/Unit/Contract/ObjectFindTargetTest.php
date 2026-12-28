@@ -25,11 +25,12 @@ use OCA\OpenRegister\Contract\ObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Contract\ObjectFindTarget
  */
+#[CoversClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 class ObjectFindTargetTest extends TestCase {
 
 	public function testWithoutRegisterAndSchemaTheTargetIsEmpty(): void {
