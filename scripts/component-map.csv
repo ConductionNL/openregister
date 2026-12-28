@@ -6928,3 +6928,6 @@ Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
 Service/Organisation/PromotionTransport.php,,Service,,,,,Core
 Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
 Db/EntityRelationRows.php,,Db,,,,,Files
+Db/EntityRelationDecisionAudit.php,,Db,,,,,Files
+Db/EntityRelationDecisionNotices.php,,Db,,,,,Files
+Db/EntityRelationDecisionSinks.php,,Db,,,,,Files

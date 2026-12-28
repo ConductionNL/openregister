@@ -21,21 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Class EntityRelationMapper
@@ -97,14 +90,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private const MAX_IN_LIST_SIZE = 1000;
 
 	/**
-	 * Validates and applies decision-metadata edits.
-	 *
-	 * @var EntityRelationDecisionRules
-	 */
-	private readonly EntityRelationDecisionRules $decisionRules;
-
-	/**
-	 * Stores a validated decision-metadata edit with its audit entry and event.
+	 * Validates and stores a decision-metadata edit with its audit entry and event.
 	 *
 	 * @var EntityRelationDecisionWriter
 	 */
@@ -120,32 +106,13 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port (used by updateDecisionMetadata).
-	 * @param IUserSession $userSession Session user lookup for audit-trail actor.
-	 * @param RecordEventsInterface $entityEvents Announces the decision-metadata write to listeners
-	 *                                           (used by updateDecisionMetadata).
-	 * @param LoggerInterface $logger Structured log sink.
+	 * @param IDBConnection                $db             Database connection.
+	 * @param EntityRelationDecisionWriter $decisionWriter Validates and stores decision-metadata edits and decision links.
 	 */
-	public function __construct(
-		IDBConnection $db,
-		RetainedAuditRowInterface $auditTrailMapper,
-		IUserSession $userSession,
-		RecordEventsInterface $entityEvents,
-		LoggerInterface $logger,
-	) {
+	public function __construct(IDBConnection $db, EntityRelationDecisionWriter $decisionWriter) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
-		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
-		$this->decisionWriter = new EntityRelationDecisionWriter(
-			mapper: $this,
-			db: $db,
-			auditTrailMapper: $auditTrailMapper,
-			userSession: $userSession,
-			entityEvents: $entityEvents,
-			logger: $logger,
-			decisionRules: $this->decisionRules,
-		);
+		$this->decisionWriter = $decisionWriter;
 	}//end __construct()
 
 	/**
@@ -158,9 +125,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @param int $id The relation row id.
 	 *
-	 * @return EntityRelation The matching row.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When $id does not resolve.
+	 * @return EntityRelation The matching row; the inherited findEntity() throws DoesNotExistException when $id does not resolve.
 	 */
 	#[\Override]
 	public function find(int $id): EntityRelation {
@@ -775,9 +740,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
-	 * @throws CustomValidationException When a whitelist or shape violation
-	 *                                   is detected.
-	 *
 	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
@@ -797,8 +759,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			$edit = new DecisionMetadataEdit(relation: $this->storedRow(relation: $relation), fields: $fields, actingUser: $actingUser);
 		}
 
-		$this->decisionRules->assertDecisionFieldsValid(fields: $edit->fields);
-		return $this->decisionWriter->apply(edit: $edit);
+		return $this->decisionWriter->apply(edit: $edit, store: $this);
 	}//end updateDecisionMetadata()
 
 	/**
@@ -810,7 +771,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * With `$guarded`, the link is a compare-and-swap: it is written only while
 	 * the stored link is still `$expectedUuid` (null: none), so two reviewers
-	 * taking a first decision at once cannot both link theirs.
+	 * taking a first decision at once cannot both link theirs: the loser gets a
+	 * DecisionConflictException from the writer.
 	 *
 	 * A relation that is not the stored row (the Files port takes the Kernel EntityRelationInterface) is
 	 * read by its id first.
@@ -821,8 +783,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @param bool $guarded Whether to write only while the stored link is still `$expectedUuid`.
 	 *
 	 * @return EntityRelation The stored relation.
-	 *
-	 * @throws DecisionConflictException When guarded and the stored link changed in the meantime.
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 *
@@ -838,7 +798,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
+			$this->decisionWriter->swapLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -851,9 +811,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @param EntityRelationInterface $relation The relation.
 	 *
-	 * @return EntityRelation The stored row.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a relation that is not the row names no stored id.
+	 * @return EntityRelation The stored row; find() throws DoesNotExistException when a relation that is not the row names no stored id.
 	 */
 	private function storedRow(EntityRelationInterface $relation): EntityRelation {
 		if ($relation instanceof EntityRelation) {
@@ -879,38 +837,4 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $qb;
 	}//end decisionLinkUpdate()
-
-	/**
-	 * Run a link update only while the stored link is still the expected one.
-	 *
-	 * @param IQueryBuilder $qb           The link update.
-	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
-	 *
-	 * @return void
-	 *
-	 * @throws DecisionConflictException When the stored link changed in the meantime.
-	 */
-	private function swapStoredLink(IQueryBuilder $qb, ?string $expectedUuid): void {
-		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
-
-		if ($qb->executeStatement() === 0) {
-			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
-		}
-	}//end swapStoredLink()
-
-	/**
-	 * The condition "the stored decision link is still what the caller read".
-	 *
-	 * @param IQueryBuilder $qb The query builder the condition is for.
-	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
-	 *
-	 * @return ICompositeExpression|string The condition for `andWhere()`.
-	 */
-	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
-		if ($expectedUuid !== null && $expectedUuid !== '') {
-			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
-		}
-
-		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
-	}//end storedLinkIs()
 }//end class

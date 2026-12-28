@@ -20,13 +20,20 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationDecisionRules;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
 use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
+use OCP\DB\QueryBuilder\ICompositeExpression;
+use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -70,13 +77,11 @@ class EntityRelationDecisionWriterTest extends TestCase {
 
 	private function writer(): EntityRelationDecisionWriter {
 		return new EntityRelationDecisionWriter(
-			mapper: $this->mapper,
 			db: $this->db,
-			auditTrailMapper: $this->audit,
-			userSession: $this->session,
-			entityEvents: $this->events,
-			logger: $this->logger,
-			decisionRules: new EntityRelationDecisionRules(),
+			sinks: new EntityRelationDecisionSinks(
+				audit: new EntityRelationDecisionAudit(auditTrailMapper: $this->audit, userSession: $this->session),
+				notices: new EntityRelationDecisionNotices(entityEvents: $this->events, logger: $this->logger),
+			),
 		);
 	}//end writer()
 
@@ -99,7 +104,7 @@ class EntityRelationDecisionWriterTest extends TestCase {
 		$this->audit->expects($this->never())->method('insert');
 		$this->events->expects($this->never())->method('entityRelationDecisionUpdated');
 
-		$result = $this->writer()->apply(edit: new DecisionMetadataEdit(relation: $relation, fields: ['skipAnonymization' => false], actingUser: $this->alice));
+		$result = $this->writer()->apply(edit: new DecisionMetadataEdit(relation: $relation, fields: ['skipAnonymization' => false], actingUser: $this->alice), store: $this->mapper);
 
 		$this->assertSame($relation, $result);
 	}//end testAnUnchangedEditWritesNothing()
@@ -125,7 +130,8 @@ class EntityRelationDecisionWriterTest extends TestCase {
 		);
 
 		$relation = $this->writer()->apply(
-			edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['decision' => EntityRelationInterface::DECISION_RELEASE], actingUser: $this->alice)
+			edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['decision' => EntityRelationInterface::DECISION_RELEASE], actingUser: $this->alice),
+			store: $this->mapper
 		);
 
 		$this->assertSame('alice', $relation->getDecidedBy());
@@ -148,7 +154,8 @@ class EntityRelationDecisionWriterTest extends TestCase {
 		$this->session->method('getUser')->willReturn($this->alice);
 
 		$relation = $this->writer()->apply(
-			edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['capacity' => 'private'], actingUser: null)
+			edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['capacity' => 'private'], actingUser: null),
+			store: $this->mapper
 		);
 
 		$this->assertSame('private', $relation->getCapacityApplied());
@@ -172,7 +179,7 @@ class EntityRelationDecisionWriterTest extends TestCase {
 		);
 
 		$this->expectException(RuntimeException::class);
-		$this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['skipAnonymization' => true], actingUser: $this->alice));
+		$this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['skipAnonymization' => true], actingUser: $this->alice), store: $this->mapper);
 	}//end testAFailedAuditRollsBackAndRethrows()
 
 	/**
@@ -185,8 +192,64 @@ class EntityRelationDecisionWriterTest extends TestCase {
 		$this->db->expects($this->once())->method('commit');
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('Failed to dispatch'), $this->anything());
 
-		$relation = $this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['skipAnonymization' => true], actingUser: $this->alice));
+		$relation = $this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['skipAnonymization' => true], actingUser: $this->alice), store: $this->mapper);
 
 		$this->assertTrue($relation->getSkipAnonymization());
 	}//end testAFailingListenerDoesNotUndoTheWrite()
+
+	/**
+	 * A field outside the decision whitelist is refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownFieldIsRefusedBeforeAnyWrite(): void {
+		$this->mapper->expects($this->never())->method('update');
+		$this->db->expects($this->never())->method('beginTransaction');
+
+		$this->expectException(CustomValidationException::class);
+		$this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['value' => 'x'], actingUser: $this->alice), store: $this->mapper);
+	}//end testAnUnknownFieldIsRefusedBeforeAnyWrite()
+
+	/**
+	 * A guarded link update that touches no row means somebody else decided first.
+	 *
+	 * @return void
+	 */
+	public function testASwapThatTouchesNoRowIsAConflict(): void {
+		$qb = $this->linkUpdate(affected: 0);
+
+		$this->expectException(DecisionConflictException::class);
+		$this->writer()->swapLink(qb: $qb, expectedUuid: 'd-1');
+	}//end testASwapThatTouchesNoRowIsAConflict()
+
+	/**
+	 * A guarded link update that touches the row passes.
+	 *
+	 * @return void
+	 */
+	public function testASwapThatTouchesTheRowPasses(): void {
+		$qb = $this->linkUpdate(affected: 1);
+		$qb->expects($this->once())->method('andWhere');
+
+		$this->writer()->swapLink(qb: $qb, expectedUuid: null);
+	}//end testASwapThatTouchesTheRowPasses()
+
+	/**
+	 * A link update whose execution touches the given number of rows.
+	 *
+	 * @param int $affected The number of rows the update touches.
+	 *
+	 * @return IQueryBuilder&MockObject The update.
+	 */
+	private function linkUpdate(int $affected): IQueryBuilder&MockObject {
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('eq')->willReturn('decision_uuid = :p');
+		$expr->method('isNull')->willReturn('decision_uuid IS NULL');
+		$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeStatement')->willReturn($affected);
+		return $qb;
+	}//end linkUpdate()
 }//end class

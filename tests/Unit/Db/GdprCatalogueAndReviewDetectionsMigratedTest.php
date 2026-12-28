@@ -26,6 +26,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
@@ -85,10 +89,13 @@ final class GdprCatalogueAndReviewDetectionsMigratedTest extends TestCase {
 		$database->insert(self::RELATIONS, ['id' => 12, 'entity_id' => 1, 'file_id' => 302, 'position_start' => 0, 'position_end' => 3, 'confidence' => 0.7]);
 		$mapper = new EntityRelationMapper(
 			$database->idbConnection(),
-			$this->createMock(AuditTrailMapperInterface::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
-			new NullLogger()
+			new EntityRelationDecisionWriter(
+				$database->idbConnection(),
+				new EntityRelationDecisionSinks(
+					new EntityRelationDecisionAudit($this->createMock(AuditTrailMapperInterface::class), $this->createMock(IUserSession::class)),
+					new EntityRelationDecisionNotices($this->createMock(EntityEventsInterface::class), new NullLogger())
+				)
+			)
 		);
 
 		$rows = $mapper->findDetectionsForReview(301);

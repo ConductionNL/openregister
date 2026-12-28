@@ -27,6 +27,10 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionRules;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -66,10 +70,13 @@ class EntityRelationMapperDecisionTest extends TestCase {
 		$db->expects($this->never())->method('getQueryBuilder');
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
-			$this->createMock(LoggerInterface::class)
+			new EntityRelationDecisionWriter(
+				$db,
+				new EntityRelationDecisionSinks(
+					new EntityRelationDecisionAudit($this->createMock(AuditTrailMapperInterface::class), $this->createMock(IUserSession::class)),
+					new EntityRelationDecisionNotices($this->createMock(EntityEventsInterface::class), $this->createMock(LoggerInterface::class))
+				)
+			)
 		);
 
 		$this->expectException(InvalidArgumentException::class);

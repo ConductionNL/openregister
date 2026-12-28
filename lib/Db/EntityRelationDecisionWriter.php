@@ -22,58 +22,56 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
+use OCA\OpenRegister\Exception\DecisionConflictException;
+use OCP\DB\QueryBuilder\ICompositeExpression;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
- * Stores a validated decision-metadata edit on an entity relation: the row
- * update and its audit entry in one transaction, then the event for listeners.
- *
- * Split out of EntityRelationMapper to bring its weighted method count down;
- * the mapper validates the edit and keeps the reads and the decision link.
+ * Stores a decision-metadata edit on an entity relation: validates it, applies it,
+ * writes the row and its audit entry in one transaction, then tells listeners.
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class EntityRelationDecisionWriter {
 	/**
+	 * Applies the edit's fields to the relation.
+	 *
+	 * @var EntityRelationDecisionRules
+	 */
+	private readonly EntityRelationDecisionRules $decisionRules;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param EntityRelationMapper        $mapper           Stores the relation row.
-	 * @param IDBConnection               $db               The connection whose transaction spans the row and its audit entry.
-	 * @param RetainedAuditRowInterface   $auditTrailMapper Core's audit-row port.
-	 * @param IUserSession                $userSession      Session user lookup for the audit-trail actor.
-	 * @param RecordEventsInterface       $entityEvents     Announces the decision-metadata write to listeners.
-	 * @param LoggerInterface             $logger           Structured log sink.
-	 * @param EntityRelationDecisionRules $decisionRules    Applies the edit's fields to the relation.
+	 * @param IDBConnection               $db    The connection whose transaction spans the row and its audit entry.
+	 * @param EntityRelationDecisionSinks $sinks The audit entry and the notices of a write.
 	 */
 	public function __construct(
-		private readonly EntityRelationMapper $mapper,
 		private readonly IDBConnection $db,
-		private readonly RetainedAuditRowInterface $auditTrailMapper,
-		private readonly IUserSession $userSession,
-		private readonly RecordEventsInterface $entityEvents,
-		private readonly LoggerInterface $logger,
-		private readonly EntityRelationDecisionRules $decisionRules,
+		private readonly EntityRelationDecisionSinks $sinks,
 	) {
+		$this->decisionRules = new EntityRelationDecisionRules();
 	}//end __construct()
 
 	/**
-	 * Apply a validated decision-metadata edit: change the row, stamp the decider when
-	 * the decision changed, and store it with its audit entry. Nothing is written when
-	 * nothing changed.
+	 * Apply a decision-metadata edit: validate its fields, change the row, stamp the
+	 * decider when the decision changed, and store it with its audit entry. Nothing is
+	 * written when nothing changed.
 	 *
-	 * @param DecisionMetadataEdit $edit The stored relation, the validated fields and the acting user.
+	 * @param DecisionMetadataEdit $edit  The stored relation, the fields and the acting user.
+	 * @param EntityRelationMapper $store Stores the relation row.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
+	 * @throws \OCA\OpenRegister\Exception\CustomValidationException When a whitelist or shape violation is detected.
+	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function apply(DecisionMetadataEdit $edit): EntityRelation {
-		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
+	public function apply(DecisionMetadataEdit $edit, EntityRelationMapper $store): EntityRelation {
+		$this->decisionRules->assertDecisionFieldsValid(fields: $edit->fields);
+		$actingUser    = $this->sinks->audit->actor(actingUser: $edit->actingUser);
 		$changedFields = $this->decisionRules->applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
 		$changedFields += $this->decisionRules->applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
 		if (count($changedFields) === 0) {
@@ -83,8 +81,9 @@ final class EntityRelationDecisionWriter {
 		if (array_key_exists('decision', $changedFields) === true || array_key_exists('skipAnonymization', $changedFields) === true) {
 			$this->decisionRules->stampDecider(relation: $edit->relation, actingUser: $actingUser);
 		}
-		$change     = new DecisionMetadataChange(relation: $edit->relation, changedFields: $changedFields, actingUser: $actingUser);
-		return $this->recordDecisionChange(change: $change);
+
+		$change = new DecisionMetadataChange(relation: $edit->relation, changedFields: $changedFields, actingUser: $actingUser);
+		return $this->record(change: $change, store: $store);
 	}//end apply()
 
 	/**
@@ -98,87 +97,59 @@ final class EntityRelationDecisionWriter {
 	 * roll back).
 	 *
 	 * @param DecisionMetadataChange $change The relation, its changed fields and the acting user.
+	 * @param EntityRelationMapper   $store  Stores the relation row.
 	 *
 	 * @return EntityRelation The stored relation.
 	 */
-	private function recordDecisionChange(DecisionMetadataChange $change): EntityRelation {
+	private function record(DecisionMetadataChange $change, EntityRelationMapper $store): EntityRelation {
 		$this->db->beginTransaction();
 		try {
-			$relation = $this->mapper->update(entity: $change->relation);
-			$this->emitDecisionMetadataAuditEntry(relation: $relation, change: $change);
+			$relation = $store->update(entity: $change->relation);
+			$this->sinks->audit->record(change: $change, changed: $this->decisionRules->decisionAuditChanged(relation: $relation, change: $change));
 			$this->db->commit();
-		} catch (\Throwable $writeError) {
+		} catch (Throwable $writeError) {
 			$this->db->rollBack();
-			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
-			$this->logDecisionFailure(message: $message, change: $change, error: $writeError);
+			$this->sinks->notices->writeFailed(change: $change, error: $writeError);
 			throw $writeError;
 		}
 
-		$this->notifyDecisionUpdated(relation: $relation, change: $change);
+		$this->sinks->notices->announce(relation: $relation, change: $change);
 		return $relation;
-	}//end recordDecisionChange()
+	}//end record()
 
 	/**
-	 * Tell listeners a relation's decision metadata changed.
+	 * Run a link update only while the stored link is still the expected one.
 	 *
-	 * Downstream apps subscribe here (DocuDesk's publication-clearance-via-
-	 * anonymise change creates a publicationConsent record whenever
-	 * skipAnonymization flips false to true, so the 28-day Woo clock starts at
-	 * decision time). A dispatch or listener failure MUST NOT roll back the
-	 * persisted change: it is logged and the write stands, same contract as audit.
-	 *
-	 * @param EntityRelation         $relation The stored relation.
-	 * @param DecisionMetadataChange $change   The change that was stored.
+	 * @param IQueryBuilder $qb           The link update.
+	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
 	 *
 	 * @return void
+	 *
+	 * @throws DecisionConflictException When the stored link changed in the meantime.
+	 *
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
-	private function notifyDecisionUpdated(EntityRelation $relation, DecisionMetadataChange $change): void {
-		try {
-			$this->entityEvents->entityRelationDecisionUpdated(
-				update: new RelationDecisionUpdate(relation: $relation, changedFields: $change->changedFields, actingUser: $change->actingUser)
-			);
-		} catch (\Throwable $dispatchError) {
-			$message = '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent';
-			$this->logDecisionFailure(message: $message, change: $change, error: $dispatchError);
+	public function swapLink(IQueryBuilder $qb, ?string $expectedUuid): void {
+		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
+
+		if ($qb->executeStatement() === 0) {
+			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
 		}
-	}//end notifyDecisionUpdated()
+	}//end swapLink()
 
 	/**
-	 * Log a failed decision-metadata write or dispatch with the relation and the changed keys.
+	 * The condition "the stored decision link is still what the caller read".
 	 *
-	 * @param string                 $message The log message.
-	 * @param DecisionMetadataChange $change  The change being stored.
-	 * @param \Throwable             $error   The failure.
+	 * @param IQueryBuilder $qb The query builder the condition is for.
+	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
 	 *
-	 * @return void
+	 * @return ICompositeExpression|string The condition for `andWhere()`.
 	 */
-	private function logDecisionFailure(string $message, DecisionMetadataChange $change, \Throwable $error): void {
-		$this->logger->error(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'relation_id' => (int)$change->relation->getId(),
-				'changedKeys' => array_keys($change->changedFields),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logDecisionFailure()
+	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
+		if ($expectedUuid !== null && $expectedUuid !== '') {
+			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
+		}
 
-	/**
-	 * Emit one audit-trail entry summarising a decision-metadata write.
-	 *
-	 * The entry itself is built by DecisionMetadataChange::auditEntry(); the
-	 * decision rules say which fields it records as changed.
-	 *
-	 * @param EntityRelation         $relation The relation as stored now.
-	 * @param DecisionMetadataChange $change   The changed fields and the acting user (already resolved to the session user).
-	 *
-	 * @return void
-	 */
-	private function emitDecisionMetadataAuditEntry(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$this->auditTrailMapper->insert(
-			$change->auditEntry(changed: $this->decisionRules->decisionAuditChanged(relation: $relation, change: $change))
-		);
-	}//end emitDecisionMetadataAuditEntry()
+		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
+	}//end storedLinkIs()
 }//end class
