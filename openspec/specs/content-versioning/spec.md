@@ -612,6 +612,7 @@ compare with the published version, preview, promote and discard a draft.
 - **THEN** the permit's published status is `in_behandeling`
 - **AND** the draft no longer appears in the tab
 - **AND** a colleague who opened the permit before promotion saw status `nieuw`
+- @e2e tests/e2e/ci/drafts-tab-promote.spec.ts
 
 ### Requirement: Drafts never appear as objects in lists or search
 

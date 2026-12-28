@@ -17,4 +17,4 @@
 ## 3. Draft scenarios
 
 - [x] 3.1 "Default search excludes drafts" holds by construction (drafts live in their own table); the scenario carries a reasoned `@e2e exclude` naming the list tests
-- [ ] 3.2 Link or write the Drafts-tab promotion test
+- [x] 3.2 Drafts-tab promotion: `tests/e2e/ci/drafts-tab-promote.spec.ts` lists the draft on the object page, promotes it with the tab's button, and checks the published status and that the draft is gone (passed on a local Nextcloud 35)

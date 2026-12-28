@@ -15,6 +15,6 @@
     { "id": 6, "title": "2.2 Relation changes with ids and display name", "status": "done" },
     { "id": 7, "title": "2.3 Diff requirement scenarios link their tests", "status": "todo" },
     { "id": 8, "title": "3.1 Default draft exclusion test", "status": "done" },
-    { "id": 9, "title": "3.2 Drafts-tab promotion test", "status": "todo" }
+    { "id": 9, "title": "3.2 Drafts-tab promotion test", "status": "done" }
   ]
 }
