@@ -2151,3 +2151,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T15:32:02Z dd-2 run-end 11m reason:story-done-next-taken stories:ConductionNL/openregister#17186,ConductionNL/openregister#20721
 2026-12-28T15:33:05Z dd-7 end ConductionNL/openregister#20722 PR #20725 fixes 12 erroring MapsOverviewServiceTest tests; reviews posted: #20687 #20673 #20676 #20678 #20682 #20689 #20693 #20694 (all APPROVE)
 - 2026-12-28T15:33:05Z dd-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#20722
+- 2026-12-28T15:35:00Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
