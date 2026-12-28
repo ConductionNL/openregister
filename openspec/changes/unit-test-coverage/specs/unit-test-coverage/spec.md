@@ -221,9 +221,10 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
-- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
+- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeSerializesDateTimeInterface (phpunit; a scalar type serializes its value)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
 - @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
