@@ -820,15 +820,26 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T02:22:44Z rn-4 run-end 46m reason:other: 45 minutes used stories:ConductionNL/integriq#5588
 2026-12-28T02:33:40Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:41:24Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:00:41Z rn-2 end ConductionNL/pipelinq#6323 slices: PRs #6336, #6337, #6340 into feature/refactoring; reviews approved: learniq#3851, shillinq#4843
+- 2026-12-28T03:00:41Z rn-2 run-end 20m reason:other: tools slowed (GitHub calls timing out), review queue otherwise taken by siblings stories:ConductionNL/pipelinq#6323
 2026-12-28T02:47:38Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:55:54Z rn-3 end ConductionNL/filinq#3084 slice PR #3339 (extraction local-processing and corrections tests)
 - 2026-12-28T02:55:54Z rn-3 run-end 25m reason:other: review queue held by other workers, versioniq slice already covered, one filinq slice built stories:ConductionNL/filinq#3084,ConductionNL/versioniq#1207
 2026-12-28T02:47:42Z rn-7 end ConductionNL/dossiq#10374 four slices opened into feature/refactoring: #10740 #10741 #10743 #10744
 2026-12-28T02:47:42Z rn-7 reviews: hermiq#2884 learniq#3836 approved
 - 2026-12-28T02:47:42Z rn-7 run-end 45m reason:other: run time used; review queue empty, four refactoring slices done stories:ConductionNL/dossiq#10374
+2026-12-28T03:08:37Z rn-1 end ConductionNL/opencatalogi#3895 reviewed 14 PRs (13 approved, humaniq#1911 fixed and handed back); opened coverage slice PRs opencatalogi#4040-4045 and #4047
+- 2026-12-28T03:08:37Z rn-1 run-end 38m reason:other: review queue empty and no free unclaimed slice left that could be verified without a test stack stories:ConductionNL/opencatalogi#3895
 2026-12-28T02:56:21Z rn-8 end reviews: approved opencatalogi#4036, dossiq#10170 (promotion), learniq#3841/#3842/#3843/#3844, integriq#5632, decidiq#3472/#3479, keepiq#2714/#2715/#2723, portaliq#5700/#5701, openregister#19709, dossiq#10719/#10720/#10724; FIXED dossiq#10703 (f2a1b24c: a raised Decision whose ref write fails keeps its row and holds the case)
 2026-12-28T02:56:21Z rn-8 end ConductionNL/stackiq#3284 promotion #3094 green on phpcs/psalm/PHPUnit; new red Hydra Gates (GebruikService unit 30>28) fixed in #3421 into feature/refactoring
 2026-12-28T02:56:21Z rn-8 end ConductionNL/.github#1176 #3479 style storage (WidgetStyle + style column) at ec8050d on tables#140; wiring next
 - 2026-12-28T02:56:21Z rn-8 run-end 35m reason:other: about 35 minutes by the session clock, remaining work needs a server tree for OpenAPI and does not fit; claims kept stories:ConductionNL/stackiq#3284,ConductionNL/.github#1176
 2026-12-28T02:55:01Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:02:06Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:08:36Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:16:01Z rn-6 end ConductionNL/humaniq#1913 PR #1922 short variable slice
+- 2026-12-28T03:16:01Z rn-6 run-end 8m reason:other: context spent on a saturated queue; own PRs all approved and waiting for the merge round stories:ConductionNL/humaniq#1913
+2026-12-28T03:15:24Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
