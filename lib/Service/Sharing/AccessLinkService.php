@@ -369,7 +369,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	public function recordUse(AccessLink $link, AccessLinkUse $use): void {
 		if ($use->object !== null) {
 			try {
-				$this->useLog->recorder->recordLinkUse(link: $link, use: $use);
+				$this->useLog->recorder->recordLinkUse(link: $link->usedAs(), use: $use);
 			} catch (Throwable $failure) {
 				// An audit write that fails must be visible, and it must not
 				// silently turn a recorded act into an unrecorded one.

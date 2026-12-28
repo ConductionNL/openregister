@@ -25,14 +25,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -55,7 +59,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 
 	private AccessLinkService&MockObject $service;
 
-	private AccessLinkMintGuardInterface&MockObject $guard;
+	private AccessLinkMintGuard&MockObject $guard;
 
 	/**
 	 * Fresh doubles.
@@ -67,7 +71,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 		$this->mapper   = $this->createMock(AccessLinkMapperInterface::class);
 		$this->actingAs = $this->createMock(ExampleSetActingAs::class);
 		$this->service  = $this->createMock(AccessLinkService::class);
-		$this->guard    = $this->createMock(AccessLinkMintGuardInterface::class);
+		$this->guard    = $this->createMock(AccessLinkMintGuard::class);
 	}//end setUp()
 
 	/**
@@ -80,7 +84,8 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 			AccessLinkMapperInterface::class => $this->mapper,
 			ExampleSetActingAs::class        => $this->actingAs,
 			AccessLinkServiceInterface::class         => $this->service,
-			AccessLinkMintGuardInterface::class       => $this->guard,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $this->mapper, links: $this->service),
+			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->guard, links: $this->service),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $served[$id]);

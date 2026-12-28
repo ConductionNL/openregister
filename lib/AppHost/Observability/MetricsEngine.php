@@ -44,11 +44,18 @@ class MetricsEngine {
 	 * @var MetricSampleCache
 	 */
 	private readonly MetricSampleCache $sampleCache;
+
+	/**
+	 * Renders the samples as Prometheus text; stateless, so the engine builds its own.
+	 *
+	 * @var PrometheusRenderer
+	 */
+	private readonly PrometheusRenderer $renderer;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param MetricSources      $sources  One source per declarative metric kind.
-	 * @param PrometheusRenderer $renderer Text renderer.
 	 * @param MetricsRuntime     $runtime  App versions, cache and NC version.
 	 * @param LoggerInterface    $logger   PSR logger.
 	 * @param HealthCheckExecutor|null $health Runs the health checks for an app whose
@@ -56,12 +63,12 @@ class MetricsEngine {
 	 */
 	public function __construct(
 		private readonly MetricSources $sources,
-		private readonly PrometheusRenderer $renderer,
 		private readonly MetricsRuntime $runtime,
 		private readonly LoggerInterface $logger,
 		private readonly ?HealthCheckExecutor $health = null,
 	) {
 		$this->sampleCache = new MetricSampleCache();
+		$this->renderer    = new PrometheusRenderer();
 	}//end __construct()
 
 	/**
@@ -76,11 +83,7 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
-		$rendered = [];
-		foreach ($samples as $sample) {
-			$rendered[$sample->name] = true;
-		}
-
+		$rendered = array_fill_keys(keys: array_column(array: $samples, column_key: 'name'), value: true);
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
 				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.

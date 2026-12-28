@@ -38,6 +38,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\ICachedMountFileInfo;
 use OCP\Files\Config\IUserMountCache;
@@ -116,15 +120,17 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 
 		return new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->createMock(IRootFolder::class),
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $logger,
-				eventDispatcher: $this->events,
-				mountCache: $this->mounts,
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($this->createMock(IRootFolder::class), $this->mounts),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->createMock(RegisterMapperInterface::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals($logger, $this->events)
 			),
 			fileService: $fileService,
 		);
@@ -339,15 +345,17 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 			->onlyMethods(['createObjectFolderById'])
 			->getMock();
 		$services = new FolderManagementHandlerServices(
-			rootFolder: $this->createMock(IRootFolder::class),
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: $this->events,
-			mountCache: $this->mounts,
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			tree: new FolderTree($this->createMock(IRootFolder::class), $this->mounts),
+			records: new FolderRecordMappers(
+				$this->createMock(MagicMapperInterface::class),
+				$this->createMock(RegisterMapperInterface::class),
+				$this->createMock(RegisterFolderRecordsInterface::class)
+			),
+			caller: new FolderCaller(
+				$this->createMock(IUserSession::class),
+				$this->createMock(IGroupManager::class)
+			),
+			signals: new FolderSignals($this->createMock(LoggerInterface::class), $this->events)
 		);
 		(new ReflectionProperty(FolderManagementHandler::class, 'services'))->setValue($handler, $services);
 		$handler->method('createObjectFolderById')->willThrowException(new FolderAccessDeniedException('42'));
