@@ -7956,11 +7956,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Capability/[^/]*$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionAttentionRules[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionHealthParts[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReport[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReportBuilder[.]php$'
+        - type: directory
+          value: 'lib/Service/Connection/ConnectionHealthReportWriter[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionRegistryMissingException[.]php$'
         - type: directory
@@ -7971,6 +7975,8 @@ deptrac:
           value: 'lib/Service/Connection/ConnectionReporter[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionReporterInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Connection/ConnectionRowValues[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionRunWindow[.]php$'
         - type: directory
