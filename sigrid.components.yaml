@@ -694,6 +694,7 @@ components:
       - ".*/lib/Db/MagicMapper/ScanSource[.]php"
       - ".*/lib/Db/MagicMapper/ScanSubject[.]php"
       - ".*/lib/Db/MagicMapper/ScanTable[.]php"
+      - ".*/lib/Db/MagicMapper/ScanUnpivot[.]php"
       - ".*/lib/Db/MagicMapper/SearchFolding[.]php"
       - ".*/lib/Db/MagicMapper/SearchLeaf[.]php"
       - ".*/lib/Db/MagicMapper/SearchLeafRun[.]php"
