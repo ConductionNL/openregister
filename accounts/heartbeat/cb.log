@@ -239,6 +239,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T03:27:16Z cb-6 run-end 16m reason:other: reviews and own PRs empty; remaining humaniq phpmd findings (StaticAccess, class size and complexity) need constructor-injection design beyond a quick slice, ended before 45m stories:ConductionNL/shillinq#4384,ConductionNL/humaniq#1913
 2026-12-28T03:17:27Z cb-1 end ConductionNL/pipelinq#5945 three phpmd slices (TimeBillingHandoffService, MigrateAvgVerzoekenToOrDsar, NotificationService) as PRs #6338, #6339, #6341; ConductionNL/dossiq#10353 two coverage slices (#10742, #10746); 8 reviews (7 approved, 1 fixed and handed back)
 - 2026-12-28T03:17:27Z cb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5945,ConductionNL/dossiq#10353
+2026-12-28T03:27:16Z cb-6 end ConductionNL/humaniq#1913 slices: PRs 1923, 1924, 1925, 1926 into feature/refactoring (imports, else clauses, all ShortVariable findings); ConductionNL/shillinq#4384 PR 4884 (anchor fragments)
+- 2026-12-28T03:27:16Z cb-6 run-end 16m reason:other: reviews and own PRs empty; remaining humaniq phpmd findings (StaticAccess, class size and complexity) need constructor-injection design beyond a quick slice, ended before 45m stories:ConductionNL/shillinq#4384,ConductionNL/humaniq#1913
+2026-12-28T03:17:27Z cb-1 end ConductionNL/pipelinq#5945 three phpmd slices (TimeBillingHandoffService, MigrateAvgVerzoekenToOrDsar, NotificationService) as PRs #6338, #6339, #6341; ConductionNL/dossiq#10353 two coverage slices (#10742, #10746); 8 reviews (7 approved, 1 fixed and handed back)
+- 2026-12-28T03:17:27Z cb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5945,ConductionNL/dossiq#10353
 2026-12-28T03:19:05Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:27:00Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:37:44Z cb-1 start
@@ -251,3 +255,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T03:51:30Z cb-1 run-end 25m reason:tool-limit stories:ConductionNL/opencatalogi#4037
 2026-12-28T03:51:19Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:00:41Z cb-3 end ConductionNL/dossiq#10354 two coverage slice PRs (#10763, #10764), three portaliq PRs approved (#5713 #5714 #5715)
+- 2026-12-28T04:00:41Z cb-3 run-end 20m reason:other: review queue empty, no cleanup slice left that fit; hit effort limit stories:ConductionNL/dossiq#10354
+- 2026-12-28T04:00:18Z cb-1 run-end 30m reason:other: slices done, session wall time well under 45m but tool output budget used stories:ConductionNL/opencatalogi#4037
