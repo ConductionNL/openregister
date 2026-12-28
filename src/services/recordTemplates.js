@@ -77,11 +77,44 @@ export function fitsProperty(value, property) {
  */
 export function isAllowedValue(value, property) {
 	if (value === null) return true
-	const same = (allowed) => JSON.stringify(allowed) === JSON.stringify(value)
-	if (Array.isArray(property?.enum) && !property.enum.some(same)) return false
-	if (property && Object.hasOwn(property, 'const') && !same(property.const))
-		return false
-	return true
+	return inEnum(value, property) && matchesConst(value, property)
+}
+
+/**
+ * Whether two values are equal as JSON.
+ *
+ * @param {*} left One value.
+ * @param {*} right The other value.
+ * @return {boolean}
+ */
+function sameValue(left, right) {
+	return JSON.stringify(left) === JSON.stringify(right)
+}
+
+/**
+ * Whether a value is listed in the property's `enum`; true without one.
+ *
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function inEnum(value, property) {
+	if (!Array.isArray(property?.enum)) return true
+	return property.enum.some((allowed) => sameValue(allowed, value))
+}
+
+/**
+ * Whether a value equals the property's `const`; true without one.
+ *
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function matchesConst(value, property) {
+	if (!property || !Object.hasOwn(property, 'const')) return true
+	return sameValue(property.const, value)
 }
 
 /**
@@ -116,6 +149,7 @@ function fitsType(value, property) {
  * @param {object} template The template (`values` keyed by property name).
  * @param {object} schema The schema the record is created in.
  * @return {{values: object, dropped: Array<{field: string, reason: string}>}}
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  */
 export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
@@ -139,6 +173,7 @@ export function applyTemplate(template, schema) {
  * @param {Array} entry The template's `[field, value]`.
  * @param {object} properties The schema's properties.
  * @return {''|'missing'|'type'|'enum'} The reason, or ''.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  */
 function dropReason(entry, properties) {
 	const [field, value] = entry
