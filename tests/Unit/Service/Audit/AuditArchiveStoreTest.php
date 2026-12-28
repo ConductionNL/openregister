@@ -197,4 +197,109 @@ final class AuditArchiveStoreTest extends TestCase {
 			$this->assertSame(expected: $expected, actual: (new AuditArchiveStore(db: $db))->earliestUnsealedLiveId());
 		}
 	}//end testTheOldestUnsealedLiveRowIsFound()
+
+	/**
+	 * A connection that records the move's statements and its transaction calls.
+	 *
+	 * @param array<int, string> $calls   Receives each call in order: begin, insert:<table>, set:<column>, delete:<table>, ids:<list>, commit, rollBack.
+	 * @param int|null           $failOn  The number of the insert that throws, or null for none.
+	 *
+	 * @return IDBConnection&MockObject
+	 */
+	private function movingConnection(array &$calls, ?int $failOn=null): IDBConnection {
+		$inserts = 0;
+		$db      = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('beginTransaction')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'begin';
+		});
+		$db->method('commit')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'commit';
+		});
+		$db->method('rollBack')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'rollBack';
+		});
+		$db->method('getQueryBuilder')->willReturnCallback(function () use (&$calls, &$inserts, $failOn): IQueryBuilder {
+			$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+			$expr->method('in')->willReturn('x');
+			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+			$qb->method('insert')->willReturnCallback(static function (string $table) use (&$calls, $qb): IQueryBuilder {
+				$calls[] = 'insert:' . $table;
+				return $qb;
+			});
+			$qb->method('delete')->willReturnCallback(static function (string $table) use (&$calls, $qb): IQueryBuilder {
+				$calls[] = 'delete:' . $table;
+				return $qb;
+			});
+			$qb->method('setValue')->willReturnCallback(static function (string $column) use (&$calls, $qb): IQueryBuilder {
+				$calls[] = 'set:' . $column;
+				return $qb;
+			});
+			$qb->method('createNamedParameter')->willReturnCallback(static function (mixed $value) use (&$calls): string {
+				if (is_array($value) === true) {
+					$calls[] = 'ids:' . implode(',', $value);
+				}
+				return ':p';
+			});
+			$qb->method('where')->willReturnSelf();
+			$qb->method('expr')->willReturn($expr);
+			$qb->method('executeStatement')->willReturnCallback(static function () use (&$calls, &$inserts, $failOn): int {
+				if (end($calls) !== false && str_starts_with((string) end($calls), 'ids:') === true) {
+					return 1;
+				}
+				$inserts++;
+				if ($inserts === $failOn) {
+					throw new \RuntimeException('archive insert failed');
+				}
+				return 1;
+			});
+			return $qb;
+		});
+
+		return $db;
+	}//end movingConnection()
+
+	/**
+	 * A batch is copied to the archive, then deleted from the live table by id, in one committed transaction.
+	 *
+	 * @return void
+	 */
+	public function testAMoveCopiesThenDeletesInOneTransaction(): void {
+		$calls = [];
+		$store = new AuditArchiveStore(db: $this->movingConnection(calls: $calls));
+
+		$store->move(rows: [['id' => '7', 'hash' => 'h7'], ['id' => '9', 'hash' => 'h9']]);
+
+		$this->assertSame(
+			expected: [
+				'begin',
+				'insert:' . AuditArchiveStore::ARCHIVE, 'set:id', 'set:hash',
+				'insert:' . AuditArchiveStore::ARCHIVE, 'set:id', 'set:hash',
+				'delete:' . AuditArchiveStore::LIVE, 'ids:7,9',
+				'commit',
+			],
+			actual: $calls
+		);
+	}//end testAMoveCopiesThenDeletesInOneTransaction()
+
+	/**
+	 * A failed insert rolls the batch back, deletes nothing and rethrows.
+	 *
+	 * @return void
+	 */
+	public function testAFailedMoveRollsBackAndDeletesNothing(): void {
+		$calls = [];
+		$store = new AuditArchiveStore(db: $this->movingConnection(calls: $calls, failOn: 2));
+
+		try {
+			$store->move(rows: [['id' => '7'], ['id' => '9']]);
+			$this->fail(message: 'The failed insert was swallowed.');
+		} catch (\RuntimeException $failure) {
+			$this->assertSame(expected: 'archive insert failed', actual: $failure->getMessage());
+		}
+
+		$this->assertSame(
+			expected: ['begin', 'insert:' . AuditArchiveStore::ARCHIVE, 'set:id', 'insert:' . AuditArchiveStore::ARCHIVE, 'set:id', 'rollBack'],
+			actual: $calls
+		);
+	}//end testAFailedMoveRollsBackAndDeletesNothing()
 }//end class
