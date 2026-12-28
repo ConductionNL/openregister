@@ -251,3 +251,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T13:41:18Z rn-5 run-end 41m reason:other: review queue emptied (12 approvals posted; about 10 more claims lost to sibling workers), priority PRs need nothing from rn-5 stories:none
 2026-12-28T16:08:25Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:47:41Z rn-5 end ConductionNL/openregister#20007 progress comment with migration design; approved openregister#19681 and pipelinq#6285
+- 2026-12-28T16:47:41Z rn-5 run-end 40m reason:other: review queue claims lost to siblings after 2 approvals stories:ConductionNL/openregister#20007

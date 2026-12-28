@@ -1397,3 +1397,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T16:38:56Z bb-5 run-end 28m reason:other: auto mode blocked posting the last review; 7 approvals posted (versioniq#1338,#1337, larpinq#1598, openregister#20725,#20727, integriq#5727, keepiq#2715, shillinq#4868) stories:none
 2026-12-28T16:43:22Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:51:01Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:56:28Z bb-6 run-end 38m reason:other: every queued review was claimed by a sibling first, versioniq/larpinq/planninq have no untested classes, stackiq#3463 waits on merges of #3480/#3478 stories:ConductionNL/stackiq#3463

@@ -910,3 +910,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T16:41:28Z cc-3 end reviews: approved openregister#20730,#19683 larpinq#1633 learniq#3978 dossiq#10875 thematiq#4004 integriq#5699,#5617 opencatalogi#4079 workspace-demo#428 pipelinq#6400,#6396 humaniq#1998; changes shillinq#4939; fixed+handed back integriq#5739 (added command test)
 - 2026-12-28T16:41:28Z cc-3 run-end 41m reason:other: review queue worked, later claims lost to sibling workers; no story built stories:none
 2026-12-28T16:40:44Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:48:52Z cc-5 end ConductionNL/pipelinq#6369 reviewed 17 PRs (13 approved, 3 fixed or changes handed back, 1 released); opened shillinq#4940
+- 2026-12-28T16:48:52Z cc-5 run-end 39m reason:other: review queue worked; a push to portaliq#5733 and an approval of pipelinq#6371 were stopped by auto mode, then the approval was released unreviewed; claim of a further review hung stories:ConductionNL/shillinq#4940
+2026-12-28T16:56:06Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
