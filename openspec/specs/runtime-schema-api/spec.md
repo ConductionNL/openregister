@@ -367,6 +367,7 @@ read SHALL return it in the negotiated language.
 - **GIVEN** a schema declaring `onderwerp` as the title and `fase` as the status
 - **WHEN** the schema is read
 - **THEN** the roles are returned with the properties that hold them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\SemanticRoleHandlerTest::testTheRolesComeBackWithThePropertiesThatHoldThem
 
 #### Scenario: two titles are refused
 
@@ -395,12 +396,14 @@ SHALL record the breach where it can be read.
 - **GIVEN** a constraint over `besluit` and `indiener` with action `refuse`, and an object holding that pair
 - **WHEN** a second object with the same pair is saved
 - **THEN** the save fails with 422 naming both properties and the existing object
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Listener\UniqueConstraintListenerGoldenTest::testRefuseStopsTheWrite; gap: the 422 status is set by the controller, not asserted at that level
 
 #### Scenario: a reporting constraint does not block the intake
 
 - **GIVEN** a constraint over `email` with action `report`
 - **WHEN** a second object with the same e-mail is saved
 - **THEN** the save succeeds and the breach is recorded and readable
+- @e2e exclude a save-time report with no screen of its own; asserted by phpunit:Listener\UniqueConstraintListenerGoldenTest::testReportIsRecorded
 
 ### Requirement: A property type change on populated objects is a declared conversion (REQ-CLH-005)
 
@@ -440,6 +443,7 @@ supported.
 - **WHEN** the property vocabulary is read
 - **THEN** every type the validator accepts is returned, each with its
   constraint keys, its formats and its conversion answer
+- @e2e exclude no browser surface; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testEveryTypeRowCarriesItsConstraintsConversionAndASentence and testEveryTypeTheValidatorAcceptsIsPublished
 
 #### Scenario: the published list cannot drift from the validator
 
@@ -518,6 +522,7 @@ bounds SHALL be refused.
 - **GIVEN** a repeating group `gemachtigden` with a maximum of three
 - **WHEN** two items are saved
 - **THEN** both are stored, in order, each validated
+- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testTwoRowsAreAccepted (phpunit)
 
 #### Scenario: a violation says which item
 
@@ -564,6 +569,7 @@ the save path validates records with.
 
 - **WHEN** an administrator downloads a schema from its detail page
 - **THEN** the file declares `$schema` draft 2020-12, and a record the API refuses for a missing required field also fails a standard JSON Schema validator run with that file
+- @e2e exclude the document is a plain JSON file with no screen of its own; asserted by phpunit:Db\SchemaJsonSchemaDocumentTest::testTheDocumentIsADraft202012SchemaWithItsConstraints and testAStandardValidatorAgreesWithTheSavePath
 
 ### Requirement: A property may be declared at a scope narrower than the schema (REQ-FUC-001)
 
@@ -587,12 +593,14 @@ so it can be granted without granting the schema.
 - **GIVEN** objects carrying values for a scoped property
 - **WHEN** the list is filtered, facetted and grouped on it
 - **THEN** it behaves exactly as an unscoped property of the same type
+- @e2e exclude the schema property editor has no scope field, so a scoped property has no screen of its own in OpenRegister; gap: filtering, faceting and grouping on a scoped property is not asserted by any test
 
 #### Scenario: another team does not see it
 
 - **GIVEN** the same property
 - **WHEN** a user of another team reads one of those objects
 - **THEN** the property is absent from the read and a write to it is refused
+- @e2e exclude the schema property editor has no scope field, so a scoped property has no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAUserOutsideTheScopeIsRefused (the write side); gap: the read side, the property absent for another team, is not asserted
 
 #### Scenario: an ordinary user without the action cannot add one
 
@@ -622,6 +630,7 @@ stored.
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
+- @e2e exclude the unused report has no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAPropertyWithNoValuesIsReportedUnused
 
 #### Scenario: promotion keeps what people typed
 
