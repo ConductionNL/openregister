@@ -187,6 +187,10 @@ jest.mock('./sections/RetentionConfiguration.vue', () => ({
 		render: () => null,
 	},
 }))
+jest.mock('./sections/SchemaProviders.vue', () => ({
+	__esModule: true,
+	default: { name: 'SchemaProviders', render: () => null },
+}))
 jest.mock('./sections/SearchConfiguration.vue', () => ({
 	__esModule: true,
 	default: {
@@ -445,6 +449,7 @@ describe('Settings', () => {
 			])
 			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual([
 				'DeclaredCredentialProviders',
+				'SchemaProviders',
 				'FederatedTrustConfiguration',
 				'ExportKeysConfiguration',
 				'IntegrationRegistry',

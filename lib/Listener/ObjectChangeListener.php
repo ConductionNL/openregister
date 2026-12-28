@@ -274,7 +274,7 @@ class ObjectChangeListener implements IEventListener {
 		);
 
 		try {
-			$this->enqueue(objectId: $run->objectId);
+			$this->enqueue(run: $run);
 			$this->logger->debug(
 				message: '[ObjectChangeListener] Background extraction job queued',
 				context: self::context(line: __LINE__, fields: ['object_id' => $run->objectId])
@@ -316,24 +316,27 @@ class ObjectChangeListener implements IEventListener {
 			context: self::context(line: __LINE__, fields: ['object_id' => $run->objectId, 'extraction_mode' => $run->mode])
 		);
 
-		$this->enqueue(objectId: $run->objectId);
+		$this->enqueue(run: $run);
 	}//end processUnknownMode()
 
 	/**
 	 * Hand the object to the deferral buffer, or under the kill switch queue
 	 * one ObjectTextExtractionJob for it.
 	 *
-	 * An object saved twice before its chunk is flushed is queued once.
+	 * An object saved twice before its chunk is flushed is queued once. The
+	 * chunk entry carries the object's uuid, which, unlike the numeric id, is
+	 * unique across magic tables (openregister#17397).
 	 *
-	 * @param int $objectId Object ID to extract.
+	 * @param ObjectExtractionRun $run The object ID and UUID to extract.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
-	private function enqueue(int $objectId): void {
+	private function enqueue(ObjectExtractionRun $run): void {
+		$objectId = $run->objectId;
 		if ($this->deferral->isDeferralEnabled() === true) {
-			$this->deferral->deferObjectExtraction(objectId: $objectId);
+			$this->deferral->deferObjectExtraction(objectId: $objectId, objectUuid: $run->objectUuid);
 			return;
 		}
 

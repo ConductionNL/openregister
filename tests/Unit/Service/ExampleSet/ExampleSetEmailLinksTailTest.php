@@ -39,6 +39,9 @@ use RuntimeException;
 #[CoversClass(ExampleSetEmailLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
 #[CoversClass(ExampleSetEngineRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 class ExampleSetEmailLinksTailTest extends TestCase {
 
 	/**

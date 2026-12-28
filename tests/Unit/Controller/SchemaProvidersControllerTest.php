@@ -54,6 +54,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\OpenRegister\Service\SchemaImport\ReferencedSchemas;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -178,11 +186,23 @@ class SchemaProvidersControllerTest extends TestCase {
 				),
 				imports: new SchemaProviderImports(
 					providerImport: $providerImport,
-					schemaImport: new ProviderSchemaImport(preview: $preview, writer: $writer)
+					schemaImport: new ProviderSchemaImport(preview: $preview, writer: $writer, referenced: $this->referenced())
 				)
 			)
 		);
 	}//end controller()
+
+	/**
+	 * The reference batch of an import; the snapshot presets report no document URLs, so it fetches nothing.
+	 *
+	 * @return ReferencedSchemas The batch.
+	 */
+	private function referenced(): ReferencedSchemas {
+		$guard = new FetchUrlGuard(static function (string $url): void {
+		});
+		$batch = new ReferenceBatch(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $this->createMock(ReferenceSource::class));
+		return new ReferencedSchemas(batch: $batch, bound: $this->createMock(BoundSchemaLookup::class));
+	}//end referenced()
 
 	/**
 	 * Scenario "A non-administrator sees only enabled providers".
@@ -224,6 +244,35 @@ class SchemaProvidersControllerTest extends TestCase {
 		$this->values['schema_import_nightly_check'] = 'false';
 		$this->assertFalse($this->controller(admin: true)->index()->getData()['nightlyCheck']['enabled']);
 	}//end testAdminsSeeTheNightlyCheckSummary()
+
+	/**
+	 * The admin switch writes the nightly check setting and answers the new state; a non-boolean is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function testNightlyCheckSwitchWritesTheSetting(): void {
+		$this->params = ['enabled' => false];
+		$off = $this->controller(admin: true)->nightlyCheck();
+		$this->assertSame(200, $off->getStatus());
+		$this->assertFalse($off->getData()['enabled']);
+		$this->assertSame('false', $this->values['schema_import_nightly_check']);
+
+		$this->params = ['enabled' => 'true'];
+		$this->assertTrue($this->controller(admin: true)->nightlyCheck()->getData()['enabled']);
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+
+		$this->params = ['enabled' => 'maybe'];
+		$bad = $this->controller(admin: true)->nightlyCheck();
+		$this->assertSame(422, $bad->getStatus());
+		$this->assertSame('invalid_setting', $bad->getData()['error']);
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+
+		$this->params = [];
+		$this->assertSame(422, $this->controller(admin: true)->nightlyCheck()->getStatus());
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+	}//end testNightlyCheckSwitchWritesTheSetting()
 
 	/**
 	 * Scenario "A preset cannot be deleted or re-pointed": 422 naming the field.

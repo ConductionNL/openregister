@@ -190,7 +190,8 @@ final class MagicSearchDutchTest extends TestCase {
 			$this->markTestSkipped('OPENREGISTER_TEST_PGSQL_DSN names no PostgreSQL database and Nextcloud does not run on one.');
 		}
 
-		$pdo = new PDO($dsn);
+		[$user, $password] = LiveDatabaseDsn::credentials();
+		$pdo               = new PDO($dsn, $user, $password);
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		// A plain table under a name of its own, dropped in tearDown: Nextcloud's
 		// own database role, which LiveDatabaseDsn may lend, cannot create

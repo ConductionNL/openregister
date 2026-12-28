@@ -610,10 +610,12 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **THEN** the response MUST be `{success: true, data, count, limit: 25, offset: 0}`
 - **AND** `count` MUST be the total matching the filters (not the page size)
 - **AND** each entity MUST include its `relationCount`
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testATypeFilteredPageReportsTheFilteredTotalAndRelationCounts (phpunit)
 
 #### Scenario: Entity statistics
 - **WHEN** `getStats` is called
 - **THEN** the response data MUST include `totalEntities`, `totalRelations`, `byType`, and `byCategory`
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testGetStatsSuccess (phpunit)
 
 #### Scenario: Delete a detected entity
 - **GIVEN** an entity with a given id exists
@@ -1069,6 +1071,7 @@ MUST receive 401/403 without disclosing log content.
 #### Scenario: Unauthenticated access is rejected
 - **WHEN** a verwerkingen endpoint is called without a valid bearer token
 - **THEN** the response MUST be 401 and no log content may be disclosed
+- @e2e exclude covered by tests/Unit/Controller/ProcessingLogControllerTest.php::testAnonymousIsUnauthorized (phpunit)
 
 ### Requirement: Reads of personal data are registered through the one read registration
 

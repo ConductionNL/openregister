@@ -41,7 +41,7 @@ use RuntimeException;
  * outside the calendar's working hours moves to the next opening. A date
  * without a time is midnight in the calendar's zone, or in UTC without one.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
  */
 final class TriggerCalendarMoment {
 
@@ -79,7 +79,7 @@ final class TriggerCalendarMoment {
 	 *
 	 * @throws \InvalidArgumentException When the offset is not an ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	public function moment(mixed $value, string $offset, ?WorkingCalendar $calendar): ?DateTimeImmutable {
 		$date = self::date(value: $value, zone: self::zoneOf(calendar: $calendar));

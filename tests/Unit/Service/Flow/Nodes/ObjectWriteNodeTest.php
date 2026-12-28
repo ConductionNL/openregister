@@ -1736,6 +1736,8 @@ class ObjectWriteNodeTest extends TestCase {
 				'itemOutcomes',
 				// Transient transition inputs the lifecycle actions read; never stored.
 				'inputs',
+				// Who owns the written object; the run identity still writes it.
+				'owner',
 			],
 			$this->node->configKeys()
 		);
