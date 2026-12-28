@@ -51,7 +51,7 @@ final class FilesBootstrapTest extends TestCase {
 		FilesBootstrap::register(context: $context);
 
 		$aliased = array_column($context->aliases, 'target', 'alias');
-		foreach (FilesRegistrar::BINDINGS as $interface => $class) {
+		foreach (FilesRegistrar::bindings() as $interface => $class) {
 			$this->assertSame($class, $aliased[$interface] ?? null, $interface);
 		}
 	}//end testItAliasesTheRegistrarsBindings()
