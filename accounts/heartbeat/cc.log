@@ -694,6 +694,9 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T07:16:56Z cc-5 run-end 20m reason:other: no further buildable item found within the ladder; priority PRs need nothing from this account, review queue empty stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#392,ConductionNL/integriq#5609
 2026-12-28T07:23:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:28:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
+- 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
+2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
 2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
@@ -710,7 +713,12 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T07:58:53Z cc-3 run-end 14m reason:other: tool slowness, one slice pushed stories:ConductionNL/portaliq#5242
 2026-12-28T08:01:51Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:09:58Z cc-2 end ConductionNL/shillinq#4734 PR shillinq#4916 open; learniq#3614 slices PRs 3916,3918,3919,3920
+- 2026-12-28T08:09:58Z cc-2 run-end 23m reason:other: context growing after priority PRs (waiting on queued checks), one story built, four coverage slices opened; review queue empty stories:ConductionNL/shillinq#4734,ConductionNL/learniq#3614
 2026-12-28T08:06:01Z cc-8 end ConductionNL/launchpad#5015 PR launchpad#5017: the Sendent brand tile's S renders white (SVG filter), seed test asserts every brand tile icon paints only white, OpenSpec change app-tiles-white-glyphs
 2026-12-28T08:06:01Z cc-8 end ConductionNL/decidiq#3477 slices #3494 (RiskScoreEvaluator, UrgencyFieldGuardListener via the ObjectCreatingEvent stub) and #3495 (five InvalidArgument entries) into feature/refactoring
 2026-12-28T08:06:01Z cc-8 end reviews: filinq#3355 APPROVE, shillinq#4904 FIXED (restored three bank-statement exclusions behind placeholder tests), dossiq#10847 #10849 #10851, larpinq#1611, keepiq#2769, hermiq#2923 #2924 #2925, openregister#20146 APPROVE
 - 2026-12-28T08:06:01Z cc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#5015,ConductionNL/decidiq#3477
+2026-12-28T08:08:15Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:12:22Z cc-5 end ConductionNL/buildiq#2746 slice PR #2802 (RuleEngineService WMC baseline entry removed)
+2026-12-28T08:12:22Z cc-5 run-end 27m reason:other: slice PR opened; session wrapped up stories:ConductionNL/buildiq#2746
