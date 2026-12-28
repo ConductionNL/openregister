@@ -70,6 +70,7 @@ final class ObjectNoteSyncConfig {
 		$this->validateVisibilityMap(map: (array) ($config['visibilityMap'] ?? []));
 		$this->validateAdopt(config: $config);
 		$this->validateSync(config: $config);
+		$this->validateNoteId(config: $config);
 		if (is_array($config['metadata'] ?? []) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"metadata" is a map of names to templates.'));
 		}
@@ -136,6 +137,23 @@ final class ObjectNoteSyncConfig {
 	}//end validateSync()
 
 	/**
+	 * Refuse `dedupe: noteId` without a `noteId` key (the key may render empty, which creates the note).
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the step cannot name its note.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function validateNoteId(array $config): void {
+		if (($config['dedupe'] ?? 'none') === ObjectNoteById::MODE && array_key_exists('noteId', $config) === false) {
+			throw new UnexpectedValueException($this->l10n->t('A note step that skips by note id needs "noteId" (it may render empty).'));
+		}
+	}//end validateNoteId()
+
+	/**
 	 * Whether the step finds its note again: by its source id, or by the note id it names.
 	 *
 	 * @param array $config The step configuration.
@@ -143,7 +161,7 @@ final class ObjectNoteSyncConfig {
 	 * @return bool True for `dedupe` externalId or noteId.
 	 */
 	private function dedupesBySource(array $config): bool {
-		return in_array(($config['dedupe'] ?? 'none'), ['externalId', 'noteId'], true);
+		return in_array(($config['dedupe'] ?? 'none'), ['externalId', ObjectNoteById::MODE], true);
 	}//end dedupesBySource()
 
 	/**

@@ -432,10 +432,6 @@ class ObjectNoteNode implements
 		if ($dedupe === 'externalId' && trim((string)($config['externalId'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
 		}
-
-		if ($dedupe === 'noteId' && array_key_exists('noteId', $config) === false) {
-			throw new UnexpectedValueException($this->l10n->t('A note step that skips by note id needs "noteId" (it may render empty).'));
-		}
 	}//end validateDedupe()
 
 	/**
