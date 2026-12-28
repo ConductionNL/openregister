@@ -151,9 +151,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->job = new RelatedRetentionRecalculationJob(
 			$this->createMock(ITimeFactory::class),
 			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $calculator, $retention),
+			new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()),
 			$logger,
-			$this->systemScope(),
 		);
 	}//end setUp()
 
