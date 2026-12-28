@@ -82,7 +82,7 @@ class ProviderPreview {
 	 */
 	public function draft(SourceReference $source, ImportOptions $options): array {
 		$imported = $this->imports->preview(source: $source, options: $options);
-		$guarded  = $this->mapper->guard(properties: $imported->properties, required: $this->requiredOf(properties: $imported->properties));
+		$guarded  = $this->mapper->guard(properties: $imported->properties, required: $this->mapper->requiredNames(properties: $imported->properties));
 
 		$draft = [
 			'title' => ($options->title ?? $imported->title),
@@ -114,19 +114,4 @@ class ProviderPreview {
 
 		return $draft + ['upstream' => (array) ($imported->importSource['upstream'] ?? []), 'jsonld' => $imported->jsonld];
 	}//end withCounts()
-
-	/**
-	 * The names the importer marked required on the property itself.
-	 *
-	 * @param array<string, mixed> $properties The mapped properties.
-	 *
-	 * @return array<int, string> The names, in property order.
-	 */
-	private function requiredOf(array $properties): array {
-		$marked = array_filter(
-			$properties,
-			static fn (mixed $definition): bool => is_array($definition) === true && ($definition['required'] ?? false) === true
-		);
-		return array_map('strval', array_keys($marked));
-	}//end requiredOf()
 }//end class

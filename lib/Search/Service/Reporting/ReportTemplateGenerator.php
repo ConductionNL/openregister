@@ -11,9 +11,9 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
- *               a counting section may set `minGroupSize` (for example 5):
- *               a group below it shows `< 5`, and a second group is hidden
- *               too when only one was, so the figure cannot be derived;
+               a counting section may set `minGroupSize` (for example 5):
+               a group below it shows `< 5`, and a second group is hidden
+               too when only one was, so the figure cannot be derived;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -85,7 +85,6 @@ class ReportTemplateGenerator {
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
-	 * @param ReportSectionWithin $within Limits and orders the sections that count within another section's groups.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -93,7 +92,6 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ?ReportVocabularyRows $vocabulary = null,
 		private readonly ?ReportMultiValueGroups $multiValue = null,
-		private readonly ReportSectionWithin $within = new ReportSectionWithin(),
 	) {
 	}//end __construct()
 
@@ -111,6 +109,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -119,22 +119,10 @@ class ReportTemplateGenerator {
 		}
 
 		$sections = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach ($this->within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = $this->within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = $this->within->keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
 		}
 
 		ksort($byPosition);
@@ -171,6 +159,22 @@ class ReportTemplateGenerator {
 	}//end assertAudience()
 
 	/**
+	 * One section as its resolved widgets: its period blocks around the requested period.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	private function renderedSection(array $section, array $run): array {
+		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
+		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
+	}//end renderedSection()
+
+	/**
 	 * The template's sections, each checked before anything is read.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -189,6 +193,8 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			// A malformed forecast is refused before anything is read.
+			new ReportSeriesForecast(section: $section);
 		}
 
 		return array_values($sections);
@@ -203,6 +209,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -312,7 +320,7 @@ class ReportTemplateGenerator {
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
-			'data' => $data,
+			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
 		];
 	}//end resolvedSection()
 

@@ -130,7 +130,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @return bool
 	 *
-	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function countsGroups(array $section): bool {
 		$grouped = (string)($section['type'] ?? 'grouped') === 'grouped';
@@ -147,7 +147,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @return array<int, int>
 	 *
-	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function belowThreshold(array $groups, int $min): array {
 		$hidden = [];
@@ -169,7 +169,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @return int|null Its position, null when no other group has a count.
 	 *
-	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function smallestOther(array $groups, int $hidden): ?int {
 		$counts = array_filter(array_map(fn (array $group): float => $this->count(group: $group), $groups), static fn (float $count): bool => $count > 0);
@@ -186,7 +186,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @return float
 	 *
-	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function count(array $group): float {
 		$value = ($group['value'] ?? 0);

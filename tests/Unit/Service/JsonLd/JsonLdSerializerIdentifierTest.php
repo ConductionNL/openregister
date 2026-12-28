@@ -39,12 +39,12 @@ use PHPUnit\Framework\TestCase;
 class JsonLdSerializerIdentifierTest extends TestCase {
 
 	/**
-	 * The @id minted for an object without a uri.
+	 * The document IRI minted for an object without a uri.
 	 *
 	 * @param Register $register The register.
 	 * @param Schema   $schema   The schema.
 	 *
-	 * @return string The @id.
+	 * @return string The document IRI.
 	 */
 	private function idFor(Register $register, Schema $schema): string {
 		$urls = $this->createMock(IURLGenerator::class);
@@ -59,7 +59,7 @@ class JsonLdSerializerIdentifierTest extends TestCase {
 			table: new RegisterSchema(register: $register, schema: $schema)
 		);
 
-		return $node['@id'];
+		return $node['@graph'][1]['@id'];
 
 	}//end idFor()
 

@@ -400,7 +400,7 @@ class TmloController extends Controller {
 	 *
 	 * @throws Throwable When the failure is not an Exception (it is rethrown unchanged).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(Throwable $e, string $prefix): JSONResponse {
 		if ($e instanceof SchemaNotInRegisterException) {

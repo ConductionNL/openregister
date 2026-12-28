@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
 class ExampleSetAppConfigPasswordTest extends TestCase {
 

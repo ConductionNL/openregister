@@ -1,0 +1,314 @@
+{
+  "info": {
+    "name": "OpenRegister API: report template parameters",
+    "description": "A report template shipped as a seed object keeps its run-time `parameters` through a register import, and `POST /api/reports/generate` binds a sent value into the filter that names it (openspec/changes/report-template-parameters). `00 setup` imports a register file whose only content is one template in the shipped report-templates register, counting report templates by name; `99 teardown` deletes that template. Depends on no other collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{admin_user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{admin_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+          "if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Math.random().toString(36).slice(2, 10)); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "templateId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 setup",
+      "item": [
+        {
+          "name": "import a register file that ships a template with a parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('imported', () => pm.response.to.have.status(200));",
+                  "const objects = (pm.response.json().imported || {}).objects || [];",
+                  "pm.test('one template imported', () => pm.expect(objects).to.have.lengthOf(1));",
+                  "pm.test('the import keeps parameters', () => pm.expect(objects[0].parameters).to.eql([{ name: 'templateName', type: 'string', required: true }]));",
+                  "pm.collectionVariables.set('templateId', String(objects[0].id || (objects[0]['@self'] || {}).id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/configurations/import",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"json\": {\n    \"openapi\": \"3.0.0\",\n    \"info\": {\n      \"title\": \"Report template parameters {{run}}\",\n      \"version\": \"1.0.0\"\n    },\n    \"x-openregister\": {\n      \"type\": \"application\",\n      \"app\": \"t-params-{{run}}\"\n    },\n    \"components\": {\n      \"objects\": [\n        {\n          \"@self\": {\n            \"register\": \"report-templates\",\n            \"schema\": \"report-templates\",\n            \"slug\": \"t-params-{{run}}\"\n          },\n          \"name\": \"t-params-{{run}}\",\n          \"dataSource\": {\n            \"register\": \"report-templates\",\n            \"schema\": \"report-templates\",\n            \"filters\": {\n              \"name\": {\n                \"$param\": \"templateName\"\n              }\n            }\n          },\n          \"parameters\": [\n            {\n              \"name\": \"templateName\",\n              \"type\": \"string\",\n              \"required\": true\n            }\n          ],\n          \"sections\": [\n            {\n              \"key\": \"all\",\n              \"title\": \"All\",\n              \"type\": \"total\"\n            }\n          ]\n        }\n      ]\n    }\n  }\n}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 read back",
+      "item": [
+        {
+          "name": "the imported template keeps its parameters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('found', () => pm.response.to.have.status(200));",
+                  "pm.test('parameters survive the import', () => pm.expect(pm.response.json().parameters).to.eql([{ name: 'templateName', type: 'string', required: true }]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/report-templates/report-templates/{{templateId}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 render",
+      "item": [
+        {
+          "name": "a value that matches the template binds into its filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('renders', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('the bound filter counts 1', () => pm.expect(j.sections[0].groups[0].value).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\": \"{{templateId}}\",\n  \"format\": \"json\",\n  \"dateRange\": {\n    \"from\": \"2000-01-01\",\n    \"to\": \"2100-01-01\"\n  },\n  \"parameters\": {\n    \"templateName\": \"t-params-{{run}}\"\n  }\n}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "a value that matches nothing counts zero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('renders', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('the bound filter counts 0', () => pm.expect(j.sections[0].groups[0].value).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\": \"{{templateId}}\",\n  \"format\": \"json\",\n  \"dateRange\": {\n    \"from\": \"2000-01-01\",\n    \"to\": \"2100-01-01\"\n  },\n  \"parameters\": {\n    \"templateName\": \"t-params-none-{{run}}\"\n  }\n}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "a required parameter left out is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('refused', () => pm.response.to.have.status(400));",
+                  "pm.test('names the parameter', () => pm.expect(pm.response.text()).to.include('Parameter `templateName` is required.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\": \"{{templateId}}\",\n  \"format\": \"json\",\n  \"dateRange\": {\n    \"from\": \"2000-01-01\",\n    \"to\": \"2100-01-01\"\n  },\n  \"parameters\": {}\n}"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 teardown",
+      "item": [
+        {
+          "name": "delete the template",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/report-templates/report-templates/{{templateId}}"
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    }
+  ]
+}
