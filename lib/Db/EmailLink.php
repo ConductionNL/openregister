@@ -200,7 +200,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (EmailLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EmailLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

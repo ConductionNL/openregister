@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -71,6 +72,26 @@ final class ChunkRelationCarryOver {
 			return $none;
 		}
 
+		$successors = self::successorsOf(current: $current);
+		$moved      = 0;
+		$dropped    = 0;
+		foreach ($previous as $chunk) {
+			[$movedHere, $droppedHere] = $this->carryOne(chunk: $chunk, successors: $successors);
+			$moved   += $movedHere;
+			$dropped += $droppedHere;
+		}
+
+		return ['moved' => $moved, 'dropped' => $dropped];
+	}//end carry()
+
+	/**
+	 * The ids of the new chunks, keyed by the place they take.
+	 *
+	 * @param Chunk[] $current The chunks written in place of the old ones, with ids.
+	 *
+	 * @return array<string, int> Chunk id by identity.
+	 */
+	private static function successorsOf(array $current): array {
 		$successors = [];
 		foreach ($current as $chunk) {
 			if ((int) $chunk->getId() > 0) {
@@ -78,23 +99,30 @@ final class ChunkRelationCarryOver {
 			}
 		}
 
-		$moved   = 0;
-		$dropped = 0;
-		foreach ($previous as $chunk) {
-			$oldId = (int) $chunk->getId();
-			$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
-			if ($newId !== null && $newId !== $oldId) {
-				$moved += $this->move(from: $oldId, to: $newId);
-				continue;
-			}
+		return $successors;
+	}//end successorsOf()
 
-			if ($newId === null) {
-				$dropped += $this->dropUndecided(chunkId: $oldId);
-			}
+	/**
+	 * Move one old chunk's relations to its successor, or drop the undecided ones when it has none.
+	 *
+	 * @param Chunk              $chunk      The old chunk.
+	 * @param array<string, int> $successors Chunk id by identity of the new chunks.
+	 *
+	 * @return array{0: int, 1: int} The relations moved and the relations dropped.
+	 */
+	private function carryOne(Chunk $chunk, array $successors): array {
+		$oldId = (int) $chunk->getId();
+		$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
+		if ($newId === null) {
+			return [0, $this->dropUndecided(chunkId: $oldId)];
 		}
 
-		return ['moved' => $moved, 'dropped' => $dropped];
-	}//end carry()
+		if ($newId === $oldId) {
+			return [0, 0];
+		}
+
+		return [$this->move(from: $oldId, to: $newId), 0];
+	}//end carryOne()
 
 	/**
 	 * What makes a new chunk the same place as an old one: its index and its text.
@@ -149,16 +177,26 @@ final class ChunkRelationCarryOver {
 			->andWhere($expr->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->andWhere($expr->isNull('decision_uuid'))
 			->andWhere($expr->isNull('capacity_confirmed_by'))
-			->andWhere(
-				$expr->orX(
-					$expr->isNull('bases'),
-					// Compared as text: `bases` is a json column, and PostgreSQL has no
-					// equality operator for json, so a bare IN failed every re-extraction.
-					$expr->in($expr->castColumn('bases', IQueryBuilder::PARAM_STR), $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
-				)
-			)
+			->andWhere(self::withoutBases(qb: $qb))
 			->andWhere($expr->neq('detection_method', $qb->createNamedParameter(DetectionMethod::MANUAL)));
 
 		return (int) $qb->executeStatement();
 	}//end dropUndecided()
+
+	/**
+	 * The condition that a relation has no bases: null, empty or an empty list.
+	 *
+	 * @param IQueryBuilder $qb The delete query the condition is for.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function withoutBases(IQueryBuilder $qb): ICompositeExpression {
+		$expr = $qb->expr();
+		return $expr->orX(
+			$expr->isNull('bases'),
+			// Compared as text: `bases` is a json column, and PostgreSQL has no
+			// equality operator for json, so a bare IN failed every re-extraction.
+			$expr->in($expr->castColumn('bases', IQueryBuilder::PARAM_STR), $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
+		);
+	}//end withoutBases()
 }//end class

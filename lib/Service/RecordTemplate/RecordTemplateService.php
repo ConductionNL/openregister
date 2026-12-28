@@ -292,24 +292,35 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 
 		$key = $reach->userId . '|' . $schema;
 		if (array_key_exists($key, $this->mayCreate) === false) {
-			$verdict = false;
-			try {
-				$verdict = $this->permissions->hasPermission(
-					ask: (new PermissionAsk(schema: $this->store->schemas->find(id: $schema, _rbac: false), action: 'create'))
-						->askedBy(userId: $reach->userId, objectOwner: null)
-				);
-			} catch (DoesNotExistException $e) {
-				$verdict = false;
-			} catch (Throwable $e) {
-				$this->store->logger->warning(
-					'[RecordTemplateService] Could not read create rights; the template is not offered.',
-					['schema' => $schema, 'exception' => $e->getMessage()]
-				);
-			}
-
-			$this->mayCreate[$key] = $verdict;
+			$this->mayCreate[$key] = $this->askCreateRight(schema: $schema, reach: $reach);
 		}
 
 		return $this->mayCreate[$key];
 	}//end mayCreateIn()
+
+	/**
+	 * Ask the permission handler whether the caller may create records in the schema.
+	 *
+	 * A schema that no longer exists answers no without a warning; any other
+	 * failure answers no and is logged, so a template is never offered on a guess.
+	 *
+	 * @param string      $schema The schema id.
+	 * @param ViewerReach $reach  The caller.
+	 *
+	 * @return bool True when they may.
+	 */
+	private function askCreateRight(string $schema, ViewerReach $reach): bool {
+		try {
+			$ask = new PermissionAsk(schema: $this->store->schemas->find(id: $schema, _rbac: false), action: 'create');
+			return $this->permissions->hasPermission(ask: $ask->askedBy(userId: $reach->userId, objectOwner: null));
+		} catch (DoesNotExistException $e) {
+			return false;
+		} catch (Throwable $e) {
+			$this->store->logger->warning(
+				'[RecordTemplateService] Could not read create rights; the template is not offered.',
+				['schema' => $schema, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end askCreateRight()
 }//end class

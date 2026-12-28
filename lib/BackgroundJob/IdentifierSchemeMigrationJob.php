@@ -70,26 +70,53 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 	#[\Override]
 	protected function run($argument): void {
 		$runId = (int)($argument['run_id'] ?? 0);
-		$run = null;
-		if ($runId > 0) {
-			$run = $this->migrations->find(id: $runId);
-		}
-
-		if ($run === null || $run->getState() !== IdentifierSchemeRun::STATE_RUNNING) {
+		$run   = $this->runningRun(runId: $runId);
+		if ($run === null) {
 			return;
 		}
 
 		$batchSize = (int)($argument['batch_size'] ?? IdentifierSchemeMigrationService::DEFAULT_BATCH);
-		try {
-			$more = $this->migrations->processBatch(run: $run, batchSize: $batchSize);
-		} catch (Throwable $e) {
-			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$runId.' stopped: '.$e->getMessage(), ['exception' => $e]);
-			$this->migrations->fail(run: $run, error: $e->getMessage());
-			return;
-		}
-
-		if ($more === true) {
+		if ($this->processBatch(run: $run, runId: $runId, batchSize: $batchSize) === true) {
 			$this->jobList->add(self::class, ['run_id' => $runId, 'batch_size' => $batchSize]);
 		}
 	}//end run()
+
+	/**
+	 * Rewrite one batch of the run; a failure is logged and stops the run.
+	 *
+	 * @param IdentifierSchemeRun          $run       The running run.
+	 * @param int                          $runId     The run id.
+	 * @param int                          $batchSize The batch size.
+	 *
+	 * @return bool True when more batches remain, false when the run finished or stopped.
+	 */
+	private function processBatch(IdentifierSchemeRun $run, int $runId, int $batchSize): bool {
+		try {
+			return $this->migrations->processBatch(run: $run, batchSize: $batchSize);
+		} catch (Throwable $e) {
+			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$runId.' stopped: '.$e->getMessage(), ['exception' => $e]);
+			$this->migrations->fail(run: $run, error: $e->getMessage());
+			return false;
+		}
+	}//end processBatch()
+
+	/**
+	 * The run with this id while it is still running; null for no id, an unknown run or one that stopped.
+	 *
+	 * @param int $runId The run id, 0 when none was given.
+	 *
+	 * @return IdentifierSchemeRun|null
+	 */
+	private function runningRun(int $runId): ?IdentifierSchemeRun {
+		if ($runId <= 0) {
+			return null;
+		}
+
+		$run = $this->migrations->find(id: $runId);
+		if ($run === null || $run->getState() !== IdentifierSchemeRun::STATE_RUNNING) {
+			return null;
+		}
+
+		return $run;
+	}//end runningRun()
 }//end class

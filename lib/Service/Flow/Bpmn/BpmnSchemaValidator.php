@@ -306,23 +306,32 @@ class BpmnSchemaValidator {
 		$restore = $this->entityLoaderRestore();
 
 		libxml_set_external_entity_loader(
-			function (?string $publicId, string $systemId) {
-				$path = $this->resolveSchemaReference(systemId: $systemId);
-				if ($path === null) {
-					return null;
-				}
-
-				$handle = fopen($path, 'rb');
-				if ($handle === false) {
-					return null;
-				}
-
-				return $handle;
-			}
+			fn (?string $publicId, string $systemId) => $this->openSchemaReference(systemId: $systemId)
 		);
 
 		return $restore;
 	}//end installVendoredSchemaLoader()
+
+	/**
+	 * Open the vendored copy of a schema reference.
+	 *
+	 * @param string $systemId The reference.
+	 *
+	 * @return resource|null The open file, or null when it is not vendored or cannot be opened.
+	 */
+	private function openSchemaReference(string $systemId) {
+		$path = $this->resolveSchemaReference(systemId: $systemId);
+		if ($path === null) {
+			return null;
+		}
+
+		$handle = fopen($path, 'rb');
+		if ($handle === false) {
+			return null;
+		}
+
+		return $handle;
+	}//end openSchemaReference()
 
 	/**
 	 * How to put back the entity loader that was in force.
@@ -344,10 +353,7 @@ class BpmnSchemaValidator {
 			};
 		}
 
-		$blocking = null;
-		if ($this->entityLoadingIsBlocked() === true) {
-			$blocking = static fn (): mixed => null;
-		}
+		$blocking = $this->blockingLoader();
 
 		return static function () use ($blocking): void {
 			// The result is captured and dropped because psalm reads a
@@ -357,6 +363,19 @@ class BpmnSchemaValidator {
 			unset($replaced);
 		};
 	}//end entityLoaderRestore()
+
+	/**
+	 * The loader that blocks every external entity, when loading is blocked; null otherwise.
+	 *
+	 * @return callable|null The loader to restore.
+	 */
+	private function blockingLoader(): ?callable {
+		if ($this->entityLoadingIsBlocked() === true) {
+			return static fn (): mixed => null;
+		}
+
+		return null;
+	}//end blockingLoader()
 
 	/**
 	 * Whether the current loader refuses a readable local file.
@@ -395,23 +414,29 @@ class BpmnSchemaValidator {
 			return;
 		}
 
+		throw new BpmnSchemaInvalid(
+			message: self::invalidMessage(subject: $subject, violation: $violation),
+			violationLine: $violation['line'],
+			element: $violation['element']
+		);
+	}//end assertValid()
+
+	/**
+	 * The message for a document that breaks the schema, naming the line when it is known.
+	 *
+	 * @param string                                             $subject   What is being validated, such as "The file".
+	 * @param array{message: string, line: int, element: string} $violation The first violation.
+	 *
+	 * @return string The message.
+	 */
+	private static function invalidMessage(string $subject, array $violation): string {
 		$where = '';
 		if ($violation['line'] > 0) {
 			$where = sprintf(' on line %d', $violation['line']);
 		}
 
-		throw new BpmnSchemaInvalid(
-			message: sprintf(
-				'%s is not valid BPMN %s%s: %s',
-				$subject,
-				self::BPMN_VERSION,
-				$where,
-				$violation['message']
-			),
-			violationLine: $violation['line'],
-			element: $violation['element']
-		);
-	}//end assertValid()
+		return sprintf('%s is not valid BPMN %s%s: %s', $subject, self::BPMN_VERSION, $where, $violation['message']);
+	}//end invalidMessage()
 
 	/**
 	 * The element a libxml schema message names, or an empty string.

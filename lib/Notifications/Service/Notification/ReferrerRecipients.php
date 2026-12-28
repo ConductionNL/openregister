@@ -26,6 +26,7 @@ use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,21 +69,37 @@ class ReferrerRecipients {
 	private const KIND = 'referrers';
 
 	/**
+	 * Resolves the named register.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Resolves the named schema and the triggering object's schema.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface      $registers Resolves the named register.
-	 * @param SchemaMapperInterface        $schemas   Resolves the named schema and the triggering object's schema.
-	 * @param ReferringObjectsInterface    $relations Reads the referring objects.
-	 * @param ReadableRecipients           $readable  The read check on the triggering object.
-	 * @param LoggerInterface              $logger    Records a lookup that failed.
+	 * @param RegisterSchemaCatalogInterface $catalog   The register mapper, which resolves the named register, and the
+	 *                                                  schema mapper, which resolves the named schema and the triggering
+	 *                                                  object's schema.
+	 * @param ReferringObjectsInterface      $relations Reads the referring objects.
+	 * @param ReadableRecipients             $readable  The read check on the triggering object.
+	 * @param LoggerInterface                $logger    Records a lookup that failed.
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly ReferringObjectsInterface $relations,
 		private readonly ReadableRecipients $readable,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
 	}//end __construct()
 
 	/**
@@ -236,7 +253,9 @@ class ReferrerRecipients {
 		$byUuid = [];
 		foreach ($uuids as $uuid) {
 			foreach ($this->referringRows(uuid: $uuid, location: $location) as $row) {
-				if (($row instanceof ObjectEntity) === true && self::pointsAt(row: $row, property: $location['property'], uuid: $uuid) === true) {
+				if (($row instanceof ObjectEntity) === true
+					&& self::holds(value: ($row->getObject()[$location['property']] ?? null), uuid: $uuid) === true
+				) {
 					$byUuid[(string)$row->getUuid()] = $row;
 				}
 			}
@@ -268,22 +287,20 @@ class ReferrerRecipients {
 	}//end referringRows()
 
 	/**
-	 * Whether the row's property holds the uuid, as a value or in a list.
+	 * Whether a referring object's property value holds the uuid, as a value or in a list.
 	 *
-	 * @param ObjectEntity $row      The candidate referring object.
-	 * @param string       $property The property that points back.
-	 * @param string       $uuid     The referred uuid.
+	 * @param mixed  $value The value of the property that points back.
+	 * @param string $uuid  The referred uuid.
 	 *
 	 * @return bool
 	 */
-	private static function pointsAt(ObjectEntity $row, string $property, string $uuid): bool {
-		$value = ($row->getObject()[$property] ?? null);
+	private static function holds(mixed $value, string $uuid): bool {
 		if (is_array($value) === true) {
 			return in_array($uuid, $value, true);
 		}
 
 		return $value === $uuid;
-	}//end pointsAt()
+	}//end holds()
 
 	/**
 	 * The uids that may read the triggering object; nobody when its schema cannot be found.

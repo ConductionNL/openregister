@@ -141,6 +141,28 @@ class ImportPreview extends Entity implements JsonSerializable {
 	public const STATE_FAILED = 'failed';
 
 	/**
+	 * The types of the counters, report and bookkeeping columns, in registration order.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PROGRESS_TYPES = [
+		'total'        => 'integer',
+		'processed'    => 'integer',
+		'toCreate'     => 'integer',
+		'toUpdate'     => 'integer',
+		'toSkip'       => 'integer',
+		'toRefuse'     => 'integer',
+		'applied'      => 'integer',
+		'failed'       => 'integer',
+		'report'       => 'json',
+		'createdBy'    => 'string',
+		'created'      => 'datetime',
+		'updated'      => 'datetime',
+		'causeRun'     => 'string',
+		'rowsPrunedAt' => 'datetime',
+	];
+
+	/**
 	 * Stable UUID.
 	 *
 	 * @var string|null
@@ -350,21 +372,9 @@ class ImportPreview extends Entity implements JsonSerializable {
 	 * @return void
 	 */
 	private function addProgressTypes(): void {
-		$this->addType(fieldName: 'total', type: 'integer');
-		$this->addType(fieldName: 'processed', type: 'integer');
-		$this->addType(fieldName: 'toCreate', type: 'integer');
-		$this->addType(fieldName: 'toUpdate', type: 'integer');
-		$this->addType(fieldName: 'toSkip', type: 'integer');
-		$this->addType(fieldName: 'toRefuse', type: 'integer');
-		$this->addType(fieldName: 'applied', type: 'integer');
-		$this->addType(fieldName: 'failed', type: 'integer');
-		$this->addType(fieldName: 'report', type: 'json');
-		$this->addType(fieldName: 'createdBy', type: 'string');
-		$this->addType(fieldName: 'created', type: 'datetime');
-		$this->addType(fieldName: 'updated', type: 'datetime');
-		$this->addType(fieldName: 'causeRun', type: 'string');
-		$this->addType(fieldName: 'rowsPrunedAt', type: 'datetime');
-
+		foreach (self::PROGRESS_TYPES as $field => $type) {
+			$this->addType(fieldName: $field, type: $type);
+		}
 	}//end addProgressTypes()
 
 	/**
@@ -420,6 +430,16 @@ class ImportPreview extends Entity implements JsonSerializable {
 			'applied' => $this->applied,
 			'failed' => $this->failed,
 			'report' => ($this->report ?? []),
+		] + $this->bookkeepingJson();
+	}//end progressJson()
+
+	/**
+	 * Who made the preview, when, from which run, and whether its rows were pruned.
+	 *
+	 * @return array<string, mixed> The bookkeeping half of the progress.
+	 */
+	private function bookkeepingJson(): array {
+		return [
 			'createdBy' => $this->createdBy,
 			'created' => $this->created?->format('c'),
 			'updated' => $this->updated?->format('c'),
@@ -427,7 +447,7 @@ class ImportPreview extends Entity implements JsonSerializable {
 			'rowsPruned' => $this->rowsPrunedAt !== null,
 			'rowsPrunedAt' => $this->rowsPrunedAt?->format('c'),
 		];
-	}//end progressJson()
+	}//end bookkeepingJson()
 
 	/**
 	 * The per-decision row counts.

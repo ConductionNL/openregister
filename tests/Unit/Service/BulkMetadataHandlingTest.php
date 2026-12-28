@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -156,13 +157,13 @@ class BulkMetadataHandlingTest extends TestCase {
 		$this->testSchema->setConfiguration([]);
 		$this->testSchema->setHardValidation(false);
 
-		// Configure ultraFastBulkSave to return objects with database-computed status.
+		// Configure the bulk save to return objects with database-computed status.
 		// The bulk save returns complete objects with 'object_status' for classification.
 		$this->mockObjectMapper
-			->method('ultraFastBulkSave')
-			->willReturnCallback(function (array $insertObjects) {
+			->method('ultraFastBulkSaveGroup')
+			->willReturnCallback(function (MagicBulkSaveGroup $group) {
 				$results = [];
-				foreach ($insertObjects as $obj) {
+				foreach ($group->insertObjects as $obj) {
 					$results[] = array_merge($obj, [
 						'object_status' => 'created',
 						'created' => date('Y-m-d H:i:s'),

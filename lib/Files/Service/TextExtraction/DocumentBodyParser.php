@@ -151,6 +151,21 @@ class DocumentBodyParser {
 			return null;
 		}
 
+		$this->startPart(part: $part);
+		$this->walk(container: $body, depth: 0);
+		$this->closeSection();
+
+		return ['title' => $this->title, 'sections' => $this->sections, 'truncated' => $this->truncated];
+	}//end parsePart()
+
+	/**
+	 * Reset the walk's state for a new part: its styles and relationships, and nothing parsed yet.
+	 *
+	 * @param DocumentPart $part The part about to be walked.
+	 *
+	 * @return void
+	 */
+	private function startPart(DocumentPart $part): void {
 		$this->styles = new DocumentStyleMap(styles: $part->styles, numbering: $part->numbering);
 		$this->relationships = $part->relationships;
 		$this->title = '';
@@ -160,12 +175,7 @@ class DocumentBodyParser {
 		$this->openListNumId = null;
 		$this->blockCount = 0;
 		$this->truncated = false;
-
-		$this->walk(container: $body, depth: 0);
-		$this->closeSection();
-
-		return ['title' => $this->title, 'sections' => $this->sections, 'truncated' => $this->truncated];
-	}//end parsePart()
+	}//end startPart()
 
 	/**
 	 * Walk the block-level children of a container: body, content control, custom XML or text box.
@@ -269,13 +279,27 @@ class DocumentBodyParser {
 			return;
 		}
 
+		$this->placeBlockText(kind: $kind, text: $text);
+	}//end placeText()
+
+	/**
+	 * Add a list item or a plain paragraph to the current section.
+	 *
+	 * @param ParagraphKind $kind The paragraph's kind, neither a title nor a heading.
+	 * @param string        $text The paragraph text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-lists-keep-their-items-levels-and-kind-req-docx-004
+	 */
+	private function placeBlockText(array $kind, string $text): void {
 		if ($kind['kind'] === 'list') {
 			$this->appendListItem(item: ['text' => $text, 'level' => $kind['level'], 'ordered' => $kind['ordered']], numId: $kind['numId']);
 			return;
 		}
 
 		$this->appendBlock(block: ['type' => 'paragraph', 'text' => $text]);
-	}//end placeText()
+	}//end placeBlockText()
 
 	/**
 	 * Read one table as rows of cell text, then its pictures as image blocks.

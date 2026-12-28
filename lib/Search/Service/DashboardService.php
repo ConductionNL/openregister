@@ -227,10 +227,18 @@ class DashboardService {
 			return;
 		}
 
-		$ids = [];
-		foreach ($registers as $register) {
-			$ids[] = (int) $register->getId();
-		}
+		$this->readRegisterPairTotals(registers: $registers);
+	}//end readAuditPairTotals()
+
+	/**
+	 * Read the audit totals of the answer's registers in one grouped query; a failed read leaves the memo unset.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers of the answer.
+	 *
+	 * @return void
+	 */
+	private function readRegisterPairTotals(array $registers): void {
+		$ids = array_values(array_map(static fn ($register): int => (int) $register->getId(), $registers));
 
 		try {
 			$this->auditPairTotals = $this->mappers->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
@@ -242,7 +250,7 @@ class DashboardService {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end readAuditPairTotals()
+	}//end readRegisterPairTotals()
 
 	/**
 	 * The webhook log count across all webhooks; webhook log size is not tracked.
@@ -410,7 +418,7 @@ class DashboardService {
 			what: 'registers with schemas',
 			work: fn (): array => $this->dashboardEntries(
 				scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId),
-				schemaStatsOnly: $schemaStatsOnly
+				listing: new DashboardListing(schemaId: $schemaId, statsOnly: $schemaStatsOnly)
 			)
 		);
 	}//end getRegistersWithSchemas()
@@ -504,21 +512,21 @@ class DashboardService {
 	/**
 	 * The system totals, each register in scope, then the orphaned items.
 	 *
-	 * @param DashboardScope $scope           The register and schema to narrow to.
-	 * @param bool           $schemaStatsOnly Whether a schema entry is only its id and statistics.
+	 * @param DashboardScope   $scope   The register and schema to narrow to.
+	 * @param DashboardListing $listing Which schemas a register entry lists, and how.
 	 *
 	 * @return array<int, array<string, mixed>> The dashboard entries.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function dashboardEntries(DashboardScope $scope, bool $schemaStatsOnly): array {
+	private function dashboardEntries(DashboardScope $scope, DashboardListing $listing): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
 
 		$this->readAuditPairTotals(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
 		foreach ($registers as $register) {
-			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId, schemaStatsOnly: $schemaStatsOnly);
+			$result[] = $this->registerEntryOrFlag(register: $register, listing: $listing);
 		}
 
 		$result[] = $this->orphanedEntry();
@@ -583,17 +591,16 @@ class DashboardService {
 	 * schema-format conflict, openregister#2087) must degrade to a flagged
 	 * entry, not blank the whole dashboard for every register and every user.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register        The register.
-	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
-	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
+	 * @param \OCA\OpenRegister\Db\Register $register The register.
+	 * @param DashboardListing              $listing  Which schemas are listed, and how.
 	 *
 	 * @return array<string, mixed> The register entry.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
+	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, DashboardListing $listing): array {
 		try {
-			return $this->buildRegisterEntry(register: $register, schemaId: $schemaId, schemaStatsOnly: $schemaStatsOnly);
+			return $this->buildRegisterEntry(register: $register, listing: $listing);
 		} catch (Throwable $registerError) {
 			$this->logger->warning(
 				message: '[DashboardService] Skipping a register whose schemas could not be loaded: ' . $registerError->getMessage(),
@@ -616,52 +623,29 @@ class DashboardService {
 	 * (a schema-hydration conflict, a stats query error) is the caller's to
 	 * turn into a flagged entry.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register        The register.
-	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
-	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
+	 * @param \OCA\OpenRegister\Db\Register $register The register.
+	 * @param DashboardListing              $listing  Which schemas are listed, and how.
 	 *
 	 * @return array<string, mixed> The register entry, with `stats` and `schemas`.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
+	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, DashboardListing $listing): array {
 		$schemas = $this->mappers->catalog->registers()->getSchemasOfRegister(register: $register);
 
 		$registerArray = $register->jsonSerialize();
 		$registerArray['stats'] = $this->getStats(registerId: $register->getId());
 		$registerArray['schemas'] = [];
 		foreach ($schemas as $schema) {
-			if ($schemaId === null || $schema->getId() === $schemaId) {
-				$registerArray['schemas'][] = $this->schemaEntry(schema: $schema, registerId: $register->getId(), statsOnly: $schemaStatsOnly);
+			if ($listing->includes(schema: $schema) === true) {
+				$stats = $this->getStats(registerId: $register->getId(), schemaId: $schema->getId());
+				$registerArray['schemas'][] = $listing->entry(schema: $schema, stats: $stats);
 			}
 		}
 
 		return $registerArray;
 	}//end buildRegisterEntry()
-
-	/**
-	 * One schema's dashboard entry within a register.
-	 *
-	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema.
-	 * @param int                         $registerId The register it is listed under.
-	 * @param bool                        $statsOnly  Whether the entry is only the schema's id and statistics.
-	 *
-	 * @return array<string, mixed> The schema entry, with `stats`.
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
-	 */
-	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId, bool $statsOnly): array {
-		$stats = $this->getStats(registerId: $registerId, schemaId: $schema->getId());
-		if ($statsOnly === true) {
-			return ['id' => $schema->getId(), 'stats' => $stats];
-		}
-
-		$schemaArray = $schema->jsonSerialize();
-		$schemaArray['stats'] = $stats;
-
-		return $schemaArray;
-	}//end schemaEntry()
 
 	/**
 	 * Get chart data for objects by register

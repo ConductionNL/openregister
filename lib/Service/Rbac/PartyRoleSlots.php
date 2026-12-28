@@ -108,7 +108,7 @@ final class PartyRoleSlots {
 
 		$slots = [];
 		foreach ($block as $action => $entries) {
-			if (is_string($action) === false || in_array($action, self::NON_RULE_KEYS, true) === true) {
+			if (self::isRuleAction(action: $action) === false) {
 				continue;
 			}
 
@@ -120,4 +120,17 @@ final class PartyRoleSlots {
 
 		return $slots;
 	}//end slotsNamedIn()
+
+	/**
+	 * Whether a key of an authorization block is an action with rules, not a setting beside them.
+	 *
+	 * @param mixed $action The key.
+	 *
+	 * @return bool True for a string key outside the non-rule keys.
+	 *
+	 * @psalm-assert-if-true string $action
+	 */
+	private static function isRuleAction(mixed $action): bool {
+		return is_string($action) === true && in_array($action, self::NON_RULE_KEYS, true) === false;
+	}//end isRuleAction()
 }//end class

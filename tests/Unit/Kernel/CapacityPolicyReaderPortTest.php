@@ -38,12 +38,15 @@ use ReflectionNamedType;
  * The port is bound to the settings handler that holds the policy, and the decision service types against it.
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
+ * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
+ * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 final class CapacityPolicyReaderPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[CapacityPolicyReaderInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[CapacityPolicyReaderInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, CapacityPolicyReaderInterface::class));
 	}
 

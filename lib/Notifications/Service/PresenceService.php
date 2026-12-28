@@ -304,13 +304,29 @@ class PresenceService implements PresenceServiceInterface {
 		$now = ($now ?? new DateTimeImmutable());
 		$cutoff = $this->asMutable(moment: $this->cutoff(now: $now));
 
+		$stale = $this->sweepStale(cutoff: $cutoff);
+		if ($stale === []) {
+			return [];
+		}
+
+		return $this->departures(stale: $stale);
+	}//end expire()
+
+	/**
+	 * Find and prune the presence rows older than the cutoff.
+	 *
+	 * @param DateTime $cutoff The moment before which presence is stale.
+	 *
+	 * @return array<int, mixed> The stale rows that were pruned; empty when there were none or the sweep failed.
+	 */
+	private function sweepStale(DateTime $cutoff): array {
 		try {
 			$stale = $this->presence->findStale(before: $cutoff);
-			if ($stale === []) {
-				return [];
+			if ($stale !== []) {
+				$this->presence->pruneStale(before: $cutoff);
 			}
 
-			$this->presence->pruneStale(before: $cutoff);
+			return $stale;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[PresenceService] stale presence could not be swept: ' . $e->getMessage(),
@@ -319,9 +335,7 @@ class PresenceService implements PresenceServiceInterface {
 
 			return [];
 		}
-
-		return $this->departures(stale: $stale);
-	}//end expire()
+	}//end sweepStale()
 
 	/**
 	 * Who went from where, one entry per expired presence row.

@@ -154,21 +154,26 @@ class BookmarkLinksController extends Controller {
 
 		return $this->onLinkedObject(
 			route: $this->routeOf(ref: $ref),
-			action: function (ObjectEntity $object): JSONResponse {
-				$bookmarkId = (int)$this->request->getParam('bookmarkId', 0);
-				if ($bookmarkId === 0) {
-					return new JSONResponse(['error' => 'bookmarkId is required'], 400);
-				}
-
-				$link = $this->services->bookmarkLinkService->linkBookmark(
-					$this->linkTargetOf(object: $object),
-					$bookmarkId
-				);
-
-				return new JSONResponse($link->jsonSerialize(), 201);
-			}
+			action: fn (ObjectEntity $object): JSONResponse => $this->linkBookmarkTo(object: $object)
 		);
 	}//end linkFor()
+
+	/**
+	 * Link the bookmark the request names to an object: 201 with the link, or 400 without a bookmarkId.
+	 *
+	 * @param ObjectEntity $object The object, already read under the caller's access.
+	 *
+	 * @return JSONResponse
+	 */
+	private function linkBookmarkTo(ObjectEntity $object): JSONResponse {
+		$bookmarkId = (int)$this->request->getParam('bookmarkId', 0);
+		if ($bookmarkId === 0) {
+			return new JSONResponse(['error' => 'bookmarkId is required'], 400);
+		}
+
+		$link = $this->services->bookmarkLinkService->linkBookmark($this->linkTargetOf(object: $object), $bookmarkId);
+		return new JSONResponse($link->jsonSerialize(), 201);
+	}//end linkBookmarkTo()
 
 	/**
 	 * Create a new bookmark and link it.
@@ -224,13 +229,9 @@ class BookmarkLinksController extends Controller {
 		$url = (string)$this->request->getParam('url', '');
 		$description = (string)$this->request->getParam('description', '');
 		$tags = $this->textTags(rawTags: $this->request->getParam('tags', []));
-
-		if (trim($title) === '') {
-			return LinkedSourceResponses::required(param: 'title');
-		}
-
-		if (trim($url) === '') {
-			return LinkedSourceResponses::required(param: 'url');
+		$missing = self::missingBookmarkField(title: $title, url: $url);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		$link = $this->services->bookmarkLinkService->createAndLinkBookmark(
@@ -240,6 +241,28 @@ class BookmarkLinksController extends Controller {
 
 		return LinkedSourceResponses::created(link: $link);
 	}//end createBookmarkFor()
+
+	/**
+	 * The 400 naming the first required bookmark field that is blank, title before url, or null.
+	 *
+	 * @param string $title The bookmark title.
+	 * @param string $url   The bookmark url.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LinkedSourceResponses is a stateless helper over its arguments.
+	 */
+	private static function missingBookmarkField(string $title, string $url): ?JSONResponse {
+		if (trim($title) === '') {
+			return LinkedSourceResponses::required(param: 'title');
+		}
+
+		if (trim($url) === '') {
+			return LinkedSourceResponses::required(param: 'url');
+		}
+
+		return null;
+	}//end missingBookmarkField()
 
 	/**
 	 * The text entries of the requested tags; anything that is not a list is no tags.
@@ -342,14 +365,7 @@ class BookmarkLinksController extends Controller {
 	private function requestedTags(): ?array {
 		$rawTags = $this->request->getParam('tags');
 		if (is_string($rawTags) === true && $rawTags !== '') {
-			return array_values(
-				array_filter(
-					array_map('trim', explode(',', $rawTags)),
-					static function (string $tag): bool {
-						return $tag !== '';
-					}
-				)
-			);
+			return self::commaTags(rawTags: $rawTags);
 		}
 
 		if (is_array($rawTags) === true) {
@@ -358,6 +374,17 @@ class BookmarkLinksController extends Controller {
 
 		return null;
 	}//end requestedTags()
+
+	/**
+	 * The tags of a comma-separated list, trimmed, without empty ones.
+	 *
+	 * @param string $rawTags The list, for example `work, read later`.
+	 *
+	 * @return list<string>
+	 */
+	private static function commaTags(string $rawTags): array {
+		return array_values(array_filter(array_map('trim', explode(',', $rawTags)), static fn (string $tag): bool => $tag !== ''));
+	}//end commaTags()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.

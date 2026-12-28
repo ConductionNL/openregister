@@ -35,7 +35,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -60,6 +59,11 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 	private const TABLE_EVENTS = 'openregister_flow_timer_events';
 
 	/**
+	 * The JSON file beside this migration that holds the timer and event columns it adds, per table (name => [type, options, line]).
+	 */
+	private const DATA_FILE = __DIR__ . '/flow-timer-event-columns.json';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output The migration output.
@@ -78,33 +82,37 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable(tableName: self::TABLE_TIMERS) === true) {
-			$timers = $schema->getTable(self::TABLE_TIMERS);
-			if ($timers->hasColumn('roll_to_working_day') === false) {
-				$timers->addColumn('roll_to_working_day', Types::STRING, ['notnull' => false, 'length' => 16]);
-				$output->info('Added roll_to_working_day to openregister_flow_timers');
-			}
-
-			if ($timers->hasColumn('unrolled_at') === false) {
-				$timers->addColumn('unrolled_at', Types::DATETIME, ['notnull' => false]);
-			}
-
-			if ($timers->hasColumn('rolled_by') === false) {
-				$timers->addColumn('rolled_by', Types::STRING, ['notnull' => false, 'length' => 255]);
-			}
-		}
-
-		if ($schema->hasTable(tableName: self::TABLE_EVENTS) === true) {
-			$events = $schema->getTable(self::TABLE_EVENTS);
-			if ($events->hasColumn('unrolled_at') === false) {
-				$events->addColumn('unrolled_at', Types::DATETIME, ['notnull' => false]);
-			}
-
-			if ($events->hasColumn('rolled_by') === false) {
-				$events->addColumn('rolled_by', Types::STRING, ['notnull' => false, 'length' => 255]);
-			}
+		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['columns_by_table']) as $tableName) {
+			$this->addMissingColumns(schema: $schema, tableName: $tableName, output: $output);
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add each of these columns the table lacks, when the table exists, writing the column's line when it has one.
+	 *
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table, a key of the `columns_by_table` in DATA_FILE that holds its columns: name => [type, options, line].
+	 * @param IOutput        $output    Migration output.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
+		if ($schema->hasTable(tableName: $tableName) === false) {
+			return;
+		}
+
+		$table = $schema->getTable($tableName);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['columns_by_table'][$tableName] as $name => $column) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $column[0], $column[1]);
+			if (isset($column[2]) === true) {
+				$output->info($column[2]);
+			}
+		}
+	}//end addMissingColumns()
 }//end class

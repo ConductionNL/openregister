@@ -50,7 +50,7 @@ final class LifecycleHandoffsPortTest extends TestCase {
 	public function testTheHandoffServiceIsBoundToThePort(): void {
 		$this->assertTrue(is_subclass_of(HandoffServiceInterface::class, LifecycleHandoffsInterface::class));
 		$this->assertTrue(is_subclass_of(HandoffService::class, LifecycleHandoffsInterface::class));
-		$this->assertSame(HandoffService::class, IntegrationWiring::BINDINGS[LifecycleHandoffsInterface::class]);
+		$this->assertSame(HandoffService::class, IntegrationWiring::bindings()[LifecycleHandoffsInterface::class]);
 	}
 
 	public function testTheLifecycleListenerTypesAgainstThePort(): void {

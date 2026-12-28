@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleBinding;
+use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -98,7 +99,7 @@ class RegisterBundleBindingTest extends TestCase {
 			}
 		);
 
-		$result = (new RegisterBundleBinding(schemaMapper: $mapper))->refusalFor(register: $register, bundle: $bundle);
+		$result = (new RegisterBundleBinding(schemaMapper: $mapper, rules: new SchemaAuthorizationRules()))->refusalFor(register: $register, bundle: $bundle);
 
 		if ($refusal === null) {
 			self::assertNull($result);

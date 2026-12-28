@@ -32,7 +32,6 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 
 /**
  * The FederatedShareMapper class.
@@ -50,18 +49,16 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection          $db        Database connection.
-	 * @param MapperTenancyInterface $tenancy   Multi-tenancy checks (Core's port).
-	 * @param IAppConfig             $appConfig App configuration, for the multitenancy settings.
+	 * @param TenantedTable $table     Database connection and the tenancy port (Core's port).
+	 * @param IAppConfig    $appConfig App configuration, for the multitenancy settings.
 	 */
 	public function __construct(
-		IDBConnection $db,
-		MapperTenancyInterface $tenancy,
+		TenantedTable $table,
 		IAppConfig $appConfig,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_federated_shares', entityClass: FederatedShare::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_federated_shares', entityClass: FederatedShare::class);
 		// No logger: this mapper never handed the trait one, so the port gets none either.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_federated_shares', appConfig: $appConfig);
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_federated_shares', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -79,7 +76,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			->from('openregister_federated_shares')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -161,7 +158,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 		}
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()

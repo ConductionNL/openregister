@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
@@ -105,7 +104,6 @@ final class FlowVersionPublishWatchedFieldsTest extends TestCase {
 				new FlowDefinitionPin($this->createMock(FlowDefinitionMapper::class), new NullLogger()),
 				$this->createMock(FlowLifecycleGuard::class),
 				$this->createMock(FlowTriggerIndex::class),
-				new FlowSemanticVersion(),
 				new FlowTriggerFieldsCheck($registers, $schemas)
 			)
 		);

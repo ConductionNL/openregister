@@ -106,21 +106,29 @@ class NoteTriggerContext {
 			return [];
 		}
 
-		return array_values(
-			array_filter(
-				$uids,
-				static function (string $uid) use ($audience, $groups): bool {
-					foreach ($audience as $group) {
-						if ($groups->isInGroup($uid, $group) === true) {
-							return true;
-						}
-					}
+		$isReader = static fn (string $uid): bool => self::isInAnyGroup(uid: $uid, audience: $audience, groups: $groups);
 
-					return false;
-				}
-			)
-		);
+		return array_values(array_filter($uids, $isReader));
 	}//end withinAudience()
+
+	/**
+	 * Whether a user belongs to at least one of the groups a note is for.
+	 *
+	 * @param string             $uid      The user id.
+	 * @param array<int, string> $audience The group ids.
+	 * @param IGroupManager      $groups   The group manager.
+	 *
+	 * @return bool
+	 */
+	private static function isInAnyGroup(string $uid, array $audience, IGroupManager $groups): bool {
+		foreach ($audience as $group) {
+			if ($groups->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isInAnyGroup()
 
 	/**
 	 * The groups a stored note is for; none when it names none or cannot be read.
@@ -130,22 +138,36 @@ class NoteTriggerContext {
 	 * @return array<int, string>
 	 */
 	private function audienceOf(string $noteId): array {
-		if ($noteId === '' || $this->comments === null) {
+		if ($noteId === '') {
 			return [];
 		}
 
-		try {
-			$metaData = $this->comments->get($noteId)->getMetaData();
-		} catch (Throwable $e) {
-			return [];
-		}
-
+		$metaData = $this->metaDataOf(noteId: $noteId);
 		if (is_array($metaData) === false || is_array($metaData['audienceGroups'] ?? null) === false) {
 			return [];
 		}
 
 		return array_values(array_filter($metaData['audienceGroups'], 'is_string'));
 	}//end audienceOf()
+
+	/**
+	 * The metadata of a stored note; null when there is no comments manager or the note cannot be read.
+	 *
+	 * @param string $noteId The note id.
+	 *
+	 * @return mixed
+	 */
+	private function metaDataOf(string $noteId): mixed {
+		if ($this->comments === null) {
+			return null;
+		}
+
+		try {
+			return $this->comments->get($noteId)->getMetaData();
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end metaDataOf()
 
 	/**
 	 * The context with `note.author` and `note.excerpt` added.

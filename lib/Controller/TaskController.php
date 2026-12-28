@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
-use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Task\FormCompletionRequest;
 use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
 use OCA\OpenRegister\Service\Task\TaskFormResolverInterface;
@@ -167,9 +167,9 @@ class TaskController extends Controller {
 	/**
 	 * Read-visibility decisions.
 	 *
-	 * @var TaskAuthorizationService
+	 * @var TaskAuthorizationServiceInterface
 	 */
-	private readonly TaskAuthorizationService $authorization;
+	private readonly TaskAuthorizationServiceInterface $authorization;
 
 	/**
 	 * The one overdue derivation.

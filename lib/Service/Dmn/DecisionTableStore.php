@@ -99,6 +99,21 @@ class DecisionTableStore {
 			return $this->resolved[$reference];
 		}
 
+		$this->resolved[$reference] = $this->runnableTable(reference: $reference);
+
+		return $this->resolved[$reference];
+	}//end find()
+
+	/**
+	 * The stored table a trimmed, non-empty reference names, once it is known to run.
+	 *
+	 * @param string $reference The table's key or uuid.
+	 *
+	 * @return array<string, mixed> The table.
+	 *
+	 * @throws UnexpectedValueException When no table carries the reference, more than one does, or the stored table cannot be executed.
+	 */
+	private function runnableTable(string $reference): array {
 		$table = $this->lookup(reference: $reference);
 		if ($table === null) {
 			throw new UnexpectedValueException(sprintf('No decision table has the key or id "%s".', $reference));
@@ -111,10 +126,8 @@ class DecisionTableStore {
 			);
 		}
 
-		$this->resolved[$reference] = $table;
-
 		return $table;
-	}//end find()
+	}//end runnableTable()
 
 	/**
 	 * Evaluate the table a reference names against a set of inputs.
@@ -209,27 +222,45 @@ class DecisionTableStore {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function lookup(string $reference, bool $asCaller=false): ?array {
+	private function lookup(string $reference, bool $asCaller=false): array|null {
 		$byKey  = [];
 		$byUuid = null;
-		foreach ($this->tableRows(asCaller: $asCaller) as $entity) {
-			$data = $entity->getObject();
-			if (is_array($data) === false) {
-				continue;
-			}
-
+		foreach ($this->tableObjects(asCaller: $asCaller) as [$uuid, $data]) {
 			if (trim((string)($data['key'] ?? '')) === $reference) {
-				$byKey[(string)$entity->getUuid()] = $data;
+				$byKey[$uuid] = $data;
 				continue;
 			}
 
-			if ($byUuid === null && (string)$entity->getUuid() === $reference) {
-				$byUuid = $data;
+			if ($uuid === $reference) {
+				$byUuid ??= $data;
 			}
 		}
 
 		return ($this->onlyKeyedTable(reference: $reference, byKey: $byKey) ?? $byUuid);
 	}//end lookup()
+
+	/**
+	 * The uuid and stored table of every row whose object is an array, in row order.
+	 *
+	 * @param bool $asCaller Read with the caller's RBAC and multitenancy instead of as the system.
+	 *
+	 * @return list<array{0: string, 1: array<string, mixed>}> The uuid and table per row.
+	 *
+	 * @throws UnexpectedValueException When the register cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
+	 */
+	private function tableObjects(bool $asCaller): array {
+		$objects = [];
+		foreach ($this->tableRows(asCaller: $asCaller) as $entity) {
+			$data = $entity->getObject();
+			if (is_array($data) === true) {
+				$objects[] = [(string)$entity->getUuid(), $data];
+			}
+		}
+
+		return $objects;
+	}//end tableObjects()
 
 	/**
 	 * Every row of the decision-table register.

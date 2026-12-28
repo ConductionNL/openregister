@@ -22,10 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
+use OCA\OpenRegister\Service\Calculation\TrialObject;
+use Throwable;
 
 /**
  * The services of the calculations API.
@@ -50,4 +54,33 @@ final class CalculationsControllerServices {
 		public readonly MagicTableRowReaderInterface $objectMapper,
 	) {
 	}//end __construct()
+	/**
+	 * Resolve the stored object a trial names, as the caller is allowed to see it.
+	 *
+	 * Every lookup runs with RBAC and tenancy on. The object mapper adds the
+	 * caller's read-permission and organisation filters to the query itself,
+	 * so an object this caller may not read yields no row and a
+	 * DoesNotExistException, exactly as an absent object does. Refusing with
+	 * the same not-found keeps the trial from becoming an existence oracle.
+	 *
+	 * @param array{register: string, schema: string, objectId: string} $target The addressed object.
+	 *
+	 * @return TrialObject The object and its schema.
+	 *
+	 * @throws Throwable When the register, schema or object is absent or not readable by the caller.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function readableTrialObject(array $target): TrialObject {
+		$register = $this->schemaCatalog->registers()->find($target['register'], _rbac: true, _multitenancy: true);
+		$schema = $this->schemaCatalog->schemas()->find($target['schema'], _rbac: true, _multitenancy: true);
+		$object = $this->objectMapper->findInTable(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			find: new MagicIdentifierFind(identifier: $target['objectId']),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		return new TrialObject(object: $object, schema: $schema);
+	}//end readableTrialObject()
 }//end class

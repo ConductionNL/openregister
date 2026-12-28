@@ -99,11 +99,7 @@ final class ObjectTextSimilarity {
 	public function scoredRules(array $rules, float $similarity): array {
 		$scored = [];
 		foreach ($this->textRulesOf(rules: $rules) as $rule) {
-			$weight = 1.0;
-			if (is_numeric($rule['weight'] ?? null) === true) {
-				$weight = (float) $rule['weight'];
-			}
-
+			$weight = self::weightOf(rule: $rule);
 			if ($weight > 0.0) {
 				$scored[] = [
 					'field' => self::MATCHED_ON, 'method' => self::METHOD,
@@ -114,6 +110,21 @@ final class ObjectTextSimilarity {
 
 		return $scored;
 	}//end scoredRules()
+
+	/**
+	 * A rule's weight: its numeric `weight`, else 1.
+	 *
+	 * @param array<string, mixed> $rule The rule.
+	 *
+	 * @return float
+	 */
+	private static function weightOf(array $rule): float {
+		if (is_numeric($rule['weight'] ?? null) === true) {
+			return (float) $rule['weight'];
+		}
+
+		return 1.0;
+	}//end weightOf()
 
 	/**
 	 * The signatures of the attached files of each object, in two queries plus one per thousand files.
@@ -135,11 +146,7 @@ final class ObjectTextSimilarity {
 		$fileIdsByObject = $this->files->fileIdsOfObjects(uuids: $uuids);
 		$allFileIds      = self::allFileIds(fileIdsByObject: $fileIdsByObject);
 
-		$rows = [];
-		if ($allFileIds !== []) {
-			$rows = $this->signatures->findByFileIds(fileIds: $allFileIds);
-		}
-
+		$rows       = $this->signatureRows(fileIds: $allFileIds);
 		$signatures = [];
 		foreach ($uuids as $uuid) {
 			$signatures[$uuid] = self::signatureValues(fileIds: ($fileIdsByObject[$uuid] ?? []), rows: $rows);
@@ -147,6 +154,21 @@ final class ObjectTextSimilarity {
 
 		return $signatures;
 	}//end signaturesOf()
+
+	/**
+	 * The stored signatures of these files, without a query when there are none.
+	 *
+	 * @param list<int> $fileIds The file ids.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\TextSignature> The rows, by file id.
+	 */
+	private function signatureRows(array $fileIds): array {
+		if ($fileIds === []) {
+			return [];
+		}
+
+		return $this->signatures->findByFileIds(fileIds: $fileIds);
+	}//end signatureRows()
 
 	/**
 	 * Every file id of every object, as integers, in order.

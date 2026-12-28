@@ -181,15 +181,23 @@ class ConfigurationsController extends Controller {
 			return $missing;
 		}
 
+		return $this->stored(data: $data);
+	}//end create()
+
+	/**
+	 * Store the new configuration and answer 201, or answer the failure.
+	 *
+	 * @param array<string, mixed> $data The configuration data, with its title.
+	 *
+	 * @return JSONResponse The created configuration, or the refusal.
+	 */
+	private function stored(array $data): JSONResponse {
 		try {
-			return new JSONResponse(
-				data: $this->configurationMapper->createFromArray($data),
-				statusCode: 201
-			);
+			return new JSONResponse(data: $this->configurationMapper->createFromArray($data), statusCode: 201);
 		} catch (Exception $e) {
 			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
-	}//end create()
+	}//end stored()
 
 	/**
 	 * Update an existing configuration

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
@@ -60,6 +61,15 @@ use OCP\Authentication\Events\TokenInvalidatedEvent;
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class CoreListenerRegistrar {
+
+	/**
+	 * The interfaces callers outside the component type against, bound to their Core class.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
 
 	/**
 	 * Access derived from what an identity provider asserted, once per sign-in.
@@ -250,6 +260,8 @@ final class CoreListenerRegistrar {
 	/**
 	 * Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
 	 *
+	 * The listener's interface is bound here too, so only Core names the listener class.
+	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
@@ -257,6 +269,7 @@ final class CoreListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function uniqueConstraints(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 		$context->registerEventListener(ObjectCreatingEvent::class, UniqueConstraintListener::class);
 		$context->registerEventListener(ObjectUpdatingEvent::class, UniqueConstraintListener::class);
 	}//end uniqueConstraints()
@@ -273,7 +286,7 @@ final class CoreListenerRegistrar {
 	 */
 	public static function teamResources(IRegistrationContext $context): void {
 		$context->registerTeamResourceProvider(ObjectTeamResourceProvider::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 	}//end teamResources()
 
 	/**

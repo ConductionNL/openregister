@@ -58,6 +58,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob
@@ -149,9 +151,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->job = new RelatedRetentionRecalculationJob(
 			$this->createMock(ITimeFactory::class),
 			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $calculator, $retention),
+			new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()),
 			$logger,
-			$this->systemScope(),
 		);
 	}//end setUp()
 
@@ -230,8 +231,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
-		$this->objectMapper->method('findByRelationBatchInSchema')
-			->with([self::CLIENT], 8, 3, 'client', ['client'])
+		$this->objectMapper->method('findByRelationBatchIn')
+			->with(new RegisterSchemaRef(register: 3, schema: 8), new RelationBatchLookup(uuids: [self::CLIENT], fieldName: 'client', additionalFieldNames: ['client']))
 			->willReturn([$this->slim(row: $first), $this->slim(row: $second), $this->slim(row: $other)]);
 
 		$stored = [];
@@ -284,7 +285,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		);
 
 		$scopes = [];
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
 			function () use (&$scopes, $contact): array {
 				$scopes['lookup'] = (new SystemOperationContext())->isActive();
 				return [$this->slim(row: $contact)];
@@ -331,7 +332,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
-		$this->objectMapper->method('findByRelationBatchInSchema')
+		$this->objectMapper->method('findByRelationBatchIn')
 			->willReturn([$this->slim(row: $first), $this->slim(row: $second)]);
 
 		$stored = [];

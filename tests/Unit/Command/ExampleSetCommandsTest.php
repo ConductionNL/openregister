@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
 use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -157,7 +159,7 @@ class ExampleSetCommandsTest extends ExampleSetTestCase {
 	}
 
 	private function install(): CommandTester {
-		return new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer));
+		return new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer)));
 	}
 
 	public function testACompleteInstallExitsZeroAndShowsEachPasswordOnce(): void {
@@ -262,7 +264,7 @@ class ExampleSetCommandsTest extends ExampleSetTestCase {
 	}
 
 	public function testListShowsTheSetsAndWhetherTheyAreInstalled(): void {
-		$list = new CommandTester(new ExampleSetListCommand(catalogue: $this->catalogue, record: $this->record));
+		$list = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $this->catalogue, record: $this->record)));
 
 		$this->assertSame(0, $list->execute([]));
 		$this->assertStringContainsString('demo (not installed): alpha, openregister', $list->getDisplay());

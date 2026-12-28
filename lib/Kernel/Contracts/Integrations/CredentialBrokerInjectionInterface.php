@@ -52,6 +52,19 @@ interface CredentialBrokerInjectionInterface {
 	): ?string;
 
 	/**
+	 * Resolve the raw secret of an inject-only credential from one request, after the broker admitted the caller.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the asserted identities.
+	 *
+	 * @return string|null The raw secret, or null when the credential is a proxy credential.
+	 *
+	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard refuses the caller.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function resolveInjectableFor(InjectableSecretRequest $request): ?string;
+
+	/**
 	 * Replace the stored secret of an inject-only credential under the same id, after the broker admitted the caller.
 	 *
 	 * @param InjectableSecretRequest $request The credential, the calling app and the asserted identities.

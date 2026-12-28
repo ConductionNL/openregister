@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -116,18 +117,16 @@ class MagicMapperUltraFastBulkSaveGoldenTest extends TestCase {
 		];
 
 		$actual = [];
-		foreach ($scenarios as $name => [$inserts, $updates, $registerId, $schemaId]) {
+		// The legacy update list (second column) is not read; it stays so the golden keeps its scenarios.
+		foreach ($scenarios as $name => [$inserts, , $registerId, $schemaId]) {
 			foreach ([true, false] as $preUpdate) {
 				$this->trace = [];
 				$outcome = [];
 				try {
-					$result = $this->mapper()->ultraFastBulkSave(
-						$inserts,
-						$updates,
-						$registerId === null ? null : $this->register($registerId),
-						$schemaId === null ? null : $this->schema($schemaId),
-						$preUpdate
-					);
+					$group           = new MagicBulkSaveGroup(insertObjects: $inserts, needsPreUpdateState: $preUpdate);
+					$group->register = $registerId === null ? null : $this->register($registerId);
+					$group->schema   = $schemaId === null ? null : $this->schema($schemaId);
+					$result          = $this->mapper()->ultraFastBulkSaveGroup($group);
 					$outcome['result'] = $result;
 				} catch (Exception $e) {
 					$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();

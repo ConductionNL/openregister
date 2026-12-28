@@ -278,10 +278,7 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
-		$errors = (new ConfidentialityAnnotationValidator())->validate(
-			block: $annotation->value(),
-			properties: $schema->getProperties()
-		);
+		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $annotation->value(), properties: $schema->getProperties());
 		if ($errors === []) {
 			return;
 		}

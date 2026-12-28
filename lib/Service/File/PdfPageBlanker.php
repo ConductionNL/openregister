@@ -242,13 +242,9 @@ class PdfPageBlanker {
 	private function reach(PDFDoc $doc, array $from, array $into): array {
 		$queue = $from;
 		while ($queue !== []) {
-			$oid = array_pop($queue);
-			if (isset($into[$oid]) === true) {
-				continue;
-			}
-
-			$object = $doc->get_object($oid);
-			if (($object instanceof PDFObject) === false || in_array($this->type(object: $object), self::SKELETON, true) === true) {
+			$oid    = array_pop($queue);
+			$object = match (isset($into[$oid])) { true => null, false => $this->walkable(doc: $doc, oid: $oid) };
+			if ($object === null) {
 				continue;
 			}
 
@@ -258,6 +254,25 @@ class PdfPageBlanker {
 
 		return $into;
 	}//end reach()
+
+	/**
+	 * The object behind an id when the walk goes through it: a real object outside the document's skeleton.
+	 *
+	 * @param PDFDoc $doc The document.
+	 * @param int    $oid The object's id.
+	 *
+	 * @return PDFObject|null The object, or null when it is missing or part of the skeleton.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 */
+	private function walkable(PDFDoc $doc, int $oid): ?PDFObject {
+		$object = $doc->get_object($oid);
+		if (($object instanceof PDFObject) === false || in_array($this->type(object: $object), self::SKELETON, true) === true) {
+			return null;
+		}
+
+		return $object;
+	}//end walkable()
 
 	/**
 	 * The candidates nothing outside them still reaches.
