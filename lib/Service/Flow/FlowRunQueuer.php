@@ -92,12 +92,8 @@ final class FlowRunQueuer {
 		$consent = new FlowRunConsentGate(runs: $this->runs, container: $this->container, logger: $this->logger);
 		$park    = $consent->check(flowId: $flowId, trigger: $trigger, attribution: $attribution);
 
-		$run = (new FlowQueuedRow(container: $this->container))->build(
-			flowId: $flowId,
-			options: $options,
-			attribution: $attribution,
-			version: $version?->getVersion()
-		);
+		$stamp = new FlowRunStamp(attribution: $attribution, version: $version?->getVersion());
+		$run   = (new FlowQueuedRow(container: $this->container, stamp: $stamp))->build(flowId: $flowId, options: $options);
 
 		return $consent->parkIfAwaiting(run: $this->runs->insert($run), park: $park);
 	}//end queue()
