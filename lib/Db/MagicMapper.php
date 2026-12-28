@@ -1367,7 +1367,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function getMetadataColumnDefinitions(): array {
-		return MagicMetadataColumns::ALL;
+		return MagicMetadataColumns::all();
 	}//end getMetadataColumnDefinitions()
 
 	/**
@@ -1378,7 +1378,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * IF NOT EXISTS, so two requests adding the same column both succeed.
 	 *
 	 * @param string $tableName  Bare magic table name.
-	 * @param array  $definition Column definition as MagicMetadataColumns::ALL declares it.
+	 * @param array  $definition Column definition as MagicMetadataColumns::all() declares it.
 	 *
 	 * @return string The ALTER TABLE statement.
 	 *
@@ -1407,7 +1407,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The DEFAULT (and NOT NULL) tail of an ADD COLUMN statement, empty without a default.
 	 *
-	 * @param array $definition Column definition as MagicMetadataColumns::ALL declares it.
+	 * @param array $definition Column definition as MagicMetadataColumns::all() declares it.
 	 *
 	 * @return string The tail.
 	 */
@@ -3500,7 +3500,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionMetadataSelect(MagicUnionArm $arm): array {
 		$selectColumns = [];
-		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
+		foreach (array_keys(MagicMetadataColumns::all()) as $metaCol) {
 			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $metaCol) === true) {
 				$selectColumns[] = $arm->castAsText(column: $metaCol);
 				continue;

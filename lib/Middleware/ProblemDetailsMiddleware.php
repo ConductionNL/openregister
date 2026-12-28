@@ -60,39 +60,6 @@ class ProblemDetailsMiddleware extends Middleware {
 	private const API_PATH_MARKER = '/api/';
 
 	/**
-	 * The HTTP reason phrase used as `title` for each error status.
-	 *
-	 * @var array<int, string>
-	 */
-	private const TITLES = [
-		400 => 'Bad Request',
-		401 => 'Unauthorized',
-		402 => 'Payment Required',
-		403 => 'Forbidden',
-		404 => 'Not Found',
-		405 => 'Method Not Allowed',
-		406 => 'Not Acceptable',
-		408 => 'Request Timeout',
-		409 => 'Conflict',
-		410 => 'Gone',
-		412 => 'Precondition Failed',
-		413 => 'Content Too Large',
-		415 => 'Unsupported Media Type',
-		422 => 'Unprocessable Content',
-		423 => 'Locked',
-		424 => 'Failed Dependency',
-		428 => 'Precondition Required',
-		429 => 'Too Many Requests',
-		451 => 'Unavailable For Legal Reasons',
-		500 => 'Internal Server Error',
-		501 => 'Not Implemented',
-		502 => 'Bad Gateway',
-		503 => 'Service Unavailable',
-		504 => 'Gateway Timeout',
-		507 => 'Insufficient Storage',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request  The incoming request.
@@ -202,7 +169,7 @@ class ProblemDetailsMiddleware extends Middleware {
 		return $this->problems->build(
 			statement: new ProblemStatement(
 				status: $status,
-				title: (self::TITLES[$status] ?? 'Error'),
+				title: (self::titles()[$status] ?? 'Error'),
 				description: new ProblemDescription(detail: $this->detailOf(data: $data), instance: $this->instance())
 			)
 		);
@@ -248,4 +215,20 @@ class ProblemDetailsMiddleware extends Middleware {
 
 		return substr($uri, 0, $queryAt);
 	}//end instance()
+
+	/**
+	 * The HTTP reason phrase used as `title` for each error status.
+	 *
+	 * Read once per process from problem-titles.json beside this class.
+	 *
+	 * @return array<int, string> The titles by status code.
+	 */
+	private static function titles(): array {
+		static $titles = null;
+		if ($titles === null) {
+			$titles = json_decode((string) file_get_contents(__DIR__ . '/problem-titles.json'), true, 2, JSON_THROW_ON_ERROR);
+		}
+
+		return $titles;
+	}//end titles()
 }//end class

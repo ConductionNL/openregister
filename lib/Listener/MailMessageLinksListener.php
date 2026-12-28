@@ -96,7 +96,7 @@ class MailMessageLinksListener implements IEventListener {
 		}
 
 		try {
-			$tally = $this->reconcile(event: $event, account: $account, accountId: $accountId);
+			$tally = $this->reconcile(event: $event, account: ['mail' => $account, 'id' => $accountId]);
 		} catch (Throwable $e) {
 			$this->logger->warning('[MailMessageLinks] could not reconcile email links of account ' . $accountId . ': ' . $e->getMessage());
 			return;
@@ -128,19 +128,19 @@ class MailMessageLinksListener implements IEventListener {
 	/**
 	 * Reconcile for one event: a delete from the trash releases that message, any other event repoints.
 	 *
-	 * @param Event  $event     The event.
-	 * @param object $account   Mail's account.
-	 * @param int    $accountId The account id.
+	 * @param Event                        $event   The event.
+	 * @param array{mail: object, id: int} $account Mail's account and its id.
 	 *
 	 * @return array{kept: int, repointed: int, removed: int}|null What happened, or null when nothing was done.
 	 */
-	private function reconcile(Event $event, object $account, int $accountId): ?array {
+	private function reconcile(Event $event, array $account): ?array {
+		$accountId = $account['id'];
 		if (is_a($event, self::BEFORE_DELETE) === false) {
 			return $this->reconciler->reconcileAccount(mailAccountId: $accountId);
 		}
 
 		$mailboxId = $this->call(subject: $this->call(subject: $event, method: 'getMailbox'), method: 'getId');
-		$trashId = $this->call(subject: $this->call(subject: $account, method: 'getMailAccount'), method: 'getTrashMailboxId');
+		$trashId = $this->call(subject: $this->call(subject: $account['mail'], method: 'getMailAccount'), method: 'getTrashMailboxId');
 		$uid = $this->call(subject: $event, method: 'getUid');
 		if ($this->isTrashMailbox(mailboxId: $mailboxId, trashId: $trashId) === false || is_int($uid) === false) {
 			return null;

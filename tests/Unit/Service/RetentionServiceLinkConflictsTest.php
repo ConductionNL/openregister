@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
+use OCA\OpenRegister\Service\RetentionArchivalChecks;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
@@ -72,8 +73,7 @@ class RetentionServiceLinkConflictsTest extends TestCase {
 			),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class),
-			null,
-			$linkConflicts
+			new RetentionArchivalChecks(linkConflicts: $linkConflicts)
 		);
 	}//end service()
 

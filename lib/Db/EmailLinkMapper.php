@@ -123,20 +123,6 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface, Emai
 	}//end parentOf()
 
 	/**
-	 * Find email links by object UUID.
-	 *
-	 * @param string $objectUuid The object UUID.
-	 * @param int|null $limit Maximum results.
-	 * @param int|null $offset Results offset.
-	 *
-	 * @return EmailLink[] Array of email links.
-	 */
-	#[\Override]
-	public function findByObjectUuid(string $objectUuid, ?int $limit = null, ?int $offset = null): array {
-		return $this->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset));
-	}//end findByObjectUuid()
-
-	/**
 	 * One page of an object's email links, newest mail first.
 	 *
 	 * There is no tableExists() short-circuit: Doctrine's schema cache can lag
@@ -149,7 +135,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface, Emai
 	 *
 	 * @return EmailLink[] Array of email links.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByObjectUuid(), no capability of its own
+	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
 	#[\Override]
 	public function findByObject(string $objectUuid, ListQuery $query): array {

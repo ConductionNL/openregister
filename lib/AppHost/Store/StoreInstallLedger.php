@@ -94,7 +94,8 @@ class StoreInstallLedger {
 			return;
 		}
 
-		$ledger = self::withInstall(ledger: $this->installedIn(appId: $appId), slug: $slug, target: $target);
+		$choice = new StoreInstallChoice(slug: $slug, target: $target);
+		$ledger = self::withInstall(ledger: $this->installedIn(appId: $appId), choice: $choice);
 		$this->write(appId: $appId, ledger: $ledger);
 	}//end record()
 
@@ -118,21 +119,20 @@ class StoreInstallLedger {
 	 * The ledger with one more install, the item moved to the end and both caps applied.
 	 *
 	 * @param array<string, array<int, string>> $ledger The current ledger.
-	 * @param string                            $slug   The installed item's slug.
-	 * @param string                            $target The target it went into, '' for none.
+	 * @param StoreInstallChoice                $choice The installed item's slug and the target it went into.
 	 *
 	 * @return array<string, array<int, string>>
 	 */
-	private static function withInstall(array $ledger, string $slug, string $target): array {
-		$targets = ($ledger[$slug] ?? []);
-		unset($ledger[$slug]);
+	private static function withInstall(array $ledger, StoreInstallChoice $choice): array {
+		$targets = ($ledger[$choice->slug] ?? []);
+		unset($ledger[$choice->slug]);
 
-		if (in_array($target, $targets, true) === false) {
-			$targets[] = $target;
+		if (in_array($choice->target, $targets, true) === false) {
+			$targets[] = $choice->target;
 		}
 
 		// The item moves to the end, so the caps below drop the least recent first.
-		$ledger[$slug] = array_slice($targets, -self::MAX_TARGETS);
+		$ledger[$choice->slug] = array_slice($targets, -self::MAX_TARGETS);
 
 		return array_slice($ledger, -self::MAX_ITEMS, null, true);
 	}//end withInstall()

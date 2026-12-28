@@ -67,9 +67,9 @@ class FlowHopDispatch {
 		$context = $hop->pass->context;
 		$this->services->runContext?->push(
 			frame: new FlowRunFrame(
-				runUuid: ($context[FlowRunContext::CONTEXT_RUN] ?? null),
+				runUuid: ($context[FlowRunContextInterface::CONTEXT_RUN] ?? null),
 				nodeId: $hop->name(),
-				sequence: ((int)($context[FlowRunContext::CONTEXT_BASE] ?? 0) + count($hop->pass->log))
+				sequence: ((int)($context[FlowRunContextInterface::CONTEXT_BASE] ?? 0) + count($hop->pass->log))
 			)
 		);
 	}//end enterHop()
