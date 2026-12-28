@@ -107,6 +107,8 @@ class NameListTest extends TestCase {
 			'filecache columns'           => ['Files/Db/filecache-columns.json', 'fc.fileid'],
 			'common facet fields'         => ['Db/SchemaMapper/common-facet-fields.json', 'status'],
 			'JSON Schema keywords'        => ['Mcp/BuiltIn/json-schema-keywords.json', 'type'],
+			'error message keywords'      => ['Service/Schemas/error-message-keywords.json', 'required'],
+			'MDTO sequence'               => ['Service/Edepot/mdto-sequence.json', 'identificatie'],
 		];
 	}
 
