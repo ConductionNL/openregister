@@ -2,9 +2,9 @@
  "rows": [
   {
    "measured": "2026-12-28",
-   "open_changes": 310,
+   "open_changes": 313,
    "apps_total": 20,
-   "apps_green": 12,
+   "apps_green": 17,
    "perf_open": 7,
    "perf_done": 1076,
    "unit_line_coverage_avg": 99.3,
