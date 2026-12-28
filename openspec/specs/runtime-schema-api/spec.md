@@ -29,6 +29,7 @@ the same PHP worker — MUST observe the new schema in
   follow-up `GET /api/schemas/{newId}` in the same worker returns the
   freshly-persisted schema, whose lifecycle block the engine reads when
   it is used
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt
 
 #### Scenario: Create schema without declarative metadata
 - **WHEN** a client POSTs a schema body containing no `x-openregister-*`
@@ -53,6 +54,7 @@ block without any engine reload.
 - **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
   has been called, and the next read of the schema in the same worker
   returns the new aggregation block
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema
 
 #### Scenario: PUT replaces lifecycle block
 - **WHEN** a client PUTs a schema whose `x-openregister-lifecycle` block
@@ -60,6 +62,7 @@ block without any engine reload.
 - **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
   has been called, and the next read of the schema in the same worker
   returns the new lifecycle block
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema
 
 ### Requirement: Runtime schema deletion is guarded by object count
 
@@ -146,6 +149,7 @@ deliberate `?force=true` request can orphan data.
 - **AND** the objects are orphaned and the magic table is left in place
   (unchanged legacy behaviour)
 - **AND** the action is logged at WARNING level with the actor's user id, the schema id and slug, and the orphan count
+- @e2e exclude a forced delete with orphaned objects, no screen of its own in OpenRegister; asserted by phpunit:Controller\SchemasDestroySafetyTest::testDestroyWithForceTrueDeletesAndInvalidatesCache
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
