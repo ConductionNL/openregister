@@ -48,20 +48,6 @@ final class AggregateReportPeriods {
 	public const DEFAULT_BUCKETS = 12;
 
 	/**
-	 * The step of one bucket per gap; a gap not listed steps one day.
-	 *
-	 * @var array<string, string>
-	 */
-	private const GAP_STEPS = [
-		'minute' => '1 minute',
-		'hour' => '1 hour',
-		'week' => '7 days',
-		'month' => '1 month',
-		'quarter' => '3 months',
-		'year' => '1 year',
-	];
-
-	/**
 	 * The range a time series covers when the caller sent none: the bucket
 	 * holding `$now` and the eleven before it, `to` being the start of the
 	 * next bucket (exclusive, as the runner reads it).
@@ -466,7 +452,15 @@ final class AggregateReportPeriods {
 	 * @return DateTimeImmutable
 	 */
 	private static function step(DateTimeImmutable $start, string $gap, int $direction): DateTimeImmutable {
-		$amount = (self::GAP_STEPS[$gap] ?? '1 day');
+		$amount = match ($gap) {
+			'minute' => '1 minute',
+			'hour' => '1 hour',
+			'week' => '7 days',
+			'month' => '1 month',
+			'quarter' => '3 months',
+			'year' => '1 year',
+			default => '1 day',
+		};
 
 		$sign = '+';
 		if ($direction < 0) {

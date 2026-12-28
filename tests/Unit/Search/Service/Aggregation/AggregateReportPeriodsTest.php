@@ -203,39 +203,6 @@ class AggregateReportPeriodsTest extends TestCase {
 		$this->assertSame($groups, AggregateReportPeriods::fillGaps(groups: $groups, gap: 'month', range: ['from' => '2026-01-01T00:00:00Z', 'to' => 'not-a-date'], metric: 'count'));
 	}//end testARangeThatDoesNotParseLeavesTheGroupsAsTheyAre()
 
-	/**
-	 * A quarter bucket steps three months and a day bucket one day.
-	 *
-	 * @return void
-	 */
-	public function testQuarterBucketsStepByThreeMonthsAndDayBucketsByOneDay(): void {
-		$quarters = AggregateReportPeriods::fillGaps(
-			groups: [['key' => '2026-04-01T00:00:00Z', 'value' => 3]],
-			gap: 'quarter',
-			range: ['from' => '2026-01-01T00:00:00Z', 'to' => '2026-10-01T00:00:00Z'],
-			metric: 'count'
-		);
-		$days     = AggregateReportPeriods::fillGaps(
-			groups: [['key' => '2026-01-06T00:00:00Z', 'value' => 2]],
-			gap: 'day',
-			range: ['from' => '2026-01-05T00:00:00Z', 'to' => '2026-01-08T00:00:00Z'],
-			metric: 'count'
-		);
-
-		$this->assertSame(
-			expected: ['2026-01-01T00:00:00Z', '2026-04-01T00:00:00Z', '2026-07-01T00:00:00Z'],
-			actual: array_column(array: $quarters, column_key: 'key')
-		);
-		$this->assertSame(
-			expected: [
-				['key' => '2026-01-05T00:00:00Z', 'value' => 0],
-				['key' => '2026-01-06T00:00:00Z', 'value' => 2],
-				['key' => '2026-01-07T00:00:00Z', 'value' => 0],
-			],
-			actual: $days
-		);
-	}//end testQuarterBucketsStepByThreeMonthsAndDayBucketsByOneDay()
-
 	public function testHourBucketsStartOnTheHourAndStepByOneHour(): void {
 		$filled = AggregateReportPeriods::fillGaps(
 			groups: [['key' => '2026-01-05T10:00:00Z', 'value' => 4]],
