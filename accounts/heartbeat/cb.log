@@ -581,3 +581,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:04:12Z cb-8 end ConductionNL/stackiq#3462 reviewed and approved 10 PRs (thematiq#4036, learniq#3828, learniq#3938, thematiq#4005, humaniq#1986, dossiq#10862, dossiq#10860, dossiq#10858, stackiq#3470, shillinq#4908); review queue empty; stackiq#3462 progress comment posted
 - 2026-12-28T18:04:12Z cb-8 run-end 37m reason:other: review queue emptied, too little time left for a new slice stories:ConductionNL/stackiq#3462
+- 2026-12-28T18:08:21Z cb-3 run-end 55m reason:story-done-next-taken stories:ConductionNL/hermiq#2902,ConductionNL/openregister#20800,ConductionNL/pipelinq#6287
+2026-12-28T18:08:21Z cb-3 end ConductionNL/hermiq#2902 verifier class and tests pushed, wiring next
