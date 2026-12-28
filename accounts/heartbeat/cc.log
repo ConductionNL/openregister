@@ -698,21 +698,14 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
 2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
-2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
-- 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
 - 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
 - 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
 2026-12-28T08:01:17Z cc-7 end ConductionNL/buildiq#2746 three slices: #2798 ExportsController, #2799 DecisionTableEvaluator, #2800 CopilotPlanValidator off the phpmd baseline
 - 2026-12-28T08:01:17Z cc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#19028,ConductionNL/buildiq#2746,ConductionNL/hydra#971
-2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
-- 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
-- 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
 2026-12-28T07:48:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:58:53Z cc-3 run-end 14m reason:other: tool slowness, one slice pushed stories:ConductionNL/portaliq#5242
 2026-12-28T08:01:51Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:09:58Z cc-2 end ConductionNL/shillinq#4734 PR shillinq#4916 open; learniq#3614 slices PRs 3916,3918,3919,3920
 - 2026-12-28T08:09:58Z cc-2 run-end 23m reason:other: context growing after priority PRs (waiting on queued checks), one story built, four coverage slices opened; review queue empty stories:ConductionNL/shillinq#4734,ConductionNL/learniq#3614
 2026-12-28T08:06:01Z cc-8 end ConductionNL/launchpad#5015 PR launchpad#5017: the Sendent brand tile's S renders white (SVG filter), seed test asserts every brand tile icon paints only white, OpenSpec change app-tiles-white-glyphs
@@ -725,7 +718,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T08:18:16Z cc-1 end ConductionNL/shillinq#4705 PR shillinq#4912 (levy posting books a journal entry); ConductionNL/openregister#20171 PR openregister#20177 (orphan probes read the object index); reviewed openregister#20106 #20147 #20148 #20149 #20170, thematiq#3830, hermiq#2927 (all approved)
 - 2026-12-28T08:18:16Z cc-1 run-end 38m reason:other: review queue and ready stories I could claim ran out in the last minutes; two stories built, 7 reviews posted stories:ConductionNL/shillinq#4705,ConductionNL/openregister#20171
 - 2026-12-28T08:16:21Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:16:11Z cc-4 run-end 15m reason:other: no priority PR or ready story left that a sibling had not claimed; two integriq psalm slices opened stories:ConductionNL/integriq#5609
 2026-12-28T08:16:11Z cc-4 end ConductionNL/integriq#5609 two psalm slices (#5680, #5681)
 2026-12-28T08:21:46Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -733,13 +725,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T08:34:46Z cc-4 end ConductionNL/buildiq#2746 three phpmd coupling slices (#2804, #2809, #2812)
 - 2026-12-28T08:34:46Z cc-4 run-end 33m reason:other: reviews all claimed by siblings on every attempt; five slices opened stories:ConductionNL/integriq#5609,ConductionNL/buildiq#2746
 - 2026-12-28T08:40:28Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:44:09Z cc-6 end ConductionNL/buildiq#2746 five StaticAccess/LongClassName slices as PRs #2805 #2806 #2808 #2810 #2811 into feature/refactoring
 - 2026-12-28T08:44:09Z cc-6 run-end 28m reason:other: queue held by other workers, remaining stories need a stack or a large refactor stories:ConductionNL/buildiq#2746,ConductionNL/portaliq#5242
 - 2026-12-28T08:52:32Z cc-1 end ConductionNL/planninq#1874 PR #1875 fixes copyright headers; launchpad#5020 four slice PRs #5031-#5034
 - 2026-12-28T08:52:32Z cc-1 run-end 20m reason:other: ladder steps used, priority and review items all held by other workers; slices pushed stories:ConductionNL/planninq#1874,ConductionNL/launchpad#5020
 2026-12-28T08:54:39Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:13:43Z cc-3 end ConductionNL/filinq#3359,ConductionNL/buildiq#2746 slices: filinq#3360 (gate-122 SigningTurn), buildiq#2814 and #2815 (AutomationsController coupling entry removed)
 - 2026-12-28T09:13:43Z cc-3 run-end 24m reason:other: review queue and cleanup slices all claimed by siblings, three PRs opened stories:ConductionNL/filinq#3359,ConductionNL/buildiq#2746
 - 2026-12-28T08:55:18Z cc-1 end ConductionNL/keepiq#2623 resolved conflict, posted FIXED
@@ -765,7 +755,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T09:56:06Z cc-2 end ConductionNL/launchpad#5020 slice PR #5048 (ProviderUrlReading 5 to 4 params); reviewed dossiq#10569 and integriq#5684 (approved)
 - 2026-12-28T09:56:06Z cc-2 run-end 40m reason:other: time used; priority PRs all held by sibling reviewers stories:ConductionNL/launchpad#5020,ConductionNL/integriq#5687
 2026-12-28T10:07:51Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:06:06Z cc-8 end reviews: APPROVE humaniq#1981, learniq#3922, stackiq#3471, integriq#5679, larpinq#1612, launchpad#5019, filinq#3364; priority PRs all held by other reviewers; story and slice claims (integriq#5687, launchpad#5020, filinq#3359, launchpad constructor slices, versioniq ValidationResult) were held by other workers
 - 2026-12-28T10:06:06Z cc-8 run-end 39m reason:other: review queue emptied (7 approvals); every free story and slice was held by another worker stories:none
 2026-12-28T10:03:33Z cc-7 end ConductionNL/openregister#17111 L1 built: PR #20311 (RDF formats, negotiation, quads from JSON-LD, writers, 65 tests); reviews: hermiq#2935 APPROVE, openregister#20310 APPROVE
@@ -774,7 +763,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T10:10:46Z cc-3 run-end 28m reason:other: review queue fully claimed by siblings; priority PRs already approved or owned by other accounts; shillinq#4304 claim lock lost the race 4 times; no unclaimed class or slice left in learniq coverage stories:ConductionNL/filinq#3359,ConductionNL/launchpad#5020
 2026-12-28T10:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T10:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:29:43Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T10:41:13Z cc-5 end ConductionNL/learniq#3614,planninq#1741,larpinq#1453,keepiq#2458 coverage slices: 8 PRs into feature/test-coverage (learniq #3924 #3926 #3927, planninq #1879, larpinq #1622 #1623 #1624, keepiq #2796 #2797)
 - 2026-12-28T10:41:13Z cc-5 run-end 35m reason:other: out of unclaimed free work at the top of the ladder; coverage slices done stories:ConductionNL/learniq#3614,ConductionNL/planninq#1741,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
@@ -787,7 +775,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T10:53:58Z cc-3 start
 2026-12-28T10:53:58Z cc-3 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:01:20Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:08:15Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:12:46Z cc-5 run-end 8m reason:other: priority and review queue held by other workers, own PRs all approved or awaiting a reviewer, no story started stories:none
 2026-12-28T11:16:28Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -807,7 +794,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T12:04:51Z cc-3 end ConductionNL/learniq#3614 slice PR learniq#3950
 - 2026-12-28T12:04:51Z cc-3 run-end 25m reason:other: review queue empty, priority PRs held by siblings; one coverage slice done stories:ConductionNL/learniq#3614
 2026-12-28T12:15:17Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:17:07Z cc-8 end ConductionNL/learniq#3614 reviewed and approved decidiq#3498, planninq#1882, keepiq#2802, openregister#20438, portaliq#5753, buildiq#2818, planninq#1883; opened learniq#3949 (ProvidesProctoring test slice)
 - 2026-12-28T12:17:07Z cc-8 run-end 44m reason:other: review queue drained by siblings, cleanup slices locked stories:ConductionNL/learniq#3614,ConductionNL/versioniq#1207
 2026-12-28T12:21:37Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -816,11 +802,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T12:30:01Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:36:48Z cc-5 note state-branch fetch depth 50 diverged from remote (remote moved >50 commits); reset to remote, re-fetched at depth 100
 2026-12-28T12:40:59Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:48:15Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:40:59Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:43:47Z cc-5 end ConductionNL/keepiq#2458 slice RotationRaise test up as keepiq#2815
 - 2026-12-28T12:43:47Z cc-5 run-end 35m reason:other: review queue empty, learniq/keepiq slice claims initially failed on a stale shallow state clone (depth 50 diverged), fixed mid-run; one slice PR opened stories:ConductionNL/keepiq#2458
 2026-12-28T12:54:07Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -857,9 +839,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T14:07:56Z cc-8 end reviews: approved keepiq#2817, planninq#1904, planninq#1892, planninq#1896, hermiq#2953
 - 2026-12-28T14:07:56Z cc-8 run-end 39m reason:other: review queue empty, coverage slices locked by siblings, stackiq#3432 waits on nextcloud-vue#3744 stories:ConductionNL/learniq#3964,ConductionNL/shillinq#4839,ConductionNL/portaliq#5339,ConductionNL/launchpad#5054
 - 2026-12-28T14:11:25Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:16:23Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:19:05Z cc-6 run-end 25m reason:other: review queue empty, my account's PRs all waiting on other reviewers, assigned story openregister#20294 already built in PR #20342 and its review held by another worker; no build done stories:ConductionNL/openregister#20294
 - 2026-12-28T14:21:23Z cc-5 end ConductionNL/decidiq#3500 approved (test-only fix for the test-coverage promotion); openregister#20294 moved to in-review
 - 2026-12-28T14:21:23Z cc-5 run-end 20m reason:other: reviewed decidiq#3500; queue otherwise empty, learniq classes and timetabling scenarios already covered, no cheap slice found; stories:decidiq#3497,openregister#20294
@@ -869,9 +849,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T14:25:38Z cc-3 run-end 33m reason:other: review queue was claimed by siblings or empty; no further buildable item found in the time left stories:ConductionNL/keepiq#2458,ConductionNL/stackiq#3432
 2026-12-28T14:29:35Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:41:24Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:55:29Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:53:30Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T14:59:39Z cc-1 end ConductionNL/learniq#3614 slice ImportDecision test, PR 3972
 - 2026-12-28T14:59:39Z cc-1 run-end 18m reason:other: slice claims lost races repeatedly, one coverage slice done stories:ConductionNL/learniq#3614
@@ -888,7 +866,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T15:16:10Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:35:33Z cc-6 end ConductionNL/thematiq#4026 PR thematiq#4032 open; integriq#5608 slice DirectorySnapshot built locally, push blocked by auto mode
 - 2026-12-28T15:35:33Z cc-6 run-end 30m reason:other: auto mode blocked the push of the integriq slice stories:ConductionNL/thematiq#4026,ConductionNL/integriq#5608
-- 2026-12-28T15:23:08Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:29:08Z cc-2 end ConductionNL/learniq#3614 slices report-card and timetable-online-lesson-link as PRs #3974 and #3975; reviewed and approved dossiq#10868 and filinq#3381
 - 2026-12-28T15:29:08Z cc-2 run-end 37m reason:other: priority PRs and open reviews all claimed by siblings, spec slices held by siblings stories:ConductionNL/learniq#3614
 - 2026-12-28T15:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -901,7 +878,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T16:01:33Z cc-7 run-end 39m reason:other: 45-minute budget nearly used, rest goes to wrap-up stories:ConductionNL/decidiq#3497,ConductionNL/.github#1304,ConductionNL/.github#1188,ConductionNL/learniq#3614
 2026-12-28T16:01:13Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:10:02Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:16:02Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:23:33Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:26:28Z cc-2 end reviews: openregister#18926 CHANGES, launchpad#4920 APPROVE, openregister#19192 CHANGES, workspace-demo#429 APPROVE, portaliq#5725 APPROVE, humaniq#1945 APPROVE
@@ -929,9 +905,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T17:31:30Z cc-5 end ConductionNL/pipelinq#6323 no PR: BlastService saveObject UnusedReturnValue not fixable by making it void (callers use the result), slice released
 - 2026-12-28T17:31:30Z cc-5 run-end 45m reason:other: all review claims lost to siblings or promotion PRs red, siblings hold the phpmd and psalm slices; no PR opened stories:ConductionNL/pipelinq#6323
 2026-12-28T17:41:15Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:48:28Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:00:13Z cc-1 end ConductionNL/pipelinq#6323 PR 6406 (BlastService psalm entry); ConductionNL/integriq#5608 PRs 5747, 5749 (phpmd StaticAccess slices); 5748 closed as wrong
 - 2026-12-28T18:00:13Z cc-1 run-end 33m reason:other: every priority PR and queued review was held by sibling workers; spent the rest on refactoring slices, 2 min short of budget end stories:ConductionNL/pipelinq#6323,ConductionNL/integriq#5608
 - 2026-12-28T18:00:55Z cc-2 end ConductionNL/opencatalogi#4037 three refactor slices: PRs #4095, #4096, #4097 into feature/refactoring
@@ -939,7 +913,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T18:02:35Z cc-7 end ConductionNL/learniq#3614 coverage slices #3990 #3991 #3993 #3994; .github#1188 closed (manual diff run proven, filinq run 52328032343); accepted dossiq#10864; reviewed openregister#20809, launchpad#5076, dossiq#10886 (APPROVE); decidiq#3497 fixes #3500 #3503 approved, wait for merge round
 - 2026-12-28T18:02:35Z cc-7 run-end 40m reason:other: review queue empty and run nearly used after four coverage slices stories:ConductionNL/learniq#3614,ConductionNL/.github#1188,ConductionNL/decidiq#3497
 2026-12-28T18:02:32Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:06:07Z cc-8 end ConductionNL/.github#1182 tables#3468: Playwright spec for the Files sidebar Rows tab plus row-links spec fix, both live-green (1eb6122); #3469 insight note started; reviews: FIXED pipelinq#6404, APPROVE shillinq#4944
 - 2026-12-28T18:06:07Z cc-8 run-end 36m reason:other: review queue empty; continued claimed story .github#1182, merge for #3469 branch needs a full clone of the fork stories:ConductionNL/.github#1182,ConductionNL/pipelinq#6404,ConductionNL/shillinq#4944
 2026-12-28T18:09:43Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:19:03Z cc-3 start (state clone re-made: the first one fell 2000 commits behind and could not push)
+- 2026-12-28T18:21:45Z cc-3 run-end 47m reason:other: review queue emptied (3 approvals: openregister#20812, #20811, stackiq#3495), then a learniq coverage slice; the first state clone could not push, remade it stories:ConductionNL/learniq#3614
