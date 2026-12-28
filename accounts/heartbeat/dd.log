@@ -2000,3 +2000,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:46:38Z dd-1 end ConductionNL/openregister#19377 resolved slice-2 conflicts on #19698, #19641, #19593; reviewed #19900, #19902, #19921, #19922, #19925, #19273 (all APPROVE); planned CredentialBrokerService coupling split on #16983
 - 2026-12-28T05:46:38Z dd-1 run-end 34m reason:other: review queue empty, remaining slices too large for the time left stories:ConductionNL/openregister#19377,ConductionNL/openregister#16983,ConductionNL/openregister#17037
+- 2026-12-28T05:48:59Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
