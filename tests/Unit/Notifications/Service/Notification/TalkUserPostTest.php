@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -44,11 +46,9 @@ final class ParticipantNotFoundException extends RuntimeException {
 final class RoomNotFoundException extends RuntimeException {
 }
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkMessage
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkSendException
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
 final class TalkUserPostTest extends TestCase {
 
 	private function post(): TalkUserPost {

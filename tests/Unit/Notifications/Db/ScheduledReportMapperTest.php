@@ -25,12 +25,12 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\ScheduledReportMapper
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReportMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
 final class ScheduledReportMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
