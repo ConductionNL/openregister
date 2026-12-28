@@ -327,7 +327,12 @@ final class ConfigurationServiceFactories {
 		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
 		$logger       = $container->get('Psr\Log\LoggerInterface');
 
-		return (new GitHubHandlerFactory(client: $client, appConfig: $appConfig, config: $config, logger: $logger))->build(
+		$factory = new GitHubHandlerFactory(
+			transport: new GitHubTransport(client: $client, logger: $logger),
+			settings: new GitHubSettingsStores(appConfig: $appConfig, config: $config)
+		);
+
+		return $factory->build(
 			cacheFactory: $cacheFactory,
 			attributionFormatter: $attribution
 		);

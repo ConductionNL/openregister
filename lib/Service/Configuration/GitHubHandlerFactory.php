@@ -21,11 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCP\Http\Client\IClient;
-use OCP\IAppConfig;
 use OCP\ICacheFactory;
-use OCP\IConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * Builds a GitHubHandler from the Nextcloud services its parts need.
@@ -37,20 +33,16 @@ final class GitHubHandlerFactory
 	/**
 	 * The services every part of the handler reaches GitHub and its settings through.
 	 *
-	 * @param IClient         $client    HTTP client.
-	 * @param IAppConfig      $appConfig App configuration.
-	 * @param IConfig         $config    User configuration.
-	 * @param LoggerInterface $logger    Logger.
+	 * @param GitHubTransport      $transport The HTTP client and the logger.
+	 * @param GitHubSettingsStores $settings  The app and the user configuration.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	public function __construct(
-		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
-		private readonly IConfig $config,
-		private readonly LoggerInterface $logger,
+		private readonly GitHubTransport $transport,
+		private readonly GitHubSettingsStores $settings,
 	) {
 	}//end __construct()
 
@@ -65,15 +57,16 @@ final class GitHubHandlerFactory
 	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	public function build(ICacheFactory $cacheFactory, AttributionFormatter $attributionFormatter): GitHubHandler {
-		$client = $this->client;
-		$logger = $this->logger;
-		$tokens = new GitHubTokens(client: $client, appConfig: $this->appConfig, config: $this->config, logger: $logger);
+		$client    = $this->transport->client;
+		$logger    = $this->transport->logger;
+		$appConfig = $this->settings->appConfig;
+		$tokens    = new GitHubTokens(client: $client, appConfig: $appConfig, config: $this->settings->config, logger: $logger);
 
 		return new GitHubHandler(
 			reader: new GitHubRepositoryReader(client: $client, tokens: $tokens, cacheFactory: $cacheFactory, logger: $logger),
 			publisher: new GitHubPublisher(client: $client, tokens: $tokens, logger: $logger),
 			tokens: $tokens,
-			issueReader: new GitHubIssueReader(client: $client, appConfig: $this->appConfig),
+			issueReader: new GitHubIssueReader(client: $client, appConfig: $appConfig),
 			issueCreator: new GitHubIssueCreator(
 				client: $client,
 				tokens: $tokens,

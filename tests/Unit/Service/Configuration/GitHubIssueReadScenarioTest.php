@@ -21,6 +21,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubSettingsStores;
+use OCA\OpenRegister\Service\Configuration\GitHubTransport;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -97,12 +99,7 @@ class GitHubIssueReadScenarioTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = (new GitHubHandlerFactory(
-			client: $client,
-			appConfig: $appConfig,
-			config: $this->createMock(IConfig::class),
-			logger: $this->createMock(LoggerInterface::class)
-		))->build(
+		$handler = (new GitHubHandlerFactory(transport: new GitHubTransport(client: $client, logger: $this->createMock(LoggerInterface::class)), settings: new GitHubSettingsStores(appConfig: $appConfig, config: $this->createMock(IConfig::class))))->build(
 			cacheFactory: $cacheFactory,
 			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);

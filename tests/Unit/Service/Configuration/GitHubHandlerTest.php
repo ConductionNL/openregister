@@ -18,6 +18,8 @@ use Exception;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubSettingsStores;
+use OCA\OpenRegister\Service\Configuration\GitHubTransport;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -75,12 +77,7 @@ class GitHubHandlerTest extends TestCase {
 			->with('openregister_github_configs')
 			->willReturn($this->cache);
 
-		$this->handler = (new GitHubHandlerFactory(
-			client: $this->client,
-			appConfig: $this->appConfig,
-			config: $this->config,
-			logger: $this->logger,
-		))->build(
+		$this->handler = (new GitHubHandlerFactory(transport: new GitHubTransport(client: $this->client, logger: $this->logger,), settings: new GitHubSettingsStores(appConfig: $this->appConfig, config: $this->config)))->build(
 			cacheFactory: $cacheFactory,
 			attributionFormatter: $this->attributionFormatter
 		);

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubConfigDetails;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubSettingsStores;
+use OCA\OpenRegister\Service\Configuration\GitHubTransport;
 use OCA\OpenRegister\Service\Configuration\GitHubPublisher;
 use OCA\OpenRegister\Service\Configuration\GitHubRepositoryReader;
 use OCA\OpenRegister\Service\Configuration\GitHubTokens;
@@ -196,12 +198,7 @@ class GitHubHandlerPartsTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = (new GitHubHandlerFactory(
-			client: $this->createMock(IClient::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			config: $config,
-			logger: $this->createMock(LoggerInterface::class)
-		))->build(
+		$handler = (new GitHubHandlerFactory(transport: new GitHubTransport(client: $this->createMock(IClient::class), logger: $this->createMock(LoggerInterface::class)), settings: new GitHubSettingsStores(appConfig: $this->createMock(IAppConfig::class), config: $config)))->build(
 			cacheFactory: $cacheFactory,
 			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);

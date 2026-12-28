@@ -30,6 +30,8 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubSettingsStores;
+use OCA\OpenRegister\Service\Configuration\GitHubTransport;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -170,12 +172,7 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = (new GitHubHandlerFactory(
-			client: $client,
-			appConfig: $this->appConfig(token: $appToken),
-			config: $this->config(token: $userToken),
-			logger: $this->logger()
-		))->build(
+		$handler = (new GitHubHandlerFactory(transport: new GitHubTransport(client: $client, logger: $this->logger()), settings: new GitHubSettingsStores(appConfig: $this->appConfig(token: $appToken), config: $this->config(token: $userToken))))->build(
 			cacheFactory: $this->cacheFactory(),
 			attributionFormatter: $this->attribution()
 		);
