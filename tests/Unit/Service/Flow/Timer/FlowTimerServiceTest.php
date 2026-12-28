@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest;
 use OCA\OpenRegister\Service\Flow\Timer\TimerSuspension;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects;
+use OCA\OpenRegister\Service\Flow\Timer\LifecycleTimerOutcome;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
@@ -136,6 +137,13 @@ class FlowTimerServiceTest extends TestCase {
 	 * @var array<int, FlowTimerFiredEvent>
 	 */
 	private array $dispatched = [];
+
+	/**
+	 * Applies lifecycle timers' transitions to their objects; null leaves object subjects advisory.
+	 *
+	 * @var LifecycleTimerOutcome|null
+	 */
+	private ?LifecycleTimerOutcome $objectOutcome = null;
 
 	/**
 	 * Run after each dispatched event, to let a test act as a concurrent pass.
@@ -257,7 +265,7 @@ class FlowTimerServiceTest extends TestCase {
 
 		return new FlowTimerService(
 			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(IDBConnection::class)),
-			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->taskService, dispatcher: $dispatcher),
+			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->taskService, dispatcher: $dispatcher, objects: $this->objectOutcome),
 			arithmetic: new FlowTimerArithmetic(
 				calendars: $this->calendars,
 				calculator: $this->calculator,
@@ -975,6 +983,45 @@ class FlowTimerServiceTest extends TestCase {
 			self::assertStringStartsWith('flow-timer:', $pair[1], 'the audit names the timer as actor');
 		}
 	}//end testTheFourExpiryOutcomesAreAppliedAsDistinctNamedTaskActions()
+
+	/**
+	 * A lifecycle timer on an object fires once its date passes and moves the object
+	 * through its transition; before the date the sweep leaves it alone.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testAnExpiredLifecycleTimerMovesItsObjectAndNotATask(): void {
+		$this->objectOutcome = $this->createMock(LifecycleTimerOutcome::class);
+		$this->objectOutcome->method('appliesTo')->willReturn(true);
+		$this->service = $this->buildService();
+		$start = $this->at('2026-09-01 09:00');
+
+		$this->service->arm(
+			config: $this->config([
+				'subjectType' => 'object',
+				'subjectUuid' => 'round-1',
+				'purpose' => 'expiry',
+				'legalEffect' => 'none',
+				'onExpiry' => 'transition:close-booking',
+				'ladder' => null,
+				'sla' => ['value' => 14, 'unit' => 'calendarDays'],
+			]),
+			act: FlowTimerAct::lifecycle(now: $start)
+		);
+
+		self::assertSame([], $this->store->timerMapper()->findDueExpiries(now: $start->modify('+13 days'), limit: 10), 'a date in the future leaves the object alone');
+
+		$this->taskService->expects(self::never())->method('applyTimerOutcome');
+		$this->objectOutcome->expects(self::once())
+			->method('apply')
+			->with(self::callback(static fn (FlowTimer $timer): bool => $timer->getSubjectUuid() === 'round-1'
+				&& $timer->getOnExpiry() === 'transition:close-booking'))
+			->willReturn(true);
+
+		$due = $this->store->timerMapper()->findDueExpiries(now: $start->modify('+15 days'), limit: 10);
+		self::assertCount(1, $due);
+		self::assertTrue($this->service->fireExpiry(timer: $due[0], now: $start->modify('+15 days')));
+	}//end testAnExpiredLifecycleTimerMovesItsObjectAndNotATask()
 
 	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#passing-the-due-date-does-not-close-the-work

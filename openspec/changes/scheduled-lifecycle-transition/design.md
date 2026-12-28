@@ -36,14 +36,17 @@ the save, so a save never moves the object twice in one request.
 ## D-3 Firing
 
 `FlowTimerService::applyOutcome()` today returns early for any subject type other than
-`task`. For subject type `object` and an outcome `transition:<name>` it calls
-`TransitionEngine` on the system path with `SystemApproval`, so the transition's guards,
-`actions[]` and notifications run (REQ-TAS-002). A refused guard is recorded on the timer's
-ledger as the outcome and the object stays where it is; it is not retried.
+`task`. For subject type `object` and an outcome `transition:<name>` it hands the timer to
+`LifecycleTimerOutcome`, which calls `TransitionEngine::transitionAsSystem()` naming
+`openregister`, so the transition's guards, `actions[]` and notifications run (REQ-TAS-002).
+The engine is looked up from the container when a timer fires, because the engine reaches
+the flow nodes, which reach the timer service.
 
-Before it moves the object, the firing re-reads the object: if it is no longer in a `from`
-state, or the date moved into the future, the timer is cancelled instead (a save that raced
-the sweep wins).
+The engine itself refuses a transition whose `from` states no longer hold the object's value,
+so a save that moved the object first wins. A refusal (that, or a guard that does not hold)
+is logged with the timer, the object and the reason, and the object stays where it is; the
+timer stays fired and is not retried. The reconciler (D-2) cancels the timer on that save in
+the normal case, so the refusal is only the race.
 
 ## D-4 The legal-effect rule
 

@@ -1371,7 +1371,8 @@ class FlowTimerService implements FlowTimerControlInterface {
 	}//end cancelOne()
 
 	/**
-	 * Apply a fired expiry timer's outcome to a task subject.
+	 * Apply a fired expiry timer's outcome to its subject: a lifecycle timer's transition to its
+	 * object, or the outcome to a task subject.
 	 *
 	 * An enforcing timer applies its own validated `onExpiry`. A
 	 * non-enforcing expiry timer falls back to the SUBJECT TASK's declared
@@ -1386,6 +1387,11 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-non-enforcing-expiry-timer-falls-back-to-the-tasks-declared-behaviour
 	 */
 	private function applyOutcome(FlowTimer $timer): void {
+		if ($this->subjects->objects !== null && $this->subjects->objects->appliesTo(timer: $timer) === true) {
+			$this->subjects->objects->apply(timer: $timer);
+			return;
+		}
+
 		if ($timer->getSubjectType() !== 'task') {
 			return;
 		}

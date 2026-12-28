@@ -5,7 +5,7 @@
 
 ## 2. Timers
 - [x] 2.1 `FlowTimerFactory` accepts an enforcing outcome with legal effect `none` when the origin is `lifecycle`; the API arm path cannot set that origin; unit tests
-- [ ] 2.2 `FlowTimerService::applyOutcome()` applies `transition:<name>` to an `object` subject through `TransitionEngine` on the system path, cancelling instead when the object left the `from` states; unit tests
+- [x] 2.2 `FlowTimerService::applyOutcome()` applies `transition:<name>` to an `object` subject through `TransitionEngine::transitionAsSystem()` (via `LifecycleTimerOutcome`), logging a refusal and leaving the object; unit tests
 
 ## 3. Reconciler
 - [ ] 3.1 `LifecycleScheduleReconciler` arms, supersedes or cancels the object's lifecycle timers after every save (design D-2); unit tests per row of the table

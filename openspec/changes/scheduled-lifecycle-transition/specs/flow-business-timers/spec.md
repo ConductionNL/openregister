@@ -40,10 +40,12 @@ exceeded does not stop being true when the work is eventually done.
 - **WHEN** it is armed by OpenRegister's lifecycle reconciler
 - **THEN** arming MUST succeed
 - **AND** the same configuration armed through the API without that origin MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerFactoryTest.php::testALifecycleArmedExpiryTimerEnforcesATransitionWithoutLegalEffect and ::testTheSameTimerArmedByAPersonIsRefused (phpunit)
 
 #### Scenario: An expired lifecycle timer moves its object
 
 - **GIVEN** an armed lifecycle timer on an `object` subject with outcome `transition:close-booking`
 - **WHEN** the sweep fires it
 - **THEN** the named transition MUST run through the transition engine on the system path
-- **AND** when the object has meanwhile left the transition's `from` states, the timer MUST be cancelled instead and the object MUST NOT move
+- **AND** when the object has meanwhile left the transition's `from` states, the object MUST NOT move and the refusal MUST be logged
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/LifecycleTimerOutcomeTest.php and FlowTimerServiceTest::testAnExpiredLifecycleTimerMovesItsObjectAndNotATask (phpunit)
