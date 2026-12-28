@@ -4018,6 +4018,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ScopeChange[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/SecondFactorProviders[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/SecondFactorReadGate[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/SettingsChange[.]php$'
