@@ -25,17 +25,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
-use OCA\OpenRegister\Support\NameList;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The export manifest carries the same eight notes, in the same order, as when they were a class constant.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  */
 class PersonalStateManifestNotesFileTest extends TestCase {
-	private const FILE = __DIR__ . '/../../../../lib/Service/UserMigration/personal-state-manifest-notes.json';
-
 	public function testTheNotesAreTheOnesTheManifestCarried(): void {
 		$expected = [
 			'Objects are not exported: they belong to the organisation that holds them.',
@@ -47,6 +45,6 @@ class PersonalStateManifestNotesFileTest extends TestCase {
 			'Recently opened objects are listed by uuid and moment; an import does not restore them, the target reads its own audit trail.',
 			'Your own notification preferences are exported by key; an import restores each one this account has not set itself. Group defaults are not exported.',
 		];
-		$this->assertSame($expected, NameList::read(self::FILE));
+		$this->assertSame($expected, PersonalStateMigrator::manifest(counts: [])['notes']);
 	}
 }
