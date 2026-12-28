@@ -6,3 +6,4 @@
 2026-12-28T05:47:05Z cx-7 end ConductionNL/openregister#19398 PR #19916 (MappingTemplateEscapes steps take the scan state)
 2026-12-28T05:47:05Z cx-7 end reviews: approved #19894 #19924 #19490 #19883 #19932, fixed and handed back #19915 (roles test and golden fixture after findByObjectUuid removal)
 - 2026-12-28T05:47:05Z cx-7 run-end 37m reason:other: review queue drained, two PRs opened, progress comments posted; under 10 minutes left for another slice stories:ConductionNL/openregister#19399,ConductionNL/openregister#19398
+- 2026-12-28T11:10:49Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
