@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
-use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -60,10 +59,9 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                $time     Clock for the job base class.
-	 * @param DeferredObjectEventLookup   $lookup   Object, register and schema mappers for the scoped re-read.
+	 * @param DeferredObjectEventLookup   $lookup   Mappers for the scoped re-read, and the state from before an update or delete.
 	 * @param DeferredObjectEventActor    $actor    Session and user manager that restore the acting user.
 	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
-	 * @param DeferredEventSnapshots      $snapshots The state from before an update or delete.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
@@ -72,7 +70,6 @@ class DeferredObjectEventJob extends QueuedJob {
 		private readonly DeferredObjectEventLookup $lookup,
 		private readonly DeferredObjectEventActor $actor,
 		private readonly DeferredObjectEventPlatform $platform,
-		private readonly DeferredEventSnapshots $snapshots,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -270,7 +267,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatchUpdated(ObjectRef $ref, int $snapshotId): void {
-		$old = $this->snapshots->take(snapshotId: $snapshotId);
+		$old = $this->lookup->snapshots->take(snapshotId: $snapshotId);
 		if ($old === null) {
 			$this->logUnkept(uuid: $ref->id, why: 'the state before the update is not kept (snapshot ' . $snapshotId . ')');
 			return;
@@ -291,7 +288,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatchDeleted(ObjectRef $ref, int $snapshotId): void {
-		$deleted = $this->snapshots->take(snapshotId: $snapshotId);
+		$deleted = $this->lookup->snapshots->take(snapshotId: $snapshotId);
 		if ($deleted === null) {
 			$this->logUnkept(uuid: $ref->id, why: 'the deleted object is not kept (snapshot ' . $snapshotId . ')');
 			return;
