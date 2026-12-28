@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCP\IL10N;
@@ -326,9 +326,9 @@ final class PortalTaskConfig {
 	 */
 	public function slotValues(PortalTaskRound $round, string $taskUuid): array {
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
 			'assignee' => $round->partyReference(),
 			'title' => $this->renderedTitle(config: $round->config, items: $round->items),
 			self::SLOT_CYCLE => $round->cycle(),

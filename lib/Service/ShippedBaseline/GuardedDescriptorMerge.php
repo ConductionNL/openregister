@@ -67,7 +67,7 @@ class GuardedDescriptorMerge {
 	 */
 	public function __construct(
 		private readonly DescriptorParts $parts,
-		private readonly DivergenceComparator $comparator,
+		public readonly DivergenceComparator $comparator,
 		private readonly ?ShippedAuthorizationDecision $decision = null,
 	) {
 		$this->blocks = new AuthorizationBlocks(parts: $parts);

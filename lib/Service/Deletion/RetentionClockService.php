@@ -98,31 +98,28 @@ class RetentionClockService implements RetentionClockRefusalInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function clocksFor(ObjectEntity $object, ?DateTimeImmutable $now = null): array {
-		$moment = ($now ?? new DateTimeImmutable());
-		$avg = $this->avgClock(object: $object);
-		$archive = $this->archiveClock(object: $object);
-		$held = $object->hasActiveLegalHold();
-
-		return [
-			'avg' => $avg,
-			'archive' => $archive,
-			'legalHold' => $held,
-			'conflict' => self::conflictOf(avg: $avg, archive: $archive, held: $held, moment: $moment),
+		$clocks = [
+			'avg' => $this->avgClock(object: $object),
+			'archive' => $this->archiveClock(object: $object),
+			'legalHold' => $object->hasActiveLegalHold(),
 		];
+		$clocks['conflict'] = self::conflictOf(clocks: $clocks, moment: ($now ?? new DateTimeImmutable()));
+
+		return $clocks;
 	}//end clocksFor()
 
 	/**
 	 * The conflict between the two clocks, or null: there is none under a hold.
 	 *
-	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
-	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
-	 * @param bool                                   $held    Whether an active legal hold stands.
-	 * @param DateTimeImmutable                      $moment  The reference moment.
+	 * @param array{avg: array{date: string|null, rule: string}, archive: array{date: string|null, rule: string}, legalHold: bool} $clocks The AVG
+	 *        clock, the Archiefwet clock and whether an active legal hold stands.
+	 * @param DateTimeImmutable $moment The reference moment.
 	 *
 	 * @return array<string, mixed>|null The conflict.
 	 */
-	private static function conflictOf(array $avg, array $archive, bool $held, DateTimeImmutable $moment): ?array {
-		if ($held === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
+	private static function conflictOf(array $clocks, DateTimeImmutable $moment): ?array {
+		['avg' => $avg, 'archive' => $archive] = $clocks;
+		if ($clocks['legalHold'] === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
 			return null;
 		}
 

@@ -97,10 +97,7 @@ class RecipientKindAnswer {
 	private function decided(PreferenceResolution $resolution, KindPreference $preference): array {
 		$decision = $this->policy->decide(preference: $preference, audience: RecipientAudience::Internal);
 
-		return [
-			'user' => $resolution->userId,
-			'schema' => $resolution->topic->schemaSlug,
-			'notification' => $resolution->topic->notificationKey,
+		return self::asked(resolution: $resolution) + [
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
@@ -111,6 +108,21 @@ class RecipientKindAnswer {
 			'layers' => ($preference->resolved['layers'] ?? []),
 		];
 	}//end decided()
+
+	/**
+	 * Who and what the answer is about: the user, the schema and the notification.
+	 *
+	 * @param PreferenceResolution $resolution Who and what was asked about.
+	 *
+	 * @return array{user: string, schema: string, notification: string}
+	 */
+	private static function asked(PreferenceResolution $resolution): array {
+		return [
+			'user' => $resolution->userId,
+			'schema' => $resolution->topic->schemaSlug,
+			'notification' => $resolution->topic->notificationKey,
+		];
+	}//end asked()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.

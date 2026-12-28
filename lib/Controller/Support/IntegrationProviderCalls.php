@@ -106,17 +106,27 @@ final class IntegrationProviderCalls {
 	): array {
 		$rows = $this->invoker->list($provider, $ref, $filters);
 		$envelope = PaginatedResults::envelope(
-			$this->withTimelineVisibility(integrationId: $integrationId, rows: $rows, object: $object, requested: $visibilityParam)
+			$this->withTimelineVisibility(integrationId: $integrationId, rows: $rows, viewer: ['object' => $object, 'requested' => $visibilityParam])
 		);
+
+		return array_merge($envelope, $this->declaredExtras(provider: $provider, rows: $rows));
+	}//end list()
+
+	/**
+	 * The extra top-level keys a provider declares for its list answer, taken from that answer.
+	 *
+	 * @param IntegrationProvider $provider The provider that listed the rows.
+	 * @param array<mixed>        $rows     The provider's list answer.
+	 *
+	 * @return array<string, mixed> The declared keys present in the answer; empty when the provider declares none.
+	 */
+	private function declaredExtras(IntegrationProvider $provider, array $rows): array {
 		if (($provider instanceof DeclaresListExtraKeys) === false) {
-			return $envelope;
+			return [];
 		}
 
-		return array_merge(
-			$envelope,
-			PaginatedResults::extras(value: $rows, declared: $provider->listExtraKeys())
-		);
-	}//end list()
+		return PaginatedResults::extras(value: $rows, declared: $provider->listExtraKeys());
+	}//end declaredExtras()
 
 	/**
 	 * Keep a timeline leaf's rows on the side of the counter the caller belongs on.
@@ -126,23 +136,22 @@ final class IntegrationProviderCalls {
 	 * gets the public rows whatever it asked for, so dropping the query
 	 * parameter is not a way around the flag.
 	 *
-	 * @param string            $integrationId The leaf being listed.
-	 * @param array<int,mixed>  $rows          The rows the provider returned.
-	 * @param ObjectEntity|null $object        The resolved object.
-	 * @param string|null       $requested     The requested visibility.
+	 * @param string                                                 $integrationId The leaf being listed.
+	 * @param array<int,mixed>                                       $rows          The rows the provider returned.
+	 * @param array{object: ObjectEntity|null, requested: string|null} $viewer        The resolved object and the requested visibility.
 	 *
 	 * @return array<int,mixed> The rows the caller may see.
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
-	private function withTimelineVisibility(string $integrationId, array $rows, ?ObjectEntity $object, ?string $requested): array {
+	private function withTimelineVisibility(string $integrationId, array $rows, array $viewer): array {
 		if ($this->visibility->isTimelineIntegration(integrationId: $integrationId) === false) {
 			return $rows;
 		}
 
 		return $this->visibility->filterRows(
 			rows: $rows,
-			filter: $this->visibility->effectiveFilter(object: $object, requested: $requested)
+			filter: $this->visibility->effectiveFilter(object: $viewer['object'], requested: $viewer['requested'])
 		);
 	}//end withTimelineVisibility()
 
