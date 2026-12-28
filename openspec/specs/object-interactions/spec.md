@@ -1279,7 +1279,7 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
-@e2e exclude no screen declares reference patterns and the notes tab does not linkify codes
+@e2e exclude the rendering half only: no screen declares reference patterns and the notes tab does not linkify codes. The recorded reference and its removal on edit are tested in tests/e2e/ci/timeline-entries.spec.ts
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"
