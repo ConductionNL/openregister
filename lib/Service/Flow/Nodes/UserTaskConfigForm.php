@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IL10N;
 
 /**
@@ -41,7 +41,7 @@ final class UserTaskConfigForm {
 	 * Constructor.
 	 *
 	 * @param IL10N                          $l10n       Translations for labels and help.
-	 * @param PrincipalResolverRegistry|null $principals The registry that says which performer
+	 * @param PrincipalResolverRegistryInterface|null $principals The registry that says which performer
 	 *                                                   types this instance understands, offered
 	 *                                                   to the editor on every `principal` field.
 	 *                                                   Null in a wiring without one: the field then
@@ -52,7 +52,7 @@ final class UserTaskConfigForm {
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
-		private readonly ?PrincipalResolverRegistry $principals=null,
+		private readonly ?PrincipalResolverRegistryInterface $principals=null,
 	) {
 	}//end __construct()
 
