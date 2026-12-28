@@ -53,6 +53,8 @@ class ReindexObjectLoader {
 	 * @param ReindexSelection $selection The selection.
 	 *
 	 * @return array<int, string> The uuids.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function uuidsOf(ReindexSelection $selection): array {
 		if ($selection->kind === ReindexSelection::KIND_IDS) {
@@ -76,6 +78,8 @@ class ReindexObjectLoader {
 	 * @param ReindexSelection   $selection The selection.
 	 *
 	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function load(array $uuids, ReindexSelection $selection): array {
 		if ($selection->kind === ReindexSelection::KIND_IDS) {
@@ -98,6 +102,8 @@ class ReindexObjectLoader {
 	 * @param ReindexSelection   $selection The selection.
 	 *
 	 * @return array<string, ObjectEntity|null> The objects keyed by uuid, in the batch's order.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function batch(array $uuids, ReindexSelection $selection): array {
 		$loaded = $this->load(uuids: $uuids, selection: $selection);
