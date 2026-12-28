@@ -301,3 +301,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T20:21:23Z cb-6 run-end 35m reason:other: context and time spent on one story; PR open stories:ConductionNL/hermiq#2902
 2026-12-28T20:48:01Z cb-6 end ConductionNL/openregister#19377 slices Contract, Exception, Event and eight small test directories: PRs 20969, 20974, 20992 into feature/test-coverage
 - 2026-12-28T20:48:01Z cb-6 run-end 36m reason:other: time used, two stories advanced (hermiq#2902 PR 2960, openregister#19377 slices) stories:ConductionNL/hermiq#2902,ConductionNL/openregister#19377
+- 2026-12-28T21:13:04Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
