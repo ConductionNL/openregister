@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCP\Migration\IOutput;
@@ -40,17 +41,31 @@ use Psr\Log\LoggerInterface;
  */
 class ReportUnpublishedSchedules implements IRepairStep {
 	/**
+	 * The schedules the on-disk manifests declare.
+	 *
+	 * @var OnDiskSchedulesInterface
+	 */
+	private readonly OnDiskSchedulesInterface $manifests;
+
+	/**
+	 * The compiled flows.
+	 *
+	 * @var ScheduleFlowStoreInterface
+	 */
+	private readonly ScheduleFlowStoreInterface $flows;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OnDiskSchedulesInterface $manifests The schedules the on-disk manifests declare.
-	 * @param ScheduleFlowStoreInterface $flows The compiled flows.
+	 * @param ScheduleSources $pair The schedules the on-disk manifests declare and the compiled flows.
 	 * @param LoggerInterface $logger Refusals.
 	 */
 	public function __construct(
-		private readonly OnDiskSchedulesInterface $manifests,
-		private readonly ScheduleFlowStoreInterface $flows,
+		ScheduleSources $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->manifests = $pair->manifests;
+		$this->flows = $pair->flows;
 	}//end __construct()
 
 	/**

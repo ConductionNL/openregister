@@ -28,7 +28,7 @@ use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IUserSession;
 
 /**
@@ -56,12 +56,12 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 * Constructor.
 	 *
 	 * @param EntryClosureMapper        $closures    The closures.
-	 * @param TimelineVisibilityService $visibility  Who may manage the timeline, and its audit facts.
+	 * @param TimelineVisibilityServiceInterface $visibility  Who may manage the timeline, and its audit facts.
 	 * @param IUserSession              $userSession The caller.
 	 */
 	public function __construct(
 		private readonly EntryClosureMapper $closures,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
