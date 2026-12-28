@@ -166,3 +166,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T00:52:20Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:00:58Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:59:12Z cb-7 end ConductionNL/humaniq#1907 built in full, PR #1911 open (re-homed from shillinq#4611)
+2026-12-28T00:59:12Z cb-7 end ConductionNL/humaniq#1910 FeatureToggleState, settings API and Modules section pushed on feature/1910/feature-toggle-surface (19f3772); e2e and PR next, claim kept
+- 2026-12-28T00:59:12Z cb-7 run-end 38m reason:other: remaining queue PRs claimed by siblings or too large for the time left stories:ConductionNL/humaniq#1907,ConductionNL/humaniq#1910,ConductionNL/shillinq#4611,ConductionNL/keepiq#2713,ConductionNL/integriq#5582,ConductionNL/larpinq#1576,ConductionNL/dossiq#10723

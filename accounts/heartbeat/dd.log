@@ -1873,3 +1873,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T00:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:00:10Z dd-2 end ConductionNL/openregister#19377 six slice-2 PRs (#19553 #19556 #19577 #19583 #19586 #19588); converter fixed on the state branch; reviews: approved #19455 #19564 #19472 #19489, fixed and handed back #19569; #19557 left for a fresh run (8.5k lines)
 - 2026-12-28T01:00:10Z dd-2 run-end 41m reason:other: time used; queue held only #19557, too large for the time left stories:ConductionNL/openregister#19377
+2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#16954 reviewed 7 PRs (approved #19530 #19535 #19536 #19537 #19538 #19539 #19580); slice PRs #19551 #19561 #19568 (TableBlueprint for create-table migrations, golden-tested)
+2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#16970 PR #19579 (four controllers read AppIdentity, lines 50 to 47)
+2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#19584 new story + PR #19585 (ApprovalRetirementSurfaceTest false positive, red on feature/refactoring)
+- 2026-12-28T01:01:41Z dd-3 run-end 33m reason:other: last item done with under 10 minutes left, next queue PR #19557 (8.5k lines) left for a fresh run stories:ConductionNL/openregister#16954,ConductionNL/openregister#16970,ConductionNL/openregister#19584
+2026-12-28T01:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
