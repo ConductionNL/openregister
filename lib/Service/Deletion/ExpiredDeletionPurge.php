@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
@@ -43,6 +44,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
  *
  * A refused row stays where it is and is reported; the purge never skips it
  * silently.
+ *
+ * A row whose register or schema no longer resolves cannot be deleted (the
+ * mapper needs both to find its table), so it is refused before any record
+ * is written: otherwise every run would record it as purged again and fail
+ * on the delete. A delete that still fails is reported for that row, and the
+ * sweep moves on to the rows after it.
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
  */
@@ -69,12 +76,14 @@ class ExpiredDeletionPurge {
 	 * @param ObjectAuditRecorderInterface $auditTrail Writes the system.purge row, hash-chained.
 	 * @param MagicMapperInterface       $objects     Reads the deleted rows and deletes a purged one.
 	 * @param SchemaMapperInterface|null $schemas     Resolves a row's schema for the refusals and the scope.
+	 * @param RegisterMapperInterface|null $registers Checks that a row's register still resolves before it is purged.
 	 */
 	public function __construct(
 		private readonly ObjectDestructionInterface $destruction,
 		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly MagicMapperInterface $objects,
 		private readonly ?SchemaMapperInterface $schemas = null,
+		private readonly ?RegisterMapperInterface $registers = null,
 	) {
 	}//end __construct()
 
@@ -115,6 +124,11 @@ class ExpiredDeletionPurge {
 	public function purge(ObjectEntity $object, ?Schema $schema, DateTimeImmutable $now): string {
 		if ($this->isDue(object: $object, now: $now) === false) {
 			return 'not-due';
+		}
+
+		$orphaned = $this->unresolvedContext(object: $object, schema: $schema);
+		if ($orphaned !== null) {
+			return 'refused: ' . $orphaned;
 		}
 
 		$refusal = $this->destruction->destructionRefusal(object: $object, schema: $schema);
@@ -167,7 +181,7 @@ class ExpiredDeletionPurge {
 			)['objects'];
 			$full = (count($page) === self::PAGE_SIZE);
 			foreach ($page as $object) {
-				$outcome = $this->purge(object: $object, schema: $this->schemaOf(object: $object), now: $now);
+				$outcome = $this->purgeOrReport(object: $object, now: $now);
 				if ($outcome === 'purged') {
 					$report['purged']++;
 					continue;
@@ -182,6 +196,60 @@ class ExpiredDeletionPurge {
 
 		return $report;
 	}//end sweep()
+
+	/**
+	 * Purge one row of the sweep, turning a failure of that row into its refusal.
+	 *
+	 * One row the mapper cannot delete must not end the sweep: the rows after
+	 * it are still purged in the same run.
+	 *
+	 * @param ObjectEntity      $object The soft-deleted row.
+	 * @param DateTimeImmutable $now    The moment of the sweep.
+	 *
+	 * @return string What `purge()` answers, or `refused: <reason>` when it threw.
+	 */
+	private function purgeOrReport(ObjectEntity $object, DateTimeImmutable $now): string {
+		try {
+			return $this->purge(object: $object, schema: $this->schemaOf(object: $object), now: $now);
+		} catch (Exception $e) {
+			return 'refused: the purge failed: ' . $e->getMessage();
+		}
+	}//end purgeOrReport()
+
+	/**
+	 * Why a row cannot be deleted for want of its register or schema, or null when both resolve.
+	 *
+	 * Checked only with the mappers bound: the schema through the schema the
+	 * sweep resolved, the register through the register mapper.
+	 *
+	 * @param ObjectEntity $object The row.
+	 * @param Schema|null  $schema Its schema, when it resolved.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function unresolvedContext(ObjectEntity $object, ?Schema $schema): ?string {
+		if ($this->schemas !== null && $schema === null) {
+			return 'its schema ' . (string) $object->getSchema() . ' no longer resolves, so the row cannot be deleted';
+		}
+
+		if ($this->registers === null) {
+			return null;
+		}
+
+		$registerId = $object->getRegister();
+		$reason     = 'its register ' . (string) $registerId . ' no longer resolves, so the row cannot be deleted';
+		if ($registerId === null || $registerId === '') {
+			return $reason;
+		}
+
+		try {
+			$this->registers->find(id: (int) $registerId, _rbac: false, _multitenancy: false);
+		} catch (Exception) {
+			return $reason;
+		}
+
+		return null;
+	}//end unresolvedContext()
 
 	/**
 	 * The row's schema, or null when it no longer resolves.

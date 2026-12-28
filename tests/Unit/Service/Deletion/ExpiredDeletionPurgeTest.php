@@ -24,7 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
@@ -155,16 +160,148 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	}//end testTheSweepPurgesTheDueRowsAndReportsTheRefusedOnes()
 
 	/**
+	 * An orphaned row ahead of the others is refused before any record is
+	 * written, and the rows after it are still purged in the same run.
+	 *
+	 * @return void
+	 */
+	public function testAnOrphanedRowIsRefusedWithoutRecordsAndTheSweepMovesOn(): void {
+		$orphanSchema   = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'no-schema', register: '1', schema: '404');
+		$orphanRegister = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'no-register', register: '404', schema: '7');
+		$after          = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'after', register: '1', schema: '7');
+
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects->method('findDeletedPageAcrossAllMagicTables')
+			->willReturn(['objects' => [$orphanSchema, $orphanRegister, $after], 'total' => 3]);
+		$objects->expects($this->once())->method('delete')->with($after)->willReturn($after);
+
+		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction->method('destroyScope')->willReturn([]);
+		$recorded = [];
+		$destruction->method('recordDestruction')->willReturnCallback(
+			static function (RecordDestructionCommand $command) use (&$recorded): array {
+				$recorded[] = $command->object->getUuid();
+				return [];
+			}
+		);
+		$audited = [];
+		$audit   = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit->method('writeObjectEvent')->willReturnCallback(
+			static function (ObjectAuditEntry $entry) use (&$audited): void {
+				$audited[] = $entry->object->getUuid();
+			}
+		);
+
+		$report = $this->purgeWithMappers(destruction: $destruction, audit: $audit, objects: $objects)
+			->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+
+		$this->assertSame(expected: 1, actual: $report['purged']);
+		$this->assertSame(expected: ['no-schema', 'no-register'], actual: array_keys($report['refused']));
+		$this->assertStringContainsString(needle: 'its schema 404 no longer resolves', haystack: $report['refused']['no-schema']);
+		$this->assertStringContainsString(needle: 'its register 404 no longer resolves', haystack: $report['refused']['no-register']);
+		$this->assertSame(expected: ['after'], actual: $recorded, message: 'no destruction record for an orphaned row');
+		$this->assertSame(expected: ['after'], actual: $audited, message: 'no system.purge row for an orphaned row');
+	}//end testAnOrphanedRowIsRefusedWithoutRecordsAndTheSweepMovesOn()
+
+	/**
+	 * A delete that still fails is reported for that row, and the sweep goes on past it.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDeleteIsReportedAndTheSweepGoesOn(): void {
+		$broken  = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'broken', register: '1', schema: '7');
+		$after   = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'after', register: '1', schema: '7');
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
+			->willReturn(['objects' => [$broken, $after], 'total' => 2]);
+		$deleted = [];
+		$objects->method('delete')->willReturnCallback(
+			static function (ObjectEntity $object) use (&$deleted): ObjectEntity {
+				if ($object->getUuid() === 'broken') {
+					throw new Exception('Cannot delete object without register and schema context');
+				}
+
+				$deleted[] = $object->getUuid();
+				return $object;
+			}
+		);
+		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction->method('destroyScope')->willReturn([]);
+		$destruction->method('recordDestruction')->willReturn([]);
+
+		$report = $this->purgeWithMappers(
+			destruction: $destruction,
+			audit: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
+			objects: $objects
+		)->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+
+		$this->assertSame(expected: 1, actual: $report['purged']);
+		$this->assertSame(expected: ['after'], actual: $deleted);
+		$this->assertSame(
+			expected: ['broken' => 'the purge failed: Cannot delete object without register and schema context'],
+			actual: $report['refused']
+		);
+	}//end testAFailedDeleteIsReportedAndTheSweepGoesOn()
+
+	/**
+	 * The purge with mappers that know register 1 and schema 7 only.
+	 *
+	 * @param ObjectDestructionInterface   $destruction The destruction port.
+	 * @param ObjectAuditRecorderInterface $audit       The audit trail.
+	 * @param MagicMapperInterface         $objects     The object mapper.
+	 *
+	 * @return ExpiredDeletionPurge
+	 */
+	private function purgeWithMappers(
+		ObjectDestructionInterface $destruction,
+		ObjectAuditRecorderInterface $audit,
+		MagicMapperInterface $objects
+	): ExpiredDeletionPurge {
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(
+			static function (int|string $id): Schema {
+				if ((string) $id !== '7') {
+					throw new Exception('Schema not found');
+				}
+
+				return new Schema();
+			}
+		);
+		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers->method('find')->willReturnCallback(
+			static function (int|string $id): Register {
+				if ((string) $id !== '1') {
+					throw new Exception('Register not found');
+				}
+
+				return new Register();
+			}
+		);
+
+		return new ExpiredDeletionPurge(
+			destruction: $destruction,
+			auditTrail: $audit,
+			objects: $objects,
+			schemas: $schemas,
+			registers: $registers
+		);
+	}//end purgeWithMappers()
+
+	/**
 	 * A soft-deleted row with the given purge date.
 	 *
 	 * @param string $purgeDate The purge date.
-	 * @param string $uuid      The row's uuid.
+	 * @param string      $uuid      The row's uuid.
+	 * @param string|null $register  The row's register id.
+	 * @param string|null $schema    The row's schema id.
 	 *
 	 * @return ObjectEntity
 	 */
-	private static function deleted(string $purgeDate, string $uuid = 'obj-1'): ObjectEntity {
+	private static function deleted(string $purgeDate, string $uuid = 'obj-1', ?string $register = null, ?string $schema = null): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setUuid($uuid);
+		$object->setRegister($register);
+		$object->setSchema($schema);
 		$object->setDeleted(['deleted' => '2026-11-01T00:00:00+00:00', 'purgeDate' => $purgeDate]);
 
 		return $object;
