@@ -889,3 +889,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T09:22:29Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:34:20Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:35:20Z rn-4 run-end 42m reason:other: time used, claim races on the review queue; reviewed 19493 (FIXED), filinq#3360, stackiq#3469, learniq#3922, versioniq#1347 (APPROVE), launchpad#5001 (FIXED); built launchpad#5007 permit tiles and portaliq#5749 stories:ConductionNL/launchpad#5007,ConductionNL/portaliq#5339
