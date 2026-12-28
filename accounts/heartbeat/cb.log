@@ -426,3 +426,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1748 slices UnitTrends #1991, ProcessFieldRepairScope #1992, HrDocumentSubject #1993
 - 2026-12-28T12:16:00Z cb-1 reviews approved: launchpad#5055, decidiq#3499, learniq#3936, pipelinq#5815, pipelinq#5589 (promotion; conflicts with main)
 - 2026-12-28T12:16:00Z cb-1 run-end 40m reason:other: no more reviewable PRs or free slices within the time left, claimed priority reviews were held by siblings stories:ConductionNL/humaniq#1989,ConductionNL/planninq#1885,ConductionNL/humaniq#1748,ConductionNL/dossiq#10467
+2026-12-28T12:19:44Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
