@@ -295,3 +295,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T18:13:28Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T18:37:34Z cb-6 end ConductionNL/openregister#17037 RowsTable coverage slice PR opened
 - 2026-12-28T18:37:34Z cb-6 run-end 30m reason:other: review queue held by siblings, stories already built (labels fixed on 3), one coverage slice PR; time left unused stories:ConductionNL/openregister#17037
+2026-12-28T20:12:58Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
