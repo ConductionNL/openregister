@@ -706,3 +706,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T23:25:43Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:40:35Z cb-6 end ConductionNL/openregister#21128 approved (schema versioning via Kernel contract); coverage measurements posted on stackiq#3027, larpinq#1453, planninq#1741
 - 2026-12-28T23:40:35Z cb-6 run-end 25m reason:other: review queue and priority PRs all claimed by other workers, coverage slices need a live stack; no buildable item left within reach stories:ConductionNL/openregister#21128,ConductionNL/stackiq#3027
+2026-12-28T23:45:00Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
