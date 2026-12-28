@@ -967,4 +967,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T12:03:23Z rn-4 run-end 30m reason:other: queue empty for me, slices locked by siblings, state-branch tools slow stories:ConductionNL/nextcloud-vue#3743
 2026-12-28T11:57:42Z rn-8 end extra: reviewed openregister#20450 (approved) after the run-end line above
 - 2026-12-28T11:57:42Z rn-8 run-end 40m reason:other: review queue empty, story waits on #2724 and portaliq#5380, one slice done stories:ConductionNL/keepiq#2456,ConductionNL/keepiq#2458
+2026-12-28T12:02:29Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:10:30Z rn-5 end ConductionNL/shillinq#4420 accepted reviewer fix as rn-6; re-ran cancelled check on openregister#20270
+- 2026-12-28T12:10:30Z rn-5 run-end 30m reason:other: no free slice found (humaniq, versioniq fully covered; stackiq#3132 held by another account); stories:ConductionNL/shillinq#4420,ConductionNL/openregister#20270
 - 2026-12-28T12:10:16Z rn-4 run-end 16m reason:other: correction of the earlier line; no free coverage slice found (versioniq and larpinq swept, hermiq remote-agents already covered by its classes' tests), stopped at tool/context limits stories:ConductionNL/nextcloud-vue#3743
