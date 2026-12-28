@@ -23,8 +23,8 @@
   {
    "app": "integriq",
    "open_changes": 30,
-   "main": "red",
-   "red_jobs": "Security, Frontend Check, PHPUnit canary, Hydra Gates, Integration Tests",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 3.79,
    "unit_line_coverage": 99.4,
    "e2e_scenarios_covered": 2916,
@@ -33,8 +33,8 @@
   {
    "app": "filinq",
    "open_changes": 3,
-   "main": "red",
-   "red_jobs": "PHP Quality",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 4.16,
    "unit_line_coverage": 99.6,
    "e2e_scenarios_covered": 2284,
@@ -43,8 +43,8 @@
   {
    "app": "thematiq",
    "open_changes": 7,
-   "main": "red",
-   "red_jobs": "Frontend Check, Integration Tests, PHPUnit canary",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 5.11,
    "unit_line_coverage": 99.6,
    "e2e_scenarios_covered": 2290,
@@ -83,8 +83,8 @@
   {
    "app": "dossiq",
    "open_changes": 12,
-   "main": "red",
-   "red_jobs": "PHP Quality, Frontend Tests, Frontend Check",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 3.81,
    "unit_line_coverage": 99.7,
    "e2e_scenarios_covered": 4414,
@@ -113,8 +113,8 @@
   {
    "app": "learniq",
    "open_changes": 1,
-   "main": "red",
-   "red_jobs": "Frontend Check, PHP Quality",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 3.77,
    "unit_line_coverage": 99.7,
    "e2e_scenarios_covered": 1945,
@@ -122,7 +122,7 @@
   },
   {
    "app": "portaliq",
-   "open_changes": 96,
+   "open_changes": 99,
    "main": "red",
    "red_jobs": "Frontend Check, PHPUnit canary, Integration Tests",
    "maintainability": 4.59,
