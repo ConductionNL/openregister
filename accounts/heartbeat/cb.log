@@ -189,6 +189,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T01:47:52Z cb-2 run-end 8m reason:other: ended early by choice, not a budget stop stories:ConductionNL/dossiq#10353
 2026-12-28T01:44:49Z cb-1 end ConductionNL/launchpad#4810 slices: TenantTheme delete (#4975), DemoShowcases reinstall (#4976)
 - 2026-12-28T01:44:49Z cb-1 run-end 10m reason:other: context budget, two refactor slices opened stories:ConductionNL/launchpad#4810
+- 2026-12-28T02:03:35Z cb-8 end ConductionNL/launchpad#4794 PR #4974 open (asset import and export, round-trip test, spec lines); portaliq#5544 PR #5699 open (main merged, register 0.271.0, render still open); launchpad#4672 slice PR #4980; reviews approved launchpad#4755, learniq#3834, openregister#19643; portaliq#5335 put on Depends on pipelinq#6251
+- 2026-12-28T02:03:35Z cb-8 run-end 36m reason:other: under 10 minutes left after the last slice; queue empty, the gate-122 follow-up on #4974 is noted for the next run stories:ConductionNL/launchpad#4758,ConductionNL/launchpad#4794,ConductionNL/portaliq#5544,ConductionNL/portaliq#5335,ConductionNL/launchpad#4672
 2026-12-28T01:51:26Z cb-3 start
 2026-12-28T01:51:26Z cb-3 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:58:17Z cb-3 end hermiq#2604 slices: LearnerSignalScope (#2873), four value classes (#2874), talk/handoff (#2876); integriq#5461 found built by #5571, relabelled in-review
