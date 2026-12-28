@@ -60,6 +60,7 @@ export function valueType(value) {
  *
  * @param {*} value The template value.
  * @param {object} property The schema property.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  * @return {boolean}
  */
 export function fitsProperty(value, property) {
@@ -85,6 +86,7 @@ export function isAllowedValue(value, property) {
  *
  * @param {*} left One value.
  * @param {*} right The other value.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  * @return {boolean}
  */
 function sameValue(left, right) {
