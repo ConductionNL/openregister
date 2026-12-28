@@ -1433,3 +1433,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T20:04:56Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:07:53Z bb-7 end ConductionNL/nextcloud-vue#3746 two slices up as #3749 (custom widget slot) and #3750 (content keys); conflicts resolved on portaliq#5514, openregister#19785, pipelinq#6108, .github#1282; refused-delete fix taken into pipelinq#6295
 - 2026-12-28T20:07:53Z bb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3746
+2026-12-28T20:12:44Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
