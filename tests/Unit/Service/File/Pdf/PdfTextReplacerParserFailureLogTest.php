@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
-use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck;
 use OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
 class PdfTextReplacerParserFailureLogTest extends TestCase {
@@ -45,8 +45,8 @@ class PdfTextReplacerParserFailureLogTest extends TestCase {
 			}
 		);
 
-		$replacer = new PdfTextReplacer(logger: $logger);
-		$result = (new ReflectionMethod($replacer, 'reExtract'))->invoke($replacer, new SerialisedPdf(bytes: 'not a pdf: Jane Doe'));
+		$check  = new PdfResidualCheck(logger: $logger);
+		$result = (new ReflectionMethod($check, 'reExtract'))->invoke($check, new SerialisedPdf(bytes: 'not a pdf: Jane Doe'));
 
 		$this->assertNull($result);
 		$logged = array_values(array_filter($contexts, static fn (array $context): bool => ($context['stage'] ?? null) === 'validate.extract'));

@@ -112,6 +112,8 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class PlaceholderGroundTest extends TestCase {
 
 	/**
