@@ -1146,6 +1146,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:48:19Z rn-1 end ConductionNL/learniq#4006 approved (review); other reviews lost to siblings
 - 2026-12-28T21:48:19Z rn-1 run-end 20m reason:other: review queue and ready stories all held by sibling workers stories:ConductionNL/learniq#4006
 - 2026-12-28T21:40:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:57:06Z rn-2 end ConductionNL/launchpad#4810 slice AnnouncementService in PR #5085; reviewed openregister#21045 (approved), #21008 (conflict fixed, handed back)
+- 2026-12-28T21:57:06Z rn-2 run-end 40m reason:other: slice and reviews done, queue empty stories:ConductionNL/launchpad#4810
 2026-12-28T21:59:53Z rn-7 end reviews: approved decidiq#3508 #3511, filinq#3393 #3395 #3396 #3397 #3399 #3400, openregister#21030 #21037 #21038 #21039 #21046 #21056 #21062, versioniq#1390 #1392; fixed+handed back filinq#3398 (missing @copyright tag); changes requested hermiq#2960 (read-back runs on every upgrade and flags sessions changed after migration)
 - 2026-12-28T21:59:53Z rn-7 run-end 42m reason:other: time used on reviews; next queue item pipelinq#6417 too large for the minutes left stories:ConductionNL/hermiq#2902,ConductionNL/filinq#3388
 - 2026-12-28T21:57:06Z rn-2 end ConductionNL/launchpad#4810 slice AnnouncementService in PR #5085; reviewed openregister#21045 (approved), #21008 (conflict fixed, handed back)
@@ -1154,3 +1156,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:00:57Z rn-8 end ConductionNL/openregister#18108 PR #21048 links seven audit-trail scenarios to existing tests; reviews: openregister#17529 FIXED (two unit tests), .github#1255 APPROVE (hotfix gate base), filinq#3399, openregister#21045, keepiq#2857 APPROVE; coverage slices #21055 #21059 #21063 #21066 for openregister#17037
 - 2026-12-28T22:00:57Z rn-8 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#18108,ConductionNL/openregister#17037,ConductionNL/hydra#971,ConductionNL/portaliq#5746
+2026-12-28T22:18:28Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:09:30Z rn-6 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:18:28Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:26:39Z rn-8 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:41:45Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
