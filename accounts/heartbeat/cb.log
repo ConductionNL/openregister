@@ -307,3 +307,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:07:09Z cb-4 end ConductionNL/openregister#18835 PR #20167 (transfer job status guard)
 - 2026-12-28T08:07:09Z cb-4 run-end 25m reason:tool-limit stories:ConductionNL/openregister#18835
 - 2026-12-28T08:09:02Z cb-4 end ConductionNL/openregister#17330 slice 1 pushed on branch, delivery next
+2026-12-28T08:17:59Z cb-3 end ConductionNL/dossiq#10467 slice 1 PR #10852 (adviceResponse schema removed); coverage slices larpinq#1613, keepiq#2772, keepiq#2773; reviewed hermiq#2926, openregister#20155, #20166 (approved)
+- 2026-12-28T08:17:59Z cb-3 run-end 30m reason:other: ladder worked to its end, remaining slices need a Playwright stack stories:ConductionNL/dossiq#10467,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
+2026-12-28T08:20:16Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
