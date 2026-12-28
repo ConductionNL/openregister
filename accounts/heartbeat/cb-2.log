@@ -277,3 +277,6 @@
 2026-12-28T10:46:04Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:48:32Z cb-2 end ConductionNL/portaliq#5104 ticked delivered task 4 (month against the targets); no PR
 - 2026-12-28T10:48:32Z cb-2 run-end 12m reason:other: stopped early, only bookkeeping done on portaliq#5104, queue items all approved stories:ConductionNL/portaliq#5104
+2026-12-28T20:45:19Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:07:33Z cb-2 end ConductionNL/openregister#20131 accepted reviewer's fix; approved pipelinq#6427; relabelled hermiq#2902 in-review (PR #2960 open)
+- 2026-12-28T21:07:33Z cb-2 run-end 30m reason:other: review queue empty after the claims I lost to faster workers, every lib class already has a test reference in versioniq/larpinq/keepiq/humaniq/planninq, remaining coverage is Playwright scenarios that need a live stack stories:ConductionNL/hermiq#2902,ConductionNL/filinq#3378
