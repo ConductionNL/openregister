@@ -23,13 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
-use Exception;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Flow\Timer\TermDiagnosticInterface;
 use OCA\OpenRegister\Service\Flow\Timer\TermQuery;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinitionsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Log\NullLogger;
 
 /**
  * The collaborators of FlowTimerDiagnosticController, wired by DI autowiring.
@@ -44,6 +46,7 @@ final class FlowTimerDiagnosticControllerServices {
 	 * @param IGroupManager $groupManager Whether they are an administrator.
 	 * @param TermDiagnosticInterface $diagnostic The engine, narrating.
 	 * @param WorkingCalendarDefinitionsInterface $calendars Builds and validates the calendar definition.
+	 * @param DateTimeNormalizerInterface $dates Reads the anchor moment.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
@@ -52,6 +55,7 @@ final class FlowTimerDiagnosticControllerServices {
 		public readonly IGroupManager $groupManager,
 		public readonly TermDiagnosticInterface $diagnostic,
 		public readonly WorkingCalendarDefinitionsInterface $calendars,
+		public readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -95,10 +99,11 @@ final class FlowTimerDiagnosticControllerServices {
 			throw new FlowTimerValidationException(message: 'An anchor moment is required; the diagnostic explains a term from a date you choose.');
 		}
 
-		try {
-			return new DateTimeImmutable($anchorAt);
-		} catch (Exception $e) {
+		$anchor = $this->dates->normalize(value: $anchorAt);
+		if ($anchor === null) {
 			throw new FlowTimerValidationException(message: sprintf('The anchor "%s" could not be read as a moment.', $anchorAt));
 		}
+
+		return $anchor;
 	}//end readAnchor()
 }//end class
