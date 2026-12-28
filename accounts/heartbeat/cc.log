@@ -1715,3 +1715,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T04:17:44Z cc-5 run-end 10m reason:review post denied by auto mode classifier, stopped after that stories:ConductionNL/buildiq#2746
 - 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:29:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
