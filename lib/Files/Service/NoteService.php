@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use Exception;
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -34,8 +33,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
-use OCA\OpenRegister\Event\AddedNote;
-use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
@@ -112,6 +109,13 @@ class NoteService implements NoteServiceInterface {
 	private readonly NoteCommentView $view;
 
 	/**
+	 * Stores a new note from its draft and announces it.
+	 *
+	 * @var NotePoster
+	 */
+	private readonly NotePoster $poster;
+
+	/**
 	 * How many notes are read per page when every note on an object is walked.
 	 *
 	 * `deleteNotesForObject()` has to name the comments before they go, and
@@ -145,6 +149,12 @@ class NoteService implements NoteServiceInterface {
 		$this->view        = new NoteCommentView(
 			accounts: $accounts,
 			lockService: $this->lockService,
+			metadata: $this->metadata,
+			replies: $this->replies()
+		);
+		$this->poster      = new NotePoster(
+			commentsManager: $commentsManager,
+			timeline: $timeline,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
@@ -402,92 +412,8 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
-		$this->assertMayPost(draft: $draft, author: $author);
-		$comment = $this->storedComment(draft: $draft, author: $author);
-
-		// After the save, so a listener never sees a note that is not stored.
-		$this->timeline->events?->dispatchTyped(
-			new ObjectNoteAddedEvent(
-				objectUuid: $draft->objectUuid,
-				note: new AddedNote(
-					noteId: (string) $comment->getId(),
-					visibility: $this->metadata->readVisibility(comment: $comment),
-					audienceGroups: $this->metadata->readAudience(comment: $comment),
-					message: $draft->message
-				),
-				actorType: trim($author->type),
-				actorId: trim($author->id)
-			)
-		);
-
-		return $this->view->commentToArray(comment: $comment);
+		return $this->view->commentToArray(comment: $this->poster->post(draft: $draft, author: $author));
 	}//end postNote()
-
-	/**
-	 * Refuse a note without an author, and one on a record closed to new entries.
-	 *
-	 * @param NoteDraft  $draft  The note.
-	 * @param NoteAuthor $author Its author.
-	 *
-	 * @throws Exception If the author is blank.
-	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException If the object is closed to new entries.
-	 *
-	 * @return void
-	 */
-	private function assertMayPost(NoteDraft $draft, NoteAuthor $author): void {
-		if (trim($author->type) === '' || trim($author->id) === '') {
-			throw new Exception('A note needs an actor');
-		}
-
-		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
-		$this->timeline->closures?->assertOpen(objectUuid: $draft->objectUuid);
-	}//end assertMayPost()
-
-	/**
-	 * Create and save the comment a draft describes.
-	 *
-	 * @param NoteDraft  $draft  The note.
-	 * @param NoteAuthor $author Its author.
-	 *
-	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
-	 *
-	 * @return IComment The saved comment.
-	 */
-	private function storedComment(NoteDraft $draft, NoteAuthor $author): IComment {
-		$comment = $this->commentsManager->create(trim($author->type), trim($author->id), self::OBJECT_TYPE, $draft->objectUuid);
-		$this->applyDraft(comment: $comment, draft: $draft);
-		$this->commentsManager->save($comment);
-
-		return $comment;
-	}//end storedComment()
-
-	/**
-	 * Write a draft's place in its conversation, text, visibility and audience onto a new comment.
-	 *
-	 * @param IComment  $comment The new comment.
-	 * @param NoteDraft $draft   The note.
-	 *
-	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
-	 *
-	 * @return void
-	 */
-	private function applyDraft(IComment $comment, NoteDraft $draft): void {
-		$visibility = $draft->visibility;
-		if ($draft->parentId !== null) {
-			$visibility = $this->replies()->attach(reply: $comment, draft: $draft);
-		}
-
-		$comment->setMessage($draft->message);
-		$comment->setVerb('comment');
-		$this->metadata->applyVisibility(comment: $comment, visibility: $visibility);
-		$audience = $this->audienceOf(draft: $draft);
-		if ($audience !== [] && $this->timeline->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
-			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
-		}
-
-		$this->metadata->applyAudience(comment: $comment, groups: $audience);
-		(new NoteSyncFields())->apply(comment: $comment, draft: $draft);
-	}//end applyDraft()
 
 	/**
 	 * Where a note sits in a conversation, and the checks a reply passes.
@@ -644,30 +570,6 @@ class NoteService implements NoteServiceInterface {
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
 		return $this->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditLock()
-
-	/**
-	 * The groups a new note is restricted to: the ones named, else its parent's.
-	 *
-	 * A reply to a note for named groups stays inside those groups, so a
-	 * conversation never leaks out of its audience one reply at a time.
-	 *
-	 * @param NoteDraft $draft The note being written.
-	 *
-	 * @return array<int, string> The groups, empty for none.
-	 */
-	private function audienceOf(NoteDraft $draft): array {
-		if ($draft->audienceGroups !== [] || $draft->parentId === null) {
-			return $draft->audienceGroups;
-		}
-
-		try {
-			$parent = $this->commentsManager->get((string)$draft->parentId);
-		} catch (CommentsNotFoundException $e) {
-			return [];
-		}
-
-		return $this->metadata->readAudience(comment: $parent);
-	}//end audienceOf()
 
 	/**
 	 * Refuse a note that does not hang on the given object.

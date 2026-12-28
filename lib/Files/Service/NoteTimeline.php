@@ -23,9 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
+use OCA\OpenRegister\Event\AddedNote;
+use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCP\Comments\IComment;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -54,4 +59,33 @@ final class NoteTimeline {
 		public readonly ?AudienceGroupCheckInterface $audience=null,
 	) {
 	}//end __construct()
+	/**
+	 * Announce a stored note, when an event dispatcher is wired.
+	 *
+	 * Called after the save, so a listener never sees a note that is not stored.
+	 *
+	 * @param NoteDraft    $draft    The draft the note was written from.
+	 * @param NoteAuthor   $author   Who wrote it.
+	 * @param IComment     $comment  The stored comment.
+	 * @param NoteMetadata $metadata Reads the visibility and audience stored on the comment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function announceAdded(NoteDraft $draft, NoteAuthor $author, IComment $comment, NoteMetadata $metadata): void {
+		$this->events?->dispatchTyped(
+			new ObjectNoteAddedEvent(
+				objectUuid: $draft->objectUuid,
+				note: new AddedNote(
+					noteId: (string) $comment->getId(),
+					visibility: $metadata->readVisibility(comment: $comment),
+					audienceGroups: $metadata->readAudience(comment: $comment),
+					message: $draft->message
+				),
+				actorType: trim($author->type),
+				actorId: trim($author->id)
+			)
+		);
+	}//end announceAdded()
 }//end class
