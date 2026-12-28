@@ -93,7 +93,7 @@ class MapperPagingGoldenTest extends TestCase {
 			'anonymisation log by file' => [AnonymisationLogMapper::class, 'findByFileId', ['fileId' => 4, 'query' => ListQuery::class]],
 			'anonymisation log by object' => [AnonymisationLogMapper::class, 'findByObjectUuid', ['objectUuid' => 'o-1', 'query' => ListQuery::class]],
 			'audit trail all' => [AuditTrailMapper::class, 'findTrail', ['query' => ListQuery::class]],
-			'bulk job by actor' => [BulkJobMapper::class, 'findByActor', ['startedBy' => 'alice', 'state' => 'running']],
+			'bulk job by actor' => [BulkJobMapper::class, 'findJobsOf', ['startedBy' => 'alice', 'query' => ListQuery::class, 'filters' => ['state' => 'running']]],
 			'bulk job all' => [BulkJobMapper::class, 'findJobs', ['query' => ListQuery::class]],
 			'email link by object' => [EmailLinkMapper::class, 'findByObjectUuid', ['objectUuid' => 'o-2']],
 			'endpoint log all (newest first trait)' => [EndpointLogMapper::class, 'findAll', []],
