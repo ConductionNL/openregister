@@ -1572,3 +1572,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T09:32:40Z cx-5 run-end 38m reason:other: run window nearly used, review queue empty, three slice PRs open stories:ConductionNL/openregister#16965,ConductionNL/openregister#17037,ConductionNL/openregister#16954
 2026-12-28T09:33:04Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:34:16Z cx-5 note: #20258 merged before its last commit; RfcMessageIdColumn test follows in #20278. #20265 brace-indent finding fixed (5523df8d).
+- 2026-12-28T09:39:52Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
