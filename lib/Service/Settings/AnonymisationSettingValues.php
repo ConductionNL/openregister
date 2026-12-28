@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
  */
 
 declare(strict_types=1);
@@ -105,7 +105,7 @@ final class AnonymisationSettingValues {
 	 *
 	 * @return array<string, mixed> The settings, with confidenceThreshold a float.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public function readable(mixed $stored): array {
 		$settings = [];
@@ -134,7 +134,7 @@ final class AnonymisationSettingValues {
 	 *
 	 * @throws ConfidenceThresholdOutOfRangeException When the threshold is not a number between 0 and 1.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public function toStore(array $submitted, array $stored): array {
 		// What is kept is normalised, so an unknown capacity or decision never reaches a run.
@@ -239,7 +239,7 @@ final class AnonymisationSettingValues {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public static function isThreshold(mixed $value): bool {
 		if (is_numeric($value) === false) {

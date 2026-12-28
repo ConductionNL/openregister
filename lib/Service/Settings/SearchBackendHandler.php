@@ -56,7 +56,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @param AccentFoldingStateInterface|null $accentFolding The choice and the database's ability to fold (Core).
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function __construct(
 		private readonly ?AccentFoldingStateInterface $accentFolding = null,
@@ -78,7 +78,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 * @throws \RuntimeException If backend configuration retrieval fails.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function getSearchBackendConfig(): array {
@@ -94,7 +94,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @return array{enabled: bool, available: bool, reason: string}
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function accentInsensitive(): array {
 		$reason    = $this->unavailableReason();
@@ -123,7 +123,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @throws InvalidArgumentException When enabling it where it is unavailable, or without app config.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function setAccentInsensitive(bool $enabled): array {

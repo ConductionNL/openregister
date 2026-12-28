@@ -115,7 +115,7 @@ class SearchBackendHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testAccentFoldingIsOnByDefaultWhereAvailable(): void {
 		$handler = $this->accentHandler(foldable: true);
@@ -137,7 +137,7 @@ class SearchBackendHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUnavailableFoldingNamesTheReasonAndRefusesEnabling(): void {
 		$handler = $this->accentHandler(foldable: false);

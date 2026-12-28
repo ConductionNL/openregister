@@ -197,7 +197,7 @@ final class GitHubRepoReaderTest extends TestCase {
 	/**
 	 * The service's reader reads a package anonymously from the configured API base.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function testTheServiceReadsAPackageFromTheConfiguredApiBase(): void {
 		$tarball   = self::tarball(['root/larpinq-skill.json' => '{}']);

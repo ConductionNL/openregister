@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md
+ * @spec openspec/specs/party-model/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Party;
 /**
  * A shipped profile, and where a schema's properties depart from it.
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+ * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
 final class PartyProfile {
 
@@ -51,7 +51,7 @@ final class PartyProfile {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function name(): string {
 		return $this->name;
@@ -62,7 +62,7 @@ final class PartyProfile {
 	 *
 	 * @return array<string, mixed> The properties.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function properties(): array {
 		return $this->properties;
@@ -78,7 +78,7 @@ final class PartyProfile {
 	 *
 	 * @return array<int, array{code: string, message: string}> One entry per departure; empty when the schema carries the profile.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function departures(array $declared): array {
 		return $this->compare(expected: $this->properties, declared: $declared, prefix: '');

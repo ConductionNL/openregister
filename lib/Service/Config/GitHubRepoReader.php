@@ -71,7 +71,7 @@ class GitHubRepoReader {
 	 * @param LoggerInterface          $logger    The logger.
 	 * @param IAppConfig|null          $appConfig Names another API base for anonymous reads; GitHub when null.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
@@ -160,7 +160,7 @@ class GitHubRepoReader {
 	 *
 	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool}
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {

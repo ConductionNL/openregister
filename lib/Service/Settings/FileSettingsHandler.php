@@ -448,7 +448,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return float A number between 0 and 1; the default when none is stored.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	#[\Override]
 	public function confidenceThreshold(): float {
@@ -601,7 +601,7 @@ class FileSettingsHandler implements
 	 * a number between 0 and 1, an unknown mask form or one whose n is below 1, and a persons
 	 * register named without a purpose; FileSettingsUpdateRefusal lists those refusals.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	private function submittedAnonymisation(array $fileData): array {
