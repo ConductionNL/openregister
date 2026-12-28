@@ -349,3 +349,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T09:36:16Z cb-6 review ConductionNL/versioniq#1346 APPROVE
 - 2026-12-28T09:36:16Z cb-6 run-end 25m reason:other: nothing further claimable; review queue entries held by other workers; stories:ConductionNL/shillinq#4609
 2026-12-28T09:46:58Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:51:13Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
