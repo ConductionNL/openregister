@@ -1107,3 +1107,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T17:13:19Z rn-1 run-end 45m reason:other: review queue worked, 12 approvals; sibling workers held the priority PRs and most other queue items (claims lost); no build story taken stories:none
 2026-12-28T17:16:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:22:17Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:27:43Z rn-3 end ConductionNL/thematiq#3966,shillinq#4878 CHANGES; dossiq#10874,portaliq#5771,learniq#3982,learniq#3980,pipelinq#6378,versioniq#1344 APPROVE
+- 2026-12-28T17:27:43Z rn-3 run-end 40m reason:other: review queue worked, later claims timed out or lost to siblings stories:none
