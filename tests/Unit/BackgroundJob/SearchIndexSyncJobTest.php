@@ -30,6 +30,8 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -151,11 +153,9 @@ final class InMemorySearchIndexState extends SearchIndexState {
 	}//end markCut()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob
- * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
- * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText::class)]
 class SearchIndexSyncJobTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * The runner's four outcomes: no job id, a job that is gone, a starter who is gone, and the run itself.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\InstanceSetRunner
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\InstanceSetRunner::class)]
 class InstanceSetRunnerTest extends TestCase {
 
 	/**

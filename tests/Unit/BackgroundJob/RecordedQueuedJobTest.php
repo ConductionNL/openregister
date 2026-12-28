@@ -16,17 +16,18 @@ use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
 use OCA\OpenRegister\Service\Operations\JobRunStart;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
  * The recorder wraps the work, and the argument decides cause and actor.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\RecordedQueuedJob
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunStart
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunContext
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RecordedQueuedJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunContext::class)]
 class RecordedQueuedJobTest extends TestCase {
 
 	/**

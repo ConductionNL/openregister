@@ -19,18 +19,19 @@ use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
 use OCA\OpenRegister\Service\Operations\JobRunStart;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * A skipped tick leaves no run; a permitted one runs inside the recorder.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\RecordedTimedJob
- * @uses   \OCA\OpenRegister\BackgroundJob\RecordedJobRuntime
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunStart
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunContext
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RecordedTimedJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\RecordedJobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunContext::class)]
 class RecordedTimedJobTest extends TestCase {
 
 	/**
