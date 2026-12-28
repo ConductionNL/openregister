@@ -941,5 +941,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T11:02:51Z rn-1 run-end 28m reason:other: one push+PR step refused by the auto mode check twice, admin-settings slice left undone stories:ConductionNL/nextcloud-vue#3740,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458,ConductionNL/humaniq#1977
 - 2026-12-28T11:12:28Z rn-2 end openregister#16962 moved #20344's test onto #20341 (79de46598), closed the duplicate; every coverage and refactor slice I tried was held by a sibling
 - 2026-12-28T11:12:28Z rn-2 run-end 40m reason:other: slice locks all held by siblings, review queue empty stories:openregister#16962
+- 2026-12-28T11:08:32Z rn-6 start
+- 2026-12-28T11:08:32Z rn-6 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:07:47Z rn-3 end ConductionNL/hermiq#2604 two coverage slices (PRs #2936, #2937); review queue and priority PRs were all claimed by sibling workers
 - 2026-12-28T11:07:47Z rn-3 run-end 26m reason:other: every review and most slices already held by siblings; two slices built stories:ConductionNL/hermiq#2604
