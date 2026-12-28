@@ -22,6 +22,8 @@
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Formats\UuidFormat;
+
 /**
  * What one nested value of a cascade is, and where it goes.
  *
@@ -30,12 +32,11 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 final class CascadeItem {
 
 	/**
-	 * The shapes of an existing object's identifier.
+	 * The shapes of an existing object's identifier that UuidFormat::isAny() does not
+	 * cover: a prefix on 32 hex characters, and a numeric id.
 	 */
 	private const IDENTIFIER_PATTERNS = [
-		'/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD',
-		'/^[0-9a-f]{32}$/iD',
-		'/^[a-z]+-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/iD',
+		'/^[a-z]+-[0-9a-f]{32}$/iD',
 		'/^[0-9]+$/D',
 	];
 
@@ -81,6 +82,10 @@ final class CascadeItem {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public static function isObjectIdentifier(string $value): bool {
+		if (UuidFormat::isAny(value: $value) === true) {
+			return true;
+		}
+
 		foreach (self::IDENTIFIER_PATTERNS as $pattern) {
 			if (preg_match($pattern, $value) === 1) {
 				return true;
