@@ -936,3 +936,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T18:00:13Z cc-1 run-end 33m reason:other: every priority PR and queued review was held by sibling workers; spent the rest on refactoring slices, 2 min short of budget end stories:ConductionNL/pipelinq#6323,ConductionNL/integriq#5608
 - 2026-12-28T18:00:55Z cc-2 end ConductionNL/opencatalogi#4037 three refactor slices: PRs #4095, #4096, #4097 into feature/refactoring
 - 2026-12-28T18:00:55Z cc-2 run-end 20m reason:other: priority PRs and review queue held or empty, three phpmd slices done; the session clock and context limited the run stories:ConductionNL/opencatalogi#4037
+2026-12-28T18:02:32Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
