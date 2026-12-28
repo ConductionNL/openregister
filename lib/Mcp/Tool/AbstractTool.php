@@ -118,14 +118,16 @@ abstract class AbstractTool implements ToolInterface {
 	}//end setAgent()
 
 	/**
-	 * The function rows of the tool; a subclass redeclares it.
+	 * The function rows of a tool that keeps them in code; a subclass may redeclare it.
+	 *
+	 * OpenRegister's own tools keep their rows in tool-functions.json instead (see functionRows()).
 	 *
 	 * @var array<int, array<int, mixed>>
 	 */
 	protected const FUNCTIONS = [];
 
 	/**
-	 * Get function definitions for LLphant, expanded from the FUNCTIONS rows.
+	 * Get function definitions for LLphant, expanded from the tool's function rows.
 	 *
 	 * @return array<int, array<string, mixed>> Array of function definitions
 	 *
@@ -133,8 +135,31 @@ abstract class AbstractTool implements ToolInterface {
 	 */
 	#[\Override]
 	public function getFunctions(): array {
-		return ToolFunctionTable::expand(rows: static::FUNCTIONS);
+		return ToolFunctionTable::expand(rows: static::functionRows());
 	}//end getFunctions()
+
+	/**
+	 * The tool's function rows: its entry in tool-functions.json, else its FUNCTIONS constant.
+	 *
+	 * The file beside this class holds the rows of OpenRegister's own tools, keyed by the
+	 * tool's short class name, and is read once per process. One row per function:
+	 * [name, subject, action, description, {parameter: [type, description]}, required],
+	 * expanded by {@see ToolFunctionTable::expand()}.
+	 *
+	 * @return array<int, array<int, mixed>> The rows ToolFunctionTable expands.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	protected static function functionRows(): array {
+		static $rows = null;
+		if ($rows === null) {
+			$rows = json_decode((string) file_get_contents(__DIR__ . '/tool-functions.json'), true, 6, JSON_THROW_ON_ERROR);
+		}
+
+		$short = substr(strrchr('\\' . static::class, '\\'), 1);
+
+		return ($rows[$short] ?? static::FUNCTIONS);
+	}//end functionRows()
 
 	/**
 	 * Run a function for a tool that refuses a call without a user context.
