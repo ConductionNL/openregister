@@ -4243,6 +4243,7 @@ Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
+Middleware/MatchedErrorTemplate.php,,Middleware,,,,,Platform
 Notification/,,Notification,,,,,Notifications
 Notifications/,,Notifications,,,,,Notifications
 Push/,,Push,,,,,Notifications
