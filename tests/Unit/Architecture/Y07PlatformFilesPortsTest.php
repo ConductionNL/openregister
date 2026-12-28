@@ -29,7 +29,7 @@ final class Y07PlatformFilesPortsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib/';
 
 	/**
-	 * Application no longer names FilesMapperRegistrar or FilesRegistrar; it reaches the registrar through FilesBootstrap, which registers the mappers once.
+	 * Application names neither FilesMapperRegistrar nor FilesRegistrar; FilesBootstrap reaches the registrar.
 	 *
 	 * @return void
 	 */
