@@ -18,11 +18,13 @@ OpenRegister SHALL ship a `redaction-policy` register with a `termRule` schema (
 - **GIVEN** an always-redact rule `normalized` "beschermde getuige a" for the organisation
 - **WHEN** a document containing "Beschermde Getuige A" is detected with the Presidio backend, which does not find the name
 - **THEN** a PERSON detection exists for it, pre-set to redact, with `policyMatch` naming the rule
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testAMissedAlwaysTermIsFoundInTheText (the always term is found in the text where no detection named it, with its rule and PERSON type) and phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testNormalizedFoldsCaseAndAccents (the normalized rule pre-sets redact for "Beschermde Getuige A")}
 
 #### Scenario: the municipality's own name is never redacted
 - **GIVEN** a never-redact rule `exact` "Gemeente Voorbeeldstad" for ORGANIZATION
 - **WHEN** a document mentioning it is detected
 - **THEN** the detection is pre-set to release with `policyMatch` naming the rule, and the anonymised output keeps the name
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testExactDoesNotMatchVariants (the never rule matches "Gemeente Voorbeeldstad" as ORGANIZATION, the match names the rule and its decision is release; variants and other entity types do not match)}
 
 #### Scenario: both lists match and the always list wins
 
@@ -63,6 +65,7 @@ Every policy object SHALL carry `layer` `base` or `local`. The repair step SHALL
 - **GIVEN** an organisation's local pattern for its own case numbers and a local override switching off a base rule
 - **WHEN** OpenRegister is upgraded and the base layer changes
 - **THEN** the local pattern still runs, the override still switches the base rule off, and the updated base rules run
+- @e2e exclude {an upgrade of the shipped base layer, which a browser cannot drive; asserted by phpunit:Service\RedactionPolicy\DetectionPatternRunnerTest::testAnUpdateKeepsTheOrganisationsRules (after the base layer changes the local case-number pattern still finds its match, the local override still keeps the widened IBAN rule off, and the new base rule runs)}
 
 ### Requirement: An officer's own pattern runs beside the model (REQ-RPD-004)
 
