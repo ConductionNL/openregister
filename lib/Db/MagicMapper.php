@@ -108,6 +108,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
+use OCA\OpenRegister\Db\MagicMapper\FlatListPlan;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
 use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
 use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
@@ -1831,6 +1832,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 
+		$planned = $this->planListRead(table: $table, query: $query, tableName: $tableName);
+		if ($planned !== null) {
+			return $planned;
+		}
+
 		try {
 			// Use MagicSearchHandler for search with RBAC and multi-tenancy support.
 			// A table missing a column its schema declares is synced once and read again.
@@ -1862,6 +1868,58 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $e;
 		}//end try
 	}//end searchObjectsInRegisterSchemaTable()
+
+	/**
+	 * A flat list read of one table run as a one-scan query plan, or null for the list path.
+	 *
+	 * One executor runs searchObjects and every plan (REQ-SEA-003): a query FlatListPlan can
+	 * express runs through executePlan(), with the caller's access rules inside the scan. A
+	 * query it cannot express yet, a plan the executor cannot run as one statement, a plan the
+	 * composer refuses, or a plan the database refuses gives null, and the list path answers as
+	 * before.
+	 *
+	 * @param RegisterSchema       $table     The register and schema whose table to read.
+	 * @param array<string, mixed> $query     The search query.
+	 * @param string               $tableName The physical table name.
+	 *
+	 * @return list<ObjectEntity>|null The objects, or null when the list path must answer.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.2
+	 */
+	private function planListRead(RegisterSchema $table, array $query, string $tableName): ?array {
+		try {
+			$plan = (new FlatListPlan(query: $query))->forTable(
+				target: new ScanTarget(register: (string) $table->register->getId(), schema: (string) $table->schema->getId())
+			);
+			$rows = null;
+			if ($plan !== null) {
+				$rows = $this->executePlan(plan: $plan);
+			}
+		} catch (InvalidPlan $e) {
+			$this->logger->debug(
+				message: '[MagicMapper] A list read could not be planned; the list path answers it',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'reason' => $e->getMessage()]
+			);
+			return null;
+		} catch (DbException $e) {
+			// A table the healer could not bring up to date lacks a metadata column the scan
+			// names; the list path degrades quietly on such a table (REQ-MTH-002), so it answers.
+			$this->logger->warning(
+				message: '[MagicMapper] A planned list read failed in the database; the list path answers it',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'error' => $e->getMessage()]
+			);
+			return null;
+		}//end try
+
+		if ($rows === null) {
+			return null;
+		}
+
+		return $this->searchHandler->objectsFromPlanRows(
+			rows: $rows,
+			search: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
+		);
+	}//end planListRead()
 
 	/**
 	 * Sync a table the database just reported a missing column for, and say so in the log.
