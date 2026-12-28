@@ -136,15 +136,15 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * The most recent steps of one node type, optionally of one status: "which runs failed at this node".
 	 *
-	 * @param string      $nodeType The namespaced node type, e.g. `openregister.set-fields`.
-	 * @param string|null $status   Only steps with this status (null: any).
-	 * @param int         $limit    The most rows to return.
+	 * @param string                               $nodeType The namespaced node type, e.g. `openregister.set-fields`.
+	 * @param array{status?: string|null, limit?: int} $filter   Only steps with this status (absent or null: any), and the most rows (default 100).
 	 *
 	 * @return array<int, FlowRunStep> The steps, newest first.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
-	public function findByNodeType(string $nodeType, ?string $status = null, int $limit = 100): array {
+	public function findByNodeType(string $nodeType, array $filter = []): array {
+		[$status, $limit] = [($filter['status'] ?? null), ($filter['limit'] ?? 100)];
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'node_type', value: $nodeType));
 		if ($status !== null) {
 			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
