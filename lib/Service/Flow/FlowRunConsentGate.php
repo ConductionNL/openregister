@@ -100,7 +100,10 @@ final class FlowRunConsentGate {
 
 		return $parking->parkFor(
 			run: $run,
-			ask: new ConsentAsk(declaredBy: $park['principal'], runAs: $park['actingAs'], reason: $park['reason'])
+			ask: new ConsentAsk(
+				parties: new ConsentParties(declaredBy: $park['principal'], runAs: $park['actingAs']),
+				reason: $park['reason']
+			)
 		);
 	}//end parkIfAwaiting()
 }//end class
