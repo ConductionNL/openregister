@@ -1355,3 +1355,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:04:27Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:38:44Z bb-7 end none: priority PRs and the account's PRs needed nothing; review queue empty; workspace-demo#403 taken by bb-1; every openregister class-complexity slice tried was locked; the state clone's shallow merge base broke lock pushes for about 20 minutes
+- 2026-12-28T14:38:44Z bb-7 run-end 73m reason:other: no free slice or story could be claimed, state-branch lock pushes failed on a lost shallow merge base stories:ConductionNL/workspace-demo#403,ConductionNL/openregister#16982
