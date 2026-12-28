@@ -650,15 +650,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Reset ignored filters tracking for this search.
 		$this->ignoredFilters = [];
 
-		// Extract options from query (prefixed with _).
-		// `_limit` is normalised to a positive row count or null (= unlimited).
-		// Doctrine reads null on setMaxResults() as "retrieve all results", so
-		// this is the one place that decides whether the SQL carries a LIMIT.
-		// Before normalisation `_limit=0` reached setMaxResults(0) and produced
-		// `LIMIT 0` — an empty page, HTTP 200, no explanation.
-		$limit = QueryLimit::normalise($query['_limit'] ?? null);
-		$offset = $this->pageOffset(query: $query, limit: $limit);
-
 		// Build filtered query (applies all WHERE conditions).
 		$queryBuilder = $this->buildFilteredQuery(query: $query, table: self::readTableOf(search: $tableSearch));
 
@@ -671,19 +662,49 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Relevance column and sorting, BEFORE pagination so the query optimizer
 		// can use indexes for ORDER BY … LIMIT instead of sorting the full result set.
 		$this->selectAndOrderPage(qb: $queryBuilder, read: $read);
-
-		$queryBuilder->setMaxResults($limit)
-			->setFirstResult($offset);
+		$this->paginate(qb: $queryBuilder, query: $query);
 
 		$objects = $this->executeSearchQuery(qb: $queryBuilder, search: $tableSearch);
-		// `@self.viewedAt` on a `_recent` page (read-history-on-audit-trail).
-		$this->applyViewedAt(objects: $objects, recentViews: ($query['_recentViews'] ?? null));
-		// `@self.childCount` on a `_childCount=true` page of a hierarchy (records-tree-view).
-		$this->applyChildCounts(objects: $objects, query: $query, tableSearch: $tableSearch);
+		$this->annotatePage(objects: $objects, read: $read);
 		$this->markHiddenParents(objects: $objects, hiddenParents: $hiddenParents, tableSearch: $tableSearch);
 
 		return $objects;
 	}//end searchTable()
+
+	/**
+	 * Limit the query to the requested page.
+	 *
+	 * `_limit` is normalised to a positive row count or null (= unlimited).
+	 * Doctrine reads null on setMaxResults() as "retrieve all results", so
+	 * this is the one place that decides whether the SQL carries a LIMIT.
+	 * Before normalisation `_limit=0` reached setMaxResults(0) and produced
+	 * `LIMIT 0`: an empty page, HTTP 200, no explanation.
+	 *
+	 * @param IQueryBuilder        $qb    The ordered query.
+	 * @param array<string, mixed> $query The search query, with `_limit`, `_offset` and `_page`.
+	 *
+	 * @return void
+	 */
+	private function paginate(IQueryBuilder $qb, array $query): void {
+		$limit = QueryLimit::normalise($query['_limit'] ?? null);
+		$qb->setMaxResults($limit)
+			->setFirstResult($this->pageOffset(query: $query, limit: $limit));
+	}//end paginate()
+
+	/**
+	 * Add the per-object annotations a page asks for: `@self.viewedAt` on a
+	 * `_recent` page (read-history-on-audit-trail) and `@self.childCount` on a
+	 * `_childCount=true` page of a hierarchy (records-tree-view).
+	 *
+	 * @param ObjectEntity[] $objects The page.
+	 * @param TableQuery     $read    The search query and the table searched.
+	 *
+	 * @return void
+	 */
+	private function annotatePage(array $objects, TableQuery $read): void {
+		$this->applyViewedAt(objects: $objects, recentViews: ($read->query['_recentViews'] ?? null));
+		$this->applyChildCounts(objects: $objects, query: $read->query, tableSearch: $read->tableSearch);
+	}//end annotatePage()
 
 	/**
 	 * Select the page's columns, with a relevance score when fuzzy search asks for one, and apply its order.
@@ -3950,30 +3971,42 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$columnName = $column->name;
-		$connection = $column->connection;
-		// Normalize value to array.
+		// The JSON array contains ANY of the values (OR logic).
+		$orParts = [];
+		foreach (self::containedValues(value: $value) as $v) {
+			$jsonValue = $column->connection->quote(json_encode([$v]));
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
+		}
+
+		if (count($orParts) === 1) {
+			return $orParts[0];
+		}
+
+		return '(' . implode(' OR ', $orParts) . ')';
+	}//end buildArrayPropertyConditionSql()
+
+	/**
+	 * The values an array property filter looks for.
+	 *
+	 * A single value is one value. A list of at most one value (an empty list
+	 * included) is its first value, or the empty string when there is none.
+	 *
+	 * @param mixed $value The filter value (single value or array of values).
+	 *
+	 * @return array<mixed> The values, at least one.
+	 */
+	private static function containedValues(mixed $value): array {
 		$values = [$value];
 		if (is_array($value) === true) {
 			$values = $value;
 		}
 
-		if (empty($values) === true || count($values) === 1) {
-			// Single value (or empty): check if JSON array contains this value.
-			$singleValue = $values[0] ?? '';
-			$jsonValue = $connection->quote(json_encode([$singleValue]));
-			return $this->arrayContainsSql(column: $columnName, json: $jsonValue, isPostgres: $isPostgres);
+		if (count($values) <= 1) {
+			return [($values[0] ?? '')];
 		}
 
-		// Multiple values: check if JSON array contains ANY of the values (OR logic).
-		$orParts = [];
-		foreach ($values as $v) {
-			$jsonValue = $connection->quote(json_encode([$v]));
-			$orParts[] = $this->arrayContainsSql(column: $columnName, json: $jsonValue, isPostgres: $isPostgres);
-		}
-
-		return '(' . implode(' OR ', $orParts) . ')';
-	}//end buildArrayPropertyConditionSql()
+		return $values;
+	}//end containedValues()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path
@@ -6718,20 +6751,36 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return [];
 		}
 
-		$qb         = $run->qb();
-		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query    = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$metadata = $run->qb()->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query);
+
+		return [$metadata, ...$this->stemmedPropertyPredicates(run: $run, query: $query)];
+	}//end stemmedSearchPredicates()
+
+	/**
+	 * The stemmed full-text predicates on the schema's substring-searchable properties, in schema order.
+	 *
+	 * @param SearchTermRun $run   The term being searched, with a stemming config.
+	 * @param string        $query The tsquery SQL of the term.
+	 *
+	 * @return array<int, IQueryFunction> One predicate per searchable property.
+	 */
+	private function stemmedPropertyPredicates(SearchTermRun $run, string $query): array {
+		// Only reached from stemmedSearchPredicates(), which returns early without a stemming config.
+		$config     = (string)$run->scope->stemming;
+		$predicates = [];
 		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$vector       = TextSearchSql::vector(config: $config, column: "t.{$quotedCol}");
+			$predicates[] = $run->qb()->createFunction($vector . ' @@ ' . $query);
 		}
 
 		return $predicates;
-	}//end stemmedSearchPredicates()
+	}//end stemmedPropertyPredicates()
 
 	/**
 	 * Build the SQL for one literal term on the QueryBuilder path.
