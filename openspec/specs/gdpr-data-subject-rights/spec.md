@@ -361,3 +361,10 @@ When an erasure request that is not a dry run has been carried out through the e
 - **WHEN** it is answered
 - **THEN** no event is dispatched
 - @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testADryRunEraseDispatchesNoEvent (phpunit)
+
+#### Scenario: A blank subject announces nothing
+
+- **GIVEN** an erasure request whose subject is only whitespace
+- **WHEN** it reaches the erase endpoint
+- **THEN** it is refused as a missing subject, nothing is erased and no event is dispatched
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing (phpunit)
