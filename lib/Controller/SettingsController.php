@@ -370,7 +370,9 @@ class SettingsController extends Controller {
 			$handler = $this->container->get(SearchBackendSettingsInterface::class);
 			if ($enabled === true) {
 				$handler->enableAccentInsensitive();
-			} else {
+			}
+
+			if ($enabled === false) {
 				$handler->disableAccentInsensitive();
 			}
 
