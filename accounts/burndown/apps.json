@@ -2,13 +2,13 @@
  "rows": [
   {
    "app": "openregister",
-   "open_changes": 73,
+   "open_changes": 74,
    "main": null,
    "red_jobs": "",
    "maintainability": 5.17,
    "unit_line_coverage": null,
-   "e2e_scenarios_covered": 10211,
-   "e2e_scenarios_total": 11216
+   "e2e_scenarios_covered": 10375,
+   "e2e_scenarios_total": 11340
   },
   {
    "app": "opencatalogi",
@@ -17,18 +17,18 @@
    "red_jobs": "PHP Quality",
    "maintainability": 4.89,
    "unit_line_coverage": 99.7,
-   "e2e_scenarios_covered": 1379,
-   "e2e_scenarios_total": 1447
+   "e2e_scenarios_covered": 1387,
+   "e2e_scenarios_total": 1443
   },
   {
    "app": "integriq",
-   "open_changes": 30,
-   "main": "green",
-   "red_jobs": "",
+   "open_changes": 31,
+   "main": "red",
+   "red_jobs": "Security, Frontend Check, Hydra Gates, PHPUnit canary, Integration Tests",
    "maintainability": 3.79,
    "unit_line_coverage": 99.4,
-   "e2e_scenarios_covered": 2916,
-   "e2e_scenarios_total": 3184
+   "e2e_scenarios_covered": 3145,
+   "e2e_scenarios_total": 3378
   },
   {
    "app": "filinq",
@@ -37,18 +37,18 @@
    "red_jobs": "",
    "maintainability": 4.16,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 2284,
-   "e2e_scenarios_total": 2499
+   "e2e_scenarios_covered": 2342,
+   "e2e_scenarios_total": 2505
   },
   {
    "app": "thematiq",
-   "open_changes": 7,
+   "open_changes": 8,
    "main": "green",
    "red_jobs": "",
    "maintainability": 5.11,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 2290,
-   "e2e_scenarios_total": 2390
+   "e2e_scenarios_covered": 2316,
+   "e2e_scenarios_total": 2418
   },
   {
    "app": "launchpad",
@@ -57,8 +57,8 @@
    "red_jobs": "",
    "maintainability": 4.21,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 4107,
-   "e2e_scenarios_total": 4253
+   "e2e_scenarios_covered": 4165,
+   "e2e_scenarios_total": 4290
   },
   {
    "app": "stackiq",
@@ -67,8 +67,8 @@
    "red_jobs": "",
    "maintainability": 3.13,
    "unit_line_coverage": 99.7,
-   "e2e_scenarios_covered": 1232,
-   "e2e_scenarios_total": 1358
+   "e2e_scenarios_covered": 1274,
+   "e2e_scenarios_total": 1374
   },
   {
    "app": "larpinq",
@@ -77,8 +77,8 @@
    "red_jobs": "",
    "maintainability": 4.99,
    "unit_line_coverage": 99.7,
-   "e2e_scenarios_covered": 685,
-   "e2e_scenarios_total": 722
+   "e2e_scenarios_covered": 702,
+   "e2e_scenarios_total": 721
   },
   {
    "app": "dossiq",
@@ -87,18 +87,18 @@
    "red_jobs": "",
    "maintainability": 3.81,
    "unit_line_coverage": 99.7,
-   "e2e_scenarios_covered": 4414,
-   "e2e_scenarios_total": 6604
+   "e2e_scenarios_covered": 4745,
+   "e2e_scenarios_total": 6599
   },
   {
    "app": "pipelinq",
-   "open_changes": 13,
+   "open_changes": 18,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.0,
    "unit_line_coverage": 99.3,
-   "e2e_scenarios_covered": 2707,
-   "e2e_scenarios_total": 4734
+   "e2e_scenarios_covered": 2907,
+   "e2e_scenarios_total": 4784
   },
   {
    "app": "shillinq",
@@ -107,28 +107,28 @@
    "red_jobs": "Frontend Tests, Frontend Check",
    "maintainability": 4.05,
    "unit_line_coverage": 99.3,
-   "e2e_scenarios_covered": 1742,
-   "e2e_scenarios_total": 3328
+   "e2e_scenarios_covered": 1842,
+   "e2e_scenarios_total": 3360
   },
   {
    "app": "learniq",
-   "open_changes": 2,
+   "open_changes": 3,
    "main": "green",
    "red_jobs": "",
    "maintainability": 3.77,
    "unit_line_coverage": 99.7,
-   "e2e_scenarios_covered": 1945,
-   "e2e_scenarios_total": 2224
+   "e2e_scenarios_covered": 1984,
+   "e2e_scenarios_total": 2222
   },
   {
    "app": "portaliq",
-   "open_changes": 100,
+   "open_changes": 102,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.59,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 2451,
-   "e2e_scenarios_total": 3083
+   "e2e_scenarios_covered": 2888,
+   "e2e_scenarios_total": 3269
   },
   {
    "app": "decidiq",
@@ -137,8 +137,8 @@
    "red_jobs": "",
    "maintainability": 4.05,
    "unit_line_coverage": 98.9,
-   "e2e_scenarios_covered": 1933,
-   "e2e_scenarios_total": 2755
+   "e2e_scenarios_covered": 2032,
+   "e2e_scenarios_total": 2760
   },
   {
    "app": "buildiq",
@@ -147,27 +147,27 @@
    "red_jobs": "",
    "maintainability": 3.85,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 1598,
+   "e2e_scenarios_covered": 1620,
    "e2e_scenarios_total": 1715
   },
   {
    "app": "keepiq",
-   "open_changes": 15,
+   "open_changes": 16,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.17,
    "unit_line_coverage": 99.6,
-   "e2e_scenarios_covered": 1346,
-   "e2e_scenarios_total": 1439
+   "e2e_scenarios_covered": 1376,
+   "e2e_scenarios_total": 1451
   },
   {
    "app": "hermiq",
-   "open_changes": 10,
+   "open_changes": 11,
    "main": "green",
    "red_jobs": "",
    "maintainability": 3.75,
    "unit_line_coverage": 99.2,
-   "e2e_scenarios_covered": 1568,
+   "e2e_scenarios_covered": 1643,
    "e2e_scenarios_total": 1820
   },
   {
@@ -177,8 +177,8 @@
    "red_jobs": "",
    "maintainability": 4.01,
    "unit_line_coverage": 99.5,
-   "e2e_scenarios_covered": 1613,
-   "e2e_scenarios_total": 1681
+   "e2e_scenarios_covered": 1636,
+   "e2e_scenarios_total": 1698
   },
   {
    "app": "versioniq",
@@ -187,7 +187,7 @@
    "red_jobs": "",
    "maintainability": 4.94,
    "unit_line_coverage": 95.3,
-   "e2e_scenarios_covered": 500,
+   "e2e_scenarios_covered": 515,
    "e2e_scenarios_total": 522
   },
   {
