@@ -953,3 +953,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T07:33:48Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:40:03Z rn-1 run-end 14m reason:other: pushed slice to pipelinq#6368, no tool failure but stopped to report stories:ConductionNL/pipelinq#6321
+- 2026-12-28T07:40:45Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:54:01Z rn-2 end ConductionNL/openregister#16962 slices: PRs 20133, 20139, 20143 (McCabe refactors)
+- 2026-12-28T07:54:01Z rn-2 run-end 13m reason:other: priority PRs all held by other reviewers, review queue empty for rn-2, built three refactor slices; renderEntity left for a worker with a fresh run stories:ConductionNL/openregister#16962
