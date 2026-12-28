@@ -164,6 +164,12 @@ class RenameReferenceWarningsTest extends TestCase {
 		$this->assertSame([], RenameReferenceWarnings::pathsNaming(value: $document, name: ''));
 	}//end testATextNamesTheWordOnlyAsAWholeToken()
 
+	public function testADocumentThatIsTheWordIsNamedAtItsRoot(): void {
+		$this->assertSame(['$'], RenameReferenceWarnings::pathsNaming(value: 'zie omschrijving', name: 'omschrijving'));
+		$this->assertSame([], RenameReferenceWarnings::pathsNaming(value: 42, name: 'omschrijving'));
+		$this->assertSame(['$.a.b.c'], RenameReferenceWarnings::pathsNaming(value: ['a' => ['b' => ['c' => 1]]], name: 'c'));
+	}//end testADocumentThatIsTheWordIsNamedAtItsRoot() testATextNamesTheWordOnlyAsAWholeToken()
+
 	public function testABlankFromOrAMissingOpRenamesNothing(): void {
 		$this->assertSame(
 			[],
