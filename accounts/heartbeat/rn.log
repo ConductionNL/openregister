@@ -922,3 +922,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T10:33:56Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:40:01Z rn-5 note openregister#20338 closed as duplicate of TaskFieldReader work; #20295 closed
+- 2026-12-28T10:41:22Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:10:11Z rn-2 end openregister#16962 moved #20344's test onto #20341 (79de46598) and closed the duplicate; every coverage and refactor slice I tried was held by another worker
+- 2026-12-28T11:10:11Z rn-2 run-end 36m reason:other: slice locks all held by siblings, review queue empty stories:openregister#16962
