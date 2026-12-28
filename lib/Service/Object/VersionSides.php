@@ -35,7 +35,7 @@ use Throwable;
  *
  * @spec openspec/specs/content-versioning/spec.md#requirement-the-system-must-support-version-comparison-with-visual-diffs
  */
-final class VersionSides {
+class VersionSides {
 
 	/**
 	 * The names that mean the published object as it is now.
