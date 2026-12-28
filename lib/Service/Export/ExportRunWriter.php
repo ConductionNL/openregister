@@ -70,21 +70,17 @@ class ExportRunWriter {
 	/**
 	 * Record one produced export.
 	 *
-	 * @param ExportRunOrigin  $origin           Who and what produced it, and the status to write.
-	 * @param ExportRunContent $content          What it read and wrote out.
-	 * @param ExportRunFile    $file             The file it produced or served; none by default.
-	 * @param int|null         $retentionSeconds How long the file is kept, or null to keep it.
+	 * @param ExportRunOrigin                                                              $origin Who and what produced it, and the status to write.
+	 * @param array{content: ExportRunContent, file: ExportRunFile, retentionSeconds: ?int} $output What it read and wrote out, the file it
+	 *                                                                                             produced or served, and how long that file
+	 *                                                                                             is kept (null to keep it).
 	 *
 	 * @return ExportRun The recorded run.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function record(
-		ExportRunOrigin $origin,
-		ExportRunContent $content,
-		ExportRunFile $file=new ExportRunFile(),
-		?int $retentionSeconds=self::DEFAULT_RETENTION_SECONDS,
-	): ExportRun {
+	public function record(ExportRunOrigin $origin, array $output): ExportRun {
+		[$content, $file, $retentionSeconds] = [$output['content'], $output['file'], $output['retentionSeconds']];
 		$run = new ExportRun();
 		$run->setUuid(Uuid::v4()->toRfc4122());
 		$run->setStatus($origin->status ?? ExportRun::STATUS_AVAILABLE);
@@ -188,10 +184,11 @@ class ExportRunWriter {
 	 * it, every later row grows its count. A run whose file was swept no
 	 * longer carries the id, so a file written again opens a new run.
 	 *
-	 * @param ExportRunOrigin $origin           What produced it (for example `whole-set`), for whom, from which profile.
-	 * @param string          $format           csv, json and so on.
-	 * @param ExportRunFile   $file             The Nextcloud file it appends to; its fileId keys the run.
-	 * @param int|null        $retentionSeconds How long the file is kept, or null to keep it.
+	 * @param ExportRunOrigin                                                  $origin What produced it (for example `whole-set`), for whom,
+	 *                                                                                 from which profile.
+	 * @param array{format: string, file: ExportRunFile, retentionSeconds: ?int} $output The format (csv, json and so on), the Nextcloud
+	 *                                                                                 file it appends to (its fileId keys the run), and
+	 *                                                                                 how long the file is kept (null to keep it).
 	 *
 	 * @return ExportRun The run, opened or grown.
 	 *
@@ -199,19 +196,17 @@ class ExportRunWriter {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
-	public function recordAppended(
-		ExportRunOrigin $origin,
-		string $format,
-		ExportRunFile $file,
-		?int $retentionSeconds,
-	): ExportRun {
-		$run = $this->mapper->findOpenForFile(fileId: self::appendKeyOf(file: $file));
+	public function recordAppended(ExportRunOrigin $origin, array $output): ExportRun {
+		$run = $this->mapper->findOpenForFile(fileId: self::appendKeyOf(file: $output['file']));
 		if ($run !== null) {
 			return $this->growByOneRow(run: $run);
 		}
 
-		$content = new ExportRunContent(format: $format, rowCount: 1);
-		return $this->record(origin: $origin, content: $content, file: $file, retentionSeconds: $retentionSeconds);
+		$content = new ExportRunContent(format: $output['format'], rowCount: 1);
+		return $this->record(
+			origin: $origin,
+			output: ['content' => $content, 'file' => $output['file'], 'retentionSeconds' => $output['retentionSeconds']]
+		);
 	}//end recordAppended()
 
 	/**
