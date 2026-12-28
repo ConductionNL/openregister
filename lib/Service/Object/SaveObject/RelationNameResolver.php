@@ -140,7 +140,14 @@ class RelationNameResolver {
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $target->fieldName, 'uuid' => $uuid, 'schema' => $schemaId, 'error' => $e->getMessage()]
+				context: [
+					'file'   => __FILE__,
+					'line'   => __LINE__,
+					'field'  => $target->fieldName,
+					'uuid'   => $uuid,
+					'schema' => $schemaId,
+					'error'  => $e->getMessage(),
+				]
 			);
 		}
 
