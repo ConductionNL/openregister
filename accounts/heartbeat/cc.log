@@ -1829,3 +1829,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
 - 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
 - 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
+2026-12-28T07:48:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
