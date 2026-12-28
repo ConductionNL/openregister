@@ -4935,6 +4935,7 @@ Service/DescriptorReimportRun.php,,Service,,,,,Configuration
 Service/DisposalSweep.php,,Service,,,,,Compliance
 Service/DsarGuards.php,,Service,,,,,Compliance
 Service/DsarServiceInterface.php,,Service,,,,,Compliance
+Service/DsarObjectAccess.php,,Service,,,,,Compliance
 Service/DsarStores.php,,Service,,,,,Compliance
 Service/DsarSubjectQuery.php,,Service,,,,,Compliance
 Service/EmailLinkServiceInterface.php,,Service,,,,,Integrations
