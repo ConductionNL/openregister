@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\ICacheFactory;
  * The collaborators {@see ExternalRegisterLookup} reads a record with: the
  * source, the state of the read, the cache and the clock.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class ExternalRegisterLookupSource {
 	/**
@@ -41,7 +41,7 @@ final class ExternalRegisterLookupSource {
 	 * @param ICacheFactory             $caches  Holds an answer as long as its state allows.
 	 * @param ITimeFactory              $time    When the record was fetched.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		public readonly OpenConnectorHttpProvider $http,
