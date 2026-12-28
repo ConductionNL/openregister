@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternRunner;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
+use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
+use OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
@@ -79,7 +81,7 @@ class PolicyAtDetectionTest extends TestCase {
 		return ['@self' => ['uuid' => $uuid], 'list' => $list, 'matchRules' => [['type' => $type, 'value' => $value]]] + $fields;
 	}
 
-	private static function policy(array $rules, array $patterns=[], ?LoggerInterface $logger=null): DetectionPolicy {
+	private static function policy(array $rules, array $patterns=[], ?LoggerInterface $logger=null, array $profiles=[]): DetectionPolicy {
 		$source = new class ($rules, $patterns) implements TermRuleSourceInterface, DetectionPatternSourceInterface {
 			public function __construct(private readonly array $rules, private readonly array $patterns) {
 			}
@@ -98,7 +100,23 @@ class PolicyAtDetectionTest extends TestCase {
 			}
 		};
 
-		return new DetectionPolicy(new PolicyIndexCache($source, $clock, $source), new TermRuleMatcher(new TextFolder()), new DetectionPatternRunner(), $logger);
+		$profileSource = new class ($profiles) implements RedactionProfileSourceInterface {
+			public function __construct(private readonly array $profiles) {
+			}
+
+			public function redactionProfileObjects(): array {
+				return $this->profiles;
+			}
+		};
+
+		return new DetectionPolicy(
+			new PolicyIndexCache($source, $clock, $source),
+			new TermRuleMatcher(new TextFolder()),
+			new DetectionPatternRunner(),
+			$logger,
+			$profileSource,
+			new ProfileResolver()
+		);
 	}
 
 	private static function pattern(string $slug, string $regex, string $type, array $fields=[]): array {
@@ -257,6 +275,41 @@ class PolicyAtDetectionTest extends TestCase {
 		(new ReflectionMethod(EntityRecognitionHandler::class, 'presetFromPolicy'))->invoke($handler, $reviewed, $detected);
 		$this->assertSame(['5.1.1d'], $reviewed->getBases());
 		$this->assertSame('rule-witness', $reviewed->getPolicyMatch());
+	}
+
+	public function testTheProfilesGroundArrivesForATypeNoRuleGrounded(): void {
+		$profile = ['name' => 'woo-besluiten', 'isDefault' => true, 'active' => true, 'basesByEntityType' => ['BSN' => ['5.1.1d'], 'PERSON' => ['5.1.2e']]];
+		$policy  = self::policy([self::rule('rule-name', 'always', 'normalized', 'beschermde getuige a', ['entityType' => 'PERSON', 'bases' => ['5.1.2f']])], profiles: [$profile]);
+		$bsn     = ['type' => 'SSN', 'value' => '1234.56.782', 'position_start' => 0, 'position_end' => 11, 'confidence' => 0.95];
+
+		$applied = $policy->apply(detected: [$bsn], text: '1234.56.782 Beschermde Getuige A');
+
+		$this->assertSame(['5.1.1d'], $applied[0]['bases'], 'a BSN detected as SSN takes the ground the profile maps to BSN');
+		$this->assertSame(['5.1.2f'], $applied[1]['policyMatch']['bases'], 'the rule keeps its own ground');
+		$this->assertArrayNotHasKey('bases', $applied[1], 'the profile does not add a second ground beside the rule');
+	}
+
+	public function testAPatternsGroundBeatsTheProfilesAndAnUnmappedTypeStaysUngrounded(): void {
+		$profile = ['name' => 'woo-besluiten', 'isDefault' => true, 'active' => true, 'basesByEntityType' => ['CASE_NUMBER' => ['5.1.1d']]];
+		$policy  = self::policy([], [self::pattern('case-number', 'ZAAK-[0-9]+', 'CASE_NUMBER', ['bases' => ['5.1.2e']])], profiles: [$profile]);
+
+		$applied = $policy->apply(detected: [], text: 'Zie ZAAK-12345.');
+		$this->assertSame(['5.1.2e'], $applied[0]['bases'], 'the pattern grounds it, the profile does not overwrite');
+
+		$other = $policy->apply(detected: [['type' => 'EMAIL', 'value' => 'a@b.nl', 'position_start' => 0, 'position_end' => 6, 'confidence' => 0.9]], text: 'a@b.nl');
+		$this->assertArrayNotHasKey('bases', $other[0], 'a type the profile does not map gets no ground');
+	}
+
+	public function testAnUnknownNamedProfileLeavesDetectionsUngrounded(): void {
+		$profile = ['name' => 'woo-besluiten', 'isDefault' => true, 'active' => true, 'basesByEntityType' => ['EMAIL' => ['5.1.2e']]];
+		$policy  = self::policy([], profiles: [$profile]);
+		$email   = ['type' => 'EMAIL', 'value' => 'a@b.nl', 'position_start' => 0, 'position_end' => 6, 'confidence' => 0.9];
+
+		$named = $policy->apply(detected: [$email], text: 'a@b.nl', policyContext: ['profile' => 'bestaat-niet']);
+		$this->assertArrayNotHasKey('bases', $named[0]);
+
+		$chosen = $policy->apply(detected: [$email], text: 'a@b.nl', policyContext: ['profile' => 'woo-besluiten']);
+		$this->assertSame(['5.1.2e'], $chosen[0]['bases'], 'the named profile grounds it');
 	}
 
 	public function testARequestScopedRuleAppliesToItsRequestOnly(): void {

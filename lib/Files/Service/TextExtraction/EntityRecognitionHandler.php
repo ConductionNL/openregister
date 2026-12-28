@@ -578,8 +578,30 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return $detectedEntities;
 		}
 
-		return $this->policy->apply(detected: $detectedEntities, text: $text, requestRef: self::requestRef(options: $options));
+		return $this->policy->apply(
+			detected: $detectedEntities,
+			text: $text,
+			requestRef: self::requestRef(options: $options),
+			policyContext: self::policyContext(options: $options)
+		);
 	}//end applyPolicy()
+
+	/**
+	 * The call's `policyContext` (or `policy_context`), empty for none.
+	 *
+	 * @param array<string, mixed> $options Processing options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function policyContext(array $options): array {
+		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
+
+		if (is_array($context) === true) {
+			return $context;
+		}
+
+		return [];
+	}//end policyContext()
 
 	/**
 	 * The request a call is made for: `policyContext.requestRef` (or `policy_context.requestRef`), null for none.

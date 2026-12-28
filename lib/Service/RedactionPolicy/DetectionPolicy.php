@@ -93,12 +93,16 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 * @param TermRuleMatcher             $matcher The matcher.
 	 * @param DetectionPatternRunner|null $runner  Runs the patterns; none run without it.
 	 * @param LoggerInterface|null        $logger  Where a pattern that could not run is reported.
+	 * @param RedactionProfileSourceInterface|null $profiles Reads the profiles whose grounds fill a detection; none without it.
+	 * @param ProfileResolver|null        $resolver Chooses the profile of the call.
 	 */
 	public function __construct(
 		private readonly PolicyIndexCache $cache,
 		private readonly TermRuleMatcher $matcher,
 		private readonly ?DetectionPatternRunner $runner=null,
 		private readonly ?LoggerInterface $logger=null,
+		private readonly ?RedactionProfileSourceInterface $profiles=null,
+		private readonly ?ProfileResolver $resolver=null,
 	) {
 	}//end __construct()
 
@@ -108,13 +112,14 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 * @param array<int, array<string, mixed>> $detected   The method's detections (type, value, position_start, position_end, confidence).
 	 * @param string                           $text       The text that was scanned.
 	 * @param string|null                      $requestRef The request of the call (`policyContext.requestRef`), null for none.
+	 * @param array<string, mixed>             $policyContext The call's `policyContext`, which names or binds the profile.
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last, a match under `policyMatch`.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	#[\Override]
-	public function apply(array $detected, string $text, ?string $requestRef=null): array {
+	public function apply(array $detected, string $text, ?string $requestRef=null, array $policyContext=[]): array {
 		$index    = $this->cache->index();
 		$detected = array_values($detected);
 		$detected = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
@@ -123,8 +128,91 @@ class DetectionPolicy implements DetectionPolicyInterface {
 			$this->missedAlwaysTerms(index: $index, text: $text, detected: $detected, requestRef: $requestRef)
 		);
 
-		return $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
+		$detected = $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
+
+		return $this->fillProfileBases(detected: $detected, policyContext: $policyContext);
 	}//end apply()
+
+	/**
+	 * Write the chosen profile's ground for the entity type into a detection no rule or pattern grounded.
+	 *
+	 * A detection a rule or a pattern already grounded keeps that ground; a
+	 * profile that cannot be chosen (an unknown name) leaves the detections as
+	 * they are, the anonymise run refuses it.
+	 *
+	 * @param array<int, array<string, mixed>> $detected      The detections with their matches.
+	 * @param array<string, mixed>             $policyContext The call's `policyContext`.
+	 *
+	 * @return array<int, array<string, mixed>> The detections, `bases` set where the profile grounds them.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
+	 */
+	private function fillProfileBases(array $detected, array $policyContext): array {
+		$grounds = $this->profileGrounds(policyContext: $policyContext);
+		if ($grounds === []) {
+			return $detected;
+		}
+
+		foreach ($detected as $position => $detection) {
+			$ruleBases = ($detection['policyMatch']['bases'] ?? []);
+			if (empty($ruleBases) === false || empty($detection['bases'] ?? []) === false) {
+				continue;
+			}
+
+			$type = self::groundType(type: (string) ($detection['type'] ?? ''));
+			if (isset($grounds[$type]) === true) {
+				$detected[$position]['bases'] = $grounds[$type];
+			}
+		}
+
+		return $detected;
+	}//end fillProfileBases()
+
+	/**
+	 * The chosen profile's grounds by entity type (a BSN and an SSN are one type).
+	 *
+	 * @param array<string, mixed> $policyContext The call's `policyContext`.
+	 *
+	 * @return array<string, array<int, string>> Entity type => grounds; empty without a profile or grounds.
+	 */
+	private function profileGrounds(array $policyContext): array {
+		if ($this->profiles === null || $this->resolver === null) {
+			return [];
+		}
+
+		try {
+			$chosen = $this->resolver->resolve(profiles: $this->profiles->redactionProfileObjects(), policyContext: $policyContext);
+		} catch (\InvalidArgumentException) {
+			return [];
+		}
+
+		$grounds = [];
+		foreach ((array) ($chosen['profile']['basesByEntityType'] ?? []) as $type => $bases) {
+			$bases = array_values(array_filter((array) $bases, 'is_string'));
+			if ($bases !== []) {
+				$grounds[self::groundType(type: (string) $type)] = $bases;
+			}
+		}
+
+		return $grounds;
+	}//end profileGrounds()
+
+	/**
+	 * An entity type as the profile's grounds key it: upper-case, an SSN and a BSN one type.
+	 *
+	 * @param string $type The entity type.
+	 *
+	 * @return string
+	 */
+	private static function groundType(string $type): string {
+		$type = strtoupper(trim($type));
+
+		if ($type === 'SSN') {
+			return 'BSN';
+		}
+
+		return $type;
+	}//end groundType()
 
 	/**
 	 * Attach the matching rule, under `policyMatch`, to every detection that matches one.
