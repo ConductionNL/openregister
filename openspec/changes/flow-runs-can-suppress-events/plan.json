@@ -7,11 +7,35 @@
   "feature_branch": "feature/20690/flow-runs-can-suppress-events",
   "created": "2026-12-28",
   "tasks": [
-    {"id": 1, "title": "OpenSpec change flow-runs-can-suppress-events", "status": "done"},
-    {"id": 2, "title": "Ambient quiet-write scope; events carry isQuiet(); ObjectEventGate stamps them", "status": "done"},
-    {"id": 3, "title": "Run flag: trigger config + run context, carried on the token, applied by the step dispatcher", "status": "todo"},
-    {"id": 4, "title": "Deferred event job carries the flag", "status": "todo"},
-    {"id": 5, "title": "Notification, activity, webhook and flow-trigger listeners skip quiet events", "status": "todo"},
-    {"id": 6, "title": "Tests; docs", "status": "todo"}
+    {
+      "id": 1,
+      "title": "OpenSpec change flow-runs-can-suppress-events",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Ambient quiet-write scope; events carry isQuiet(); ObjectEventGate stamps them",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Run flag: trigger config + run context, carried on the token, applied by the step dispatcher",
+      "status": "todo"
+    },
+    {
+      "id": 4,
+      "title": "Deferred event job carries the flag",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Notification, activity, webhook and flow-trigger listeners skip quiet events",
+      "status": "todo"
+    },
+    {
+      "id": 6,
+      "title": "Tests; docs",
+      "status": "todo"
+    }
   ]
 }

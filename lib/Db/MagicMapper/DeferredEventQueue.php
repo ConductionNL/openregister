@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -77,6 +78,15 @@ final class DeferredEventQueue {
 		// A job has no session and reads are organisation-filtered against
 		// the session user: without the actor every listener sees nothing.
 		$argument['user'] = ($this->userSession->getUser()?->getUID() ?? '');
+
+		// The job runs after the quiet write scope has closed, so a quiet
+		// write's flag travels with it, and the inline fallback stays quiet.
+		$scope = new QuietWriteScope();
+		if ($scope->isActive() === true) {
+			$argument['quiet'] = true;
+			$loud   = $inline;
+			$inline = static fn () => $scope->run(work: $loud);
+		}
 
 		$jobList = $this->jobList;
 		if ($jobList === null) {

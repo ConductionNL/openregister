@@ -48,6 +48,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Throwable;
@@ -84,7 +85,8 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * reported as successful, so a failure here must not be able to fail
 	 * anything — it is logged and the job ends.
 	 *
-	 * @param mixed $argument `{uuid, registerId, schemaId, action, user}`, plus `snapshot` for 'updated' and 'deleted'.
+	 * @param mixed $argument `{uuid, registerId, schemaId, action, user}`, plus `snapshot` for 'updated' and 'deleted',
+	 *                        and `quiet` for a quiet write's event.
 	 *
 	 * @return void
 	 *
@@ -216,6 +218,12 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatch(array $argument, ObjectRef $ref): void {
+		if (($argument['quiet'] ?? false) === true) {
+			unset($argument['quiet']);
+			(new QuietWriteScope())->run(work: fn () => $this->dispatch(argument: $argument, ref: $ref));
+			return;
+		}
+
 		$action = (string)($argument['action'] ?? 'created');
 		if ($action === 'updated') {
 			$this->dispatchUpdated(ref: $ref, snapshotId: (int)($argument['snapshot'] ?? 0));

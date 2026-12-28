@@ -81,6 +81,13 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 	private array $calls = [];
 
 	/**
+	 * Whether each dispatched event said it was quiet, in order.
+	 *
+	 * @var list<bool>
+	 */
+	private array $quietFlags = [];
+
+	/**
 	 * The object the mapper returns, or null to throw.
 	 *
 	 * @var ObjectEntity|null
@@ -154,6 +161,10 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
+				if (method_exists($event, 'isQuiet') === true) {
+					$this->quietFlags[] = $event->isQuiet();
+				}
+
 				if ($event instanceof ObjectUpdatedEvent) {
 					$this->calls[] = ['dispatch', $event::class, $event->getNewObject() === $this->object, $event->getOldObject()?->getUuid()];
 					return;
@@ -386,4 +397,19 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 			$this->calls
 		);
 	}//end testADeleteWithoutItsKeptStateDispatchesNothing()
+
+	/**
+	 * Spec scenario: a deferred quiet write's job re-dispatches its event quiet; a job without the flag does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietJobDispatchesAQuietEvent(): void {
+		$this->runJob(['uuid' => 'u-1', 'user' => 'alice', 'quiet' => true]);
+		$this->runJob(['uuid' => 'u-1', 'user' => 'alice']);
+
+		$this->assertSame([true, false], $this->quietFlags);
+		$this->assertSame(2, count(array_filter($this->calls, static fn (array $call): bool => $call === ['dispatch', ObjectCreatedEvent::class, true])));
+	}//end testAQuietJobDispatchesAQuietEvent()
 }//end class

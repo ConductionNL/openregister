@@ -12400,13 +12400,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
 		];
 
+		// The job runs after the quiet write scope has closed: a quiet write's flag travels with it.
+		$scope = new \OCA\OpenRegister\Service\Object\QuietWriteScope();
+		$quiet = $scope->isActive();
+		if ($quiet === true) {
+			$argument['quiet'] = true;
+		}
+
 		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid): void {
+		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid, $scope, $quiet): void {
 			try {
 				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: $uuid);
-				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				$inline = fn () => (new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				if ($quiet === true) {
+					$scope->run(work: $inline);
+					return;
+				}
+
+				$inline();
 			}
 		});
 
