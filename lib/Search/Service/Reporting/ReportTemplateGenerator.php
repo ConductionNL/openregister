@@ -143,17 +143,34 @@ class ReportTemplateGenerator {
 		$memory     = new ReportSectionMemory(within: $within);
 		$byPosition = [];
 		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
-			$current = $memory->limit(section: $section, current: $current);
-			$memory->record(section: $section, current: $current);
-			$around  = $this->periodBlocks(template: $template, section: $section, period: $period);
-			$byPosition[$position] = array_merge($around['earlier'], [$current], $around['compared']);
+			$byPosition[$position] = $this->sectionWidgets(template: $template, section: $sections[$position], period: $period, memory: $memory);
 		}
 
 		ksort($byPosition);
 		return array_merge(...array_values($byPosition));
 	}//end resolvedWidgets()
+
+	/**
+	 * One section's widgets: the section limited to its `within` section's groups, between its period blocks.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param array<string, mixed> $section  The section.
+	 * @param ReportPeriod         $period   The period.
+	 * @param ReportSectionMemory  $memory   The groups of the sections computed so far; this section is added to it.
+	 *
+	 * @return list<array<string, mixed>> The earlier-period blocks, the section, then the compared-period blocks.
+	 *
+	 * @throws InvalidArgumentException When the section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function sectionWidgets(array $template, array $section, ReportPeriod $period, ReportSectionMemory $memory): array {
+		$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
+		$current = $memory->limit(section: $section, current: $current);
+		$memory->record(section: $section, current: $current);
+		$around = $this->periodBlocks(template: $template, section: $section, period: $period);
+		return array_merge($around['earlier'], [$current], $around['compared']);
+	}//end sectionWidgets()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
