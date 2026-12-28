@@ -103,10 +103,7 @@ final class ScheduledReminders {
 
 		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requireBusinessTime());
 		try {
-			$stored   = $this->ledger->stored(fire: $fire, object: $object);
-			$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
-			$decision = $plan->at(now: $fire->nowDt, calendar: $calendar)
-				->decide(anchorValue: $this->anchorOf(plan: $plan, object: $object), stored: $stored);
+			[$stored, $decision] = $this->decide(fire: $fire, object: $object, plan: $plan);
 		} catch (\Throwable $e) {
 			$this->ledger->warn(rule: $fire->name, message: sprintf('on object %s not evaluated: %s', (string)$object->getUuid(), $e->getMessage()));
 			return null;
@@ -114,6 +111,26 @@ final class ScheduledReminders {
 
 		return [$plan, $stored, $decision];
 	}//end evaluate()
+
+	/**
+	 * Decide one object's reminder: its stored progress, and what the plan says to do now.
+	 *
+	 * @param ScheduledFire $fire   The firing rule and the moment it fires.
+	 * @param ObjectEntity  $object The object.
+	 * @param ReminderPlan  $plan   The reminder's plan.
+	 *
+	 * @return array{0: ReminderProgress|null, 1: ReminderDecision}
+	 *
+	 * @throws \Throwable When the progress, the calendar or the decision cannot be read.
+	 */
+	private function decide(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan): array {
+		$stored   = $this->ledger->stored(fire: $fire, object: $object);
+		$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
+		$decision = $plan->at(now: $fire->nowDt, calendar: $calendar)
+			->decide(anchorValue: $this->anchorOf(plan: $plan, object: $object), stored: $stored);
+
+		return [$stored, $decision];
+	}//end decide()
 
 	/**
 	 * The value of the plan's anchor property on the object, or null without one.

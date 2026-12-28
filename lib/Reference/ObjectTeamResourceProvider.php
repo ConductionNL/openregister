@@ -405,21 +405,37 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 */
 	private function search(TeamResourceQuery $query, array $window): TeamResourceSlice {
 		['limit' => $limit, 'offset' => $offset] = $window;
+		$page = $this->page(query: $query, limit: $limit, offset: $offset);
+
+		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
+		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
+		return new TeamResourceSlice(start: new TeamResourcePosition(schemaId: $query->schemaId, offset: $offset), found: $found);
+	}//end search()
+
+	/**
+	 * One page of a schema's objects for the team, or an empty page when the search fails.
+	 *
+	 * A schema that cannot be searched is logged and answers nothing, so the other
+	 * schemas on the team page still answer.
+	 *
+	 * @param TeamResourceQuery $query  The schema and the team.
+	 * @param int               $limit  The most rows to read.
+	 * @param int               $offset The rows to skip.
+	 *
+	 * @return array<string, mixed> The paginated search result, empty on failure.
+	 */
+	private function page(TeamResourceQuery $query, int $limit, int $offset): array {
 		try {
-			$page = $this->objects()->searchObjectsPaginated(
+			return $this->objects()->searchObjectsPaginated(
 				query: $query->toSearchQuery(limit: $limit, offset: $offset),
 				_rbac: true,
 				_multitenancy: true
 			);
 		} catch (\Throwable $e) {
 			$this->logSearchFailure(schemaId: $query->schemaId, error: $e);
-			$page = [];
+			return [];
 		}
-
-		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
-		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
-		return new TeamResourceSlice(start: new TeamResourcePosition(schemaId: $query->schemaId, offset: $offset), found: $found);
-	}//end search()
+	}//end page()
 
 	/**
 	 * Log that one schema could not be listed for a team page.
