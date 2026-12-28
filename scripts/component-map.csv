@@ -5211,6 +5211,7 @@ Exception/ConditionGroupException.php,74,Exception,Exception,Exception/Condition
 Controller/ActionRightsController.php,163,Controller,Access,Access/Controller/ActionRightsController.php,0,,Core
 Service/ActionRightsCatalogue.php,144,Service,Platform,Platform/Service/ActionRightsCatalogue.php,0,,Platform
 Service/ActionRightsCatalogueInterface.php,62,Service,Platform,Platform/Service/ActionRightsCatalogueInterface.php,0,,Platform
+Service/Flow/FlowDocumentEdit.php,22,Service,Flows,Flows/Service/Flow/FlowDocumentEdit.php,0,,Processes
 Service/Flow/FlowNodeRightsGuard.php,302,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuard.php,0,,Processes
 Service/Flow/FlowNodeRightsGuardInterface.php,101,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuardInterface.php,0,,Processes
 Service/Flow/FlowNodeRightRefused.php,66,Service,Flows,Flows/Service/Flow/FlowNodeRightRefused.php,0,,Processes
