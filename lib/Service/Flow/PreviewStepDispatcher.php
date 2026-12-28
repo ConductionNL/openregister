@@ -93,7 +93,7 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 
 		return $this->route(
 			node: $node,
-			dryRunStep: new DryRunStep(nodeId: $nodeId, config: $config, items: $items, context: $context, step: $step)
+			dryRunStep: new DryRunStep(nodeId: $nodeId, call: new FlowNodeCall(items: $items, config: $config, context: $context), step: $step)
 		);
 	}//end dispatch()
 
@@ -161,13 +161,13 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
 	private function perform(IFlowNode $node, DryRunStep $dryRunStep): array {
-		$context = array_replace($dryRunStep->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
+		$context = array_replace($dryRunStep->call->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
 		if ($this->performer !== null) {
-			return $this->performer->dispatch(step: $dryRunStep->step, items: $dryRunStep->items, context: $context);
+			return $this->performer->dispatch(step: $dryRunStep->step, items: $dryRunStep->call->items, context: $context);
 		}
 
-		$call = new DryRunStep(nodeId: $dryRunStep->nodeId, config: $dryRunStep->config, items: $dryRunStep->items, context: $context);
-		return (new FlowNodeInvoker())->execute(node: $node, call: $call->nodeCall());
+		$call = new FlowNodeCall(items: $dryRunStep->call->items, config: $dryRunStep->call->config, context: $context);
+		return (new FlowNodeInvoker())->execute(node: $node, call: $call);
 	}//end perform()
 
 	/**
@@ -210,11 +210,11 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	private function previewStep(IFlowNode $node, DryRunStep $step): array {
 		// A described step is never executed, so its own check has to run here
 		// for a configuration the real run refuses to fail in the dry run too.
-		$node->validateConfig($step->config);
+		$node->validateConfig($step->call->config);
 		$this->previews[$step->nodeId] = $this->describe(node: $node, step: $step);
 		$step->markNotPerformed();
 
-		return $step->items;
+		return $step->call->items;
 	}//end previewStep()
 
 	/**
