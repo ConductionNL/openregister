@@ -1877,3 +1877,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#16970 PR #19579 (four controllers read AppIdentity, lines 50 to 47)
 2026-12-28T01:01:41Z dd-3 end ConductionNL/openregister#19584 new story + PR #19585 (ApprovalRetirementSurfaceTest false positive, red on feature/refactoring)
 - 2026-12-28T01:01:41Z dd-3 run-end 33m reason:other: last item done with under 10 minutes left, next queue PR #19557 (8.5k lines) left for a fresh run stories:ConductionNL/openregister#16954,ConductionNL/openregister#16970,ConductionNL/openregister#19584
+2026-12-28T01:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
