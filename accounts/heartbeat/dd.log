@@ -2138,3 +2138,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T15:03:04Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:12:49Z dd-4 end ConductionNL/openregister#16984 reviewed and approved 8 PRs (20652 20656 20657 20659 20661 20663 20664 20667); opened slice PRs #20698 (AppHostSettingsService) and #20704 (AuthorizationService) into feature/refactoring
 - 2026-12-28T15:12:49Z dd-4 run-end 37m reason:other: review queue empty, two complexity slices of #16984 done stories:ConductionNL/openregister#16984
+2026-12-28T15:13:57Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
