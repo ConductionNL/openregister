@@ -1272,3 +1272,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T02:47:20Z rc-8 end reviews: APPROVE stackiq#3419, shillinq#4881, openregister#19689, buildiq#2747; FIXED humaniq#1917 (absolute phpstan baseline paths)
 - 2026-12-28T02:47:20Z rc-8 run-end 36m reason:other: 45-minute budget nearly used, next slice (GitHub App screen deletion) needs a fresh run stories:ConductionNL/integriq#5178,ConductionNL/integriq#5633,ConductionNL/integriq#5634
 2026-12-28T02:56:24Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:02:34Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
