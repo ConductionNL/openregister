@@ -1401,6 +1401,7 @@ Files/Service/File/OfficeSession.php,32,Files,Files,Files/Service/File/OfficeSes
 Files/Service/File/OfficeSessionService.php,112,Files,Files,Files/Service/File/OfficeSessionService.php,0,,Files
 Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,8,Files,Files,Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,0,,Files
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
+Files/Service/File/Pdf/PdfNameTreeNode.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
 Files/Service/File/Pdf/PdfReachableSerialiser.php,84,Files,Files,Files/Service/File/Pdf/PdfReachableSerialiser.php,0,,Files
 Files/Service/File/Pdf/PdfResidualValidator.php,95,Files,Files,Files/Service/File/Pdf/PdfResidualValidator.php,0,,Files
