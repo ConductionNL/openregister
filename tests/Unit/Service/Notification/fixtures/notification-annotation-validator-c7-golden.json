@@ -86,15 +86,15 @@
     "channels-bad": [
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         }
     ],
     "opt-in-string": [
@@ -276,7 +276,7 @@
     "webhook-and-talk": [
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-webhook-no-url",

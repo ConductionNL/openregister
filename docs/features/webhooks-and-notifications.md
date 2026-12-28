@@ -131,6 +131,7 @@ OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing 
 | `activity` | Activity stream entry per recipient |
 | `webhook` | Inline POST per dispatch; with `webhook.persistent: true` an auto-managed `Webhook` entity routes through the standard retry / HMAC / dead-letter pipeline |
 | `talk` | Posts a chat message to the configured Spreed room (one-shot per dispatch, recipients are not @-mentioned) |
+| `sms` | Declares an SMS rule: `source` names the SMS source (`cmcom-sms`, `messagebird-sms` or `twilio-sms`) and `phoneField` the object property that holds the number; a rule without either is refused on schema save. Delivery to recipients who opted in follows in a later change. |
 
 ### Notification Rules
 
