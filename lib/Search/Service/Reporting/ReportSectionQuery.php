@@ -45,7 +45,7 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportObjectMetrics|null      $objects        Answers DATEDIFF, SUMPRODUCT and status history sections; without it they are refused.
-	 * @param ReportCurrentValueFilter|null $current        Counts only rows that meet a related object's current value; without it `currentValue` is refused.
+	 * @param ReportCurrentValueFilter|null $current        Counts the rows that meet a related object's current value; else `currentValue` is refused.
 	 * @param ReportRelationGroups|null     $relationGroups Counts a section grouped by a relation path; without it such a section is refused.
 	 */
 	public function __construct(
