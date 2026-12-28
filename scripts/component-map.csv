@@ -5173,6 +5173,7 @@ Formats/NlPhoneFormat.php,68,Formats,Formats,Formats/NlPhoneFormat.php,0,,Core
 Service/Form/JourneyDefinition.php,279,Service,Work,Work/Service/Form/JourneyDefinition.php,0,,Kernel
 Service/Form/JourneyFieldNames.php,,Service,,,,,Kernel
 Service/Form/JourneyRunService.php,299,Service,Work,Work/Service/Form/JourneyRunService.php,0,,Processes
+Service/Form/JourneyRunResume.php,,Service,,,,,Processes
 Service/Form/LocalConditionEvaluator.php,350,Service,Work,Work/Service/Form/LocalConditionEvaluator.php,0,,Processes
 Service/Form/JourneyAuthoringValidator.php,275,Service,Work,Work/Service/Form/JourneyAuthoringValidator.php,0,,Processes
 Service/Form/JourneyNextRuleCheck.php,60,Service,Work,Work/Service/Form/JourneyNextRuleCheck.php,0,,Processes
