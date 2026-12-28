@@ -1105,3 +1105,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T17:04:11Z rn-8 run-end 41m reason:other: review queue left only claimed PRs and promotions with new reds stories:ConductionNL/shillinq#4942
 - 2026-12-28T17:13:19Z rn-1 end reviews: thematiq#4033 learniq#3979 thematiq#4032 portaliq#5765 portaliq#5770 dossiq#10873 integriq#5723 shillinq#4775 integriq#5572 opencatalogi#4030 learniq#3784 portaliq#5687 (all APPROVE)
 - 2026-12-28T17:13:19Z rn-1 run-end 45m reason:other: review queue worked, 12 approvals; sibling workers held the priority PRs and most other queue items (claims lost); no build story taken stories:none
+2026-12-28T17:16:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
