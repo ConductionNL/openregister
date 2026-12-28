@@ -220,4 +220,23 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$this->assertSame(['id' => 'new'], $result['answer']);
 		$this->assertFalse($result['replayed']);
 	}//end testACreateRunsTheProvider()
+
+	/**
+	 * The factories build the calls the controller hands back: the entity call and the create request.
+	 *
+	 * @return void
+	 */
+	public function testTheFactoriesBuildTheCalls(): void {
+		$calls  = $this->calls();
+		$entity = $calls->entity(ref: $this->ref(), entityId: 'e1');
+		$this->assertSame('u', $entity->ref->id);
+		$this->assertSame('e1', $entity->entityId);
+		$this->assertSame([], $entity->payload());
+
+		$request = $calls->createRequest(ref: $this->ref(), call: ['integrationId' => 'notes', 'payload' => ['title' => 't'], 'key' => 'k1']);
+		$this->assertSame('k1', $request->key);
+		$this->assertSame('notes', $request->integrationId);
+		$this->assertSame('u', $request->object->id);
+		$this->assertSame(['title' => 't'], $request->payload);
+	}//end testTheFactoriesBuildTheCalls()
 }//end class

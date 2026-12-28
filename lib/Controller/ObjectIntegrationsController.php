@@ -45,9 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\IntegrationDispatch;
-use OCA\OpenRegister\Controller\Support\IntegrationEntityCall;
 use OCA\OpenRegister\Controller\Support\IntegrationProviderCalls;
-use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationGuard;
@@ -247,7 +245,7 @@ class ObjectIntegrationsController extends Controller {
 	private function showing(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
 		return $this->guard->access(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatch(
 			integrationId: $route->integrationId,
-			callback: fn ($provider) => $this->calls->get($provider, new IntegrationEntityCall(ref: $this->guardedRef(route: $route), entityId: $entityId))
+			callback: fn ($provider) => $this->calls->get($provider, $this->calls->entity(ref: $this->guardedRef(route: $route), entityId: $entityId))
 		);
 	}//end showing()
 
@@ -302,7 +300,7 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	private function createOnce(string $integrationId, ObjectRef $object): JSONResponse {
-		$call     = $this->createCall(integrationId: $integrationId, object: $object);
+		$call     = $this->calls->createRequest(ref: $object, call: $this->createCall(integrationId: $integrationId));
 		$replayed = false;
 		$create   = function ($provider) use ($call, &$replayed): array {
 			$result   = $this->calls->create($provider, $call);
@@ -318,22 +316,21 @@ class ObjectIntegrationsController extends Controller {
 	}//end createOnce()
 
 	/**
-	 * One create call besides its provider: the integration, the object,
-	 * the request's payload and its Idempotency-Key (empty when none was sent).
+	 * The parts of one create call that come from the request: the integration,
+	 * the payload and the Idempotency-Key (empty when none was sent).
 	 *
-	 * @param string    $integrationId Integration id.
-	 * @param ObjectRef $object        The object the linked thing is created on.
+	 * @param string $integrationId Integration id.
 	 *
-	 * @return IntegrationCreateRequest The create call.
+	 * @return array{integrationId: string, payload: array<string, mixed>, key: string}
 	 */
-	private function createCall(string $integrationId, ObjectRef $object): IntegrationCreateRequest {
-		return new IntegrationCreateRequest(
-			key: (string)$this->request->getHeader('Idempotency-Key'),
-			integrationId: $integrationId,
-			object: $object,
-			payload: $this->collectPayload()
-		);
+	private function createCall(string $integrationId): array {
+		return [
+			'integrationId' => $integrationId,
+			'payload'       => $this->collectPayload(),
+			'key'           => (string)$this->request->getHeader('Idempotency-Key'),
+		];
 	}//end createCall()
+
 
 	/**
 	 * PUT /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
@@ -371,7 +368,7 @@ class ObjectIntegrationsController extends Controller {
 			integrationId: $route->integrationId,
 			callback: fn ($provider) => $this->calls->update(
 				$provider,
-				(new IntegrationEntityCall(ref: $this->guardedRef(route: $route), entityId: $entityId))->withPayload(payload: $this->collectPayload())
+				$this->calls->entity(ref: $this->guardedRef(route: $route), entityId: $entityId)->withPayload(payload: $this->collectPayload())
 			)
 		);
 	}//end updating()
@@ -410,7 +407,7 @@ class ObjectIntegrationsController extends Controller {
 	private function destroying(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
 		return $this->guard->update(route: $this->linkOf(route: $route)) ?? $this->dispatcher->dispatchDelete(
 			integrationId: $route->integrationId,
-			callback: fn ($provider) => $this->calls->delete($provider, new IntegrationEntityCall(ref: $this->guardedRef(route: $route), entityId: $entityId))
+			callback: fn ($provider) => $this->calls->delete($provider, $this->calls->entity(ref: $this->guardedRef(route: $route), entityId: $entityId))
 		);
 	}//end destroying()
 

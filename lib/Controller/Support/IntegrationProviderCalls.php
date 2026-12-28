@@ -156,6 +156,39 @@ final class IntegrationProviderCalls {
 	}//end withTimelineVisibility()
 
 	/**
+	 * A call on one linked thing of an object.
+	 *
+	 * @param ObjectRef $ref      The object.
+	 * @param string    $entityId The linked thing's id.
+	 *
+	 * @return IntegrationEntityCall The call; add an update payload with withPayload().
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function entity(ObjectRef $ref, string $entityId): IntegrationEntityCall {
+		return new IntegrationEntityCall(ref: $ref, entityId: $entityId);
+	}//end entity()
+
+	/**
+	 * A create call on an object.
+	 *
+	 * @param ObjectRef                                                      $ref  The object the linked thing is created on.
+	 * @param array{integrationId: string, payload: array<string, mixed>, key: string} $call The integration, the payload and the Idempotency-Key (empty when none was sent).
+	 *
+	 * @return IntegrationCreateRequest The create call.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function createRequest(ObjectRef $ref, array $call): IntegrationCreateRequest {
+		return new IntegrationCreateRequest(
+			key: $call['key'],
+			integrationId: $call['integrationId'],
+			object: $ref,
+			payload: $call['payload']
+		);
+	}//end createRequest()
+
+	/**
 	 * Fetch one linked thing.
 	 *
 	 * @param IntegrationProvider   $provider The resolved provider.
