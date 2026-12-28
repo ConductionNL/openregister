@@ -120,13 +120,18 @@ def convert(path):
     text = '\n'.join(out)
     need = sorted(n for n in imports if f'use PHPUnit\\Framework\\Attributes\\{n};' not in text)
     if need:
-        uses = list(re.finditer(r'^use [^;]+;$', text, re.M))
+        # A bracketed namespace indents its use lines; keep that indent.
+        uses = list(re.finditer(r'^([ \t]*)use [^;]+;$', text, re.M))
         if not uses:
-            raise SystemExit(f'{path}: no use block')
-        block = '\n'.join(f'use PHPUnit\\Framework\\Attributes\\{n};' for n in need)
+            print(f'{path}: no use block, not converted', file=sys.stderr)
+            global FAILED
+            FAILED = True
+            return
+        pad = uses[0].group(1)
+        block = '\n'.join(f'{pad}use PHPUnit\\Framework\\Attributes\\{n};' for n in need)
         anchor = uses[-1]
         for u in uses:
-            if u.group(0) > f'use PHPUnit\\Framework\\Attributes\\{need[0]};':
+            if u.group(0).strip() > f'use PHPUnit\\Framework\\Attributes\\{need[0]};':
                 anchor = None
                 text = text[:u.start()] + block + '\n' + text[u.start():]
                 break
@@ -139,6 +144,8 @@ def convert(path):
 
 
 COVERAGE_MODE = '--coverage' in sys.argv
+FAILED = False
 for p in sys.argv[1:]:
     if p != '--coverage':
         convert(p)
+sys.exit(1 if FAILED else 0)
