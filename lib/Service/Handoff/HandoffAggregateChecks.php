@@ -44,6 +44,8 @@ final class HandoffAggregateChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> The aggregate errors.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffAggregate::fromEntry is a pure parser of the block.
+	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
 	 */
 	public function errors(HandoffAnnotationEntry $entry): array {

@@ -19,8 +19,6 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
-
-use OCA\OpenRegister\Service\Handoff\HandoffAggregate;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateStatus;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateChecks;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
