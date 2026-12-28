@@ -76,8 +76,8 @@ class GeoFenceCreateListenerTest extends TestCase {
 			$mapper,
 			new GeoFenceDeclaration(),
 			new GeoFenceMatcher($evaluator, new GeoFilterApplier($evaluator)),
-			$dispatcher,
 			$logger,
+			$dispatcher,
 		);
 	}
 

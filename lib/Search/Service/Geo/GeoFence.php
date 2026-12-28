@@ -52,6 +52,8 @@ final class GeoFence {
 	 * @param string $eventType One of create, enter or exit.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
 	 */
 	public function fires(string $eventType): bool {
 		return in_array($eventType, $this->eventTypes, true);

@@ -28,7 +28,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Fired once per geo-fence when an object is created inside it.
  *
- * Webhooks and n8n subscribe to it like to any other object event. It
+ * Webhooks subscribe to it like to any other object event. It
  * carries the object, the geo-fence's name and its boundary id.
  *
  * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence

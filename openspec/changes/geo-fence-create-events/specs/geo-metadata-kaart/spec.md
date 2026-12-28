@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-GEO-010 -- Geo-fencing with event triggers
-The system MUST support defining geographic boundaries (geo-fences) on schemas. When an object is created within a geo-fence boundary, the system MUST fire an event that can trigger n8n workflows or webhooks. Entering and leaving a geo-fence on update is specified separately and is not part of this change.
+The system MUST support defining geographic boundaries (geo-fences) on schemas. When an object is created within a geo-fence boundary, the system MUST fire an event that webhooks can subscribe to. Entering and leaving a geo-fence on update is specified separately and is not part of this change.
 
 #### Scenario: Define a geo-fence on a schema
 - **GIVEN** a schema `vehicles` with a geo property `location`
@@ -13,7 +13,7 @@ The system MUST support defining geographic boundaries (geo-fences) on schemas. 
 - **GIVEN** a geo-fence `district-north` on schema `reports` with event type `create`
 - **WHEN** a `report` is created with `location` inside `district-north`
 - **THEN** an `ObjectCreatedInGeoFence` event MUST fire, with the object data, the geo-fence name and its boundary id
-- **AND** the event MUST be available to webhooks and n8n
+- **AND** the event MUST be available to webhooks
 
 #### Scenario: Multiple overlapping geo-fences
 - **GIVEN** geo-fences `district-centre` and `low-emission-zone` that overlap

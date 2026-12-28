@@ -45,32 +45,52 @@ class GeoFenceMatcher {
 	}//end __construct()
 
 	/**
-	 * The geo-fences that fire the event type and contain the object's location.
+	 * The geo-fences that fire an event type.
 	 *
-	 * @param array<string,mixed> $objectData The object's data.
 	 * @param list<GeoFence> $fences The schema's geo-fences.
 	 * @param string $eventType The event type, for example create.
 	 *
-	 * @return list<GeoFence> Every matching geo-fence, in declaration order.
+	 * @return list<GeoFence> The geo-fences that list the type, in declaration order.
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
 	 */
-	public function matching(array $objectData, array $fences, string $eventType): array {
-		$matches = [];
-		foreach ($fences as $fence) {
-			if ($fence->fires($eventType) === false) {
-				continue;
-			}
+	public function firing(array $fences, string $eventType): array {
+		return array_values(array_filter($fences, static fn (GeoFence $fence): bool => $fence->fires($eventType)));
+	}//end firing()
 
-			$geometry = $this->applier->extractGeometry(row: $objectData, property: $fence->property);
-			if ($geometry === null) {
-				continue;
-			}
+	/**
+	 * The geo-fences that contain the object's location.
+	 *
+	 * @param array<string,mixed> $objectData The object's data.
+	 * @param list<GeoFence> $fences The geo-fences to test.
+	 *
+	 * @return list<GeoFence> Every matching geo-fence, in declaration order.
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-multiple-overlapping-geo-fences
+	 */
+	public function matching(array $objectData, array $fences): array {
+		return array_values(
+			array_filter($fences, fn (GeoFence $fence): bool => $this->contains(fence: $fence, objectData: $objectData))
+		);
+	}//end matching()
 
-			$within = GeoFilter::fromWithinGeometry($fence->polygon, $fence->property);
-			if ($this->evaluator->matches($geometry, $within) === true) {
-				$matches[] = $fence;
-			}
+	/**
+	 * Whether a geo-fence contains the location in the object's watched property.
+	 *
+	 * @param GeoFence $fence The geo-fence.
+	 * @param array<string,mixed> $objectData The object's data.
+	 *
+	 * @return bool
+	 */
+	private function contains(GeoFence $fence, array $objectData): bool {
+		$geometry = $this->applier->extractGeometry(row: $objectData, property: $fence->property);
+		if ($geometry === null) {
+			return false;
 		}
 
-		return $matches;
-	}//end matching()
+		$within = GeoFilter::fromWithinGeometry($fence->polygon, $fence->property);
+
+		return $this->evaluator->matches($geometry, $within) === true;
+	}//end contains()
 }//end class

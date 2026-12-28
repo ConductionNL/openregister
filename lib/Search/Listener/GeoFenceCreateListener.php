@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Search\Service\Geo\GeoFence;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceMatcher;
 use OCP\EventDispatcher\Event;
@@ -50,15 +51,15 @@ class GeoFenceCreateListener implements IEventListener {
 	 * @param SchemaMapperInterface $schemaMapper Finds the object's schema.
 	 * @param GeoFenceDeclaration $declaration Reads the schema's geo-fences.
 	 * @param GeoFenceMatcher $matcher Finds the geo-fences the object is in.
-	 * @param IEventDispatcher $dispatcher Dispatches the geo-fence events.
 	 * @param LoggerInterface $logger Logs a schema whose declaration is invalid.
+	 * @param IEventDispatcher $dispatcher Dispatches the geo-fence events.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly GeoFenceDeclaration $declaration,
 		private readonly GeoFenceMatcher $matcher,
-		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 	}//end __construct()
 
@@ -71,37 +72,59 @@ class GeoFenceCreateListener implements IEventListener {
 	 *
 	 * @listener-placement inline cheap-bounded — one schema lookup and an in-memory
 	 * point-in-polygon test per geo-fence; it only dispatches events, and the
-	 * webhook and n8n subscribers defer their own delivery.
+	 * webhook subscribers defer their own delivery.
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
-			return;
+		if (($event instanceof ObjectCreatedEvent) === true) {
+			$this->fireFor(object: $event->getObject());
 		}
+	}//end handle()
 
-		$object = $event->getObject();
+	/**
+	 * Fire one event per geo-fence of the object's schema that fires on create and contains it.
+	 *
+	 * @param ObjectEntity $object The created object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-multiple-overlapping-geo-fences
+	 */
+	private function fireFor(ObjectEntity $object): void {
+		$fences = $this->matcher->firing(fences: $this->declaredFences(object: $object), eventType: 'create');
+		foreach ($this->matcher->matching(objectData: $object->getObject(), fences: $fences) as $fence) {
+			$this->dispatcher->dispatchTyped(
+				new ObjectCreatedInGeoFenceEvent(object: $object, geoFenceName: $fence->name, boundaryId: $fence->boundaryId)
+			);
+		}
+	}//end fireFor()
+
+	/**
+	 * The geo-fences the object's schema declares; none when it declares none or an invalid set.
+	 *
+	 * @param ObjectEntity $object The created object.
+	 *
+	 * @return list<GeoFence>
+	 */
+	private function declaredFences(ObjectEntity $object): array {
 		$configuration = $this->schemaConfiguration(object: $object);
 		if (isset($configuration[GeoFenceDeclaration::CONFIG_KEY]) === false) {
-			return;
+			return [];
 		}
 
 		try {
-			$fences = $this->declaration->fromConfiguration($configuration);
+			return $this->declaration->fromConfiguration($configuration);
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning(
 				'OpenRegister: schema {schema} has an invalid geo-fence declaration: {message}',
 				['schema' => (string)$object->getSchema(), 'message' => $e->getMessage()]
 			);
-			return;
+			return [];
 		}
-
-		$data = $object->getObject();
-		foreach ($this->matcher->matching(objectData: $data, fences: $fences, eventType: 'create') as $fence) {
-			$this->dispatcher->dispatchTyped(
-				new ObjectCreatedInGeoFenceEvent(object: $object, geoFenceName: $fence->name, boundaryId: $fence->boundaryId)
-			);
-		}
-	}//end handle()
+	}//end declaredFences()
 
 	/**
 	 * The configuration of the object's schema, or null when it has none.

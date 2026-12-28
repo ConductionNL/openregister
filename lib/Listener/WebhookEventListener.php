@@ -298,7 +298,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The payload, or null for any other event
 	 */
 	private function objectPayload(Event $event): ?array {
-		return ($this->lifecyclePayload(event: $event) ?? $this->statePayload(event: $event));
+		return ($this->lifecyclePayload(event: $event) ?? $this->geoFencePayload(event: $event) ?? $this->statePayload(event: $event));
 	}//end objectPayload()
 
 	/**
@@ -319,10 +319,6 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 
 		if ($event instanceof ObjectRevertedEvent) {
 			return $this->revertedPayload(event: $event);
-		}
-
-		if ($event instanceof ObjectCreatedInGeoFenceEvent) {
-			return $this->geoFencePayload(event: $event);
 		}
 
 		return null;
@@ -429,13 +425,17 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Build the payload of an object created inside a geo-fence.
 	 *
-	 * @param ObjectCreatedInGeoFenceEvent $event The event
+	 * @param Event $event The event
 	 *
-	 * @return array<string, mixed> The object, its register and schema, and the geo-fence's name and boundary id
+	 * @return array<string, mixed>|null The object, its register and schema, and the geo-fence's name and boundary id; null for any other event
 	 *
 	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
 	 */
-	private function geoFencePayload(ObjectCreatedInGeoFenceEvent $event): array {
+	private function geoFencePayload(Event $event): ?array {
+		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+			return null;
+		}
+
 		$object = $event->getObject();
 		return [
 			'objectType' => 'object',

@@ -73,18 +73,8 @@ final class SearchDeclarationChecksListener implements IEventListener {
 			return;
 		}
 
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::WIDGETS,
-				check: fn (Schema $schema) => $this->checkWidgets(schema: $schema)
-			)
-		);
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::GEO_FENCES,
-				check: fn (Schema $schema) => $this->checkGeoFences(schema: $schema)
-			)
-		);
+		$event->add(check: new PositionedDeclarationCheck(position: SchemaDeclarationOrder::WIDGETS, check: $this->checkWidgets(...)));
+		$event->add(check: new PositionedDeclarationCheck(position: SchemaDeclarationOrder::GEO_FENCES, check: $this->checkGeoFences(...)));
 	}//end handle()
 
 	/**

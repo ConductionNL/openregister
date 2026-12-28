@@ -80,7 +80,7 @@ class GeoFenceMatcherTest extends TestCase {
 	public function testAnObjectInsideAGeoFenceMatchesIt(): void {
 		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
 
-		$matches = $this->matcher->matching($this->report(4.90, 52.39), [$north], 'create');
+		$matches = $this->matcher->matching($this->report(4.90, 52.39), $this->matcher->firing([$north], 'create'));
 
 		$this->assertSame([$north], $matches);
 	}
@@ -88,7 +88,7 @@ class GeoFenceMatcherTest extends TestCase {
 	public function testAnObjectOutsideMatchesNothing(): void {
 		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
 
-		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.35), [$north], 'create'));
+		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.35), $this->matcher->firing([$north], 'create')));
 	}
 
 	public function testOverlappingGeoFencesBothMatchInDeclarationOrder(): void {
@@ -96,7 +96,7 @@ class GeoFenceMatcherTest extends TestCase {
 		$zone = $this->fence('low-emission-zone', 4.89, 52.37, 4.93, 52.39);
 		$west = $this->fence('district-west', 4.80, 52.36, 4.85, 52.38);
 
-		$matches = $this->matcher->matching($this->report(4.90, 52.375), [$centre, $west, $zone], 'create');
+		$matches = $this->matcher->matching($this->report(4.90, 52.375), $this->matcher->firing([$centre, $west, $zone], 'create'));
 
 		$this->assertSame(['district-centre', 'low-emission-zone'], array_map(static fn (GeoFence $f): string => $f->name, $matches));
 	}
@@ -104,13 +104,13 @@ class GeoFenceMatcherTest extends TestCase {
 	public function testAGeoFenceThatDoesNotListTheEventTypeIsSkipped(): void {
 		$exitOnly = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40, ['enter', 'exit']);
 
-		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.39), [$exitOnly], 'create'));
+		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.39), $this->matcher->firing([$exitOnly], 'create')));
 	}
 
 	public function testAnObjectWithoutALocationMatchesNothing(): void {
 		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
 
-		$this->assertSame([], $this->matcher->matching(['title' => 'No place'], [$north], 'create'));
-		$this->assertSame([], $this->matcher->matching(['location' => 'Damrak 1'], [$north], 'create'));
+		$this->assertSame([], $this->matcher->matching(['title' => 'No place'], $this->matcher->firing([$north], 'create')));
+		$this->assertSame([], $this->matcher->matching(['location' => 'Damrak 1'], $this->matcher->firing([$north], 'create')));
 	}
 }
