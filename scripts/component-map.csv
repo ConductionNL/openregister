@@ -2070,6 +2070,7 @@ Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Rep
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailEntries.php,95,Search,Search,Search/Service/Reporting/ReportAuditTrailEntries.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
 Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search

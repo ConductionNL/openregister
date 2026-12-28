@@ -119,12 +119,13 @@
                 "type": {
                   "type": "string",
                   "title": "Type",
-                  "description": "total, grouped, series or metric.",
+                  "description": "total, grouped, series, metric, or entries (an audit trail section that lists its entries).",
                   "enum": [
                     "total",
                     "grouped",
                     "series",
-                    "metric"
+                    "metric",
+                    "entries"
                   ]
                 },
                 "register": {
@@ -180,6 +181,20 @@
                     "quarter",
                     "year"
                   ]
+                },
+                "columns": {
+                  "type": "array",
+                  "title": "Columns",
+                  "description": "The columns an entries section shows: created, action, objectUuid, objectName, user, userName or changed.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "limit": {
+                  "type": "integer",
+                  "title": "Limit",
+                  "description": "How many groups a grouped audit trail section keeps, the largest first.",
+                  "minimum": 1
                 },
                 "rows": {
                   "type": "array",

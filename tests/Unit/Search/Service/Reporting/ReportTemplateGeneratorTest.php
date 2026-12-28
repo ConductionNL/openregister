@@ -537,4 +537,36 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionHandsItsTableToTheWriters(): void {
+		$template = ['name' => 'Audit', 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'entries', 'columns' => ['action']]]];
+		$table = ['columns' => ['action'], 'rows' => [['update'], ['create']]];
+		$trail = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => [], 'table' => $table]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format) use ($table): array {
+				$this->assertSame($table, $content->resolvedWidgets[0]['data']['table']);
+				$this->assertSame('entries', $content->resolvedWidgets[0]['widget']['type']);
+				return ['mime' => 'text/csv', 'filename' => 'audit.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator($this->createMock(ReportSectionQuery::class), $render, auditTrail: $trail))
+			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionOverObjectsIsRefusedBeforeTheyAreRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'entries', 'columns' => ['action']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('audit trail');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}
 }

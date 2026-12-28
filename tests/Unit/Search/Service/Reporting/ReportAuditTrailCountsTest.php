@@ -172,6 +172,47 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'changed'], self::quarter()));
 	}
 
+	public function testAnEntriesSectionListsTheReadableEntriesNewestFirst(): void {
+		$section = ['type' => 'entries', 'columns' => ['created', 'action', 'user']];
+
+		$all = $this->counts()->data(new ReportSectionRun(self::source(), $section, self::quarter()));
+		$this->assertSame(['created', 'action', 'user'], $all['table']['columns']);
+		$this->assertSame(['2026-03-31T23:00:00+00:00', 'update', 'ann'], $all['table']['rows'][0]);
+		$this->assertSame(['2026-01-05T10:00:00+00:00', 'create', 'ann'], $all['table']['rows'][5]);
+
+		$clerk = $this->counts(user: 'clerk')->data(new ReportSectionRun(self::source(), $section, self::quarter()));
+		$this->assertSame([['2026-01-20T10:00:00+00:00', 'update', 'ann'], ['2026-01-05T10:00:00+00:00', 'create', 'ann']], $clerk['table']['rows']);
+		$this->assertSame('clerk', $this->trail->asked['user']);
+	}
+
+	public function testAnEntriesColumnTheTrailDoesNotCarryIsRefusedBeforeTheTrailIsRead(): void {
+		$counts = $this->counts();
+
+		try {
+			$counts->data(new ReportSectionRun(self::source(), ['type' => 'entries', 'columns' => ['action', 'ipAddress']], self::quarter()));
+			$this->fail('An ipAddress column must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('ipAddress', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->trail->asked);
+	}
+
+	public function testAGroupedSectionWithALimitKeepsItsLargestGroups(): void {
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'action', 'limit' => 2], self::quarter()));
+
+		$this->assertSame([['key' => 'update', 'value' => 3], ['key' => 'create', 'value' => 2]], $data['groups']);
+	}
+
+	public function testALimitOnATieKeepsTheFirstKeyAndAMalformedLimitIsRefused(): void {
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'user', 'limit' => 1], self::quarter()));
+		$this->assertSame([['key' => 'ann', 'value' => 3]], $data['groups']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('limit');
+		$this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'action', 'limit' => 0], self::quarter()));
+	}
+
 	public function testAMetricSectionIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'metric', 'expression' => 'COUNT()'], self::quarter()));

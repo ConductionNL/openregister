@@ -56,11 +56,13 @@ class ReportAuditTrailCounts {
 	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
 	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
 	 * @param IUserSession                $userSession Whose rights the count runs with.
+	 * @param ReportAuditTrailEntries|null $entries    Lists the entries of an `entries` section; without it the objects stay unnamed.
 	 */
 	public function __construct(
 		private readonly ReadableAuditTrailInterface $trail,
 		private readonly ReportAuditTrailScope $scope,
 		private readonly IUserSession $userSession,
+		private readonly ?ReportAuditTrailEntries $entries = null,
 	) {
 	}//end __construct()
 
@@ -79,10 +81,35 @@ class ReportAuditTrailCounts {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionRun $run): array {
+		if ($run->type() === 'entries') {
+			return $this->listed(run: $run);
+		}
+
 		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run));
 
 		return ['groups' => $this->groups(run: $run, counts: $counts)];
 	}//end data()
+
+	/**
+	 * An `entries` section: the readable entries of the period, one row each.
+	 *
+	 * @param ReportSectionRun $run The section, its source and the period.
+	 *
+	 * @return array{groups: array<int, mixed>, table: array{columns: array<int, string>, rows: array<int, array<int, string>>}}
+	 *
+	 * @throws InvalidArgumentException When a column is not one the trail carries, or the trail is too long for this period.
+	 *
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	private function listed(ReportSectionRun $run): array {
+		$list    = ($this->entries ?? new ReportAuditTrailEntries());
+		$columns = $list->columns(section: $run->section);
+		try {
+			return $list->table(columns: $columns, entries: $this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)));
+		} catch (LengthException $e) {
+			throw new InvalidArgumentException($e->getMessage(), 0, $e);
+		}
+	}//end listed()
 
 	/**
 	 * The readable entries of the section's scope, counted per key.
@@ -146,7 +173,7 @@ class ReportAuditTrailCounts {
 		$field = (string)($run->section['groupBy'] ?? '');
 		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
 			throw new InvalidArgumentException(
-				sprintf('An audit trail section MUST be total, series or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
+				sprintf('An audit trail section MUST be total, series, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
 			);
 		}
 
@@ -210,8 +237,34 @@ class ReportAuditTrailCounts {
 			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
 		);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($run->section['rows'] ?? []));
+		return (new ReportSectionRows())->withListedRows(groups: self::limited(run: $run, groups: $groups), rows: ($run->section['rows'] ?? []));
 	}//end ranked()
+
+	/**
+	 * The largest groups a section's `limit` keeps; all of them without one.
+	 *
+	 * @param ReportSectionRun                 $run    The section.
+	 * @param array<int, array<string, mixed>> $groups The groups, largest first.
+	 *
+	 * @return array<int, array<string, mixed>> The groups kept.
+	 *
+	 * @throws InvalidArgumentException When `limit` is not a positive integer.
+	 *
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-keep-its-largest-groups
+	 */
+	private static function limited(ReportSectionRun $run, array $groups): array {
+		if (array_key_exists('limit', $run->section) === false) {
+			return $groups;
+		}
+
+		$limit = $run->section['limit'];
+		if (is_int($limit) === false || $limit < 1) {
+			throw new InvalidArgumentException('The `limit` of a grouped section MUST be a positive integer');
+		}
+
+		return array_slice($groups, 0, $limit);
+	}//end limited()
+
 
 	/**
 	 * The column filters of the walk: register, schema, the section's filters and the period.
