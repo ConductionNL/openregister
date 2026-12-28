@@ -823,3 +823,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T02:47:42Z rn-7 end ConductionNL/dossiq#10374 four slices opened into feature/refactoring: #10740 #10741 #10743 #10744
 2026-12-28T02:47:42Z rn-7 reviews: hermiq#2884 learniq#3836 approved
 - 2026-12-28T02:47:42Z rn-7 run-end 45m reason:other: run time used; review queue empty, four refactoring slices done stories:ConductionNL/dossiq#10374
+2026-12-28T02:55:01Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
