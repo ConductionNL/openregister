@@ -398,7 +398,7 @@ class SourcesController extends Controller {
 			return $this->startFlow(flows: $flows, flowId: $flowId);
 		}
 
-		$fetcher = $this->services->domain->fetcherRegistry->get((string)$source->getType());
+		$fetcher = $this->services->domain->harvest->fetcherRegistry->get((string)$source->getType());
 		if ($fetcher === null) {
 			return $this->fail(message: $this->l10n->t('No sync transport available for this source type'), status: 422);
 		}
@@ -445,7 +445,7 @@ class SourcesController extends Controller {
 		$executionId = (string)Uuid::v4();
 
 		try {
-			$summary = $this->services->domain->pipeline->run(new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId));
+			$summary = $this->services->domain->harvest->pipeline->run(new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId));
 			$this->recordSync(source: $source, status: (string)($summary['status'] ?? 'success'));
 			return new JSONResponse(data: $summary);
 		} catch (Throwable $e) {
@@ -495,7 +495,7 @@ class SourcesController extends Controller {
 			return $refusal;
 		}
 
-		return new JSONResponse(data: ['results' => $this->services->domain->fetcherRegistry->types()]);
+		return new JSONResponse(data: ['results' => $this->services->domain->harvest->fetcherRegistry->types()]);
 	}//end types()
 
 	/**
@@ -577,7 +577,7 @@ class SourcesController extends Controller {
 		}
 
 		try {
-			$connection = $this->services->domain->connectionFactory->getConnection(source: $source);
+			$connection = $this->services->domain->database->connectionFactory->getConnection(source: $source);
 		} catch (DbalConnectionException $exception) {
 			// Fail closed: credential/driver/config problem — source unreachable.
 			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
@@ -658,7 +658,7 @@ class SourcesController extends Controller {
 	 */
 	private function previewOrFail(Source $source, string $query): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->services->domain->queryPreview->preview(source: $source, query: $query));
+			return new JSONResponse(data: $this->services->domain->database->queryPreview->preview(source: $source, query: $query));
 		} catch (InvalidArgumentException $exception) {
 			return $this->fail(message: $exception->getMessage(), status: 400);
 		} catch (DbalConnectionException $exception) {
@@ -712,7 +712,7 @@ class SourcesController extends Controller {
 		}
 
 		try {
-			$summary = $this->services->domain->introspectionService->introspect(source: $source);
+			$summary = $this->services->domain->database->introspectionService->introspect(source: $source);
 		} catch (DbalConnectionException $exception) {
 			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (Throwable $exception) {
@@ -749,7 +749,7 @@ class SourcesController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->services->domain->introspectionService->listTables(source: $source));
+			return new JSONResponse(data: $this->services->domain->database->introspectionService->listTables(source: $source));
 		} catch (DbalConnectionException $exception) {
 			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (Throwable $exception) {

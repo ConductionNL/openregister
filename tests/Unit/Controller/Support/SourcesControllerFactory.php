@@ -61,11 +61,12 @@ final class SourcesControllerFactory {
 					sourceMapper: $sourceMapper,
 				),
 				domain: new \OCA\OpenRegister\Controller\Support\SourcesDomain(
-					fetcherRegistry: $fetcherRegistry,
-					pipeline: $pipeline,
-					connectionFactory: $connectionFactory,
-					introspectionService: $introspectionService,
-					queryPreview: new \OCA\OpenRegister\Service\Dbal\QueryPreviewService(connectionFactory: $connectionFactory),
+					harvest: new \OCA\OpenRegister\Controller\Support\SourcesHarvest(fetcherRegistry: $fetcherRegistry, pipeline: $pipeline),
+					database: new \OCA\OpenRegister\Controller\Support\SourcesDatabase(
+						connectionFactory: $connectionFactory,
+						introspectionService: $introspectionService,
+						queryPreview: new \OCA\OpenRegister\Service\Dbal\QueryPreviewService(connectionFactory: $connectionFactory),
+					),
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\SourcesPlatform(
 					config: $config,

@@ -22,12 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
-use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SourceService;
 
 /**
@@ -39,22 +34,16 @@ final class SourcesDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SourceFetcherLookupInterface    $fetcherRegistry      Resolves the transport for a source type
-	 * @param HarvestPipelineServiceInterface $pipeline             Harvest pipeline orchestrator
-	 * @param DbalConnectionsInterface        $connectionFactory    Opens read-only DBAL connections for database sources
-	 * @param DatabaseIntrospectionInterface  $introspectionService Introspects a database source into a virtual register
-	 * @param QueryPreviewInterface           $queryPreview         Previews a query-backed schema's SQL
-	 * @param SourceService|null              $sourceService        Validates and writes sources and their flows (null: raw mapper writes)
-	 * @param StoredFlowWriterInterface|null  $flows                Starts a scheduled source's flow on "sync now" (null: inline run)
+	 * @param SourcesHarvest                 $harvest       Resolves a source type's transport and runs the harvest pipeline
+	 * @param SourcesDatabase                $database      Connects to, introspects and previews database sources
+	 * @param SourceService|null             $sourceService Validates and writes sources and their flows (null: raw mapper writes)
+	 * @param StoredFlowWriterInterface|null $flows         Starts a scheduled source's flow on "sync now" (null: inline run)
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function __construct(
-		public readonly SourceFetcherLookupInterface $fetcherRegistry,
-		public readonly HarvestPipelineServiceInterface $pipeline,
-		public readonly DbalConnectionsInterface $connectionFactory,
-		public readonly DatabaseIntrospectionInterface $introspectionService,
-		public readonly QueryPreviewInterface $queryPreview,
+		public readonly SourcesHarvest $harvest,
+		public readonly SourcesDatabase $database,
 		public readonly ?SourceService $sourceService = null,
 		public readonly ?StoredFlowWriterInterface $flows = null,
 	) {

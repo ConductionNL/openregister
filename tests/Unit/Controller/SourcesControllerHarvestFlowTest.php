@@ -26,7 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\SourcesController;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
+use OCA\OpenRegister\Controller\Support\SourcesDatabase;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesHarvest;
 use OCA\OpenRegister\Controller\Support\SourcesMappers;
 use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Controller\Support\SourcesPlatform;
@@ -116,11 +118,12 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 				session: new ControllerSession(userSession: $userSession, groupManager: $groups, logger: new NullLogger()),
 				mappers: new SourcesMappers(sourceMapper: $this->mapper),
 				domain: new SourcesDomain(
-					fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class),
-					pipeline: $this->pipeline,
-					connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
-					introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class),
-					queryPreview: $this->createMock(QueryPreviewInterface::class),
+					harvest: new SourcesHarvest(fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class), pipeline: $this->pipeline),
+					database: new SourcesDatabase(
+						connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
+						introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class),
+						queryPreview: $this->createMock(QueryPreviewInterface::class),
+					),
 					sourceService: $this->service,
 					flows: new StoredFlowWriter(
 						mapper: $this->createMock(FlowMapperInterface::class),

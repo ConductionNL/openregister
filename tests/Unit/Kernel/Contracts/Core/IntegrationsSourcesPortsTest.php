@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesDatabase;
 use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
@@ -43,9 +43,9 @@ use ReflectionClass;
  */
 class IntegrationsSourcesPortsTest extends TestCase {
 
-	public function testTheSourcesDomainTypesAgainstTheKernelPorts(): void {
+	public function testTheSourcesDatabaseTypesAgainstTheKernelPorts(): void {
 		$types = [];
-		foreach ((new ReflectionClass(SourcesDomain::class))->getConstructor()->getParameters() as $parameter) {
+		foreach ((new ReflectionClass(SourcesDatabase::class))->getConstructor()->getParameters() as $parameter) {
 			$types[$parameter->getName()] = (string)$parameter->getType();
 		}
 
