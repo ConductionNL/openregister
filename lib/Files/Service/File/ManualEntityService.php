@@ -32,14 +32,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Files\Db\EntityMention;
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
@@ -119,11 +116,11 @@ class ManualEntityService {
 	private readonly ChunkTextMatcher $matcher;
 
 	/**
-	 * Audit-trail persistence.
+	 * Writes the audit-trail rows of a call.
 	 *
-	 * @var AuditRowInsertInterface
+	 * @var ManualEntityAuditRows
 	 */
-	private readonly AuditRowInsertInterface $auditTrailMapper;
+	private readonly ManualEntityAuditRows $auditRows;
 
 
 	/**
@@ -181,7 +178,7 @@ class ManualEntityService {
 		ManualEntityContext $context,
 	) {
 		$this->assignCatalogue(catalogue: $catalogue);
-		$this->auditTrailMapper = $recording->auditTrailMapper;
+		$this->auditRows = new ManualEntityAuditRows(auditTrailMapper: $recording->auditTrailMapper);
 		$this->db = $recording->db;
 		$this->recording = $recording;
 		$this->logger = $context->logger;
@@ -350,7 +347,7 @@ class ManualEntityService {
 		$this->db->beginTransaction();
 		try {
 			$result = $this->writeEntityAndRelations(request: $request, found: $found);
-			$this->writeAuditTrails(request: $request, result: $result);
+			$this->auditRows->write(request: $request, result: $result);
 
 			$this->db->commit();
 		} catch (Throwable $error) {
@@ -618,119 +615,4 @@ class ManualEntityService {
 
 		return $this->personCapacity->forBatch();
 	}//end capacitySuggester()
-
-	/**
-	 * Write the per-operation audit-trail rows.
-	 *
-	 * Two action types per the spec:
-	 *   - `entity_create`: only when a NEW catalogue row was inserted.
-	 *   - `entity_relations_batch_create`: every call (records operator intent
-	 *     even when zero matches).
-	 *
-	 * PII rule: ADR-005 keeps the operator-supplied `value` out of HTTP
-	 * logs and error responses. The audit trail is the explicit forensic
-	 * exception per ADR-022, so `value` is allowed here.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param ManualEntityResult $result The persisted entity and relation rows.
-	 *
-	 * @return void
-	 */
-	private function writeAuditTrails(ManualEntityRequest $request, ManualEntityResult $result): void {
-		$now = new DateTime();
-
-		if ($result->entityWasNew === true) {
-			// The audit row reads the category from the entity, so the
-			// server-derived value is recorded verbatim.
-			$entityAudit = $this->newAuditRow(request: $request, created: $now);
-			$entityAudit->setAction('entity_create');
-			$entityAudit->setChanged(self::entityCreateChange(request: $request, result: $result));
-			$this->auditTrailMapper->insert($entityAudit);
-		}
-
-		$batchAudit = $this->newAuditRow(request: $request, created: $now);
-		$batchAudit->setAction('entity_relations_batch_create');
-		$batchAudit->setChanged(self::batchCreateChange(request: $request, result: $result));
-		$this->auditTrailMapper->insert($batchAudit);
-
-	}//end writeAuditTrails()
-
-	/**
-	 * The `changed` payload of the `entity_create` audit row.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param ManualEntityResult  $result  The persisted entity and relation rows.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function entityCreateChange(ManualEntityRequest $request, ManualEntityResult $result): array {
-		return [
-			'subjectType' => 'openregister_entities',
-			'subjectId' => (int)$result->entity->getId(),
-			'fields' => [
-				'value' => $request->value,
-				'type' => $request->type,
-				'category' => $result->entity->getCategory(),
-			],
-		];
-
-	}//end entityCreateChange()
-
-	/**
-	 * The `changed` payload of the `entity_relations_batch_create` audit row.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param ManualEntityResult  $result  The persisted entity and relation rows.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function batchCreateChange(ManualEntityRequest $request, ManualEntityResult $result): array {
-		return [
-			'subjectType' => 'openregister_files',
-			'subjectId' => $request->fileId,
-			'fields' => [
-				'value' => $request->value,
-				'type' => $request->type,
-				'fileId' => $request->fileId,
-				'detectionMethod' => DetectionMethod::MANUAL,
-				'matchCount' => (count($result->relations) + $result->matchesSkipped),
-				'matchesSkipped' => $result->matchesSkipped,
-				'relationIds' => self::relationIds(result: $result),
-			],
-		];
-
-	}//end batchCreateChange()
-
-	/**
-	 * The ids of the relation rows created.
-	 *
-	 * @param ManualEntityResult $result The persisted entity and relation rows.
-	 *
-	 * @return list<int>
-	 */
-	private static function relationIds(ManualEntityResult $result): array {
-		return array_map(
-			static fn (EntityRelation $r): int => (int)$r->getId(),
-			$result->relations
-		);
-
-	}//end relationIds()
-
-	/**
-	 * A new audit row stamped with a fresh uuid, the actor's UID and the given time.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 * @param DateTime $created The creation time shared by the rows of one call.
-	 *
-	 * @return AuditTrail The unsaved row.
-	 */
-	private function newAuditRow(ManualEntityRequest $request, DateTime $created): AuditTrail {
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setUser($request->actor->getUID());
-		$row->setUserName(null);
-		$row->setCreated($created);
-		return $row;
-
-	}//end newAuditRow()
 }//end class

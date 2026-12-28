@@ -1,5 +1,4 @@
 {
-    "auditTrailMapper": "auditTrailMapper",
     "chunkMapper": "chunkMapper",
     "db": "db",
     "entityOrganisation": "entityOrganisation",
