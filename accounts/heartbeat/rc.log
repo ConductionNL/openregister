@@ -1350,3 +1350,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T12:06:20Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T12:05:30Z rc-3 end ConductionNL/opencatalogi#4037 stale phpmd baseline entries removed in #4088 and #4090; ConductionNL/integriq#5608 two stale ElseExpression entries in #5706 (all into feature/refactoring)
 - 2026-12-28T12:05:30Z rc-3 run-end 30m reason:other: priority PRs and review queue had nothing for this account; three stale-baseline refactor slices built stories:ConductionNL/opencatalogi#4037,ConductionNL/integriq#5608
+2026-12-28T12:09:57Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
