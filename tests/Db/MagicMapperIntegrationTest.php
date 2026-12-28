@@ -751,7 +751,10 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject([$property => $value]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				insert: new MagicObjectInsert(entity: $entity, dispatchEvents: false)
+			);
 		}
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
