@@ -65,7 +65,7 @@ class ReferencedRowFollow {
 	public function forFacet(ReferencedField $reference): ?array {
 		$referenced = $this->referencedSchema(reference: $reference);
 		$filter     = $this->forwardFilter(reference: $reference, referenced: $referenced);
-		if ($this->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
+		if ($this->mayReadReference(reference: $reference) === false || $this->mayFacetOn(filter: $filter, schema: $referenced) === false) {
 			return null;
 		}
 
@@ -93,7 +93,7 @@ class ReferencedRowFollow {
 			);
 		}
 
-		if ($this->mayFollow(reference: $reference, filter: $filter, referenced: $referenced) === false) {
+		if ($this->mayReadReference(reference: $reference) === false || $this->mayFacetOn(filter: $filter, schema: $referenced) === false) {
 			throw new RelatedRowFilterNotSupportedException(message: sprintf('%s cannot be ordered on.', $key));
 		}
 
@@ -184,18 +184,15 @@ class ReferencedRowFollow {
 	}//end forwardFilter()
 
 	/**
-	 * Whether the caller may read the reference property and the referenced field.
+	 * Whether the caller may read the reference property on the queried schema.
 	 *
-	 * @param ReferencedField  $reference  The queried schema and the reference property.
-	 * @param RelatedRowFilter $filter     The forward filter naming the field.
-	 * @param Schema           $referenced The referenced schema.
+	 * @param ReferencedField $reference The queried schema and the reference property.
 	 *
 	 * @return bool
 	 */
-	private function mayFollow(ReferencedField $reference, RelatedRowFilter $filter, Schema $referenced): bool {
-		return $this->access->mayReadProperty(schema: $reference->schema, property: $reference->property) === true
-			&& $this->mayFacetOn(filter: $filter, schema: $referenced) === true;
-	}//end mayFollow()
+	private function mayReadReference(ReferencedField $reference): bool {
+		return $this->access->mayReadProperty(schema: $reference->schema, property: $reference->property) === true;
+	}//end mayReadReference()
 
 	/**
 	 * Whether the caller may count the referenced objects by the filter's field.
