@@ -6756,6 +6756,7 @@ Service/Resilience/BreakerThresholdReader.php,,Service,,,,,Platform
 Service/Resilience/BreakerWindow.php,,Service,,,,,Platform
 Service/Rbac/ObjectShareGrantParts.php,,Service,,,,,Core
 Service/Sync/SourceValidators.php,,Service,,,,,Integrations
+Service/Sync/SourceWriteChecks.php,,Service,,,,,Integrations
 Service/Survey/SurveyFatigueConfig.php,,Service,,,,,Processes
 Service/Survey/SurveyInvitationOutlets.php,,Service,,,,,Processes
 Service/Federation/FederationShareRules.php,,Service,,,,,Integrations
