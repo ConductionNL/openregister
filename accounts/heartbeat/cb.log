@@ -358,3 +358,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:02:05Z cb-8 end ConductionNL/decidiq#3492 hidden non-board cards and Arrange page pushed (2a5d630); simple profile and e2e still open
 - 2026-12-28T10:02:05Z cb-8 run-end 37m reason:other: next step needs the simple profile layout, too large for the minutes left stories:ConductionNL/decidiq#3492,ConductionNL/decidiq#3461,ConductionNL/openregister#20270,ConductionNL/openregister#20276
+2026-12-28T10:06:52Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
