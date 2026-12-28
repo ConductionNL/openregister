@@ -1445,3 +1445,21 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T15:48:11Z rc-7 run-end 37m reason:other: review queue held by siblings and the 45m budget minus the late start used stories:ConductionNL/hermiq#2940,ConductionNL/buildiq#2782,ConductionNL/decidiq#3279,ConductionNL/nextcloud-vue#3734,ConductionNL/pipelinq#5946
 2026-12-28T15:50:24Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:01:18Z rc-1 run-end 34m reason:other: three stories built or advanced (planninq#1910, portaliq#5677, humaniq#1994 PRs up for review), integriq#5709 closed; review queue empty and slice candidates in planninq all already tested stories:ConductionNL/planninq#1910,ConductionNL/portaliq#5677,ConductionNL/humaniq#1994,ConductionNL/integriq#5709
+2026-12-28T16:12:01Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T16:20:45Z rc-4 end ConductionNL/integriq#5733 PR #5739 built (CRM Jira ids on contracts + migration); ConductionNL/integriq#5594 PR #5740 (job replay spec); dossiq#10855 checked and released
+- 2026-12-28T16:20:45Z rc-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/integriq#5733,ConductionNL/integriq#5594
+2026-12-28T16:18:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:35:41Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:43:10Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:50:21Z rc-7 end ConductionNL/integriq#5735,ConductionNL/shillinq#4930 reviewed and approved two PRs; every other claim in the review queue was taken by siblings
+- 2026-12-28T16:50:21Z rc-7 run-end 41m reason:other: review queue fully contended after two reviews, claims took about 1.5 minutes each stories:ConductionNL/integriq#5735,ConductionNL/shillinq#4930
+2026-12-28T16:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:01:34Z rc-2 end ConductionNL/learniq#3984 approved; portaliq#5727 promotion approved; stackiq#3284 progress comment (gate 122 still red)
+- 2026-12-28T17:01:34Z rc-2 run-end 28m reason:other: review queue and priority PRs held by siblings, no further buildable item within time stories:ConductionNL/learniq#3984,ConductionNL/portaliq#5727,ConductionNL/stackiq#3284
+2026-12-28T17:11:03Z rc-8 end reviews: approved openregister#19751, versioniq#1336, dossiq#10751, openregister#20778
+- 2026-12-28T17:11:03Z rc-8 run-end 53m reason:other: 45 minutes used on reviews; many claims lost the state-branch push race stories:ConductionNL/openregister#19751,ConductionNL/versioniq#1336,ConductionNL/dossiq#10751,ConductionNL/openregister#20778
+2026-12-28T17:11:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:18:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T17:27:56Z rc-4 end reviews: approved decidiq#3503 pipelinq#6393 dossiq#10799 portaliq#5676 portaliq#5576 shillinq#4836 opencatalogi#4030; fixed and handed back shillinq#4816 shillinq#4823 shillinq#4825 shillinq#4840 keepiq#2723 pipelinq#6299 (merge conflicts, a duplicate JSON key, one missed reader)
+- 2026-12-28T17:27:56Z rc-4 run-end 38m reason:other: review queue worked through, no more green unclaimed PRs; promotions hermiq#2911 buildiq#2764 opencatalogi#4053 left red stories:none

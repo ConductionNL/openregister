@@ -1069,3 +1069,43 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:01:14Z rn-8 end ConductionNL/keepiq#2456 keepiq#2825 (six handover scenarios name exact tests, new notice test); reviews thematiq#4029 #4030 learniq#3977 stackiq#3491 filinq#3380 shillinq#4473 approved, pipelinq#5943 stackiq#3210 changes; portaliq#5762 closed (phpcs green); keepiq#2458 slices #2826 #2827 #2828, branch otp-ui-links-rn8 pushed without PR (auto mode refused the PR)
 - 2026-12-28T16:01:14Z rn-8 run-end 39m reason:other: auto mode refused opening a PR; next slice handed over in a story comment stories:ConductionNL/keepiq#2456,ConductionNL/portaliq#5762,ConductionNL/keepiq#2458
 2026-12-28T16:09:20Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present verdict=NO-GRAPHQL
+2026-12-28T16:17:29Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:06:58Z rn-7 end ConductionNL/openregister#16979 PR #20750 LeanBoot fan-in 11 to 9 (LeanBaseCopy split); priority PRs and review queue had nothing for this account
+- 2026-12-28T16:06:58Z rn-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/openregister#16979
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3345 spec says PDF/A-2b default and plans EML availability (PR #3385)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10853 REQ-BES-004 describes the transport's answer (PR #10877)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3331 Waarmerk key replaced by Seal (PR #3386)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/integriq#5685 install callback checks a one-time state (PR #5738)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10848 case-types spec install and export drift (PR #10878)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10812 already on main, closed
+2026-12-28T16:20:19Z rn-2 end ConductionNL/shillinq#4909 ComplianceReport annotations valid (PR #4939)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/pipelinq#6278 Activity filter lists five types (PR #6401)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/integriq#5558 already on main, closed
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3334 LibreSign completion releases the lock (PR #3387)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/learniq#3849 blocked on ConductionNL/openregister#20745 (new draft story), released
+2026-12-28T16:20:19Z rn-2 end ConductionNL/opencatalogi#4035 depends on opencatalogi#4034, released
+- 2026-12-28T16:20:19Z rn-2 run-end 40m reason:other: ladder worked to the time limit, claim lock lost the race on the last story stories:ConductionNL/filinq#3345,ConductionNL/dossiq#10853,ConductionNL/filinq#3331,ConductionNL/integriq#5685,ConductionNL/dossiq#10848,ConductionNL/dossiq#10812,ConductionNL/shillinq#4909,ConductionNL/pipelinq#6278,ConductionNL/integriq#5558,ConductionNL/filinq#3334
+2026-12-28T16:23:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
+2026-12-28T16:38:20Z rn-4 end ConductionNL/keepiq#2734 built in keepiq#2829, in review
+- 2026-12-28T16:38:20Z rn-4 run-end 51m reason:other: ladder worked to the time limit (own PRs waiting on reviewers, priority PRs held by siblings, 2 stories built, 1 review posted) stories:ConductionNL/integriq#5301,ConductionNL/keepiq#2734
+- 2026-12-28T16:35:22Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
+2026-12-28T16:38:20Z rn-4 end ConductionNL/keepiq#2734 built in keepiq#2829, in review
+- 2026-12-28T16:38:20Z rn-4 run-end 51m reason:other: ladder worked to the time limit (own PRs waiting on reviewers, priority PRs held by siblings, 2 stories built, 1 review posted) stories:ConductionNL/integriq#5301,ConductionNL/keepiq#2734
+2026-12-28T16:45:01Z rn-6 start (state clone repaired mid-run; first clone's history had drifted)
+2026-12-28T16:45:01Z rn-6 end ConductionNL/thematiq#4025,#4024,shillinq#4914 reviewed, approved; openregister#20082 blocked by secrets:inherit test, commented
+- 2026-12-28T16:45:01Z rn-6 run-end 38m reason:review queue claims mostly taken by siblings; no story built stories:none
+2026-12-28T16:48:57Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:55:05Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:56:08Z rn-7 end reviews: shillinq#4920 APPROVE, shillinq#4922 APPROVE, hermiq#2921 FIXED (orphan completions backfilled as not current), pipelinq#6399 APPROVE, learniq#3987 APPROVE, openregister#20757 APPROVE; shillinq#4871 unclaimed (review post blocked), opened shillinq#4941 (draft)
+- 2026-12-28T16:56:08Z rn-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/shillinq#4941
+2026-12-28T17:04:11Z rn-8 end reviews: openregister#19697 APPROVE, shillinq#4928 APPROVE (opened shillinq#4942), openregister#20337 CHANGES (diff route skips property read rules), portaliq#5748 APPROVE, portaliq#5663 APPROVE; hermiq#2911 promotion unclaimed (new red psalm and PHPUnit)
+- 2026-12-28T17:04:11Z rn-8 run-end 41m reason:other: review queue left only claimed PRs and promotions with new reds stories:ConductionNL/shillinq#4942
+- 2026-12-28T17:13:19Z rn-1 end reviews: thematiq#4033 learniq#3979 thematiq#4032 portaliq#5765 portaliq#5770 dossiq#10873 integriq#5723 shillinq#4775 integriq#5572 opencatalogi#4030 learniq#3784 portaliq#5687 (all APPROVE)
+- 2026-12-28T17:13:19Z rn-1 run-end 45m reason:other: review queue worked, 12 approvals; sibling workers held the priority PRs and most other queue items (claims lost); no build story taken stories:none
+2026-12-28T17:16:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:22:17Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:27:43Z rn-3 end ConductionNL/thematiq#3966,shillinq#4878 CHANGES; dossiq#10874,portaliq#5771,learniq#3982,learniq#3980,pipelinq#6378,versioniq#1344 APPROVE
+- 2026-12-28T17:27:43Z rn-3 run-end 40m reason:other: review queue worked, later claims timed out or lost to siblings stories:none

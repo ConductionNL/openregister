@@ -26,3 +26,4 @@
 2026-12-28T14:13:57Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:49:31Z dd-1 end ConductionNL/openregister#19852 SaveObject phpmd: StaticAccess fixed, fields 21 to 17 on feature/19852/saveobject-phpmd (673ef84b4), progress comment posted, claim kept; review #20632 approved; priority PRs all held by other reviewers or waiting on checks
 - 2026-12-28T14:49:31Z dd-1 run-end 37m reason:other: stopped at a clean commit with too little time left for the next field step, which touches five test files stories:ConductionNL/openregister#19852
+2026-12-28T17:14:25Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
