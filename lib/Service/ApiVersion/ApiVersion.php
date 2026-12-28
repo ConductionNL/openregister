@@ -49,6 +49,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 
 /**
  * A declared API version: its identifier, its status, and the dates that

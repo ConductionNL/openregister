@@ -31,6 +31,16 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionNegotiationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}

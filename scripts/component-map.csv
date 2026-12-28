@@ -6380,6 +6380,8 @@ Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/ApiVersionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ApiVersionNegotiationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
 Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
