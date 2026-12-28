@@ -1657,3 +1657,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T13:31:04Z cx-6 run-end 39m reason:other: run window nearly used after five slices and one review, next slice (UpdateFileHandler) too large for the minutes left, lock released stories:ConductionNL/openregister#16965,ConductionNL/openregister#20562
 2026-12-28T13:31:31Z cx-5 end ConductionNL/openregister#19396 seven interfacing slices as PRs #20552 #20560 #20571 #20574 #20575 #20576 #20579; reviewed #20539 (approve), #20558 (fixed), #20568 (approve)
 - 2026-12-28T13:31:31Z cx-5 run-end 40m reason:other: 45-minute budget reached stories:ConductionNL/openregister#19396
+2026-12-28T13:32:54Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:34:12Z cx-7 end ConductionNL/openregister#19396 slice PR #20585 (six lib/Service private units within two parameters, failed-aggregate test added); priority PR #17537 conflict with main resolved (merge 71a34b4d); cancelled checks on #17321 re-run; review APPROVE #20562
+- 2026-12-28T13:34:12Z cx-7 run-end 49m reason:other: run window used after one slice, one priority conflict and one review stories:ConductionNL/openregister#19396,ConductionNL/openregister#17532
+2026-12-28T13:40:05Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:47:16Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
