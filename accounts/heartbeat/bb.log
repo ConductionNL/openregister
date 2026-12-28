@@ -1416,3 +1416,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T07:14:53Z bb-4 run-end 10m reason:other: coverage slices done, review queue empty stories:ConductionNL/larpinq#1453
 2026-12-28T07:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:17:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:26:43Z bb-2 end ConductionNL/buildiq#2746 refactor slices: PRs #2793 and #2795 (AdminBypass instead of a boolean flag); #2788 closed as a duplicate of #2785; reviews: dossiq#10703, openregister#20039, integriq#5648, humaniq#1972, stackiq#3456, buildiq#2790 approved
+- 2026-12-28T07:26:43Z bb-2 run-end 36m reason:other: review queue empty, last slice done, the next free slice (RuleEvaluationOptions, three constructor flags) is too wide for the time left stories:ConductionNL/buildiq#2746,ConductionNL/portaliq#5234
