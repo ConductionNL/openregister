@@ -331,3 +331,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T05:07:06Z cb-8 run-end 41m reason:other: run time used, review queue empty of free PRs stories:ConductionNL/dossiq#10353,ConductionNL/launchpad#4758
 - 2026-12-28T05:09:39Z cb-4 end ConductionNL/pipelinq#6320 backend slice pushed, rest waits on #6321/#6322
 - 2026-12-28T05:09:39Z cb-4 run-end 33m reason:other: reviews all claimed by others, one story slice pushed and noted stories:ConductionNL/pipelinq#6320,ConductionNL/integriq#5562
+2026-12-28T05:18:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
