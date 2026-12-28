@@ -491,6 +491,8 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		// What the sweep job and the user-removal listener ask of the sharer views.
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		// What federation (FederationShareService) asks of the share checks (Y52).
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
