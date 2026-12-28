@@ -1171,21 +1171,21 @@ class OrganisationController extends Controller {
 			$organisation->{'set'.ucfirst($field)}(self::quotaLimit(value: $quota[$key]));
 		}
 
-		$this->applyNestedQuotaSchema(organisation: $organisation, quota: $quota, data: $data);
+		$this->applyNestedQuotaSchema(organisation: $organisation, data: $data);
 	}//end applyNestedQuotaUpdates()
 
 	/**
 	 * Apply the object-quota schema of a nested `quota` block; a flat `objectQuotaSchema` wins, empty stores null.
 	 *
 	 * @param object               $organisation Organisation entity.
-	 * @param array<string, mixed> $quota        The nested quota block.
-	 * @param array<string, mixed> $data         Request data.
+	 * @param array<string, mixed> $data         Request data, with the nested `quota` block as an array.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-the-edit-dialog-saves-the-quotas-it-shows
 	 */
-	private function applyNestedQuotaSchema(object $organisation, array $quota, array $data): void {
+	private function applyNestedQuotaSchema(object $organisation, array $data): void {
+		$quota = (array)($data['quota'] ?? []);
 		if (array_key_exists('objectsSchema', $quota) === false || array_key_exists('objectQuotaSchema', $data) === true) {
 			return;
 		}
