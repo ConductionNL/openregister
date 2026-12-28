@@ -52,17 +52,23 @@ use OCA\OpenRegister\Service\ObjectService;
 class RecordImportService {
 
 	/**
+	 * Reads the file. Stateless, so this class builds it itself.
+	 *
+	 * @var RecordFileReader
+	 */
+	private readonly RecordFileReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService       $objects  The object service: the streaming save and the identity lookup.
-	 * @param RecordFileReader    $reader   Reads the file.
 	 * @param ImportProgress|null $progress Where the rows read are reported while an import runs.
 	 */
 	public function __construct(
 		private readonly ObjectService $objects,
-		private readonly RecordFileReader $reader,
 		private readonly ?ImportProgress $progress = null,
 	) {
+		$this->reader = new RecordFileReader();
 	}//end __construct()
 
 	/**
