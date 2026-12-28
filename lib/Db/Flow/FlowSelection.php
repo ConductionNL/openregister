@@ -98,9 +98,11 @@ final class FlowSelection {
 	 * in those two slots, followed by separate filters and a page, by name or by position. A released filter
 	 * or page that was given replaces main's object; otherwise main's object is used as it is.
 	 *
-	 * @param array{0: FlowSelection|string|null, 1: ListQuery|string|null} $mainSlots The first two arguments:
-	 *                                                                                main's selection and page, or the release's `$app` and `$applicationSlug`.
-	 * @param array<int|string,mixed>                                       $released  The release's arguments after the first two, by name or position.
+	 * @param array{0: FlowSelection|string|null, 1: ListQuery|string|null} $mainSlots The first two arguments: main's
+	 *                                                                                selection and page, or the release's
+	 *                                                                                `$app` and `$applicationSlug`.
+	 * @param array<int|string,mixed>                                       $released  The release's arguments after the
+	 *                                                                                first two, by name or position.
 	 *
 	 * @return array{selection: FlowSelection, query: ListQuery} The selection to apply and the page to read.
 	 *
