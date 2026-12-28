@@ -142,3 +142,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T12:54:40Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T13:07:18Z rn-4 end ConductionNL/openregister#16960 three slice PRs (#18793, #18794, #18797); reviewed pipelinq#6127, #6129, #6110 (approved); closed openregister#18619
 - 2026-12-27T13:07:18Z rn-4 run-end 20m reason:other: a push and PR for a dossiq slice was stopped by the session safety check; branch feature/10354/link-task-and-transition-scenarios committed locally only stories:ConductionNL/openregister#16960,ConductionNL/dossiq#10354
+2026-12-27T23:54:15Z rn-4 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:00:41Z rn-4 end ConductionNL/openregister#16962 slice PR 19496 (CredentialFieldChanges::decode)
+- 2026-12-28T00:00:41Z rn-4 run-end 35m reason:other: review queue empty, own continue-stories all wait on another worker's review, one complexity slice built stories:ConductionNL/openregister#16962

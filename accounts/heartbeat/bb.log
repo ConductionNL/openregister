@@ -1169,3 +1169,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T23:48:29Z bb-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4847,ConductionNL/thematiq#3757,ConductionNL/humaniq#1748,ConductionNL/decidiq#3237,ConductionNL/dossiq#10353,ConductionNL/portaliq#5083,ConductionNL/integriq#5160,ConductionNL/pipelinq#5603,ConductionNL/openregister#17037
 - 2026-12-27T23:50:53Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:59:09Z bb-2 end ConductionNL/launchpad#4672 two table-builder test slices (#4967, #4968); also approved decidiq#3269 promotion; keepiq#2716 key-generator links
+- 2026-12-27T23:59:09Z bb-2 run-end 15m reason:other: nothing more picked; clock shows 15m of 45 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
