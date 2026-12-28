@@ -27,6 +27,7 @@ use Psr\Container\ContainerInterface;
  * Unit tests for AlbumPhotoFile.
  */
 #[CoversClass(AlbumPhotoFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(PhotoLink::class)]
 final class AlbumPhotoFileTest extends TestCase {
 
 	/**
