@@ -177,6 +177,11 @@ class ReportTemplateGenerator {
 		$counted = [];
 		foreach ($this->sections(template: $template) as $section) {
 			$source = new ReportSectionSource(template: $template, section: $section);
+			if ($source->type !== 'objects') {
+				// An audit-trail section counts trail entries, not objects: there is no object read to log.
+				continue;
+			}
+
 			foreach ($this->sectionPeriods(section: $section, period: $period) as $counts) {
 				$counted[] = [$source, $counts];
 			}
@@ -312,7 +317,6 @@ class ReportTemplateGenerator {
 		}
 
 		if ($type === 'metric') {
-			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
