@@ -120,7 +120,11 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$detected = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
 		$detected = array_merge(
 			$detected,
-			$this->missedAlwaysTerms(index: $index, text: $text, detected: $detected, requestRef: $requestRef)
+			self::missedAlwaysTerms(
+				occurrences: $this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef),
+				text: $text,
+				detected: $detected
+			)
 		);
 
 		return $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
@@ -178,12 +182,12 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	private function patternDetections(string $text, array $detected): array {
 		$added = [];
 		foreach ($this->patternFindings(text: $text) as $found) {
-			$type = strtoupper($found['entityType']);
-			if (self::isCovered(start: $found['start'], end: $found['end'], detected: array_merge($detected, $added), type: $type) === true) {
+			$detection = self::patternDetection(found: $found, type: strtoupper($found['entityType']));
+			if (self::isCovered(span: $detection, detected: array_merge($detected, $added), type: $detection['type']) === true) {
 				continue;
 			}
 
-			$added[] = self::patternDetection(found: $found, type: $type);
+			$added[] = $detection;
 		}
 
 		return $added;
@@ -254,20 +258,19 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	/**
 	 * The always-term occurrences in the text that no detection covers, as detections.
 	 *
-	 * @param PolicyIndex                      $index      The term lists.
-	 * @param string                           $text       The text.
-	 * @param array<int, array<string, mixed>> $detected   The method's detections.
-	 * @param string|null                      $requestRef The request of the call.
+	 * @param array<int, array<string, mixed>> $occurrences The always-term occurrences the matcher found in the text.
+	 * @param string                           $text        The text.
+	 * @param array<int, array<string, mixed>> $detected    The method's detections.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	private function missedAlwaysTerms(PolicyIndex $index, string $text, array $detected, ?string $requestRef): array {
+	private static function missedAlwaysTerms(array $occurrences, string $text, array $detected): array {
 		$added = [];
-		foreach ($this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef) as $occurrence) {
+		foreach ($occurrences as $occurrence) {
 			$detection = self::alwaysTermDetection(occurrence: $occurrence, text: $text);
-			$covered   = self::isCovered(start: $detection['position_start'], end: $detection['position_end'], detected: array_merge($detected, $added));
+			$covered   = self::isCovered(span: $detection, detected: array_merge($detected, $added));
 			if ($covered === false) {
 				$added[] = $detection;
 			}
@@ -299,14 +302,15 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	/**
 	 * Whether a span overlaps a detection already there (of that type, when one is named).
 	 *
-	 * @param int                              $start    The first byte of the span.
-	 * @param int                              $end      The byte after the span.
+	 * @param array<string, mixed>             $span     The candidate detection (`position_start`, and the byte after it, `position_end`).
 	 * @param array<int, array<string, mixed>> $detected The detections.
 	 * @param string|null                      $type     Only detections of this type count; any type when null.
 	 *
 	 * @return bool
 	 */
-	private static function isCovered(int $start, int $end, array $detected, string|null $type=null): bool {
+	private static function isCovered(array $span, array $detected, string|null $type=null): bool {
+		$start = (int) $span['position_start'];
+		$end   = (int) $span['position_end'];
 		foreach ($detected as $detection) {
 			if (self::isOfType(detection: $detection, type: $type) === false) {
 				continue;

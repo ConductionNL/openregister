@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
@@ -95,7 +95,7 @@ final class ConfigurationServiceRegistrar {
 		(new DirectServiceAliases())->alias(context: $context, alias: SearchBackendSettingsInterface::class, target: SearchBackendHandler::class);
 
 		// The reference-card declaration check runs inside the schema save, in its slot of SchemaDeclarationOrder.
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, ReferenceCardDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, ReferenceCardDeclarationCheckListener::class);
 
 		// The Configuration area subscribes its own listeners here, from its own
 		// registrar: their events have no listener from another area.

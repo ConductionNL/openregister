@@ -166,15 +166,27 @@ class DocumentStoreMove {
 			return $outcome;
 		}
 
-		$this->records->guard->begin(registerId: $outcome->registerId);
-		try {
-			$this->moveGuarded(register: $register, target: $target, outcome: $outcome);
-		} finally {
-			$this->records->guard->end(registerId: $outcome->registerId);
-		}
+		$this->underGuard(registerId: $outcome->registerId, move: fn () => $this->moveGuarded(register: $register, target: $target, outcome: $outcome));
 
 		return $outcome;
 	}//end moveRegister()
+
+	/**
+	 * Run a register's move while its write guard is up, and take the guard down however the move ends.
+	 *
+	 * @param int      $registerId The register's id.
+	 * @param callable $move       The move.
+	 *
+	 * @return void
+	 */
+	private function underGuard(int $registerId, callable $move): void {
+		$this->records->guard->begin(registerId: $registerId);
+		try {
+			$move();
+		} finally {
+			$this->records->guard->end(registerId: $registerId);
+		}
+	}//end underGuard()
 
 	/**
 	 * The register's folder to move; null, with the outcome saying why, when it has none or is switched.
@@ -755,8 +767,9 @@ class DocumentStoreMove {
 	private function writeCopy(File $file, array $versions, DocumentCopyInto $into): File {
 		$parent = $into->parent;
 		$run = $into->run;
-		$written = $this->writeVersions(name: $file->getName(), versions: $versions, parent: $parent);
-		$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $written['copy'], stream: $file->fopen('r'));
+		$slot = new DocumentCopySlot(parent: $parent, name: $file->getName());
+		$written = $this->writeVersions(slot: $slot, versions: $versions);
+		$copy = $this->writeInto(slot: $slot, copy: $written['copy'], stream: $file->fopen('r'));
 		foreach ($written['rows'] as $versionRow) {
 			$this->ledger->record(run: $run, entry: $this->ledger->versionEntry(oldId: (int)$file->getId(), newId: (int)$copy->getId(), version: $versionRow));
 			$run->outcome->versions++;
@@ -768,21 +781,16 @@ class DocumentStoreMove {
 	/**
 	 * Write the earlier versions oldest first into the copy, starting from a node of that name an earlier run left.
 	 *
-	 * @param string       $name     The file's name.
-	 * @param list<object> $versions The earlier versions, oldest first.
-	 * @param Folder       $parent   Where the copy goes.
+	 * @param DocumentCopySlot $slot     The copy's folder and name.
+	 * @param list<object>     $versions The earlier versions, oldest first.
 	 *
 	 * @return array{copy: Node|null, rows: list<array{time: int, sha: string}>}
 	 */
-	private function writeVersions(string $name, array $versions, Folder $parent): array {
-		$copy = null;
-		if ($parent->nodeExists($name) === true) {
-			$copy = $parent->get($name);
-		}
-
+	private function writeVersions(DocumentCopySlot $slot, array $versions): array {
+		$copy = $slot->existing();
 		$rows = [];
 		foreach ($versions as $version) {
-			$copy = $this->writeInto(parent: $parent, name: $name, copy: $copy, stream: $this->content->versions->read(version: $version));
+			$copy = $this->writeInto(slot: $slot, copy: $copy, stream: $this->content->versions->read(version: $version));
 			$sha = DocumentStreamHash::sha256(stream: $this->content->versions->read(version: $version));
 			$rows[] = ['time' => (int)$version->getTimestamp(), 'sha' => $sha];
 		}
@@ -793,25 +801,19 @@ class DocumentStoreMove {
 	/**
 	 * Write bytes into the copy, creating it on the first write.
 	 *
-	 * @param Folder    $parent Where the copy goes.
-	 * @param string    $name   Its name.
-	 * @param Node|null $copy   The copy so far, or a node of that name an earlier run left.
-	 * @param resource  $stream The bytes.
+	 * @param DocumentCopySlot $slot   The copy's folder and name.
+	 * @param Node|null        $copy   The copy so far, or a node of that name an earlier run left.
+	 * @param resource         $stream The bytes.
 	 *
 	 * @return File
 	 */
-	private function writeInto(Folder $parent, string $name, ?Node $copy, $stream): File {
+	private function writeInto(DocumentCopySlot $slot, ?Node $copy, $stream): File {
 		if ($copy instanceof File === true) {
 			$copy->putContent($stream);
 			return $copy;
 		}
 
-		$created = $parent->newFile($name, $stream);
-		if ($created instanceof File === false) {
-			throw new RuntimeException('the copy could not be created');
-		}
-
-		return $created;
+		return $slot->create(stream: $stream);
 	}//end writeInto()
 
 	/**
@@ -893,13 +895,7 @@ class DocumentStoreMove {
 	private function surveyFile(File $file, array $dryRun): void {
 		['target' => $target, 'outcome' => $outcome] = $dryRun;
 		$outcome->files++;
-		$versions = $this->content->versions->versionsOf(file: $file);
-		$count = count($versions);
-		$outcome->versions += $count;
-		if ($count > 0 && $target->keepsVersions === false && $target->options->withoutVersions === false) {
-			$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $file->getPath(), $count));
-		}
-
+		$versions = $this->surveyVersions(file: $file, dryRun: $dryRun);
 		if ($target->keepsVersions === true) {
 			foreach ($this->unreadableVersions(file: $file, versions: $versions) as $reason) {
 				$outcome->refuse(reason: $reason);
@@ -908,6 +904,26 @@ class DocumentStoreMove {
 
 		$this->shareCarrier->surveyShares(node: $file, outcome: $outcome);
 	}//end surveyFile()
+
+	/**
+	 * Count a file's earlier versions in a dry run, refusing them when the target keeps none and they are not left behind.
+	 *
+	 * @param File                                                            $file   The file.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
+	 *
+	 * @return list<object> The file's earlier versions.
+	 */
+	private function surveyVersions(File $file, array $dryRun): array {
+		['target' => $target, 'outcome' => $outcome] = $dryRun;
+		$versions = $this->content->versions->versionsOf(file: $file);
+		$count    = count($versions);
+		$outcome->versions += $count;
+		if ($count > 0 && $target->keepsVersions === false && $target->options->withoutVersions === false) {
+			$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $file->getPath(), $count));
+		}
+
+		return $versions;
+	}//end surveyVersions()
 
 	/**
 	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.

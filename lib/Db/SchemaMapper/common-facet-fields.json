@@ -1,0 +1,19 @@
+[
+    "type",
+    "status",
+    "category",
+    "tags",
+    "label",
+    "group",
+    "department",
+    "location",
+    "priority",
+    "state",
+    "classification",
+    "genre",
+    "brand",
+    "model",
+    "version",
+    "license",
+    "language"
+]

@@ -86,4 +86,25 @@ interface ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function trustedDuring(callable $operation): mixed;
+
+	/**
+	 * Whether this request was granted the property on the object, through any of its ids.
+	 *
+	 * @param array<int, string> $objectIds The ids the object answers to (uuid, id, slug).
+	 * @param string             $property  The property name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function isGranted(array $objectIds, string $property): bool;
+
+	/**
+	 * Whether masking and the query refusal stand down: a system operation, or trusted server code.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function isTrusted(): bool;
 }//end interface
