@@ -880,7 +880,9 @@ class ObjectsController extends Controller implements
 		return [
 			'query'      => $query,
 			'rows'       => $this->crossTableRows(results: $results, query: $query),
-			'total'      => $this->crossTableTotal(magicMapper: $magicMapper, query: $query, pairs: $pairs),
+			'total'      => $this->crossTableTotal(
+				count: fn () => $magicMapper->countAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs)
+			),
 			'tableCount' => count($pairs),
 		];
 	}//end crossTableFound()
@@ -935,18 +937,16 @@ class ObjectsController extends Controller implements
 	/**
 	 * The total across the tables, or null when the caller passed `_count=false` (PERF-10).
 	 *
-	 * @param mixed                            $magicMapper The magic mapper.
-	 * @param array<string, mixed>             $query       The search query.
-	 * @param array<int, array<string, mixed>> $pairs       The register+schema pairs.
+	 * @param callable(): ?int $count Counts every match of the search across its tables.
 	 *
 	 * @return int|null
 	 */
-	private function crossTableTotal(mixed $magicMapper, array $query, array $pairs): ?int {
+	private function crossTableTotal(callable $count): ?int {
 		if (filter_var($this->request->getParams()['_count'] ?? true, FILTER_VALIDATE_BOOLEAN) === false) {
 			return null;
 		}
 
-		return $magicMapper->countAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);
+		return $count();
 	}//end crossTableTotal()
 
 	/**
@@ -975,8 +975,9 @@ class ObjectsController extends Controller implements
 		$pairs            = [];
 		foreach ($registerEntities as $registerEntity) {
 			foreach ($this->crossTableSchemasOf(register: $registerEntity, schemaEntities: $schemaEntities) as $schemaEntity) {
-				if ($this->isCrossTablePair(register: $registerEntity, schema: $schemaEntity, magicMapper: $magicMapper) === true) {
-					$pairs[] = ['register' => $registerEntity, 'schema' => $schemaEntity];
+				$pair = ['register' => $registerEntity, 'schema' => $schemaEntity];
+				if ($this->isCrossTablePair(pair: $pair, magicMapper: $magicMapper) === true) {
+					$pairs[] = $pair;
 				}
 			}
 		}
@@ -987,15 +988,15 @@ class ObjectsController extends Controller implements
 	/**
 	 * Whether one register+schema pair is searchable across tables: mapped, or its table exists.
 	 *
-	 * @param Register                  $register    The register.
-	 * @param Schema                    $schema      The schema.
-	 * @param MagicMapperInterface|null $magicMapper The mapper, asked whether the table exists.
+	 * @param array{register: Register, schema: Schema} $pair        The register and the schema.
+	 * @param MagicMapperInterface|null                 $magicMapper The mapper, asked whether the table exists.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	private function isCrossTablePair(Register $register, Schema $schema, ?MagicMapperInterface $magicMapper): bool {
+	private function isCrossTablePair(array $pair, ?MagicMapperInterface $magicMapper): bool {
+		['register' => $register, 'schema' => $schema] = $pair;
 		if ($register->isMagicMappingEnabledForSchema(schemaId: $schema->getId(), schemaSlug: $schema->getSlug()) === true) {
 			return true;
 		}
