@@ -68,9 +68,9 @@ final class UserTaskItemPerformers {
 	 */
 	public static function resolve(array $config, array $items): array {
 		$json = self::representativeJson(items: $items);
-		$templatedAssignee = (array_key_exists('assignee', $config) === true && self::hasPlaceholder(value: $config['assignee']) === true);
+		$templatedAssignee = self::isTemplated(config: $config, key: 'assignee');
 		foreach (self::KEYS as $key) {
-			if (array_key_exists($key, $config) === false || self::hasPlaceholder(value: $config[$key]) === false) {
+			if (self::isTemplated(config: $config, key: $key) === false) {
 				continue;
 			}
 
@@ -83,6 +83,20 @@ final class UserTaskItemPerformers {
 
 		return $config;
 	}//end resolve()
+
+	/**
+	 * Whether a performer key is set and carries a placeholder.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param string               $key    The performer key.
+	 *
+	 * @return bool True when the key is present and templated.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md
+	 */
+	private static function isTemplated(array $config, string $key): bool {
+		return array_key_exists($key, $config) === true && self::hasPlaceholder(value: $config[$key]) === true;
+	}//end isTemplated()
 
 	/**
 	 * The routing fallback as the assignee, when the item's field named nobody and nothing else does.

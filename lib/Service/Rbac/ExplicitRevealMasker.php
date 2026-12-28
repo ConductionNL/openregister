@@ -48,13 +48,13 @@ class ExplicitRevealMasker {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExplicitReveal      $reveal      The request's grants.
+	 * @param ExplicitRevealInterface $reveal      The request's grants.
 	 * @param PropertyRbacHandlerInterface $properties  The property read rule.
 	 * @param IUserSession        $userSession The reader.
 	 * @param RevealRecording $recording The log line and the collector a reveal is recorded in.
 	 */
 	public function __construct(
-		private readonly ExplicitReveal $reveal,
+		private readonly ExplicitRevealInterface $reveal,
 		private readonly PropertyRbacHandlerInterface $properties,
 		private readonly IUserSession $userSession,
 		private readonly RevealRecording $recording,

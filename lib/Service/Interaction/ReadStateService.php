@@ -343,7 +343,11 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 
 		$state = $this->mapper->findOne(userId: $uid, objectUuid: $uuid);
 
-		return $this->counter->countsFor(object: $object, state: $state);
+		return $this->counter->countsFor(
+			object: $object,
+			lastSeenAt: $state?->getLastSeenAt(),
+			subSeen: ($state?->getSubSeen() ?? [])
+		);
 
 	}//end unreadCounts()
 

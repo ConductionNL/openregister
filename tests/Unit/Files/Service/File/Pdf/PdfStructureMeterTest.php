@@ -31,7 +31,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeter
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
  * @uses   \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses   \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  */
 class PdfStructureMeterTest extends TestCase {
 

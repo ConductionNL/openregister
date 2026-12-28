@@ -54,4 +54,16 @@ final class SchemaOrgMarkerTest extends TestCase {
 
 		$this->assertSame(['https://schema.org/Person', 'https://example.org/Agent'], $expanded);
 	}//end testListDropsWhatDoesNotExpand()
+
+	/**
+	 * Entries that are not strings are dropped whatever their type, and a `schema:` CURIE
+	 * expands to schema.org even though it would also pass as an absolute IRI.
+	 *
+	 * @return void
+	 */
+	public function testNonStringEntriesAreDroppedAndCuriesWin(): void {
+		$expanded = SchemaOrgMarker::expand(marker: [null, true, 1.5, ['schema:Thing'], 'schema:Thing']);
+
+		$this->assertSame(expected: ['https://schema.org/Thing'], actual: $expanded);
+	}//end testNonStringEntriesAreDroppedAndCuriesWin()
 }//end class

@@ -304,8 +304,8 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('countSinceByFlow')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'countSinceByFlow', $positional);
-				$this->assertCount(200, $args['flowIds']);
-				$this->assertSame('f199', $args['flowIds'][199]);
+				$this->assertCount(200, $args['window']->flowIds);
+				$this->assertSame('f199', $args['window']->flowIds[199]);
 				$this->assertNull($args['viewer']->requesterUid);
 				$this->assertSame([], $args['viewer']->ownedFlowIds);
 				return ['f1' => 2];

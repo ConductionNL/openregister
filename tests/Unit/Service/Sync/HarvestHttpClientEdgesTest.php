@@ -26,6 +26,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Sync\HarvestHttpClient
  * @uses   \OCA\OpenRegister\Service\Http\OutboundUrlGuard
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  */
 final class HarvestHttpClientEdgesTest extends TestCase {
 
