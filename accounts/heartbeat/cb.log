@@ -615,3 +615,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T19:13:57Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T19:13:34Z cb-2 end ConductionNL/larpinq#1565 PR larpinq#1634 up (override stamp listener); dossiq#10800 red fixed (UsesClass); openregister#20878 approved
 - 2026-12-28T19:13:34Z cb-2 run-end 32m reason:other: review queue and ready stories all claimed by siblings or other accounts; remaining coverage slices need the Playwright stack and did not fit stories:ConductionNL/larpinq#1565
+2026-12-28T19:27:26Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
