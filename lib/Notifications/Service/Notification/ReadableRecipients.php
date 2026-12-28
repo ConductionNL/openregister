@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
@@ -73,23 +74,22 @@ class ReadableRecipients {
 			return [];
 		}
 
-		return array_values(
-			array_filter($uids, fn (string $uid): bool => $this->mayRead(uid: $uid, object: $object, schema: $schema) === true)
-		);
+		$check = fn (string $uid): bool => $this->permissions->mayRead(userId: $uid, object: $object, schema: $schema) === true;
+
+		return array_values(array_filter($uids, fn (string $uid): bool => $this->mayRead(uid: $uid, check: $check) === true));
 	}//end filter()
 
 	/**
 	 * Whether one user may read the object; false when the check fails.
 	 *
-	 * @param string       $uid    The user.
-	 * @param ObjectEntity $object The object.
-	 * @param Schema       $schema The object's schema.
+	 * @param string  $uid   The user.
+	 * @param Closure $check Asks the permission handler whether a user may read the object.
 	 *
 	 * @return bool
 	 */
-	private function mayRead(string $uid, ObjectEntity $object, Schema $schema): bool {
+	private function mayRead(string $uid, Closure $check): bool {
 		try {
-			return $this->permissions?->mayRead(userId: $uid, object: $object, schema: $schema) === true;
+			return $check($uid) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning(sprintf('[ReadableRecipients] read check failed: %s', $e->getMessage()));
 			return false;
