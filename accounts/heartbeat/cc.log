@@ -1776,3 +1776,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:58:03Z cc-7 end ConductionNL/stackiq#3414 reviewed 13 PRs (12 approvals, 1 unclaimed); two phpstan slices opened (stackiq#3447, #3448); portaliq#5242 traced and left with a progress comment; integriq#5584 released (waits on Ruben)
 - 2026-12-28T05:58:03Z cc-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/stackiq#3414,ConductionNL/portaliq#5242,ConductionNL/integriq#5584
+- 2026-12-28T05:58:27Z cc-7 note: correction to the end line above: 11 approvals posted (12 PRs taken, integriq#5625 handed back unreviewed)
