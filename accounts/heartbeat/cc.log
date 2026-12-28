@@ -781,3 +781,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T10:42:13Z cc-5 run-end 40m reason:other: time used after the coverage slices; last PR keepiq HandoverRetention stories:ConductionNL/learniq#3614,ConductionNL/planninq#1741,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
 2026-12-28T10:44:01Z cc-6 end ConductionNL/learniq#3614 six coverage slices as PRs 3929-3934 into feature/test-coverage
 - 2026-12-28T10:44:01Z cc-6 run-end 30m reason:other: review queue and priority PRs all claimed by siblings; coverage slices done stories:ConductionNL/learniq#3614
+2026-12-28T10:46:05Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:47:42Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:50:19Z cc-1 run-end 15m reason:other: auto mode blocked posting the review of portaliq#5453 stories:none
+2026-12-28T10:53:58Z cc-3 start
+2026-12-28T10:53:58Z cc-3 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
