@@ -80,18 +80,16 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportGroupShaping|null $shaping Rolls a `rollUp` section up along its tree, or adds its vocabulary rows; without it a `rollUp` is refused.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
-	 * @param ReportRollUpSection|null    $rollUps    Rolls a grouped section up along its tree; without it a `rollUp` section is refused.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
-		private readonly ?ReportVocabularyRows $vocabulary = null,
+		private readonly ?ReportGroupShaping $shaping = null,
 		private readonly ?ReportMultiValueGroups $multiValue = null,
-		private readonly ?ReportRollUpSection $rollUps = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
@@ -346,53 +344,6 @@ class ReportTemplateGenerator {
 	}//end resolvedSection()
 
 	/**
-	 * A section's data rolled up along its tree when it declares `rollUp`, else with its vocabulary rows.
-	 *
-	 * Vocabulary rows would add rows without a level to a tree that is already complete, so a roll-up skips them.
-	 *
-	 * @param array<string, mixed> $shape `source` (where the section counts), `section` and `data` (as counted).
-	 *
-	 * @return array<string, mixed> The data.
-	 *
-	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
-	 */
-	private function shapedData(array $shape): array {
-		['source' => $source, 'section' => $section, 'data' => $data] = $shape;
-		$rollUp = ReportRollUpSection::config(section: $section);
-		if ($rollUp !== null) {
-			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);
-			return $data;
-		}
-
-		if ($this->vocabulary !== null) {
-			return $this->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
-
-		return $data;
-	}//end shapedData()
-
-	/**
-	 * A grouped section's groups rolled up along its tree.
-	 *
-	 * @param array<string, mixed> $request `source`, `rollUp` and `groups` of the section.
-	 *
-	 * @return list<array{key: string, label: string, level: int, value: float}> The roll-up rows.
-	 *
-	 * @throws InvalidArgumentException When no roll-up reader is wired.
-	 *
-	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
-	 */
-	private function rolledUp(array $request): array {
-		if ($this->rollUps === null) {
-			throw new InvalidArgumentException('This report engine cannot roll a section up along a tree');
-		}
-
-		return $this->rollUps->rows(request: $request);
-	}//end rolledUp()
-
-	/**
 	 * A section's data: counted over the audit trail or over stored objects, as its source says.
 	 *
 	 * @param ReportSectionRun                               $run  The section, its source and the period.
@@ -422,7 +373,7 @@ class ReportTemplateGenerator {
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
 		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
-		$data = $this->shapedData(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
+		$data = ($this->shaping ?? new ReportGroupShaping())->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 
 		if ($this->multiValue !== null && $this->multiValue->applies(source: $run->source, section: $run->section) === true) {
 			$data['note'] = ReportMultiValueGroups::NOTE;
