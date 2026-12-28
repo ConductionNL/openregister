@@ -281,3 +281,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:24:14Z cb-5 run-end 20m reason:other: ladder worked to the cleanup streams; remaining launchpad StaticAccess entries need wider fixes, stopped to keep context lean stories:ConductionNL/launchpad#4810
 - 2026-12-28T04:21:28Z cb-2 end ConductionNL/openregister#16961 seventh slice #19824 (DeclaredGroupsCommand) in review
 - 2026-12-28T04:21:28Z cb-2 run-end 38m reason:other: every review queue empty, no further slice started; the clock read 38 of 45 minutes stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
+- 2026-12-28T04:25:56Z cb-5 end ConductionNL/launchpad#4810 tenth slice PR #4995 (WidgetApiController StaticAccess)
+- 2026-12-28T04:25:56Z cb-5 run-end 30m reason:other: ten slices of launchpad#4810 and two approved reviews done; remaining entries each need a wider change stories:ConductionNL/launchpad#4810
