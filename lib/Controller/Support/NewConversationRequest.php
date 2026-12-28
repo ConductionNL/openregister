@@ -72,9 +72,6 @@ final class NewConversationRequest {
 			requested: ($data['title'] ?? null),
 			claim: $this->defaultTitleClaim(userId: $userId, agentId: $agentId)
 		);
-		if ($title !== null) {
-			$title = (string) $title;
-		}
 
 		return new NewConversation(
 			userId: $userId,
@@ -165,13 +162,18 @@ final class NewConversationRequest {
 	 * @param mixed           $requested The title the request asked for, or null
 	 * @param TitleClaim|null $claim     The claim for a default title, null without an agent
 	 *
-	 * @return mixed The title, or null
+	 * @return string|null The title as a string, or null
 	 */
-	private function titleFor(mixed $requested, ?TitleClaim $claim): mixed {
-		if ($requested !== null || $claim === null) {
-			return $requested;
+	private function titleFor(mixed $requested, ?TitleClaim $claim): ?string {
+		$title = $requested;
+		if ($requested === null && $claim !== null) {
+			$title = $this->chatService->ensureUniqueTitle(claim: $claim);
 		}
 
-		return $this->chatService->ensureUniqueTitle(claim: $claim);
+		if ($title === null) {
+			return null;
+		}
+
+		return (string) $title;
 	}//end titleFor()
 }//end class
