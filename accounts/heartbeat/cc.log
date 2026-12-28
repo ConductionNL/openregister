@@ -838,3 +838,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T13:18:44Z cc-2 run-end 38m reason:other: ladder worked down to coverage slices, review queue and slice locks held by siblings stories:ConductionNL/.github#1304
 - 2026-12-28T13:16:33Z cc-5 end ConductionNL/integriq#5710,ConductionNL/planninq#1895 reviewed and approved
 - 2026-12-28T13:16:33Z cc-5 run-end 12m reason:other: stopped early by choice after two reviews; review queue empty, no cleanup slice started stories:ConductionNL/integriq#5710,ConductionNL/planninq#1895
+2026-12-28T13:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
