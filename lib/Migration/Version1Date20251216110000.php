@@ -37,6 +37,8 @@ use OCP\Migration\SimpleMigrationStep;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/webhooks/spec.md
  */
 class Version1Date20251216110000 extends SimpleMigrationStep {
 	/**
@@ -47,6 +49,8 @@ class Version1Date20251216110000 extends SimpleMigrationStep {
 	 * @param array $options Options
 	 *
 	 * @return ISchemaWrapper|null
+	 *
+	 * @spec openspec/specs/webhooks/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
