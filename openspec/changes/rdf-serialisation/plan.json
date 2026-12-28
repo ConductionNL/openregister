@@ -1,0 +1,11 @@
+{
+	"change": "rdf-serialisation",
+	"tracking_issue": 17111,
+	"feature_branch": "feature/17111/rdf-serialisation-l1",
+	"lanes": {
+		"L1": {
+			"tracking_issue": 17111,
+			"feature_branch": "feature/17111/rdf-serialisation-l1"
+		}
+	}
+}
