@@ -174,7 +174,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
 	private function seedSchemas(VirtualRegisterSeed $seed, IOutput $output): void {
-		foreach (NcEntitySemanticMap::ENTITIES as $row) {
+		foreach (NcEntitySemanticMap::entities() as $row) {
 			// This step only owns the core rows that live on the always-available
 			// `directory` register (all of which are Nextcloud-core, requiredApp
 			// null); app-gated rows on their own app-named registers are seeded by
@@ -192,7 +192,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * Find or create one virtual schema for a semantic-map row.
 	 *
-	 * @param array<string, mixed> $row One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row One {@see NcEntitySemanticMap::entities()} row.
 	 *
 	 * @return Schema The existing or newly created schema.
 	 *
@@ -215,7 +215,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * The object-source-backed schema to create for a semantic-map row.
 	 *
-	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::entities()} row.
 	 * @param bool                 $readOnly Whether the map marks the row read-only.
 	 *
 	 * @return array<string, mixed> The schema definition.
@@ -241,7 +241,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * The description of a row's schema: its access, its name and its schema.org type.
 	 *
-	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::entities()} row.
 	 * @param bool                 $readOnly Whether the map marks the row read-only.
 	 *
 	 * @return string The description.

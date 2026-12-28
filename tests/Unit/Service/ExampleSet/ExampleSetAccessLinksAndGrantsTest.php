@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -920,8 +921,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
 				sharing: $sharing,
 				grants: $this->createMock(ObjectGrantResolverInterface::class),
-				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
-				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+				rights: new GrantRightsServices(definitionRights: $this->createMock(DefinitionWriteRightsInterface::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 			),
 			tokens: $this->createMock(TokenGrantValidator::class),
 			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)

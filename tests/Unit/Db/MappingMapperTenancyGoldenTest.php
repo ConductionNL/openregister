@@ -208,6 +208,6 @@ final class MappingMapperTenancyGoldenTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		return new MappingMapper($db, new MapperTenancy($db, $organisations, $session, $groups), $caches, new NullLogger());
+		return new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy($db, $organisations, $session, $groups)), new \OCA\OpenRegister\Db\MappingMapperServices($caches, new NullLogger()));
 	}//end mapper()
 }//end class

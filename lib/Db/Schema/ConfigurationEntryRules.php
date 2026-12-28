@@ -282,6 +282,20 @@ final class ConfigurationEntryRules {
 			return [$this->validateVocabularyValue(key: $key, value: $value)];
 		}
 
+		return $this->declaredPathOrAnnotationValue(key: $key, value: $value);
+	}//end convertedConfigurationValue()
+
+	/**
+	 * Validate a preview URL template, a write-only path list or any other annotation value.
+	 *
+	 * @param string $key   The configuration key.
+	 * @param mixed  $value The value given for that key.
+	 *
+	 * @throws \InvalidArgumentException If the value is invalid for the key.
+	 *
+	 * @return array<int, mixed> The normalised value as a one-element list; empty when nothing is stored for the key.
+	 */
+	private function declaredPathOrAnnotationValue(string $key, mixed $value): array {
 		if ($key === PreviewUrlTemplate::KEY) {
 			return $this->previewUrlEntry(value: $value);
 		}
@@ -291,7 +305,7 @@ final class ConfigurationEntryRules {
 		}
 
 		return $this->annotationConfigurationValue(key: $key, value: $value);
-	}//end convertedConfigurationValue()
+	}//end declaredPathOrAnnotationValue()
 
 	/**
 	 * The `draftLifetimeDays` value to store, as a one-element list; empty for null, which means the default.

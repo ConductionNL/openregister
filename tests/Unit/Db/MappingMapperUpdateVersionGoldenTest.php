@@ -138,7 +138,7 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 			['error' => 'no redis']
 		);
 
-		$this->assertInstanceOf(MappingMapper::class, new MappingMapper($this->createMock(IDBConnection::class), $this->tenancy(), $factory, $logger));
+		$this->assertInstanceOf(MappingMapper::class, new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $this->tenancy()), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $logger)));
 	}//end testUnavailableCacheIsLogged()
 
 	/**
@@ -167,7 +167,7 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 			}
 		);
 		$mapper = $this->getMockBuilder(MappingMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), $tenancy, $factory, $this->createMock(LoggerInterface::class)])
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $tenancy), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $this->createMock(LoggerInterface::class))])
 			->onlyMethods(['find', 'update'])
 			->getMock();
 		$mapper->method('find')->willReturnCallback(
