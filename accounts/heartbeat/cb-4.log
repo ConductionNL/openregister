@@ -287,3 +287,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T23:07:52Z cb-4 run-end 25m reason:other: session wrapped after one story and one close stories:ConductionNL/shillinq#4436,ConductionNL/humaniq#1838
 2026-12-28T01:57:20Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:05:20Z cb-4 end ConductionNL/dossiq#10353 slice: PR #10738 links two specs' tests; approved launchpad#4755 and larpinq#1590
+- 2026-12-28T02:05:20Z cb-4 run-end 30m reason:other: reviews done, one coverage slice built, time spent on slice discovery stories:ConductionNL/dossiq#10353
