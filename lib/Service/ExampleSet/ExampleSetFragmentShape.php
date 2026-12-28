@@ -245,9 +245,30 @@ class ExampleSetFragmentShape {
 	 * @return bool
 	 */
 	private function completeChange(array $entry): bool {
-		return (is_array($entry['where'] ?? null) === true || is_string($entry['object'] ?? null) === true)
-			&& (is_array($entry['set'] ?? null) === true || is_array($entry['append'] ?? null) === true);
+		return $this->namesTarget(entry: $entry) === true && $this->namesEdit(entry: $entry) === true;
 	}//end completeChange()
+
+	/**
+	 * Whether a change entry names the object it changes, by a `where` or an `object`.
+	 *
+	 * @param array<string, mixed> $entry The declared change.
+	 *
+	 * @return bool
+	 */
+	private function namesTarget(array $entry): bool {
+		return is_array($entry['where'] ?? null) === true || is_string($entry['object'] ?? null) === true;
+	}//end namesTarget()
+
+	/**
+	 * Whether a change entry says what to do, by a `set` or an `append`.
+	 *
+	 * @param array<string, mixed> $entry The declared change.
+	 *
+	 * @return bool
+	 */
+	private function namesEdit(array $entry): bool {
+		return is_array($entry['set'] ?? null) === true || is_array($entry['append'] ?? null) === true;
+	}//end namesEdit()
 
 	/**
 	 * Whether every file of an object names a path inside its fragment's folder.

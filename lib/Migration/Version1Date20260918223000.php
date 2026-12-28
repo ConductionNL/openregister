@@ -81,6 +81,16 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 	];
 
 	/**
+	 * Each table's columns, in the order the tables are changed.
+	 *
+	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>, 2?: string}>>
+	 */
+	private const COLUMNS_BY_TABLE = [
+		self::TABLE_TIMERS => self::TIMER_COLUMNS,
+		self::TABLE_EVENTS => self::EVENT_COLUMNS,
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output The migration output.
@@ -99,8 +109,9 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		$this->addMissingColumns(schema: $schema, tableName: self::TABLE_TIMERS, columns: self::TIMER_COLUMNS, output: $output);
-		$this->addMissingColumns(schema: $schema, tableName: self::TABLE_EVENTS, columns: self::EVENT_COLUMNS, output: $output);
+		foreach (array_keys(self::COLUMNS_BY_TABLE) as $tableName) {
+			$this->addMissingColumns(schema: $schema, tableName: $tableName, output: $output);
+		}
 
 		return $schema;
 	}//end changeTargetedSchema()
@@ -108,20 +119,19 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 	/**
 	 * Add each of these columns the table lacks, when the table exists, writing the column's line when it has one.
 	 *
-	 * @param ISchemaWrapper                                                      $schema    The schema being changed.
-	 * @param string                                                              $tableName The table.
-	 * @param array<string, array{0: string, 1: array<string, mixed>, 2?: string}> $columns   Name => [type, options, line].
-	 * @param IOutput                                                             $output    Migration output.
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table, a key of COLUMNS_BY_TABLE that holds its columns: name => [type, options, line].
+	 * @param IOutput        $output    Migration output.
 	 *
 	 * @return void
 	 */
-	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, array $columns, IOutput $output): void {
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
 		if ($schema->hasTable(tableName: $tableName) === false) {
 			return;
 		}
 
 		$table = $schema->getTable($tableName);
-		foreach ($columns as $name => $column) {
+		foreach (self::COLUMNS_BY_TABLE[$tableName] as $name => $column) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

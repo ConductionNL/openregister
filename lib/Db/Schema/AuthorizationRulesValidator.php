@@ -204,15 +204,11 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validatePropertyBlock(int|string $propertyName, mixed $propertyConfig): void {
-		if (is_array($propertyConfig) === false) {
+		if (is_array($propertyConfig) === false || empty($propertyConfig['authorization']) === true) {
 			return;
 		}
 
-		$authorization = $propertyConfig['authorization'] ?? null;
-		if (empty($authorization) === true) {
-			return;
-		}
-
+		$authorization = $propertyConfig['authorization'];
 		if (is_array($authorization) === false) {
 			throw new InvalidAuthorizationRuleException(
 				message: "Authorization for property '{$propertyName}' must be an array"
@@ -223,7 +219,7 @@ final class AuthorizationRulesValidator {
 	}//end validatePropertyBlock()
 
 	/**
-	 * Validate a single authorization rule: a group id, or a conditional object.
+	 * Validate a single authorization rule: a group id (a non-empty string), or a conditional object (an array with a 'group' key).
 	 *
 	 * @param mixed  $rule    The rule to validate
 	 * @param string $where   The action this rule is for and its context (for error messages)
@@ -233,19 +229,16 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateAuthorizationRule(mixed $rule, string $where): void {
-		// Simple rule: non-empty string (group name).
 		if (is_string($rule) === true) {
 			$this->validateGroupRule(rule: $rule, where: $where);
 			return;
 		}
 
-		// Conditional rule: array with 'group' key.
 		if (is_array($rule) === true) {
 			$this->validateConditionalRule(rule: $rule, where: $where);
 			return;
 		}
 
-		// Invalid rule type.
 		throw new InvalidAuthorizationRuleException(
 			message: "Authorization rule for {$where} must be a string or conditional object"
 		);
@@ -281,20 +274,33 @@ final class AuthorizationRulesValidator {
 	 */
 	private function validateConditionalRule(array $rule, string $where): void {
 		$this->validateRuleGroup(rule: $rule, where: $where);
-
-		// Validate 'match' key if present.
-		if (isset($rule['match']) === true) {
-			if (is_array($rule['match']) === false) {
-				throw new InvalidAuthorizationRuleException(
-					message: "Conditional authorization 'match' for {$where} must be an array"
-				);
-			}
-
-			$this->matches->validate(match: $rule['match'], where: $where);
-		}
-
+		$this->validateRuleMatch(rule: $rule, where: $where);
 		$this->validateCrossOrganisationMarker(rule: $rule, where: "for {$where}");
 	}//end validateConditionalRule()
+
+	/**
+	 * Validate a conditional rule's 'match' key when it has one.
+	 *
+	 * @param array  $rule    The rule.
+	 * @param string $where   The action this rule is for and its context (for error messages)
+	 *
+	 * @throws InvalidAuthorizationRuleException If the match is not an array or is invalid
+	 *
+	 * @return void
+	 */
+	private function validateRuleMatch(array $rule, string $where): void {
+		if (isset($rule['match']) === false) {
+			return;
+		}
+
+		if (is_array($rule['match']) === false) {
+			throw new InvalidAuthorizationRuleException(
+				message: "Conditional authorization 'match' for {$where} must be an array"
+			);
+		}
+
+		$this->matches->validate(match: $rule['match'], where: $where);
+	}//end validateRuleMatch()
 
 	/**
 	 * Refuse a conditional rule without a non-empty string `group`.

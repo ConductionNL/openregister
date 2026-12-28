@@ -113,8 +113,8 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_configurations');
-		foreach (self::COLUMNS as $name => $definition) {
-			$this->ensureColumn(table: $table, output: $output, name: $name, definition: $definition);
+		foreach (array_keys(self::COLUMNS) as $name) {
+			$this->ensureColumn(table: $table, output: $output, name: (string)$name);
 		}
 
 		array_map(static fn (string $line) => $output->info(message: $line), self::CLOSING);
@@ -125,16 +125,15 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 	/**
 	 * Add a column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object                               $table      The configurations table (the server's own table type)
-	 * @param IOutput                              $output     Migration output
-	 * @param string                               $name       The column name
-	 * @param array{0: string, 1: array<string, mixed>} $definition The column's type and options
+	 * @param object  $table  The configurations table (the server's own table type)
+	 * @param IOutput $output Migration output
+	 * @param string  $name   The column name, a key of COLUMNS that holds its type and options
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $name, array $definition): void {
+	private function ensureColumn(object $table, IOutput $output, string $name): void {
 		if ($table->hasColumn($name) === false) {
-			$table->addColumn($name, $definition[0], $definition[1]);
+			$table->addColumn($name, self::COLUMNS[$name][0], self::COLUMNS[$name][1]);
 			$output->info(message: '   ✓ Added '.$name.' column to configurations table');
 		}
 

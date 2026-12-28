@@ -780,6 +780,8 @@ Db/EntityChangeDetector.php,37,Db,Service,Service/Db/EntityChangeDetector.php,0,
 Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Files
 Db/EntityRelationMapper.php,475,Db,Service,Service/Db/EntityRelationMapper.php,97,18,Files
 Db/EntityRelationDecisionRules.php,,Db,,,,,Files
+Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
+Db/EntityRelationRows.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance
 Db/ExportProfile.php,90,Db,Configuration,Configuration/Db/ExportProfile.php,0,,Configuration
@@ -2371,6 +2373,13 @@ Service/Configuration/ExportSlugMaps.php,29,Service,Configuration,Configuration/
 Service/Configuration/FetchHandler.php,132,Service,Configuration,Configuration/Service/Configuration/FetchHandler.php,0,,Configuration
 Service/Configuration/GitHubGuards.php,74,Service,Configuration,Configuration/Service/Configuration/GitHubGuards.php,0,,Configuration
 Service/Configuration/GitHubHandler.php,1068,Service,Configuration,Configuration/Service/Configuration/GitHubHandler.php,0,,Configuration
+Service/Configuration/GitHubConfigDetails.php,,Service,,,,,Configuration
+Service/Configuration/GitHubHandlerFactory.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueCreator.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
+Service/Configuration/GitHubRepositoryReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubTokens.php,,Service,,,,,Configuration
 Service/Configuration/GitHubIssueQuery.php,88,Service,Configuration,Configuration/Service/Configuration/GitHubIssueQuery.php,0,,Configuration
 Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Configuration/Service/Configuration/GitHubRequestValidator.php,0,,Configuration
 Service/Configuration/GitLabHandler.php,324,Service,Configuration,Configuration/Service/Configuration/GitLabHandler.php,0,,Configuration
@@ -3755,6 +3764,7 @@ Service/Rules/ExpressionDefaults.php,45,Service,Flows,Flows/Service/Rules/Expres
 Service/Rules/ExpressionValueSources.php,89,Service,Flows,Flows/Service/Rules/ExpressionValueSources.php,0,,Processes
 Service/Rules/NamedConditionEvaluator.php,97,Service,Flows,Flows/Service/Rules/NamedConditionEvaluator.php,1,,Processes
 Service/Rules/NamedConditionLibrary.php,150,Service,Flows,Flows/Service/Rules/NamedConditionLibrary.php,0,,Processes
+Service/Rules/NamedConditionLibraryInterface.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeCondition.php,212,Service,Flows,Flows/Service/Rules/RelativeTimeCondition.php,0,,Processes
 Service/Rules/RuleAuditService.php,49,Service,Flows,Flows/Service/Rules/RuleAuditService.php,0,,Processes
 Service/Rules/RuleCeilingException.php,35,Service,Flows,Flows/Service/Rules/RuleCeilingException.php,0,,Processes
@@ -6855,6 +6865,7 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
 Service/Sharing/DeclaredObjectLinkMint.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableCatalogQuery.php,,Db,,,,,Core
@@ -6906,6 +6917,10 @@ Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Service/Object/SaveObject/SlugRequest.php,,Service,,,,,Kernel
+Service/Object/SaveObject/ObjectSlugSeedInterface.php,,Service,,,,,Kernel
+Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Formats/DutchStringFormats.php,,Formats,,,,,Core

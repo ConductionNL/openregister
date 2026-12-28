@@ -699,29 +699,45 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 */
 	private function selectAndOrderPage(IQueryBuilder $qb, TableQuery $read): void {
-		$query      = $read->query;
-		$sort       = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $read->tableSearch->table->schema);
-		$searchTerm = $this->searchTermOf(query: $query);
+		$sort = $this->sortRequestOf(read: $read);
 
 		// A count returned before this (countQueryBuilder()); this is a search.
 		$qb->select('t.*');
 
-		$sort->searchTerm = $searchTerm;
-		$sort->folding    = $this->foldingFor(query: $query, searchTerm: $searchTerm);
-
 		// Add relevance score column when fuzzy search is enabled.
 		// This allows us to return the similarity score as a percentage in @self.relevance.
-		if ($this->fuzzyEnabled(query: $query) === true && $searchTerm !== null) {
-			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($searchTerm), folding: $sort->folding);
+		if ($this->fuzzyEnabled(query: $read->query) === true && $sort->searchTerm !== null) {
+			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($sort->searchTerm), folding: $sort->folding);
 			$qb->addSelect($qb->createFunction('ROUND(' . $score . ' * 100)::integer AS _relevance'));
 		}
 
+		$sort->referenceOrder = $this->referenceOrderJoin(qb: $qb, read: $read);
+		$this->applyResultOrder(qb: $qb, sort: $sort);
+	}//end selectAndOrderPage()
+
+	/**
+	 * The sort request of a search: its `_order`, search term, folding, recent views, date-time columns and sort languages.
+	 *
+	 * The reference-order join is left to the caller, because it joins onto the query.
+	 *
+	 * @param TableQuery $read The search query and the table being searched.
+	 *
+	 * @return SortRequest The sort request, without its reference-order join.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function sortRequestOf(TableQuery $read): SortRequest {
+		$query = $read->query;
+		$sort  = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $read->tableSearch->table->schema);
+
+		$sort->searchTerm      = $this->searchTermOf(query: $query);
+		$sort->folding         = $this->foldingFor(query: $query, searchTerm: $sort->searchTerm);
 		$sort->recentViews     = ($query['_recentViews'] ?? null);
 		$sort->dateTimeColumns = $read->tableSearch->dateTimeColumns;
 		$sort->sortLanguages   = $this->sortLanguageChain(register: $read->tableSearch->table->register);
-		$sort->referenceOrder  = $this->referenceOrderJoin(qb: $qb, read: $read);
-		$this->applyResultOrder(qb: $qb, sort: $sort);
-	}//end selectAndOrderPage()
+
+		return $sort;
+	}//end sortRequestOf()
 
 	/**
 	 * The row offset of a search: `_offset`, or else the start of the 1-indexed `_page`
