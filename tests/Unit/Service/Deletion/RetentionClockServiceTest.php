@@ -31,6 +31,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -175,4 +177,23 @@ final class RetentionClockServiceTest extends TestCase {
 
 		self::assertNull($refusal);
 	}//end testOneClockAloneIsNeverAConflict()
+
+	/**
+	 * A caller outside Core reads the refusal through the Core port, which is
+	 * bound to this service and answers what the service answers.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function testThePortIsBoundToTheServiceAndGivesItsRefusal(): void {
+		self::assertSame(RetentionClockService::class, CoreServiceBindings::BINDINGS[RetentionClockRefusalInterface::class] ?? null);
+
+		$port   = $this->service('P1Y');
+		$object = $this->object(['archiefactiedatum' => '2032-01-01T00:00:00+00:00', 'selectielijstBron' => 'VNG 2020']);
+		self::assertInstanceOf(RetentionClockRefusalInterface::class, $port);
+
+		$disagreeing = $port->refusalFor($object, new DateTimeImmutable('2028-01-01T00:00:00+00:00'));
+		self::assertNotNull($disagreeing);
+		self::assertSame('retention-clocks-disagree', $disagreeing->getRule());
+		self::assertNull($port->refusalFor($object, new DateTimeImmutable('2026-06-01T00:00:00+00:00')));
+	}//end testThePortIsBoundToTheServiceAndGivesItsRefusal()
 }//end class
