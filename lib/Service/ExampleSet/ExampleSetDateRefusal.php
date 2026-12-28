@@ -41,7 +41,7 @@ final class ExampleSetDateRefusal {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function of(string $field, mixed $value, mixed $notBefore): string {
 		$moment = $this->momentOf(value: $value);

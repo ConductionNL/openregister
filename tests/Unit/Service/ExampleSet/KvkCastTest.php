@@ -134,7 +134,7 @@ class KvkCastTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-team-today-roster/specs/example-sets/spec.md#requirement-the-kvk-cast-carries-the-team-lines-of-board-team-vandaag
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-kvk-cast-carries-the-team-lines-of-board-team-vandaag
 	 */
 	public function testTheCastCarriesTheTeamTodayLines(): void {
 		$people = $this->plan()['cast']['people'];
@@ -162,7 +162,7 @@ class KvkCastTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-set-carries-bag-addresses/specs/example-sets/spec.md#requirement-the-kvk-set-carries-the-bag-addresses-of-its-registration-story
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-kvk-set-carries-the-bag-addresses-of-its-registration-story
 	 */
 	public function testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses(): void {
 		$file    = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/example-sets/kvk.json'), true);
