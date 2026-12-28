@@ -95,7 +95,7 @@ class ExampleSetChangeFollower {
 			return false;
 		}
 
-		$found = $this->store->idOf(row: (array) $resolved['row']);
+		$found = (new ExampleSetRowValues())->idOf(row: (array) $resolved['row']);
 
 		return $found !== '' && $found !== (string) $entry['id'];
 	}//end replaced()
