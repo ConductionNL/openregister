@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\CsvCell;
-use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
+use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Service\Survey\SurveyAnswerCsv;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
 use OCP\AppFramework\Controller;
@@ -48,20 +48,18 @@ class SurveyResultsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string        $appName      The app name.
 	 * @param IRequest      $request      The request.
 	 * @param SurveyResults $results      The survey's records and rules.
 	 * @param IUserSession  $userSession  The caller.
 	 * @param IGroupManager $groupManager The caller's groups and the admin check.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SurveyResults $results,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -107,7 +105,7 @@ class SurveyResultsController extends Controller {
 			return self::withheldRefusal(withheld: $withheld);
 		}
 
-		return new DataDownloadResponse(data: self::csvOf(table: $table), filename: 'survey-' . $survey . '.csv', contentType: 'text/csv');
+		return new DataDownloadResponse(data: (new SurveyAnswerCsv())->of(table: $table), filename: 'survey-' . $survey . '.csv', contentType: 'text/csv');
 	}//end export()
 
 	/**
@@ -166,50 +164,4 @@ class SurveyResultsController extends Controller {
 			return null;
 		}
 	}//end surveyOrNull()
-
-	/**
-	 * A table as CSV, its column labels as the header row; every cell made CSV-safe
-	 * (a value that would start a spreadsheet formula gets a leading apostrophe).
-	 *
-	 * @param SurveyAnswerTable $table The table.
-	 *
-	 * @return string The CSV.
-	 */
-	private static function csvOf(SurveyAnswerTable $table): string {
-		$handle = fopen('php://temp', 'r+');
-		fputcsv($handle, CsvCell::row(row: $table->columns), ',', '"', '');
-		foreach ($table->rows as $row) {
-			$line = [];
-			foreach ($table->columns as $key) {
-				$line[] = self::cell(value: ($row[$key] ?? null));
-			}
-
-			fputcsv($handle, CsvCell::row(row: $line), ',', '"', '');
-		}
-
-		rewind($handle);
-		$csv = (string)stream_get_contents($handle);
-		fclose($handle);
-
-		return $csv;
-	}//end csvOf()
-
-	/**
-	 * One cell as text: scalars as written, anything else as JSON.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The cell.
-	 */
-	private static function cell(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value);
-	}//end cell()
 }//end class

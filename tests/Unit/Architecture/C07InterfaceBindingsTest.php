@@ -166,7 +166,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$bindings = constant(self::CLASSES[$class][1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of(self::CLASSES[$class][1]);
 		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 

@@ -1,0 +1,75 @@
+<?php
+
+/**
+ * Unit tests for HardeningBarServices and its pair bundles.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
+
+use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
+use OCA\OpenRegister\Controller\Support\HardeningBarServices;
+use OCA\OpenRegister\Controller\Support\HardeningBarStore;
+use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
+use OCA\OpenRegister\Service\Hardening\PrincipalBars;
+use OCP\IUserManager;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Every service is reachable on the bundle under its own name through the pair bundles.
+ *
+ * @covers \OCA\OpenRegister\Controller\Support\HardeningAdministrator
+ * @covers \OCA\OpenRegister\Controller\Support\HardeningBarServices
+ * @covers \OCA\OpenRegister\Controller\Support\HardeningBarStore
+ */
+class HardeningBarServicesTest extends TestCase {
+
+	/**
+	 * Each service given to a pair is reachable on the bundle under its own name.
+	 *
+	 * @return void
+	 */
+	public function testEveryServiceIsReachableUnderItsName(): void {
+		$bars = $this->double(PrincipalBars::class);
+		$users = $this->double(IUserManager::class);
+		$userSession = $this->double(IUserSession::class);
+		$elevation = $this->double(ElevationServiceInterface::class);
+
+		$services = new HardeningBarServices(
+			bars: new HardeningBarStore(
+				bars: $bars,
+				users: $users
+			),
+			admin: new HardeningAdministrator(
+				userSession: $userSession,
+				elevation: $elevation
+			)
+		);
+
+		$this->assertSame($bars, $services->bars);
+		$this->assertSame($users, $services->users);
+		$this->assertSame($userSession, $services->userSession);
+		$this->assertSame($elevation, $services->elevation);
+	}//end testEveryServiceIsReachableUnderItsName()
+
+	/**
+	 * A test double of a class or interface; a final class is instantiated without its constructor.
+	 *
+	 * @param class-string $class The class or interface.
+	 *
+	 * @return object
+	 */
+	private function double(string $class): object {
+		$reflection = new \ReflectionClass($class);
+		if ($reflection->isFinal() === true && $reflection->isInterface() === false) {
+			return $reflection->newInstanceWithoutConstructor();
+		}
+
+		return $this->createMock($class);
+	}//end double()
+}//end class

@@ -169,7 +169,7 @@ class WriteFileNodeTest extends TestCase {
 			$this->fire([['uuid' => 'case-1', 'content' => 'x'], ['uuid' => 'case-2']], ['fileName' => 'a.txt']);
 			$this->fail('A missing content must fail the step.');
 		} catch (RuntimeException $e) {
-			$this->assertStringContainsString('no content', $e->getMessage());
+			$this->assertSame('There is no content to write as "a.txt" on object case-2.', $e->getMessage());
 		}
 
 		$this->assertSame([], $this->written, 'Every item is checked before the first write.');
@@ -184,7 +184,7 @@ class WriteFileNodeTest extends TestCase {
 
 	public function testInvalidBase64FailsTheStep(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('not valid base64');
+		$this->expectExceptionMessage('The content for "a.bin" is not valid base64.');
 
 		$this->fire([['uuid' => 'case-1', 'content' => '%%%']], ['fileName' => 'a.bin', 'encoding' => 'base64']);
 	}//end testInvalidBase64FailsTheStep()

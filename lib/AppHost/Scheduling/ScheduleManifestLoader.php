@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 
 use OCP\App\IAppManager;
 use OCA\OpenRegister\AppHost\Observability\BundledManifestFile;
+use OCA\OpenRegister\AppHost\Observability\ManifestLookup;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -155,6 +156,9 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 			return null;
 		}
 
-		return BundledManifestFile::decode(appPath: $appPath, appId: $appId, logger: $this->logger, tag: 'AppHost\\Scheduling');
+		return BundledManifestFile::decodeFor(
+			lookup: new ManifestLookup(appId: $appId, appPath: $appPath, tag: 'AppHost\\Scheduling'),
+			logger: $this->logger
+		);
 	}//end loadBundledManifest()
 }//end class

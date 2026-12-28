@@ -87,26 +87,24 @@ class SurveyWriteListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
-			$this->apply(event: $event, object: $event->getObject(), stored: null);
+			$this->apply(event: $event, refusal: $this->refusalOf(object: $event->getObject(), stored: null));
 			return;
 		}
 
 		if ($event instanceof ObjectUpdatingEvent) {
-			$this->apply(event: $event, object: $event->getNewObject(), stored: $event->getOldObject());
+			$this->apply(event: $event, refusal: $this->refusalOf(object: $event->getNewObject(), stored: $event->getOldObject()));
 		}
 	}//end handle()
 
 	/**
-	 * Route the write to the rule set of its schema.
+	 * Refuse the write when the rule set of its schema refused it.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param ObjectEntity                            $object The object as it will be stored.
-	 * @param ObjectEntity|null                       $stored The object as stored, on update.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event   The event.
+	 * @param string|null                             $refusal The rule set's refusal, null when the write passes.
 	 *
 	 * @return void
 	 */
-	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object, ?ObjectEntity $stored): void {
-		$refusal = $this->refusalOf(object: $object, stored: $stored);
+	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ?string $refusal): void {
 		if ($refusal !== null) {
 			$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal]);
 			$event->stopPropagation();
