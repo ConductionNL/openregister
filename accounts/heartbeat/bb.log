@@ -1414,3 +1414,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T17:29:08Z bb-3 end ConductionNL/launchpad#4810 slice EmbedRenderService: PR #5073 into feature/refactoring
 - 2026-12-28T17:29:08Z bb-3 run-end 33m reason:other: every queued review was held by a sibling, own stories wait on the merge round; built one refactoring slice stories:ConductionNL/launchpad#4810
 2026-12-28T17:32:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:13:59Z bb-8 end ConductionNL/launchpad#4929 PR #5076 opened (first-visit requirements retired; REQ-ASET-004 scenario and e2e rewritten; install note fixed)
+2026-12-28T18:13:59Z bb-8 end ConductionNL/openregister#17011 PR #20826 opened (DeepLinkRegistryServiceInterface into Kernel, binding into IntegrationWiring; stacked on #20777)
+- 2026-12-28T18:13:59Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/launchpad#4929,ConductionNL/openregister#17011 reviews:shillinq#4944,keepiq#2830,dossiq#10882
