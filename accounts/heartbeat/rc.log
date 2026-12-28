@@ -1315,3 +1315,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T10:42:43Z rc-7 end ConductionNL/thematiq#4003 layout budget green again, PR #4005
 2026-12-28T10:42:43Z rc-7 end ConductionNL/thematiq#4006 Talk sheet, avatar token reach and CSS parser golden green, PR #4007
 - 2026-12-28T10:42:43Z rc-7 run-end 32m reason:other: remaining assigned stories are held by another account (openregister#18108), wait on unmerged PRs (pipelinq#5616, integriq#5662 CI queued, thematiq#3742 next slice needs #4001) or need ConductionNL/tables, which this session cannot reach; review queue empty stories:ConductionNL/thematiq#4003,ConductionNL/thematiq#4006,ConductionNL/thematiq#3742,ConductionNL/integriq#5662,ConductionNL/.github#1185,ConductionNL/pipelinq#5616
+2026-12-28T10:45:08Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

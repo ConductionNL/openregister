@@ -1595,3 +1595,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T10:35:00Z cx-5 end ConductionNL/openregister#16954 slice PR #20322 (11 units within 15 lines); reviews: approved #20291 #20303 #20306 #17969, fixed #17988; new stories #20333 (PR #20334) and #20345
 - 2026-12-28T10:35:00Z cx-5 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16954,ConductionNL/openregister#20333,ConductionNL/openregister#20345
 2026-12-28T10:39:58Z cx-3 start as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:47:16Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:49:22Z cx-7 end ConductionNL/openregister#17037 coverage PRs #20343 (MappedSchemaTest) #20347 #20350 #20362 (six scenarios linked or covered); ConductionNL/openregister#16954 slice PR #20339 (ObjectIntegrationsController::listed); reviews: approved #20327 #20329 #20351 #20353 #20363; priority PRs of cx checked, no red required check, nothing actionable
+- 2026-12-28T10:49:22Z cx-7 run-end 40m reason:other: run window used, review queue rest held by other workers stories:ConductionNL/openregister#17037,ConductionNL/openregister#16954
