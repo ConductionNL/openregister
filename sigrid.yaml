@@ -3282,6 +3282,7 @@ components:
       - ".*/lib/Service/Audit/ContentReportFiling[.]php"
       - ".*/lib/Service/Audit/ContentReportService[.]php"
       - ".*/lib/Service/Audit/ContentReportServiceInterface[.]php"
+      - ".*/lib/Service/Audit/DomainRetentionFloor[.]php"
       - ".*/lib/Service/Audit/EntityAuditRows[.]php"
       - ".*/lib/Service/Audit/EntityEditAuditor[.]php"
       - ".*/lib/Service/Audit/HistoryEntryRedactor[.]php"
