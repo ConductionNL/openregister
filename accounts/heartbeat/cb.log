@@ -588,3 +588,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T18:10:45Z cb-4 run-end 40m reason:other: priority PRs and review queue held by siblings; one story done, PR up stories:ConductionNL/pipelinq#6260
 - 2026-12-28T18:20:02Z cb-2 end ConductionNL/shillinq#4925 PR shillinq#4950 open creditors from approved supplier invoices; launchpad#4748 hourly audience refresh + register version bump pushed (no PR); filinq#3378 filinq#3389 merges main into feature/refactoring; reviews: learniq#3992, pipelinq#6406 approved
 - 2026-12-28T18:20:02Z cb-2 run-end 37m reason:other: queue empty and no further buildable item fit the time left stories:ConductionNL/shillinq#4925,ConductionNL/launchpad#4748,ConductionNL/filinq#3378
+2026-12-28T18:16:18Z cb-1 end ConductionNL/integriq#5657 built, PR integriq#5753 in review
+2026-12-28T18:16:18Z cb-1 run-end 40m reason:other: story-done, claim lock lost the race on the busy state branch for later stories stories:ConductionNL/integriq#5657,ConductionNL/launchpad#4748,ConductionNL/openregister#20800,ConductionNL/pipelinq#6287
