@@ -409,6 +409,19 @@ final class ObjectNotePosting {
 			return $this->present[$uuid];
 		}
 
+		$this->present[$uuid] = $this->readPresent(uuid: $uuid);
+
+		return $this->present[$uuid];
+	}//end presentOn()
+
+	/**
+	 * Read every note on an object, page by page, into the dedupe record.
+	 *
+	 * @param string $uuid The object uuid.
+	 *
+	 * @return array{ids: array, messages: array, unlinked: array, texts: array} What the object already carries.
+	 */
+	private function readPresent(string $uuid): array {
 		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
 		$offset  = 0;
 		do {
@@ -422,10 +435,8 @@ final class ObjectNotePosting {
 			$full    = (count($page) === self::PAGE);
 		} while ($full === true);
 
-		$this->present[$uuid] = $present;
-
 		return $present;
-	}//end presentOn()
+	}//end readPresent()
 
 	/**
 	 * What is there, with one more existing note counted: its text, and its source id or, for a
@@ -438,16 +449,28 @@ final class ObjectNotePosting {
 	 */
 	private function recorded(array $present, array $existing): array {
 		$message = (string)($existing['message'] ?? '');
+		$noteId  = $this->noteIdOf(existing: $existing);
 		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
-		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
+		$present['texts'][$noteId]     = $message;
 		if (is_string($existing['externalId'] ?? null) === true) {
-			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
+			$present['ids'][$existing['externalId']] = $noteId;
 			$this->retirement->remember(existing: $existing);
 			return $present;
 		}
 
-		$present['unlinked'][(int) ($existing['id'] ?? 0)] = $message;
+		$present['unlinked'][$noteId] = $message;
 
 		return $present;
 	}//end recorded()
+
+	/**
+	 * The id of an existing note, or 0 when it has none.
+	 *
+	 * @param array<string, mixed> $existing The existing note.
+	 *
+	 * @return int
+	 */
+	private function noteIdOf(array $existing): int {
+		return (int)($existing['id'] ?? 0);
+	}//end noteIdOf()
 }//end class

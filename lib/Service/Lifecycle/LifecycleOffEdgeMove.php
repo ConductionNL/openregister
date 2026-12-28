@@ -73,9 +73,9 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	/**
 	 * Saves the moved object as the system.
 	 *
-	 * @var LifecycleOffEdgeSave
+	 * @var LifecycleSystemSave
 	 */
-	private readonly LifecycleOffEdgeSave $saver;
+	private readonly LifecycleSystemSave $systemSave;
 
 	/**
 	 * Puts string-typed JSON values back as text before the save; null leaves them decoded.
@@ -101,8 +101,8 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		$this->dispatch    = $services->dispatch;
 		$this->platform    = $services->platform;
 		$this->stringTypes = $services->stringTypes;
+		$this->systemSave  = new LifecycleSystemSave(objects: $services->subjects->objectService, userSession: $services->platform->userSession);
 		$this->subject     = new LifecycleOffEdgeSubject(subjects: $this->subjects, edgeResolver: $this->dispatch->edgeResolver);
-		$this->saver       = new LifecycleOffEdgeSave(objectService: $this->subjects->objectService, userSession: $this->platform->userSession);
 	}//end __construct()
 
 	/**
@@ -218,7 +218,7 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		try {
 			return $this->dispatch->writeBoundary->runningAsSystem(
 				approval: new SystemApproval(app: $app, uuid: $uuid),
-				write: fn (): ObjectEntity => $this->saver->save(object: $object, data: $move['data'])
+				write: fn (): ObjectEntity => $this->systemSave->save(object: $object, data: $move['data'])
 			);
 		} finally {
 			$this->marks->leave(uuid: $uuid);

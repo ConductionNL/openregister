@@ -153,7 +153,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 			return 'an access link needs an expiry (expiresAt)';
 		}
 
-		return $this->dateRefusal(field: 'expiresAt', value: $data['expiresAt'], context: $context, isEnd: true);
+		return $this->dateRefusal(field: 'expiresAt', value: $data['expiresAt'], notBefore: ($context['today'] ?? null));
 	}//end refusalIn()
 
 	/**
