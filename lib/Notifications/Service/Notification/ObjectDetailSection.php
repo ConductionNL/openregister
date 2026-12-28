@@ -75,6 +75,29 @@ final class ObjectDetailSection {
 	}//end refuses()
 
 	/**
+	 * The schema-save errors for a target that names an invalid section; none otherwise.
+	 *
+	 * @param array<string, mixed> $target The action target, already known to have a valid kind.
+	 * @param string               $where  Diagnostic prefix naming the rule and the action index.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 *
+	 * @spec openspec/changes/notification-link-section/specs/notificatie-engine/spec.md#requirement-an-object-detail-link-can-open-on-a-section
+	 */
+	public function targetErrors(array $target, string $where): array {
+		if ($this->refuses(target: $target) === false) {
+			return [];
+		}
+
+		return [
+			[
+				'code'    => 'notification-action-bad-target',
+				'message' => $where.' target.section must be a section id of lowercase letters, digits and dashes.',
+			],
+		];
+	}//end targetErrors()
+
+	/**
 	 * The link with the target's section added, or the link unchanged when the target names none.
 	 *
 	 * The parameter goes into the part of the link the page's router reads: after
@@ -93,10 +116,9 @@ final class ObjectDetailSection {
 			return $url;
 		}
 
-		$routed    = $url;
-		$hashStart = strpos($url, '#');
-		if ($hashStart !== false) {
-			$routed = substr($url, $hashStart);
+		$routed = strstr($url, '#');
+		if ($routed === false) {
+			$routed = $url;
 		}
 
 		$separator = '?';
