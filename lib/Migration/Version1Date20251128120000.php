@@ -58,8 +58,7 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 
 		// Create endpoints table.
 		if ($this->ensureTable(
-			schema: $schema,
-			tableName: 'openregister_endpoints',
+			target: ['schema' => $schema, 'name' => 'openregister_endpoints'],
 			create: fn () => $this->createEndpointsTable(schema: $schema, output: $output)
 		) === true) {
 			$output->info('ℹ️  Endpoints table already exists');
@@ -67,8 +66,7 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 
 		// Create endpoint_logs table.
 		if ($this->ensureTable(
-			schema: $schema,
-			tableName: 'openregister_endpoint_logs',
+			target: ['schema' => $schema, 'name' => 'openregister_endpoint_logs'],
 			create: fn () => $this->createEndpointLogsTable(schema: $schema, output: $output)
 		) === true) {
 			$output->info('ℹ️  Endpoint_logs table already exists');
@@ -82,13 +80,15 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 	 *
 	 * On a real schema the table exists once created, so the caller writes its line then, as it always did.
 	 *
-	 * @param ISchemaWrapper $schema    The schema being changed.
-	 * @param string         $tableName The table.
-	 * @param Closure        $create    Creates the table.
+	 * @param array<string, mixed> $target The schema being changed (`schema`) and the table (`name`).
+	 * @param Closure              $create Creates the table.
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, name: string} $target
 	 *
 	 * @return bool Whether the table exists.
 	 */
-	private function ensureTable(ISchemaWrapper $schema, string $tableName, Closure $create): bool {
+	private function ensureTable(array $target, Closure $create): bool {
+		[$schema, $tableName] = [$target['schema'], $target['name']];
 		if ($schema->hasTable($tableName) === false) {
 			$create();
 		}
