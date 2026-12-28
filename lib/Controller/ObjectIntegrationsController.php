@@ -204,10 +204,8 @@ class ObjectIntegrationsController extends Controller {
 		return $this->calls->list(
 			provider: $provider,
 			ref: $this->guardedRef(route: $route),
-			integrationId: $route->integrationId,
 			filters: $this->collectFilters(),
-			object: $this->guard->object(),
-			visibilityParam: $requested
+			viewer: ['integrationId' => $route->integrationId, 'object' => $this->guard->object(), 'requested' => $requested]
 		);
 	}//end listed()
 

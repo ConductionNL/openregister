@@ -85,32 +85,22 @@ final class IntegrationProviderCalls {
 	 * ({@see DeclaresListExtraKeys}) gets exactly those passed through,
 	 * unchanged, next to the envelope; every other key is dropped.
 	 *
-	 * @param IntegrationProvider $provider        The provider that lists them.
-	 * @param ObjectRef            $ref             The object listed for.
-	 * @param string               $integrationId   The leaf being listed.
-	 * @param array<string, mixed> $filters         Filter and pagination params of the request.
-	 * @param ObjectEntity|null    $object          The resolved object, for the timeline filter.
-	 * @param string|null          $visibilityParam The `visibility` query parameter, when it is a string.
+	 * @param IntegrationProvider                                                              $provider The provider that lists them.
+	 * @param ObjectRef                                                                        $ref      The object listed for.
+	 * @param array<string, mixed>                                                             $filters  Filter and pagination params of the request.
+	 * @param array{integrationId: string, object: ObjectEntity|null, requested: string|null} $viewer   The leaf being listed, the
+	 *                                                                                                  resolved object (for the
+	 *                                                                                                  timeline filter) and the
+	 *                                                                                                  `visibility` query parameter,
+	 *                                                                                                  when it is a string.
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor}` envelope, plus any declared extra keys.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-an-integration-may-declare-extra-top-level-keys-of-its-list-answer
 	 */
-	public function list(
-		IntegrationProvider $provider,
-		ObjectRef $ref,
-		string $integrationId,
-		array $filters,
-		?ObjectEntity $object,
-		?string $visibilityParam
-	): array {
+	public function list(IntegrationProvider $provider, ObjectRef $ref, array $filters, array $viewer): array {
 		$rows = $this->invoker->list($provider, $ref, $filters);
-		$envelope = PaginatedResults::envelope(
-			$this->withTimelineVisibility(
-				rows: $rows,
-				viewer: ['integrationId' => $integrationId, 'object' => $object, 'requested' => $visibilityParam]
-			)
-		);
+		$envelope = PaginatedResults::envelope($this->withTimelineVisibility(rows: $rows, viewer: $viewer));
 
 		return array_merge($envelope, $this->declaredExtras(provider: $provider, rows: $rows));
 	}//end list()

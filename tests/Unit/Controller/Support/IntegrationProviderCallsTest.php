@@ -111,10 +111,8 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$answer = $this->calls()->list(
 			provider: $this->provider([['id' => 'a'], ['id' => 'b']]),
 			ref: $this->ref(),
-			integrationId: 'files',
 			filters: [],
-			object: null,
-			visibilityParam: null
+			viewer: ['integrationId' => 'files', 'object' => null, 'requested' => null]
 		);
 
 		$this->assertCount(2, $answer['items']);
@@ -135,10 +133,8 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$answer = $this->calls()->list(
 			provider: $provider,
 			ref: $this->ref(),
-			integrationId: 'mail',
 			filters: [],
-			object: null,
-			visibilityParam: null
+			viewer: ['integrationId' => 'mail', 'object' => null, 'requested' => null]
 		);
 
 		$this->assertSame(3, $answer['unread']);
@@ -157,10 +153,8 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$answer = $this->calls()->list(
 			provider: $this->provider(['items' => [['id' => 'a']], 'total' => 1, 'unread' => 3]),
 			ref: $this->ref(),
-			integrationId: 'mail',
 			filters: [],
-			object: null,
-			visibilityParam: null
+			viewer: ['integrationId' => 'mail', 'object' => null, 'requested' => null]
 		);
 
 		$this->assertArrayNotHasKey('unread', $answer);
@@ -180,10 +174,8 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$answer = $this->calls()->list(
 			provider: $this->provider([['id' => 'a'], ['id' => 'b']]),
 			ref: $this->ref(),
-			integrationId: 'notes',
 			filters: [],
-			object: null,
-			visibilityParam: 'internal'
+			viewer: ['integrationId' => 'notes', 'object' => null, 'requested' => 'internal']
 		);
 
 		$this->assertSame([['id' => 'a']], $answer['items']);
