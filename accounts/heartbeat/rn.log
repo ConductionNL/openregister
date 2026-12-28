@@ -1080,3 +1080,5 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:16:13Z rn-4 end ConductionNL/integriq#5736 PR #5754 open, unit suite green
 - 2026-12-28T18:16:13Z rn-4 run-end 37m reason:other: story done; reviews all held by siblings, openregister#20007 branch under a concurrent rn-4 session stories:ConductionNL/integriq#5736
+2026-12-28T18:23:01Z rn-5 end ConductionNL/pipelinq#6251 progress comment, plan for cross-set change
+- 2026-12-28T18:23:01Z rn-5 run-end 45m reason:other: review queue emptied (8 approvals posted, stackiq#3496 post was denied and unclaimed), remaining story needs next run stories:pipelinq#6251
