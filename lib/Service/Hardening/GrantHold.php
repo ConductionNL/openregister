@@ -228,10 +228,9 @@ class GrantHold implements GrantHoldInterface {
 
 		return array_filter(
 			$stored,
-			static fn (mixed $held, mixed $id): bool => is_array($held) === true
+			static fn (mixed $held): bool => is_array($held) === true
 				&& in_array(($held['kind'] ?? null), ['register', 'schema'], true) === true
-				&& is_int($held['targetId'] ?? null) === true,
-			ARRAY_FILTER_USE_BOTH
+				&& is_int($held['targetId'] ?? null) === true
 		);
 	}//end all()
 
