@@ -1,0 +1,16 @@
+{
+  "change": "archival-classification-one-action",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 18885,
+  "feature_branch": "feature/18885/archival-classify-one-action",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 The routed action writes the override property or the classificationAssignment", "status": "done"},
+    {"id": 2, "title": "1.2 One audit action and 422 for an unknown category", "status": "done"},
+    {"id": 3, "title": "1.3 Remove the unrouted ArchivalController::classify", "status": "done"},
+    {"id": 4, "title": "1.4 placeLegalHold declares DoesNotExistException", "status": "done"},
+    {"id": 5, "title": "1.5 Unit tests for both paths", "status": "done"}
+  ]
+}
