@@ -55,6 +55,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns
  */
 class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 

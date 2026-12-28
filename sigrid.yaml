@@ -533,6 +533,8 @@ components:
       - ".*/lib/Db/MagicMapper/MagicAccessPredicateInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkDeletionInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkHandler[.]php"
+      - ".*/lib/Db/MagicMapper/MagicBulkBatch[.]php"
+      - ".*/lib/Db/MagicMapper/MagicBulkPropertyColumns[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkRowPreparer[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkSaveGroup[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkTableColumns[.]php"
