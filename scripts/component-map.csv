@@ -921,6 +921,7 @@ Db/MagicMapper/MagicUpsertStatement.php,100,Db,Service,Service/Db/MagicMapper/Ma
 Db/MagicMapper/MagicBulkSaveGroup.php,14,Db,Service,Service/Db/MagicMapper/MagicBulkSaveGroup.php,0,,Core
 Db/MagicMapper/MagicBulkUpsertSql.php,34,Db,Service,Service/Db/MagicMapper/MagicBulkUpsertSql.php,0,,Core
 Db/MagicMapper/MagicCatalogueCache.php,,Db,,,,,Core
+Db/MagicMapper/MagicRequestMemo.php,,Db,,,,,Core
 Db/MagicMapper/MagicColumnNameClaims.php,30,Db,Service,Service/Db/MagicMapper/MagicColumnNameClaims.php,0,,Core
 Db/MagicMapper/MagicColumnNameTrait.php,10,Db,Service,Service/Db/MagicMapper/MagicColumnNameTrait.php,0,,Kernel
 Db/MagicMapper/MagicCrossTableHit.php,21,Db,Service,Service/Db/MagicMapper/MagicCrossTableHit.php,0,,Core
