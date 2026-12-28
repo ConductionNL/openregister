@@ -3643,6 +3643,7 @@ components:
       - ".*/lib/Service/ObjectSource/OpenConnectorHttpProvider[.]php"
       - ".*/lib/Service/Observability/[^/]*"
       - ".*/lib/Service/Outbound/[^/]*"
+      - ".*/lib/Service/Photos/[^/]*"
       - ".*/lib/Service/Rbac/TokenGrantRenewals[.]php"
       - ".*/lib/Service/Schemas/HandoffDeclarationValidators[.]php"
       - ".*/lib/Service/Sharing/ObjectShareLookup[.]php"
