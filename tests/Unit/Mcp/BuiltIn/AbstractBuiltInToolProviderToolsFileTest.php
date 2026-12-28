@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider;
+use OCA\OpenRegister\Mcp\BuiltIn\IntegrationsToolProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -102,4 +103,20 @@ final class AbstractBuiltInToolProviderToolsFileTest extends TestCase {
 			$reach
 		);
 	}//end testTheFlowToolsKeepTheirReach()
+
+	/**
+	 * The integrations provider's one tool carries the provider's TOOL_ID and its five actions.
+	 *
+	 * @return void
+	 */
+	public function testTheIntegrationsToolCarriesItsId(): void {
+		$tools = (new ReflectionClass(IntegrationsToolProvider::class))->newInstanceWithoutConstructor()->getTools();
+
+		$this->assertCount(1, $tools);
+		$this->assertSame(IntegrationsToolProvider::TOOL_ID, $tools[0]['id']);
+		$this->assertSame(
+			['list-integrations', 'list', 'get', 'link', 'create'],
+			$tools[0]['inputSchema']['properties']['action']['enum']
+		);
+	}//end testTheIntegrationsToolCarriesItsId()
 }//end class
