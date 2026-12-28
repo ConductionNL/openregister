@@ -97,9 +97,11 @@ final class NearDuplicateSearch {
 	 */
 	private function found(?float $threshold): array {
 		$fileIds = $this->services->detection->nearDuplicates?->readableFileIds(
-			objectIds: $this->listParam(key: 'objectIds', ints: false),
-			folderId: $this->folderIdParam(),
-			fileIds: $this->listParam(key: 'fileIds', ints: true)
+			scope: [
+				'objectIds' => $this->listParam(key: 'objectIds', ints: false),
+				'folderId'  => $this->folderIdParam(),
+				'fileIds'   => $this->listParam(key: 'fileIds', ints: true),
+			]
 		) ?? [];
 
 		return $this->services->detection->duplicates->findTextGroups(fileIds: $fileIds, threshold: $threshold);
