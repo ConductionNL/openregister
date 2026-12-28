@@ -7002,7 +7002,6 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
-Listener/OrderedListeners.php,,Listener,,,,,Processes
 Service/Registry/RegistryInboundUpdateApplier.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
@@ -7033,8 +7032,13 @@ Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
 Db/Tenancy/OrganisationFilterOptions.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicIdentifierFind.php,,Db,,,,,Kernel
+Db/WebhookDeliveryOutcome.php,,Db,,,,,Integrations
+Db/WebhookSecretSeal.php,,Db,,,,,Integrations
 Service/Confidentiality/ReleaseMoment.php,,Service,,,,,Core
 Service/Observability/RequestMetricKeyPart.php,,Service,,,,,Integrations
+Service/UserMigration/ExportValues.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
 Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
@@ -7062,6 +7066,7 @@ Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Service/Credential/CredentialRecords.php,,Service,,,,,Integrations
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Formats/DutchStringFormats.php,,Formats,,,,,Core
 Formats/ExtendedFieldTypeValidatorInterface.php,,Formats,,,,,Core
 Formats/FormatFactory.php,,Formats,,,,,Core
@@ -7105,3 +7110,4 @@ Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Listener/OrderedListeners.php,,Listener,,,,,Processes
