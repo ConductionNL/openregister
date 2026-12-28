@@ -215,3 +215,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:49:52Z cb-2 run-end 6m reason:other: auto mode refused posting the dossiq#10727 review; dossiq#10716 approved stories:none
 2026-12-28T02:57:52Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:10:12Z cb-4 end ConductionNL/humaniq#1910 built; PR #1920 carries my test fixes (head d3cc371e); reviewed humaniq#1919, learniq#3854, stackiq#3422, openregister#17081
+2026-12-28T03:37:06Z cb-4 end ConductionNL/thematiq#3757 slices: PR #3972 (environment-marker, prometheus-metrics) and #3973 (token-set manifests); humaniq#1910 built, test fixes on PR #1920; approved humaniq#1919, learniq#3854, stackiq#3422; openregister#17081 reviewed but posted as a comment (author cb-8 is on this account)
+- 2026-12-28T03:37:06Z cb-4 run-end 40m reason:other: review queue drained by faster workers, then two coverage slices and a story continuation stories:ConductionNL/humaniq#1910,ConductionNL/thematiq#3757
