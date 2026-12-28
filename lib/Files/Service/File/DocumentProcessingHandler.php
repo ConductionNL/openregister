@@ -1733,7 +1733,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$replacer      = new PdfTextReplacer(logger: $this->logger);
 		$redactedBytes = $this->replacePdfText(job: $job, replacer: $replacer);
 
-		$replacedBytes = $this->sanitizePdfMetadata(replacer: $replacer, pdfBytes: $redactedBytes, mask: $job->metadataMask());
+		$replacedBytes = $this->sanitizePdfMetadata(
+			sanitize: static fn (): string => $replacer->sanitizeMetadata(pdfBytes: $redactedBytes, mask: $job->metadataMask())
+		);
 		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
 		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
 
@@ -1885,17 +1887,15 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * Strip /Info and XMP metadata from the replaced PDF bytes; an
 	 * anonymisation run masks the descriptive /Info fields instead.
 	 *
-	 * @param PdfTextReplacer   $replacer The replacer of this run.
-	 * @param string            $pdfBytes The replaced PDF bytes.
-	 * @param MetadataMask|null $mask     The anonymisation run's substitution map, or null.
+	 * @param \Closure(): string $sanitize The run's replacer sanitising the replaced bytes with the run's substitution map.
 	 *
 	 * @throws PdfAnonymisationException When sanitisation fails.
 	 *
 	 * @return string The sanitised bytes.
 	 */
-	private function sanitizePdfMetadata(PdfTextReplacer $replacer, string $pdfBytes, ?MetadataMask $mask): string {
+	private function sanitizePdfMetadata(\Closure $sanitize): string {
 		try {
-			return $replacer->sanitizeMetadata(pdfBytes: $pdfBytes, mask: $mask);
+			return $sanitize();
 		} catch (PdfAnonymisationException $e) {
 			// Sanitiser-raised (or the fail-closed guards above) — surface to the caller.
 			throw $e;

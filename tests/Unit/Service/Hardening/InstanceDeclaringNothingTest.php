@@ -138,7 +138,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoManageRuleGuardsNothing(): void {
-		$this->assertNull(LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: null, document: ['authorization' => []]));
-		$this->assertNull(LastAdministratorGuard::refusal(kind: 'register', name: 'Zaken', stored: [], document: ['authorization' => null]));
+		$this->assertNull(LastAdministratorGuard::refusal(definition: ['kind' => 'schema', 'name' => 'Zaak', 'stored' => null], document: ['authorization' => []]));
+		$this->assertNull(LastAdministratorGuard::refusal(definition: ['kind' => 'register', 'name' => 'Zaken', 'stored' => []], document: ['authorization' => null]));
 	}//end testNoManageRuleGuardsNothing()
 }//end class

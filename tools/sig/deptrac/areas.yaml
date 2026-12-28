@@ -1484,6 +1484,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/UnionPageLayout[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/UpsertColumnTarget[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/UuidBatchLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/WhereClauseRequest[.]php$'
@@ -4534,6 +4536,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuthDenialWarning[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkJobOutcomeCsv[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkJobParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkJobsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkJobsDomain[.]php$'
@@ -4621,6 +4627,8 @@ deptrac:
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookDelivery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
         - type: directory
@@ -5809,6 +5817,10 @@ deptrac:
           value: 'lib/Service/Configuration/DescriptorConfigIds[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/DistinctKeyBudget[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/ExportDeclaredScopes[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/ExportDocumentHeader[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ExportHandler[.]php$'
         - type: directory
@@ -8181,6 +8193,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/ArchiveTextExtractor[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/BlockReadRun[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/ChunkDetection[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ChunkEntityScan[.]php$'
         - type: directory

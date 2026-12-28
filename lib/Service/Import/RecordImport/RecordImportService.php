@@ -213,7 +213,7 @@ class RecordImportService {
 	 */
 	private function reportRowsRead(RecordImportRequest $request, int $rows): void {
 		if ($request->progressKey !== null) {
-			$this->progress?->report(key: $request->progressKey, rows: $rows, done: false);
+			$this->progress?->reading(key: $request->progressKey, rows: $rows);
 		}
 	}//end reportRowsRead()
 
@@ -231,7 +231,7 @@ class RecordImportService {
 	 */
 	private function reportFileRead(RecordImportRequest $request, int $rows): void {
 		if ($request->progressKey !== null) {
-			$this->progress?->report(key: $request->progressKey, rows: $rows, done: true);
+			$this->progress?->finished(key: $request->progressKey, rows: $rows);
 		}
 	}//end reportFileRead()
 
