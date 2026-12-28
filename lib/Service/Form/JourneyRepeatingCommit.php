@@ -24,9 +24,7 @@ namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
-use Throwable;
 
 /**
  * The commit of a step with a `forEach` write (REQ-FJR-009, REQ-FJR-010).
@@ -69,6 +67,13 @@ final class JourneyRepeatingCommit {
 	public const REFUSED = 'refused';
 
 	/**
+	 * Stamps writes and checks that their objects exist.
+	 *
+	 * @var JourneyItemStamps
+	 */
+	private readonly JourneyItemStamps $stamps;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FormSubmitServiceInterface $submits Commits writes, all or none.
@@ -78,10 +83,11 @@ final class JourneyRepeatingCommit {
 	 */
 	public function __construct(
 		private readonly FormSubmitServiceInterface $submits,
-		private readonly ObjectOperationsInterface $objects,
+		ObjectOperationsInterface $objects,
 		private readonly IL10N $l10n,
 		private readonly JourneyRepeatItemTarget $itemTarget=new JourneyRepeatItemTarget(),
 	) {
+		$this->stamps = new JourneyItemStamps(objects: $objects);
 	}//end __construct()
 
 	/**
@@ -233,7 +239,7 @@ final class JourneyRepeatingCommit {
 	private function stampsOf(array $once, JourneyStepCommit $step): array {
 		$uuids = [];
 		foreach (array_keys($once) as $name) {
-			$uuid = $this->stamp(step: $step, name: (string)$name, index: null);
+			$uuid = $this->stamps->stamp(step: $step, name: (string)$name, index: null);
 			if ($uuid !== null) {
 				$uuids[(string)$name] = $uuid;
 			}
@@ -251,7 +257,7 @@ final class JourneyRepeatingCommit {
 	 * @return bool True when every write has a uuid and every uuid's object exists.
 	 */
 	private function allKept(array $uuids, array $once): bool {
-		return $uuids !== [] && count($uuids) === count($once) && $this->allExist(uuids: $uuids) === true;
+		return $uuids !== [] && count($uuids) === count($once) && $this->stamps->allExist(uuids: $uuids) === true;
 	}//end allKept()
 
 	/**
@@ -306,8 +312,8 @@ final class JourneyRepeatingCommit {
 			return $this->targetMissing(write: $repeat->write);
 		}
 
-		$uuid = $this->stamp(step: $step, name: $name, index: $repeat->item->index);
-		if ($this->isKept(uuid: $uuid) === true) {
+		$uuid = $this->stamps->stamp(step: $step, name: $name, index: $repeat->item->index);
+		if ($this->stamps->isKept(uuid: $uuid) === true) {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}
 
@@ -353,17 +359,6 @@ final class JourneyRepeatingCommit {
 			'findings' => $refused->getFindings(),
 		];
 	}//end refusedOutcome()
-
-	/**
-	 * Whether a previous submit of this run already wrote the object stamped with this uuid.
-	 *
-	 * @param string|null $uuid The stamped uuid, or null without a run reference.
-	 *
-	 * @return bool True when the object exists.
-	 */
-	private function isKept(?string $uuid): bool {
-		return $uuid !== null && $this->exists(uuid: $uuid) === true;
-	}//end isKept()
 
 	/**
 	 * The outcome of an item whose value names no target.
@@ -460,79 +455,6 @@ final class JourneyRepeatingCommit {
 			&& array_is_list($list) === true
 			&& in_array(false, array_map('is_array', $list), true) === false;
 	}//end isListOfItems()
-
-	/**
-	 * The uuid an object of this run is stamped with, or null without a run reference.
-	 *
-	 * @param JourneyStepCommit $step  The step, its submitter and run reference.
-	 * @param string            $name  The write's name.
-	 * @param int|null          $index The item's index; null for a write that does not repeat.
-	 *
-	 * @return string|null The uuid.
-	 */
-	private function stamp(JourneyStepCommit $step, string $name, ?int $index): ?string {
-		if ($step->reference === null) {
-			return null;
-		}
-
-		$item = 'once';
-		if ($index !== null) {
-			$item = (string)$index;
-		}
-
-		$hex = hash(
-			'sha256',
-			implode("\n", ['journey-item', $step->journeyId, $step->stepId, $step->submitter->identity(), $step->reference, $name, $item])
-		);
-
-		return self::uuidV8(hex: $hex);
-	}//end stamp()
-
-	/**
-	 * An RFC 9562 version 8 (custom), variant 10 uuid from a hex digest.
-	 *
-	 * @param string $hex A hex digest of at least 32 characters.
-	 *
-	 * @return string The uuid.
-	 */
-	private static function uuidV8(string $hex): string {
-		$hex[12] = '8';
-		$hex[16] = dechex((hexdec($hex[16]) & 0x3) | 0x8);
-
-		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
-	}//end uuidV8()
-
-	/**
-	 * Whether every one of these objects exists.
-	 *
-	 * @param array<string, string> $uuids The uuids.
-	 *
-	 * @return bool True when all are found.
-	 */
-	private function allExist(array $uuids): bool {
-		foreach ($uuids as $uuid) {
-			if ($this->exists(uuid: $uuid) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allExist()
-
-	/**
-	 * Whether an object with this uuid exists.
-	 *
-	 * @param string $uuid The uuid.
-	 *
-	 * @return bool True when found.
-	 */
-	private function exists(string $uuid): bool {
-		try {
-			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(audit: false), _rbac: false, _multitenancy: false) !== null;
-		} catch (Throwable) {
-			return false;
-		}
-	}//end exists()
 
 	/**
 	 * Whether a write repeats: it names a list answer in `forEach`.
