@@ -309,7 +309,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
-			$nested
+			nested: $nested
 		);
 		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
 
@@ -356,7 +356,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
-			$nested
+			nested: $nested
 		);
 		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), $objects);
 
@@ -382,8 +382,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
-			null,
-			$history
+			history: $history
 		);
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');

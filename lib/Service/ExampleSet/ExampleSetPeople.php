@@ -455,7 +455,7 @@ class ExampleSetPeople {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
 	 */
 	private function renewPassword(ExampleSetPeopleRun $run, string $uid): void {
 		$password = $run->install->terms->password;

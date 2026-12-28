@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 
 /**
- * Answers DATEDIFF and SUMPRODUCT through their per-object readers.
+ * Answers DATEDIFF, SUMPRODUCT and status history sections through their per-object readers.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
@@ -40,14 +40,14 @@ class ReportObjectMetrics {
 	 *
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
-	 * @param ReportNestedSums|null $nested  Sums the numbers nested items or entries carry; without it such a section is refused.
 	 * @param ReportStatusHistory|null $history Answers a section over a status history; without it such a section is refused.
+	 * @param ReportNestedSums|null $nested  Sums the numbers nested items or entries carry; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
-		private readonly ?ReportNestedSums $nested = null,
 		private readonly ?ReportStatusHistory $history = null,
+		private readonly ?ReportNestedSums $nested = null,
 	) {
 	}//end __construct()
 
@@ -98,10 +98,10 @@ class ReportObjectMetrics {
 	}//end nestedGroups()
 
 	/**
-	 * The groups of a section over a status history: transitions and the time spent before each.
+	 * The groups of a section over a status history.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts, with its status field.
-	 * @param array<string, mixed> $call   `{section, filter}`: the section and the source filter, narrowed to the period.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and its filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -110,11 +110,11 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function statusHistoryGroups(ReportSectionSource $source, array $call): array {
+	public function statusHistory(ReportSectionSource $source, array $call): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
 		return $this->history->groups(source: $source, section: $call['section'], filter: $call['filter']);
-	}//end statusHistoryGroups()
+	}//end statusHistory()
 }//end class

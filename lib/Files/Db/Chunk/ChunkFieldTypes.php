@@ -38,6 +38,7 @@ final class ChunkFieldTypes {
 		'uuid' => 'string',
 		'sourceType' => 'string',
 		'sourceId' => 'integer',
+		'sourceUuid' => 'string',
 		'textContent' => 'string',
 		'startOffset' => 'integer',
 		'endOffset' => 'integer',

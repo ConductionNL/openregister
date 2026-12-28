@@ -12,7 +12,7 @@
  *
  * @param {object} run The run record.
  * @return {Map<string, {substeps: Array<object>, omitted: {count: number, failed: number}|null}>} The sub-steps by node id.
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
  */
 export function subStepsByNode(run) {
 	const byNode = new Map()
@@ -64,7 +64,7 @@ function addOmitted(left, right) {
  *
  * @param {Array<object>} substeps The sub-steps.
  * @return {boolean} True when one failed.
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
  */
 export function anySubStepFailed(substeps) {
 	return (substeps ?? []).some(
@@ -80,7 +80,7 @@ export function anySubStepFailed(substeps) {
  *
  * @param {object} substep The sub-step.
  * @return {Array<string>} The texts, in recorded order.
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
  */
 export function subStepCounts(substep) {
 	const counts = substep?.counts
