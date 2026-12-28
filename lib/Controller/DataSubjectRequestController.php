@@ -174,7 +174,7 @@ class DataSubjectRequestController extends Controller {
 	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.5
 	 */
 	public function erase(): JSONResponse {
-		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
+		$subject = trim((string)($this->request->getParam(key: 'subject') ?? ''));
 		if ($subject === '') {
 			return $this->missingSubject();
 		}
@@ -189,7 +189,7 @@ class DataSubjectRequestController extends Controller {
 
 		if ($erasure->dryRun === false) {
 			$this->dispatcher->dispatchTyped(
-				new DataSubjectErasedEvent(subjectId: trim($subject), type: $erasure->type, eraseMode: $erasure->eraseMode, summary: $summary)
+				new DataSubjectErasedEvent(subjectId: $subject, type: $erasure->type, eraseMode: $erasure->eraseMode, summary: $summary)
 			);
 		}
 
