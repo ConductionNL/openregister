@@ -107,6 +107,18 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
 				return MapperTenancy::class;
 			}
+
+			// A bundle of the mapper's services (ViewMapperAccess) may carry the port one level down.
+			if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true
+				&& (new ReflectionClass($type->getName()))->getConstructor() !== null
+			) {
+				foreach ((new ReflectionClass($type->getName()))->getConstructor()->getParameters() as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType && $innerType->getName() === MapperTenancyInterface::class) {
+						return MapperTenancy::class;
+					}
+				}
+			}
 		}
 
 		self::fail(message: $class . ' neither carries the RBAC trait nor takes the tenancy port');

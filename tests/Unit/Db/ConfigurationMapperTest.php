@@ -4,7 +4,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -37,7 +37,8 @@ class ConfigurationMapperTest extends TestCase {
 
 		$this->mapper = new ConfigurationMapper(
 			$this->db,
-			new TenancyServices($this->organisationMapper, $this->userSession, $this->groupManager),
+			new MapperTenancy($this->db, $this->organisationMapper, $this->userSession, $this->groupManager),
+			$this->userSession,
 			new EntityEventPublisher(dispatcher: $this->eventDispatcher)
 		);
 	}

@@ -1,0 +1,19 @@
+{
+    "ruleId": "string",
+    "schemaId": "string",
+    "registerId": "string",
+    "objectUuid": "string",
+    "channel": "string",
+    "recipient": "string",
+    "subject": "string",
+    "status": "string",
+    "errorMessage": "string",
+    "locale": "string",
+    "dispatchedAt": "datetime",
+    "readAt": "datetime",
+    "subjectType": "string",
+    "subjectId": "string",
+    "snoozedUntil": "datetime",
+    "archivedAt": "datetime",
+    "eventId": "string"
+}

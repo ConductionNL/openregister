@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception\ConnectionException;
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Middleware\RequestMetricsMiddleware;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
@@ -131,6 +132,7 @@ final class RequestMetricsMiddlewareTest extends TestCase {
 	public function testErrorTypeOf(): void {
 		$this->assertSame('database', RequestMetricsMiddleware::errorTypeOf(exception: new \OCP\DB\Exception('x')));
 		$this->assertSame('database', RequestMetricsMiddleware::errorTypeOf(exception: new RuntimeException('w', 0, $this->createMock(ConnectionException::class))));
+		$this->assertSame('database', RequestMetricsMiddleware::errorTypeOf(exception: new DatabaseConstraintException('c')));
 		$this->assertSame('validation', RequestMetricsMiddleware::errorTypeOf(exception: new ValidationException('v')));
 		$this->assertSame('other', RequestMetricsMiddleware::errorTypeOf(exception: new InvalidArgumentException('o')));
 	}//end testErrorTypeOf()
