@@ -25,10 +25,92 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 class Version002006000Date20251013000000 extends SimpleMigrationStep {
+	/**
+	 * The columns of openregister_file_texts: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const FILE_TEXT_COLUMNS = [
+		'id'                => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20, 'unsigned' => true]],
+		'file_id' => [
+			Types::BIGINT,
+			[
+				'notnull' => true,
+				'length' => 20,
+				'unsigned' => true,
+				'comment' => 'Nextcloud file ID from oc_filecache',
+			],
+		],
+		'file_path'         => [Types::STRING, ['notnull' => true, 'length' => 4000, 'comment' => 'Full file path in Nextcloud']],
+		'file_name'         => [Types::STRING, ['notnull' => true, 'length' => 255, 'comment' => 'File name with extension']],
+		'mime_type'         => [Types::STRING, ['notnull' => true, 'length' => 255, 'comment' => 'MIME type (application/pdf, text/plain, etc.)']],
+		'file_size'         => [Types::BIGINT, ['notnull' => true, 'length' => 20, 'unsigned' => true, 'comment' => 'File size in bytes']],
+		'file_checksum'     => [Types::STRING, ['notnull' => false, 'length' => 64, 'comment' => 'File checksum for change detection']],
+		'text_content'      => [Types::TEXT, ['notnull' => false, 'length' => 16777215, 'comment' => 'Extracted text content from file']],
+		'text_length' => [
+			Types::INTEGER,
+			[
+				'notnull' => true,
+				'default' => 0,
+				'unsigned' => true,
+				'comment' => 'Length of extracted text in characters',
+			],
+		],
+		'extraction_method' => [
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 50,
+				'default' => 'text_extract',
+				'comment' => 'Method used: text_extract, ocr, tika, api',
+			],
+		],
+		'extraction_status' => [
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 20,
+				'default' => 'pending',
+				'comment' => 'Status: pending, processing, completed, failed, skipped',
+			],
+		],
+		'extraction_error'  => [Types::TEXT, ['notnull' => false, 'comment' => 'Error message if extraction failed']],
+		'chunked'           => [Types::BOOLEAN, ['notnull' => true, 'default' => false, 'comment' => 'Whether text has been chunked']],
+		'chunk_count'       => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'comment' => 'Number of chunks created']],
+		'indexed_in_solr'   => [Types::BOOLEAN, ['notnull' => true, 'default' => false, 'comment' => 'Whether text has been indexed in SOLR']],
+		'vectorized' => [
+			Types::BOOLEAN,
+			[
+				'notnull' => true,
+				'default' => false,
+				'comment' => 'Whether text has been vectorized for semantic search',
+			],
+		],
+		'created_at'        => [Types::DATETIME, ['notnull' => true, 'comment' => 'When record was created']],
+		'updated_at'        => [Types::DATETIME, ['notnull' => true, 'comment' => 'When record was last updated']],
+		'extracted_at'      => [Types::DATETIME, ['notnull' => false, 'comment' => 'When text extraction completed']],
+	];
+
+	/**
+	 * The indexes of openregister_file_texts: name => [columns, unique].
+	 *
+	 * @var array<string, array{0: list<string>, 1: bool}>
+	 */
+	private const FILE_TEXT_INDEXES = [
+		'file_texts_file_id_idx'    => [['file_id'], false],
+		'file_texts_status_idx'     => [['extraction_status'], false],
+		'file_texts_mime_idx'       => [['mime_type'], false],
+		'file_texts_solr_idx'       => [['indexed_in_solr'], false],
+		'file_texts_vector_idx'     => [['vectorized'], false],
+		'file_texts_created_idx'    => [['created_at'], false],
+		'file_texts_file_id_unique' => [['file_id'], true],
+	];
+
 	/**
 	 * Create file texts table for storing extracted text content.
 	 *
@@ -37,8 +119,6 @@ class Version002006000Date20251013000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return null|ISchemaWrapper Modified schema or null
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -49,223 +129,9 @@ class Version002006000Date20251013000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_file_texts') === false) {
-			$table = $schema->createTable('openregister_file_texts');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				'bigint',
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'length' => 20,
-					'unsigned' => true,
-				]
-			);
-
-			// Nextcloud file reference.
-			$table->addColumn(
-				'file_id',
-				'bigint',
-				[
-					'notnull' => true,
-					'length' => 20,
-					'unsigned' => true,
-					'comment' => 'Nextcloud file ID from oc_filecache',
-				]
-			);
-
-			// File metadata.
-			$table->addColumn(
-				'file_path',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 4000,
-					'comment' => 'Full file path in Nextcloud',
-				]
-			);
-
-			$table->addColumn(
-				'file_name',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 255,
-					'comment' => 'File name with extension',
-				]
-			);
-
-			$table->addColumn(
-				'mime_type',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 255,
-					'comment' => 'MIME type (application/pdf, text/plain, etc.)',
-				]
-			);
-
-			$table->addColumn(
-				'file_size',
-				'bigint',
-				[
-					'notnull' => true,
-					'length' => 20,
-					'unsigned' => true,
-					'comment' => 'File size in bytes',
-				]
-			);
-
-			$table->addColumn(
-				'file_checksum',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 64,
-					'comment' => 'File checksum for change detection',
-				]
-			);
-
-			// Extracted text content.
-			$table->addColumn(
-				'text_content',
-				'text',
-				[
-					'notnull' => false,
-					'length' => 16777215,
-					// MEDIUMTEXT (16MB).
-					'comment' => 'Extracted text content from file',
-				]
-			);
-
-			$table->addColumn(
-				'text_length',
-				'integer',
-				[
-					'notnull' => true,
-					'default' => 0,
-					'unsigned' => true,
-					'comment' => 'Length of extracted text in characters',
-				]
-			);
-
-			// Extraction metadata.
-			$table->addColumn(
-				'extraction_method',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 50,
-					'default' => 'text_extract',
-					'comment' => 'Method used: text_extract, ocr, tika, api',
-				]
-			);
-
-			$table->addColumn(
-				'extraction_status',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 20,
-					'default' => 'pending',
-					'comment' => 'Status: pending, processing, completed, failed, skipped',
-				]
-			);
-
-			$table->addColumn(
-				'extraction_error',
-				'text',
-				[
-					'notnull' => false,
-					'comment' => 'Error message if extraction failed',
-				]
-			);
-
-			// Processing flags.
-			$table->addColumn(
-				'chunked',
-				'boolean',
-				[
-					'notnull' => true,
-					'default' => false,
-					'comment' => 'Whether text has been chunked',
-				]
-			);
-
-			$table->addColumn(
-				'chunk_count',
-				'integer',
-				[
-					'notnull' => true,
-					'default' => 0,
-					'unsigned' => true,
-					'comment' => 'Number of chunks created',
-				]
-			);
-
-			$table->addColumn(
-				'indexed_in_solr',
-				'boolean',
-				[
-					'notnull' => true,
-					'default' => false,
-					'comment' => 'Whether text has been indexed in SOLR',
-				]
-			);
-
-			$table->addColumn(
-				'vectorized',
-				'boolean',
-				[
-					'notnull' => true,
-					'default' => false,
-					'comment' => 'Whether text has been vectorized for semantic search',
-				]
-			);
-
-			// Timestamps.
-			$table->addColumn(
-				'created_at',
-				'datetime',
-				[
-					'notnull' => true,
-					'comment' => 'When record was created',
-				]
-			);
-
-			$table->addColumn(
-				'updated_at',
-				'datetime',
-				[
-					'notnull' => true,
-					'comment' => 'When record was last updated',
-				]
-			);
-
-			$table->addColumn(
-				'extracted_at',
-				'datetime',
-				[
-					'notnull' => false,
-					'comment' => 'When text extraction completed',
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Create indexes for performance.
-			$table->addIndex(['file_id'], 'file_texts_file_id_idx');
-			$table->addIndex(['extraction_status'], 'file_texts_status_idx');
-			$table->addIndex(['mime_type'], 'file_texts_mime_idx');
-			$table->addIndex(['indexed_in_solr'], 'file_texts_solr_idx');
-			$table->addIndex(['vectorized'], 'file_texts_vector_idx');
-			$table->addIndex(['created_at'], 'file_texts_created_idx');
-
-			// Unique constraint on file_id.
-			$table->addUniqueIndex(['file_id'], 'file_texts_file_id_unique');
-		}//end if
+			(new TableBlueprint(columns: self::FILE_TEXT_COLUMNS, indexes: self::FILE_TEXT_INDEXES))
+				->createIn(schema: $schema, tableName: 'openregister_file_texts');
+		}
 
 		return $schema;
 	}//end changeSchema()

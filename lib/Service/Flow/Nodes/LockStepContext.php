@@ -94,21 +94,34 @@ final class LockStepContext {
 			throw new RuntimeException($refusal);
 		}
 
-		$user = $this->userManager->get(trim($uid));
+		return $this->enabledUser(uid: trim($uid));
+	}//end owner()
+
+	/**
+	 * The enabled account a run acts as.
+	 *
+	 * @param string $uid The uid, trimmed.
+	 *
+	 * @return IUser The account.
+	 *
+	 * @throws RuntimeException When there is no such account, or it is disabled.
+	 */
+	private function enabledUser(string $uid): IUser {
+		$user = $this->userManager->get($uid);
 		if ($user === null) {
 			throw new RuntimeException(
-				$this->l10n->t('This flow run acts as "%s", which is not a user account.', [trim($uid)])
+				$this->l10n->t('This flow run acts as "%s", which is not a user account.', [$uid])
 			);
 		}
 
 		if ($user->isEnabled() === false) {
 			throw new RuntimeException(
-				$this->l10n->t('This flow run acts as "%s", whose account is disabled.', [trim($uid)])
+				$this->l10n->t('This flow run acts as "%s", whose account is disabled.', [$uid])
 			);
 		}
 
 		return $user;
-	}//end owner()
+	}//end enabledUser()
 
 	/**
 	 * The distinct objects the items name: the configured `uuid` template when

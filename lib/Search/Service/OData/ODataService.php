@@ -274,20 +274,37 @@ class ODataService {
 			return null;
 		}
 
-		$next = self::carriedOptions(params: $params);
-		if ($options['top'] !== null) {
-			$remaining = ($options['top'] - $options['limit']);
-			if ($remaining <= 0) {
-				return null;
-			}
-
-			$next['$top'] = (string)$remaining;
+		$next = self::withRemainingTop(next: self::carriedOptions(params: $params), options: $options);
+		if ($next === null) {
+			return null;
 		}
 
 		$next['$skip'] = (string)$nextSkip;
 
 		return self::queryString(options: $next);
 	}//end nextLink()
+
+	/**
+	 * The next page's options with `$top` lowered by the page just served; null when the `$top` is used up.
+	 *
+	 * @param array<string, string>                       $next    The carried options.
+	 * @param array{top: int|null, skip: int, limit: int} $options The translated options.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private static function withRemainingTop(array $next, array $options): ?array {
+		if ($options['top'] === null) {
+			return $next;
+		}
+
+		$remaining = ($options['top'] - $options['limit']);
+		if ($remaining <= 0) {
+			return null;
+		}
+
+		$next['$top'] = (string)$remaining;
+		return $next;
+	}//end withRemainingTop()
 
 	/**
 	 * The non-empty options a next page repeats: `$filter`, `$select`, `$orderby` and `$count`.
@@ -362,15 +379,26 @@ class ODataService {
 			}
 		}
 
-		// A metadata column is declared unless a property of the same name already is or shadows it.
+		return $xml.self::metaProperties(schema: $schema).'</EntityType>';
+	}//end entityType()
+
+	/**
+	 * The metadata columns an entity type declares: each unless a property of the same name already is or shadows it.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string The `Property` elements.
+	 */
+	private static function metaProperties(Schema $schema): string {
+		$xml = '';
 		foreach (self::META_TYPES as $meta => $type) {
 			if (array_key_exists($meta, $schema->getProperties()) === false) {
 				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
 			}
 		}
 
-		return $xml.'</EntityType>';
-	}//end entityType()
+		return $xml;
+	}//end metaProperties()
 
 	/**
 	 * The EDM type a property is declared with, or null when it is not declared: not scalar, not a
@@ -536,18 +564,28 @@ class ODataService {
 			$row = $item;
 		}
 
-		$self = $this->selfBlock(row: $row);
 		$data = $readable($row);
 		unset($data['@self']);
-		$meta = [
+		return [$data, $this->rowMeta(row: $row)];
+	}//end rowRecordAndMeta()
+
+	/**
+	 * The metadata of a row, read from its `@self` block: its id, created, updated, owner and organisation.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 */
+	private function rowMeta(array $row): array {
+		$self = $this->selfBlock(row: $row);
+		return [
 			'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
 			'created' => ($self['created'] ?? null),
 			'updated' => ($self['updated'] ?? null),
 			'owner' => ($self['owner'] ?? null),
 			'organisation' => ($self['organisation'] ?? null),
 		];
-		return [$data, $meta];
-	}//end rowRecordAndMeta()
+	}//end rowMeta()
 
 	/**
 	 * The row's `@self` block, or an empty array when it has none.
@@ -575,14 +613,7 @@ class ODataService {
 	 * @throws ODataRefusal 404 when either is unknown or not readable; the purpose guard's own refusal.
 	 */
 	private function readablePair(string $registerRef, string $schemaRef): array {
-		try {
-			$register = $this->registers->find($registerRef);
-			$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
-				->find(schemaRef: $schemaRef, register: $register);
-		} catch (Throwable $e) {
-			throw ODataRefusal::notFound();
-		}
-
+		[$register, $schema] = $this->knownPair(registerRef: $registerRef, schemaRef: $schemaRef);
 		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
 			|| $this->mayRead(schema: $schema) === false
 		) {
@@ -593,6 +624,28 @@ class ODataService {
 
 		return [$register, $schema];
 	}//end readablePair()
+
+	/**
+	 * Look up a register and a schema in it; either one missing is a 404.
+	 *
+	 * @param string $registerRef The register's slug or id.
+	 * @param string $schemaRef   The schema's slug or id.
+	 *
+	 * @return array{0: Register, 1: Schema}
+	 *
+	 * @throws ODataRefusal 404 when either is unknown.
+	 */
+	private function knownPair(string $registerRef, string $schemaRef): array {
+		try {
+			$register = $this->registers->find($registerRef);
+			$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
+				->find(schemaRef: $schemaRef, register: $register);
+		} catch (Throwable $e) {
+			throw ODataRefusal::notFound();
+		}
+
+		return [$register, $schema];
+	}//end knownPair()
 
 	/**
 	 * Refuse a pair whose read purpose the purpose guard refuses; without a guard every pair passes.
