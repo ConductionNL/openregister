@@ -1091,6 +1091,8 @@
   "lib/Service/ContractBindingsRegistrar.php",
   "lib/Service/Credential/CredentialMint.php",
   "lib/Service/Credential/CredentialMintOptions.php",
+  "lib/Service/DateTimeNormalizer.php",
+  "lib/Service/DateTimeNormalizerInterface.php",
   "lib/Service/Dbal/DbalConnectionException.php",
   "lib/Service/Dbal/QueryPreviewException.php",
   "lib/Service/Decision/ReviewDeclarationException.php",
