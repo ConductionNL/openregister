@@ -47,14 +47,17 @@ final class TokenCeiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param TokenGrantNarrower $narrower The reader of the marker.
-	 * @param RbacMatchSql       $compiler The compiler of `match` blocks.
-	 * @param ConditionMatcher   $matcher  The evaluator of `match` blocks on one object.
+	 * @param TokenGrantNarrower $narrower     The reader of the marker.
+	 * @param RbacMatchSql       $compiler     The compiler of `match` blocks.
+	 * @param ConditionMatcher   $matcher      The evaluator of `match` blocks on one object.
+	 * @param \Closure|null      $tableColumns A table's columns (lowercased name => true) by table name, so a key
+	 *                                         whose column the call's table lacks reaches no row (openregister#17445).
 	 */
 	public function __construct(
 		private readonly TokenGrantNarrower $narrower,
 		private readonly RbacMatchSql $compiler,
 		private readonly ConditionMatcher $matcher,
+		private readonly ?\Closure $tableColumns = null,
 	) {
 	}//end __construct()
 
@@ -88,7 +91,7 @@ final class TokenCeiling {
 			return null;
 		}
 
-		if ($call->columns()->admits(match: $match) === false) {
+		if ($call->columns(tableColumns: $this->tableColumns)->admits(match: $match) === false) {
 			return self::NONE;
 		}
 
