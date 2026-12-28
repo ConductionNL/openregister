@@ -312,7 +312,7 @@ final class ClassAliasMap {
 		$aliases = new DirectServiceAliases();
 		foreach ($this->entries as $old => $entry) {
 			if (($entry['service'] ?? true) === true) {
-				$aliases->alias(context: $context, alias: $old, target: $entry['class']);
+				$aliases->aliasAll(context: $context, bindings: [$old => $entry['class']]);
 			}
 		}
 
