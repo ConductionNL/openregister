@@ -995,7 +995,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return array_filter(array_map(fn ($id) => $this->cachedObject(identifier: $id), $identifiers), fn ($obj) => $obj !== null);
 		}
 
-		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), registerId: $registerId, schemaIds: $schemaIds);
+		$scope = new ObjectPreloadScope(registerId: $registerId, schemaIds: $schemaIds);
+		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), scope: $scope);
 	}//end preloadObjects()
 
 	/**
@@ -1014,17 +1015,16 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects in bulk and cache them; a failure is logged and loads nothing.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function bulkLoadObjects(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
+	private function bulkLoadObjects(array $identifiers, ObjectPreloadScope $scope): array {
 		try {
-			$objects = $this->findForPreload(identifiers: $identifiers, registerId: $registerId, schemaIds: $schemaIds);
+			$objects = $this->findForPreload(identifiers: $identifiers, scope: $scope);
 			array_walk($objects, fn (ObjectEntity $object) => $this->cacheObject(object: $object));
 			$this->stats['preloads'] += count($objects);
 			return $objects;
@@ -1040,26 +1040,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects by identifier: from the given schemas' tables first, then one register's tables, then every table.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function findForPreload(array $identifiers, int|null $registerId, array|null $schemaIds = null): array {
-		if ($schemaIds === null || $schemaIds === []) {
-			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
+	private function findForPreload(array $identifiers, ObjectPreloadScope $scope): array {
+		if ($scope->namesSchemas() === false) {
+			return $this->findInRegister(identifiers: $identifiers, registerId: $scope->registerId);
 		}
 
-		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $schemaIds);
+		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $scope->schemaIds);
 		$missing = self::notFound(identifiers: $identifiers, objects: $objects);
 		if ($missing === []) {
 			return $objects;
 		}
 
-		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $registerId));
+		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $scope->registerId));
 	}//end findForPreload()
 
 	/**
