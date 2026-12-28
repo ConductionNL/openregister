@@ -1275,5 +1275,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T08:17:28Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:19:29Z rc-6 run-end 25m reason:story-done-next-taken stories:ConductionNL/openregister#18827,ConductionNL/shillinq#4883
 - 2026-12-28T08:20:48Z rc-6 run-end 30m reason:story-done-next-taken stories:ConductionNL/openregister#18827,ConductionNL/shillinq#4883,review ConductionNL/portaliq#5663
+2026-12-28T08:28:05Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:30:52Z rc-5 end ConductionNL/openregister#17845 PR 20162 opened (BPMN error end event); 18827 duplicated by sibling PR 20189, dropped; versioniq#1207 slice found nothing left
 - 2026-12-28T08:30:52Z rc-5 run-end 46m reason:other: CI queue saturated, review queue empty, stories taken were already built by siblings stories:ConductionNL/openregister#17845,ConductionNL/openregister#18827,ConductionNL/versioniq#1207
