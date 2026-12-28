@@ -198,21 +198,21 @@ class MagicFacetHandler {
 	 * resolved from the container on first use, which keeps MagicMapper →
 	 * CacheHandler → RegisterMapper → MagicMapper from becoming a cycle.
 	 *
-	 * @param IDBConnection           $db            Database connection for queries
-	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
-	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null $container     Container for lazy resolution
-	 * @param \Closure|null           $tableColumns  The mapper's column set of a table (name => true,
-	 *                                               lower-cased): cached across requests and read from
-	 *                                               SQLite's own catalogue there. Without it the handler
-	 *                                               asks information_schema once per table per request.
+	 * @param IDBConnection                 $db            Database connection for queries
+	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
+	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
+	 * @param ContainerInterface|null       $container     Container for lazy resolution
+	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
+	 *                                                     lower-cased): cached across requests and read from
+	 *                                                     SQLite's own catalogue there. Without it the handler
+	 *                                                     asks information_schema once per table per request.
 	 *
 	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicSearchHandler $searchHandler = null,
+		private readonly ?MagicFacetQueryInterface $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?\Closure $tableColumns = null,
 	) {
@@ -2361,18 +2361,31 @@ class MagicFacetHandler {
 			return isset($columns[strtolower($columnName)]);
 		}
 
+		$columns = $this->columnsOrNull(tableName: $tableName, columnName: $columnName);
+		return $columns !== null && isset($columns[strtolower($columnName)]);
+	}//end columnExists()
+
+	/**
+	 * The cached column set of a table, or null (after a warning) when it cannot be read.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column that was being checked, for the warning.
+	 *
+	 * @return array<string, bool>|null The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function columnsOrNull(string $tableName, string $columnName): ?array {
 		try {
-			$columns = $this->cachedColumns(tableName: $tableName);
+			return $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
 			);
-			return false;
+			return null;
 		}
-
-		return isset($columns[strtolower($columnName)]);
-	}//end columnExists()
+	}//end columnsOrNull()
 
 	/**
 	 * The column set of a table (lowercased name => true), read once and then served from memory.

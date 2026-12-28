@@ -75,9 +75,9 @@ use OCA\OpenRegister\Service\Search\SearchGrammar;
 use OCA\OpenRegister\Service\Search\SearchTermParserInterface;
 use OCA\OpenRegister\Service\Search\SearchTermSqlCompilerInterface;
 use OCA\OpenRegister\Support\FilterParams;
-use OCA\OpenRegister\Support\NullFilter;
-use OCA\OpenRegister\Support\OrderParameter;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\NullFilter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IParameter;
@@ -100,7 +100,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
-class MagicSearchHandler {
+class MagicSearchHandler implements MagicFacetQueryInterface {
 	use MagicColumnNameTrait;
 	use PropertyReadTypeTrait;
 
@@ -174,11 +174,6 @@ class MagicSearchHandler {
 	 * @var string[]
 	 */
 	private const COMPARISON_OPERATORS = ['gte', 'lte', 'gt', 'lt', 'in', 'notIn', 'ne', 'isnull', LikeOperator::KEY, NullFilter::IN_OR_EMPTY];
-
-	/**
-	 * The SQL comparison of each archiefactiedatum range bound among the `tmlo.` filters.
-	 */
-	private const TMLO_ARCHIEFACTIE_RANGE = ['archiefactiedatum[from]' => '>=', 'archiefactiedatum[to]' => '<='];
 
 	/**
 	 * The expression-builder method of each comparison operator on a metadata column, in binding order.
@@ -462,19 +457,25 @@ class MagicSearchHandler {
 	/**
 	 * Constructor for MagicSearchHandler
 	 *
-	 * @param MagicSearchCore          $core     The connection, logger and value converters
-	 * @param MagicSearchAccess        $access   What limits the search to the rows the caller may see
-	 * @param MagicSearchColumns|null  $columns  Languages, metadata columns and the property search profile;
-	 *                                           none sorts and matches without them
-	 * @param MagicSearchSettings|null $settings Accent folding, stemmed text search and the probe cache;
-	 *                                           none folds wherever the database can and probes every request
+	 * @param MagicSearchCore                $core                 The connection, logger and value converters
+	 * @param MagicSearchAccess              $access               What limits the search to the rows the caller may see
+	 * @param MagicSearchColumns|null        $columns              Languages, metadata columns and the property search
+	 *                                                             profile; none sorts and matches without them
+	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
+	 *                                                             cache; none folds wherever the database can and
+	 *                                                             probes every request
+	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
+	 *                                                             reads, so both share one state; none creates them
+	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
+		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
+		$this->organisationBoundary = $organisationBoundary;
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -693,29 +694,45 @@ class MagicSearchHandler {
 	 * @return void
 	 */
 	private function selectAndOrderPage(IQueryBuilder $qb, TableQuery $read): void {
-		$query      = $read->query;
-		$sort       = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $read->tableSearch->table->schema);
-		$searchTerm = $this->searchTermOf(query: $query);
+		$sort = $this->sortRequestOf(read: $read);
 
 		// A count returned before this (countQueryBuilder()); this is a search.
 		$qb->select('t.*');
 
-		$sort->searchTerm = $searchTerm;
-		$sort->folding    = $this->foldingFor(query: $query, searchTerm: $searchTerm);
-
 		// Add relevance score column when fuzzy search is enabled.
 		// This allows us to return the similarity score as a percentage in @self.relevance.
-		if ($this->fuzzyEnabled(query: $query) === true && $searchTerm !== null) {
-			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($searchTerm), folding: $sort->folding);
+		if ($this->fuzzyEnabled(query: $read->query) === true && $sort->searchTerm !== null) {
+			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($sort->searchTerm), folding: $sort->folding);
 			$qb->addSelect($qb->createFunction('ROUND(' . $score . ' * 100)::integer AS _relevance'));
 		}
 
+		$sort->referenceOrder = $this->referenceOrderJoin(qb: $qb, read: $read);
+		$this->applyResultOrder(qb: $qb, sort: $sort);
+	}//end selectAndOrderPage()
+
+	/**
+	 * The sort request of a search: its `_order`, search term, folding, recent views, date-time columns and sort languages.
+	 *
+	 * The reference-order join is left to the caller, because it joins onto the query.
+	 *
+	 * @param TableQuery $read The search query and the table being searched.
+	 *
+	 * @return SortRequest The sort request, without its reference-order join.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function sortRequestOf(TableQuery $read): SortRequest {
+		$query = $read->query;
+		$sort  = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $read->tableSearch->table->schema);
+
+		$sort->searchTerm      = $this->searchTermOf(query: $query);
+		$sort->folding         = $this->foldingFor(query: $query, searchTerm: $sort->searchTerm);
 		$sort->recentViews     = ($query['_recentViews'] ?? null);
 		$sort->dateTimeColumns = $read->tableSearch->dateTimeColumns;
 		$sort->sortLanguages   = $this->sortLanguageChain(register: $read->tableSearch->table->register);
-		$sort->referenceOrder  = $this->referenceOrderJoin(qb: $qb, read: $read);
-		$this->applyResultOrder(qb: $qb, sort: $sort);
-	}//end selectAndOrderPage()
+
+		return $sort;
+	}//end sortRequestOf()
 
 	/**
 	 * The row offset of a search: `_offset`, or else the start of the 1-indexed `_page`
@@ -1158,31 +1175,49 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
 	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
-		$schema = $tableSearch->table->schema;
 		if ($objects === []) {
 			return;
 		}
 
-		$parent = $this->childCountParentOf(query: $query, schema: $schema);
+		$parent = $this->childCountParentOf(query: $query, schema: $tableSearch->table->schema);
 		if ($parent === null) {
 			return;
 		}
 
-		$counts = $this->childCountsOrNone(
-			count: fn (): array => $this->childCountsOf(
-				uuids: array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects))),
-				count: new ChildCountQuery(
-					filtered: $this->buildFilteredQuery(
-						query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
-						table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
-					),
-					parentColumn: $this->sanitizeColumnName(name: $parent)
-				)
-			),
-			tableName: $tableSearch->tableName
+		$column = $this->sanitizeColumnName(name: $parent);
+		$count  = fn (): array => $this->childCountsOf(
+			uuids: self::pageUuids(objects: $objects),
+			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $query, tableSearch: $tableSearch), parentColumn: $column)
 		);
-		self::setChildCounts(objects: $objects, counts: $counts);
+		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $tableSearch->tableName));
 	}//end applyChildCounts()
+
+	/**
+	 * The non-empty uuids of a page, in page order.
+	 *
+	 * @param array<int, ObjectEntity> $objects The page.
+	 *
+	 * @return array<int, string> The uuids.
+	 */
+	private static function pageUuids(array $objects): array {
+		return array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects)));
+	}//end pageUuids()
+
+	/**
+	 * The rows a grouped child count reads: the list's own access path, narrowed to the access context of the query.
+	 *
+	 * @param array<string, mixed> $query       The page's query.
+	 * @param TableSearch          $tableSearch The table read.
+	 *
+	 * @return IQueryBuilder The filtered query.
+	 */
+	private function childCountFiltered(array $query, TableSearch $tableSearch): IQueryBuilder {
+		$table = $tableSearch->table;
+		return $this->buildFilteredQuery(
+			query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
+		);
+	}//end childCountFiltered()
 
 	/**
 	 * Set each object's child count from the counts per uuid; nothing when the counts could not be read.
@@ -1309,10 +1344,11 @@ class MagicSearchHandler {
 	/**
 	 * The organisation boundary decisions this handler's reads take.
 	 *
-	 * MagicMapper and the aggregation runner ask it the same questions the
-	 * handler's own SQL is built from, so both read one decision.
+	 * The handler's own SQL is built from these decisions. MagicMapper
+	 * creates the rules and passes them in, so it reads the same decision
+	 * without going through this handler.
 	 *
-	 * @return OrganisationBoundaryRules The rules, created on first use.
+	 * @return OrganisationBoundaryRules The rules, given or created on first use.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -1381,7 +1417,10 @@ class MagicSearchHandler {
 	 *                              which is how the facet paths carry it.
 	 *
 	 * @return IQueryBuilder QueryBuilder with all filters applied.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function buildFilteredQuery(array $query, MagicReadTable $table): IQueryBuilder {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
@@ -1391,22 +1430,32 @@ class MagicSearchHandler {
 		$queryBuilder = $this->core->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
 
-		// The register falls back to the query's reserved `register` key, for
-		// the access-control filter and the related-row filter alike.
-		$run = new TableFilterRun(
-			qb: $queryBuilder,
-			query: $query,
-			table: new MagicReadTable(
-				schema: $schema,
-				registerId: ($table->registerId ?? $this->registerIdFromQuery(query: $query)),
-				tableName: $table->tableName
-			)
-		);
-
+		$run = new TableFilterRun(qb: $queryBuilder, query: $query, table: $this->withQueryRegister(table: $table, query: $query));
 		$this->applyAllFilters(run: $run, posture: $this->readPostureOf(query: $query, schema: $schema));
 
 		return $queryBuilder;
 	}//end buildFilteredQuery()
+
+	/**
+	 * The table with its register filled in from the query when it has none.
+	 *
+	 * The register falls back to the query's reserved `register` key, for the
+	 * access-control filter and the related-row filter alike.
+	 *
+	 * @param MagicReadTable $table The table to query, possibly without a register.
+	 * @param array          $query The search parameters.
+	 *
+	 * @return MagicReadTable The same table, with the query's register when it had none.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function withQueryRegister(MagicReadTable $table, array $query): MagicReadTable {
+		return new MagicReadTable(
+			schema: $table->schema,
+			registerId: ($table->registerId ?? $this->registerIdFromQuery(query: $query)),
+			tableName: $table->tableName
+		);
+	}//end withQueryRegister()
 
 	/**
 	 * Refuse a query that filters or sorts on a value the caller may not read in the clear.
@@ -1691,6 +1740,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
@@ -1778,6 +1828,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
+	#[\Override]
 	public function refuseRelatedRowFilters(array $query): void {
 		foreach (['_related', '_referenced', ReferenceFilterParser::KEY, ArrayElementFilter::KEY, RegistryLens::KEY] as $key) {
 			if (array_key_exists($key, $query) === true) {
@@ -1887,30 +1938,22 @@ class MagicSearchHandler {
 	 * @return void
 	 */
 	private function applyContentFilters(TableFilterRun $run): void {
-		$qb     = $run->qb;
-		$query  = $run->query;
-		// Extract and clean filters from the query.
-		$metadataFilters = $query['@self'] ?? [];
-		$objectFilters = array_filter(
-			$query,
-			fn ($key): bool => $this->isObjectFieldFilterKey(key: $key),
-			ARRAY_FILTER_USE_KEY
-		);
-		$ids = $query['_ids'] ?? null;
-
 		// Apply metadata filters.
+		$metadataFilters = $run->query['@self'] ?? [];
 		if (empty($metadataFilters) === false) {
-			$this->applyMetadataFilters(qb: $qb, filters: $metadataFilters);
+			$this->applyMetadataFilters(qb: $run->qb, filters: $metadataFilters);
 		}
 
 		// Apply object field filters (schema-specific columns).
+		$objectFilters = $this->objectFieldFilters(query: $run->query);
 		if (empty($objectFilters) === false) {
 			$this->applyObjectFilters(run: $run, filters: $objectFilters);
 		}
 
 		// Apply ID filtering if provided.
+		$ids = $run->query['_ids'] ?? null;
 		if ($ids !== null && empty($ids) === false) {
-			$this->applyIdFilters(qb: $qb, ids: $ids);
+			$this->applyIdFilters(qb: $run->qb, ids: $ids);
 		}
 
 		// The `_where` condition tree: one parenthesised expression, after the
@@ -1918,6 +1961,21 @@ class MagicSearchHandler {
 		// outside it and cannot be widened by an OR.
 		$this->applyConditionGroup(run: $run);
 	}//end applyContentFilters()
+
+	/**
+	 * The query keys that filter on an object field, without the reserved context params.
+	 *
+	 * @param array<string, mixed> $query The request query.
+	 *
+	 * @return array<string, mixed> The object-field filters.
+	 */
+	private function objectFieldFilters(array $query): array {
+		return array_filter(
+			$query,
+			fn ($key): bool => $this->isObjectFieldFilterKey(key: $key),
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end objectFieldFilters()
 
 	/**
 	 * Apply the personal lenses, full-text search and relation filters.
@@ -2040,13 +2098,9 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function buildWhereClause(WhereClauseRequest $request): array {
-		$schema = $request->table->schema;
-		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
-		$query = (new IdentifierFilterLift())->lift(query: $request->query, properties: $schema->getProperties());
-		$this->refuseRelatedRowFilters(query: $query);
-		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
-		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+		$query = $this->admittedWhereQuery(request: $request);
 
 		// Get connection for value quoting through QueryBuilder.
 		$qb = $this->core->db->getQueryBuilder();
@@ -2055,6 +2109,39 @@ class MagicSearchHandler {
 		$isPostgres = $this->isPostgresPlatform();
 		$run = new ConditionSqlRun(query: $query, table: $request->table, connection: $connection, isPostgres: $isPostgres);
 
+		return $this->whereConditionsSql(run: $run, existingColumns: $request->existingColumns);
+	}//end buildWhereClause()
+
+	/**
+	 * The request query with plain identifier filters lifted, after the refusals a UNION arm applies.
+	 *
+	 * @param WhereClauseRequest $request The request query, the table and its known columns.
+	 *
+	 * @return array<string, mixed> The query to build conditions from.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the query carries `_related` or `_referenced`.
+	 */
+	private function admittedWhereQuery(WhereClauseRequest $request): array {
+		$schema = $request->table->schema;
+		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
+		$query = (new IdentifierFilterLift())->lift(query: $request->query, properties: $schema->getProperties());
+		$this->refuseRelatedRowFilters(query: $query);
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+		return $query;
+	}//end admittedWhereQuery()
+
+	/**
+	 * Every WHERE condition of one UNION arm, in the order buildWhereClause() documents.
+	 *
+	 * @param ConditionSqlRun         $run             The query, the table, the connection and the platform.
+	 * @param array<int, string>|null $existingColumns The columns the table has; null when unknown.
+	 *
+	 * @return string[] The SQL conditions.
+	 *
+	 * @throws UnknownMetadataFieldException When a `@self` key names no metadata column.
+	 */
+	private function whereConditionsSql(ConditionSqlRun $run, ?array $existingColumns): array {
 		$conditions = array_merge(
 			$this->lifecycleConditionsSql(run: $run),
 			$this->boundaryConditionsSql(run: $run)
@@ -2066,25 +2153,22 @@ class MagicSearchHandler {
 		// metadata filter was silently DROPPED on the UNION path. A dropped
 		// filter returns too MANY rows, which is the dangerous direction — the
 		// single-table path returned too few for the same query.
-		$metadataConditions = $this->buildMetadataFilterConditionsSql(run: $run);
-		$conditions = array_merge($conditions, $metadataConditions);
+		$conditions = array_merge($conditions, $this->buildMetadataFilterConditionsSql(run: $run));
 
 		// `_ids`, as applyIdFilters() applies it on the QueryBuilder path. It
 		// was missing here, so a cross-table `_recent=true` search (the lens
 		// arrives as `_ids`) returned every row of every arm.
-		$idCondition = $this->idConditionSql(query: $query, connection: $connection);
-		if ($idCondition !== null) {
-			$conditions[] = $idCondition;
-		}
+		// 4. Full-text search filter with optional fuzzy matching. Either may be absent.
+		$optional = array_filter(
+			[
+				$this->idConditionSql(query: $run->query, connection: $run->connection),
+				$this->fullTextConditionSql(run: $run, existingColumns: $existingColumns),
+			],
+			static fn (?string $condition): bool => $condition !== null
+		);
 
-		// 4. Full-text search filter with optional fuzzy matching.
-		$searchCondition = $this->fullTextConditionSql(run: $run, existingColumns: $request->existingColumns);
-		if ($searchCondition !== null) {
-			$conditions[] = $searchCondition;
-		}
-
-		return array_merge($conditions, $this->fieldConditionsSql(run: $run));
-	}//end buildWhereClause()
+		return array_merge($conditions, array_values($optional), $this->fieldConditionsSql(run: $run));
+	}//end whereConditionsSql()
 
 	/**
 	 * The full-text `_search` condition of one UNION arm, with optional fuzzy matching; null without a search term.
@@ -2122,7 +2206,7 @@ class MagicSearchHandler {
 			// 5. Object field filters (non-reserved, non-metadata).
 			$this->buildObjectFilterConditionsSql(run: $run),
 			// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
-			$this->buildTmloFilterConditionsSql(query: $run->query, connection: $run->connection, isPostgres: $run->isPostgres),
+			(new TmloFilterSql(connection: $run->connection, isPostgres: $run->isPostgres))->conditions(query: $run->query),
 			// 7. Dotted relation-field filters (`_relations.<field>` => <id>).
 			$this->buildRelationFilterConditionsSql(query: $run->query, connection: $run->connection)
 		);
@@ -3628,19 +3712,31 @@ class MagicSearchHandler {
 		// Simple equality filter. Cast numeric columns to text when filtered
 		// by a non-numeric (e.g. UUID) value so PostgreSQL does not abort the
 		// whole UNION query with SQLSTATE[22P02].
+		return [$this->equalitySql(field: $field, value: $value)];
+	}//end typedFieldConditionsSql()
+
+	/**
+	 * The equality condition of a scalar field value; a translatable string also matches its translations.
+	 *
+	 * @param RawObjectFieldFilter $field The field being filtered.
+	 * @param mixed                $value The filter value.
+	 *
+	 * @return string The condition
+	 */
+	private function equalitySql(RawObjectFieldFilter $field, mixed $value): string {
 		$colRef   = $this->rawColumnRef(field: $field, value: $value);
 		$equality = "{$colRef} = ".$field->quote(value: $value);
-		if ($field->translatable === true && is_string($value) === true) {
-			$match = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
-			$equality = $match->conditionSql(
-				column: $field->quotedCol,
-				equalitySql: $equality,
-				patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
-			);
+		if ($field->translatable !== true || is_string($value) === false) {
+			return $equality;
 		}
 
-		return [$equality];
-	}//end typedFieldConditionsSql()
+		$match = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
+		return $match->conditionSql(
+			column: $field->quotedCol,
+			equalitySql: $equality,
+			patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
+		);
+	}//end equalitySql()
 
 	/**
 	 * The JSON containment condition of a raw-path array-type (JSONB) field
@@ -3854,30 +3950,52 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$columnName = $column->name;
-		$connection = $column->connection;
-		// Normalize value to array.
-		$values = [$value];
-		if (is_array($value) === true) {
-			$values = $value;
+		$values = self::filterValues(value: $value);
+
+		// Single value (or empty): the JSON array contains this value.
+		if (count($values) <= 1) {
+			$json = self::quotedJsonArray(column: $column, value: ($values[0] ?? ''));
+			return $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
-		if (empty($values) === true || count($values) === 1) {
-			// Single value (or empty): check if JSON array contains this value.
-			$singleValue = $values[0] ?? '';
-			$jsonValue = $connection->quote(json_encode([$singleValue]));
-			return $this->arrayContainsSql(column: $columnName, json: $jsonValue, isPostgres: $isPostgres);
-		}
-
-		// Multiple values: check if JSON array contains ANY of the values (OR logic).
+		// Multiple values: the JSON array contains ANY of them (OR logic).
 		$orParts = [];
-		foreach ($values as $v) {
-			$jsonValue = $connection->quote(json_encode([$v]));
-			$orParts[] = $this->arrayContainsSql(column: $columnName, json: $jsonValue, isPostgres: $isPostgres);
+		foreach ($values as $one) {
+			$json      = self::quotedJsonArray(column: $column, value: $one);
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
 		return '(' . implode(' OR ', $orParts) . ')';
 	}//end buildArrayPropertyConditionSql()
+
+	/**
+	 * A filter value as a list of values: an array as it is, anything else as its only value.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return array The values.
+	 */
+	private static function filterValues(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end filterValues()
+
+	/**
+	 * One value as a quoted JSON array, the operand of a containment check.
+	 *
+	 * @param QuotedSqlColumn $column The JSON column and the connection that quotes values.
+	 * @param mixed           $value  The value the array must contain.
+	 *
+	 * @return string The quoted JSON literal.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function quotedJsonArray(QuotedSqlColumn $column, mixed $value): string {
+		return $column->connection->quote(json_encode([$value]));
+	}//end quotedJsonArray()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path
@@ -4203,117 +4321,6 @@ class MagicSearchHandler {
 
 		return [$column . ' ' . $predicate];
 	}//end metadataNullConditionsSql()
-
-	/**
-	 * Build SQL conditions for TMLO metadata JSON field filters.
-	 *
-	 * Supports dot-notation filters like:
-	 * - tmlo.archiefstatus=semi_statisch (exact match on JSON sub-field)
-	 * - tmlo.archiefnominatie=vernietigen (exact match)
-	 * - tmlo.archiefactiedatum[from]=2025-01-01 (range filter)
-	 * - tmlo.archiefactiedatum[to]=2025-12-31 (range filter)
-	 * - tmlo.vernietigingsCategorie=cat1 (exact match)
-	 *
-	 * Reads the sub-field with PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
-	 *
-	 * @param array  $query      The full query array
-	 * @param object $connection Database connection for value quoting
-	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string[] Array of SQL conditions
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function buildTmloFilterConditionsSql(array $query, object $connection, bool $isPostgres): array {
-		$conditions = [];
-		$range      = [];
-		foreach ($this->tmloSubFilters(query: $query) as [$subField, $value]) {
-			// Handle date range filters for archiefactiedatum.
-			if (isset(self::TMLO_ARCHIEFACTIE_RANGE[$subField]) === true) {
-				$range[self::TMLO_ARCHIEFACTIE_RANGE[$subField]] = $value;
-				continue;
-			}
-
-			$conditions[] = $this->tmloExactConditionSql(subField: (string) $subField, value: $value, connection: $connection, isPostgres: $isPostgres);
-		}
-
-		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection, isPostgres: $isPostgres));
-	}//end buildTmloFilterConditionsSql()
-
-	/**
-	 * The exact match condition on a TMLO JSON sub-field.
-	 *
-	 * @param string $subField   The TMLO sub-field.
-	 * @param mixed  $value      The value to match.
-	 * @param object $connection The database connection, for quoting.
-	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string The condition.
-	 */
-	private function tmloExactConditionSql(string $subField, mixed $value, object $connection, bool $isPostgres): string {
-		$quotedValue = $connection->quote((string)$value);
-
-		return $this->tmloSubFieldSql(subField: $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
-	}//end tmloExactConditionSql()
-
-	/**
-	 * The `tmlo.` filters of a query, as sub-field and value pairs in query order
-	 *
-	 * @param array<string, mixed> $query The search query.
-	 *
-	 * @return list<array{0: string, 1: mixed}> The sub-field (the key without `tmlo.`) and its value
-	 */
-	private function tmloSubFilters(array $query): array {
-		$subFilters = [];
-		foreach ($query as $key => $value) {
-			if (str_starts_with($key, 'tmlo.') === true) {
-				$subFilters[] = [substr($key, 5), $value];
-			}
-		}
-
-		return $subFilters;
-	}//end tmloSubFilters()
-
-	/**
-	 * The archiefactiedatum range conditions, lower bound first
-	 *
-	 * @param array<string, mixed> $range      The bound per SQL comparison operator.
-	 * @param object               $connection Database connection for value quoting.
-	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string[] The conditions
-	 */
-	private function tmloRangeConditionsSql(array $range, object $connection, bool $isPostgres): array {
-		$conditions = [];
-		$column     = $this->tmloSubFieldSql(subField: 'archiefactiedatum', connection: $connection, isPostgres: $isPostgres);
-		foreach (['>=', '<='] as $sqlOperator) {
-			if (($range[$sqlOperator] ?? null) !== null) {
-				$conditions[] = "{$column} {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
-			}
-		}
-
-		return $conditions;
-	}//end tmloRangeConditionsSql()
-
-	/**
-	 * One `_tmlo` sub-field as SQL text: PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
-	 *
-	 * @param string $subField   The sub-field name.
-	 * @param object $connection Database connection for value quoting.
-	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function tmloSubFieldSql(string $subField, object $connection, bool $isPostgres): string {
-		if ($isPostgres === true) {
-			return '_tmlo::jsonb ->> ' . $connection->quote($subField);
-		}
-
-		$path = '$."' . str_replace(['\\', '"'], ['\\\\', '\\"'], $subField) . '"';
-		return 'JSON_UNQUOTE(JSON_EXTRACT(_tmlo, ' . $connection->quote($path) . '))';
-	}//end tmloSubFieldSql()
 
 	/**
 	 * Get the list of reserved query parameter names
@@ -4664,8 +4671,7 @@ class MagicSearchHandler {
 	 * @return void
 	 */
 	private function applyOrganisationBoundaryWhenDue(TableFilterRun $run, ReadPosture $posture): void {
-		$table  = $run->table;
-		$schema = $table->schema;
+		$schema = $run->table->schema;
 
 		// Whether the organisation boundary applies is decided in ONE place
 		// (multitenancyApplies), because the string-SQL path renders the same
@@ -4686,15 +4692,31 @@ class MagicSearchHandler {
 			// owns. A pair that cannot be resolved widens by nothing.
 			$this->applyOrganisationBoundary(
 				qb: $run->qb,
-				boundary: new OrganisationBoundary(
-					registerId: $table->registerId,
-					schemaId: $schema->getId(),
-					withOrgless: $this->organisationlessRowsAdmitted(schema: $schema, posture: $posture),
-					crossBranch: $this->crossOrganisationBranch(run: $run, posture: $posture)
-				)
+				boundary: $this->tableOrganisationBoundary(run: $run, posture: $posture)
 			);
 		}
 	}//end applyOrganisationBoundaryWhenDue()
+
+	/**
+	 * The organisation boundary of this table: its register and schema, whether organisation-less
+	 * rows are admitted and the cross-organisation branch of the read.
+	 *
+	 * @param TableFilterRun $run     The filter pass: query builder, request query and table.
+	 * @param ReadPosture    $posture The read posture.
+	 *
+	 * @return OrganisationBoundary The boundary to apply.
+	 */
+	private function tableOrganisationBoundary(TableFilterRun $run, ReadPosture $posture): OrganisationBoundary {
+		$table  = $run->table;
+		$schema = $table->schema;
+
+		return new OrganisationBoundary(
+			registerId: $table->registerId,
+			schemaId: $schema->getId(),
+			withOrgless: $this->organisationlessRowsAdmitted(schema: $schema, posture: $posture),
+			crossBranch: $this->crossOrganisationBranch(run: $run, posture: $posture)
+		);
+	}//end tableOrganisationBoundary()
 
 	/**
 	 * Check if fuzzy search should be enabled based on the _fuzzy parameter
@@ -5281,6 +5303,20 @@ class MagicSearchHandler {
 			return [$this->jsonObjectCondition(field: $field, value: $value)];
 		}
 
+		return $this->comparableFieldPredicates(field: $field, value: $value);
+	}//end typedFieldPredicates()
+
+	/**
+	 * The predicates of a field that is not JSON: one value, a list of values or operators.
+	 *
+	 * @param ObjectFieldFilter $field The field being filtered
+	 * @param mixed             $value The filter value, without `like`
+	 *
+	 * @return list<string|\Stringable> The field's predicates.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function comparableFieldPredicates(ObjectFieldFilter $field, mixed $value): array {
 		// A PHP boolean compares in its string form (boolean-filter-values).
 		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
@@ -5292,7 +5328,7 @@ class MagicSearchHandler {
 		}
 
 		return $this->objectOperatorPredicates(field: $field, value: $value);
-	}//end typedFieldPredicates()
+	}//end comparableFieldPredicates()
 
 	/**
 	 * The equality of a field and one value; on a translatable property also a stored language map holding it.
@@ -6339,22 +6375,37 @@ class MagicSearchHandler {
 	private function applySubstringSearch(SearchTermRun $run): void {
 		$qb = $run->qb();
 		$searchConditions = $qb->expr()->orX();
-
-		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
-		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
-		$searchTermParam = $qb->createNamedParameter($run->term());
-		$predicates      = array_merge(
-			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
-			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
-			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
-			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
-		);
-		foreach ($predicates as $predicate) {
+		foreach ($this->substringSearchPredicates(run: $run) as $predicate) {
 			$searchConditions->add($predicate);
 		}
 
 		$qb->andWhere($searchConditions);
 	}//end applySubstringSearch()
+
+	/**
+	 * The predicates of an operator-free term: substring on the text properties and the metadata,
+	 * similarity on the name when fuzzy matching is asked, and the stemmed match.
+	 *
+	 * @param SearchTermRun $run The search: filter pass and leaf scope.
+	 *
+	 * @return array The predicates, any of which admits a row.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function substringSearchPredicates(SearchTermRun $run): array {
+		$qb = $run->qb();
+
+		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
+		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
+		$searchTermParam = $qb->createNamedParameter($run->term());
+
+		return array_merge(
+			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
+			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
+			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
+			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
+		);
+	}//end substringSearchPredicates()
 
 	/**
 	 * The substring predicates on the schema's text properties
@@ -6689,20 +6740,35 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		$qb         = $run->qb();
-		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query    = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$metadata = $run->qb()->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query);
+		return [$metadata, ...$this->stemmedPropertyPredicates(run: $run, query: $query)];
+	}//end stemmedSearchPredicates()
+
+	/**
+	 * The stemmed match of each substring-searchable property of the run's schema.
+	 *
+	 * @param SearchTermRun $run   The search: filter pass and leaf scope, whose scope stems.
+	 * @param string        $query The stemmed query of the term.
+	 *
+	 * @return list<string|\Stringable> One predicate per searchable property.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function stemmedPropertyPredicates(SearchTermRun $run, string $query): array {
+		$config     = (string)$run->scope->stemming;
+		$predicates = [];
 		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$predicates[] = $run->qb()->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;
-	}//end stemmedSearchPredicates()
+	}//end stemmedPropertyPredicates()
 
 	/**
 	 * Build the SQL for one literal term on the QueryBuilder path.

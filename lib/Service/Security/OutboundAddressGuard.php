@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Security;
 
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+
 /**
  * Resolves a host to every address it reaches and classifies those addresses.
  *
@@ -31,7 +33,7 @@ namespace OCA\OpenRegister\Service\Security;
  *
  * @spec exclude address classification shared by the outbound URL checks.
  */
-class OutboundAddressGuard {
+class OutboundAddressGuard implements OutboundAddressesInterface {
 	/**
 	 * The first 12 bytes of the IPv6 forms whose last 4 bytes are an IPv4 address.
 	 *
@@ -87,6 +89,7 @@ class OutboundAddressGuard {
 	 *
 	 * @spec exclude address classification shared by the outbound URL checks.
 	 */
+	#[\Override]
 	public function addressesOf(string $host): array {
 		$lookupHost = trim(string: strtolower(string: $host), characters: '[]');
 		if (filter_var(value: $lookupHost, filter: FILTER_VALIDATE_IP) !== false) {
@@ -106,6 +109,7 @@ class OutboundAddressGuard {
 	 *
 	 * @spec exclude address classification shared by the outbound URL checks.
 	 */
+	#[\Override]
 	public function isInternal(string $ipAddress): bool {
 		$address = $this->normalise(ipAddress: $ipAddress);
 		$isPublic = filter_var(

@@ -135,14 +135,11 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 		}
 
 		$now = new DateTime();
-		if ($binding->getCreated() === null) {
-			$binding->setCreated($now);
-		}
+		$binding->setCreated($binding->getCreated() ?? $now);
 
 		$binding->setUpdated($now);
 
 		return $this->insert(entity: $binding);
-
 	}//end createFromArray()
 
 	/**

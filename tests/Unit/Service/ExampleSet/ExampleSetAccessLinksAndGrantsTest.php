@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
@@ -43,6 +45,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -170,6 +173,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkServiceInterface::class    => $linkService,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $mapper, links: $linkService),
 			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->mintGuard(), links: $linkService),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
@@ -917,8 +921,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
 				sharing: $sharing,
 				grants: $this->createMock(ObjectGrantResolverInterface::class),
-				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
-				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+				rights: new GrantRightsServices(definitionRights: $this->createMock(DefinitionWriteRightsInterface::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 			),
 			tokens: $this->createMock(TokenGrantValidator::class),
 			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)

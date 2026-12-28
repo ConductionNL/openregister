@@ -73,38 +73,41 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
 
 		foreach (self::ENTITY_TABLES as $tableName) {
-			if ($schema->hasTable($tableName) === false) {
-				continue;
+			if ($schema->hasTable($tableName) === true) {
+				$this->addLinkedColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output);
 			}
-
-			$table = $schema->getTable($tableName);
-
-			foreach (self::LINKED_COLUMNS as $columnName) {
-				if ($table->hasColumn($columnName) === true) {
-					continue;
-				}
-
-				$table->addColumn(
-					name: $columnName,
-					typeName: Types::JSON,
-					options: [
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-				$changed = true;
-
-				$output->info("Added column $columnName to $tableName");
-			}
-		}//end foreach
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each linked entity type column the table lacks, writing a line for each.
+	 *
+	 * @param mixed   $table     The entity table.
+	 * @param string  $tableName Its name, for the line.
+	 * @param IOutput $output    Migration output.
+	 *
+	 * @return void
+	 */
+	private function addLinkedColumns(mixed $table, string $tableName, IOutput $output): void {
+		foreach (self::LINKED_COLUMNS as $columnName) {
+			if ($table->hasColumn($columnName) === true) {
+				continue;
+			}
+
+			$table->addColumn(
+				name: $columnName,
+				typeName: Types::JSON,
+				options: [
+					'notnull' => false,
+					'default' => null,
+				]
+			);
+
+			$output->info("Added column $columnName to $tableName");
+		}
+	}//end addLinkedColumns()
 }//end class

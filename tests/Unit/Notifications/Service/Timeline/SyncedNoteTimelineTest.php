@@ -29,6 +29,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * A note a flow wrote is on its object's timeline under the note's own author and time.
@@ -79,7 +81,9 @@ final class SyncedNoteTimelineTest extends TestCase {
 		return new TimelineEntryService(
 			new TimelineEntryRecords(entryMapper: $mapper, kinds: $this->createMock(TimelineKindService::class), languages: new LanguageDetector()),
 			$visibility,
-			$session,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $session, groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

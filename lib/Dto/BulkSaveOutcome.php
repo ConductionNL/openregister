@@ -206,19 +206,30 @@ class BulkSaveOutcome implements BulkSaveOutcomeInterface {
 			$row = [];
 		}
 
-		$index = null;
-		if (isset($entry['index']) === true && is_numeric($entry['index']) === true) {
-			$index = (int)$entry['index'];
-		}
-
 		return [
-			'index' => $index,
+			'index' => self::rowIndex(entry: $entry),
 			'uuid' => self::extractRowUuid(row: $row),
 			'error' => (string)($entry['error'] ?? 'Object was rejected without a recorded reason'),
 			'type' => (string)($entry['type'] ?? 'BulkSaveRejection'),
 		];
 
 	}//end rejection()
+
+	/**
+	 * The position of a rejected row in the batch, or null when the entry names none.
+	 *
+	 * @param array $entry One `invalid[]` entry.
+	 *
+	 * @return int|null The row's index.
+	 */
+	private static function rowIndex(array $entry): ?int {
+		if (isset($entry['index']) === true && is_numeric($entry['index']) === true) {
+			return (int)$entry['index'];
+		}
+
+		return null;
+
+	}//end rowIndex()
 
 	/**
 	 * Summarise a streaming batch status, given the rows asked for and accounted for.

@@ -297,7 +297,7 @@ class OwnSettingsChangeRecorder {
 		$flat = [];
 		foreach ($data as $field => $value) {
 			$path = $prefix . '.' . $field;
-			if (is_array($value) === true && $value !== [] && array_is_list($value) === false) {
+			if (self::isNestedMap(value: $value) === true) {
 				$flat = array_merge($flat, $this->flatten(prefix: $path, data: $value));
 				continue;
 			}
@@ -307,4 +307,17 @@ class OwnSettingsChangeRecorder {
 
 		return $flat;
 	}//end flatten()
+
+	/**
+	 * Whether a value is a non-empty map that flattening descends into.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $value
+	 */
+	private static function isNestedMap(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
+	}//end isNestedMap()
 }//end class

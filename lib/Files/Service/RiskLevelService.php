@@ -207,11 +207,7 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'[RiskLevelService] Failed to save risk level metadata',
-				[
-					'fileId' => $fileId,
-					'riskLevel' => $riskLevel,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'riskLevel' => $riskLevel, 'error' => $e->getMessage()]
 			);
 		}
 
@@ -238,10 +234,7 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'[RiskLevelService] Could not read risk level metadata',
-				[
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 		}
 
