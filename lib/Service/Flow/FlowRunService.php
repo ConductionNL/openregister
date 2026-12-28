@@ -369,6 +369,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$guard = $this->guardFor(run: $pass->run, flow: $pass->flow);
 		$context = $this->nodeContextFor(run: $pass->run, guard: $guard);
 		$context['resuming'] = $resuming;
+		(new FlowRunEvents())->seed(context: $context, flow: $pass->flow);
 
 		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
 	}//end contextualStart()
@@ -1499,6 +1500,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->nodeContextFor(run: $run, guard: $guard);
+		(new FlowRunEvents())->seed(context: $context, flow: $pinned->flow);
 		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
 		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));

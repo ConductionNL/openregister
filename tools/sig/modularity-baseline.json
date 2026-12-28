@@ -807,6 +807,7 @@
   "lib/Kernel/Contracts/ObjectUpdateRightsInterface.php",
   "lib/Kernel/Contracts/ObjectVectorizerInterface.php",
   "lib/Kernel/Contracts/ObjectWriteValidatorInterface.php",
+  "lib/Kernel/Contracts/Objects/QuietWrites.php",
   "lib/Kernel/Contracts/OperatorActionAuditInterface.php",
   "lib/Kernel/Contracts/OrganisationInterface.php",
   "lib/Kernel/Contracts/OrganisationObjectCountInterface.php",
@@ -1327,7 +1328,7 @@
   "Core": 16904,
   "Files": 264,
   "Integrations": 2006,
-  "Kernel": 14224,
+  "Kernel": 14253,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
@@ -1540,6 +1541,8 @@
   "lib/Event/PersonLinkUpdatedEvent.php",
   "lib/Event/PersonLinkedEvent.php",
   "lib/Event/PersonUnlinkedEvent.php",
+  "lib/Event/QuietAwareEvent.php",
+  "lib/Event/QuietEventTrait.php",
   "lib/Event/RegisterCreatedEvent.php",
   "lib/Event/RegisterDeletedEvent.php",
   "lib/Event/RegisterUpdatedEvent.php",
@@ -1832,6 +1835,7 @@
   "lib/Kernel/Contracts/Objects/ObjectValidationInterface.php",
   "lib/Kernel/Contracts/Objects/ObjectWriteOperationsInterface.php",
   "lib/Kernel/Contracts/Objects/ObjectWriterInterface.php",
+  "lib/Kernel/Contracts/Objects/QuietWrites.php",
   "lib/Kernel/Contracts/OperatorActionAuditInterface.php",
   "lib/Kernel/Contracts/OrganisationInterface.php",
   "lib/Kernel/Contracts/OrganisationObjectCountInterface.php",
@@ -2137,7 +2141,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17069,
- "total_loc": 607141,
+ "kernel_loc": 17117,
+ "total_loc": 607287,
  "violation_degree": 0.0018
 }
