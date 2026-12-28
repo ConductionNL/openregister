@@ -1289,3 +1289,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T11:28:18Z bb-4 end ConductionNL/stackiq#3245 merged main, tests green, handed back for re-review; approved planninq#1880
 - 2026-12-28T11:28:18Z bb-4 run-end 25m reason:other: review queue emptied by sibling claims, no ready story picked stories:ConductionNL/stackiq#3245,ConductionNL/planninq#1880
 2026-12-28T11:32:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:44:55Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
