@@ -268,6 +268,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -844,6 +845,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -879,6 +881,7 @@
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
+  "lib/Kernel/Contracts/Search/ObjectAuditChainInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
@@ -982,7 +985,7 @@
   "lib/Lifecycle/LifecycleGuardInterface.php",
   "lib/Lifecycle/LifecycleInputsInterface.php",
   "lib/Listener/CoreListenerRegistrar.php",
-  "lib/Listener/ListenerRegistrar.php",
+  "lib/Listener/ListenerBootstrap.php",
   "lib/Listener/NotificationsAnnotationInstallListener.php",
   "lib/Listener/NotifyPushBatchInterface.php",
   "lib/Listener/PresencePushInterface.php",
@@ -1321,14 +1324,14 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16915,
+  "Core": 16916,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14163,
+  "Kernel": 14217,
   "Notifications": 578,
   "Platform": 0,
-  "Processes": 615,
-  "Search": 346
+  "Processes": 364,
+  "Search": 353
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1543,6 +1546,7 @@
   "lib/Event/SchemaCreatedEvent.php",
   "lib/Event/SchemaDeletedEvent.php",
   "lib/Event/SchemaUpdatedEvent.php",
+  "lib/Event/SoftDeleteAnnouncements.php",
   "lib/Event/SourceCreatedEvent.php",
   "lib/Event/SourceDeletedEvent.php",
   "lib/Event/SourceUpdatedEvent.php",
@@ -1853,6 +1857,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -2131,7 +2136,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17008,
- "total_loc": 604441,
+ "kernel_loc": 17062,
+ "total_loc": 607125,
  "violation_degree": 0.0018
 }
