@@ -48,54 +48,13 @@ namespace OCA\OpenRegister\Service\Archival;
 final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorInterface {
 
 	/**
-	 * Allowed keys directly under `x-openregister-archival`.
+	 * The allowed annotation and retention keys and the annotation-level finding
+	 * messages, read once from archival-annotation-rules.json beside this class;
+	 * the file says why each annotation key is allowed.
 	 *
-	 * `retention` is the disposal decision. `aggregationLevel`,
-	 * `useRestriction` and `temporalCoverage` are the archival facts MDTO asks
-	 * for that nothing in openregister used to write, so an export could only
-	 * ever omit them; see the archival-conformance A3 finding. `category`,
-	 * `categoryProperty` and `action` are read by ArchivalDeclarationReader and
-	 * ClassificationOverride, so calling them unknown was a false warning on
-	 * every import of a schema that declares them. `parties` names the
-	 * properties that keep a record's parties, for MDTO `betrokkene`, and
-	 * `containment` the relation through which a record contains others, for
-	 * `bevatOnderdeel` and `isOnderdeelVan` (archival-conformance D1).
-	 *
-	 * @var array<int, string>
+	 * @var array<string, array<int|string, string>>|null
 	 */
-	private const ALLOWED_ANNOTATION_KEYS = [
-		'retention',
-		'aggregationLevel',
-		'useRestriction',
-		'temporalCoverage',
-		'category',
-		'categoryProperty',
-		'action',
-		'parties',
-		'containment',
-	];
-
-	/**
-	 * Allowed top-level keys under `retention`.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ALLOWED_RETENTION_KEYS = ['default', 'rules', 'dateProperty', 'countFrom'];
-
-	/**
-	 * Messages of the annotation-level findings, by code.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ANNOTATION_MESSAGES = [
-		'archival-not-object' => 'x-openregister-archival must be an object.',
-		'archival-retention-missing' => 'x-openregister-archival.retention is required and must be an object.',
-		'archival-retention-default-missing' => 'x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. "P30D").',
-		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object '
-			.'(a non-empty string).',
-		'archival-retention-count-from-unknown' => 'x-openregister-archival.retention.countFrom must be one of: created, monthEnd, quarterEnd, yearEnd.',
-		'archival-rules-not-array' => 'x-openregister-archival.retention.rules must be an array of rule objects.',
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * Severity marking a finding that SHALL NOT refuse the schema.
@@ -274,13 +233,13 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 */
 	private function unknownRetentionKeys(array $retention): array {
 		$errors = [];
-		foreach ($this->unknownKeys(block: $retention, allowed: self::ALLOWED_RETENTION_KEYS) as $key) {
+		foreach ($this->unknownKeys(block: $retention, allowed: self::tables(name: 'retentionKeys')) as $key) {
 			$errors[] = [
 				'code' => 'archival-retention-unknown-key',
 				'message' => sprintf(
 					'x-openregister-archival.retention contains unknown key "%s". Allowed: %s.',
 					$key,
-					implode(', ', self::ALLOWED_RETENTION_KEYS)
+					implode(', ', self::tables(name: 'retentionKeys'))
 				),
 			];
 		}
@@ -368,14 +327,14 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	/**
 	 * An annotation-level finding whose message names nothing but the path.
 	 *
-	 * @param string $code A key of ANNOTATION_MESSAGES.
+	 * @param string $code A key of the messages in archival-annotation-rules.json.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function annotationFinding(string $code): array {
 		return [
 			'code' => $code,
-			'message' => self::ANNOTATION_MESSAGES[$code],
+			'message' => self::tables(name: 'messages')[$code],
 		];
 	}//end annotationFinding()
 
@@ -433,18 +392,36 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 */
 	private function unknownTopLevelKeys(array $annotation): array {
 		$warnings = [];
-		foreach ($this->unknownKeys(block: $annotation, allowed: self::ALLOWED_ANNOTATION_KEYS) as $key) {
+		foreach ($this->unknownKeys(block: $annotation, allowed: self::tables(name: 'annotationKeys')) as $key) {
 			$warnings[] = [
 				'code' => 'archival-unknown-key',
 				'severity' => self::SEVERITY_WARNING,
 				'message' => sprintf(
 					'x-openregister-archival contains unknown key "%s". Allowed: %s.',
 					$key,
-					implode(', ', self::ALLOWED_ANNOTATION_KEYS)
+					implode(', ', self::tables(name: 'annotationKeys'))
 				),
 			];
 		}
 
 		return $warnings;
 	}//end unknownTopLevelKeys()
+
+	/**
+	 * One of the validator's tables.
+	 *
+	 * @param string $name The table: annotationKeys, retentionKeys or messages.
+	 *
+	 * @return array<int|string, string> The table.
+	 *
+	 * @spec exclude reader of the tables moved out of this class, no capability of its own
+	 */
+	private static function tables(string $name): array {
+		if (self::$tables === null) {
+			$json = (string)file_get_contents(__DIR__ . '/archival-annotation-rules.json');
+			self::$tables = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables[$name];
+	}//end tables()
 }//end class

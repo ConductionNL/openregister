@@ -25,6 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Controller\Support\FederatedWriteTargets;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
+use OCA\OpenRegister\Controller\Support\FederationShareStore;
+use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -66,12 +70,20 @@ class FederatedWriteTargetsTest extends TestCase {
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->targets    = new FederatedWriteTargets(
 			services: new FederationControllerServices(
-				shareMapper: $this->shares,
-				objectService: $this->objects,
-				shareService: $this->createMock(FederationShareServiceInterface::class),
-				throttler: $this->throttler,
-				creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
-				remoteRecipients: $this->recipients
+				shares: new FederationShares(
+					store: new FederationShareStore(
+						shareMapper: $this->shares,
+						shareService: $this->createMock(FederationShareServiceInterface::class)
+					),
+					objectService: $this->objects
+				),
+				limits: new FederationShareLimits(
+					throttler: $this->throttler,
+					principals: new FederationSharePrincipals(
+						creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
+						remoteRecipients: $this->recipients
+					)
+				)
 			),
 			logger: $this->logger
 		);

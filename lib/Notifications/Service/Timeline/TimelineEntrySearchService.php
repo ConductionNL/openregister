@@ -46,7 +46,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Notifications\Db\TimelineSearch;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -91,7 +91,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @param TimelineEntryMapper $entries The entry records.
 	 * @param ObjectOperationsInterface $objects Resolves each hit's object under the caller's own access.
-	 * @param TimelineVisibilityService $visibility Normalises the flag.
+	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TimelineAudience|null $audience The reader's groups; without it no entry that names groups is a hit.
 	 *
@@ -100,7 +100,7 @@ class TimelineEntrySearchService {
 	public function __construct(
 		private readonly TimelineEntryMapper $entries,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly LoggerInterface $logger,
 		private readonly ?TimelineAudience $audience = null,
 	) {

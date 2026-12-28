@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
+use OCA\OpenRegister\Db\MagicMapper\SeedSlugRoutingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
@@ -57,6 +58,7 @@ interface MagicMapperInterface extends
 	MagicCrossTableReaderInterface,
 	MagicRelationReaderInterface,
 	MagicSlugStoreInterface,
+	SeedSlugRoutingInterface,
 	MagicObjectFinderInterface,
 	MagicObjectWriterInterface,
 	MagicObjectDeletionInterface,

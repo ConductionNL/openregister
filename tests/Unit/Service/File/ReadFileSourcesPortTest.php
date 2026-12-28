@@ -58,7 +58,7 @@ final class ReadFileSourcesPortTest extends TestCase {
 
 	public function testFilesAnswersThePortWithItsMapper(): void {
 		$this->assertTrue(is_subclass_of(FileMapperInterface::class, ObjectFileRecordsInterface::class));
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[FileMapperInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[FileMapperInterface::class]);
 	}
 }//end class

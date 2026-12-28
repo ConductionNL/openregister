@@ -35,6 +35,10 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterService;
@@ -116,15 +120,17 @@ class RegisterServiceDeleteFolderTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapper::class),
-				registerMapper: $this->registerMapper,
-				userSession: $userSession,
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->logger,
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->recorder
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller($userSession, $this->createMock(IGroupManager::class)),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger)
+				)
 			)
 		);
 

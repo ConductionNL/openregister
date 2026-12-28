@@ -44,7 +44,7 @@ final class ConditionAst {
 	/**
 	 * Whether a node is a well-formed JSON-AST expression.
 	 *
-	 * The operator set is read from {@see CalculationEvaluator::OPERATORS},
+	 * The operator set is read from {@see CalculationEvaluator::operators()},
 	 * the same table the evaluator's `match` dispatches on, so an operator
 	 * added to the evaluator is accepted here in the same edit and a condition
 	 * can never be refused for an operator the engine would have run.
@@ -94,7 +94,7 @@ final class ConditionAst {
 	 * @return bool True when the evaluator holds the operator and every node below it.
 	 */
 	private static function isWellFormedOperation(string $op, mixed $args): bool {
-		if (array_key_exists($op, CalculationEvaluator::OPERATORS) === false) {
+		if (array_key_exists($op, CalculationEvaluator::operators()) === false) {
 			return false;
 		}
 
@@ -102,7 +102,7 @@ final class ConditionAst {
 			return true;
 		}
 
-		if (CalculationEvaluator::OPERATORS[$op]['arity'] === 'dict') {
+		if (CalculationEvaluator::operators()[$op]['arity'] === 'dict') {
 			return is_array($args) === true && self::everyItemIsWellFormed(items: array_values($args)) === true;
 		}
 

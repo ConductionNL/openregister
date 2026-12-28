@@ -171,7 +171,18 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 
-		$result = $qb->executeQuery();
+		return $this->failuresOf(qb: $qb);
+	}//end findFailures()
+
+	/**
+	 * Run a failures query and read every row as a failure.
+	 *
+	 * @param IQueryBuilder $qb The failures query.
+	 *
+	 * @return QualityAuditFailure[]
+	 */
+	private function failuresOf(IQueryBuilder $qb): array {
+		$result   = $qb->executeQuery();
 		$failures = [];
 		while (($row = $result->fetch()) !== false) {
 			$failures[] = (new QualityAuditFailure())->withRow(row: $row);
@@ -180,7 +191,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 		$result->closeCursor();
 
 		return $failures;
-	}//end findFailures()
+	}//end failuresOf()
 
 	/**
 	 * Remove every run of an audit and their failing records.

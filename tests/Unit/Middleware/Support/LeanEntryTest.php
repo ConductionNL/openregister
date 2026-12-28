@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanEntry;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\LeanEntry
@@ -118,4 +119,27 @@ class LeanEntryTest extends TestCase {
 		putenv('NEXTCLOUD_CONFIG_DIR=');
 		self::assertSame('/nc/config/', LeanEntry::configDir(root: '/nc'));
 	}//end testConfigDir()
+
+	/**
+	 * A failed lean boot is raised as a warning for the error log, with display_errors switched off first.
+	 *
+	 * @return void
+	 */
+	public function testABootFailureIsLoggedButNeverDisplayed(): void {
+		$display = ini_get('display_errors');
+		ini_set('display_errors', '1');
+		$raised = [];
+		set_error_handler(static function (int $level, string $message) use (&$raised): bool {
+			$raised[] = [$level, $message, ini_get('display_errors')];
+			return true;
+		});
+		try {
+			LeanEntry::logBootFailure(exception: new RuntimeException('database unreachable'));
+		} finally {
+			restore_error_handler();
+			ini_set('display_errors', (string) $display);
+		}
+
+		self::assertSame([[E_USER_WARNING, 'OpenRegister lean boot failed: database unreachable', '0']], $raised);
+	}//end testABootFailureIsLoggedButNeverDisplayed()
 }//end class

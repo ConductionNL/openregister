@@ -68,7 +68,10 @@ final class NewConversationRequest {
 	 */
 	public function conversation(array $data, string $userId, ?string $organisationUuid): NewConversation {
 		$agentId = $this->agentIdOf(data: $data);
-		$title   = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
+		$title   = $this->titleFor(
+			requested: ($data['title'] ?? null),
+			claim: $this->defaultTitleClaim(userId: $userId, agentId: $agentId)
+		);
 		if ($title !== null) {
 			$title = (string) $title;
 		}
@@ -140,23 +143,35 @@ final class NewConversationRequest {
 	}//end agentIdByUuid()
 
 	/**
+	 * The claim for a unique default title, when there is an agent to title the conversation after.
+	 *
+	 * @param string   $userId  The current user
+	 * @param int|null $agentId The agent id, or null
+	 *
+	 * @return TitleClaim|null The claim, or null without an agent
+	 */
+	private function defaultTitleClaim(string $userId, ?int $agentId): ?TitleClaim {
+		if ($agentId === null) {
+			return null;
+		}
+
+		return new TitleClaim(baseTitle: 'New Conversation', userId: $userId, agentId: $agentId);
+	}//end defaultTitleClaim()
+
+	/**
 	 * The title of a new conversation: the requested one, else a unique
 	 * default when there is an agent, else none.
 	 *
-	 * @param array<string, mixed> $data    The request parameters
-	 * @param string               $userId  The current user
-	 * @param int|null             $agentId The agent id, or null
+	 * @param mixed           $requested The title the request asked for, or null
+	 * @param TitleClaim|null $claim     The claim for a default title, null without an agent
 	 *
 	 * @return mixed The title, or null
 	 */
-	private function titleFor(array $data, string $userId, ?int $agentId): mixed {
-		$title = $data['title'] ?? null;
-		if ($title !== null || $agentId === null) {
-			return $title;
+	private function titleFor(mixed $requested, ?TitleClaim $claim): mixed {
+		if ($requested !== null || $claim === null) {
+			return $requested;
 		}
 
-		return $this->chatService->ensureUniqueTitle(
-			claim: new TitleClaim(baseTitle: 'New Conversation', userId: $userId, agentId: $agentId)
-		);
+		return $this->chatService->ensureUniqueTitle(claim: $claim);
 	}//end titleFor()
 }//end class
