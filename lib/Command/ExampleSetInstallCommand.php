@@ -33,16 +33,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
-use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -53,39 +49,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 class ExampleSetInstallCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'check' => [
-			InputOption::VALUE_NONE,
-			'Validate every object against its schema; writes no account, group or object '
-				.'(a missing required register is still imported, and a missing cast organisation created)',
-		],
-		'adopt' => [
-			(InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY),
-			'An existing account id the set may use although it did not create it; remove leaves it in place',
-		],
-		'refresh' => [
-			InputOption::VALUE_NONE,
-			'Rewrite every object the set declares and already holds to its current values '
-				.'(dates against today, cast, lookups); objects the set did not write are left alone, '
-				.'and accounts, groups, memberships and sub-admins are not touched',
-		],
-		'daily' => [
-			InputOption::VALUE_NONE,
-			'Also refresh the set once a day from now on, so its dates follow the day it is viewed (a demo instance)',
-		],
-		'no-daily' => [
-			InputOption::VALUE_NONE,
-			'Stop the daily refresh of the set',
-		],
-		'password-from-env' => [
-			InputOption::VALUE_NONE,
-			'Use the environment variable OC_PASS as the password of every new account instead of making one each',
-		],
-	];
-
-	/**
 	 * Exit code when something did not arrive.
 	 */
 	public const INCOMPLETE = 2;
@@ -93,18 +56,14 @@ class ExampleSetInstallCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Gathers the set.
-	 * @param ExampleSetInstallerInterface $installer Checks, writes and proves.
-	 * @param ExampleSetDailyMarksInterface|null $daily Marks a set for the daily refresh.
-	 * @param ExampleSetAdminServiceInterface|null $admin Runs started over HTTP; a set with one queued or running is refused here.
+	 * @param ExampleSetInstallServices $services The catalogue that gathers the set and the installer that checks, writes and proves.
+	 * @param ExampleSetInstallExtras   $extras   The daily-refresh marks and the runs started over HTTP, each optional.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetInstallerInterface $installer,
-		private readonly ?ExampleSetDailyMarksInterface $daily=null,
-		private readonly ?ExampleSetAdminServiceInterface $admin=null,
+		private readonly ExampleSetInstallServices $services,
+		private readonly ExampleSetInstallExtras $extras=new ExampleSetInstallExtras(),
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -121,9 +80,7 @@ class ExampleSetInstallCommand extends Command {
 		$this->setName(name: 'openregister:example-set:install')
 			->setDescription(description: 'Install a story example set across every enabled app, for a demo or test instance')
 			->addArgument(name: 'set', mode: InputArgument::REQUIRED, description: 'The set id; openregister:example-set:list shows them');
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/example-set-install-options.json');
 	}//end configure()
 
 	/**
@@ -148,7 +105,8 @@ class ExampleSetInstallCommand extends Command {
 
 		$adopt = array_values(array_filter(array_map('strval', (array) $input->getOption('adopt'))));
 		if ($input->getOption('check') === true) {
-			return $this->reportCheck(result: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt)), output: $output);
+			$result = $this->services->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			return $this->reportCheck(result: $result, output: $output);
 		}
 
 		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
@@ -167,13 +125,13 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	private function installablePlan(InputInterface $input, OutputInterface $output): ?array {
 		try {
-			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
+			$plan = $this->services->catalogue->gather(set: trim((string) $input->getArgument('set')));
 		} catch (ExampleSetException $e) {
 			$output->writeln('<error>'.$e->getMessage().'</error>');
 			return null;
 		}
 
-		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
+		$busy = ExampleSetAdminBusy::message(admin: $this->extras->admin, set: (string) $plan['set']);
 		if ($busy !== null) {
 			$output->writeln('<error>'.$busy.'</error>');
 			return null;
@@ -217,7 +175,7 @@ class ExampleSetInstallCommand extends Command {
 
 		$plan = $install->plan;
 		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
+		$report = $this->services->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
@@ -280,12 +238,12 @@ class ExampleSetInstallCommand extends Command {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
 	private function markDaily(string $set, InputInterface $input): array {
-		if ($this->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
+		if ($this->extras->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
 			return [];
 		}
 
-		$this->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
-		$sets = $this->daily->sets();
+		$this->extras->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
+		$sets = $this->extras->daily->sets();
 		if ($sets === []) {
 			$sets = ['none'];
 		}

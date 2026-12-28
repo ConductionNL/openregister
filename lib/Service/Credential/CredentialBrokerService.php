@@ -76,10 +76,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
-use RuntimeException;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -589,9 +587,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function admission(): CredentialAdmission {
+		// The session user the guards see: none inside requestForBackgroundUser().
+		$sessionUser = null;
+		if ($this->ignoreSession === false) {
+			$sessionUser = $this->principals->userSession->getUser();
+		}
+
 		$shares = new CredentialShareAdmission(
 			principals: $this->principals,
-			sessionUser: $this->sessionUser(),
+			sessionUser: $sessionUser,
 			sharePrincipals: $this->sharePrincipals,
 			objectGrants: $this->objectGrants,
 		);
@@ -601,17 +605,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end admission()
 
 	/**
-	 * The session user the guards see: none inside {@see requestForBackgroundUser()}.
+	 * The writes to an admitted inject-only credential, through the configured secret writer.
 	 *
-	 * @return IUser|null The session user, or null.
+	 * @return InjectableSecretWrites
 	 */
-	private function sessionUser(): ?IUser {
-		if ($this->ignoreSession === true) {
-			return null;
-		}
-
-		return $this->principals->userSession->getUser();
-	}//end sessionUser()
+	private function writes(): InjectableSecretWrites {
+		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
+	}//end writes()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -725,38 +725,33 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$this->rewriteWriterFor(data: $data, credentialId: $request->credentialId)->write(
+		$this->writes()->rewrite(
+			data: $data,
 			uuid: (string)$credential->getUuid(),
 			secret: $secret,
-			scope: CredentialAdmission::scopeOf(data: $data),
-			owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))
+			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
+			appId: $request->appId
 		);
-		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
 	}//end rewriteInjectable()
 
 	/**
-	 * The writer that rewrites a credential's secret in place, for a plain inject-only secret only.
+	 * Whether a credential is a plain inject-only secret, the only kind rewritten in place.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
 	 * @param string               $credentialId The `credential` object UUID.
 	 *
-	 * @return InjectableSecretWriter The writer.
+	 * @return bool True for a plain inject-only secret.
 	 *
-	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not a plain inject-only secret.
+	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
-	private function rewriteWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+	private function plainInjectOnly(array $data, string $credentialId): bool {
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($this->isInjectOnly(provider: $provider) === false || $writer === null
-			|| in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $credentialId);
-		}
 
-		return $writer;
-	}//end rewriteWriterFor()
+		return $this->isInjectOnly(provider: $provider) === true
+			&& in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === false
+			&& $this->secretStaysInside(kind: $kind) === false;
+	}//end plainInjectOnly()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
@@ -783,25 +778,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		$result = 'updated';
-		try {
-			return $this->applyFieldChanges(request: $request, changes: $changes);
-		} catch (Throwable $e) {
-			$result = 'refused: ' . get_class($e);
-			throw $e;
-		} finally {
-			$this->outbound->logger->info(
-				'[CredentialBroker] credential fields updated',
-				[
-					'credential' => $request->credentialId,
-					'app'        => $request->appId,
-					'actingUser' => $request->actingUserId,
-					'set'        => $changes->setNames(),
-					'unset'      => $changes->unset,
-					'result'     => $result,
-				]
-			);
-		}
+		return $this->writes()->audited(
+			request: $request,
+			changes: $changes,
+			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
+		);
 	}//end updateInjectableFields()
 
 	/**
@@ -820,36 +801,16 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$writer = $this->fieldWriterFor(data: $data, credentialId: $request->credentialId);
-		$uuid   = (string)$credential->getUuid();
-		$scope = CredentialAdmission::scopeOf(data: $data);
+		$uuid = (string)$credential->getUuid();
 
-		return $writer->updateFields(
-			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))),
+		return $this->writes()->updateFields(
+			data: $data,
+			uuid: $uuid,
 			changes: $changes,
+			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
 		);
 	}//end applyFieldChanges()
-
-	/**
-	 * The writer that updates an inject-only credential's fields in place, for a credential held here.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return InjectableSecretWriter The writer.
-	 *
-	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not inject-only,
-	 *                                         is held in an outside vault or keeps its secret in custody.
-	 */
-	private function fieldWriterFor(array $data, string $credentialId): InjectableSecretWriter {
-		$writer = $this->outbound->tokens->secretWriter;
-		if ($writer === null || $this->heldHereInjectOnly(data: $data, credentialId: $credentialId) === false) {
-			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $credentialId);
-		}
-
-		return $writer;
-	}//end fieldWriterFor()
 
 	/**
 	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
@@ -1319,18 +1280,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		try {
-			$entity = (new OAuth2CredentialObjects(objectService: $this->sources->objectService))->find(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$provider = $entity?->getObject()['provider'] ?? null;
-		if (is_string($provider) === false) {
-			return null;
-		}
-
-		return $provider;
+		return $this->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -1347,23 +1297,17 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$failed = [];
-		try {
-			(new OAuth2CredentialObjects(objectService: $this->sources->objectService))->delete(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			$failed[] = 'credential object';
-		}
-
-		try {
-			$this->sources->credentialStore->delete($credentialId, $scope);
-		} catch (Throwable $e) {
-			$failed[] = 'stored secret';
-		}
-
-		if ($failed !== []) {
-			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
-		}
+		$this->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
+
+	/**
+	 * The record operations over this broker's object service and secret store.
+	 *
+	 * @return CredentialRecords
+	 */
+	private function records(): CredentialRecords {
+		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
+	}//end records()
 
 	/**
 	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).

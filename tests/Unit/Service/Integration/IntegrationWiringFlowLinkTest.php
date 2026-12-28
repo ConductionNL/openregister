@@ -48,7 +48,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 			LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		];
 		foreach ($expected as $contract => $service) {
-			$this->assertSame($service, (IntegrationWiring::BINDINGS[$contract] ?? null), $contract);
+			$this->assertSame($service, (IntegrationWiring::bindings()[$contract] ?? null), $contract);
 			$this->assertArrayNotHasKey($contract, FlowWiring::bindings(), $contract);
 			$this->assertTrue(is_a($service, $contract, true), $contract);
 		}
