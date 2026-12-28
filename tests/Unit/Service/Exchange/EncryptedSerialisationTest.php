@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCA\OpenRegister\Service\Import\InstanceSetJobsServices;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
+use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCA\OpenRegister\Tests\Unit\Service\Import\InMemoryRunRecords;
 use OCP\BackgroundJob\IJobList;
@@ -290,6 +291,8 @@ class EncryptedSerialisationTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), null, $fields);
+		$readers = new InstanceSetObjectReaders(fields: $fields);
+
+		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $readers);
 	}
 }
