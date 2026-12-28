@@ -101,6 +101,11 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
+		$grouped = new ReportGroupedSection(run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query));
+		if ($grouped->applies(section: $section) === true) {
+			return $grouped->data(section: $section, filter: $filter);
+		}
+
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
 
@@ -126,6 +131,24 @@ class ReportSectionQuery {
 
 		return $this->objects->statusHistory(source: $source, call: ['section' => $section, 'filter' => $filter]);
 	}//end statusHistoryGroups()
+
+	/**
+	 * Refuse a grouped section whose grouping or metric list is malformed, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the grouping or the metrics are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertGrouped(array $section): void {
+		$grouped = new ReportGroupedSection(run: static fn (): array => []);
+		if ($grouped->applies(section: $section) === true) {
+			$grouped->assertValid(section: $section);
+		}
+	}//end assertGrouped()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
