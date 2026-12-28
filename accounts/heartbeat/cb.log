@@ -535,3 +535,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T15:30:17Z cb-5 run-end 33m reason:other: queue saturated by sibling workers (reviews, stories and slices all held); one fix built stories:ConductionNL/openregister#20309
 2026-12-28T15:33:38Z cb-6 end ConductionNL/larpinq#1453 slice staff-roles PR #1633; reviewed thematiq#4027, learniq#3976, pipelinq#6385 (approved)
 2026-12-28T15:38:22Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:44:28Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
