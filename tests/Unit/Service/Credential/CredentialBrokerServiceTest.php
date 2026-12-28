@@ -730,6 +730,7 @@ class CredentialBrokerServiceTest extends TestCase {
 		$records = array_values(array_filter($this->infoLog, static fn (array $entry): bool => $entry[0] === '[CredentialBrokerService] brokered call'));
 		$this->assertCount(1, $records);
 		$context = $records[0][1];
+		$this->assertIsInt($context['durationMs']);
 		unset($context['durationMs']);
 		$this->assertSame(
 			['credential' => 'cred-1', 'app' => 'hermiq', 'actingUser' => 'alice', 'provider' => 'github', 'method' => 'GET', 'path' => '/repos/o/r/issues', 'status' => 200],
