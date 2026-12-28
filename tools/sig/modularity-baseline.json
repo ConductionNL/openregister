@@ -588,6 +588,7 @@
   "lib/Kernel/Contracts/Core/RetainedAuditRowInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityResolverInterface.php",
+  "lib/Kernel/Contracts/Core/RetentionClockRefusalInterface.php",
   "lib/Kernel/Contracts/Core/RetentionSettingsInterface.php",
   "lib/Kernel/Contracts/Core/RevealInterface.php",
   "lib/Kernel/Contracts/Core/RevealingProcess.php",
@@ -1319,7 +1320,7 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16735,
+  "Core": 16744,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14163,
@@ -2130,6 +2131,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17008,
- "total_loc": 604356,
+ "total_loc": 604365,
  "violation_degree": 0.0018
 }
