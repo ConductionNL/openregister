@@ -164,6 +164,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Publishes a graph move's form and checks the values posted to it.
+	 *
+	 * @var GraphMoveForms
+	 */
+	private readonly GraphMoveForms $moveForms;
+
+	/**
 	 * Reads an edges-mode lifecycle's transitions off the object's definition.
 	 *
 	 * @var LifecycleEdgeResolver|null
@@ -215,7 +222,8 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->providerRegistry = $dispatch->providerRegistry;
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
-		$this->graphMoves = new GraphMoveCatalogue();
+		$this->moveForms  = new GraphMoveForms();
+		$this->graphMoves = new GraphMoveCatalogue(forms: $this->moveForms);
 		$this->labelText = new LifecycleLabelText();
 		$this->announcer = $this->announcerFor(services: $services);
 	}//end __construct()
@@ -1865,7 +1873,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
 
 		return [
-			'published' => $this->graphMoves->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
+			'published' => $this->moveForms->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
 			'write' => [$field => (string)$sibling->getUuid()],
 			'form' => $form,
 		];
@@ -1894,7 +1902,7 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return [
 			[
-				'published' => $this->graphMoves->withForm(
+				'published' => $this->moveForms->withForm(
 					action: $this->reopenAction(target: $target, reopen: $reopen),
 					form: $reopen['form']
 				),
@@ -2611,7 +2619,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	private function saveGraphMatch(TransitionRequest $request, array $match): ObjectEntity {
 		$field      = $match['field'];
-		$accepted   = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
+		$accepted   = $this->moveForms->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
 		$objectData = $request->object->getObject();
 		$from       = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);

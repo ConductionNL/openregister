@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveForms
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock
