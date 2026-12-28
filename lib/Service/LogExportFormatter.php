@@ -93,7 +93,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 		}
 
 		return self::withSettingColumns(rows: $rows, settings: $settings);
-		}//end rows()
+	}//end rows()
 
 	/**
 	 * The rows with the setting and diff columns added, when any row is a settings change.
@@ -144,7 +144,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 		}
 
 		return self::keyColumns(app: $app, changed: $changed);
-		}//end settingColumns()
+	}//end settingColumns()
 
 	/**
 	 * The columns of a change to one setting key: the app and key, and old -> new.

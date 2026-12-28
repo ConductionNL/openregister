@@ -83,7 +83,7 @@ final class MappingRuleShape {
 		}
 
 		return trim($matches[1]);
-		}//end classify()
+	}//end classify()
 
 	/**
 	 * Whether the template lexes to one `{{ }}` tag holding a variable path or a function call.
@@ -218,7 +218,7 @@ final class MappingRuleShape {
 		}
 
 		return false;
-		}//end closesAtEnd()
+	}//end closesAtEnd()
 
 	/**
 	 * How a token changes the parenthesis depth.
