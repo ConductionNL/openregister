@@ -388,8 +388,10 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	private function resolveMemberOf(mixed $operators): ?array {
 		return $this->users->memberOfResolver?->resolveOperators(
 			operators: $operators,
-			userId: $this->users->userSession->getUser()?->getUID(),
-			resolveSibling: fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling)
+			caller: [
+				'userId'         => $this->users->userSession->getUser()?->getUID(),
+				'resolveSibling' => fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling),
+			]
 		);
 	}//end resolveMemberOf()
 

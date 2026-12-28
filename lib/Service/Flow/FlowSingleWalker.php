@@ -216,7 +216,7 @@ class FlowSingleWalker {
 	 */
 	private function failedSingleHop(FlowWalkHop $hop, Throwable $error): array|null {
 		$pass = $hop->pass;
-		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: FlowHopAttempts::attemptState(hop: $hop));
+		$failure = FlowStepFailure::of(hop: $hop, failed: ['error' => $error, 'state' => FlowHopAttempts::attemptState(hop: $hop)]);
 		$pass->log[] = $failure->entry;
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
 			return $hop->suspended(suspension: $failure->suspension);
