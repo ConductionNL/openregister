@@ -27,13 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @covers \OCA\OpenRegister\AppHost\Service\StoreListing
- * @covers \OCA\OpenRegister\AppHost\Service\StoreSharing
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
 final class StoreDescriptorConstructionTest extends TestCase {
 	/**
 	 * The constructor takes two parts, so it stays far under the parameter limit.
