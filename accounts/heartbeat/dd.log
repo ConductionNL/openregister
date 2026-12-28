@@ -2182,3 +2182,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T19:35:04Z dd-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17844,ConductionNL/openregister#19396
 2026-12-28T19:37:51Z dd-8 end ConductionNL/openregister#17037 coverage slice PRs #20919 (redaction-policy, 2 new tests) #20921 (person-aware-detection) #20923 (flow-triggers, 1 new test) #20928 (relation-resource-urls); reviews: approved openregister#20675 #20897 #20896
 - 2026-12-28T19:37:51Z dd-8 run-end 36m reason:other: review queue empty, four coverage slices done, next slice needs fresh tests stories:ConductionNL/openregister#17037
+2026-12-28T19:41:59Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
