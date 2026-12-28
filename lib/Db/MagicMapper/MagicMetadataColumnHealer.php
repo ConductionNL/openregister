@@ -345,7 +345,7 @@ class MagicMetadataColumnHealer {
 	private function addAll(string $tableName, array $missing): array {
 		$outcome = ['added' => [], 'failed' => []];
 		foreach ($missing as $name => $definition) {
-			$reason = $this->addColumn(tableName: $tableName, name: (string)$name, definition: $definition);
+			$reason = $this->addColumn(tableName: $tableName, definition: $definition + ['name' => (string)$name]);
 			if ($reason === null) {
 				$outcome['added'][] = (string)$name;
 				continue;
@@ -423,12 +423,11 @@ class MagicMetadataColumnHealer {
 	 * Add one column, tolerating a concurrent add of the same column.
 	 *
 	 * @param string $tableName  Bare magic table name.
-	 * @param string $name       Column name.
-	 * @param array  $definition Column definition from getMetadataColumns().
+	 * @param array  $definition Column definition from getMetadataColumns(), its `name` the column name.
 	 *
 	 * @return string|null Null when the column is now present, else the reason it is not.
 	 */
-	private function addColumn(string $tableName, string $name, array $definition): string|null {
+	private function addColumn(string $tableName, array $definition): string|null {
 		if ($this->isPrimaryKey(definition: $definition) === true) {
 			return 'a primary key column cannot be added to an existing table';
 		}
@@ -440,7 +439,7 @@ class MagicMetadataColumnHealer {
 		} catch (\Throwable $e) {
 			// Another request may have added it between our read and our
 			// ALTER. Ask the database rather than parse a driver message.
-			if ($this->hasColumnNow(tableName: $tableName, name: $name) === true) {
+			if ($this->hasColumnNow(tableName: $tableName, name: (string)$definition['name']) === true) {
 				return null;
 			}
 

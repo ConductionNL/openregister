@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * The fault table NotificationDigestValidator reads from notification-digest-faults.json.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
+
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationDigestValidator;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+/**
+ * @spec exclude refactor: the table moved out of NotificationDigestValidator unchanged, no capability of its own
+ */
+class NotificationDigestFaultTableTest extends TestCase {
+
+	/**
+	 * Read the fault table through the validator's own reader.
+	 *
+	 * @return array<string, array{0: string, 1: string}> The table.
+	 */
+	private static function faults(): array {
+		$reader = new ReflectionMethod(NotificationDigestValidator::class, 'faultTable');
+
+		return $reader->invoke(null, 'faults');
+	}
+
+	public function testTheTableNamesEveryDigestFault(): void {
+		$this->assertSame(
+			[
+				'digest-malformed',
+				'digest-and-coalesce',
+				'digest-bad-schedule',
+				'digest-bad-time',
+				'digest-bad-timezone',
+				'digest-weekday-not-allowed',
+				'digest-weekly-missing-weekday',
+			],
+			array_keys(self::faults())
+		);
+	}
+
+	public function testEveryFaultIsADigestCodeAndAFormatNamingTheRule(): void {
+		foreach (self::faults() as $fault => $entry) {
+			$this->assertTrue(array_is_list($entry), $fault);
+			$this->assertCount(2, $entry, $fault);
+			$this->assertStringStartsWith('notification-digest-', $entry[0], $fault);
+			$this->assertStringStartsWith('Notification "%s"', $entry[1], $fault);
+		}
+	}
+}

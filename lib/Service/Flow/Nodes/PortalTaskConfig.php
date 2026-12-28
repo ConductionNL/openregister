@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCP\IL10N;
@@ -45,14 +45,6 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate and FlowAdvanceBudget
  * are stateless helpers over values; a factory to call them would add a
  * dependency to say the same thing.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The sum of many small
- * readers, each a default-or-refuse over one key; the same shape and the same
- * justification as UserTaskConfig, which sits just under the threshold only
- * because it has no upload vocabulary.
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One reader per config key
- * family the node consumes (role, upload, reason, outcome, heartbeat, slot);
- * folding them into fewer readers would put the vocabulary back into the
- * node, which is the split this class exists to keep.
  */
 final class PortalTaskConfig {
 	use TaskConfigReadingsTrait;
@@ -334,9 +326,9 @@ final class PortalTaskConfig {
 	 */
 	public function slotValues(PortalTaskRound $round, string $taskUuid): array {
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
 			'assignee' => $round->partyReference(),
 			'title' => $this->renderedTitle(config: $round->config, items: $round->items),
 			self::SLOT_CYCLE => $round->cycle(),

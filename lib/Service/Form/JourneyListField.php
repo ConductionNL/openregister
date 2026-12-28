@@ -110,13 +110,25 @@ final class JourneyListField {
 	 */
 	private function columnOptions(string $itemField): array {
 		foreach ((array)($this->declaration['columns'] ?? []) as $column) {
-			if (is_array($column) === true && ($column['key'] ?? null) === $itemField && is_array($column['options'] ?? null) === true) {
+			if ($this->hasOptionsFor(column: $column, itemField: $itemField) === true) {
 				return $column['options'];
 			}
 		}
 
 		return [];
 	}//end columnOptions()
+
+	/**
+	 * Whether a column declaration is for the item field and lists options.
+	 *
+	 * @param mixed  $column    A column declaration.
+	 * @param string $itemField The item field.
+	 *
+	 * @return bool
+	 */
+	private function hasOptionsFor(mixed $column, string $itemField): bool {
+		return is_array($column) === true && ($column['key'] ?? null) === $itemField && is_array($column['options'] ?? null) === true;
+	}//end hasOptionsFor()
 
 	/**
 	 * The enum of the list's item schema for an item field.

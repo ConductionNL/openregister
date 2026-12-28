@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\ConfigurationDraftMapper;
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationProvenance;
@@ -130,7 +129,6 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$draftMapper,
 			$store,
-			new ConfigurationKeyRegistry(),
 			$session,
 			$appConfig
 		);
@@ -188,7 +186,6 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$draftMapper,
 			$store,
-			new ConfigurationKeyRegistry(),
 			$session,
 			$this->createMock(IAppConfig::class)
 		);
@@ -393,7 +390,6 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$this->createMock(ConfigurationDraftMapper::class),
 			$this->createMock(ConfigurationValueStore::class),
-			new ConfigurationKeyRegistry(),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IAppConfig::class)
 		);

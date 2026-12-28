@@ -263,12 +263,13 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 			}
 		}
 
+		// No rule selects an output: the configured default, when there is one.
 		$fallback = trim((string)($config['default'] ?? ''));
-		if ($fallback !== '') {
-			return $fallback;
-		}
 
-		return null;
+		return match ($fallback) {
+			'' => null,
+			default => $fallback,
+		};
 	}//end outputFor()
 
 	/**

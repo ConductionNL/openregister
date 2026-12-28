@@ -736,7 +736,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // return 401 without one. The single-object route `/api/names/{id}` and the
         // `/stats` + `/warmup` routes were REMOVED (SEC-CTRL-2): all three were
         // #[PublicPage], and `{id}` resolved any object's name through
-        // findAcrossAllSources(_rbac: false, _multitenancy: false). Manual warmup
+        // findAcross(_rbac: false, _multitenancy: false). Manual warmup
         // still exists, admin-only, at POST /api/settings/cache/warmup-names.
         ['name' => 'names#index', 'url' => '/api/names', 'verb' => 'GET'],
         ['name' => 'names#create', 'url' => '/api/names', 'verb' => 'POST'],

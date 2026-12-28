@@ -67,6 +67,23 @@ class ViewNamingDocumentsTest extends TestCase {
 		);
 	}
 
+	public function testANonViewBetweenViewsLeavesAListAndAViewWithoutUuidOrQueryFallsBack(): void {
+		$first = new View();
+		$first->setUuid('v-1');
+		$first->setName('First');
+		$bare = new View();
+		$bare->setId(7);
+		$bare->setName('Bare');
+		$bare->setQuery(null);
+		$mapper = $this->createMock(ViewMapperInterface::class);
+		$mapper->method('findAll')->willReturn([$first, 'not-a-view', $bare]);
+
+		$documents = (new ViewNamingDocuments($mapper, $this->createMock(LoggerInterface::class)))->namingDocuments();
+
+		$this->assertSame([0, 1], array_keys($documents));
+		$this->assertSame(['kind' => 'view', 'id' => 7, 'name' => 'Bare', 'content' => ['query' => [], 'presentation' => []]], $documents[1]);
+	}
+
 	public function testAnUnreadableListGivesNoDocumentsAndIsLogged(): void {
 		$mapper = $this->createMock(ViewMapperInterface::class);
 		$mapper->method('findAll')->willThrowException(new \Exception('no read permission'));
