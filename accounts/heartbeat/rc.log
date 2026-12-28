@@ -1387,3 +1387,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T13:48:21Z rc-8 end ConductionNL/thematiq#3742 caption capitals behind one flag in thematiq#4025; caption box move pushed on feature/3742/nav-caption-compact (no PR yet)
 2026-12-28T13:48:21Z rc-8 end ConductionNL/versioniq#1207 four util slices: versioniq#1361 #1362 #1363 #1364
 - 2026-12-28T13:48:21Z rc-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2813,ConductionNL/thematiq#3742,ConductionNL/versioniq#1207
+- 2026-12-28T13:51:23Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
