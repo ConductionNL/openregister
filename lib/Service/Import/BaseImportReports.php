@@ -67,12 +67,12 @@ final class BaseImportReports {
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
 	 */
 	private function historyReport(BaseSet $read, BaseImportPass $pass): array {
-		$history = BaseHistoryTables::detect(set: $read);
-		if ($history === [] || $this->history === null) {
+		$outcomes = $this->writeHistory(read: $read, pass: $pass);
+		if ($outcomes === null) {
 			return [];
 		}
 
-		return ['history' => $this->writeHistory(read: $read, history: $history, pass: $pass)];
+		return ['history' => $outcomes];
 	}//end historyReport()
 
 	/**
@@ -101,24 +101,27 @@ final class BaseImportReports {
 	/**
 	 * Write each history table's rows onto the audit trail of the records they describe.
 	 *
-	 * @param BaseSet                                              $read    The base as read, history tables included.
-	 * @param array<string, array{parent: string, column: string}> $history The history tables found.
-	 * @param BaseImportPass                                       $pass    The pass that imported the parents, and its user.
+	 * @param BaseSet        $read The base as read, history tables included.
+	 * @param BaseImportPass $pass The pass that imported the parents, and its user.
 	 *
-	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
+	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>|null The outcomes, or null
+	 *         when the base has no history tables or no history writer is wired.
 	 */
-	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass): array {
+	private function writeHistory(BaseSet $read, BaseImportPass $pass): ?array {
+		$history = BaseHistoryTables::detect(set: $read);
+		if ($history === [] || $this->history === null) {
+			return null;
+		}
+
 		$outcomes = [];
 		foreach ($history as $name => $entry) {
 			$table = $read->table(name: (string) $name);
-			if ($table === null || $this->history === null) {
-				continue;
+			if ($table !== null) {
+				$outcomes[] = $this->history->write(
+					write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
+					pass: $pass
+				);
 			}
-
-			$outcomes[] = $this->history->write(
-				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
-				pass: $pass
-			);
 		}
 
 		return $outcomes;
