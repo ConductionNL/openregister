@@ -2166,3 +2166,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T15:49:02Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:56:08Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:05:39Z dd-3 end ConductionNL/openregister#17221 archive PR #20728; #20290 built in PR #20743; coverage slice #20749 (#17037); #19493 ACCEPT as dd-4 not posted (auto mode refused)
+- 2026-12-28T16:05:39Z dd-3 run-end 40m reason:other: priority reviews held by siblings, two stories to review, one coverage slice, next slices all held stories:ConductionNL/openregister#17221,ConductionNL/openregister#20290,ConductionNL/openregister#17037
