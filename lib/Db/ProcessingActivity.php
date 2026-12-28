@@ -3,7 +3,7 @@
 /**
  * AVG ProcessingActivity entity (GDPR Art 30 processing activity).
  *
- * One row in `oc_openregister_verwerkingsactiviteiten` describes a
+ * One row in `oc_openregister_processing_activities` describes a
  * single processing activity: legal basis, purpose, data subject and
  * data categories, retention rule, recipients, third-country transfer
  * details, technical/organisational measures, controller and DPO

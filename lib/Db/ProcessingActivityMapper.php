@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Mapper for `oc_openregister_verwerkingsactiviteiten`.
+ * Mapper for `oc_openregister_processing_activities`.
  *
  * Standard `QBMapper` round-trip plus three lookup helpers used by
  * the audit-trail trigger contract:

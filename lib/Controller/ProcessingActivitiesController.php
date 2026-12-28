@@ -3,7 +3,7 @@
 /**
  * AVG processing activities controller.
  *
- * CRUD over the dedicated `oc_openregister_verwerkingsactiviteiten`
+ * CRUD over the dedicated `oc_openregister_processing_activities`
  * catalog plus the Art 30 §4 supervisory-review report endpoint
  * (`GET /api/avg/accountability`) that aggregates audit-trail rows
  * per processing activity.
