@@ -1408,3 +1408,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:24:54Z bb-1 end ConductionNL/pipelinq#6383 built, PR pipelinq#6404 open for review
 - 2026-12-28T17:24:54Z bb-1 run-end 40m reason:other: reviews and promotion approvals until the queue's remaining items were too large, one story built stories:ConductionNL/pipelinq#6383
+2026-12-28T17:26:40Z bb-2 end ConductionNL/dossiq#10839 retired the unbuilt wms-wfs-layers scenarios on PR #10875 (head f06b90f4); approved learniq#3800, shillinq#4852, filinq#3382, portaliq#5764, learniq#3988, learniq#3982, keepiq#2742, decidiq#3485
+- 2026-12-28T17:26:40Z bb-2 run-end 40m reason:other: review queue emptied by sibling claims (many lost claim races) and the last open PR was a 4,400-line merge of main, unclaimed whole stories:ConductionNL/dossiq#10839
