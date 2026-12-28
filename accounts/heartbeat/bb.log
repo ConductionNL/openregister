@@ -1255,6 +1255,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T03:07:49Z bb-2 end ConductionNL/opencatalogi#3946 PR 4046 retires the menu-page spec; also ConductionNL/larpinq#1588 PR 1594, thematiq#3754 closed + archive PR 3969, stackiq#3402 closed; 6 reviews approved
 - 2026-12-28T03:07:49Z bb-2 run-end 25m reason:other: stopped after the story work above; the 45 minute mark was not reached, the session checks kept interrupting stories:ConductionNL/opencatalogi#3946,ConductionNL/larpinq#1588,ConductionNL/thematiq#3754
 2026-12-28T03:10:56Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:18:08Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:47:49Z bb-5 end ConductionNL/openregister#17011 PRs 19751 and 19774 opened (view alert port, schema drift port)
 - 2026-12-28T03:47:49Z bb-5 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 - 2026-12-28T03:18:08Z bb-6 start
@@ -1273,3 +1275,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T03:44:04Z bb-4 run-end 41m reason:other: review queue and small slices worked, stopped at 41m with the queue holding only large PRs stories:ConductionNL/thematiq#3757,ConductionNL/humaniq#1748,ConductionNL/opencatalogi#3946 (also reviewed learniq#3837 #3838, pipelinq#6326, integriq#5522)
 2026-12-28T03:43:57Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:52:50Z bb-1 run-end 20m reason:context-full stories:ConductionNL/portaliq#5234
