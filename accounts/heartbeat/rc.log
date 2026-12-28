@@ -1677,3 +1677,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T20:03:35Z rc-5 progress stackiq#3501 (gate 122 last 4 findings, promotion #3094)
 - 2026-12-28T20:30:51Z rc-5 run-end 38m reason:review claims lost to siblings, no slice left in versioniq/larpinq by name; PRs: stackiq#3501 (promotion #3094 gate 122 + risky tests), larpinq#1639, versioniq#1385, versioniq#1386; reviewed APPROVE learniq#4005 stories:ConductionNL/stackiq#3284,ConductionNL/larpinq#1453,ConductionNL/versioniq#1207
 2026-12-28T20:35:10Z rc-6 note: state push stalled 20 min (deepen fetch), recloned
+2026-12-28T20:37:43Z rc-6 end ConductionNL/stackiq#3028 convertToUser split, PR #3502
+- 2026-12-28T20:37:43Z rc-6 run-end 55m reason:other: state-branch push stalled 20m, review queue fully claimed; one refactor slice PR stories:ConductionNL/stackiq#3028
