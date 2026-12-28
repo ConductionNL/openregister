@@ -179,11 +179,11 @@ final class ReferenceCardDeclarationTest extends TestCase {
 			ReferenceCardDeclaration::faults(block: 'nope', properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.titleProperty ""straat"" is not a property of this schema.'],
+			['x-openregister-card.titleProperty "straat" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['titleProperty' => 'straat'], properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.imageProperty ""plaatje"" is not a property of this schema.'],
+			['x-openregister-card.imageProperty "plaatje" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['imageProperty' => 'plaatje'], properties: $properties)
 		);
 		$this->assertSame(
@@ -191,8 +191,12 @@ final class ReferenceCardDeclarationTest extends TestCase {
 			ReferenceCardDeclaration::faults(block: ['summary' => 'adres'], properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.summary ""straat"" is not a property of this schema.'],
+			['x-openregister-card.summary "straat" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['summary' => ['adres', 'straat']], properties: $properties)
+		);
+		$this->assertSame(
+			['x-openregister-card.summary "12" is not a property of this schema.'],
+			ReferenceCardDeclaration::faults(block: ['summary' => ['adres', 12]], properties: $properties)
 		);
 		$this->assertSame(
 			['x-openregister-card.summary names more than 3 properties.'],

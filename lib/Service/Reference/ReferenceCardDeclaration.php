@@ -134,7 +134,7 @@ final class ReferenceCardDeclaration {
 		foreach (['titleProperty', 'imageProperty'] as $key) {
 			$named = ($block[$key] ?? null);
 			if ($named !== null && self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.' . $key . ' "' . self::describe(named: $named) . '" is not a property of this schema.';
 			}
 		}
 
@@ -178,7 +178,7 @@ final class ReferenceCardDeclaration {
 		$faults = [];
 		foreach ($summary as $named) {
 			if (self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.summary "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.summary "' . self::describe(named: $named) . '" is not a property of this schema.';
 			}
 		}
 
@@ -293,6 +293,23 @@ final class ReferenceCardDeclaration {
 
 		return trim($value);
 	}//end property()
+
+	/**
+	 * A declared value as it is quoted in a fault: a name as it is, anything else as its JSON.
+	 *
+	 * @param mixed $named The declared value.
+	 *
+	 * @return string The text that goes between the quotes.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 */
+	private static function describe(mixed $named): string {
+		if (is_string($named) === true) {
+			return $named;
+		}
+
+		return (string)json_encode($named);
+	}//end describe()
 
 	/**
 	 * Whether a declared name is a property of the schema.
