@@ -1966,3 +1966,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T22:28:25Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:34:39Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:45:38Z rc-2 review ConductionNL/thematiq#4044 APPROVE; hydra#982 unclaimed (only sampled, ~4,800 lines of new ADR prose, post denied by auto mode)
+- 2026-12-28T22:49:21Z rc-2 end ConductionNL/stackiq#3132 PR #3505 built (org leaving actief blocks contact accounts)
+- 2026-12-28T22:49:21Z rc-2 run-end 25m reason:other: the auto-mode check stopped my review post on hydra#982 (only sampled), then built stackiq#3132 and ended early stories:ConductionNL/stackiq#3132,ConductionNL/thematiq#4044
