@@ -1098,3 +1098,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T18:58:30Z rn-7 run-end 41m reason:other: 45-minute budget nearly used, review queue empty and the next free slices held by siblings stories:ConductionNL/openregister#16979
 2026-12-28T19:02:49Z rn-8 end ConductionNL/learniq#3615 PRs #3998 #3999 #4001 into feature/refactoring; promotion learniq#3886 phpmd red fixed (FIXED review); dossiq#10841 conflict fixed; reviews openregister#20884 pipelinq#6415 approved
 - 2026-12-28T19:02:49Z rn-8 run-end 38m reason:other: reviews all held by siblings, cleanup slices done stories:ConductionNL/learniq#3615,ConductionNL/hydra#971,ConductionNL/portaliq#5746
+2026-12-28T19:17:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
