@@ -1439,3 +1439,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T15:23:42Z rc-6 run-end 25m reason:other: Bash approvals failed repeatedly mid-run, queue empty, slices done stories:ConductionNL/thematiq#3757
 2026-12-28T15:28:26Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:33:51Z rc-1 end ConductionNL/planninq#1910 PR #1912 up for review
+2026-12-28T15:46:03Z rc-1 end ConductionNL/portaliq#5677 PR #5771 up for review
+2026-12-28T15:55:54Z rc-1 end ConductionNL/humaniq#1994 PR #1998 up for review
+2026-12-28T15:48:11Z rc-7 end ConductionNL/hermiq#2940 PR hermiq#2957 (stale psalm baseline entries); nextcloud-vue#3734 PR #3747 (side-column widgets in manifest-migrate); decidiq#3279 converged on branch, then blocked on nextcloud-vue#3696/#3734/#3746; pipelinq#5946 slice PRs #6394 #6395 #6396; reviews CHANGES stackiq#3222, pipelinq#5956 (both duplicate work already on the stream branch)
+- 2026-12-28T15:48:11Z rc-7 run-end 37m reason:other: review queue held by siblings and the 45m budget minus the late start used stories:ConductionNL/hermiq#2940,ConductionNL/buildiq#2782,ConductionNL/decidiq#3279,ConductionNL/nextcloud-vue#3734,ConductionNL/pipelinq#5946

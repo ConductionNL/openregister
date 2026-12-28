@@ -345,10 +345,12 @@ def searched(repos, seed=""):
     items = []
     # One search per base: an org-wide search returns the oldest PRs of repos outside the fleet first.
     for base in ("feature/test-coverage", "feature/refactoring", "feature/performance", "main"):
-        for page in (1, 2):
+        # Newest first: the oldest unreviewed PRs into main are repos outside the fleet and pre-pool lane PRs, so two
+        # pages oldest-first left nothing after filtering while 578 fleet PRs into main waited (28 Dec 2026).
+        for page in (1, 2, 3):
             try:
                 res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:none+base:{base}"
-                         f"&sort=created&order=asc&per_page=100&page={page}")
+                         f"&sort=created&order=desc&per_page=100&page={page}")
             except RuntimeError:
                 break
             items += res.get("items", [])
@@ -424,6 +426,11 @@ def queue_file(repos, seed=""):
 def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
     found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
+    if fast is None and not a.live:
+        # No fresh queue file: nothing has written it since the laptop merge round stopped (28 Dec 2026), and the live
+        # scan of every repo timed out, so workers stopped on "review queue empty" with 416 PRs into main unreviewed.
+        # The priority list and the search answer within a minute.
+        fast = iter(())
     seed = f"{a.worker or a.login or ''}{time.time() // 120:.0f}"
     # Priority PRs come first, whatever their age (Ruben, 28 Dec 2026: the report engine blocks ~220 stories).
     prio = []
