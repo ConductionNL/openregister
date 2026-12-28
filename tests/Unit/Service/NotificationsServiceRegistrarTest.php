@@ -11,12 +11,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use OCA\OpenRegister\Service\Flow\FlowWiring;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -71,4 +74,17 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 		$this->assertSame(WatcherService::class, NotificationsServiceRegistrar::BINDINGS[ObjectFollowsInterface::class]);
 		$this->assertSame(NotificationsServiceRegistrar::BINDINGS[WatcherServiceInterface::class], NotificationsServiceRegistrar::BINDINGS[ObjectFollowsInterface::class]);
 	}//end testTheFollowsPortIsTheWatcherService()
+
+	/**
+	 * The watcher and watch-marker ports are bound here, by the area that owns the watcher
+	 * service, to the same class as the watcher service, and not by the flow wiring.
+	 *
+	 * @return void
+	 */
+	public function testTheWatcherPortsAreBoundByTheirOwnArea(): void {
+		foreach ([ObjectWatchersInterface::class, ObjectWatchMarkersInterface::class] as $port) {
+			$this->assertSame(WatcherService::class, NotificationsServiceRegistrar::BINDINGS[$port] ?? null, $port);
+			$this->assertArrayNotHasKey($port, FlowWiring::BINDINGS, $port);
+		}
+	}//end testTheWatcherPortsAreBoundByTheirOwnArea()
 }//end class
