@@ -7151,3 +7151,4 @@ Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
 Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
+Service/Schema/SchemaSlugMove.php,,Service,,,,,Core

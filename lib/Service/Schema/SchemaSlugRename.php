@@ -137,7 +137,7 @@ final class SchemaSlugRename {
 			'from' => $from,
 			'to' => $to,
 			'objects' => $this->countObjects(request: $request),
-			'schemas' => self::previewedSchemas(rewrites: $this->referenceRewrites(schema: $schema, from: $from, to: $to)),
+			'schemas' => self::previewedSchemas(rewrites: $this->referenceRewrites(schema: $schema, move: new SchemaSlugMove(from: $from, to: $to))),
 		];
 	}//end preview()
 
@@ -180,10 +180,11 @@ final class SchemaSlugRename {
 			throw new SchemaRunConcurrencyException(message: 'An active run already exists for this schema.');
 		}
 
-		$refs         = $this->applyReferenceRewrites(rewrites: $this->referenceRewrites(schema: $schema, from: $from, to: $to));
+		$move         = new SchemaSlugMove(from: $from, to: $to);
+		$refs         = $this->applyReferenceRewrites(rewrites: $this->referenceRewrites(schema: $schema, move: $move));
 		$formerBefore = $schema->getFormerSlugs();
 		$schema->setSlug($to);
-		$schema->setFormerSlugs(self::formerSlugsAfter(former: ($formerBefore ?? []), from: $from, to: $to));
+		$schema->setFormerSlugs($move->formerSlugsAfter(former: ($formerBefore ?? [])));
 		$this->schemaMapper->update($schema);
 
 		$report = ['from' => $from, 'to' => $to, 'formerSlugs' => $formerBefore, 'references' => $refs];
@@ -305,19 +306,18 @@ final class SchemaSlugRename {
 	 * not change: the schema keeps both.
 	 *
 	 * @param array<int|string, mixed> $properties The schema's properties.
-	 * @param string                   $from       The slug a reference names now.
-	 * @param string                   $to         The slug it should name.
+	 * @param SchemaSlugMove           $move       The slug a reference names now and the slug it should name.
 	 *
 	 * @return array{0: array<int|string, mixed>, 1: array<int, array{path: array<int, string>, was: string, now: string}>}
 	 *         The properties, and each reference rewritten with its value before and after.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
-	public static function rewriteReferences(array $properties, string $from, string $to): array {
+	public static function rewriteReferences(array $properties, SchemaSlugMove $move): array {
 		$changes = [];
 		foreach (self::referencePaths(properties: $properties) as $path) {
 			$was = self::valueAt(properties: $properties, path: $path);
-			$now = self::renamedReference(reference: $was, from: $from, to: $to);
+			$now = $move->renamed(reference: $was);
 			if ($now !== null) {
 				self::setAt(properties: $properties, path: $path, value: $now);
 				$changes[] = ['path' => $path, 'was' => (string)$was, 'now' => $now];
@@ -345,58 +345,6 @@ final class SchemaSlugRename {
 
 		return $paths;
 	}//end referencePaths()
-
-	/**
-	 * A reference to the old slug rewritten to the new one; null when it does not name the old slug.
-	 *
-	 * @param mixed  $reference The `$ref` value.
-	 * @param string $from      The old slug.
-	 * @param string $to        The new slug.
-	 *
-	 * @return string|null The rewritten reference.
-	 */
-	private static function renamedReference(mixed $reference, string $from, string $to): ?string {
-		if (is_string($reference) === false) {
-			return null;
-		}
-
-		if ($reference === $from) {
-			return $to;
-		}
-
-		if (str_ends_with($reference, '/' . $from) === true) {
-			return substr($reference, 0, -strlen($from)) . $to;
-		}
-
-		return null;
-	}//end renamedReference()
-
-	/**
-	 * The former slugs once `from` is renamed to `to`.
-	 *
-	 * `from` is added at the end; `to` leaves the list, because a current slug
-	 * is never also a former one (renaming back to an earlier slug).
-	 *
-	 * @param array<int, mixed> $former The former slugs before.
-	 * @param string            $from   The slug being left.
-	 * @param string            $to     The new slug.
-	 *
-	 * @return array<int, string> The former slugs after.
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
-	 */
-	public static function formerSlugsAfter(array $former, string $from, string $to): array {
-		$after = [];
-		foreach ($former as $slug) {
-			if (is_string($slug) === true && $slug !== $from && $slug !== $to) {
-				$after[] = $slug;
-			}
-		}
-
-		$after[] = $from;
-
-		return $after;
-	}//end formerSlugsAfter()
 
 	/**
 	 * The schema and the two slugs of a rename that can run, or the refusal.
@@ -447,21 +395,20 @@ final class SchemaSlugRename {
 	 * Every schema is read, across organisations: a reference that is not
 	 * rewritten breaks, whoever owns the schema that holds it.
 	 *
-	 * @param Schema $schema The schema being renamed.
-	 * @param string $from   The old slug.
-	 * @param string $to     The new slug.
+	 * @param Schema         $schema The schema being renamed.
+	 * @param SchemaSlugMove $move   The old slug and the new slug.
 	 *
 	 * @return array<int, array{schema: Schema, properties: array<int|string, mixed>,
 	 *     paths: array<int, array{path: array<int, string>, was: string, now: string}>}>
 	 */
-	private function referenceRewrites(Schema $schema, string $from, string $to): array {
+	private function referenceRewrites(Schema $schema, SchemaSlugMove $move): array {
 		$rewrites = [];
 		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $candidate) {
 			if ((int)$candidate->getId() === (int)$schema->getId()) {
 				continue;
 			}
 
-			[$properties, $paths] = self::rewriteReferences(properties: $candidate->getProperties(), from: $from, to: $to);
+			[$properties, $paths] = self::rewriteReferences(properties: $candidate->getProperties(), move: $move);
 			if ($paths !== []) {
 				$rewrites[] = ['schema' => $candidate, 'properties' => $properties, 'paths' => $paths];
 			}
