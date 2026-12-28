@@ -7031,6 +7031,7 @@ Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
+Listener/GeneratedIdentifierNumbers.php,,Listener,,,,,Core
 Listener/GeneratedIdentifierCounter.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
 Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
