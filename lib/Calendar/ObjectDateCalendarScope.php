@@ -31,11 +31,30 @@ namespace OCA\OpenRegister\Calendar;
 final readonly class ObjectDateCalendarScope {
 
 	/**
+	 * The calendar key and URI: `openregister-<scopeType>-<scopeId>`.
+	 *
+	 * @var string
+	 */
+	public string $key;
+
+	/**
+	 * The name the client shows.
+	 *
+	 * @var string
+	 */
+	public string $displayName;
+
+	/**
+	 * The CSS hex colour.
+	 *
+	 * @var string
+	 */
+	public string $color;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $key          The calendar key and URI.
-	 * @param string $displayName  The name the client shows.
-	 * @param string $color        The CSS hex colour.
+	 * @param ObjectDateCalendarLabel $label The name and colour the client shows.
 	 * @param string $scopeType    CalendarFeedToken::SCOPE_SCHEMA or CalendarFeedToken::SCOPE_VIEW.
 	 * @param string $scopeId      The schema or view id.
 	 * @param string $principalUri The principal the calendar is listed for.
@@ -45,13 +64,13 @@ final readonly class ObjectDateCalendarScope {
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
-		public string $key,
-		public string $displayName,
-		public string $color,
+		ObjectDateCalendarLabel $label,
 		public string $scopeType,
 		public string $scopeId,
 		public string $principalUri,
 	) {
-
+		$this->key         = 'openregister-' . $scopeType . '-' . $scopeId;
+		$this->displayName = $label->displayName;
+		$this->color       = $label->color;
 	}//end __construct()
 }//end class

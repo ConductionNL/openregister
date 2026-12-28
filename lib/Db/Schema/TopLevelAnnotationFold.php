@@ -78,10 +78,7 @@ final class TopLevelAnnotationFold {
 		$object = array_diff_key($object, $annotations);
 		$existingConfig = array_replace($this->existingConfiguration(object: $object), $annotations);
 		$markers = $this->foldedMarkers(object: $object, existingConfig: $existingConfig);
-		foreach ($markers as $marker) {
-			$existingConfig[$marker] = $object[$marker];
-		}
-
+		$existingConfig = $this->withMarkers(config: $existingConfig, object: $object, markers: $markers);
 		$object = array_diff_key($object, array_flip(self::MARKERS));
 		if ($annotations !== [] || $markers !== []) {
 			$object['configuration'] = $existingConfig;
@@ -89,6 +86,23 @@ final class TopLevelAnnotationFold {
 
 		return $object;
 	}//end folded()
+
+	/**
+	 * The configuration with each folded marker's value taken from the object, in marker order.
+	 *
+	 * @param array<string, mixed> $config  The configuration so far.
+	 * @param array<string, mixed> $object  The schema data, annotations already taken out.
+	 * @param array<int, string>   $markers The markers to fold.
+	 *
+	 * @return array<string, mixed> The configuration with the markers.
+	 */
+	private function withMarkers(array $config, array $object, array $markers): array {
+		foreach ($markers as $marker) {
+			$config[$marker] = $object[$marker];
+		}
+
+		return $config;
+	}//end withMarkers()
 
 	/**
 	 * The markers the object carries that the configuration does not have yet, in MARKERS order.

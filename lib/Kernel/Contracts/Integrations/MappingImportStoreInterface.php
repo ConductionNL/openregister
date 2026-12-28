@@ -63,8 +63,9 @@ interface MappingImportStoreInterface {
 	/**
 	 * The mapping with this id, uuid or slug.
 	 *
-	 * @param int|string $id             The id, uuid or slug.
-	 * @param bool       $includeNullOrg Whether mappings without an organisation count.
+	 * Mappings without an organisation count too.
+	 *
+	 * @param int|string $id The id, uuid or slug.
 	 *
 	 * @return Entity&JsonSerializable The mapping.
 	 *
@@ -72,16 +73,14 @@ interface MappingImportStoreInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function find(int|string $id, bool $includeNullOrg = true): Entity&JsonSerializable;
+	public function find(int|string $id): Entity&JsonSerializable;
 
 	/**
-	 * Every mapping's slug with its id.
-	 *
-	 * @param bool $includeNullOrg Whether mappings without an organisation count.
+	 * Every mapping's slug with its id, mappings without an organisation included.
 	 *
 	 * @return array<string, string> Slug to id.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function getSlugToIdMap(bool $includeNullOrg = true): array;
+	public function getSlugToIdMap(): array;
 }//end interface
