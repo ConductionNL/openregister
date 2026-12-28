@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -154,7 +155,8 @@ class MagicMapperUnionOrderKeysTest extends TestCase {
 	public function testAMissingColumnSortsBeforeAZero(): void {
 		$rows = [['_uuid' => 'a', 'rank' => 0], ['_uuid' => 'b']];
 
-		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'query' => ['_order' => ['rank' => 'ASC']]]);
+		$search = new MagicUnionBatch(query: ['_order' => ['rank' => 'ASC']], registerSchemaPairs: []);
+		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'search' => $search]);
 
 		$this->assertSame(['b', 'a'], array_column($merged, '_uuid'));
 	}//end testAMissingColumnSortsBeforeAZero()

@@ -2703,7 +2703,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionAcrossBatches(MagicUnionBatch $search, array $batches): array {
 		$rows = $this->unionRowsOfBatches(search: $search, batches: $batches);
 		$rows = $this->unionPageInFull(
-			rows: $this->mergeUnionBatchRows(rows: $rows, query: $search->query, textColumns: $search->textColumns),
+			rows: $this->mergeUnionBatchRows(rows: $rows, search: $search),
 			batches: $batches,
 			query: $search->query
 		);
@@ -2724,7 +2724,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$rows  = [];
 		$total = 0;
 		foreach ($batches as $batch) {
-			foreach ($this->unionBatchRows(query: $search->query, registerSchemaPairs: $batch, textColumns: $search->textColumns) as $row) {
+			$batchSearch = new MagicUnionBatch(query: $search->query, registerSchemaPairs: $batch, textColumns: $search->textColumns);
+			foreach ($this->unionBatchRows(batch: $batchSearch) as $row) {
 				$rows[] = $row;
 			}
 
@@ -2871,7 +2872,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$orderQuery = $this->unionBatchOrderQuery(batch: $batch, columns: $columns);
-		return $this->unionOrderColumns(query: $orderQuery, textColumns: $batch->textColumns, columns: $columns);
+		$orderKeys  = (new MagicUnionOrder(isPostgres: false, textColumns: $batch->textColumns))->keys(query: $orderQuery);
+		return self::unionOrderColumns(orderKeys: $orderKeys, columns: $columns);
 	}//end unionBatchProjectedColumns()
 
 	/**
@@ -2968,20 +2970,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * bound still sees every row before it. A short statement ends the batch.
 	 * The first statement also counts the batch's rows (unionRowTotal).
 	 *
-	 * @param array $query               Search parameters.
-	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
-	 * @param array<string> $textColumns The property columns that order as text.
+	 * @param MagicUnionBatch $batch The search parameters, the batch's register+schema pairs (already
+	 *                               bounded by the caller) and the property columns that order as text.
 	 *
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
+	private function unionBatchRows(MagicUnionBatch $batch): array {
 		$rows = [];
 		$this->unionRowTotal = null;
-		foreach ($this->unionPage(query: $query)->batchSteps() as $index => $step) {
-			$stepRows = $this->unionStepRows(step: $step, scope: [$registerSchemaPairs, $textColumns, $index === 0]);
+		foreach ($this->unionPage(query: $batch->query)->batchSteps() as $index => $step) {
+			$stepRows = $this->unionStepRows(step: $step, scope: [$batch->registerSchemaPairs, $batch->textColumns, $index === 0]);
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
 				break;
@@ -3032,17 +3033,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The property columns a union orders on, keyed by column name.
 	 *
-	 * @param array                $query       Search parameters, already made orderable for the batch.
-	 * @param array<string>        $textColumns The property columns that order as text.
-	 * @param array<string, mixed> $columns     The batch's property superset.
+	 * @param array<int, array{row: string}> $orderKeys The union's order keys, from the query made orderable for the batch.
+	 * @param array<string, mixed>           $columns   The batch's property superset.
 	 *
 	 * @return array<string, true> Column name => true.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 */
-	private function unionOrderColumns(array $query, array $textColumns, array $columns): array {
+	private static function unionOrderColumns(array $orderKeys, array $columns): array {
 		$ordered = [];
-		foreach ((new MagicUnionOrder(isPostgres: false, textColumns: $textColumns))->keys(query: $query) as $key) {
+		foreach ($orderKeys as $key) {
 			if (array_key_exists($key['row'], $columns) === true) {
 				$ordered[$key['row']] = true;
 			}
@@ -3369,16 +3369,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * the merged set, which is the whole point of the batching: the page has
 	 * to be the search's page, not the first batch's.
 	 *
-	 * @param array $rows  Rows from every batch, in batch order.
-	 * @param array $query The caller's search parameters (offset and limit).
-	 * @param array<string> $textColumns The property columns that order as text.
+	 * @param array           $rows   Rows from every batch, in batch order.
+	 * @param MagicUnionBatch $search The caller's search parameters (offset and limit) and the property
+	 *                                columns that order as text.
 	 *
 	 * @return array The merged page.
 	 */
-	private function mergeUnionBatchRows(array $rows, array $query, array $textColumns = []): array {
-		$order = new MagicUnionOrder(isPostgres: $this->isPostgresPlatform(), textColumns: $textColumns);
+	private function mergeUnionBatchRows(array $rows, MagicUnionBatch $search): array {
+		$order = new MagicUnionOrder(isPostgres: $this->isPostgresPlatform(), textColumns: $search->textColumns);
 
-		return $this->unionPage(query: $query)->cut(rows: $order->sorted(rows: $rows, orderKeys: $order->keys(query: $query)));
+		return $this->unionPage(query: $search->query)->cut(rows: $order->sorted(rows: $rows, orderKeys: $order->keys(query: $search->query)));
 	}//end mergeUnionBatchRows()
 
 	/**
