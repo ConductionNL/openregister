@@ -42,9 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use DateTimeImmutable;
-use InvalidArgumentException;
-use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -89,11 +86,18 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	public const BLOCKING_STATUSES = ['relink_needed', 'disabled'];
 
 	/**
-	 * Finds the stored credential and writes its non-secret metadata.
+	 * Reads the stored token set and writes a rotated one back.
 	 *
-	 * @var CredentialMetadataMirror
+	 * @var OAuth2TokenSetCustody
 	 */
-	private readonly CredentialMetadataMirror $mirror;
+	private readonly OAuth2TokenSetCustody $custody;
+
+	/**
+	 * Moves a credential whose grant is gone to relink_needed and announces it.
+	 *
+	 * @var CredentialRelinkMarker
+	 */
+	private readonly CredentialRelinkMarker $relink;
 
 	/**
 	 * Constructor.
@@ -111,7 +115,9 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		private readonly OAuth2RefreshSteps $steps,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->mirror = new CredentialMetadataMirror(objectService: $stores->objectService, logger: $logger);
+		$mirror        = new CredentialMetadataMirror(objectService: $stores->objectService, logger: $logger);
+		$this->custody = new OAuth2TokenSetCustody(credentialStore: $stores->credentialStore, mirror: $mirror);
+		$this->relink  = new CredentialRelinkMarker(mirror: $mirror, notifier: $steps->relinkNotifier);
 	}//end __construct()
 
 	/**
@@ -220,21 +226,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-oauth2-token-set-is-stored-as-one-opaque-secret-in-the-custody-leaf
 	 */
 	public function storedSet(string $credentialId, string $scope): OAuth2TokenSet {
-		$stored = $this->stores->credentialStore->get($credentialId, $scope);
-		if ($stored === null || $stored === '') {
-			throw new CredentialAccessDeniedException(message: 'no token set stored for credential');
-		}
-
-		try {
-			return OAuth2TokenSet::fromStoredJson(stored: $stored);
-		} catch (InvalidArgumentException $malformed) {
-			// The message names the decode failure and never quotes the value, which
-			// is why it is safe to pass on: OAuth2TokenSet is written to guarantee that.
-			throw new CredentialAccessDeniedException(
-				message: 'stored token set is unusable: ' . $malformed->getMessage(),
-				previous: $malformed
-			);
-		}
+		return $this->custody->storedSet(credentialId: $credentialId, scope: $scope);
 	}//end storedSet()
 
 	/**
@@ -257,11 +249,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
 	public function persist(TokenSetAddress $address, OAuth2TokenSet $set): void {
-		// The secret is kept under the uuid of the stored credential, not under the identifier as sent.
-		$uuid = $this->mirror->uuidOf(credentialId: $address->credentialId);
-		$this->stores->credentialStore->put($uuid, $set->toStoredJson(), $address->scope);
-
-		$this->mirror->write(credentialId: $uuid, metadata: $this->mirroredMetadata(set: $set));
+		$this->custody->persist(address: $address, set: $set);
 	}//end persist()
 
 	/**
@@ -401,25 +389,6 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		}
 	}//end redeemOrRelink()
 
-	/**
-	 * The non-secret metadata a stored token set is mirrored onto the object as.
-	 *
-	 * @param OAuth2TokenSet $set The set just stored.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	private function mirroredMetadata(OAuth2TokenSet $set): array {
-		return [
-			'status' => 'active',
-			'scopes' => $set->getScopes(),
-			'account' => $set->getAccount(),
-			'expiresAt' => $set->getExpiresAt()?->format(DATE_ATOM),
-			'lastRefreshedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			'lastError' => '',
-		];
-	}//end mirroredMetadata()
 
 	/**
 	 * Return null for an empty string, so an absent owner is not asserted as one.
@@ -454,19 +423,6 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
 	private function markRelinkNeeded(OAuth2RefreshTarget $target, string $reason): void {
-		$credential = $target->credential;
-		$this->mirror->write(
-			credentialId: $target->credentialId,
-			metadata: ['status' => 'relink_needed', 'lastError' => $reason]
-		);
-
-		$this->steps->relinkNotifier->announce(
-			event: new CredentialRelinkRequiredEvent(
-				credentialId: $target->credentialId,
-				provider: (string)($credential['provider'] ?? ''),
-				owner: (string)($credential['owner'] ?? ''),
-				reason: $reason
-			)
-		);
+		$this->relink->mark(target: $target, reason: $reason);
 	}//end markRelinkNeeded()
 }//end class
