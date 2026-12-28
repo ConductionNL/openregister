@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Organisation;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\Organisation\PromotionAudit;
@@ -56,7 +55,7 @@ final class PromotionAuditTest extends TestCase {
 		$user->method('getUID')->willReturn('admin');
 		$user->method('getDisplayName')->willReturn('Admin');
 
-		$this->audit(user: $user)->record(source: $this->organisation('org-src'), target: $this->organisation('org-tgt'), result: self::RESULT);
+		$this->audit(user: $user)->record(result: self::RESULT);
 
 		$this->assertCount(1, $this->written);
 		[$source, $target] = $this->written[0];
@@ -76,7 +75,7 @@ final class PromotionAuditTest extends TestCase {
 		$result = self::RESULT;
 		$result['set'] = [];
 
-		$this->audit(user: null)->record(source: $this->organisation('org-src'), target: $this->organisation('org-tgt'), result: $result);
+		$this->audit(user: null)->record(result: $result);
 
 		$entry = $this->written[0][0];
 		$this->assertSame(['system', 'System'], [$entry->actor->user, $entry->actor->userName]);
@@ -89,7 +88,7 @@ final class PromotionAuditTest extends TestCase {
 
 		$this->expectExceptionMessage('trail down');
 		(new PromotionAudit(auditEntries: $writer, userSession: $this->createMock(IUserSession::class)))
-			->record(source: $this->organisation('a'), target: $this->organisation('b'), result: self::RESULT);
+			->record(result: self::RESULT);
 	}//end testAFailedWriteReachesTheCaller()
 
 	private function audit(?IUser $user): PromotionAudit {
@@ -104,11 +103,4 @@ final class PromotionAuditTest extends TestCase {
 
 		return new PromotionAudit(auditEntries: $writer, userSession: $session);
 	}//end audit()
-
-	private function organisation(string $uuid): Organisation {
-		$organisation = new Organisation();
-		$organisation->setUuid($uuid);
-
-		return $organisation;
-	}//end organisation()
 }//end class

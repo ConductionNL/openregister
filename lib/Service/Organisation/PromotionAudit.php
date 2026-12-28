@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Organisation;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
@@ -67,21 +66,19 @@ class PromotionAudit {
 	/**
 	 * Write the promotion into the source's and the target's audit trail.
 	 *
-	 * @param Organisation         $source The organisation promoted from.
-	 * @param Organisation         $target The organisation promoted to.
-	 * @param array<string, mixed> $result The promotion result.
+	 * @param array<string, mixed> $result The promotion result; its `source` and `target` are the organisations' uuids.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/environment-otap/spec.md#requirement-configuration-promotion-must-transfer-settings-between-otap-environments
 	 */
-	public function record(Organisation $source, Organisation $target, array $result): void {
+	public function record(array $result): void {
 		$changed = self::promotionChange(result: $result);
 
 		$this->auditEntries->writeAuditEntries(
 			entries: [
-				$this->entryFor(organisation: $source, changed: $changed),
-				$this->entryFor(organisation: $target, changed: $changed),
+				$this->entryFor(organisationUuid: (string) $result['source'], changed: $changed),
+				$this->entryFor(organisationUuid: (string) $result['target'], changed: $changed),
 			]
 		);
 	}//end record()
@@ -110,21 +107,21 @@ class PromotionAudit {
 	/**
 	 * The audit entry of the promotion in one organisation.
 	 *
-	 * @param Organisation         $organisation The organisation.
-	 * @param array<string, mixed> $changed      What the promotion did.
+	 * @param string               $organisationUuid The organisation.
+	 * @param array<string, mixed> $changed          What the promotion did.
 	 *
 	 * @return AuditEntry The entry.
 	 */
-	private function entryFor(Organisation $organisation, array $changed): AuditEntry {
+	private function entryFor(string $organisationUuid, array $changed): AuditEntry {
 		$user = $this->userSession->getUser();
 
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			change: new AuditChange(action: self::ACTION_PROMOTED, changed: $changed, created: new DateTimeImmutable(), objectUuid: $organisation->getUuid()),
+			change: new AuditChange(action: self::ACTION_PROMOTED, changed: $changed, created: new DateTimeImmutable(), objectUuid: $organisationUuid),
 			actor: new AuditActor(
 				user: ($user?->getUID() ?? 'system'),
 				userName: ($user?->getDisplayName() ?? 'System'),
-				organisationId: $organisation->getUuid(),
+				organisationId: $organisationUuid,
 			),
 		);
 	}//end entryFor()

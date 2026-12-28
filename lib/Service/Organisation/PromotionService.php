@@ -157,7 +157,7 @@ class PromotionService implements PromotionServiceInterface {
 			'remapped' => $remapped,
 		];
 
-		$this->audit(source: $source, target: $target, result: $result);
+		$this->audit(result: $result);
 
 		return $result;
 
@@ -408,15 +408,13 @@ class PromotionService implements PromotionServiceInterface {
 	 * promotion that did not happen, so a missing entry is logged at ERROR, as
 	 * the organisation lifecycle auditor does.
 	 *
-	 * @param Organisation         $source The organisation promoted from.
-	 * @param Organisation         $target The organisation promoted to.
 	 * @param array<string, mixed> $result The promotion result.
 	 *
 	 * @return void
 	 */
-	private function audit(Organisation $source, Organisation $target, array $result): void {
+	private function audit(array $result): void {
 		try {
-			$this->audits->record(source: $source, target: $target, result: $result);
+			$this->audits->record(result: $result);
 		} catch (Throwable $error) {
 			$this->logger->error(
 				message: '[PromotionService] Could not record a promotion in the audit trail; the draft set itself was stored',
