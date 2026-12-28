@@ -196,8 +196,21 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
+		return self::pathsInArray(items: $value, name: $name, path: $path);
+	}//end pathsNaming()
+
+	/**
+	 * The dotted paths in an array where it names the word, as a key or deeper down.
+	 *
+	 * @param array<mixed> $items The array.
+	 * @param string       $name  The word.
+	 * @param string       $path  The path of the array.
+	 *
+	 * @return list<string> The paths.
+	 */
+	private static function pathsInArray(array $items, string $name, string $path): array {
 		$paths = [];
-		foreach ($value as $key => $item) {
+		foreach ($items as $key => $item) {
 			$itemPath = $path . '.' . $key;
 			if ((string)$key === $name) {
 				$paths[] = $itemPath;
@@ -208,7 +221,7 @@ class RenameReferenceWarnings {
 		}
 
 		return $paths;
-	}//end pathsNaming()
+	}//end pathsInArray()
 
 	/**
 	 * Whether a text is the word or carries it as a whole token.

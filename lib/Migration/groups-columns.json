@@ -1,0 +1,54 @@
+{
+    "missing_columns": {
+        "openregister_objects": {
+            "groups": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ],
+            "name": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 255
+                }
+            ],
+            "description": [
+                "text",
+                {
+                    "notnull": false
+                }
+            ]
+        },
+        "openregister_schemas": {
+            "groups": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ],
+            "immutable": [
+                "boolean",
+                {
+                    "notnull": true,
+                    "default": false
+                }
+            ],
+            "configuration": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ]
+        },
+        "openregister_registers": {
+            "groups": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ]
+        }
+    }
+}

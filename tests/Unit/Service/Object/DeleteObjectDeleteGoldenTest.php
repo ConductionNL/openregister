@@ -11,12 +11,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
@@ -295,9 +297,10 @@ class DeleteObjectDeleteGoldenTest extends TestCase {
 	 */
 	private function mapperMock(array &$calls, ObjectEntity $lookedUp, ObjectEntity $stored, Register $foundRegister, Schema $foundSchema, bool $updateFails): MagicMapper {
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier, bool $includeDeleted = false, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $lookedUp, $foundRegister, $foundSchema): array {
-				$calls[] = ['find' => $identifier, 'includeDeleted' => $includeDeleted, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+		$mapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $lookedUp, $foundRegister, $foundSchema): array {
+				$identifier = $find->identifier;
+				$calls[] = ['find' => $identifier, 'includeDeleted' => $find->includeDeleted, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				return ['object' => $lookedUp, 'register' => $foundRegister, 'schema' => $foundSchema];
 			}
 		);
@@ -317,8 +320,12 @@ class DeleteObjectDeleteGoldenTest extends TestCase {
 				return $entity;
 			}
 		);
-		$mapper->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete = false) use (&$calls, $lookedUp, $stored): ObjectEntity {
+		$mapper->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete) use (&$calls, $lookedUp, $stored): ObjectEntity {
+				$entity = $delete->entity;
+				$register = $table->register;
+				$schema = $table->schema;
+				$hardDelete = $delete->hardDelete;
 				$calls[] = ['hardDelete' => $this->entityFacts($entity, $lookedUp, $stored), 'register' => $register->getId(), 'schema' => $schema->getId(), 'hard' => $hardDelete];
 				return $entity;
 			}

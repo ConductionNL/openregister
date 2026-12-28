@@ -88,7 +88,7 @@ final class C02OrganisationHaltInterfaceBindingsTest extends TestCase {
 		foreach (self::CLASSES[$class] as $contract) {
 			$this->assertTrue(interface_exists($contract), $contract . ' exists');
 			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-			$this->assertSame($class, (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
+			$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 

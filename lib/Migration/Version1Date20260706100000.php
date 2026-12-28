@@ -194,38 +194,77 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 * then the most common dimension among existing vector rows, then 1536.
 	 *
 	 * @return int Vector dimension
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Provider-specific settings lookup + fallbacks
 	 */
 	private function resolveConfiguredDimension(): int {
-		// 1. Currently-configured embedding model (SettingsService), resolved
-		// lazily so a DI failure during upgrade degrades instead of aborting.
+		return ($this->configuredModelDimension() ?? $this->modalRowDimension() ?? self::DEFAULT_DIMENSION);
+	}//end resolveConfiguredDimension()
+
+	/**
+	 * The dimension of the currently-configured embedding model, or null when none is
+	 * configured. The services are resolved lazily, so a DI failure during upgrade
+	 * degrades to the next fallback instead of aborting.
+	 *
+	 * @return int|null The dimension, or null.
+	 */
+	private function configuredModelDimension(): ?int {
 		try {
-			$settingsService = $this->container->get(SettingsServiceInterface::class);
 			$generator = $this->container->get(EmbeddingGeneratorHandler::class);
-
-			if ($settingsService instanceof SettingsService
-				&& $generator instanceof EmbeddingGeneratorHandler
-			) {
-				$llmSettings = $settingsService->getLLMSettingsOnly();
-				$provider = $llmSettings['embeddingProvider'] ?? null;
-
-				$model = match ($provider) {
-					'openai' => $llmSettings['openaiConfig']['model'] ?? null,
-					'ollama' => $llmSettings['ollamaConfig']['model'] ?? null,
-					'fireworks' => $llmSettings['fireworksConfig']['embeddingModel'] ?? null,
-					default => null
-				};
-
-				if ($model !== null && $model !== '') {
-					return $generator->getDefaultDimensions($model);
-				}
+			$model     = self::configuredModel(settings: $this->container->get(SettingsServiceInterface::class), generator: $generator);
+			if ($model === null) {
+				return null;
 			}
-		} catch (\Throwable $e) {
-			// Fall through to data-driven fallback.
-		}//end try
 
-		// 2. Most common dimension among existing rows.
+			return $generator->getDefaultDimensions($model);
+		} catch (\Throwable $e) {
+			return null;
+		}//end try
+	}//end configuredModelDimension()
+
+	/**
+	 * The configured embedding model, or null when the services are not the expected
+	 * ones or no model is configured.
+	 *
+	 * @param mixed $settings  The settings service the container returned.
+	 * @param mixed $generator The embedding generator the container returned.
+	 *
+	 * @return mixed The model, or null.
+	 */
+	private static function configuredModel(mixed $settings, mixed $generator): mixed {
+		if (($settings instanceof SettingsService) === false || ($generator instanceof EmbeddingGeneratorHandler) === false) {
+			return null;
+		}
+
+		$model = self::embeddingModelOf(llmSettings: $settings->getLLMSettingsOnly());
+		if ($model === '') {
+			return null;
+		}
+
+		return $model;
+	}//end configuredModel()
+
+	/**
+	 * The embedding model named by the LLM settings for their embedding provider.
+	 *
+	 * @param array<string, mixed> $llmSettings The LLM settings.
+	 *
+	 * @return mixed The model, or null for an unknown provider.
+	 */
+	private static function embeddingModelOf(array $llmSettings): mixed {
+		return match ($llmSettings['embeddingProvider'] ?? null) {
+			'openai' => $llmSettings['openaiConfig']['model'] ?? null,
+			'ollama' => $llmSettings['ollamaConfig']['model'] ?? null,
+			'fireworks' => $llmSettings['fireworksConfig']['embeddingModel'] ?? null,
+			default => null
+		};
+	}//end embeddingModelOf()
+
+	/**
+	 * The most common dimension among existing vector rows, or null when there is none
+	 * or the query fails.
+	 *
+	 * @return int|null The dimension, or null.
+	 */
+	private function modalRowDimension(): ?int {
 		try {
 			$result = $this->connection->executeQuery(
 				'SELECT embedding_dimensions FROM *PREFIX*openregister_vectors '
@@ -233,15 +272,16 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 				. 'GROUP BY embedding_dimensions ORDER BY COUNT(*) DESC LIMIT 1'
 			);
 			$modal = $result->fetchOne();
-			if ($modal !== false && (int)$modal > 0) {
-				return (int)$modal;
-			}
 		} catch (Exception $e) {
-			// Fall through to the static default.
+			return null;
 		}
 
-		return self::DEFAULT_DIMENSION;
-	}//end resolveConfiguredDimension()
+		if ($modal === false || (int) $modal <= 0) {
+			return null;
+		}
+
+		return (int) $modal;
+	}//end modalRowDimension()
 
 	/**
 	 * Create the sidecar table when missing (idempotent).
