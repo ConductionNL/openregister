@@ -761,7 +761,7 @@ Db/AuditTrail.php,155,Db,Compliance,Compliance/Db/AuditTrail.php,194,145,Kernel
 Db/AuditTrail/AuditStatisticsScope.php,,Db,,,0,,Kernel
 Db/AuditTrailFilterTerm.php,10,Db,Compliance,Compliance/Db/AuditTrailFilterTerm.php,0,,Compliance
 Db/AuditTrailMapper.php,1811,Db,Compliance,Compliance/Db/AuditTrailMapper.php,297,6,Compliance
-Db/AuditTrailMapperInterface.php,76,Db,Service,Service/Db/AuditTrailMapperInterface.php,0,,Core
+Db/AuditTrailMapperInterface.php,76,Db,Service,Service/Db/AuditTrailMapperInterface.php,0,,Kernel
 Db/AuditTrailPageQuery.php,114,Db,Compliance,Compliance/Db/AuditTrailPageQuery.php,0,,Compliance
 Db/AuditTrailPayloadHelper.php,62,Db,Compliance,Compliance/Db/AuditTrailPayloadHelper.php,0,,Compliance
 Db/AuthorizationRulesTrait.php,21,Db,Access,Access/Db/AuthorizationRulesTrait.php,0,,Core
@@ -7040,3 +7040,4 @@ Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,N
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
 BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
+Service/Sharing/AccessLinkTerms.php,,Service,,,,,Kernel
