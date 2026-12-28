@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Type;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
@@ -65,16 +67,21 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	/**
 	 * Give the archive table every column of the live table, the id without autoincrement, keyed on id.
 	 *
-	 * @param ITable $source  The live audit table.
-	 * @param ITable $archive The new, empty archive table.
+	 * No native type hint on the tables, deliberately: ISchemaWrapper hands out
+	 * `Doctrine\DBAL\Schema\Table` on NC 32-34 and `OCP\DB\Schema\ITable` on NC 35,
+	 * and ITable does not exist before 35, so a hint for either is a TypeError
+	 * during the upgrade on the other half of the range (see Version1Date20260831120000).
+	 *
+	 * @param ITable|Table $source  The live audit table.
+	 * @param ITable|Table $archive The new, empty archive table.
 	 *
 	 * @return void
 	 */
-	public static function mirror(ITable $source, ITable $archive): void {
+	public static function mirror($source, $archive): void {
 		foreach ($source->getColumns() as $column) {
 			$archive->addColumn(
 				$column->getName(),
-				$column->getType(),
+				self::typeOf(column: $column),
 				[
 					'notnull' => $column->getNotnull(),
 					'default' => $column->getDefault(),
@@ -93,4 +100,23 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 			$archive->addIndex(['created'], 'or_audit_archive_created_idx');
 		}
 	}//end mirror()
+
+	/**
+	 * The column's type in the form the table's addColumn() takes.
+	 *
+	 * NC 35 hands out a ColumnType, which its addColumn() takes as it is; NC 32-34
+	 * hand out a Doctrine Type object, whose addColumn() takes only the type's name.
+	 *
+	 * @param object $column The live column (OCP IColumn or Doctrine Column).
+	 *
+	 * @return mixed The ColumnType, or the Doctrine type name.
+	 */
+	private static function typeOf(object $column): mixed {
+		$type = $column->getType();
+		if ($type instanceof Type) {
+			return Type::getTypeRegistry()->lookupName($type);
+		}
+
+		return $type;
+	}//end typeOf()
 }//end class

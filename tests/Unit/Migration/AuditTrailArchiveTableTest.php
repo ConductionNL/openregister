@@ -59,6 +59,28 @@ final class AuditTrailArchiveTableTest extends TestCase {
 		$this->assertTrue(condition: $archive->hasIndex('or_audit_archive_created_idx'));
 	}//end testTheArchiveMirrorsTheLiveColumns()
 	/**
+	 * On NC 32-34 the schema hands out plain Doctrine tables; the mirror takes them too.
+	 *
+	 * @return void
+	 */
+	public function testTheArchiveMirrorsPlainDoctrineTables(): void {
+		$live = new Table('openregister_audit_trails');
+		$live->addColumn('id', 'bigint', ['autoincrement' => true, 'notnull' => true]);
+		$live->addColumn('hash', 'string', ['length' => 64, 'notnull' => false]);
+		$live->addColumn('created', 'datetime', ['notnull' => true]);
+		$live->setPrimaryKey(['id']);
+
+		$archive = new Table('openregister_audit_trails_archive');
+		Version1Date20261228140000::mirror(source: $live, archive: $archive);
+
+		$this->assertSame(expected: 'bigint', actual: \Doctrine\DBAL\Types\Type::getTypeRegistry()->lookupName($archive->getColumn('id')->getType()));
+		$this->assertFalse(condition: $archive->getColumn('id')->getAutoincrement());
+		$this->assertSame(expected: 64, actual: $archive->getColumn('hash')->getLength());
+		$this->assertFalse(condition: $archive->getColumn('hash')->getNotnull());
+		$this->assertTrue(condition: $archive->hasIndex('or_audit_archive_created_idx'));
+	}//end testTheArchiveMirrorsPlainDoctrineTables()
+
+	/**
 	 * Without the live audit table there is nothing to copy, so no archive is created.
 	 *
 	 * @return void
