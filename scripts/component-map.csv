@@ -6926,3 +6926,5 @@ Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
 Service/Organisation/PromotionTransport.php,,Service,,,,,Core
+Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
+Db/EntityRelationRows.php,,Db,,,,,Files
