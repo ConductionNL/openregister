@@ -1582,3 +1582,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T09:58:08Z cx-2 run-end 37m reason:other: story done and in review, remaining window too short for a tested refactoring slice stories:ConductionNL/openregister#20275
 2026-12-28T10:03:17Z cx-1 end ConductionNL/openregister#16965 six interfacing slice PRs into feature/refactoring: #20286 #20302 #20308 #20310 #20312 #20314; progress comment posted, all slice locks released
 - 2026-12-28T10:03:17Z cx-1 run-end 41m reason:other: budget of the run used on #16965 slices after priority PRs (all waiting on CI or other accounts) and an empty review queue stories:ConductionNL/openregister#16965
+2026-12-28T10:10:19Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
