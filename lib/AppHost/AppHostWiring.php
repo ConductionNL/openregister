@@ -28,7 +28,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ScheduleManifestReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
-use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
