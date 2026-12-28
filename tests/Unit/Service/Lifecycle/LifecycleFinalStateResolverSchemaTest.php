@@ -22,16 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A row resolved without a schema entity cannot be shown to belong to the declared schema, so the state is not final.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Lifecycle\FinalStateReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\FinalStateReference::class)]
 class LifecycleFinalStateResolverSchemaTest extends TestCase {
 
 	/**
