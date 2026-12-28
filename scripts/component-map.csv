@@ -1146,6 +1146,10 @@ Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEve
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
+Event/FlowEmailContent.php,,Event,,,,,Processes
+Event/FlowEmailRecipient.php,,Event,,,,,Processes
+Event/FlowEmailRunRef.php,,Event,,,,,Processes
+Event/FlowEmailSender.php,,Event,,,,,Processes
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
 Event/OrganisationPublicationRequestedEvent.php,40,Event,Event,Event/OrganisationPublicationRequestedEvent.php,0,,Core
 Event/DeepLinkRegistrationEvent.php,25,Event,Event,Event/DeepLinkRegistrationEvent.php,58,,Integrations
