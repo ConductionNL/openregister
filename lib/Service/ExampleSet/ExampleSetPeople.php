@@ -121,20 +121,20 @@ class ExampleSetPeople {
 				continue;
 			}
 
-			$this->createGroup(run: $run, gid: $gid, displayName: $displayName);
+			$this->createGroup(run: $run, group: [$gid, $displayName]);
 		}
 	}//end installGroups()
 
 	/**
 	 * Create one declared group the instance lacks, and record it; a refusal goes under `dropped`.
 	 *
-	 * @param ExampleSetPeopleRun $run         The install; its report and record grow.
-	 * @param string              $gid         The group id.
-	 * @param string              $displayName The declared display name.
+	 * @param ExampleSetPeopleRun          $run   The install; its report and record grow.
+	 * @param array{0: string, 1: string} $group The group id and the declared display name.
 	 *
 	 * @return void
 	 */
-	private function createGroup(ExampleSetPeopleRun $run, string $gid, string $displayName): void {
+	private function createGroup(ExampleSetPeopleRun $run, array $group): void {
+		[$gid, $displayName] = $group;
 		if ($this->accounts->createGroup(gid: $gid, displayName: $displayName) === false) {
 			$run->report['dropped'][] = 'group '.$gid.': Nextcloud did not create it';
 			return;
