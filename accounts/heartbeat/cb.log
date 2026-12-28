@@ -604,3 +604,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:49:47Z cb-1 end ConductionNL/pipelinq#6310 PR #6413 opened, spec aligned with code, test added
 - 2026-12-28T18:49:47Z cb-1 run-end 22m reason:other: one story done, run stopped early by me; own/priority PRs held by siblings, review queue only held same-account PRs stories:ConductionNL/pipelinq#6310
+2026-12-28T18:52:34Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
