@@ -49,6 +49,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * in registration order. ListenerRegistrar calls the public slots below at
  * their place in that list, so the order stays where it was while only this
  * component names its listeners.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
+ *   and every event it wires; the count grows with the listeners, not with logic.
  */
 final class NotificationsListenerRegistrar {
 
