@@ -34,7 +34,7 @@ use Throwable;
  *
  * Split from JourneyRunService, which decides what to read and write and for whom.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 final class JourneyRunStore
 {
@@ -85,7 +85,7 @@ final class JourneyRunStore
 	 *
 	 * @throws FormSubmitRefusedException 404 no such journey, 401 sign in first, 403 not allowed.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function resolve(string $journeyId, bool $signedIn): JourneyDefinition {
 		$journey = new JourneyDefinition(id: $journeyId, body: $this->bodyOf(journeyId: $journeyId));
@@ -147,7 +147,7 @@ final class JourneyRunStore
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function anyRepeats(array $writes): bool {
 		return $this->repeating->anyRepeats(writes: $writes);
@@ -163,7 +163,7 @@ final class JourneyRunStore
 	 *
 	 * @return array<string, mixed> What the submit committed.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function commit(array $writes, array $answers, FormSubmitter $submitter, ?string $idempotencyKey): array {
 		return $this->submits->submit(
@@ -182,7 +182,7 @@ final class JourneyRunStore
 	 *
 	 * @return array<string, mixed> The bundle and each item's outcome by index.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function commitRepeating(JourneyStepInput $input, array $writes, FormSubmitter $submitter, ?string $reference): array {
 		return $this->repeating->commit(
@@ -208,7 +208,7 @@ final class JourneyRunStore
 	 *
 	 * @return array<string, mixed> The saved draft.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function saveDraft(array $destination, array $answers, FormSubmitter $submitter): array {
 		return $this->submits->saveDraft(

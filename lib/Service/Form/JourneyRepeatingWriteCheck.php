@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IL10N;
  * the same way. Whether each target schema has the mapped properties is the
  * destination validator's, asked per target by JourneyAuthoringValidator.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 final class JourneyRepeatingWriteCheck {
 
@@ -95,7 +95,7 @@ final class JourneyRepeatingWriteCheck {
 	 *
 	 * @return list<array<string, mixed>> The findings (step, write, property, code, message, product?); empty when well-formed.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function findings(array $writes, string $stepId, JourneyDefinition $journey): array {
 		$findings = [];
@@ -124,7 +124,7 @@ final class JourneyRepeatingWriteCheck {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function nameOf(array $write, int $index): string {
 		$name = trim((string)($write['as'] ?? ''));
@@ -142,7 +142,7 @@ final class JourneyRepeatingWriteCheck {
 	 *
 	 * @return array<string, array<string, mixed>> Value => target; empty for a write with one destination.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function targetsOf(array $write): array {
 		$targets = ($write['targets'] ?? null);
@@ -179,7 +179,7 @@ final class JourneyRepeatingWriteCheck {
 	 *
 	 * @return bool True when `forEach` is a non-empty name.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function repeats(array $write): bool {
 		$forEach = ($write['forEach'] ?? null);

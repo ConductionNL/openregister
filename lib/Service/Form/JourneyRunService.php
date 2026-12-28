@@ -38,7 +38,7 @@ use OCP\IL10N;
  * and the steps before it do not declare is refused: the client does not
  * choose which fields are in scope.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 class JourneyRunService {
 
@@ -99,7 +99,7 @@ class JourneyRunService {
 	 *
 	 * @throws FormSubmitRefusedException 404 no such journey, 401 sign in first, 403 not allowed.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function resolve(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
 		return $this->store->resolve(journeyId: $journeyId, signedIn: self::signedIn(submitter: $submitter));
@@ -115,7 +115,7 @@ class JourneyRunService {
 	 *
 	 * @throws FormSubmitRefusedException As resolve().
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function start(string $journeyId, FormSubmitter $submitter): array {
 		$journey = $this->resolve(journeyId: $journeyId, submitter: $submitter);
@@ -146,8 +146,8 @@ class JourneyRunService {
 	 *
 	 * @throws FormSubmitRefusedException As resolve(); 404 unknown step; 422 out-of-scope answer; any refusal of the submit.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function answer(JourneyStepInput $input, FormSubmitter $submitter): array {
@@ -232,8 +232,8 @@ class JourneyRunService {
 	 *
 	 * @throws FormSubmitRefusedException As resolve(); 404 unknown step; 422 out-of-scope answer or nowhere to save; any refusal of saveDraft().
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function save(JourneyStepInput $input, FormSubmitter $submitter): array {
 		$journey = $this->resolve(journeyId: $input->journeyId, submitter: $submitter);
@@ -310,7 +310,7 @@ class JourneyRunService {
 	 *
 	 * @throws FormSubmitRefusedException 404 no such run; 401 or 403 as resolve().
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
 		$journey     = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
@@ -403,7 +403,7 @@ class JourneyRunService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	private static function signedIn(FormSubmitter $submitter): bool {
 		return $submitter->subject !== null || $submitter->owner !== null;
@@ -416,7 +416,7 @@ class JourneyRunService {
 	 *
 	 * @return string The stored owner value.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function tokenOwner(string $token): string {
 		return FormSubmitter::scopedOwnerValue(scope: self::TOKEN_SCOPE, reference: self::tokenReference(token: $token));
@@ -445,7 +445,7 @@ class JourneyRunService {
 	 *
 	 * @return array<string, mixed> The answers, keyed by field name.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function answersFrom(array $write, array $data): array {
 		$mapping = $write['mapping'] ?? null;

@@ -39,7 +39,7 @@ use OCP\IL10N;
  * a privileged act: the author's own RBAC and tenancy decide which schemas
  * exist.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 class JourneyAuthoringValidator {
 
@@ -170,7 +170,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each with `code` and `message`, and `step` where one is concerned.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function validate(array $body): array {
 		$journey = new JourneyDefinition(id: '', body: $body);
@@ -368,7 +368,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	private function stepWriteFindings(string $stepId, JourneyDefinition $journey): array {
 		$writes   = $journey->writesOf(stepId: $stepId);
@@ -398,7 +398,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	private function writeFindings(array $write, JourneyStepContext $step): array {
 		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, step: $step);

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IL10N;
  * changed: an answer for one refuses the submit. The link is the authority,
  * so the save runs with the group rules off, as a link's comment and upload do.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class LinkUpdateRun {
 
@@ -73,7 +73,7 @@ class LinkUpdateRun {
 	 *
 	 * @throws FormSubmitRefusedException 404 when the link cannot start an update run.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-2
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
 	public function start(AccessLink $link, ObjectEntity $object): array {
 		$journey  = $this->linkJourney(link: $link, object: $object);
@@ -107,7 +107,7 @@ class LinkUpdateRun {
 	 *
 	 * @throws FormSubmitRefusedException 404 as start(); 422 with one finding per undeclared field.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-2
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
 	public function submit(AccessLink $link, ObjectEntity $object, array $answers): array {
 		$journey  = $this->linkJourney(link: $link, object: $object);

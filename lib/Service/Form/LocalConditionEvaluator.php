@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
  * evaluation is fail-safe like the client's: anything it cannot read does
  * not hold.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 class LocalConditionEvaluator implements ConditionHoldsInterface {
 
@@ -59,7 +59,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @return bool True when it holds; false when it does not or cannot be read.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function holds(array $condition, array $values): bool {
 		if (self::isRemote(condition: $condition) === true) {
@@ -84,7 +84,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	private static function isRemote(array $condition): bool {
 		foreach (self::REMOTE_MODES as $mode) {
@@ -104,7 +104,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @return bool True when it holds; false when it does not or cannot be read.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	private function leafHolds(array $condition, array $values): bool {
 		$field = $condition['field'] ?? null;
@@ -127,7 +127,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @return list<string> The unknown operators; empty when every one is accepted.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function unknownOperators(array $condition): array {
 		$unknown = self::ownUnknownOperator(condition: $condition);
@@ -149,7 +149,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 	 *
 	 * @return list<string> One unknown operator, or none.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	private static function ownUnknownOperator(array $condition): array {
 		if (array_key_exists('op', $condition) === false || in_array($condition['op'], self::OPERATORS, true) === true) {
