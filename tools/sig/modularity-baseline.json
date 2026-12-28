@@ -661,6 +661,7 @@
   "lib/Kernel/Contracts/DependencyBreakerInterface.php",
   "lib/Kernel/Contracts/DependencyConsoleInterface.php",
   "lib/Kernel/Contracts/DependencyRefusalInterface.php",
+  "lib/Kernel/Contracts/DetectionGroundsInterface.php",
   "lib/Kernel/Contracts/DetectionPolicyInterface.php",
   "lib/Kernel/Contracts/DetectorRecordInterface.php",
   "lib/Kernel/Contracts/DocumentProcessingHandlerInterface.php",
@@ -1328,7 +1329,7 @@
   "Core": 16904,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14253,
+  "Kernel": 14259,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
@@ -1728,6 +1729,7 @@
   "lib/Kernel/Contracts/DependencyBreakerInterface.php",
   "lib/Kernel/Contracts/DependencyConsoleInterface.php",
   "lib/Kernel/Contracts/DependencyRefusalInterface.php",
+  "lib/Kernel/Contracts/DetectionGroundsInterface.php",
   "lib/Kernel/Contracts/DetectionPolicyInterface.php",
   "lib/Kernel/Contracts/DetectorRecordInterface.php",
   "lib/Kernel/Contracts/DocumentProcessingHandlerInterface.php",
@@ -2141,7 +2143,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17117,
- "total_loc": 607242,
+ "kernel_loc": 17123,
+ "total_loc": 607317,
  "violation_degree": 0.0018
 }
