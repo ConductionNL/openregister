@@ -210,15 +210,28 @@ final class AuthorizationControlKeys {
 		}
 
 		foreach ($roles as $roleName => $groups) {
-			if (is_string($roleName) === false || trim($roleName) === '') {
-				throw new InvalidAuthorizationRuleException(
-					message: "Authorization '" . Schema::ROLES_KEY . "' in {$context} names a role with no name"
-				);
-			}
-
+			$this->validateRoleName(roleName: $roleName, context: $context);
 			$this->validateRoleGroups(groups: $groups, role: "Role '{$roleName}' in {$context}");
 		}
 	}//end validateRolesAssignment()
+
+	/**
+	 * Refuse a role assignment key that is not a non-empty role name.
+	 *
+	 * @param int|string $roleName The key of one role in the assignment.
+	 * @param string     $context  Context for error messages.
+	 *
+	 * @throws InvalidAuthorizationRuleException When the role has no name.
+	 *
+	 * @return void
+	 */
+	private function validateRoleName(int|string $roleName, string $context): void {
+		if (is_string($roleName) === false || trim($roleName) === '') {
+			throw new InvalidAuthorizationRuleException(
+				message: "Authorization '" . Schema::ROLES_KEY . "' in {$context} names a role with no name"
+			);
+		}
+	}//end validateRoleName()
 
 	/**
 	 * Refuse a role that lists no group, or a group id that is not a non-empty string.
