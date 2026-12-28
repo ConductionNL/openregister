@@ -368,3 +368,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T10:11:37Z cb-2 run-end 35m reason:other: review queue empty, story slice pushed, claim kept stories:ConductionNL/pipelinq#6320
 2026-12-28T10:18:30Z cb-5 end ConductionNL/humaniq#1748 slice goals-okr PR #1985
 - 2026-12-28T10:18:30Z cb-5 run-end 45m reason:other: review claims and story locks lost to sibling workers (state-branch contention); built one coverage slice stories:ConductionNL/humaniq#1748
+2026-12-28T10:24:33Z cb-6 end ConductionNL/keepiq#2458 slice secrets PR #2795
+- 2026-12-28T10:24:33Z cb-6 run-end 20m reason:other: siblings held the claimed stories; one coverage slice shipped, filinq#3374 already built by another worker stories:ConductionNL/keepiq#2458,ConductionNL/filinq#3374
