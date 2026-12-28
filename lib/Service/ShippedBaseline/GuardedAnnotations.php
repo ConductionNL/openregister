@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
  * on every import and conflict with itself forever. The vocabulary is exactly
  * the set of keys that survive a save, which is why it is the filter.
  *
- * The `shacl` block is guarded too, and as ONE part: `wholeParts()` names it,
+ * The `shacl` block is guarded too, and as ONE part: `WHOLE_PARTS` names it,
  * so `DescriptorParts` keeps it a single leaf and an app's shipped shapes and a
  * local attachment never merge key by key (shacl-validation, design 3.3).
  *
@@ -55,6 +55,11 @@ final class GuardedAnnotations {
 	 * The schema configuration key of the SHACL block (`ShaclConfigurationRule::KEY`), guarded whole.
 	 */
 	public const SHACL_KEY = 'shacl';
+
+	/**
+	 * The guarded descriptor paths compared and merged whole, never per key.
+	 */
+	public const WHOLE_PARTS = [self::PART . DescriptorParts::SEPARATOR . self::SHACL_KEY];
 
 	/**
 	 * The guarded annotations of a stored configuration.
@@ -188,14 +193,4 @@ final class GuardedAnnotations {
 			&& (in_array($key, AnnotationVocabulary::KEYS, true) === true || $key === self::SHACL_KEY);
 	}//end isGuarded()
 
-	/**
-	 * The guarded paths that are compared and merged whole, never per key.
-	 *
-	 * @return list<string> Dotted descriptor paths.
-	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
-	 */
-	public static function wholeParts(): array {
-		return [self::PART . DescriptorParts::SEPARATOR . self::SHACL_KEY];
-	}//end wholeParts()
 }//end class
