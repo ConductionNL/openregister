@@ -40,6 +40,7 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function refusals(array $properties, array $data): array {
 		$refusals = [];
 		foreach ($properties as $name => $property) {
