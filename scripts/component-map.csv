@@ -2722,6 +2722,7 @@ Service/ExampleSet/ExampleSetTalkStore.php,68,Service,Configuration,Configuratio
 Service/ExampleSet/ExampleSetTaskChecklist.php,37,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskChecklist.php,0,,Configuration
 Service/ExampleSet/ExampleSetTaskClaim.php,44,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskClaim.php,0,,Configuration
 Service/ExampleSet/ExampleSetTaskDates.php,45,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskDates.php,0,,Configuration
+Service/ExampleSet/ExampleSetTaskFieldChecks.php,,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTaskFieldChecks.php,0,,Configuration
 Service/ExampleSet/ExampleSetTasks.php,188,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetTasks.php,0,,Configuration
 Service/ExampleSet/ExampleSetUserPreferences.php,96,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetUserPreferences.php,0,,Configuration
 Service/ExampleSet/ExampleSetValues.php,213,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetValues.php,0,,Configuration
