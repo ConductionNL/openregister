@@ -449,3 +449,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T12:53:39Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/humaniq#1994,ConductionNL/integriq#5709,ConductionNL/nextcloud-vue#3662,ConductionNL/thematiq#4008,ConductionNL/nextcloud-vue#3745
 - 2026-12-28T12:50:53Z cb-1 end ConductionNL/launchpad#4810 slices CustomCssSanitiser (#5057) and LiveTileListMapper (#5058); closed thematiq#4008
 - 2026-12-28T12:50:53Z cb-1 run-end 15m reason:other: slice work done, sandbox clock short of 45m stories:ConductionNL/launchpad#4810,ConductionNL/thematiq#4008
+2026-12-28T12:59:57Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:06:50Z cb-4 end ConductionNL/portaliq#5746 PR 5759 fixes main's PortalOverviewTest; reviewed keepiq#2815, stackiq#3481, thematiq#4012 (approved)
+- 2026-12-28T13:06:50Z cb-4 run-end 25m reason:other: run started 6m late, ended early to stay within budget stories:ConductionNL/portaliq#5746
