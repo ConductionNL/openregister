@@ -1336,3 +1336,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T13:56:40Z bb-3 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 2026-12-28T14:02:31Z bb-3 end ConductionNL/pipelinq#5945 measured phpmd on feature/refactoring, no PR; stackiq#3463 waits on approved #3478/#3480
 - 2026-12-28T14:02:31Z bb-3 run-end 25m reason:other: reviews queue empty, no priority PR of this account, stackiq#3463 PRs approved and awaiting the merge round, coverage classes all tested, one refactor slice measured stories:ConductionNL/stackiq#3463,ConductionNL/pipelinq#5945
+- 2026-12-28T14:04:21Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:12:03Z bb-4 end ConductionNL/stackiq#3463 promotion fixes #3478 and #3480 already approved, waiting for merge round; priority PR reviews and cleanup slices all held by siblings
+- 2026-12-28T14:12:03Z bb-4 run-end 20m reason:other: every priority review, queue review and sampled versioniq slice was already claimed by a sibling; no work took effect stories:ConductionNL/stackiq#3463
