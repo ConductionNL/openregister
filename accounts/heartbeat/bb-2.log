@@ -47,3 +47,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T08:50:00Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T09:29:00Z bb-2 end review round: approved portaliq#5046, portaliq#5296, launchpad#5035, #5036, #5038, keepiq#2777, #2778; fixed and handed back dossiq#10688 (conflict with main, 164 files) and learniq#3828 (one conflict, suite green)
 - 2026-12-28T09:29:00Z bb-2 run-end 40m reason:other: review queue emptied or claimed by other workers, no ready story was started stories:ConductionNL/portaliq#5046,ConductionNL/portaliq#5296,ConductionNL/launchpad#5035,ConductionNL/launchpad#5036,ConductionNL/launchpad#5038,ConductionNL/keepiq#2777,ConductionNL/keepiq#2778,ConductionNL/dossiq#10688,ConductionNL/learniq#3828
+- 2026-12-28T14:53:53Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
