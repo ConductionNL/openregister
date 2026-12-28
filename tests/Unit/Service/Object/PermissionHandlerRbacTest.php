@@ -245,6 +245,11 @@ class PermissionHandlerRbacTest extends TestCase {
 		$this->assertFalse($this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 */
 	public function testRoleExpansionEditorRole(): void {
 		$this->mockUser('user1', ['behandelaars']);
 
@@ -1193,6 +1198,11 @@ class PermissionHandlerRbacTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 */
 	public function testAnonymousCreateDeniedWhenActionNotListed(): void {
 		// Authorization exists but has no `create` entry → previously default-open.
 		$this->userSession->method('getUser')->willReturn(null);
