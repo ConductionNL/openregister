@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\SearchProviderIdentities
  * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
+ * @uses \OCA\OpenRegister\Search\SearchProviderClaim
+ * @uses \OCA\OpenRegister\Search\SearchProviderDisplay
  * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
  * @uses   \OCA\OpenRegister\Search\SearchScopeCatalog
  */
