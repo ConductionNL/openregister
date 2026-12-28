@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
@@ -130,7 +129,6 @@ final class DbRegistrar {
 		MagicDecimalWideningInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
 		MagicFolderLookupInterface::class => MagicMapper::class,
-		MagicIdentifierLookupInterface::class => MagicMapper::class,
 		MagicMultiTableSearchInterface::class => MagicMapper::class,
 		MagicTrashListingInterface::class => MagicMapper::class,
 		MagicTrashPageInterface::class => MagicMapper::class,
@@ -182,10 +180,12 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		ObjectRelationReaderInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface::class => OrganisationMapper::class,
 		RegisterMapperInterface::class => RegisterMapper::class,
 		RegistrySubscriptionMapperInterface::class => RegistrySubscriptionMapper::class,
 		RelatedRowRbacInterface::class => MagicRbacHandler::class,

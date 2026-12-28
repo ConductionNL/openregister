@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun;
 use OCA\OpenRegister\Mcp\Db\ConversationColumns;
 use OCA\OpenRegister\Service\File\FileServicePlatform;

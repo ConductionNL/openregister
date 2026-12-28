@@ -20,6 +20,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
+ * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -173,8 +175,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			mapper: new ApiCallRecordMapper(db: $db),
-			userSession: $session,
-			appConfig: $appConfig,
+			context: new ApiCallRecordingContext(userSession: $session, appConfig: $appConfig),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 

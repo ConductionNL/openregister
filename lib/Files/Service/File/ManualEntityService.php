@@ -181,10 +181,7 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
-		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
-		$this->entityRelationMapper = $catalogue->entityRelationMapper;
-		$this->chunkMapper = $catalogue->chunkMapper;
-		$this->matcher = $catalogue->matcher;
+		$this->assignCatalogue(catalogue: $catalogue);
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
@@ -193,6 +190,20 @@ class ManualEntityService {
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;
 	}//end __construct()
+
+	/**
+	 * Take the entity, relation and chunk mappers and the matcher from the catalogue.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The mappers and matcher.
+	 *
+	 * @return void
+	 */
+	private function assignCatalogue(ManualEntityCatalogue $catalogue): void {
+		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
+		$this->entityRelationMapper = $catalogue->entityRelationMapper;
+		$this->chunkMapper = $catalogue->chunkMapper;
+		$this->matcher = $catalogue->matcher;
+	}//end assignCatalogue()
 
 	/**
 	 * Add an operator-supplied manual entity to a file.

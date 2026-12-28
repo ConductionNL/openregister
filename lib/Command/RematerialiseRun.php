@@ -142,19 +142,43 @@ final class RematerialiseRun {
 		$this->schema   = $table->schema;
 
 		$config = ($table->schema->getConfiguration() ?? []);
-		$calculations = ($config['x-openregister-calculations'] ?? null);
-		if (is_array($calculations) === false) {
-			$calculations = [];
-		}
+		$calculations = self::declaredCalculations(config: $config);
 
 		$this->calculations = $calculations;
-		$this->materialised = array_filter(
-			$calculations,
-			static fn ($spec): bool => is_array($spec) === true && ($spec['materialise'] ?? false) === true
-		);
+		$this->materialised = self::materialisedOf(calculations: $calculations);
 		$this->referenceSpecs = self::nonEmptyList(value: ($config['x-openregister-references'] ?? null));
 		$this->aggregateSpecs = self::nonEmptyList(value: ($config['x-openregister-aggregate-refs'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The schema's declared calculations, or none when the block is missing or not a map.
+	 *
+	 * @param array<string, mixed> $config The schema configuration.
+	 *
+	 * @return array<string, mixed> The calculations by name.
+	 */
+	private static function declaredCalculations(array $config): array {
+		$calculations = ($config['x-openregister-calculations'] ?? null);
+		if (is_array($calculations) === false) {
+			return [];
+		}
+
+		return $calculations;
+	}//end declaredCalculations()
+
+	/**
+	 * The calculations declared with `materialise: true`.
+	 *
+	 * @param array<string, mixed> $calculations The calculations by name.
+	 *
+	 * @return array<string, mixed> The materialised calculations, keyed as given.
+	 */
+	private static function materialisedOf(array $calculations): array {
+		return array_filter(
+			$calculations,
+			static fn ($spec): bool => is_array($spec) === true && ($spec['materialise'] ?? false) === true
+		);
+	}//end materialisedOf()
 
 	/**
 	 * The calculations declared with `fallback: true`: an app's own save may keep its value.

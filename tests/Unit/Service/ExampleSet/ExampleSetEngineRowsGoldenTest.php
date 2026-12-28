@@ -129,7 +129,7 @@ class ExampleSetEngineRowsGoldenTest extends TestCase {
 			 * @return string
 			 */
 			public function date(mixed $value, array $context, bool $isEnd): string {
-				return $this->dateRefusal(field: 'until', value: $value, context: $context, isEnd: $isEnd);
+				return $this->dateRefusal(field: 'until', value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null));
 			}
 
 			/**

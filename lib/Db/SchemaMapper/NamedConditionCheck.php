@@ -143,17 +143,28 @@ final class NamedConditionCheck {
 	private function validationNodes(string $slug, array $configuration): array {
 		$validations = ($configuration[AdministeredValidations::ANNOTATION] ?? []);
 		if (is_array($validations) === false) {
-			$validations = [];
+			return [];
 		}
 
 		$nodes = [];
 		foreach ($validations as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
-				$id         = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
-				$nodes[$id] = $validation['condition'];
+				$nodes[$this->validationId(slug: $slug, key: (string)$key)] = $validation['condition'];
 			}
 		}
 
 		return $nodes;
 	}//end validationNodes()
+
+	/**
+	 * The rule id of one administered validation of a schema.
+	 *
+	 * @param string $slug The schema slug.
+	 * @param string $key  The validation's key in the annotation.
+	 *
+	 * @return string
+	 */
+	private function validationId(string $slug, string $key): string {
+		return RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: $key);
+	}//end validationId()
 }//end class
