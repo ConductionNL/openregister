@@ -48,6 +48,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\XwikiLink;
 use OCA\OpenRegister\Db\XwikiLinkMapperInterface;
+use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Support\FleetAppId;
 use Throwable;
@@ -228,13 +229,16 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 * The link-table row alone carries `{ reference, title, space, url }`
 	 * so the tab renders even when the upstream is unreachable; when the
 	 * source responds, the live title/space/url override the cached
-	 * values. An upstream failure never breaks the list — the cached row
-	 * is used as-is (AD-23).
+	 * values. An outage (transport failure or 5xx) never breaks the list: the
+	 * cached row is used as-is (AD-23). An auth refusal (`provider-auth`, XWiki's
+	 * 401/403) is rethrown, so the tab shows XWiki's refusal, not a cached copy.
 	 *
 	 * @param XwikiLink           $link  The link-table row.
 	 * @param array<string,mixed> $scope The `{register, schema, object}` context.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @throws ProviderUnavailableException When XWiki refuses the user (cause `provider-auth`).
 	 */
 	private function linkedPageRow(XwikiLink $link, array $scope): array {
 		$row = $this->cachedLinkRow(link: $link);
@@ -243,8 +247,15 @@ class XwikiProvider extends AbstractIntegrationProvider {
 				ref: new ObjectRef(register: $scope['register'], schema: $scope['schema'], id: $scope['object']),
 				entityId: $row['reference']
 			);
+		} catch (ProviderUnavailableException $e) {
+			// XWiki refused the user (401/403): surface its refusal, never the cached row.
+			if ($e->getCause() === ProviderUnavailableException::CAUSE_PROVIDER_AUTH) {
+				throw $e;
+			}
+
+			return $this->normalizeRow(row: $row);
 		} catch (Throwable $e) {
-			// Upstream unreachable — fall back to the cached row.
+			// Upstream unreachable (transport failure or 5xx) — fall back to the cached row.
 			return $this->normalizeRow(row: $row);
 		}
 

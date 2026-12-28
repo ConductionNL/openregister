@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\XwikiLink;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\XwikiLinkMapper;
+use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCP\App\IAppManager;
@@ -342,6 +343,60 @@ class XwikiProviderTest extends TestCase {
 		// Cached title is retained when the upstream is unreachable.
 		$this->assertSame('Cached Pitch', $rows[0]['title']);
 	}//end testListFallsBackToCachedRowWhenUpstreamFails()
+
+	public function testListSurfacesXwikisRefusalInsteadOfTheCachedRow(): void {
+		$link = new XwikiLink();
+		$link->setPageReference('Sales.Pitch');
+		$link->setTitle('Cached Pitch');
+
+		$mapper = $this->getMockBuilder(XwikiLinkMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findByObjectUuid'])
+			->getMock();
+		$mapper->method('findByObjectUuid')->with('obj-1')->willReturn([$link]);
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$this->router->method('call')->willThrowException(
+			new ProviderUnavailableException('forbidden', ProviderUnavailableException::CAUSE_PROVIDER_AUTH, null, 403)
+		);
+
+		$provider = new XwikiProvider(new \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting($this->router, $this->appManager, $l10n), $mapper);
+
+		try {
+			$provider->list(new ObjectRef(register: 'decidesk', schema: 'meeting', id: 'obj-1'));
+			$this->fail('XWiki\'s refusal must reach the caller, not the cached row');
+		} catch (ProviderUnavailableException $e) {
+			$this->assertSame(ProviderUnavailableException::CAUSE_PROVIDER_AUTH, $e->getCause());
+			$this->assertSame(403, $e->getUpstreamStatus());
+		}
+	}//end testListSurfacesXwikisRefusalInsteadOfTheCachedRow()
+
+	public function testListKeepsTheCachedRowWhenXwikiAnswersWithAnOutage(): void {
+		$link = new XwikiLink();
+		$link->setPageReference('Sales.Pitch');
+		$link->setTitle('Cached Pitch');
+
+		$mapper = $this->getMockBuilder(XwikiLinkMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findByObjectUuid'])
+			->getMock();
+		$mapper->method('findByObjectUuid')->with('obj-1')->willReturn([$link]);
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$this->router->method('call')->willThrowException(
+			new ProviderUnavailableException('down', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, null, 503)
+		);
+
+		$provider = new XwikiProvider(new \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting($this->router, $this->appManager, $l10n), $mapper);
+		$rows = $provider->list(new ObjectRef(register: 'decidesk', schema: 'meeting', id: 'obj-1'));
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('Cached Pitch', $rows[0]['title']);
+	}//end testListKeepsTheCachedRowWhenXwikiAnswersWithAnOutage()
 
 	public function testHealthDefersToRouterProbe(): void {
 		$this->router->expects($this->once())
