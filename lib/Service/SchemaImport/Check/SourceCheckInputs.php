@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Check;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDiffInterface;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 
 /**
@@ -39,10 +40,12 @@ final class SourceCheckInputs {
 	 *
 	 * @param SchemaMapperInterface $schemas   The schema mapper.
 	 * @param SchemaProviderStore   $providers The provider store.
+	 * @param SchemaDiffInterface   $diff      Classifies a proposed schema against the current one (Core port).
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,
 		public readonly SchemaProviderStore $providers,
+		public readonly SchemaDiffInterface $diff,
 	) {
 	}//end __construct()
 

@@ -86,7 +86,6 @@ class IntegrationRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\AnalyticsLinkService',
 				'OCA\OpenRegister\Service\Integration\Providers\TimeProvider',
 				'OCA\OpenRegister\Service\TimeTrackerLinkService',
-				'OCA\OpenRegister\Service\Schema\SchemaDiffService',
 				'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
 				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
 				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',

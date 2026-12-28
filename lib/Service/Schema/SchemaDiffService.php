@@ -34,10 +34,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDiffInterface;
+
 /**
  * Structural schema diff + classification.
+ *
+ * @spec openspec/specs/schema-migration/spec.md
  */
-class SchemaDiffService {
+class SchemaDiffService implements SchemaDiffInterface {
 
 	/**
 	 * Constraint keywords whose tightening is breaking and whose
@@ -78,6 +82,7 @@ class SchemaDiffService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function diff(array $old, array $new, array $renames = []): SchemaChangeSet {
 		$run = new SchemaDiffRun(old: $old, new: $new);
 		$run->declareRenames(renames: $renames);

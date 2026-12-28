@@ -95,7 +95,7 @@ class SchemaSourceCheckTest extends TestCase {
 			return array_map($perSource, $sources);
 		});
 
-		return new SchemaSourceCheck(new SourceCheckInputs($mapper, $store), $providers);
+		return new SchemaSourceCheck(new SourceCheckInputs($mapper, $store, new \OCA\OpenRegister\Service\Schema\SchemaDiffService()), $providers);
 	}//end check()
 
 	/**

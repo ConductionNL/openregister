@@ -400,7 +400,6 @@ final class BuiltinIntegrationServices {
 			'container'             => self::CONTAINER,
 			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
 		],
-		\OCA\OpenRegister\Service\Schema\SchemaDiffService::class => [],
 		\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class => [],
 		\OCA\OpenRegister\Service\Schema\SchemaVersioningService::class => [
 			'changelog' => \OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class,

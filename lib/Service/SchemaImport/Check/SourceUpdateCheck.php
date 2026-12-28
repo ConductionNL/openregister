@@ -146,7 +146,7 @@ class SourceUpdateCheck {
 		$proposed = ['properties' => array_diff_key($merge['merged'], array_flip($merge['removed']))] + $current;
 		$diff     = array_intersect_key($merge, array_flip(['added', 'removed', 'changed', 'keptLocal', 'conflicts']));
 
-		return ['diff' => $diff] + (new SourceUpdateClassification())->classify(current: $current, proposed: $proposed);
+		return ['diff' => $diff] + (new SourceUpdateClassification(diff: $this->inputs->diff))->classify(current: $current, proposed: $proposed);
 	}//end classified()
 
 	/**

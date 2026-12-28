@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Check;
 
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDiffInterface;
 
 /**
  * Classifies a proposed schema against the current one with the schema update classifier.
@@ -41,6 +41,14 @@ final class SourceUpdateClassification {
 	private const BREAKING_KINDS = ['removed', 'renamed', 'type_changed', 'constraint_tightened', 'required_added', 'added_required_no_default'];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param SchemaDiffInterface $diff Diffs two definitions (Core port).
+	 */
+	public function __construct(private readonly SchemaDiffInterface $diff) {
+	}//end __construct()
+
+	/**
 	 * Safe or breaking, with the breaking changes.
 	 *
 	 * @param array<string, mixed> $current  The current definition: properties and required.
@@ -51,7 +59,7 @@ final class SourceUpdateClassification {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
 	public function classify(array $current, array $proposed): array {
-		$changes  = (new SchemaDiffService())->diff(old: $current, new: $proposed);
+		$changes  = $this->diff->diff(old: $current, new: $proposed);
 		$breaking = array_filter($changes->getChanges(), static fn (array $change): bool => in_array($change['kind'] ?? '', self::BREAKING_KINDS, true));
 		if ($changes->isBreaking() === true) {
 			return ['classification' => 'breaking', 'breaking' => array_values($breaking)];

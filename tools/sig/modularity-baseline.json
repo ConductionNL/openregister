@@ -1256,7 +1256,6 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
-  "lib/Service/Schema/SchemaDiffService.php",
   "lib/Service/Schema/SchemaMigrationPlanner.php",
   "lib/Service/Schema/SchemaMigrationService.php",
   "lib/Service/Schema/SchemaPopulationRuns.php",
@@ -1319,7 +1318,7 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16725,
+  "Core": 16496,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14164,
@@ -2130,6 +2129,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17009,
- "total_loc": 604358,
+ "total_loc": 604363,
  "violation_degree": 0.0018
 }

@@ -82,7 +82,7 @@ class SourceUpdateCheckTest extends TestCase {
 		$preview = $this->createMock(ProviderPreview::class);
 		$preview->method('draft')->willReturn(['properties' => $fresh, 'upstream' => $upstream]);
 
-		return new SourceUpdateCheck(new SourceCheckInputs($mapper, $store), $preview);
+		return new SourceUpdateCheck(new SourceCheckInputs($mapper, $store, new \OCA\OpenRegister\Service\Schema\SchemaDiffService()), $preview);
 	}//end check()
 
 	/**

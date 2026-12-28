@@ -120,7 +120,7 @@ class SourceReimportTest extends TestCase {
 		$preview = $this->createMock(ProviderPreview::class);
 		$preview->method('draft')->willReturn(['properties' => $fresh, 'upstream' => ['version' => '2026-12-20', 'commit' => 'aaaaaaa']]);
 
-		$check = new SourceUpdateCheck(new SourceCheckInputs($mapper, $store), $preview);
+		$check = new SourceUpdateCheck(new SourceCheckInputs($mapper, $store, new \OCA\OpenRegister\Service\Schema\SchemaDiffService()), $preview);
 		return new ReimportAnswer(new SourceReimport($check, new SourceReimportWriter($mapper, new ReimportGate($this->versioning, $this->notices))));
 	}//end reimport()
 
