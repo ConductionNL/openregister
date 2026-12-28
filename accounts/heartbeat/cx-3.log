@@ -14,3 +14,5 @@
 2026-12-27T23:17:50Z cx-3 end ConductionNL/openregister#16965 PRs #19379 (FlowCalendarService 6->4, new FlowCalendarEnabling) and #19414 (FlowRunMigrationService 6->4, new FlowRunMigrationFollowers), each with its own test; review: APPROVE #19410
 - 2026-12-27T23:17:50Z cx-3 run-end 37m reason:other: window used; two refactoring slices up for review and one review posted, next slices named on #16965 stories:ConductionNL/openregister#16965
 2026-12-28T15:40:10Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:18:32Z cx-3 end - reviews: APPROVE #19512 #19565 #19573 #19679 #20674 #20140, FIXED #20189 (added the handler-level policyContext test, 5e38fb11); #19453 (about 1,200 lines) given back unreviewed; priority PRs all approved or in active sibling work
+- 2026-12-28T16:18:32Z cx-3 run-end 39m reason:other: review queue worked for the whole window, seven reviews posted; the next free PR is too large for the minutes left and was given back stories:ConductionNL/openregister#18827
