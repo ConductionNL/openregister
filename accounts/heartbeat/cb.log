@@ -183,3 +183,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T01:32:36Z cb-4 run-end 32m reason:other: reviews empty, launchpad#4794 and learniq stories taken by others, then coverage slices on pipelinq#5603; ended early on my own estimate of remaining value, not a budget stop stories:ConductionNL/pipelinq#5603,ConductionNL/launchpad#4794
 2026-12-28T01:38:27Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:44:49Z cb-1 end ConductionNL/launchpad#4810 slices: TenantTheme delete (#4975), DemoShowcases reinstall (#4976)
+- 2026-12-28T01:44:49Z cb-1 run-end 10m reason:other: context budget, two refactor slices opened stories:ConductionNL/launchpad#4810
