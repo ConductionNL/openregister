@@ -2517,3 +2517,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T00:37:33Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:41:29Z cb-1 end ConductionNL/stackiq#3402 PR #3406 opened
 - 2026-12-28T00:41:29Z cb-1 run-end 14m reason:other: own PRs approved or waiting on merge, review queue empty, took one 1-point story; stopped early stories:ConductionNL/stackiq#3402
+2026-12-28T23:37:37Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
