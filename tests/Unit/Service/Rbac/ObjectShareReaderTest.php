@@ -34,22 +34,21 @@ use OCP\IUser;
 use OCP\Share\IManager;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Task 2.1.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareReader
- * @covers \OCA\OpenRegister\Service\Rbac\InheritedGrantLister
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Rbac\FolderShareScan
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Rbac\FolderShareScan
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectShareReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\InheritedGrantLister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\FolderShareScan::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
 class ObjectShareReaderTest extends TestCase {
 
 	/**

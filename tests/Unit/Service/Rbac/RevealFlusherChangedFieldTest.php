@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealFlusher
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealFlusher::class)]
 final class RevealFlusherChangedFieldTest extends TestCase {
 
 	/**
