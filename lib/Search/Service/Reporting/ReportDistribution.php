@@ -60,6 +60,28 @@ final class ReportDistribution {
 	}//end percentile()
 
 	/**
+	 * The rank of a percentile function name: 50 for MEDIAN, n for P1 to P99, null for any other name.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function rankOf(string $name): ?int {
+		$upper = strtoupper($name);
+		if ($upper === 'MEDIAN') {
+			return 50;
+		}
+
+		if (preg_match('/^P([1-9][0-9]?)$/', $upper, $match) === 1) {
+			return (int)$match[1];
+		}
+
+		return null;
+	}//end rankOf()
+
+	/**
 	 * Bucket bounds from a section: ascending numbers, at least one.
 	 *
 	 * @param mixed $bounds The section's `buckets`.

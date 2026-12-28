@@ -378,6 +378,19 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead(): void {
+		foreach ([['groupBy' => 'a', 'metrics' => [['metric' => 'median']]], ['groupBy' => 'a', 'metrics' => [['metric' => 'sum']]]] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x', 'type' => 'grouped'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('The metric list was not refused.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+	}//end testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead()
+
 	public function testAMalformedForecastIsRefusedBeforeAnythingIsRead(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('`forecast.method`');
