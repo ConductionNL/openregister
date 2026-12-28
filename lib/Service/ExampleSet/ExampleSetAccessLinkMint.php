@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -70,9 +71,11 @@ final class ExampleSetAccessLinkMint {
 		return $this->port()->mintObjectLink(
 			minter: $createdBy,
 			objectUuid: $object,
-			capabilities: array_values((array) ($data['capabilities'] ?? [])),
-			expiresAt: (string) $data['expiresAt'],
-			label: $this->labelOf(data: $data)
+			terms: new AccessLinkTerms(
+				capabilities: array_values((array) ($data['capabilities'] ?? [])),
+				expiresAt: (string) $data['expiresAt'],
+				label: $this->labelOf(data: $data)
+			)
 		);
 	}//end mint()
 
