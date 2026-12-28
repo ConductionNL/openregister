@@ -2744,7 +2744,7 @@ components:
       - ".*/lib/BackgroundJob/Support/ConfigurationCheckServices[.]php"
       - ".*/lib/BackgroundJob/Support/ImportPreviewJobServices[.]php"
       - ".*/lib/BulkAction/(ExportSelectionAction|ExportSelectionFile|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php"
-      - ".*/lib/Command/(ApplicationIdRename|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ExampleSetReportPrinter|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
+      - ".*/lib/Command/(ApplicationIdRename|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetListSources|ExampleSetRemoveCommand|ExampleSetReportPrinter|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
       - ".*/lib/Command/Support/OccActor[.]php"
       - ".*/lib/Command/Support/OccAdministrators[.]php"
       - ".*/lib/Command/Support/SchemaColumnDriftPass[.]php"

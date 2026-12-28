@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\ExampleSetAdminBusy;
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
@@ -104,7 +105,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 			static fn (string $set): ?array => $set === 'kvk' ? ['action' => 'remove', 'state' => 'running'] : null
 		);
 
-		$tester = new CommandTester(new ExampleSetListCommand(catalogue: $this->catalogue, record: $record, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $this->catalogue, record: $record), admin: $this->admin));
 		$tester->execute([]);
 		$display = $tester->getDisplay();
 
