@@ -53,6 +53,8 @@ final class CoreListenerRegistrar {
 	 *
 	 * @throws InvalidArgumentException When the slot is not declared.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CoreListenerSlots is a constant table; linesOf() is its lookup.
+	 *
 	 * @spec exclude Container wiring; each listener carries its own spec.
 	 */
 	public static function slot(IRegistrationContext $context, string $slot): void {
