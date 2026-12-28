@@ -851,6 +851,7 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T07:58:44Z rn-6 run-end 49m reason:story-done-next-taken stories:ConductionNL/shillinq#4696,ConductionNL/openregister#19135
 2026-12-28T07:33:48Z rn-1 start
 - 2026-12-28T07:40:03Z rn-1 run-end 14m reason:other: pushed slice to pipelinq#6368, no tool failure but stopped to report stories:ConductionNL/pipelinq#6321
+2026-12-28T07:48:35Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:54:55Z rn-8 end ConductionNL/openregister#17459 unit-ratchet findings fixed (74186b6e), waits on #17204
 2026-12-28T07:54:55Z rn-8 end ConductionNL/launchpad#5007 opening hours table and calendar seed step pushed (7dd862ba), tiles wait on dossiq#10846
 2026-12-28T07:54:55Z rn-8 end ConductionNL/dossiq#10846 built, PR dossiq#10850
@@ -867,3 +868,9 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T08:00:29Z rn-3 run-end 25m reason:other: auto mode blocked posting a review approval on openregister#17529 stories:ConductionNL/pipelinq#6321
 2026-12-28T08:07:57Z rn-5 end ConductionNL/opencatalogi#4074 read-only triage, progress comment on gate 66
 - 2026-12-28T08:07:57Z rn-5 run-end 28m reason:other: priority PRs already approved and waiting on CI, review queue empty, own PRs waiting on reviewers; only a progress comment posted, no code built stories:ConductionNL/opencatalogi#4074
+- 2026-12-28T08:17:19Z rn-4 end ConductionNL/shillinq#4834 PR shillinq#4918; shillinq#4737 PR shillinq#4919; openregister#19797 PR openregister#20186; opencatalogi#4074 Newman pair on PR #4075; larpinq#1453 slice PR larpinq#1614
+- 2026-12-28T08:17:19Z rn-4 run-end 30m reason:other: ladder worked down to coverage slices, the next slices needed a reference stack or were already linked stories:ConductionNL/shillinq#4834,ConductionNL/shillinq#4737,ConductionNL/openregister#19797,ConductionNL/opencatalogi#4074,ConductionNL/larpinq#1453
+2026-12-28T08:09:15Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:16:04Z rn-6 end ConductionNL/hermiq#2604 four tag slices #2929 to #2932; shillinq#4834 relabelled in-review
+- 2026-12-28T08:16:04Z rn-6 run-end 12m reason:other: siblings hold every story and sample queue empty; four coverage slices opened stories:ConductionNL/hermiq#2604
+- 2026-12-28T08:15:39Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
