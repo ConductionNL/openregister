@@ -71,7 +71,8 @@ final class ObjectWritePayload {
 			return ObjectWriteTypes::cast(payload: $this->wholePayload(path: trim($plan->payloadFrom), json: $json), properties: $properties);
 		}
 
-		return ObjectWriteTypes::cast(payload: $this->buildMap(plan: $plan, fields: $plan->fields, json: $json, prefix: ''), properties: $properties);
+		$top = new ObjectWritePayloadLevel(plan: $plan, json: $json);
+		return ObjectWriteTypes::cast(payload: $this->buildMap(level: $top, fields: $plan->fields), properties: $properties);
 	}//end build()
 
 	/**
@@ -104,10 +105,8 @@ final class ObjectWritePayload {
 	 * whose every key is missing is omitted, never written as `{}`. A list is a
 	 * literal and passes through unchanged.
 	 *
-	 * @param ObjectWritePlan     $plan   The step's resolved plan.
-	 * @param array<mixed, mixed> $fields The mapping at this level.
-	 * @param array               $json   The item's record.
-	 * @param string              $prefix The dotted path of this level, for messages.
+	 * @param ObjectWritePayloadLevel $level  The step's plan, the item's record and the dotted path of this level.
+	 * @param array<mixed, mixed>     $fields The mapping at this level.
 	 *
 	 * @return array The payload at this level.
 	 *
@@ -115,12 +114,11 @@ final class ObjectWritePayload {
 	 *
 	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
 	 */
-	private function buildMap(ObjectWritePlan $plan, array $fields, array $json, string $prefix): array {
+	private function buildMap(ObjectWritePayloadLevel $level, array $fields): array {
 		$payload = [];
 		foreach ($fields as $key => $value) {
-			$path = $prefix.(string)$key;
 			if (self::isNestedMap(value: $value) === true) {
-				$nested = $this->buildMap(plan: $plan, fields: $value, json: $json, prefix: $path.'.');
+				$nested = $this->buildMap(level: $level->nested(key: $key), fields: $value);
 				if ($nested !== []) {
 					$payload[(string)$key] = $nested;
 				}
@@ -128,12 +126,12 @@ final class ObjectWritePayload {
 				continue;
 			}
 
-			$resolved = $this->template->resolve(value: $value, json: $json);
+			$resolved = $this->template->resolve(value: $value, json: $level->json);
 			if ($resolved['resolved'] === true) {
 				$payload[(string)$key] = $resolved['value'];
 			}
 
-			$this->guardMissingField(plan: $plan, field: ['key' => $path, 'resolved' => $resolved['resolved']]);
+			$this->guardMissingField(plan: $level->plan, field: ['key' => $level->pathOf(key: $key), 'resolved' => $resolved['resolved']]);
 		}
 
 		return $payload;
