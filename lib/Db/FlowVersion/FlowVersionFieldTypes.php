@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\FlowVersion;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a flow version, in registration order, and its API field order.
  *
@@ -30,24 +32,15 @@ namespace OCA\OpenRegister\Db\FlowVersion;
 final class FlowVersionFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from flow-version-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'flowUuid' => 'string',
-		'version' => 'integer',
-		'status' => 'string',
-		'definitionHash' => 'string',
-		'owner' => 'string',
-		'organisation' => 'string',
-		'publishedAt' => 'datetime',
-		'publishedBy' => 'string',
-		'deprecatedAt' => 'datetime',
-		'semver' => 'string',
-		'semverSource' => 'string',
-		'created' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/flow-version-field-types.json');
+	}//end types()
 
 	/**
 	 * The serialised fields after the id, in API order; `semverSource` sits beside

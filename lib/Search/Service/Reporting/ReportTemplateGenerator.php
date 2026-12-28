@@ -143,7 +143,8 @@ class ReportTemplateGenerator {
 		$memory     = new ReportSectionMemory(within: $within);
 		$byPosition = [];
 		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$byPosition[$position] = $this->sectionWidgets(template: $template, section: $sections[$position], period: $period, memory: $memory);
+			$placed = ['template' => $template, 'section' => $sections[$position]];
+			$byPosition[$position] = $this->sectionWidgets(placed: $placed, period: $period, memory: $memory);
 		}
 
 		ksort($byPosition);
@@ -153,10 +154,9 @@ class ReportTemplateGenerator {
 	/**
 	 * One section's widgets: the section limited to its `within` section's groups, between its period blocks.
 	 *
-	 * @param array<string, mixed> $template The template object's data.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
-	 * @param ReportSectionMemory  $memory   The groups of the sections computed so far; this section is added to it.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param ReportSectionMemory                                                   $memory The groups of the sections so far; this one is added.
 	 *
 	 * @return list<array<string, mixed>> The earlier-period blocks, the section, then the compared-period blocks.
 	 *
@@ -164,11 +164,11 @@ class ReportTemplateGenerator {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	private function sectionWidgets(array $template, array $section, ReportPeriod $period, ReportSectionMemory $memory): array {
-		$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
-		$current = $memory->limit(section: $section, current: $current);
-		$memory->record(section: $section, current: $current);
-		$around = $this->periodBlocks(template: $template, section: $section, period: $period);
+	private function sectionWidgets(array $placed, ReportPeriod $period, ReportSectionMemory $memory): array {
+		$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
+		$current = $memory->limit(section: $placed['section'], current: $current);
+		$memory->record(section: $placed['section'], current: $current);
+		$around = $this->periodBlocks(placed: $placed, period: $period);
 		return array_merge($around['earlier'], [$current], $around['compared']);
 	}//end sectionWidgets()
 
@@ -324,15 +324,15 @@ class ReportTemplateGenerator {
 	/**
 	 * One section as a widget and its data over a period.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
-	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param array<string, array{within: int, groups: int}>                        $sets   The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
-		$source = new ReportSectionSource(template: $template, section: $section);
+	private function resolvedSection(array $placed, ReportPeriod $period, array $sets=[]): array {
+		$section = $placed['section'];
+		$source  = new ReportSectionSource(template: $placed['template'], section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 		if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
@@ -374,20 +374,19 @@ class ReportTemplateGenerator {
 	 *
 	 * The caller puts the section over the requested period between the two.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The requested period.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The requested period.
 	 *
 	 * @return array{earlier: list<array<string, mixed>>, compared: list<array<string, mixed>>} Each block as a widget and its data.
 	 */
-	private function periodBlocks(array $template, array $section, ReportPeriod $period): array {
+	private function periodBlocks(array $placed, ReportPeriod $period): array {
 		$blocks = ['earlier' => [], 'compared' => []];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
-			$blocks['earlier'][] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+		foreach ($this->earlierPeriods(section: $placed['section'], period: $period) as $earlier) {
+			$blocks['earlier'][] = $this->resolvedSection(placed: $placed, period: $earlier);
 		}
 
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
-			$blocks['compared'][] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($this->comparedPeriods(section: $placed['section'], period: $period) as $compared) {
+			$blocks['compared'][] = $this->resolvedSection(placed: $placed, period: $compared);
 		}
 
 		return $blocks;
