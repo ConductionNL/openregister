@@ -736,3 +736,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:44:09Z cc-6 end ConductionNL/buildiq#2746 five StaticAccess/LongClassName slices as PRs #2805 #2806 #2808 #2810 #2811 into feature/refactoring
 - 2026-12-28T08:44:09Z cc-6 run-end 28m reason:other: queue held by other workers, remaining stories need a stack or a large refactor stories:ConductionNL/buildiq#2746,ConductionNL/portaliq#5242
+- 2026-12-28T08:52:32Z cc-1 end ConductionNL/planninq#1874 PR #1875 fixes copyright headers; launchpad#5020 four slice PRs #5031-#5034
+- 2026-12-28T08:52:32Z cc-1 run-end 20m reason:other: ladder steps used, priority and review items all held by other workers; slices pushed stories:ConductionNL/planninq#1874,ConductionNL/launchpad#5020
