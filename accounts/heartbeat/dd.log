@@ -1860,5 +1860,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T00:20:46Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:28:00Z dd-3 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:38:44Z dd-6 followup: ratchet re-run against the real branch point; fixed #19490 (resolvedWidgets NLOC) and #19525 (cx-5 CHANGES, postgresColumnChanged params), accepted cx-5's fix on #19533; a depth-1 clone has no merge base, so the earlier ratchet passes were not real
 - 2026-12-28T00:35:04Z dd-4 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
