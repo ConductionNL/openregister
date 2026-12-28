@@ -1363,3 +1363,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T14:38:44Z bb-7 run-end 73m reason:other: no free slice or story could be claimed, state-branch lock pushes failed on a lost shallow merge base stories:ConductionNL/workspace-demo#403,ConductionNL/openregister#16982
 2026-12-28T15:12:17Z bb-4 end integriq#5600 PR 5724 opened
 - 2026-12-28T15:12:17Z bb-4 run-end 25m reason:other: no ready story left that fits; one story built, priority PRs only waiting on CI stories:ConductionNL/integriq#5600
+2026-12-28T14:26:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T15:11:40Z bb-7 end ConductionNL/openregister#17011 merged main into #19104 (conflict + validate), opened #20684 (ExportHandler via Kernel mapping lookup), pushed feature/17011/mapping-writes-contract (no PR yet); stackiq#3463 waits on approved #3478/#3480
+- 2026-12-28T15:11:40Z bb-7 run-end 50m reason:story-done-next-taken stories:ConductionNL/openregister#19104,ConductionNL/openregister#17011,ConductionNL/stackiq#3463
