@@ -394,11 +394,13 @@ register filter.
 - WHEN a user with the right to read it searches for that term
 - THEN the result is found in `case-management`'s magic table
 - AND the result links to the `case-management` register/route, not a fallback register
+- @e2e exclude the search bar is Nextcloud's own; the pairing of each schema with the register that lists it (never the first loaded one, and a schema whose register cannot be resolved is skipped and logged) is asserted by phpunit:Db\MagicMapper\MagicMapperMultiSchemaSearchGoldenTest::testMultiSchemaSearchMatchesGolden (cases "membership, lazy registers" and "given registers")
 
 #### Scenario: Schema-only query (no register filter) still searches cross-schema
 - GIVEN the provider passes the searchable-schema set with no register filter
 - WHEN a user searches for a matching term
 - THEN the cross-schema path executes and returns matches across schemas
+- @e2e exclude the search bar is Nextcloud's own; a schema set with no register filter reaching the cross-schema search is asserted by phpunit:Db\MagicMapper\MagicMapperMultiSchemaSearchGoldenTest::testMultiSchemaSearchMatchesGolden (cases "membership, lazy registers" and "membership, no rbac")
 
 #### Scenario: Schema with a missing table is skipped, not fatal
 - GIVEN one searchable schema has no corresponding magic table
