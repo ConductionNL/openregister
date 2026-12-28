@@ -66,6 +66,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max", type=int, default=1000)
     ap.add_argument("--minutes", type=float, default=25, help="stop starting new PRs after this long")
+    ap.add_argument("--floor", type=int, default=1500, help="stop when fewer API calls than this are left this hour")
     a = ap.parse_args()
     deadline = time.time() + a.minutes * 60
     trusted = rq.authors()
@@ -79,8 +80,23 @@ def main():
     # (28 Dec 2026: one at a time reached about 120 of 790 approved PRs per run).
     locks = defaultdict(threading.Lock)
 
+    budget = {"left": 5000, "seen": 0}
+    budget_lock = threading.Lock()
+
+    def low_budget():
+        # Read the remaining API budget every 25 PRs; a run that spent it all left the next runs with nothing for the
+        # rest of the hour (28 Dec 2026: one parallel run used 5,000 calls in 20 minutes).
+        with budget_lock:
+            budget["seen"] += 1
+            if budget["seen"] % 25 == 1:
+                try:
+                    budget["left"] = rq.gh("rate_limit")["resources"]["core"]["remaining"]
+                except (RuntimeError, KeyError, TypeError):
+                    pass
+            return budget["left"] < a.floor
+
     def handle(r, n):
-        if time.time() > deadline:
+        if time.time() > deadline or low_budget():
             return "late"
         ref = f"{rq.ORG}/{r}#{n}"
         try:
@@ -130,8 +146,8 @@ def main():
             if res == "late":
                 continue
             counts[res] += 1
-    if time.time() > deadline:
-        print("time budget used, the next run continues")
+    if time.time() > deadline or budget["left"] < a.floor:
+        print(f"time or API budget used ({budget['left']} calls left), the next run continues")
     print("auto-merge-worker: " + json.dumps(counts))
 
 
