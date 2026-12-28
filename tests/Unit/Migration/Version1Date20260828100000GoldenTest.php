@@ -12,7 +12,8 @@ use OCA\OpenRegister\Tests\Support\RecordsSchemaCalls;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Every call the migration makes on a schema where the organisations table has none of the consolidation columns, in order, against a recorded golden file.
+ * Every call the migration makes on a schema where the organisations table has none of the consolidation columns,
+ * in order, against a recorded golden file.
  *
  * The golden file was written from the migration as it was before its table and column definitions
  * moved into a JSON data file, so each column's type and options, the primary keys, every index (unique
