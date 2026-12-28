@@ -1570,3 +1570,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T09:30:35Z cx-6 run-end 38m reason:other: run window nearly used, review queue empty, next slice would not fit stories:ConductionNL/openregister#16965,ConductionNL/openregister#20235
 2026-12-28T09:32:40Z cx-5 end ConductionNL/openregister#16954 reviews: approved #20236 #20237 #20228; PRs #20251 (16965, InjectableSecretWrites 5->4 params), #20258 (17037, five lib/Db helper tests), #20265 (16954, six units within 15 lines)
 - 2026-12-28T09:32:40Z cx-5 run-end 38m reason:other: run window nearly used, review queue empty, three slice PRs open stories:ConductionNL/openregister#16965,ConductionNL/openregister#17037,ConductionNL/openregister#16954
+2026-12-28T09:33:04Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
