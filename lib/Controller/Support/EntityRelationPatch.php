@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCP\IUser;
 
 /**
@@ -35,14 +35,14 @@ final readonly class EntityRelationPatch {
 	 * Bundle the relation being patched with its id and the acting user.
 	 *
 	 * @param int            $id       Relation row id, as the route named it.
-	 * @param EntityRelation $relation The relation row.
+	 * @param EntityRelationInterface $relation The relation row.
 	 * @param IUser          $user     The acting user.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
 		public int $id,
-		public EntityRelation $relation,
+		public EntityRelationInterface $relation,
 		public IUser $user,
 	) {
 	}//end __construct()

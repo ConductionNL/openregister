@@ -33,8 +33,10 @@ use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
+use OCA\OpenRegister\Db\FlowRun\FlowRunTableParts;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -53,6 +55,12 @@ class FlowRunMapperFairnessTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['flowsWithQueuedRuns', 'queuedForFlow'])
 			->getMock();
+
+		// The constructor is skipped, so give the mapper the parts it builds the fair-share rule from.
+		(new \ReflectionProperty(FlowRunMapper::class, 'table'))->setValue(
+			$mapper,
+			new FlowRunTableParts(db: $this->createMock(IDBConnection::class), table: 'runs_table')
+		);
 
 		$flowIds = array_keys($depths);
 

@@ -423,7 +423,8 @@ class NoteService implements NoteServiceInterface {
 				actorType: trim($author->type),
 				actorId: trim($author->id),
 				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment)
+				audienceGroups: $this->readAudience(comment: $comment),
+				message: $draft->message
 			)
 		);
 
@@ -548,9 +549,7 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function editNote(int $noteId, NoteEdit $edit): array {
-		$userId = $this->sessionAuthor()->id;
-		$comment = $this->readableComment(noteId: $noteId);
-		$this->assertMayEdit(comment: $comment, edit: $edit, userId: $userId, noteId: $noteId);
+		[$comment, $userId] = $this->admittedEdit(noteId: $noteId, edit: $edit);
 
 		if ($edit->message !== null) {
 			$this->versions->record(previous: $comment, editedBy: $userId);
@@ -569,6 +568,34 @@ class NoteService implements NoteServiceInterface {
 	}//end editNote()
 
 	/**
+	 * The note an edit applies to, once the session user may make that edit.
+	 *
+	 * The session user is read first, so a request without a user fails as
+	 * such before the note is looked up.
+	 *
+	 * @param int      $noteId The note to edit.
+	 * @param NoteEdit $edit   The new text, the new visibility and the manage right.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the editor may not rewrite the text.
+	 *
+	 * @return array{0: IComment, 1: string} The note and the editing user's id.
+	 */
+	private function admittedEdit(int $noteId, NoteEdit $edit): array {
+		$userId = $this->sessionAuthor()->id;
+		$comment = $this->readableComment(noteId: $noteId);
+		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
+			comment: $comment,
+			edit: $edit,
+			userId: $userId,
+			audience: $this->readAudience(comment: $comment)
+		);
+
+		return [$comment, $userId];
+	}//end admittedEdit()
+
+	/**
 	 * A note the caller may read; one for groups the caller is not in reads as missing.
 	 *
 	 * @param int $noteId The note.
@@ -585,38 +612,6 @@ class NoteService implements NoteServiceInterface {
 
 		return $comment;
 	}//end readableComment()
-
-	/**
-	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
-	 * someone who neither wrote the note nor manages the object.
-	 *
-	 * @param IComment $comment The note.
-	 * @param NoteEdit $edit    The edit.
-	 * @param string   $userId  The editor.
-	 * @param int      $noteId  The note id.
-	 *
-	 * @return void
-	 *
-	 * @throws NoteLockedException If the note is locked.
-	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
-	 */
-	private function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId): void {
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
-
-		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
-			throw new NoteEditForbiddenException();
-		}
-	}//end assertMayEdit()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.

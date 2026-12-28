@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Import;
 
 use InvalidArgumentException;
 use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
-use Throwable;
 
 /**
  * Reads the base a NocoDbSession names (title, tables with columns and views,
@@ -51,6 +49,13 @@ final class NocoDbApiReader {
 	private const LINKS = ['LinkToAnotherRecord', 'Links'];
 
 	/**
+	 * The session's GETs on the NocoDB API.
+	 *
+	 * @var NocoDbApiClient
+	 */
+	private readonly NocoDbApiClient $api;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IClientService $clients Nextcloud's HTTP client (it refuses local addresses unless the instance allows them).
@@ -61,9 +66,10 @@ final class NocoDbApiReader {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function __construct(
-		private readonly IClientService $clients,
+		IClientService $clients,
 		private readonly NocoDbSession $session,
 	) {
+		$this->api = new NocoDbApiClient(clients: $clients, session: $session);
 	}//end __construct()
 
 	/**
@@ -354,94 +360,13 @@ final class NocoDbApiReader {
 	/**
 	 * One GET on the NocoDB API, decoded.
 	 *
-	 * @param string        $path    The path with query.
+	 * @param string $path The path with query.
 	 *
 	 * @return array<string, mixed> The decoded answer.
 	 *
-	 * @throws InvalidArgumentException When NocoDB refuses or answers something else than JSON.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @throws InvalidArgumentException When NocoDB cannot be reached, refuses or answers something else than JSON.
 	 */
 	private function get(string $path): array {
-		$response = $this->request(path: $path);
-
-		return $this->decodedAnswer(response: $response, path: $path);
+		return $this->api->get(path: $path);
 	}//end get()
-
-	/**
-	 * Send one GET to the NocoDB API with the session's token.
-	 *
-	 * @param string        $path    The path with query.
-	 *
-	 * @return IResponse The answer, whatever its status.
-	 *
-	 * @throws InvalidArgumentException When NocoDB cannot be reached.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 */
-	private function request(string $path): IResponse {
-		try {
-			return $this->clients->newClient()->get(
-				$this->session->address.$path,
-				[
-					'headers'     => ['xc-token' => $this->session->token, 'Accept' => 'application/json'],
-					'timeout'     => 30,
-					'http_errors' => false,
-				]
-			);
-		} catch (Throwable $exception) {
-			throw new InvalidArgumentException('NocoDB at '.$this->session->address.' could not be reached.');
-		}
-	}//end request()
-
-	/**
-	 * A NocoDB answer decoded, or the refusal that names what went wrong.
-	 *
-	 * @param IResponse $response The answer.
-	 * @param string    $path     The path with query.
-	 *
-	 * @return array<string, mixed> The decoded answer.
-	 *
-	 * @throws InvalidArgumentException When NocoDB refuses or answers something else than JSON.
-	 */
-	private function decodedAnswer(IResponse $response, string $path): array {
-		$status  = $response->getStatusCode();
-		$baseId  = $this->session->baseId;
-		$decoded = json_decode((string) $response->getBody(), true);
-		if (in_array($status, [401, 403], true) === true) {
-			throw new InvalidArgumentException('NocoDB refused the token for base "'.$baseId.'".');
-		}
-
-		if (self::isNoBase(status: $status, path: $path, isJson: is_array($decoded)) === true) {
-			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
-		}
-
-		if ($status >= 300 || is_array($decoded) === false) {
-			throw new InvalidArgumentException('NocoDB answered '.$status.' while the base "'.$baseId.'" was read.');
-		}
-
-		return $decoded;
-	}//end decodedAnswer()
-
-	/**
-	 * Whether an answer says the base does not exist for this token: a 404, or on a base's
-	 * meta path a 400 or a success without JSON (NocoDB answers an unknown base id with 200 and an empty body).
-	 *
-	 * @param int    $status The HTTP status.
-	 * @param string $path   The path with query.
-	 * @param bool   $isJson Whether the body decoded to JSON.
-	 *
-	 * @return bool
-	 */
-	private static function isNoBase(int $status, string $path, bool $isJson): bool {
-		if ($status === 404) {
-			return true;
-		}
-
-		if (str_contains($path, '/meta/bases/') === false) {
-			return false;
-		}
-
-		return $status === 400 || ($status < 300 && $isJson === false);
-	}//end isNoBase()
 }//end class

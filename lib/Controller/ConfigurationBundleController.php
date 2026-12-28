@@ -185,33 +185,47 @@ class ConfigurationBundleController extends Controller {
 	 */
 	public function copy(string $id): JSONResponse {
 		try {
-			$copied = $this->bundles->copyMatrix(
-				setUuid: $id,
-				copy: new ConfigurationMatrixCopy(
-					prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
-					fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
-					toRef: (string)($this->request->getParam(key: 'to') ?? ''),
-					layer: $this->optional(key: 'layer')
-				)
-			);
+			$copied = $this->bundles->copyMatrix(setUuid: $id, copy: $this->copyRequest());
 		} catch (DeploymentRefusedException $exception) {
-			return new JSONResponse(
-				data: $exception->toResponseBody(),
-				statusCode: $exception->getStatusCode()
-			);
+			return new JSONResponse(data: $exception->toResponseBody(), statusCode: $exception->getStatusCode());
 		}
 
+		return $this->copied(set: $id, copied: $copied);
+	}//end copy()
+
+	/**
+	 * The matrix copy the request asks for: prefix, from and to refs, and an optional layer.
+	 *
+	 * @return ConfigurationMatrixCopy
+	 */
+	private function copyRequest(): ConfigurationMatrixCopy {
+		return new ConfigurationMatrixCopy(
+			prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
+			fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
+			toRef: (string)($this->request->getParam(key: 'to') ?? ''),
+			layer: $this->optional(key: 'layer')
+		);
+	}//end copyRequest()
+
+	/**
+	 * The 201 answer for a copy: the keys drafted onto the target.
+	 *
+	 * @param string                           $set    The set's UUID.
+	 * @param array<int, array<string, mixed>> $copied The keys drafted onto the target.
+	 *
+	 * @return JSONResponse
+	 */
+	private function copied(string $set, array $copied): JSONResponse {
 		return new JSONResponse(
 			data: [
-				'set' => $id,
+				'set' => $set,
 				'copied' => $copied,
 				'total' => count($copied),
 				'message' => 'the copy is a draft, so the live matrix is unchanged until the set is deployed',
 			],
 			statusCode: Http::STATUS_CREATED
 		);
-
-	}//end copy()
+	}//end copied()
 
 	/**
 	 * A request parameter, normalised to null when absent or empty.

@@ -110,7 +110,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 			);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -141,7 +141,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findList()

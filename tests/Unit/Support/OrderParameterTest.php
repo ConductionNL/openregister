@@ -11,12 +11,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Support\OrderParameter
+ * @covers \OCA\OpenRegister\Db\MagicMapper\OrderParameter
  */
 class OrderParameterTest extends TestCase {
 	/**
