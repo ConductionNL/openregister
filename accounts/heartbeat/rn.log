@@ -1086,6 +1086,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:20:19Z rn-2 end ConductionNL/opencatalogi#4035 depends on opencatalogi#4034, released
 - 2026-12-28T16:20:19Z rn-2 run-end 40m reason:other: ladder worked to the time limit, claim lock lost the race on the last story stories:ConductionNL/filinq#3345,ConductionNL/dossiq#10853,ConductionNL/filinq#3331,ConductionNL/integriq#5685,ConductionNL/dossiq#10848,ConductionNL/dossiq#10812,ConductionNL/shillinq#4909,ConductionNL/pipelinq#6278,ConductionNL/integriq#5558,ConductionNL/filinq#3334
 2026-12-28T16:23:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
+2026-12-28T16:38:20Z rn-4 end ConductionNL/keepiq#2734 built in keepiq#2829, in review
+- 2026-12-28T16:38:20Z rn-4 run-end 51m reason:other: ladder worked to the time limit (own PRs waiting on reviewers, priority PRs held by siblings, 2 stories built, 1 review posted) stories:ConductionNL/integriq#5301,ConductionNL/keepiq#2734
 - 2026-12-28T16:35:22Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:38:20Z rn-4 end ConductionNL/integriq#5301 built in dossiq#10879, in review
