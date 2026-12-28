@@ -46,9 +46,7 @@ interface ObjectRelationsInterface
      * Get objects that this object uses (outgoing relations)
      *
      * @param string $objectId      Object ID or UUID
-     * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters
-     * @param bool   $_multitenancy Apply multitenancy filters
+     * @param array  $query         Search query parameters. Register RBAC and organisation scoping are always applied.
      *
      * @return array Results with object entities and pagination info.
      *
@@ -56,15 +54,13 @@ interface ObjectRelationsInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUses(); outgoing-relation behavior owned by nextcloud-entity-relations.
      */
-    public function getObjectUses(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true): array;
+    public function getObjectUses(string $objectId, array $query=[]): array;
 
     /**
      * Get objects that use this object (incoming relations)
      *
      * @param string $objectId      Object ID or UUID
-     * @param array  $query         Search query parameters
-     * @param bool   $_rbac         Apply RBAC filters
-     * @param bool   $_multitenancy Apply multitenancy filters
+     * @param array  $query         Search query parameters. Register RBAC and organisation scoping are always applied.
      *
      * @return array Paginated results with referencing objects
      *
@@ -72,7 +68,7 @@ interface ObjectRelationsInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUsedBy(); incoming-relation behavior owned by nextcloud-entity-relations.
      */
-    public function getObjectUsedBy(string $objectId, array $query=[], bool $_rbac=true, bool $_multitenancy=true): array;
+    public function getObjectUsedBy(string $objectId, array $query=[]): array;
 
     /**
      * Merge objects using MergeHandler.
