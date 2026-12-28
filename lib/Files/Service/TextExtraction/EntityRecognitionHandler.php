@@ -495,7 +495,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 */
 	private function detectAndStore(ChunkEntityScan $scan, array $options): array {
 		$detectedEntities = $this->detectEntities(query: $this->detectionQuery(scan: $scan, options: $options), method: $scan->method);
-		$detectedEntities = $this->applyPolicy(detectedEntities: $detectedEntities, text: $scan->text, options: $options);
+		$detectedEntities = $this->applyPolicy(found: new ChunkDetection(detected: $detectedEntities, scan: $scan), options: $options);
 
 		if (empty($detectedEntities) === true) {
 			return self::NO_ENTITIES;
@@ -528,20 +528,19 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * failed read of the lists propagates: detection without the lists would
 	 * release what an always rule protects.
 	 *
-	 * @param array                $detectedEntities The method's detections.
-	 * @param string               $text             The chunk's text.
-	 * @param array<string, mixed> $options          Processing options; `policyContext.requestRef` scopes request rules.
+	 * @param ChunkDetection       $found   The method's detections and the scan of the chunk they were found in.
+	 * @param array<string, mixed> $options Processing options; `policyContext.requestRef` scopes request rules.
 	 *
 	 * @return array The detections with the policy applied.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
-	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
+	private function applyPolicy(ChunkDetection $found, array $options): array {
 		if ($this->policy === null) {
-			return $detectedEntities;
+			return $found->detected;
 		}
 
-		return $this->policy->apply(detected: $detectedEntities, text: $text, requestRef: self::requestRef(options: $options));
+		return $this->policy->apply(detected: $found->detected, text: $found->scan->text, requestRef: self::requestRef(options: $options));
 	}//end applyPolicy()
 
 	/**
@@ -585,11 +584,11 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 
 		foreach ($detectedEntities as $detected) {
 			// REQ-DKP-003: matched against the registers before it is stored, whatever method detected it.
-			$detected = $registers->apply(detected: $detected);
+			$found = new ChunkDetection(detected: $registers->apply(detected: $detected), scan: $scan);
 			try {
-				$storedEntities[] = $this->storeDetectedEntity(detected: $detected, scan: $scan, capacity: $capacity);
+				$storedEntities[] = $this->storeDetectedEntity(found: $found, capacity: $capacity);
 			} catch (Exception $e) {
-				$this->logStoreFailure(detected: $detected, scan: $scan, error: $e);
+				$this->logStoreFailure(found: $found, error: $e);
 			}//end try
 		}//end foreach
 
@@ -619,21 +618,20 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * Log a detection that could not be stored: the chunk, the type, at most 50 characters
 	 * of the value and the error.
 	 *
-	 * @param array           $detected The detection.
-	 * @param ChunkEntityScan $scan     The chunk scanned.
-	 * @param Exception       $error    Why it could not be stored.
+	 * @param ChunkDetection $found The detection and the chunk scanned.
+	 * @param Exception      $error Why it could not be stored.
 	 *
 	 * @return void
 	 */
-	private function logStoreFailure(array $detected, ChunkEntityScan $scan, Exception $error): void {
+	private function logStoreFailure(ChunkDetection $found, Exception $error): void {
 		$this->logger->error(
 			message: '[EntityRecognitionHandler] Failed to store entity',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'chunk_id' => $scan->chunk->getId(),
-				'type' => $detected['type'] ?? 'unknown',
-				'value' => substr($detected['value'] ?? '', 0, 50),
+				'chunk_id' => $found->scan->chunk->getId(),
+				'type' => $found->detected['type'] ?? 'unknown',
+				'value' => substr($found->detected['value'] ?? '', 0, 50),
 				'error' => $error->getMessage(),
 			]
 		);
@@ -642,15 +640,15 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	/**
 	 * Store one detected entity and the relation linking it to the chunk.
 	 *
-	 * @param array           $detected One detected entity.
-	 * @param ChunkEntityScan $scan     The chunk, its text, the method and the context window.
-	 * @param array|null      $capacity The capacity policy and officials (capacityRun()), null when no person was detected.
+	 * @param ChunkDetection $found    One detected entity and the scan of its chunk: its text, the method and the context window.
+	 * @param array|null     $capacity The capacity policy and officials (capacityRun()), null when no person was detected.
 	 *
 	 * @return array{type: mixed, value: mixed, confidence: mixed} The stored entity summary.
 	 *
 	 * @throws Exception When the entity or the relation cannot be stored.
 	 */
-	private function storeDetectedEntity(array $detected, ChunkEntityScan $scan, ?array $capacity=null): array {
+	private function storeDetectedEntity(ChunkDetection $found, ?array $capacity=null): array {
+		[$detected, $scan] = [$found->detected, $found->scan];
 		$chunk = $scan->chunk;
 
 		// Find or create entity.

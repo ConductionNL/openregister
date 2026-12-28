@@ -8114,6 +8114,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/BlockReadRun[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/ChunkDetection[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/ChunkEntityScan[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ChunkOwnership[.]php$'

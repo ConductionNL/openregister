@@ -4091,6 +4091,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/ArchiveReading[.]php"
       - ".*/lib/Files/Service/TextExtraction/ArchiveTextExtractor[.]php"
       - ".*/lib/Files/Service/TextExtraction/BlockReadRun[.]php"
+      - ".*/lib/Files/Service/TextExtraction/ChunkDetection[.]php"
       - ".*/lib/Files/Service/TextExtraction/ChunkEntityScan[.]php"
       - ".*/lib/Files/Service/TextExtraction/ChunkOwnership[.]php"
       - ".*/lib/Files/Service/TextExtraction/ChunkSource[.]php"
