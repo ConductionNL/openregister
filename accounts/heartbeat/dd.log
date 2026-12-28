@@ -2232,3 +2232,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:32:53Z dd-8 ConductionNL/.github#1181 #3463 checked in a browser: Tables' standalone mode gives the single-application view; findings in the note
 2026-12-28T21:34:38Z dd-8 ConductionNL/.github#1181 #3463 page title without Tables (740247dc), checked live
 2026-12-28T21:35:05Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:39:12Z dd-8 end ConductionNL/.github#1181 #3461 done (tables#145), #3464 node menu backfill (tables#144), #3462 install job (tables#146), #3463 own address, title, browser checks (tables#147); reviewed openregister#21016 and #21038 (approved)
+- 2026-12-28T21:39:12Z dd-8 run-end 37m reason:other: 45-minute mark near, story kept claimed with progress comment stories:ConductionNL/.github#1181
