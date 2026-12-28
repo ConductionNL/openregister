@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -44,4 +45,25 @@ final class DeferredObjectEventPlatform {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Run a deferred dispatch, inside the quiet-write scope when the write that queued it was quiet.
+	 *
+	 * @param bool     $quiet    Whether the job argument carries `quiet`.
+	 * @param callable $dispatch The dispatch.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the job argument's own `quiet`.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/object-events/spec.md
+	 */
+	public function dispatching(bool $quiet, callable $dispatch): void {
+		if ($quiet === false) {
+			$dispatch();
+			return;
+		}
+
+		(new QuietWrites())->during(operation: $dispatch);
+	}//end dispatching()
 }//end class
