@@ -101,12 +101,23 @@ final class EntityRelationPositions {
 			)
 			->setMaxResults(1);
 
+		return self::findsAnyRow(qb: $qb);
+	}//end existsAt()
+
+	/**
+	 * Whether a query finds at least one row.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return bool
+	 */
+	private static function findsAnyRow(IQueryBuilder $qb): bool {
 		$result = $qb->executeQuery();
 		$row    = $result->fetch();
 		$result->closeCursor();
 
 		return ($row !== false);
-	}//end existsAt()
+	}//end findsAnyRow()
 
 	/**
 	 * The position rows of the relations on at most MAX_IN_LIST_SIZE files.

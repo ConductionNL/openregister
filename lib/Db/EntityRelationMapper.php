@@ -116,12 +116,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		$this->rows           = new EntityRelationRows();
 		$this->positions      = new EntityRelationPositions(db: $db, tableName: $this->getTableName());
 		$this->anonymiser     = new EntityRelationAnonymiser(db: $db, tableName: $this->getTableName());
-		$this->decisionWriter = new EntityRelationDecisionWriter(
-			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
-			notices: $notices,
-			userSession: $userSession,
-			logger: $logger,
-		);
+		$store                = new EntityRelationDecisionStore(mapper: $this, db: $db);
+		$this->decisionWriter = new EntityRelationDecisionWriter(store: $store, notices: $notices, userSession: $userSession, logger: $logger);
 	}//end __construct()
 
 	/**
