@@ -1164,6 +1164,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicSlugTable[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicSqliteUpsertStatement[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicStatisticsHandler[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicStatisticsInterface[.]php$'
