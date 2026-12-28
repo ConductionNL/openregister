@@ -213,13 +213,13 @@
   },
   {
    "date": "2026-12-28",
-   "changes_archived": 0,
+   "changes_archived": 4,
    "prs_merged": null,
    "lane_passes": null,
-   "green_apps": 16,
-   "unit_line_coverage_avg": 99.3,
-   "e2e_scenarios_covered": 47620,
-   "e2e_scenarios_total": 57673
+   "green_apps": 15,
+   "unit_line_coverage_avg": 98.2,
+   "e2e_scenarios_covered": 49597,
+   "e2e_scenarios_total": 58372
   }
  ]
 }
