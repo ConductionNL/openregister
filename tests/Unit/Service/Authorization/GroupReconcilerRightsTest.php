@@ -183,7 +183,7 @@ class GroupReconcilerRightsTest extends TestCase {
 			$sources,
 			new GroupProvisioner($this->groups, new NullLogger()),
 			new NullLogger(),
-			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger(), new RuntimeGroupRights($config, $rights))
+			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger())
 		);
 	}
 
@@ -310,8 +310,7 @@ class GroupReconcilerRightsTest extends TestCase {
 			$this->sources($config),
 			$rights,
 			$this->createMock(IEventDispatcher::class),
-			new NullLogger(),
-			new RuntimeGroupRights($config, $rights)
+			new NullLogger()
 		);
 	}
 
