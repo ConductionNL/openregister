@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -179,12 +180,13 @@ class ObjectTransferController extends Controller {
 	 */
 	private function read(string $id, ObjectFindOptions $options): ?ObjectEntity {
 		try {
-			return $this->objects->find(
+			// An administrator moving the graph is a lookup, not a person opening the object.
+			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $id,
 				options: $options,
 				_rbac: true,
 				_multitenancy: false
-			);
+			));
 		} catch (Throwable $e) {
 			return null;
 		}
