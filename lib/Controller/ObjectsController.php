@@ -8125,15 +8125,10 @@ class ObjectsController extends Controller implements
 	 * @return mixed The vectorizer's result.
 	 */
 	private function vectorizedBatch(array $data): mixed {
-		$views     = $this->vectorizationViews(views: $data['views'] ?? null);
-		$batchSize = (int)($data['batchSize'] ?? 25);
-		$offset    = (int)($data['offset'] ?? 0);
+		$views = $this->vectorizationViews(views: $data['views'] ?? null);
+		$page  = ['batchSize' => (int)($data['batchSize'] ?? 25), 'offset' => (int)($data['offset'] ?? 0)];
 
-		return $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
-			views: $views,
-			batchSize: $batchSize,
-			offset: $offset
-		);
+		return $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(views: $views, page: $page);
 	}//end vectorizedBatch()
 
 	/**
