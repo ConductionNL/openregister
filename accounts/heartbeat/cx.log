@@ -1873,3 +1873,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T22:25:52Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:26:53Z cx-4 end ConductionNL/openregister#19396 reviews: APPROVE #21059 #21063 #21061 #20776 #20623; FIXED #21068 (spec delta modifies the existing retention requirement); slices #21085 #21091 #21096
 - 2026-12-28T22:26:53Z cx-4 run-end 42m reason:other: 45-minute budget nearly used; five reviews approved, one fixed, three refactoring slices stories:ConductionNL/openregister#19396,ConductionNL/openregister#20765
+- 2026-12-28T22:32:53Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:36:15Z cx-5 end ConductionNL/openregister#19396 approved #19247 #21068 #21073 #21072 #21076 #20614 #19192 #21087 #21088 #21092; two #19396 slices: #21094 FlowNodeDeclarations, #21100 DocumentColumnRewriter; #17537 (ours, priority) only waits for queued Hydra Gates/PHPUnit runners
+- 2026-12-28T22:36:15Z cx-5 run-end 42m reason:other: run time used stories:ConductionNL/openregister#19396
+- 2026-12-28T22:40:00Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
