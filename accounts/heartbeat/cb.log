@@ -486,3 +486,23 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T13:58:24Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:01:59Z cb-2 end ConductionNL/portaliq#5104 ticked 9b, PR portaliq#5765
 - 2026-12-28T14:01:59Z cb-2 run-end 10m reason:other: priority PRs and review queue had nothing for cb; only a small docs slice on portaliq#5104 was done stories:ConductionNL/portaliq#5104
+2026-12-28T14:12:13Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:05:35Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:13:41Z cb-5 end none Priority PRs checked: no action possible, checks still queued; no story built
+- 2026-12-28T14:13:41Z cb-5 run-end 22m reason:other: priority PRs only waiting on queued CI (runner backlog), review queue empty, no story started stories:none
+2026-12-28T14:13:42Z cb-4 end ConductionNL/integriq#5713 PR #5715 into feature/refactoring refuses the empty JWK key (the failing promotion test)
+- 2026-12-28T14:13:42Z cb-4 run-end 20m reason:other: no ready Sonnet story left and every untested class in keepiq, larpinq, hermiq, planninq, versioniq, filinq, thematiq, buildiq, humaniq and dossiq was slice-locked or already tested stories:ConductionNL/integriq#5713
+- 2026-12-28T14:17:35Z cb-3 end ConductionNL/portaliq#5104 service-levels e2e test in PR portaliq#5764; reviewed hermiq#2956 and openregister#20620 (approved), humaniq#1938 (fixed, handed back); decidiq#3492 render check; shillinq#4609 labelled in-review
+- 2026-12-28T14:17:35Z cb-3 run-end 30m reason:other: the ready stories and coverage slices I opened were already built or held by siblings; stack-verified one e2e test, 3 reviews, label fixes stories:ConductionNL/portaliq#5104,ConductionNL/decidiq#3492,ConductionNL/shillinq#4609
+2026-12-28T14:12:13Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:05:35Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:13:41Z cb-5 end none Priority PRs checked: no action possible, checks still queued; no story built
+- 2026-12-28T14:13:41Z cb-5 run-end 22m reason:other: priority PRs only waiting on queued CI (runner backlog), review queue empty, no story started stories:none
+2026-12-28T14:13:42Z cb-4 end ConductionNL/integriq#5713 PR #5715 into feature/refactoring refuses the empty JWK key (the failing promotion test)
+- 2026-12-28T14:13:42Z cb-4 run-end 20m reason:other: no ready Sonnet story left and every untested class in keepiq, larpinq, hermiq, planninq, versioniq, filinq, thematiq, buildiq, humaniq and dossiq was slice-locked or already tested stories:ConductionNL/integriq#5713
+- 2026-12-28T14:17:35Z cb-3 end ConductionNL/portaliq#5104 service-levels e2e test in PR portaliq#5764; reviewed hermiq#2956 and openregister#20620 (approved), humaniq#1938 (fixed, handed back); decidiq#3492 render check; shillinq#4609 labelled in-review
+- 2026-12-28T14:17:35Z cb-3 run-end 30m reason:other: the ready stories and coverage slices I opened were already built or held by siblings; stack-verified one e2e test, 3 reviews, label fixes stories:ConductionNL/portaliq#5104,ConductionNL/decidiq#3492,ConductionNL/shillinq#4609
+- 2026-12-28T14:19:39Z cb-6 end ConductionNL/versioniq#1207 slice Forge, PR #1371
+- 2026-12-28T14:19:39Z cb-6 run-end 25m reason:other: coverage slice done, run cut short by tool refusals and tool-limit stories:ConductionNL/versioniq#1207
+2026-12-28T14:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:29:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
