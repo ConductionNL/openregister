@@ -847,3 +847,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T13:46:35Z cc-1 run-end 30m reason:other: one story slice done; priority PRs belong to other accounts and review queue was empty stories:ConductionNL/openregister#17549
 - 2026-12-28T13:42:18Z cc-6 end ConductionNL/.github#1304 nothing-to-read list worked: 6 QUESTIONs + needs-ruben, portaliq#5234 in-review; claim kept
 - 2026-12-28T13:42:18Z cc-6 run-end 35m reason:other: state-branch push contention cost ~15 minutes; no ready story fit the time left stories:ConductionNL/.github#1304
+- 2026-12-28T13:53:32Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
