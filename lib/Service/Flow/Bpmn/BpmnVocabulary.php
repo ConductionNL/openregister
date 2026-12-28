@@ -126,6 +126,7 @@ final class BpmnVocabulary {
 		'intermediateCatchEvent:timer' => 'openregister.wait',
 		'callActivity' => 'openregister.sub-flow',
 		'endEvent' => 'openregister.end',
+		'errorEndEvent' => 'openregister.end',
 	];
 
 	/**

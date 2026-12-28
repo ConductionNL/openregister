@@ -88,6 +88,10 @@ class BpmnImportPass {
 	public function kindOf(DOMElement $element): string {
 		$local = (string)$element->localName;
 		$definition = $this->eventDefinitionOf(element: $element);
+		if ($definition === '' && $local === 'endEvent' && $this->hasDefinition(element: $element, definition: 'error') === true) {
+			return 'errorEndEvent';
+		}
+
 		if ($definition === '') {
 			return $local;
 		}
@@ -98,6 +102,20 @@ class BpmnImportPass {
 
 		return ($local . ':' . $definition);
 	}//end kindOf()
+
+	/**
+	 * Whether an element carries an event definition of one kind.
+	 *
+	 * @param DOMElement $element    The element.
+	 * @param string     $definition The definition kind, such as `error`.
+	 *
+	 * @return bool True when the element has it.
+	 */
+	private function hasDefinition(DOMElement $element, string $definition): bool {
+		$found = $this->xpath->query('./bpmn:' . $definition . 'EventDefinition', $element);
+
+		return $found !== false && $found->length > 0;
+	}//end hasDefinition()
 
 	/**
 	 * The first event definition an element carries, or an empty string.

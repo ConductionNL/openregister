@@ -340,7 +340,13 @@ class FlowBpmnImporter {
 
 		$node = ['id' => $id, 'name' => trim($element->getAttribute('name')), 'type' => $mapping['type']];
 
-		return $this->withConfig(node: $node, config: $pass->extensionConfig(element: $element));
+		$config = $pass->extensionConfig(element: $element);
+		if ($mapping['kind'] === 'errorEndEvent') {
+			// A foreign error end event is a failing end whatever config it carries.
+			$config = array_merge(($config ?? []), ['error' => true]);
+		}
+
+		return $this->withConfig(node: $node, config: $config);
 	}//end nodeFrom()
 
 	/**
