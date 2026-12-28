@@ -1412,6 +1412,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T18:53:15Z bb-5 run-end 40m reason:other: priority PRs were all held by other workers; the review queue and one story used the run, stopped at the time budget stories:ConductionNL/learniq#3986
 - 2026-12-28T18:59:18Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:05:05Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:12:24Z bb-4 run-end 8m reason:other: auto mode blocked a git fetch in the stackiq clone (I had put the account token in the clone URL), so no story could be built; the review claims I tried (pipelinq#6416, keepiq#2841, shillinq#4837) were already taken by siblings stories:none
 2026-12-28T19:08:24Z bb-7 end ConductionNL/.github#1314 PRs #1316 (Newman app passwords + helper + allow-list), #1318 (Playwright), #1319 (docs); gate checker on feature/1314/login-password-gate
 - 2026-12-28T19:08:24Z bb-7 run-end 36m reason:other: 45-minute run used; review queue held by others, 17011 slices held by siblings stories:ConductionNL/.github#1314
 - 2026-12-28T19:14:21Z bb-1 run-end 33m reason:error: state-branch lock push lost the race on every story claim (about 10 tries, 7 stories); review queue emptied by siblings; priority PRs already approved or held by other accounts stories:none
