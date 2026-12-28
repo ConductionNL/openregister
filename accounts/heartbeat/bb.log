@@ -1291,3 +1291,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T11:32:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:44:55Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:49:48Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:53:46Z bb-8 end ConductionNL/opencatalogi#3896 slices PR #4087 (CatalogiService) and #4089 (FileFacts) into feature/refactoring; reviewed learniq#3935, hermiq#2942, learniq#3941 (APPROVE); shillinq#4224 released (waits on #4741); stackiq#3463 promotion checks queued
+- 2026-12-28T11:53:46Z bb-8 run-end 21m reason:other: time used, review queue emptied, two maintainability slices opened stories:ConductionNL/opencatalogi#3896,ConductionNL/shillinq#4224,ConductionNL/stackiq#3463

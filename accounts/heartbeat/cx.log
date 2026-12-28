@@ -1614,3 +1614,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T11:35:46Z cx-5 end ConductionNL/openregister#16954 slice PRs #20389 #20393 #20398 #20406 #20412 #20426 #20431 (19 migrations' units within 15 lines, golden tests); reviews: approved #20397 #20414 #20420 #20425 #20427; priority PRs had nothing for cx
 - 2026-12-28T11:35:46Z cx-5 run-end 43m reason:other: run window used, review queue rest held by other workers stories:ConductionNL/openregister#16954
 2026-12-28T11:40:04Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:47:10Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:52:57Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:53:56Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:57:48Z cx-8 end ConductionNL/humaniq#1978 PR humaniq#1988 into feature/test-coverage fixes the promotion's PHPUnit risky-test red and gate 122; reviews: humaniq#1987 APPROVE, humaniq#1943 CHANGES (superseded by #1926), openregister#20422 #20432 #20430 #20428 #20453 #20458 APPROVE; slices of openregister#16965: PRs #20447 #20452 #20459
+- 2026-12-28T11:57:48Z cx-8 run-end 44m reason:story-done-next-taken stories:ConductionNL/humaniq#1978,ConductionNL/openregister#16965
