@@ -5561,6 +5561,7 @@ Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
+Service/Configuration/SeedReferenceSite.php,,Service,,,,,Configuration
 Service/Configuration/OwnUnlinkedSchemas.php,,Service,,,,,Configuration
 Service/Configuration/AppImportJobRun.php,,Service,,,,,Configuration
 Service/Configuration/SeedImportLog.php,,Service,,,,,Configuration
