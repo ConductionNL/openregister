@@ -94,22 +94,33 @@ final class PlanExpand {
 			return null;
 		}
 
-		$column   = $alias.'.'.$this->dialect->quoted(column: $expand->column);
-		$element  = $this->dialect->quoted(column: $expand->variable);
-		$position = $this->dialect->quoted(column: $expand->variable.'_index');
-		$elements = $this->dialect->quoted(column: self::ELEMENTS);
-		$parts    = $this->parts(column: $column, elements: $elements);
-
-		$sql = '(SELECT '.$alias.'.*, '.$parts['element'].' AS '.$element.', '.$parts['index'].' AS '.$position;
-		foreach ($expand->fields as $field) {
-			$sql .= ', '.$this->field(element: $parts['element'], field: $field);
-			$sql .= ' AS '.$this->dialect->quoted(column: $expand->variable.'_'.$field);
-		}
-
-		$sql .= ' FROM ('.$input->sql.') AS '.$alias.$parts['from'].') AS '.$alias;
+		$column = $alias.'.'.$this->dialect->quoted(column: $expand->column);
+		$parts  = $this->parts(column: $column, elements: $this->dialect->quoted(column: self::ELEMENTS));
+		$sql    = '(SELECT '.$alias.'.*, '.$this->selected(expand: $expand, parts: $parts);
+		$sql   .= ' FROM ('.$input->sql.') AS '.$alias.$parts['from'].') AS '.$alias;
 
 		return new CompiledScan(sql: $sql, bindings: $input->bindings);
 	}//end compile()
+
+	/**
+	 * The columns the expansion adds: the element, its position and each requested field.
+	 *
+	 * @param Expand                                          $expand The expand.
+	 * @param array{element: string, index: string, from: string} $parts  The platform's parts.
+	 *
+	 * @return string The select list.
+	 */
+	private function selected(Expand $expand, array $parts): string {
+		$columns = [
+			$parts['element'].' AS '.$this->dialect->quoted(column: $expand->variable),
+			$parts['index'].' AS '.$this->dialect->quoted(column: $expand->variable.'_index'),
+		];
+		foreach ($expand->fields as $field) {
+			$columns[] = $this->field(element: $parts['element'], field: $field).' AS '.$this->dialect->quoted(column: $expand->variable.'_'.$field);
+		}
+
+		return implode(', ', $columns);
+	}//end selected()
 
 	/**
 	 * The value of one field inside an element, as text, for the platform.
@@ -143,25 +154,61 @@ final class PlanExpand {
 	 */
 	private function parts(string $column, string $elements): array {
 		if ($this->dialect->isPostgres() === true) {
-			$array = "CASE WHEN jsonb_typeof({$column}::jsonb) = 'array' THEN {$column}::jsonb ELSE '[]'::jsonb END";
-
-			return [
-				'element' => $elements.'.e',
-				'index'   => '('.$elements.'.i - 1)',
-				'from'    => ' CROSS JOIN LATERAL jsonb_array_elements('.$array.') WITH ORDINALITY AS '.$elements.'(e, i)',
-			];
+			return self::postgresParts(column: $column, elements: $elements);
 		}
 
 		if ($this->dialect->platform === 'mysql') {
-			$array = "CASE WHEN JSON_TYPE({$column}) = 'ARRAY' THEN {$column} ELSE '[]' END";
-
-			return [
-				'element' => $elements.'.e',
-				'index'   => '('.$elements.'.i - 1)',
-				'from'    => ', JSON_TABLE('.$array.", '\$[*]' COLUMNS (i FOR ORDINALITY, e JSON PATH '\$')) AS ".$elements,
-			];
+			return self::mysqlParts(column: $column, elements: $elements);
 		}
 
+		return self::sqliteParts(column: $column, elements: $elements);
+	}//end parts()
+
+	/**
+	 * The parts on PostgreSQL: `jsonb_array_elements` with its ordinality.
+	 *
+	 * @param string $column   The quoted, qualified array column.
+	 * @param string $elements The quoted alias of the expansion table.
+	 *
+	 * @return array{element: string, index: string, from: string}
+	 */
+	private static function postgresParts(string $column, string $elements): array {
+		$array = "CASE WHEN jsonb_typeof({$column}::jsonb) = 'array' THEN {$column}::jsonb ELSE '[]'::jsonb END";
+
+		return [
+			'element' => $elements.'.e',
+			'index'   => '('.$elements.'.i - 1)',
+			'from'    => ' CROSS JOIN LATERAL jsonb_array_elements('.$array.') WITH ORDINALITY AS '.$elements.'(e, i)',
+		];
+	}//end postgresParts()
+
+	/**
+	 * The parts on MySQL and MariaDB: `JSON_TABLE` with its ordinality.
+	 *
+	 * @param string $column   The quoted, qualified array column.
+	 * @param string $elements The quoted alias of the expansion table.
+	 *
+	 * @return array{element: string, index: string, from: string}
+	 */
+	private static function mysqlParts(string $column, string $elements): array {
+		$array = "CASE WHEN JSON_TYPE({$column}) = 'ARRAY' THEN {$column} ELSE '[]' END";
+
+		return [
+			'element' => $elements.'.e',
+			'index'   => '('.$elements.'.i - 1)',
+			'from'    => ', JSON_TABLE('.$array.", '\$[*]' COLUMNS (i FOR ORDINALITY, e JSON PATH '\$')) AS ".$elements,
+		];
+	}//end mysqlParts()
+
+	/**
+	 * The parts on SQLite: `json_each`, whose key is already the 0-based position.
+	 *
+	 * @param string $column   The quoted, qualified array column.
+	 * @param string $elements The quoted alias of the expansion table.
+	 *
+	 * @return array{element: string, index: string, from: string}
+	 */
+	private static function sqliteParts(string $column, string $elements): array {
 		$array = "CASE WHEN json_type({$column}) = 'array' THEN {$column} ELSE '[]' END";
 
 		return [
@@ -169,5 +216,5 @@ final class PlanExpand {
 			'index'   => $elements.'.key',
 			'from'    => ', json_each('.$array.') AS '.$elements,
 		];
-	}//end parts()
+	}//end sqliteParts()
 }//end class
