@@ -473,6 +473,34 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['finalized']['forced']);
 	}//end testTheCeilingCountsTheRunAcrossPasses()
 
+	public function testTheFlowsOwnMaxNodesLimitStopsTheStreamWalk(): void {
+		// The run has fired three times and the flow allows three: the stream
+		// walk fires nothing more and names the flow's own limit.
+		$this->firings = 3;
+		$this->run->setFirings(3);
+		$flow = ($this->splitFlow() + ['limits' => ['maxNodes' => 3]]);
+		$dispatcher = new StreamWalkDispatcher();
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertSame(FlowEngine::STATUS_FAILED, $result['status']);
+		$this->assertSame('Flow stopped at its limit of 3 node executions (limits.maxNodes).', $result['error']);
+		$this->assertSame([], $dispatcher->dispatched);
+		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['finalized']['forced']);
+	}//end testTheFlowsOwnMaxNodesLimitStopsTheStreamWalk()
+
+	public function testTheStreamWalkFiresUpToTheFlowsOwnLimit(): void {
+		// One firing below the limit, the next firing is still allowed.
+		$this->firings = 2;
+		$this->run->setFirings(2);
+		$flow = ($this->splitFlow() + ['limits' => ['maxNodes' => 3]]);
+		$dispatcher = new StreamWalkDispatcher();
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertNotSame([], $dispatcher->dispatched);
+		$this->assertSame(FlowEngine::STATUS_FAILED, $result['status']);
+		$this->assertStringContainsString('limits.maxNodes', (string)$result['error']);
+	}//end testTheStreamWalkFiresUpToTheFlowsOwnLimit()
+
 	public function testAnOversightRefusalEndsTheRunForEveryStream(): void {
 		$check = new class implements IFlowOversightCheck {
 			public int $asked = 0;
