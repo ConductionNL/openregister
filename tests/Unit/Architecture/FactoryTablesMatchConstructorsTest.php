@@ -55,7 +55,7 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 	 * The tables the discovery has to find, so it cannot pass by finding nothing.
 	 */
 	private const KNOWN_TABLES = [
-		BuiltinIntegrationServices::class . '::FACTORIES',
+		BuiltinIntegrationServices::class . '::factories()',
 		ObjectSourceWiring::class . '::SERVICES',
 	];
 
@@ -177,6 +177,9 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 			$this->assertNotSame([], $found, $class . ' writes a table that is not a constant or static property, so it cannot be checked.');
 			$tables += $found;
 		}
+
+		// The built-in integration table lives in a JSON file, so no source text names it.
+		$tables[BuiltinIntegrationServices::class . '::factories()'] = BuiltinIntegrationServices::factories();
 
 		return $tables;
 	}//end discoverTables()

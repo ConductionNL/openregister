@@ -182,7 +182,7 @@ class JobRun extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (JobRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (JobRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

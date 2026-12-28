@@ -156,14 +156,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 * @return array<int, array<string, mixed>> Collision rows.
 	 */
 	private function findCollisions(?string $registerSlug, ?string $schemaId): array {
-		$sql    = self::COLLISIONS_SQL;
-		$params = [];
-		if ($schemaId !== null) {
-			$sql .= ' AND s.id = :sid';
-			$params['sid'] = (int)$schemaId;
-		}
-
-		$sql .= ' ORDER BY s.id, r.id';
+		[$sql, $params] = self::collisionsQuery(schemaId: $schemaId);
 
 		$rows = $this->db->executeQuery($sql, $params)->fetchAll();
 
@@ -174,6 +167,24 @@ class DedupCollidedSchemasCommand extends Command {
 		return self::groupsInvolving(rows: $rows, registerSlug: $registerSlug);
 
 	}//end findCollisions()
+
+	/**
+	 * Build the collision query and its parameters, narrowed to one schema when asked.
+	 *
+	 * @param string|null $schemaId Optional schema id filter.
+	 *
+	 * @return array{0: string, 1: array<string, int>} The SQL and its parameters.
+	 */
+	private static function collisionsQuery(?string $schemaId): array {
+		$sql    = self::COLLISIONS_SQL;
+		$params = [];
+		if ($schemaId !== null) {
+			$sql .= ' AND s.id = :sid';
+			$params['sid'] = (int)$schemaId;
+		}
+
+		return [$sql . ' ORDER BY s.id, r.id', $params];
+	}//end collisionsQuery()
 
 	/**
 	 * Keep whole collision groups that involve the requested register.
