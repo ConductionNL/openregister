@@ -1323,3 +1323,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T13:06:19Z bb-7 run-end 45m reason:other: run time used, Y73 PR opened stories:ConductionNL/openregister#16971
 - 2026-12-28T13:11:38Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:25:38Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:17:07Z bb-5 priority: reran cancelled CI on openregister#20082 (approved by Danny, run 52252154902)
+- 2026-12-28T13:27:58Z bb-5 end ConductionNL/openregister#20082 reran its cancelled CI (approved, priority PR); review queue held by siblings then empty; no story built
+- 2026-12-28T13:27:58Z bb-5 run-end 22m reason:other: review queue empty, ready cleanup slices already covered by siblings (hermiq has only an interface untested), remaining stories need a Newman stack stories:ConductionNL/openregister#20082
+- 2026-12-28T13:25:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
