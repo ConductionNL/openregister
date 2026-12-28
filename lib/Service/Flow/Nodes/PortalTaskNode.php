@@ -518,13 +518,12 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 */
 	private function ask(PortalTaskRound $round, array $context): array {
 		$runUuid  = $this->requireRunUuid(context: $context);
-		$caseUuid = $this->requireCaseUuid(round: $round);
+		$match    = ['caseUuid' => $this->requireCaseUuid(round: $round), 'role' => $this->config->partyRole(config: $round->config)];
 
 		// Matched ONCE, here. PortalPartyNotFoundException is a RuntimeException
 		// naming the role and the case, and it fails the firing: an ask nobody
 		// can perform must not be parked in a suspended run.
-		$role = $this->config->partyRole(config: $round->config);
-		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $caseUuid, role: $role));
+		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $match['caseUuid'], role: $match['role']));
 
 		$actor = $this->actingIdentity(context: $context);
 		$task = $this->bridge->createTask(
@@ -534,7 +533,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 			actor: $actor
 		);
 
-		$this->bridge->record(entry: PortalTaskMatchAudit::entry(task: $task, actor: $actor, round: $round, role: $role, caseUuid: $caseUuid));
+		$this->bridge->record(entry: (new PortalTaskMatchAudit(round: $round, actor: $actor))->entry(task: $task, match: $match));
 
 		$this->deliver(round: $round, task: $task);
 

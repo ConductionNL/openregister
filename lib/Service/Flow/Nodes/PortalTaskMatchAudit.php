@@ -35,24 +35,36 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 final class PortalTaskMatchAudit {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param PortalTaskRound $round The round, with its party reference set.
+	 * @param string|null     $actor The run's acting identity.
+	 */
+	public function __construct(
+		private readonly PortalTaskRound $round,
+		private readonly ?string $actor,
+	) {
+	}//end __construct()
+
+	/**
 	 * The entry for a task whose party was matched from the case.
 	 *
-	 * @param Task            $task     The created task.
-	 * @param string|null     $actor    The run's acting identity.
-	 * @param PortalTaskRound $round    The round, with its party reference set.
-	 * @param string          $role     The party role that was matched.
-	 * @param string          $caseUuid The case the party was matched on.
+	 * @param Task                                   $task  The created task.
+	 * @param array{role: string, caseUuid: string} $match The party role that was matched, and the case it was matched on.
 	 *
 	 * @return TaskAuditEntry
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
-	public static function entry(Task $task, ?string $actor, PortalTaskRound $round, string $role, string $caseUuid): TaskAuditEntry {
-		return new TaskAuditEntry(
-			uuid: (string)$task->getUuid(),
-			action: 'match',
-			actor: $actor,
-			reason: sprintf("Matched party role '%s' on case '%s' to '%s' (cycle %d).", $role, $caseUuid, $round->partyReference(), $round->cycle())
+	public function entry(Task $task, array $match): TaskAuditEntry {
+		$reason = sprintf(
+			"Matched party role '%s' on case '%s' to '%s' (cycle %d).",
+			$match['role'],
+			$match['caseUuid'],
+			$this->round->partyReference(),
+			$this->round->cycle()
 		);
+
+		return new TaskAuditEntry(uuid: (string)$task->getUuid(), action: 'match', actor: $this->actor, reason: $reason);
 	}//end entry()
 }//end class

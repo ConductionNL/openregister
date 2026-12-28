@@ -39,7 +39,7 @@ final class PortalTaskMatchAuditTest extends TestCase {
 		$task->setUuid('task-1');
 		$round = (new PortalTaskRound([['id' => 1]], ['title' => 't']))->withParty(partyReference: 'party-9');
 
-		$entry = PortalTaskMatchAudit::entry(task: $task, actor: 'mila', round: $round, role: 'applicant', caseUuid: 'case-4');
+		$entry = (new PortalTaskMatchAudit(round: $round, actor: 'mila'))->entry(task: $task, match: ['role' => 'applicant', 'caseUuid' => 'case-4']);
 
 		$this->assertSame('task-1', $entry->uuid);
 		$this->assertSame('match', $entry->action);
@@ -52,7 +52,7 @@ final class PortalTaskMatchAuditTest extends TestCase {
 		$task->setUuid('task-2');
 		$round = (new PortalTaskRound([], []))->withParty(partyReference: 'party-1');
 
-		$entry = PortalTaskMatchAudit::entry(task: $task, actor: null, round: $round, role: 'r', caseUuid: 'c');
+		$entry = (new PortalTaskMatchAudit(round: $round, actor: null))->entry(task: $task, match: ['role' => 'r', 'caseUuid' => 'c']);
 
 		$this->assertNull($entry->actor);
 	}//end testARunWithoutAnActingIdentityKeepsItNull()
