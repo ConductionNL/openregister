@@ -2149,3 +2149,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T15:29:51Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/.github#1297,ConductionNL/openregister#19396
 2026-12-28T15:32:02Z dd-2 end ConductionNL/openregister#17186 template `audit` and OpenSpec change on feature/17186/audit-report-engine-template (f9d08a9e); engine gap split to #20721, its OpenSpec change on feature/20721/report-audit-trail-entries (e0378bf9); reviewed #20714 #20715 #20716 (approved)
 - 2026-12-28T15:32:02Z dd-2 run-end 11m reason:story-done-next-taken stories:ConductionNL/openregister#17186,ConductionNL/openregister#20721
+2026-12-28T15:33:05Z dd-7 end ConductionNL/openregister#20722 PR #20725 fixes 12 erroring MapsOverviewServiceTest tests; reviews posted: #20687 #20673 #20676 #20678 #20682 #20689 #20693 #20694 (all APPROVE)
+- 2026-12-28T15:33:05Z dd-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#20722
