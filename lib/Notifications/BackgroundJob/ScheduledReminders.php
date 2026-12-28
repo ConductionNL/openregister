@@ -99,7 +99,8 @@ final class ScheduledReminders {
 		try {
 			$stored   = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $this->keyFor(fire: $fire, object: $object)));
 			$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
-			$decision = $plan->decide(anchorValue: $this->anchorOf(plan: $plan, object: $object), stored: $stored, now: $fire->nowDt, calendar: $calendar);
+			$decision = $plan->at(now: $fire->nowDt, calendar: $calendar)
+				->decide(anchorValue: $this->anchorOf(plan: $plan, object: $object), stored: $stored);
 		} catch (\Throwable $e) {
 			$this->warn(rule: $fire->name, message: sprintf('on object %s not evaluated: %s', (string)$object->getUuid(), $e->getMessage()));
 			return null;
