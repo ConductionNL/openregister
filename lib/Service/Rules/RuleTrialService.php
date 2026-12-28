@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
+use OCA\OpenRegister\Service\Calculation\TrialObject;
 use OCA\OpenRegister\Service\Rules\Support\RuleTrialEngine;
 use Throwable;
 
@@ -141,7 +142,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 		return $this->run(
 			run: new RuleTrialRun(
 				rule: $rule,
-				payload: $this->payloadOf(rule: $rule, object: $object, schema: $request->schema),
+				payload: $this->payloadOf(rule: $rule, target: new TrialObject(object: $object, schema: $request->schema)),
 				objectUuid: ($object->getUuid() ?? null)
 			)
 		);
@@ -158,20 +159,19 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 * document does.
 	 *
 	 * @param RuleDescriptor $rule   The rule to try.
-	 * @param ObjectEntity   $object The stored object, read for the caller.
-	 * @param Schema         $schema The object's schema, declaring its references.
+	 * @param TrialObject    $target The stored object, read for the caller, with the schema declaring its references.
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	private function payloadOf(RuleDescriptor $rule, ObjectEntity $object, Schema $schema): array {
+	private function payloadOf(RuleDescriptor $rule, TrialObject $target): array {
 		if ($rule->getKind() !== RuleVocabulary::KIND_CALCULATION) {
-			return ($object->getObject());
+			return ($target->object->getObject());
 		}
 
-		return $this->engine->payloads->build(object: $object, schema: $schema);
+		return $this->engine->payloads->build(object: $target->object, schema: $target->schema);
 	}//end payloadOf()
 
 	/**
