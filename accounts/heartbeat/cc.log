@@ -841,3 +841,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T13:22:30Z cc-3 run-end 30m reason:other: slices locked by siblings; shillinq#4891 built by bb-8 meanwhile stories:ConductionNL/learniq#3614
 2026-12-28T13:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:26:34Z cc-6 start (reclone)
+2026-12-28T13:29:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
