@@ -862,8 +862,16 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T04:02:01Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:15:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:48:54Z rn-7 end ConductionNL/openregister#16986 slice PR #19840 (three helpers mapped to their caller, exposed 20,680 to 20,165); ConductionNL/portaliq#5084 slice PR #5721 (11 kpi-cards scenarios, 5 new node tests)
+- 2026-12-28T04:48:54Z rn-7 run-end 45m reason:other: run time used after two slices; review queue was empty stories:ConductionNL/openregister#16986,ConductionNL/portaliq#5084
 2026-12-28T04:22:34Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:32:46Z rn-5 end ConductionNL/openregister#19795 reviewed: approved openregister#19795, humaniq#1929, learniq#3859; pipelinq#5946 and versioniq#1207 slices found already built
 - 2026-12-28T04:32:46Z rn-5 run-end 38m reason:other: review queue empty, cleanup slices checked were already built by siblings stories:ConductionNL/pipelinq#5946,ConductionNL/versioniq#1207
 2026-12-28T04:33:43Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:40:16Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:50:57Z rn-7 end ConductionNL/openregister#16986 slice PR #19840 (three helpers mapped to their caller, exposed 20,680 to 20,165); ConductionNL/portaliq#5084 slice PR #5721 (11 kpi-cards scenarios, 5 new node tests)
+- 2026-12-28T04:50:57Z rn-7 run-end 45m reason:other: run time used after two slices; review queue was empty stories:ConductionNL/openregister#16986,ConductionNL/portaliq#5084
+2026-12-28T04:53:49Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:59:33Z rn-8 end ConductionNL/.github#1176 #3479 done (tables#140 head fb75159: style wired through API and import, style editor, text table editor, files delete dialog; live owner/reader, 28 Playwright green); #3427 OpenAPI unblocked at 6e3380a1, psalm findings noted
+- 2026-12-28T04:59:33Z rn-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/.github#1176
