@@ -24,6 +24,7 @@ use OCA\OpenRegister\Controller\Support\CeilingGrants;
 use OCA\OpenRegister\Controller\Support\RoleGain;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\GrantExceedsGranterException;
 use OCA\OpenRegister\Service\Authorization\GrantCeiling;
 use OCP\IUser;
@@ -92,6 +93,65 @@ final class RegistersControllerGrantCeilingTest extends TestCase {
 	}//end testAnEditWithoutConfigurationJudgesNoRoleDefinitions()
 
 	/**
+	 * A role that gains actions in the sent configuration is judged on the schemas the register's
+	 * block decides when that block assigns it, and on each schema whose own block assigns it.
+	 *
+	 * @return void
+	 */
+	public function testAGainedRoleIsJudgedWhereverABlockAssignsIt(): void {
+		$decided = new Schema();
+		$decided->setId(1);
+		$ownBlock = new Schema();
+		$ownBlock->setId(2);
+		$ownBlock->setAuthorization(['roles' => ['reviewer' => ['editors']]]);
+		$unassigned = new Schema();
+		$unassigned->setId(3);
+		$unassigned->setAuthorization(['roles' => ['author' => ['writers']]]);
+
+		$user   = $this->createMock(IUser::class);
+		$judged = [];
+		$ceiling = $this->createMock(GrantCeiling::class);
+		$ceiling->expects($this->exactly(2))->method('assertWithin')->willReturnCallback(
+			static function (IUser $granter, array $grants) use (&$judged): void {
+				$judged[] = array_map(static fn ($right): string => $right->schema->getId() . ':' . $right->action, $grants);
+			}
+		);
+		$controller = $this->controller(user: $user, ceiling: $ceiling, schemas: [$decided, $ownBlock, $unassigned]);
+
+		$register = self::register();
+		$register->setSchemas([1, 2, 3]);
+		$register->setAuthorization(['roles' => ['reviewer' => ['editors']]]);
+		$register->setConfiguration(['roles' => [['name' => 'reviewer', 'actions' => ['read']]]]);
+
+		$document = ['configuration' => ['roles' => [['name' => 'reviewer', 'actions' => ['read', 'delete']]]]];
+		$this->call($controller, 'assertRoleDefinitionsWithinCeiling', $register, $document);
+
+		$this->assertSame([['1:delete'], ['2:delete']], $judged);
+	}//end testAGainedRoleIsJudgedWhereverABlockAssignsIt()
+
+	/**
+	 * A gained role refused by the ceiling stops the edit.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRoleGainStopsTheEdit(): void {
+		$schema = new Schema();
+		$schema->setId(1);
+		$ceiling = $this->createMock(GrantCeiling::class);
+		$ceiling->method('assertWithin')->willThrowException(
+			new GrantExceedsGranterException(excess: [['register' => 'publicaties', 'schema' => '1', 'action' => 'delete']])
+		);
+		$controller = $this->controller(user: $this->createMock(IUser::class), ceiling: $ceiling, schemas: [$schema]);
+
+		$register = self::register();
+		$register->setSchemas([1]);
+		$register->setAuthorization(['roles' => ['reviewer' => ['editors']]]);
+
+		$this->expectException(GrantExceedsGranterException::class);
+		$this->call($controller, 'assertRoleDefinitionsWithinCeiling', $register, ['configuration' => ['roles' => [['name' => 'reviewer', 'actions' => ['delete']]]]]);
+	}//end testARefusedRoleGainStopsTheEdit()
+
+	/**
 	 * The three helpers take two parameters each.
 	 *
 	 * @return void
@@ -108,21 +168,25 @@ final class RegistersControllerGrantCeilingTest extends TestCase {
 	/**
 	 * A controller with only a user session and a container holding the ceiling.
 	 *
-	 * @param IUser|null   $user    The signed-in editor.
-	 * @param GrantCeiling $ceiling The ceiling.
+	 * @param IUser|null         $user    The signed-in editor.
+	 * @param GrantCeiling       $ceiling The ceiling.
+	 * @param array<int, Schema> $schemas The register's schemas, as the schema mapper finds them.
 	 *
 	 * @return RegistersController The controller.
 	 */
-	private function controller(?IUser $user, GrantCeiling $ceiling): RegistersController {
+	private function controller(?IUser $user, GrantCeiling $ceiling, array $schemas = []): RegistersController {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(GrantCeiling::class)->willReturn($ceiling);
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->method('findMultiple')->willReturn($schemas);
 
 		$controller = (new ReflectionClass(RegistersController::class))->newInstanceWithoutConstructor();
-		(function () use ($session, $container): void {
-			$this->userSession = $session;
-			$this->container   = $container;
+		(function () use ($session, $container, $mapper): void {
+			$this->userSession  = $session;
+			$this->container    = $container;
+			$this->schemaMapper = $mapper;
 		})->call($controller);
 
 		return $controller;
