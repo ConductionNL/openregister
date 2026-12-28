@@ -46,13 +46,12 @@ final class ReportSectionWithin {
 	 */
 	public function computingOrder(array $sections): array {
 		$byKey = self::positionsByKey(sections: $sections);
-		$order = [];
-		$state = [];
+		$walked = ['state' => [], 'order' => []];
 		foreach (array_keys($sections) as $position) {
-			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, state: $state, order: $order);
+			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey, 'position' => $position], walked: $walked);
 		}
 
-		return $order;
+		return $walked['order'];
 	}//end computingOrder()
 
 	/**
@@ -116,31 +115,30 @@ final class ReportSectionWithin {
 	/**
 	 * Place a section after the section it names, depth first.
 	 *
-	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
-	 * @param int                                                                         $position The section to place.
-	 * @param array<int, string>                                                          $state    'busy' or 'done' per position.
-	 * @param list<int>                                                                   $order    The order so far.
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>, position: int} $walk   The sections, keys, section to place.
+	 * @param array{state: array<int, string>, order: list<int>}                                          $walked Per position busy or done; the order.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
 	 */
-	private static function visit(array $walk, int $position, array &$state, array &$order): void {
-		if (($state[$position] ?? '') === 'done') {
+	private static function visit(array $walk, array &$walked): void {
+		$position = $walk['position'];
+		if (($walked['state'][$position] ?? '') === 'done') {
 			return;
 		}
 
-		if (($state[$position] ?? '') === 'busy') {
+		if (($walked['state'][$position] ?? '') === 'busy') {
 			throw new InvalidArgumentException(sprintf('Section %d is limited to itself through `within`; remove the cycle', $position));
 		}
 
-		$state[$position] = 'busy';
+		$walked['state'][$position] = 'busy';
 		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
-			self::visit(walk: $walk, position: $first, state: $state, order: $order);
+			self::visit(walk: ['position' => $first] + $walk, walked: $walked);
 		}
 
-		$state[$position] = 'done';
-		$order[] = $position;
+		$walked['state'][$position] = 'done';
+		$walked['order'][] = $position;
 	}//end visit()
 
 	/**
