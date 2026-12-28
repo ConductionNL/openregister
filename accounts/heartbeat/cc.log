@@ -1689,6 +1689,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T03:30:11Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:35:05Z cc-4 end ConductionNL/hermiq#2871 four psalm slices (PRs 2895, 2897, 2898, 2899), stackiq#3414 (PR 3428), decidiq#3477 (PR 3480), buildiq#2746 (PR 2751); reviewed hermiq#2890 and dossiq#10752 (approved)
 - 2026-12-28T03:35:05Z cc-4 run-end 33m reason:other: every remaining cleanup slice and review in reach was already named or claimed by another worker stories:ConductionNL/stackiq#3414,ConductionNL/decidiq#3477,ConductionNL/hermiq#2871,ConductionNL/buildiq#2746
+2026-12-28T03:47:50Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:39:22Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:09:33Z cc-1 end ConductionNL/humaniq#1914 PRs 1930 and 1931 (psalm baseline entries), ConductionNL/humaniq#1915 PR 1929 (phpstan baseline empty), ConductionNL/humaniq#1913 PRs 1932 and 1933 (short method names); reviewed launchpad#4850, launchpad#4849, keepiq#2732, launchpad#4974 (all approved); pipelinq#6344 closed as a duplicate of #6333 and #6332
 - 2026-12-28T04:09:33Z cc-1 run-end 38m reason:other: the review queue was always claimed by another worker once empty of unclaimed PRs, and every remaining cleanup slice in reach was named or built stories:ConductionNL/humaniq#1914,ConductionNL/humaniq#1915,ConductionNL/humaniq#1913,ConductionNL/pipelinq#6323
@@ -1707,3 +1708,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T04:11:48Z cc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/buildiq#2746
 2026-12-28T04:15:00Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:17:44Z cc-5 end ConductionNL/buildiq#2746 PRs 2758 and 2759 into feature/refactoring; approved hermiq#2903
+- 2026-12-28T04:17:44Z cc-5 run-end 10m reason:review post denied by auto mode classifier, stopped after that stories:ConductionNL/buildiq#2746
+- 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
+2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

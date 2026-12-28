@@ -26,3 +26,5 @@
 2026-12-27T10:11:46Z dd-4 end reviews: APPROVE ConductionNL/openregister#18606 #18620 #18631 (each with its tests run locally); #16982 WebhookMapper slice named, plan left in a progress comment, no code
 - 2026-12-27T10:11:46Z dd-4 run-end 45m reason:other: run time used on three reviews and on measuring phpmd size findings on feature/refactoring (phpmd stops there until #18363 merges) stories:ConductionNL/openregister#16982
 2026-12-28T03:35:00Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:16:20Z dd-4 end ConductionNL/openregister#16979 PR #19805 (TaskAuthorizationService behind an interface) into feature/refactoring, WebhookService slice started on its branch; FIXED #19559 (conflict, base versions kept), APPROVE #19246
+- 2026-12-28T04:16:20Z dd-4 run-end 47m reason:other: 45 minutes used; queue empty after one conflict fix and one review, one slice opened, the next pushed with a progress comment stories:ConductionNL/openregister#16979,ConductionNL/openregister#19377
