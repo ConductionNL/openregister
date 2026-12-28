@@ -2891,6 +2891,8 @@ Service/Flow/FlowSuspension.php,16,Service,Flows,Flows/Service/Flow/FlowSuspensi
 Service/Flow/FlowTaskBridge.php,210,Service,Flows,Flows/Service/Flow/FlowTaskBridge.php,0,,Processes
 Service/Flow/TaskOutcomeFields.php,40,Service,Flows,Flows/Service/Flow/TaskOutcomeFields.php,0,,Processes
 Service/Flow/FlowTaskMootness.php,71,Service,Flows,Flows/Service/Flow/FlowTaskMootness.php,0,,Processes
+Service/Flow/FlowTaskNodeBridgeInterface.php,,Service,,,,,Processes
+Service/Flow/FlowTaskOutcomeBag.php,,Service,,,,,Processes
 Service/Flow/FlowToken.php,44,Service,Flows,Flows/Service/Flow/FlowToken.php,0,,Processes
 Service/Flow/FlowTokenRouter.php,166,Service,Flows,Flows/Service/Flow/FlowTokenRouter.php,0,,Processes
 Service/Flow/FlowTriggerDerivation.php,133,Service,Flows,Flows/Service/Flow/FlowTriggerDerivation.php,0,,Processes
