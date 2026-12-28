@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCP\BackgroundJob\IJobList;
+use OCA\OpenRegister\Service\Task\TaskService;
 
 /**
- * What a task substitution job needs: the tasks and the job list it requeues on.
+ * What a task substitution run works with: the pages of a person's open tasks and the task service.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -33,14 +33,14 @@ final class TaskSubstitutionSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TaskSubstitutionTasks $tasks The task store and the task service.
-	 * @param IJobList              $jobs  The job list the follow-up is queued on.
+	 * @param TaskSubstitutionPages $pages  Reads a page of a person's open tasks and requeues the job with its watermark.
+	 * @param TaskService           $tasker Substitutes and returns, audited.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		public readonly TaskSubstitutionTasks $tasks,
-		public readonly IJobList $jobs,
+		public readonly TaskSubstitutionPages $pages,
+		public readonly TaskService $tasker,
 	) {
 	}//end __construct()
 }//end class

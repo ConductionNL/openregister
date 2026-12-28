@@ -14,20 +14,19 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding
- * @covers \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources
  * @covers \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork
  * @covers \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources
  * @covers \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun
  * @covers \OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun
- * @covers \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionTasks
  * @covers \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources
  * @covers \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs
  * @covers \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventInputs
  * @covers \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices
  * @covers \OCA\OpenRegister\BackgroundJob\Support\TranslationProjectionWork
+ * @covers \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork
+ * @covers \OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork
  * @covers \OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices
  * @covers \OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices
  * @covers \OCA\OpenRegister\BackgroundJob\Support\ConfigurationSyncSources
@@ -39,28 +38,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\BackgroundJob\Support\FormUploadStores
  */
 class JobBundlesTest extends TestCase {
-
-	public function testDeferredEntryForwardingKeepsWhatItWasGiven(): void {
-		$forwarded = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class);
-		$resolver = $this->createMock(\OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(forwarded: $forwarded, resolver: $resolver);
-
-		$this->assertSame($forwarded, $bundle->forwarded);
-		$this->assertSame($resolver, $bundle->resolver);
-	}//end testDeferredEntryForwardingKeepsWhatItWasGiven()
-
-	public function testDeferredEntryJobServicesKeepsWhatItWasGiven(): void {
-		$runtimeTime = $this->createMock(\OCP\AppFramework\Utility\ITimeFactory::class);
-		$runtimeLogger = $this->createMock(\Psr\Log\LoggerInterface::class);
-		$runtime = new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $runtimeTime, logger: $runtimeLogger);
-		$entriesForwarded = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class);
-		$entriesResolver = $this->createMock(\OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface::class);
-		$entries = new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(forwarded: $entriesForwarded, resolver: $entriesResolver);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(runtime: $runtime, entries: $entries);
-
-		$this->assertSame($runtime, $bundle->runtime);
-		$this->assertSame($entries, $bundle->entries);
-	}//end testDeferredEntryJobServicesKeepsWhatItWasGiven()
 
 	public function testSearchIndexSyncIndexKeepsWhatItWasGiven(): void {
 		$store = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore::class);
@@ -118,26 +95,6 @@ class JobBundlesTest extends TestCase {
 		$this->assertSame($actor, $bundle->actor);
 	}//end testInstanceSetRunKeepsWhatItWasGiven()
 
-	public function testTaskSubstitutionTasksKeepsWhatItWasGiven(): void {
-		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapperInterface::class);
-		$tasker = $this->createMock(\OCA\OpenRegister\Service\Task\TaskService::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionTasks(tasks: $tasks, tasker: $tasker);
-
-		$this->assertSame($tasks, $bundle->tasks);
-		$this->assertSame($tasker, $bundle->tasker);
-	}//end testTaskSubstitutionTasksKeepsWhatItWasGiven()
-
-	public function testTaskSubstitutionSourcesKeepsWhatItWasGiven(): void {
-		$tasksTasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapperInterface::class);
-		$tasksTasker = $this->createMock(\OCA\OpenRegister\Service\Task\TaskService::class);
-		$tasks = new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionTasks(tasks: $tasksTasks, tasker: $tasksTasker);
-		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
-		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources(tasks: $tasks, jobs: $jobs);
-
-		$this->assertSame($tasks, $bundle->tasks);
-		$this->assertSame($jobs, $bundle->jobs);
-	}//end testTaskSubstitutionSourcesKeepsWhatItWasGiven()
-
 	public function testRelatedRetentionInputsKeepsWhatItWasGiven(): void {
 		$lookup = $this->instance(class: \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup::class);
 		$rules = $this->instance(class: \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules::class);
@@ -173,6 +130,33 @@ class JobBundlesTest extends TestCase {
 		$this->assertSame($entries, $bundle->entries);
 		$this->assertSame($projection, $bundle->projection);
 	}//end testTranslationProjectionWorkKeepsWhatItWasGiven()
+
+	public function testTaskSubstitutionSourcesKeepsWhatItWasGiven(): void {
+		$pages = $this->instance(class: \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class);
+		$tasker = $this->instance(class: \OCA\OpenRegister\Service\Task\TaskService::class);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources(pages: $pages, tasker: $tasker);
+
+		$this->assertSame($pages, $bundle->pages);
+		$this->assertSame($tasker, $bundle->tasker);
+	}//end testTaskSubstitutionSourcesKeepsWhatItWasGiven()
+
+	public function testAnnotationDispatchWorkKeepsWhatItWasGiven(): void {
+		$entries = $this->instance(class: \OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects::class);
+		$dispatcher = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface::class);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork(entries: $entries, dispatcher: $dispatcher);
+
+		$this->assertSame($entries, $bundle->entries);
+		$this->assertSame($dispatcher, $bundle->dispatcher);
+	}//end testAnnotationDispatchWorkKeepsWhatItWasGiven()
+
+	public function testContextChatSubmissionWorkKeepsWhatItWasGiven(): void {
+		$forwarded = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class);
+		$entries = $this->instance(class: \OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync::class);
+		$bundle = new \OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork(forwarded: $forwarded, entries: $entries);
+
+		$this->assertSame($forwarded, $bundle->forwarded);
+		$this->assertSame($entries, $bundle->entries);
+	}//end testContextChatSubmissionWorkKeepsWhatItWasGiven()
 
 	public function testWebhookRetryServicesKeepsWhatItWasGiven(): void {
 		$storesWebhookMapper = $this->createMock(\OCA\OpenRegister\Db\WebhookMapperInterface::class);

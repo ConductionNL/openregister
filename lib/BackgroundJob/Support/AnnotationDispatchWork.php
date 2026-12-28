@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister task substitution tasks
+ * OpenRegister annotation dispatch work
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,26 +22,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\TaskMapperInterface;
-use OCA\OpenRegister\Service\Task\TaskService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 
 /**
- * The task store and task service a substitution reassigns tasks through.
+ * What the annotation notification dispatch works with: the deferred entries with their objects, and the notification dispatcher.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-final class TaskSubstitutionTasks {
+final class AnnotationDispatchWork {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TaskMapperInterface $tasks  Reads the tasks due for substitution.
-	 * @param TaskService         $tasker Reassigns a task.
+	 * @param DeferredEntryObjects       $entries    Runs the entries as the actor captured with them, each with its current object.
+	 * @param NotificationRulesInterface $dispatcher Notification dispatcher doing the real work.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		public readonly TaskMapperInterface $tasks,
-		public readonly TaskService $tasker,
+		public readonly DeferredEntryObjects $entries,
+		public readonly NotificationRulesInterface $dispatcher,
 	) {
 	}//end __construct()
 }//end class

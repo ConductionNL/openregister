@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
+use OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync;
 use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
@@ -61,13 +62,8 @@ class ContextChatSubmissionJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new ContextChatSubmissionJob(
-			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
-				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-					time: $this->createMock(ITimeFactory::class),
-					logger: $this->logger
-				),
-				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
-					forwarded: new ForwardedJobRunner(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork(forwarded: new ForwardedJobRunner(
 				time: $this->createMock(ITimeFactory::class),
 				actor: new ActorForwardingServices(
 					userSession: $this->userSession,
@@ -75,11 +71,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 					organisation: $this->createMock(OrganisationService::class),
 					logger: $this->logger
 				)
-			),
-					resolver: $this->resolver
-				)
-			),
-			submission: $this->submission
+			), entries: new ContextChatEntrySync(resolver: $this->resolver, submission: $this->submission))
 		);
 	}
 
@@ -193,17 +185,8 @@ class ContextChatSubmissionJobTest extends TestCase {
 		$this->submission->expects($this->once())->method('submitIfEligible')->with($live)->willReturn(true);
 
 		$job = new ContextChatSubmissionJob(
-			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
-				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-					time: $this->createMock(ITimeFactory::class),
-					logger: $this->logger
-				),
-				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
-					forwarded: $forwarded,
-					resolver: $this->resolver
-				)
-			),
-			submission: $this->submission
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork(forwarded: $forwarded, entries: new ContextChatEntrySync(resolver: $this->resolver, submission: $this->submission))
 		);
 		$method = (new \ReflectionClass($job))->getMethod('run');
 		$method->setAccessible(true);

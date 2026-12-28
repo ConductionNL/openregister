@@ -23,11 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
 use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources;
-use OCA\OpenRegister\Db\TaskMapperInterface;
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskService;
-use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,28 +65,21 @@ class TaskSubstitutionJob extends QueuedJob {
 	public const MODE_END = 'end';
 
 	/**
-	 * Tasks, taken from the constructor bundle.
+	 * Reads a page of a person's open tasks and requeues the job with its watermark.
 	 *
-	 * @var TaskMapperInterface
+	 * @var TaskSubstitutionPages
 	 */
-	private readonly TaskMapperInterface $tasks;
+	private readonly TaskSubstitutionPages $pages;
 
 	/**
-	 * Tasker, taken from the constructor bundle.
+	 * Substitutes and returns, audited.
 	 *
 	 * @var TaskService
 	 */
 	private readonly TaskService $tasker;
 
 	/**
-	 * Jobs, taken from the constructor bundle.
-	 *
-	 * @var IJobList
-	 */
-	private readonly IJobList $jobs;
-
-	/**
-	 * Logger, taken from the constructor bundle.
+	 * Where a task that failed is recorded.
 	 *
 	 * @var LoggerInterface
 	 */
@@ -97,7 +89,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param JobRuntime              $runtime The job runtime: scheduler clock and run log.
-	 * @param TaskSubstitutionSources $sources The tasks and the job list the follow-up is queued on.
+	 * @param TaskSubstitutionSources $sources The pages of a person's open tasks and the task service.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
@@ -105,9 +97,8 @@ class TaskSubstitutionJob extends QueuedJob {
 		JobRuntime $runtime,
 		TaskSubstitutionSources $sources,
 	) {
-		$this->tasks = $sources->tasks->tasks;
-		$this->tasker = $sources->tasks->tasker;
-		$this->jobs = $sources->jobs;
+		$this->pages = $sources->pages;
+		$this->tasker = $sources->tasker;
 		$this->logger = $runtime->logger;
 		parent::__construct(time: $runtime->time);
 	}//end __construct()
@@ -146,7 +137,7 @@ class TaskSubstitutionJob extends QueuedJob {
 			return 0;
 		}
 
-		$page = $this->tasks->findOpenAssignedTo(uid: $holder, afterId: $args['after'], limit: self::BATCH);
+		$page = $this->pages->read(holder: $holder, after: $args['after']);
 		$this->handlePage(page: $page, args: $args);
 
 		return count($page);
@@ -182,10 +173,7 @@ class TaskSubstitutionJob extends QueuedJob {
 			$this->one(task: $task, args: $args);
 		}
 
-		if (count($page) === self::BATCH) {
-			$last = end($page);
-			$this->jobs->add(self::class, array_merge($args, ['after' => (int)$last->getId()]));
-		}
+		$this->pages->continueAfter(page: $page, args: $args);
 	}//end handlePage()
 
 	/**

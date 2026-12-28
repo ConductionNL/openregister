@@ -43,10 +43,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -62,44 +62,44 @@ use Psr\Log\LoggerInterface;
  */
 class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
-	 * Forwarded, taken from the constructor bundle.
+	 * Runs the entries as the actor captured with them, each with.
 	 *
-	 * @var ActorForwardedRunInterface
+	 * @var DeferredEntryObjects
 	 */
-	private readonly ActorForwardedRunInterface $forwarded;
+	private readonly DeferredEntryObjects $entries;
 
 	/**
-	 * Logger, taken from the constructor bundle.
+	 * Logs an entry whose dispatch failed.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Resolver, taken from the constructor bundle.
+	 * Notification dispatcher doing the real work.
 	 *
-	 * @var DeferredEntryObjectResolverInterface
+	 * @var NotificationRulesInterface
 	 */
-	private readonly DeferredEntryObjectResolverInterface $resolver;
+	private readonly NotificationRulesInterface $dispatcher;
 
 	/**
 	 * Wire the dispatcher.
 	 *
-	 * @param DeferredEntryJobServices   $services   The job runtime and the actor-forwarded entry replay.
-	 * @param NotificationRulesInterface $dispatcher Notification dispatcher doing the real work.
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param AnnotationDispatchWork $work    The deferred entries with their objects, and the notification dispatcher.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		DeferredEntryJobServices $services,
-		private readonly NotificationRulesInterface $dispatcher,
+		JobRuntime $runtime,
+		AnnotationDispatchWork $work,
 	) {
-		$this->forwarded = $services->entries->forwarded;
-		$this->logger = $services->runtime->logger;
-		$this->resolver = $services->entries->resolver;
-		parent::__construct(time: $services->runtime->time);
+		$this->entries = $work->entries;
+		$this->logger = $runtime->logger;
+		$this->dispatcher = $work->dispatcher;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
@@ -113,32 +113,12 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$this->forwarded->runForwarded(
+		$this->entries->each(
 			argument: $argument,
 			job: self::class,
-			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+			work: fn (array $entry, ObjectEntity $object) => $this->dispatchSafely(entry: $entry, object: $object)
 		);
 	}//end run()
-
-	/**
-	 * Replay the inline listener's dispatch calls for every live entry.
-	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param list<array<string, mixed>> $entries The restored deferred entries.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	private function runDeferred(array $entries): void {
-		foreach ($entries as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
-			if ($object !== null) {
-				$this->dispatchSafely(entry: $entry, object: $object);
-			}
-		}
-	}//end runDeferred()
 
 	/**
 	 * Dispatch one entry, logging a failure without aborting the chunk.

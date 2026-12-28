@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -52,25 +53,19 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		);
 
 		$this->job = new AnnotationNotificationDispatchJob(
-			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
-				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork(entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
 					time: $this->createMock(ITimeFactory::class),
-					logger: $this->createMock(LoggerInterface::class)
+					actor: new ActorForwardingServices(
+						userSession: $this->createMock(IUserSession::class),
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $this->createMock(LoggerInterface::class),
+					)
 				),
-				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
-					forwarded: new ForwardedJobRunner(
-				time: $this->createMock(ITimeFactory::class),
-				actor: new ActorForwardingServices(
-					userSession: $this->createMock(IUserSession::class),
-					userManager: $this->userManager,
-					organisation: $this->createMock(OrganisationService::class),
-					logger: $this->createMock(LoggerInterface::class),
-				)
-			),
-					resolver: $this->resolver
-				)
-			),
-			dispatcher: $this->dispatcher
+				resolver: $this->resolver
+			), dispatcher: $this->dispatcher)
 		);
 	}
 
@@ -288,25 +283,19 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 			fn (array $entry): ObjectEntity => $this->liveObject((string) $entry['uuid'])
 		);
 		$this->job = new AnnotationNotificationDispatchJob(
-			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
-				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork(entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
 					time: $this->createMock(ITimeFactory::class),
-					logger: $logger
+					actor: new ActorForwardingServices(
+						userSession: $this->createMock(IUserSession::class),
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $logger,
+					)
 				),
-				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
-					forwarded: new ForwardedJobRunner(
-				time: $this->createMock(ITimeFactory::class),
-				actor: new ActorForwardingServices(
-					userSession: $this->createMock(IUserSession::class),
-					userManager: $this->userManager,
-					organisation: $this->createMock(OrganisationService::class),
-					logger: $logger,
-				)
-			),
-					resolver: $this->resolver
-				)
-			),
-			dispatcher: $dispatcher
+				resolver: $this->resolver
+			), dispatcher: $dispatcher)
 		);
 
 		$this->runJob([

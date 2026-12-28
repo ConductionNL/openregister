@@ -1,13 +1,13 @@
 <?php
 
 /**
- * OpenRegister deferred entry forwarding
+ * OpenRegister context chat submission work
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category BackgroundJob
- * @package  OCA\OpenRegister\BackgroundJob
+ * @package  OCA\OpenRegister\BackgroundJob\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,29 +20,27 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\BackgroundJob;
+namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 
 /**
- * How a deferred-entry job reaches its entries: the run under the actor the entries captured, and
- * the stale-safe re-read of each entry's object.
+ * What the context chat submission works with: the forwarded-actor port and the entry sync.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-final class DeferredEntryForwarding {
+final class ContextChatSubmissionWork {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ActorForwardedRunInterface           $forwarded Runs the work as the actor captured with the entries.
-	 * @param DeferredEntryObjectResolverInterface $resolver  Re-reads the entry's object; null when gone or soft-deleted.
+	 * @param ActorForwardedRunInterface $forwarded Runs the work as the actor captured with the entries.
+	 * @param ContextChatEntrySync       $entries   Submits an entry's live object, or removes a gone one's content.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		public readonly ActorForwardedRunInterface $forwarded,
-		public readonly DeferredEntryObjectResolverInterface $resolver,
+		public readonly ContextChatEntrySync $entries,
 	) {
 	}//end __construct()
 }//end class

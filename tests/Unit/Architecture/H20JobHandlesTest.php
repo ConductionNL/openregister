@@ -56,29 +56,30 @@ final class H20JobHandlesTest extends TestCase {
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
 		$this->assertSame($class, $handle);
 		$this->assertContains(QueuedJob::class, class_parents($class), $class . ' is a queued job');
-		$this->assertContains(ActorForwardedRunInterface::class, self::wiredTypes(class: $class), $class . ' runs as the forwarded actor through the Kernel port');
+		$this->assertContains(ActorForwardedRunInterface::class, self::constructorTypes(class: $class), $class . ' runs as the forwarded actor through the Kernel port');
 	}//end testTheHandleIsTheJobClass()
 
 	/**
-	 * The types a class's constructor asks for, including those of the parameter bundles it takes.
+	 * The job's constructor parameter types, and those of the BackgroundJob\Support
+	 * bundles it takes, at any depth (such as DeferredEntryObjects inside a job's
+	 * bundle, which takes the port itself).
 	 *
-	 * @param string             $class The class.
-	 * @param array<string, true> $seen  The classes already read.
+	 * @param string $class The job class.
 	 *
 	 * @return list<string>
 	 */
-	private static function wiredTypes(string $class, array $seen=[]): array {
+	private static function constructorTypes(string $class): array {
 		$types = [];
-		foreach (((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? []) as $parameter) {
+		foreach ((new \ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
 			$type    = (string) $parameter->getType();
 			$types[] = $type;
-			if (class_exists($type) === true && isset($seen[$type]) === false) {
-				$types = array_merge($types, self::wiredTypes(class: $type, seen: ($seen + [$type => true])));
+			if (str_starts_with($type, 'OCA\\OpenRegister\\BackgroundJob\\Support\\') === true && method_exists($type, '__construct') === true) {
+				$types = array_merge($types, self::constructorTypes(class: $type));
 			}
 		}
 
 		return $types;
-	}//end wiredTypes()
+	}//end constructorTypes()
 
 	#[DataProvider('jobs')]
 	public function testNoFileOutsideBackgroundJobNamesTheJob(string $handle, string $class): void {

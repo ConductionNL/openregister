@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-
 /**
  * What a deferred object event needs: the re-read and the acting user, and the dispatcher and log.
  *
