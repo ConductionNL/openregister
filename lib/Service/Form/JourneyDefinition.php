@@ -344,9 +344,10 @@ final class JourneyDefinition {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function nextAfter(string $stepId, array $answers, ConditionHoldsInterface $conditions): ?string {
+		$holds = static fn (array $when): bool => $conditions->holds(condition: $when, values: $answers);
 		foreach ((array)($this->step(stepId: $stepId)['next'] ?? []) as $rule) {
 			$target = $this->ruleTarget(rule: $rule);
-			if ($target !== null && $this->ruleHolds(rule: $rule, answers: $answers, conditions: $conditions) === true) {
+			if ($target !== null && $this->ruleHolds(rule: $rule, holds: $holds) === true) {
 				return $target;
 			}
 		}
@@ -394,18 +395,17 @@ final class JourneyDefinition {
 	/**
 	 * Whether a next rule applies: it has no `when`, or its `when` holds for the answers.
 	 *
-	 * @param array<string, mixed>    $rule       The rule (a map with a valid target).
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param ConditionHoldsInterface $conditions Evaluates the `when`.
+	 * @param array<string, mixed>         $rule  The rule (a map with a valid target).
+	 * @param callable(array<mixed>): bool $holds Whether a `when` holds for the answers so far.
 	 *
 	 * @return bool True when the rule applies.
 	 */
-	private function ruleHolds(array $rule, array $answers, ConditionHoldsInterface $conditions): bool {
+	private function ruleHolds(array $rule, callable $holds): bool {
 		$when = $rule['when'] ?? null;
 		if ($when === null) {
 			return true;
 		}
 
-		return is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true;
+		return is_array($when) === true && $holds($when) === true;
 	}//end ruleHolds()
 }//end class
