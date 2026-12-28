@@ -230,3 +230,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T01:01:15Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:08:09Z rn-5 run-end 20m reason:other: auto mode blocked posting review of openregister#19568; #19557 approved stories:none
+2026-12-28T02:02:11Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:06:14Z rn-5 end ConductionNL/larpinq#1453 PR #1593 links three event-casting scenarios
+- 2026-12-28T02:06:14Z rn-5 run-end 35m reason:other: review queue empty, own stories all waiting on reviewers; one coverage slice built stories:ConductionNL/larpinq#1453
