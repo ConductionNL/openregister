@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -124,6 +125,32 @@ class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 	}//end testUpsertChunkMatchesGolden()
 
 	/**
+	 * On SQLite the handler prepares SQLite's `ON CONFLICT` upsert, not MySQL's
+	 * `ON DUPLICATE KEY UPDATE`, which SQLite refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
+	 */
+	public function testOnSqliteTheChunkUpsertIsTheOnConflictForm(): void {
+		$this->events = [];
+		$handler = $this->makeHandler(platform: 'sqlite', fail: null);
+		(new ReflectionProperty(MagicBulkHandler::class, 'managedSlugTables'))->setValue($handler, ['openregister_table_1_2' => false]);
+		$run = new MagicUpsertChunkRun('openregister_table_1_2', 7);
+		(new ReflectionMethod(MagicBulkHandler::class, 'executeUpsertChunk'))->invoke($handler, $run, self::chunks()['single new']);
+
+		$this->assertTrue($run->isSqlite);
+		$this->assertFalse($run->isPostgres);
+		$upserts = array_values(array_filter(
+			array_column($this->events, 'prepare'),
+			static fn (string $sql): bool => str_starts_with($sql, 'INSERT INTO')
+		));
+		$this->assertCount(1, $upserts);
+		$this->assertStringContainsString('ON CONFLICT (_uuid) DO UPDATE SET', $upserts[0]);
+		$this->assertStringNotContainsString('DUPLICATE', $upserts[0]);
+	}//end testOnSqliteTheChunkUpsertIsTheOnConflictForm()
+
+	/**
 	 * A row stamp after any start of the run, fixed for the length of the test.
 	 *
 	 * @return string
@@ -163,7 +190,11 @@ class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 	private function makeHandler(string $platform, ?string $fail): MagicBulkHandler {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(
-			$platform === 'pg' ? $this->createMock(PostgreSQLPlatform::class) : $this->createMock(MySQLPlatform::class)
+			match ($platform) {
+				'pg' => $this->createMock(PostgreSQLPlatform::class),
+				'sqlite' => new SqlitePlatform(),
+				default => $this->createMock(MySQLPlatform::class),
+			}
 		);
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($fail): IPreparedStatement {
@@ -202,7 +233,12 @@ class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 					throw new \Exception('refused: ' . $fail);
 				}
 
-				return $this->createMock(IResult::class);
+				$result = $this->createMock(IResult::class);
+				if (str_contains($sql, 'pragma_table_info') === true) {
+					$result->method('fetchAll')->willReturn(array_map(static fn (string $c): array => ['name' => $c], self::TABLE_COLUMNS));
+				}
+
+				return $result;
 			}
 		);
 		$columns = array_map(static fn (string $c): array => ['Field' => $c, 'column_name' => $c], self::TABLE_COLUMNS);

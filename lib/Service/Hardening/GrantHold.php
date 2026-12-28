@@ -220,6 +220,7 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function all(): array {
+		// JSON turns an all-digit id into an integer key, so the key type is not checked.
 		$stored = json_decode($this->appConfig->getValueString('openregister', self::HELD_KEY, '{}'), true);
 		if (is_array($stored) === false) {
 			return [];
@@ -227,10 +228,9 @@ class GrantHold implements GrantHoldInterface {
 
 		return array_filter(
 			$stored,
-			static fn (mixed $held, mixed $id): bool => is_string($id) === true && is_array($held) === true
+			static fn (mixed $held): bool => is_array($held) === true
 				&& in_array(($held['kind'] ?? null), ['register', 'schema'], true) === true
-				&& is_int($held['targetId'] ?? null) === true,
-			ARRAY_FILTER_USE_BOTH
+				&& is_int($held['targetId'] ?? null) === true
 		);
 	}//end all()
 
