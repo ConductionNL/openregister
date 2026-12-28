@@ -1941,3 +1941,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T03:24:15Z dd-6 run-end 39m reason:other: about 40 minutes used, review queue empty, progress comment posted on the story stories:ConductionNL/openregister#17037
 2026-12-28T03:25:48Z dd-5 end ConductionNL/openregister#19397 PR #19760 into feature/refactoring: five Db mapper constructors down to two parameters; reviewed #19710 (APPROVE), #19713 (APPROVE)
 - 2026-12-28T03:25:48Z dd-5 run-end 45m reason:other: 45 minutes used; queue empty after two reviews, one slice built and opened stories:ConductionNL/openregister#19397
+2026-12-28T03:28:01Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
