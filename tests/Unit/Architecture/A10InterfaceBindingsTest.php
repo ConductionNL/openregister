@@ -57,14 +57,13 @@ final class A10InterfaceBindingsTest extends TestCase {
 	/**
 	 * Lib files (under lib/) besides the class itself still allowed to name it, and why.
 	 *
-	 * ProcessesServiceBindings binds the interface to the class. RegisterFlowNodesEvent
-	 * is the public event other apps receive; its constructor stays as it is.
+	 * The binding map (processes-service-bindings.json) is not PHP, so it is not
+	 * counted. RegisterFlowNodesEvent is the public event other apps receive; its constructor stays as it is.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const KEPT_CALLERS = [
-		FlowNodeRegistry::class => ['Service/Flow/RegisterFlowNodesEvent.php', 'Service/ProcessesServiceBindings.php'],
-		SlaCalculator::class => ['Service/ProcessesServiceBindings.php'],
+		FlowNodeRegistry::class => ['Service/Flow/RegisterFlowNodesEvent.php'],
 	];
 
 	/**
@@ -104,7 +103,7 @@ final class A10InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
-		$bindings = ProcessesServiceBindings::BINDINGS;
+		$bindings = ProcessesServiceBindings::bindings();
 		$this->assertArrayHasKey(self::CLASSES[$class], $bindings);
 		$this->assertSame($class, $bindings[self::CLASSES[$class]]);
 	}//end testTheInterfaceIsBound()

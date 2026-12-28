@@ -71,7 +71,7 @@ final class SlaCalculatorRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheCalculator(string $role): void {
-		self::assertSame(SlaCalculator::class, ProcessesServiceBindings::BINDINGS[$role] ?? null);
+		self::assertSame(SlaCalculator::class, ProcessesServiceBindings::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheCalculator()
 
 	public function testTheRolesPartitionTheMethods(): void {

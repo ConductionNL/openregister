@@ -68,7 +68,8 @@ final class A18InterfaceBindingsTest extends TestCase {
 	 * archival and retention settings, are changed by open pull requests, or
 	 * resolve the handler from a container their tests key by the class. The
 	 * example-set installers read the unscoped object through the Kernel port
-	 * TrustedObjectReadInterface, so only the binding map names PartyService.
+	 * TrustedObjectReadInterface, so no lib PHP file names PartyService (its
+	 * binding is in processes-service-bindings.json).
 	 * Either way each count stays at or below ten.
 	 *
 	 * @var array<class-string, list<string>>
@@ -77,9 +78,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 		ObjectRetentionHandler::class => [
 			'Service/Configuration/ConfigurationServiceFactories.php',
 			'Service/Settings/SettingsStoreHandlers.php',
-		],
-		PartyService::class => [
-			'Service/ProcessesServiceBindings.php',
 		],
 	];
 
@@ -123,8 +121,8 @@ final class A18InterfaceBindingsTest extends TestCase {
 		$class = self::INTERFACES[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + ProcessesServiceBindings::bindings()));
+		$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::bindings())[$contract]);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
