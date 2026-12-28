@@ -163,3 +163,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T20:48:31Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T20:55:17Z rn-3 run-end 8m reason:other: all three queued reviews held by siblings, portaliq#5746 waits on merge of #5766/#5759 stories:ConductionNL/portaliq#5746
 2026-12-28T21:48:04Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:57:28Z rn-3 end ConductionNL/openregister#20765 PR #21068 opened
+- 2026-12-28T21:57:28Z rn-3 run-end 28m reason:other: review queue empty, one story built and PR opened, stopped early by session limits stories:ConductionNL/openregister#20765
