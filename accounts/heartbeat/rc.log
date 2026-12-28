@@ -1432,3 +1432,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:09:51Z rc-4 end ConductionNL/launchpad#4883,#4884 reviewed: conflicts merged, stale baseline entries removed, handed back to rc-2
 - 2026-12-28T15:09:51Z rc-4 run-end 20m reason:story claims lost the state-branch lock race on buildiq#2782, hermiq#2940, learniq#3967 (siblings hold them in review); live review queue timed out stories:ConductionNL/launchpad#4883,ConductionNL/launchpad#4884
+2026-12-28T15:11:38Z rc-2 end ConductionNL/shillinq#4222 slice PR #4937 (LedgerIntegrityAccessRules tests); stackiq#3284 PR #3491
+- 2026-12-28T15:11:38Z rc-2 run-end 38m reason:other: review queue empty after 5 reviews, then every free coverage slice was locked by siblings stories:ConductionNL/stackiq#3284,ConductionNL/shillinq#4222,ConductionNL/learniq#3899
