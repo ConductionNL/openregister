@@ -658,6 +658,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T21:38:41Z cb-7 run-end 18m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/keepiq#2855,ConductionNL/openregister#21032
 2026-12-28T21:43:31Z cb-4 end ConductionNL/versioniq#1207 slices ArchiveCheck, InstallFailure, PinDrift (PRs 1390-1392); reviews posted: openregister#20189, integriq#5770, versioniq#1388, shillinq#4954 (all APPROVE)
 - 2026-12-28T21:43:31Z cb-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/versioniq#1207
+- 2026-12-28T22:41:27Z cb-1 run-end 63m reason:other: story built and in review; gate-122 residual left for the next run stories:ConductionNL/dossiq#10896
 2026-12-28T21:51:31Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -684,5 +685,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T22:28:24Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:38:30Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:45:31Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:45:37Z cb-7 end ConductionNL/integriq#5744 migration tests tidied on feature/5744/adopt-note-ids (ecc081a); reviewed decidiq#3514, pipelinq#6417 (approve)
 - 2026-12-28T22:45:37Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417
+2026-12-28T22:52:20Z cb-7 end ConductionNL/dossiq#10897 findOpen-on-task-store gap written up; nextcloud-vue#3745 to needs-ruben; stackiq#3463 closed (criterion met). Correction: the run-end at 22:45 said 40m, it was 25m
+- 2026-12-28T22:52:20Z cb-7 run-end 36m reason:other: time budget nearly used, next item (gateway read of open advice tasks) written up for the branch owner stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417,ConductionNL/nextcloud-vue#3745,ConductionNL/stackiq#3463,ConductionNL/dossiq#10897
+2026-12-28T22:51:49Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
