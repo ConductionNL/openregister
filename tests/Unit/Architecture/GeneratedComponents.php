@@ -62,7 +62,9 @@ final class GeneratedComponents {
 	 */
 	public static function dir(string $root): string {
 		if (isset(self::$dirs[$root]) === false) {
-			self::$dirs[$root] = self::generate(root: $root, dir: sys_get_temp_dir().'/or-components-'.getmypid().'-'.count(self::$dirs));
+			$dir = sys_get_temp_dir().'/or-components-'.getmypid().'-'.count(self::$dirs);
+			register_shutdown_function(static fn () => self::remove(dir: $dir));
+			self::$dirs[$root] = self::generate(root: $root, dir: $dir);
 		}
 
 		return self::$dirs[$root];
@@ -92,4 +94,25 @@ final class GeneratedComponents {
 
 		return $dir;
 	}//end generate()
+
+	/**
+	 * Delete a generated directory and the files in it; nothing when it was never made.
+	 *
+	 * @param string $dir The directory the generator wrote into.
+	 *
+	 * @return void
+	 */
+	public static function remove(string $dir): void {
+		if (is_dir($dir) === false) {
+			return;
+		}
+
+		foreach ((array) glob($dir.'/*') as $file) {
+			if (is_file((string) $file) === true) {
+				unlink((string) $file);
+			}
+		}
+
+		rmdir($dir);
+	}//end remove()
 }//end class

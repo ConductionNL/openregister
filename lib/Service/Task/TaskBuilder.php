@@ -445,4 +445,23 @@ class TaskBuilder {
 
 		return (int)$value;
 	}//end intOrNull()
+
+	/**
+	 * Normalise an array field: an array as is, anything else null.
+	 *
+	 * Called by name from carryFields() for the `array` fields of task-builder-fields.json.
+	 *
+	 * @param mixed $value The raw value.
+	 *
+	 * @return array<mixed>|null The array, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from carryFields().
+	 */
+	private function arrayOrNull(mixed $value): ?array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end arrayOrNull()
 }//end class

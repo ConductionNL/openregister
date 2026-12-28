@@ -22,12 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots;
+use OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo;
 use ReflectionMethod;
 use ReflectionProperty;
 
 /**
- * Sets and reads a mapper field by name: a handler slot on the mapper's MagicHandlerSlots, any
- * other field on the mapper itself, so a test does not need to know which object holds it.
+ * Sets and reads a mapper field by name: a handler slot on the mapper's MagicHandlerSlots, a
+ * request memo on its MagicRequestMemo, any other field on the mapper itself, so a test does not need to know which object holds it.
  */
 final class MagicMapperFields {
 
@@ -69,6 +70,10 @@ final class MagicMapperFields {
 	private static function holder(string $name, ?object $mapper): array {
 		if ($mapper !== null && property_exists(MagicHandlerSlots::class, $name) === true) {
 			return [MagicHandlerSlots::class, (new ReflectionMethod(MagicMapper::class, 'slots'))->invoke($mapper)];
+		}
+
+		if ($mapper !== null && property_exists(MagicRequestMemo::class, $name) === true) {
+			return [MagicRequestMemo::class, (new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)];
 		}
 
 		return [MagicMapper::class, $mapper];

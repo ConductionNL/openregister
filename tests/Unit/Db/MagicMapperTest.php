@@ -1112,9 +1112,7 @@ class MagicMapperTest extends TestCase {
 				return [];
 			}
 		);
-		$property = (new \ReflectionClass($this->magicMapper))->getProperty('bulkHandler');
-		$property->setAccessible(true);
-		$property->setValue($this->magicMapper, $bulk);
+		\OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields::set('bulkHandler', $this->magicMapper, $bulk);
 
 		$this->magicMapper->bulkUpsert(
 			command: new MagicMapper\BulkUpsertCommand(

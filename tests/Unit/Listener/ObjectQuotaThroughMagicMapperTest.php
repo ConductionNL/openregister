@@ -137,9 +137,7 @@ class ObjectQuotaThroughMagicMapperTest extends TestCase {
 			)
 		);
 		foreach (['tableHandler' => $tables, 'searchHandler' => $search] as $property => $value) {
-			$reflection = new \ReflectionProperty(MagicMapper::class, $property);
-			$reflection->setAccessible(true);
-			$reflection->setValue($mapper, $value);
+			\OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields::set($property, $mapper, $value);
 		}
 
 		return new ObjectQuotaListener(
