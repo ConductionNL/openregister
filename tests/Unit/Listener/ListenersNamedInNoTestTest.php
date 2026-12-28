@@ -31,7 +31,10 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\FilesSidebarListener;
 use OCA\OpenRegister\Listener\NotifyPushListener;
+use OCA\OpenRegister\Listener\NotifyPushBatch;
+use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
+use OCA\OpenRegister\Listener\PresencePushInterface;
 use OCA\OpenRegister\Listener\ReferencedCalculationListener;
 use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresherInterface;
@@ -121,6 +124,8 @@ final class ListenersNamedInNoTestTest extends TestCase {
 			[
 				ObjectWritePushInterface::class => NotifyPushListener::class,
 				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
+				PresencePushInterface::class => NotifyPushListener::class,
+				NotifyPushBatchInterface::class => NotifyPushBatch::class,
 			],
 			PlatformListenerBindings::BINDINGS
 		);
