@@ -378,16 +378,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
+		$where = ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $asked->schema->getId()];
 		$this->logger->warning(
 			message: '[MagicRbacHandler] Authorization unresolvable; granting access because the schema declares onUndecidable: open',
-			context: [
-				'file'     => __FILE__,
-				'line'     => __LINE__,
-				'schemaId' => $asked->schema->getId(),
-				'action'   => $asked->action,
-				'userId'   => $asked->userId,
-				'error'    => $error,
-			]
+			context: $where + ['action' => $asked->action, 'userId' => $asked->userId, 'error' => $error]
 		);
 		return true;
 	}//end undecidableAdmits()
