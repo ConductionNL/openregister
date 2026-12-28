@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\DraftUpdatedEvent;
@@ -78,7 +78,6 @@ final class ListenerRegistrar {
 	public const BINDINGS = [
 		DecisionTableValidationListenerInterface::class => DecisionTableValidationListener::class,
 		SchemaFlowImportListenerInterface::class => SchemaFlowImportListener::class,
-		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
 	];
 
 	/**
@@ -152,11 +151,11 @@ final class ListenerRegistrar {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private static function registerSchemaDeclarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, SchemaDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, SchemaDeclarationChecksListener::class);
 		ComplianceListenerRegistrar::declarationChecks(context: $context);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, HandoffDeclarationChecksListenerInterface::class);
-		NotificationsListenerRegistrar::declarationCheck(context: $context, checksEvent: SchemaDeclarationChecksEvent::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, McpDeclarationChecksListenerInterface::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, HandoffDeclarationChecksListenerInterface::class);
+		NotificationsListenerRegistrar::declarationCheck(context: $context, checksEvent: SchemaDeclarationChecksInterface::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, McpDeclarationChecksListenerInterface::class);
 		SearchListenerRegistrar::declarationChecks(context: $context);
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end registerSchemaDeclarationChecks()

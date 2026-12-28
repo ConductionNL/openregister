@@ -144,7 +144,7 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function add(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: true);
+		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => true]);
 	}//end add()
 
 	/**
@@ -159,20 +159,19 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function remove(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: false);
+		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => false]);
 	}//end remove()
 
 	/**
 	 * Run the checks in order, change the membership, and audit what changed.
 	 *
-	 * @param ObjectEntity $object       The object.
-	 * @param int          $collectionId The collection.
-	 * @param IUser        $actor        The actor.
-	 * @param bool         $adding       True to add, false to remove.
+	 * @param ObjectEntity                                       $object  The object.
+	 * @param array{collectionId: int, actor: IUser, adding: bool} $request The collection, the actor, and true to add or false to remove.
 	 *
 	 * @return string One of the outcome constants.
 	 */
-	private function change(ObjectEntity $object, int $collectionId, IUser $actor, bool $adding): string {
+	private function change(ObjectEntity $object, array $request): string {
+		['collectionId' => $collectionId, 'actor' => $actor] = $request;
 		$resourceId = ObjectResourceId::fromObject(object: $object);
 		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
 			return self::NOT_JOINABLE;
@@ -187,20 +186,20 @@ class ObjectMembership {
 			return self::NO_COLLECTION;
 		}
 
-		return $this->apply(object: $object, collection: $collection, resourceId: $resourceId, adding: $adding);
+		return $this->apply(object: $object, change: ['collection' => $collection, 'resourceId' => $resourceId, 'adding' => $request['adding']]);
 	}//end change()
 
 	/**
 	 * Change the membership when it differs from what was asked, and audit the change.
 	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param ICollection  $collection The collection.
-	 * @param string       $resourceId The object's resource id.
-	 * @param bool         $adding     True to add, false to remove.
+	 * @param ObjectEntity                                                     $object The object.
+	 * @param array{collection: ICollection, resourceId: string, adding: bool} $change The collection, the object's resource id,
+	 *                                                                                 and true to add or false to remove.
 	 *
 	 * @return string One of the outcome constants.
 	 */
-	private function apply(ObjectEntity $object, ICollection $collection, string $resourceId, bool $adding): string {
+	private function apply(ObjectEntity $object, array $change): string {
+		['collection' => $collection, 'resourceId' => $resourceId, 'adding' => $adding] = $change;
 		if ($this->isMember(collection: $collection, resourceId: $resourceId) === $adding) {
 			return self::UNCHANGED;
 		}
@@ -213,7 +212,7 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		$this->record(object: $object, change: ['collection' => $collection, 'adding' => $adding]);
+		$this->record(object: $object, change: $change);
 
 		return self::CHANGED;
 	}//end apply()

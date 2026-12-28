@@ -563,14 +563,25 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			return null;
 		}
 
+		return self::markedCached(matches: $results);
+	}//end cachedMatches()
+
+	/**
+	 * The matches, each marked as read from the cache.
+	 *
+	 * @param array $matches The decoded matches.
+	 *
+	 * @return array The matches with `cached` set to true.
+	 */
+	private static function markedCached(array $matches): array {
 		return array_map(
 			static function (array $match): array {
 				$match['cached'] = true;
 				return $match;
 			},
-			$results
+			$matches
 		);
-	}//end cachedMatches()
+	}//end markedCached()
 
 	/**
 	 * Store matches under a key for CACHE_TTL seconds, when a cache is available.
@@ -600,24 +611,36 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private function searchResults(string $searchTerm, string $failureMessage): array {
 		$results = [];
 		foreach ($this->mappers->contactPairs() as $pair) {
-			try {
-				$found = $this->objectService->searchObjects(
-					query: ['_search' => $searchTerm, '@self' => $pair],
-					_rbac: true,
-					_multitenancy: true
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
-				continue;
-			}
-
-			if (is_array($found) === true) {
-				$results = array_merge($results, array_values($found));
-			}
+			$found   = $this->searchPair(pair: $pair, probe: ['searchTerm' => $searchTerm, 'failureMessage' => $failureMessage]);
+			$results = array_merge($results, $found);
 		}
 
 		return $results;
 	}//end searchResults()
+
+	/**
+	 * The search results of one register and schema; none when the search fails.
+	 *
+	 * @param array                                           $pair  The register and schema to search.
+	 * @param array{searchTerm: string, failureMessage: string} $probe The term to search for and the warning to log on failure.
+	 *
+	 * @return array The results, as a list.
+	 */
+	private function searchPair(array $pair, array $probe): array {
+		try {
+			$query = ['_search' => $probe['searchTerm'], '@self' => $pair];
+			$found = $this->objectService->searchObjects(query: $query, _rbac: true, _multitenancy: true);
+		} catch (\Exception $e) {
+			$this->logger->warning($probe['failureMessage'], ['error' => $e->getMessage()]);
+			return [];
+		}
+
+		if (is_array($found) === true) {
+			return array_values($found);
+		}
+
+		return [];
+	}//end searchPair()
 
 
 	/**
@@ -661,18 +684,43 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 				continue;
 			}
 
-			$confidence = 0.4;
-			if ($matchedParts === count($nameParts)) {
-				$confidence = 0.7;
-			}
-
-			$query = (new ContactMatchQuery(searchTerm: $searchTerm, matchType: 'name'))
-				->withScoring(confidence: $confidence, exactMatch: false);
-			$matches[] = $this->formatter->formatMatch(result: $result, query: $query);
+			$confidence = self::nameConfidence(matchedParts: $matchedParts, totalParts: count($nameParts));
+			$matches[]  = $this->nameMatch(result: $result, scoring: ['searchTerm' => $searchTerm, 'confidence' => $confidence]);
 		}//end foreach
 
 		return $matches;
 	}//end searchAndFilterByName()
+
+	/**
+	 * The confidence of a name match: higher when every name part matched.
+	 *
+	 * @param int $matchedParts The name parts the result matched.
+	 * @param int $totalParts   The name parts searched for.
+	 *
+	 * @return float 0.7 for a full match, else 0.4.
+	 */
+	private static function nameConfidence(int $matchedParts, int $totalParts): float {
+		if ($matchedParts === $totalParts) {
+			return 0.7;
+		}
+
+		return 0.4;
+	}//end nameConfidence()
+
+	/**
+	 * One result formatted as a name match.
+	 *
+	 * @param array                                       $result  The search result.
+	 * @param array{searchTerm: string, confidence: float} $scoring The term searched for and the confidence.
+	 *
+	 * @return array The formatted match.
+	 */
+	private function nameMatch(array $result, array $scoring): array {
+		$query = (new ContactMatchQuery(searchTerm: $scoring['searchTerm'], matchType: 'name'))
+			->withScoring(confidence: $scoring['confidence'], exactMatch: false);
+
+		return $this->formatter->formatMatch(result: $result, query: $query);
+	}//end nameMatch()
 
 	/**
 	 * Count how many name parts appear in name-like properties.

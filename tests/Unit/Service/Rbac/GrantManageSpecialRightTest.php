@@ -31,6 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeChange;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
@@ -164,7 +167,7 @@ class GrantManageSpecialRightTest extends TestCase {
 			}
 		);
 
-		$specialRights = new OrganisationSpecialRights($organisations, $registers, $schemas, new NullLogger(), $this->createMock(IGroupManager::class));
+		$specialRights = new OrganisationSpecialRights($organisations, $this->catalog(registers: $registers, schemas: $schemas), new NullLogger(), $this->createMock(IGroupManager::class));
 
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getId')->willReturn(55);
@@ -623,4 +626,18 @@ class GrantManageSpecialRightTest extends TestCase {
 		$this->ownership->setOwnerGroupFor(record: $record, group: 'supervisors');
 	}//end testAnAnonymousCallerMayNotNameTheOwningGroup()
 
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Files\Service\Integration\AttachTargetFilter;
 use OCA\OpenRegister\Files\Service\Integration\AttachTargetSearch;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -105,8 +106,7 @@ class AttachTargetSearchTest extends TestCase {
 
 	private function search(): AttachTargetSearch {
 		return new AttachTargetSearch(
-			registerMapper: $this->registers,
-			schemaMapper: $this->schemas,
+			catalog: $this->catalog(),
 			permissions: new SchemaWriteRights(permissions: $this->permissions),
 			objects: $this->objects,
 			logger: $this->createMock(LoggerInterface::class)
@@ -257,4 +257,16 @@ class AttachTargetSearchTest extends TestCase {
 		$this->assertSame('Zaak 0', $answer['results'][0]['title']);
 		$this->assertNotContains('Geen id', array_column($answer['results'], 'title'));
 	}//end testAFullFirstSchemaStopsTheSearchAndIdlessRowsAreDropped()
+
+	/**
+	 * The catalog handing out this test's register and schema mappers.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		return $catalog;
+	}
 }//end class

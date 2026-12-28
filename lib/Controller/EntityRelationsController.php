@@ -45,7 +45,7 @@ use OCA\OpenRegister\Controller\Support\EntityRelationPatch;
 use OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices;
 use OCA\OpenRegister\Controller\Support\RelationSubjectWriteAccess;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -164,13 +164,11 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @param int $id Relation row id.
 	 *
-	 * @return EntityRelation|JSONResponse The relation, or the 404 answer.
+	 * @return EntityRelationInterface|JSONResponse The relation, or the 404 answer.
 	 */
-	private function findRelation(int $id): EntityRelation|JSONResponse {
+	private function findRelation(int $id): EntityRelationInterface|JSONResponse {
 		try {
 			// The relation store's one implementation returns the stored row.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-			/** @var EntityRelation $relation */
 			$relation = $this->entityRelationMapper->find($id);
 			return $relation;
 		} catch (DoesNotExistException $e) {

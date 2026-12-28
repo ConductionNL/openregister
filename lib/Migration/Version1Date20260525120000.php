@@ -54,6 +54,20 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525120000 extends SimpleMigrationStep {
 	/**
+	 * The columns an older openregister_flow_links table may lack, in the order they are added:
+	 * type, options and, for a column that gets one, the name of its index.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const ADDED_COLUMNS = [
+		'schema_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null], 'idx_flow_schema'],
+		'operation_class' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'operation_name' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'entity_type' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'enabled' => [Types::BOOLEAN, ['notnull' => true, 'default' => true]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -69,23 +83,16 @@ class Version1Date20260525120000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_flow_links') === false) {
 			$this->createFlowLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_flow_links') === true
-			&& $this->extendFlowLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_flow_links') === true) {
+			$this->extendFlowLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -130,41 +137,20 @@ class Version1Date20260525120000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendFlowLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_flow_links');
+		$table   = $schema->getTable('openregister_flow_links');
 		$changed = false;
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_flow_schema');
-			$output->info('Added schema_id column to openregister_flow_links');
-			$changed = true;
-		}
+		foreach (self::ADDED_COLUMNS as $column => $spec) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('operation_class') === false) {
-			$table->addColumn('operation_class', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added operation_class column to openregister_flow_links');
-			$changed = true;
-		}
+			$table->addColumn($column, $spec[0], $spec[1]);
+			if (isset($spec[2]) === true) {
+				$table->addIndex([$column], $spec[2]);
+			}
 
-		if ($table->hasColumn('operation_name') === false) {
-			$table->addColumn('operation_name', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added operation_name column to openregister_flow_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('entity_type') === false) {
-			$table->addColumn('entity_type', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added entity_type column to openregister_flow_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('enabled') === false) {
-			$table->addColumn('enabled', Types::BOOLEAN, ['notnull' => true, 'default' => true]);
-			$output->info('Added enabled column to openregister_flow_links');
+			$output->info('Added ' . $column . ' column to openregister_flow_links');
 			$changed = true;
 		}
 

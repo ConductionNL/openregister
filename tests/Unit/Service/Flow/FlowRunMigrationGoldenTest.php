@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
@@ -188,7 +189,7 @@ final class FlowRunMigrationGoldenTest extends TestCase {
 		return new FlowRunMigrationService(
 			$runs,
 			new FlowRunMigrationValidator(versions: $versions),
-			new FlowRunMigrationTimers(timers: $timerMapper, timerService: $timerService),
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $timerMapper, timerService: $timerService), logger: $logger),
 			$logger
 		);
 	}//end service()

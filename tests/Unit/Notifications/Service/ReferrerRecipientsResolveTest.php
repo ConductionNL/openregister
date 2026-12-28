@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
@@ -245,7 +246,7 @@ class ReferrerRecipientsResolveTest extends TestCase
             return $uids;
         });
 
-        return new ReferrerRecipients($registers, $schemas, $relations, $readable, $this->createMock(LoggerInterface::class));
+        return new ReferrerRecipients($this->catalog(registers: $registers, schemas: $schemas), $relations, $readable, $this->createMock(LoggerInterface::class));
     }//end service()
 
     /**
@@ -266,4 +267,19 @@ class ReferrerRecipientsResolveTest extends TestCase
 
         return $object;
     }//end object()
+
+    /**
+     * A catalog handing out the given register and schema mappers.
+     *
+     * @param RegisterMapperInterface $registers The register mapper.
+     * @param SchemaMapperInterface   $schemas   The schema mapper.
+     *
+     * @return RegisterSchemaCatalogInterface
+     */
+    private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+        $catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+        $catalog->method('registers')->willReturn($registers);
+        $catalog->method('schemas')->willReturn($schemas);
+        return $catalog;
+    }
 }//end class

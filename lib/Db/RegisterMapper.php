@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
@@ -65,7 +66,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @template-extends QBMapper<Register>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class RegisterMapper extends QBMapper implements RegisterMapperInterface {
@@ -84,6 +84,16 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @var integer
 	 */
 	private const MAX_IN_LIST_SIZE = 1000;
+
+	/**
+	 * Logged at debug level when findMultiple() leaves out an id that does not resolve to one register.
+	 */
+	private const SKIP_UNRESOLVED = '[RegisterMapper] findMultiple skips a register id that does not resolve';
+
+	/**
+	 * Logged as a warning when findMultiple() leaves out an id after a database error.
+	 */
+	private const SKIP_DB_ERROR = '[RegisterMapper] findMultiple skips a register after a database error';
 
 	/**
 	 * Schema mapper instance
@@ -225,12 +235,23 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$this->eventDispatcher = $services->eventDispatcher;
 		$this->container = $services->container;
 		$this->logger = $services->logger;
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
+		$this->storeTenancy(tenancy: $tenancy);
 		$this->appConfig = $appConfig;
 		$this->findCache = new RequestIdentityMap();
 	}//end __construct()
+
+	/**
+	 * Keep the tenancy services the organisation and RBAC filters read, for the constructor.
+	 *
+	 * @param TenancyServices $tenancy The organisation mapper, user session and group manager.
+	 *
+	 * @return void
+	 */
+	private function storeTenancy(TenancyServices $tenancy): void {
+		$this->organisationMapper = $tenancy->organisationMapper;
+		$this->userSession = $tenancy->userSession;
+		$this->groupManager = $tenancy->groupManager;
+	}//end storeTenancy()
 
 	/**
 	 * Find a register by its ID, with optional extension for statistics
@@ -262,19 +283,30 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			return $cached;
 		}
 
-		$register = $this->findFiltered(
-			lookup: new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy)
-		);
-
-		// BUG-DB-10: a null uuid or slug is skipped by the map.
-		$this->findCache->remember(
-			entity: $register,
-			multitenancy: $_multitenancy,
-			identifiers: [$id, $register->getId(), $register->getUuid(), $register->getSlug()]
-		);
+		$lookup   = new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy);
+		$register = $this->findFiltered(lookup: $lookup);
+		$this->rememberFound(lookup: $lookup, register: $register);
 
 		return $register;
 	}//end find()
+
+	/**
+	 * Remember a register find() loaded, under every identifier it answers to.
+	 *
+	 * BUG-DB-10: a null uuid or slug is skipped by the map.
+	 *
+	 * @param RegisterLookup $lookup   The identifier asked for and the multi-tenancy flag.
+	 * @param Register       $register The register loaded for it.
+	 *
+	 * @return void
+	 */
+	private function rememberFound(RegisterLookup $lookup, Register $register): void {
+		$this->findCache->remember(
+			entity: $register,
+			multitenancy: $lookup->multitenancy,
+			identifiers: [$lookup->id, $register->getId(), $register->getUuid(), $register->getSlug()]
+		);
+	}//end rememberFound()
 
 	/**
 	 * Load the registers with the given ids in one query, for find() without the organisation filter.
@@ -356,11 +388,13 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @return IQueryBuilder The filtered query, capped to the oldest row.
 	 */
 	private function filteredArmQuery(IQueryBuilder $qb, RegisterLookup $lookup): IQueryBuilder {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $lookup->multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $lookup->multitenancy
+			)
 		);
 		$qb->orderBy('id', 'ASC');
 		$qb->setMaxResults(1);
@@ -504,20 +538,26 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			return $this->find(id: $lookup->id, _rbac: $lookup->rbac, _multitenancy: $lookup->multitenancy);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
 			// Ids that do not resolve to exactly one register are left out of the result.
-			$this->logger->debug(
-				message: '[RegisterMapper] findMultiple skips a register id that does not resolve',
-				context: ['id' => $lookup->id, 'exception' => $e->getMessage()]
-			);
+			$this->logger->debug(message: self::SKIP_UNRESOLVED, context: self::skipContext(lookup: $lookup, error: $e));
 		} catch (\OCP\DB\Exception $e) {
 			// A database error drops this id from the result rather than failing the whole batch.
-			$this->logger->warning(
-				message: '[RegisterMapper] findMultiple skips a register after a database error',
-				context: ['id' => $lookup->id, 'exception' => $e->getMessage()]
-			);
+			$this->logger->warning(message: self::SKIP_DB_ERROR, context: self::skipContext(lookup: $lookup, error: $e));
 		}
 
 		return null;
 	}//end findOrSkip()
+
+	/**
+	 * The log context for an id findMultiple() leaves out.
+	 *
+	 * @param RegisterLookup $lookup The id that was skipped.
+	 * @param \Throwable     $error  Why it was skipped.
+	 *
+	 * @return array{id: int|string, exception: string}
+	 */
+	private static function skipContext(RegisterLookup $lookup, \Throwable $error): array {
+		return ['id' => $lookup->id, 'exception' => $error->getMessage()];
+	}//end skipContext()
 
 	/**
 	 * Find multiple registers by IDs using a single optimized query
@@ -617,7 +657,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	#[\Override]
 	public function findListed(RegisterListing $listing): array {
 		$everyRow   = $listing->asksEveryRow();
-		$remembered = $this->rememberedList(listing: $listing);
+		$remembered = (new RegisterRememberedList(findCache: $this->findCache))->forListing(listing: $listing);
 		if ($remembered !== null) {
 			return $remembered;
 		}
@@ -632,28 +672,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $registers;
 	}//end findListed()
-
-	/**
-	 * The list this request already read, when the listing asks for every row.
-	 *
-	 * @param RegisterListing $listing The listing.
-	 *
-	 * @return Register[]|null The remembered registers, or null when the listing is narrower or nothing is remembered yet.
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Register>|null
-	 */
-	private function rememberedList(RegisterListing $listing): ?array {
-		if ($listing->asksEveryRow() === false) {
-			return null;
-		}
-
-		$remembered = $this->findCache->all(multitenancy: $listing->multitenancy);
-		if ($remembered === null) {
-			return null;
-		}
-
-		return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Register));
-	}//end rememberedList()
 
 	/**
 	 * The register list query for one page of column-filtered rows.
@@ -687,11 +705,13 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
 	 */
 	private function findInTenancy(IQueryBuilder $qb, bool $multitenancy): array {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 
 		return $this->findEntities(query: $qb);

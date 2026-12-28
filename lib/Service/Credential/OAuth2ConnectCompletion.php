@@ -100,15 +100,28 @@ class OAuth2ConnectCompletion {
 			redemption: new OAuth2CodeRedemption(provider: $provider, grant: $grant, client: $client, instanceBaseUrl: $instanceBaseUrl)
 		);
 
-		$tokenSet = OAuth2TokenSet::fromResponse(
-			response: $response,
-			options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider))
-		);
+		$tokenSet = self::tokenSetFrom(response: $response, flow: $flow, provider: $provider);
 
 		return $this->writer->store(
 			connection: new RedeemedConnection(provider: $provider, flow: $flow, existing: $existing, tokenSet: $tokenSet)
 		);
 	}//end connect()
+
+	/**
+	 * The token set the provider answered, read against the scopes the flow asked for.
+	 *
+	 * @param array<string, mixed> $response The token endpoint's answer.
+	 * @param OAuth2FlowClaims     $flow     The verified flow claims.
+	 * @param array<string, mixed> $provider The OAuth2 catalogue provider entry.
+	 *
+	 * @return OAuth2TokenSet The token set.
+	 */
+	private static function tokenSetFrom(array $response, OAuth2FlowClaims $flow, array $provider): OAuth2TokenSet {
+		return OAuth2TokenSet::fromResponse(
+			response: $response,
+			options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider))
+		);
+	}//end tokenSetFrom()
 
 	/**
 	 * Resolve the client the exchange authenticates as.
