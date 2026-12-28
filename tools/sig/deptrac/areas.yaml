@@ -3910,6 +3910,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RelationshipTerms[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RemoteGrantObjectReader[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RemoteSharedObjects[.]php$'
