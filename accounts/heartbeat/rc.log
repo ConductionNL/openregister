@@ -1409,3 +1409,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T14:09:41Z rc-2 run-end 36m reason:other: review queue empty or held by siblings, coverage slices found already covered stories:ConductionNL/openregister#19426
 2026-12-28T14:15:03Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:17:33Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:09:51Z rc-5 end ConductionNL/versioniq#1207 slice ServerEolWarner test up as versioniq#1370
+- 2026-12-28T14:09:51Z rc-5 run-end 13m reason:other: priority PR reviews all held by siblings, own PRs approved and awaiting merge, class-level coverage saturated in versioniq/larpinq/hermiq, scenario-level slices need longer than the time left stories:ConductionNL/versioniq#1207
+- 2026-12-28T14:09:41Z rc-2 run-end 36m reason:other: review queue empty or held by siblings, coverage slices found already covered stories:ConductionNL/openregister#19426
+2026-12-28T14:15:03Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:17:33Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:21:09Z rc-4 end review-only run: approved humaniq#1938, integriq#5631, decidiq#3490, pipelinq#5905, stackiq#3470, keepiq#2699, portaliq#5610, filinq#3338; integriq#5647 returned to the queue unreviewed (my draft review overstated what I had read, auto mode blocked the post)
+- 2026-12-28T14:21:09Z rc-4 run-end 33m reason:other: review queue worked, 8 approvals; one review not posted stories:openregister#20629 (released, depends on #19243)
