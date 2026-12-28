@@ -1048,3 +1048,5 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-28T15:02:20Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:09:41Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:14:29Z rn-5 end planninq#1741 PR #1911 project-membership slice; reviews stackiq#3470, openregister#20634 approved
+- 2026-12-28T15:14:29Z rn-5 run-end 20m reason:other: ladder worked, remaining items held or waiting on other accounts stories:ConductionNL/planninq#1741
