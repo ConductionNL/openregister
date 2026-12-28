@@ -1969,7 +1969,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$auditTrail->setChanged(array_merge(($auditTrail->getChanged() ?? []), ['_reason' => $reason]));
+		$auditTrail->setChanged(array_merge($auditTrail->getChanged(), ['_reason' => $reason]));
 	}//end stampReason()
 
 	/**
