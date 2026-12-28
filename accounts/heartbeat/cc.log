@@ -703,3 +703,5 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 2026-12-28T07:48:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:58:53Z cc-3 run-end 14m reason:other: tool slowness, one slice pushed stories:ConductionNL/portaliq#5242
+2026-12-28T08:01:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
