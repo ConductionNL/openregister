@@ -1279,4 +1279,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:30:52Z rc-5 end ConductionNL/openregister#17845 PR 20162 opened (BPMN error end event); 18827 duplicated by sibling PR 20189, dropped; versioniq#1207 slice found nothing left
 - 2026-12-28T08:30:52Z rc-5 run-end 46m reason:other: CI queue saturated, review queue empty, stories taken were already built by siblings stories:ConductionNL/openregister#17845,ConductionNL/openregister#18827,ConductionNL/versioniq#1207
+- 2026-12-28T08:35:58Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:38:03Z rc-1 run-end 35m reason:other: claim lock push lost the race 3 times on thematiq#3742; review queue held by another worker; priority PRs all waiting on runners or other accounts stories:none
