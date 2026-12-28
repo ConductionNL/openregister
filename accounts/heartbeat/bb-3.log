@@ -39,3 +39,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:28:56Z bb-3 end ConductionNL/versioniq#1207 PR #1352 (AlertText test); re-approved openregister#17222
 - 2026-12-28T11:28:56Z bb-3 run-end 35m reason:other: hermiq BudgetScopes test written and passing locally but its commit/push/PR call was refused by the session safety check, not retried stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604
+2026-12-28T12:56:38Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
