@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -40,9 +41,7 @@ final class HtmlReportWriterAssetsTest extends TestCase {
 		];
 	}//end assets()
 
-	/**
-	 * @dataProvider assets
-	 */
+	#[DataProvider('assets')]
 	public function testAnAssetIsTheTextItReplaced(string $name, int $length, string $sha256): void {
 		$asset = (new ReflectionMethod(HtmlReportWriter::class, 'asset'))->invoke(null, $name);
 
