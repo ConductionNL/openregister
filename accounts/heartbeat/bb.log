@@ -1406,3 +1406,5 @@ pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT typ
 - 2026-12-28T18:22:53Z bb-4 run-end 27m reason:other: review queue held only claimed PRs after one approval; remaining ready stories need a full dev stack stories:ConductionNL/openregister#20821,ConductionNL/launchpad#4929,ConductionNL/dossiq#10839,ConductionNL/stackiq#3132
 2026-12-28T18:33:46Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:32:24Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:45:16Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
