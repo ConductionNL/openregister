@@ -2032,3 +2032,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T12:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:20:43Z dd-5 end ConductionNL/openregister#16984 five complexity slice PRs (#20461 #20473 #20481 #20484 #20490); reviews: APPROVE or#20452 or#20459 or#20460 or#20457 or#20463 or#20485
 - 2026-12-28T12:20:43Z dd-5 run-end 40m reason:other: about 45-minute budget nearly used; review queue held by siblings, remaining time went to complexity slices stories:ConductionNL/openregister#16984
+2026-12-28T12:27:48Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
