@@ -201,9 +201,8 @@ final class ArchivalDeclarationRefusals {
 		if ($inArchival === true && $inArchive === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
-		$annotation->faults()->refuseWith(
-			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival))
-		);
+		$block = self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival);
+		$annotation->faults()->refuseWith(messages: self::planRefusals(schema: $schema, block: $block));
 	}//end checkAnonymisationProfile()
 
 	/**
