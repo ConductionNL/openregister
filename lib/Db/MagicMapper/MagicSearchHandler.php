@@ -3610,11 +3610,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return JsonArrayContainment::condition(column: $field->quotedCol, json: $field->quote(value: $json), isPostgres: $field->isPostgres);
 		}
 
-		return $this->buildArrayPropertyConditionSql(
-			column: new QuotedSqlColumn(name: $field->quotedCol, connection: $field->connection),
-			value: $value,
-			isPostgres: $field->isPostgres
-		);
+		return $this->buildArrayPropertyConditionSql(field: $field, value: $value);
 	}//end rawArrayPropertyConditionSql()
 
 	/**
@@ -3792,20 +3788,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * Checks that a JSON array column contains the given value(s): PostgreSQL's
 	 * JSONB containment operator (@>), JSON_CONTAINS on MySQL and MariaDB.
 	 *
-	 * @param QuotedSqlColumn $column     The JSON column and the connection that quotes values.
-	 * @param mixed           $value      The filter value (single value or array of values).
-	 * @param bool            $isPostgres Whether the active platform is PostgreSQL.
+	 * @param RawObjectFieldFilter $field The JSON column, the connection that quotes values, and the platform.
+	 * @param mixed                $value The filter value (single value or array of values).
 	 *
 	 * @return string SQL condition for the array property filter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonArrayContainment::condition() is the one pure writer of the containment SQL.
 	 */
-	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
+	private function buildArrayPropertyConditionSql(RawObjectFieldFilter $field, mixed $value): string {
 		// One containment check per value; several values match ANY of them (OR logic).
 		$orParts = [];
 		foreach ($this->arrayFilterValues(value: $value) as $v) {
-			$jsonValue = $column->connection->quote(json_encode([$v]));
-			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
+			$jsonValue = $field->quote(value: json_encode([$v]));
+			$orParts[] = JsonArrayContainment::condition(column: $field->quotedCol, json: $jsonValue, isPostgres: $field->isPostgres);
 		}
 
 		if (count($orParts) === 1) {
@@ -5462,27 +5459,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return "COALESCE(t.{$field->columnName}, '[]')::jsonb @> " . $param;
 		}
 
-		return $this->arrayContainsSql(column: "t.{$field->columnName}", json: $param, isPostgres: false);
+		return JsonArrayContainment::condition(column: "t.{$field->columnName}", json: $param, isPostgres: false);
 	}//end jsonArrayContains()
-
-	/**
-	 * The containment condition of a JSON array column, in the platform's dialect.
-	 *
-	 * @param string $column     The column reference.
-	 * @param string $json       The JSON, as a parameter placeholder or a quoted literal.
-	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string The condition
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function arrayContainsSql(string $column, string $json, bool $isPostgres): string {
-		if ($isPostgres === true) {
-			return "COALESCE({$column}, '[]')::jsonb @> {$json}::jsonb";
-		}
-
-		return "JSON_CONTAINS(COALESCE({$column}, '[]'), {$json})";
-	}//end arrayContainsSql()
 
 	/**
 	 * Filter on fields inside object properties (`dunning.currentStage=2`), on the QueryBuilder path.
