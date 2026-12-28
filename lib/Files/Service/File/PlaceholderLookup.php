@@ -34,11 +34,13 @@ final class PlaceholderLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param PlaceholderStoredRows                       $stored     The file's skipped values, entity rows and grounds.
-	 * @param PlaceholderIdTranslator                     $translator Turns an entity id into a scope-local number.
-	 * @param array<string, array{form: string, n?: int}> $maskForms  The mask form per entity type.
+	 * @param array<int, string>                          $skippedValues Entity values never to redact.
+	 * @param PlaceholderStoredRows                       $stored        The file's entity rows and grounds, keyed by value.
+	 * @param PlaceholderIdTranslator                     $translator    Turns an entity id into a scope-local number.
+	 * @param array<string, array{form: string, n?: int}> $maskForms     The mask form per entity type.
 	 */
 	public function __construct(
+		public readonly array $skippedValues,
 		public readonly PlaceholderStoredRows $stored,
 		public readonly PlaceholderIdTranslator $translator,
 		public readonly array $maskForms=[],
@@ -55,7 +57,7 @@ final class PlaceholderLookup {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isSkipped(mixed $text): bool {
-		return in_array($text, $this->stored->skippedValues, true);
+		return in_array($text, $this->skippedValues, true);
 	}//end isSkipped()
 
 	/**

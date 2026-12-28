@@ -249,7 +249,8 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 
 	public function testPlaceholderLookups(): void {
 		$lookup = new PlaceholderLookup(
-			new PlaceholderStoredRows(['', 'n.v.t.'], ['Jan Jansen' => ['entityId' => 'e-1']], ['Jan Jansen' => ['5.1.2e']]),
+			['', 'n.v.t.'],
+			new PlaceholderStoredRows(['Jan Jansen' => ['entityId' => 'e-1']], ['Jan Jansen' => ['5.1.2e']]),
 			PlaceholderIdTranslator::perDocument(),
 			['person' => ['form' => 'initials']]
 		);

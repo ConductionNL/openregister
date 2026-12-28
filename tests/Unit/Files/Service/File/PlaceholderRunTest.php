@@ -50,7 +50,8 @@ class PlaceholderRunTest extends TestCase {
 	 */
 	private function lookup(array $skipped=[], array $rows=[], array $grounds=[], array $masks=[]): PlaceholderLookup {
 		return new PlaceholderLookup(
-			stored: new PlaceholderStoredRows(skippedValues: $skipped, entityRows: $rows, grounds: $grounds),
+			skippedValues: $skipped,
+			stored: new PlaceholderStoredRows(entityRows: $rows, grounds: $grounds),
 			translator: PlaceholderIdTranslator::perDocument(),
 			maskForms: $masks
 		);

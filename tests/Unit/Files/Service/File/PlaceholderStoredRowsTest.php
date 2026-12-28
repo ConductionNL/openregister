@@ -33,14 +33,13 @@ use PHPUnit\Framework\TestCase;
 class PlaceholderStoredRowsTest extends TestCase {
 
 	/**
-	 * Empty by default: nothing skipped, no rows, no grounds.
+	 * Empty by default: no rows, no grounds.
 	 *
 	 * @return void
 	 */
 	public function testEmptyByDefault(): void {
 		$stored = new PlaceholderStoredRows();
 
-		$this->assertSame(expected: [], actual: $stored->skippedValues);
 		$this->assertSame(expected: [], actual: $stored->entityRows);
 		$this->assertSame(expected: [], actual: $stored->grounds);
 	}//end testEmptyByDefault()
@@ -52,8 +51,8 @@ class PlaceholderStoredRowsTest extends TestCase {
 	 */
 	public function testTheLookupReadsTheStoredRows(): void {
 		$lookup = new PlaceholderLookup(
+			skippedValues: ['n.v.t.'],
 			stored: new PlaceholderStoredRows(
-				skippedValues: ['n.v.t.'],
 				entityRows: ['Jan Jansen' => ['id' => 7, 'type' => 'person']],
 				grounds: ['Jan Jansen' => ['5.1.2e']]
 			),
