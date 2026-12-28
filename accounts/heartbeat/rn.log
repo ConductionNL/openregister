@@ -732,9 +732,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:13:01Z rn-6 run-end 8m reason:other: auto mode refused posting a review verdict stories:ConductionNL/openregister#17495
 2026-12-27T23:15:15Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T23:15:08Z rn-1 run-end 42m reason:other: ladder worked down to stories, reviews and conflicts emptied the queue repeatedly; stopped at 42m with the review queue empty stories:ConductionNL/versioniq#1309,ConductionNL/launchpad#4833,ConductionNL/hermiq#2732,ConductionNL/shillinq#4632,ConductionNL/stackiq#3217(question)
+- 2026-12-27T23:15:08Z rn-1 run-end 37m reason:other: ladder worked down to stories, reviews and conflicts emptied the queue repeatedly; stopped at 42m with the review queue empty stories:ConductionNL/versioniq#1309,ConductionNL/launchpad#4833,ConductionNL/hermiq#2732,ConductionNL/shillinq#4632,ConductionNL/stackiq#3217(question)
 2026-12-27T23:15:08Z rn-1 end ConductionNL/shillinq#4632 built, PR #4844; also reviews of pipelinq#6284 #6284, openregister#19400 #19401 #19402, larpinq#1563 approved
 2026-12-27T23:23:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:33:41Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:10:15Z rn-1 end ConductionNL/openregister#16962 13 slices as PRs 19450,19454,19462,19464,19469,19472,19480,19483,19485,19489,19492,19494,19511 (units to McCabe 5 or less); accepted reviewer fix on 19492; split two 3-parameter helpers
+- 2026-12-28T00:10:15Z rn-1 run-end 37m reason:other: refactor slices opened, review queue claimed by others stories:ConductionNL/openregister#16962
 2026-12-27T23:40:12Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:40:45Z rn-5 end ConductionNL/shillinq#4518 PR #4841 open, story in review
 2026-12-27T23:40:45Z rn-5 end ConductionNL/openregister#19391 PR #19407 open, story in review
@@ -753,3 +757,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T23:49:07Z rn-7 run-end 37m reason:other: next assigned stories need the tables fork set up, too little time left stories:ConductionNL/filinq#3282,ConductionNL/.github#1291,ConductionNL/keepiq#2512
 2026-12-28T00:01:29Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:05:55Z rn-5 end ConductionNL/versioniq#1207 slice PR 1326 links two advisory scenarios
+- 2026-12-28T00:05:55Z rn-5 run-end 20m reason:other: own PRs all awaiting review, review queue empty; one coverage slice done, no further time-sized item stories:ConductionNL/versioniq#1207
+2026-12-28T00:09:29Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:16:16Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
