@@ -379,3 +379,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T05:49:28Z cb-6 end humaniq#1910 PR #1920 conflict resolved; pipelinq#5858 built (PR #6363); pipelinq#6323 and decidiq#3477 and integriq#5610 psalm/phpstan slices (PRs pipelinq #6364 #6365 #6366 #6367 #6370, decidiq #3487 #3488, integriq #5659 #5660); dossiq#10353 slice PR #10789
 - 2026-12-28T05:49:28Z cb-6 run-end 38m reason:other: ladder worked through to cleanup slices, session clock ended near 45m stories:humaniq#1910,pipelinq#5858,pipelinq#6323,decidiq#3477,integriq#5610,dossiq#10353
 2026-12-28T05:58:29Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:11:47Z cb-6 start
+pat-check cb6 as=clydebarcode-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-28T06:27:46Z cb-6 end launchpad#4758 promotion already approved at head 98e2ebb6; portaliq#5557 and humaniq#1910 relabelled in-review and released
+- 2026-12-28T06:27:46Z cb-6 run-end 25m reason:other: no free buildable story left; review queue empty, ready stories claimed by siblings or in review, coverage and baseline slices saturated stories:portaliq#5557,humaniq#1910,integriq#5610(released)
