@@ -2361,6 +2361,7 @@ Service/Calculation/SequenceContext.php,19,Service,Flows,Flows/Service/Calculati
 Service/Calculation/TemporalCalculationSweepService.php,219,Service,Flows,Flows/Service/Calculation/TemporalCalculationSweepService.php,0,,Processes
 Service/Calendar/AppointmentAttendeeService.php,135,Service,Work,Work/Service/Calendar/AppointmentAttendeeService.php,0,,Processes
 Service/Calendar/CalendarFeedTokenService.php,118,Service,Work,Work/Service/Calendar/CalendarFeedTokenService.php,0,,Processes
+Service/Calendar/CalendarFeedWork.php,8,Service,Work,Work/Service/Calendar/CalendarFeedWork.php,0,,Processes
 Service/Calendar/DeadlineDateResolver.php,95,Service,Work,Work/Service/Calendar/DeadlineDateResolver.php,0,,Processes
 Service/Calendar/IcalendarWriter.php,119,Service,Work,Work/Service/Calendar/IcalendarWriter.php,0,,Processes
 Service/Calendar/ObjectCalendarFeedService.php,175,Service,Work,Work/Service/Calendar/ObjectCalendarFeedService.php,0,,Processes
