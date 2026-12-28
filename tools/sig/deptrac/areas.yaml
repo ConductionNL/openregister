@@ -2412,6 +2412,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectNamesByUuid[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectNoteAsRights[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectReadAccess[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectReadAccessInterface[.]php$'
@@ -6502,6 +6504,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTrailExport[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditTrailIdRange[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditTrailPageService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditTrailPageServiceInterface[.]php$'
@@ -6527,6 +6531,8 @@ deptrac:
           value: 'lib/Service/Audit/HistoryEntryRedactor[.]php$'
         - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ObjectAuditChain[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReaders[.]php$'
         - type: directory
@@ -6565,6 +6571,8 @@ deptrac:
           value: 'lib/Service/Audit/ReadEventVisibility[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableAuditCursor[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ReadableAuditTrailEntries[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableAuditTrailLister[.]php$'
         - type: directory

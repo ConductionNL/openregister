@@ -298,6 +298,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// reason. It never resolves default-open: AccessReviewGate only asks
 		// when the cascaded block writes it.
 		'readGrants',
+		// Filing a note under another account, canonical on this path for the same reason.
+		'noteAs',
 	];
 
 	/**
