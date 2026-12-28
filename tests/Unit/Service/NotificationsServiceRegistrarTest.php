@@ -61,7 +61,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -83,7 +83,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	public function testTheWatcherPortsAreBoundInThisMap(): void {
 		foreach ([ObjectWatchersInterface::class, ObjectWatchMarkersInterface::class] as $port) {
 			$this->assertSame(expected: WatcherService::class, actual: NotificationsServiceRegistrar::BINDINGS[$port]);
-			$this->assertArrayNotHasKey(key: $port, array: FlowWiring::BINDINGS);
+			$this->assertArrayNotHasKey(key: $port, array: FlowWiring::bindings());
 		}
 	}//end testTheWatcherPortsAreBoundInThisMap()
 }//end class

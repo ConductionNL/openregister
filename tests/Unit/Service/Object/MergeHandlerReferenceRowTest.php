@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -72,8 +73,8 @@ class MergeHandlerReferenceRowTest extends TestCase {
 		];
 
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			static fn (...$args): array => ['object' => $objects[$args[0]], 'register' => $register, 'schema' => $schema]
+		$mapper->method('findAcross')->willReturnCallback(
+			static fn (MagicIdentifierFind $find): array => ['object' => $objects[$find->identifier], 'register' => $register, 'schema' => $schema]
 		);
 		$mapper->method('findByRelation')->willReturn([$slim]);
 		$mapper->method('update')->willReturnCallback(

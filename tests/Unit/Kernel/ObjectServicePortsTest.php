@@ -53,7 +53,7 @@ final class ObjectServicePortsTest extends TestCase {
 
 	public function testTheReadHistoryAnswersTheProcessingReadsAndIsBoundToThem(): void {
 		$this->assertTrue(is_subclass_of(ReadHistoryService::class, ProcessingReadsInterface::class));
-		$this->assertSame(ReadHistoryService::class, FlowWiring::BINDINGS[ProcessingReadsInterface::class]);
+		$this->assertSame(ReadHistoryService::class, FlowWiring::bindings()[ProcessingReadsInterface::class]);
 	}
 
 	public function testTheAutoTransitionPassIsTheSaveBoundary(): void {

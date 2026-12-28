@@ -31,12 +31,12 @@ final class FlowTimerArithmetic {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param WorkingCalendarService  $calendars  Calendar resolution.
+	 * @param WorkingCalendarServiceInterface  $calendars  Calendar resolution.
 	 * @param SlaCalculatorInterface  $calculator Business-time arithmetic.
 	 * @param EscalationLadderService $ladder     Rung resolution and validation.
 	 */
 	public function __construct(
-		public readonly WorkingCalendarService $calendars,
+		public readonly WorkingCalendarServiceInterface $calendars,
 		public readonly SlaCalculatorInterface $calculator,
 		public readonly EscalationLadderService $ladder,
 	) {

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -139,4 +140,25 @@ final class ExportRunFilters {
 
 		return $period;
 	}//end period()
+
+	/**
+	 * The listing query: the requested page (limit 1 to 200, default 50; offset at least 0) and the
+	 * filters with their period bounds as dates.
+	 *
+	 * @param array<string, string> $filters The requested filters, period bounds already checked
+	 *
+	 * @return ListQuery
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function listQuery(array $filters): ListQuery {
+		$limit  = (int)($this->request->getParam(key: 'limit') ?? 50);
+		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
+
+		return new ListQuery(
+			limit: max(1, min($limit, 200)),
+			offset: max(0, $offset),
+			filters: array_merge($filters, $this->period(filters: $filters))
+		);
+	}//end listQuery()
 }//end class

@@ -106,6 +106,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -113,35 +115,62 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
-		$sections = $this->sections(template: $template);
-		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
+		$resolved = $this->resolvedWidgets(template: $template, period: $period);
+		$content  = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section's widgets in the template's order, each section computed
+	 * after the section its `within` names and limited to that section's groups.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array<string, mixed>> The resolved widgets.
+	 *
+	 * @throws InvalidArgumentException When a section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function resolvedWidgets(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$within     = new ReportSectionWithin();
+		$memory     = new ReportSectionMemory(within: $within);
+		$byPosition = [];
+		foreach ($within->computingOrder(sections: $sections) as $position) {
+			$placed = ['template' => $template, 'section' => $sections[$position]];
+			$byPosition[$position] = $this->sectionWidgets(placed: $placed, period: $period, memory: $memory);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedWidgets()
+
+	/**
+	 * One section's widgets: the section limited to its `within` section's groups, between its period blocks.
+	 *
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param ReportSectionMemory                                                   $memory The groups of the sections so far; this one is added.
+	 *
+	 * @return list<array<string, mixed>> The earlier-period blocks, the section, then the compared-period blocks.
+	 *
+	 * @throws InvalidArgumentException When the section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function sectionWidgets(array $placed, ReportPeriod $period, ReportSectionMemory $memory): array {
+		$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
+		$current = $memory->limit(section: $placed['section'], current: $current);
+		$memory->record(section: $placed['section'], current: $current);
+		$around = $this->periodBlocks(placed: $placed, period: $period);
+		return array_merge($around['earlier'], [$current], $around['compared']);
+	}//end sectionWidgets()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -198,13 +227,11 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = '';
-		if (is_array($section) === true) {
-			$type = (string)($section['type'] ?? 'grouped');
-		}
-
+		$type = self::sectionType(section: $section);
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
@@ -221,6 +248,23 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * A section's type; `grouped` when it names none, '' when it is no object.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string The type.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function sectionType(mixed $section): string {
+		if (is_array($section) === false) {
+			return '';
+		}
+
+		return (string)($section['type'] ?? 'grouped');
+	}//end sectionType()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
@@ -280,15 +324,15 @@ class ReportTemplateGenerator {
 	/**
 	 * One section as a widget and its data over a period.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
-	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param array<string, array{within: int, groups: int}>                        $sets   The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
-		$source = new ReportSectionSource(template: $template, section: $section);
+	private function resolvedSection(array $placed, ReportPeriod $period, array $sets=[]): array {
+		$section = $placed['section'];
+		$source  = new ReportSectionSource(template: $placed['template'], section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 		if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
@@ -300,16 +344,25 @@ class ReportTemplateGenerator {
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => $data,
-		];
+		$widget = ['title' => (string)($section['title'] ?? $section['key'] ?? ''), 'subtitle' => $subtitle];
+
+		return ['widget' => $widget + $this->widgetSource(source: $source, section: $section), 'data' => $data];
 	}//end resolvedSection()
+
+	/**
+	 * The part of a section's widget that says what it shows and where its data comes from.
+	 *
+	 * @param ReportSectionSource  $source  The register and schema the section reads.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array{type: string, dataSource: array{mode: string, register: mixed, schema: mixed}}
+	 */
+	private function widgetSource(ReportSectionSource $source, array $section): array {
+		return [
+			'type' => (string)($section['type'] ?? 'grouped'),
+			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+		];
+	}//end widgetSource()
 
 
 
@@ -317,24 +370,23 @@ class ReportTemplateGenerator {
 
 
 	/**
-	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 * A section's blocks around the requested period: the earlier years, oldest first, and the compared periods.
 	 *
-	 * @param array<string, mixed>                                        $template The template.
-	 * @param array<string, mixed>                                        $section  The section.
-	 * @param ReportPeriod                                                $period   The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * The caller puts the section over the requested period between the two.
 	 *
-	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The requested period.
+	 *
+	 * @return array{earlier: list<array<string, mixed>>, compared: list<array<string, mixed>>} Each block as a widget and its data.
 	 */
-	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
-		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+	private function periodBlocks(array $placed, ReportPeriod $period): array {
+		$blocks = ['earlier' => [], 'compared' => []];
+		foreach ($this->earlierPeriods(section: $placed['section'], period: $period) as $earlier) {
+			$blocks['earlier'][] = $this->resolvedSection(placed: $placed, period: $earlier);
 		}
 
-		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($this->comparedPeriods(section: $placed['section'], period: $period) as $compared) {
+			$blocks['compared'][] = $this->resolvedSection(placed: $placed, period: $compared);
 		}
 
 		return $blocks;

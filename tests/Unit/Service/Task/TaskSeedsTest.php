@@ -88,7 +88,7 @@ final class TaskSeedsTest extends TestCase {
 		$this->calendar = $this->createMock(TaskCalendarCopyRemoverInterface::class);
 		$this->runs     = $this->createMock(FlowRunMapperInterface::class);
 		$runSeeds       = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
-		$this->seeds    = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds);
+		$this->seeds    = new TaskSeeds(tasks: $this->tasks, rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar), runs: $runSeeds);
 	}//end setUp()
 
 	/**
@@ -213,7 +213,7 @@ final class TaskSeedsTest extends TestCase {
 		$bell         = $this->createMock(INotificationManager::class);
 		$notification = $this->createMock(INotification::class);
 		$runSeeds     = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
-		$seeds        = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$seeds        = new TaskSeeds(tasks: $this->tasks, rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, bell: $bell), runs: $runSeeds);
 		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
 		$bell->method('createNotification')->willReturn($notification);
 		$notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
@@ -231,7 +231,7 @@ final class TaskSeedsTest extends TestCase {
 	public function testUnseedWithdrawsOnlyAfterTheDelete(): void {
 		$bell     = $this->createMock(INotificationManager::class);
 		$runSeeds = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
-		$seeds    = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$seeds    = new TaskSeeds(tasks: $this->tasks, rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, bell: $bell), runs: $runSeeds);
 		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
 		$this->mapper->method('delete')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('db')),

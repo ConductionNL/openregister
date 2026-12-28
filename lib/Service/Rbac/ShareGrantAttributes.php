@@ -194,11 +194,33 @@ class ShareGrantAttributes {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
-	public function objectUuidOf(IShare $share): ?string {
+	public function objectUuidOf(IShare $share): string|null {
 		if ($this->isSharerAccess(share: $share) === true) {
 			return null;
 		}
 
+		$name = self::sharedFolderName(share: $share);
+
+		// Only accept something UUID-shaped. Register and schema folders sit in
+		// the same tree, and admitting one of those by name would turn a share
+		// of a CONTAINER into a grant on an object that merely shares its name.
+		if ($name === null || UuidFormat::isCanonical(value: $name) === false) {
+			return null;
+		}
+
+		return $name;
+	}//end objectUuidOf()
+
+	/**
+	 * The name of the folder a share is on, or null for a file share, a share whose node has gone or an empty name.
+	 *
+	 * @param IShare $share The share to inspect.
+	 *
+	 * @return string|null The folder's name, or null.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 */
+	private static function sharedFolderName(IShare $share): string|null {
 		try {
 			if ($share->getNodeType() !== 'folder' || self::cachedNameNamesNoObject(share: $share) === true) {
 				return null;
@@ -217,15 +239,8 @@ class ShareGrantAttributes {
 			return null;
 		}
 
-		// Only accept something UUID-shaped. Register and schema folders sit in
-		// the same tree, and admitting one of those by name would turn a share
-		// of a CONTAINER into a grant on an object that merely shares its name.
-		if (UuidFormat::isCanonical(value: $name) === false) {
-			return null;
-		}
-
 		return $name;
-	}//end objectUuidOf()
+	}//end sharedFolderName()
 
 	/**
 	 * Whether the share's own file-cache entry already shows a folder name that is no object's.

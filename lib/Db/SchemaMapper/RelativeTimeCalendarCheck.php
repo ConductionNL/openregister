@@ -26,7 +26,7 @@ use Closure;
 use Exception;
 use LogicException;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -114,7 +114,7 @@ final class RelativeTimeCalendarCheck {
 
 		$nodes = (new NamedConditionCheck())->conditionNodes(schema: $schema, configuration: $configuration);
 		foreach (NamedConditionScope::libraryFrom(configuration: $configuration) as $name => $entry) {
-			$nodes[NamedConditionLibrary::REF.':'.$name] = $entry['expression'];
+			$nodes[NamedConditionLibraryInterface::REF.':'.$name] = $entry['expression'];
 		}
 
 		return $nodes;
