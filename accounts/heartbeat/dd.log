@@ -1974,3 +1974,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T04:52:43Z dd-1 end ConductionNL/openregister#18990 conflicts cleared on own-account PRs 18990 19647 19637 19632 19672 19706 19332 19490; reviews: FIXED 19317 19213 19218 19212 19259 19250 19254, CHANGES (superseded by base) 19724 19594 19531 19528 19521 19478; draft story ConductionNL/.github#1297
 - 2026-12-28T04:52:43Z dd-1 run-end 40m reason:other: review and conflict queue worked until time ran out stories:ConductionNL/.github#1297
 2026-12-28T04:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:02:54Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
