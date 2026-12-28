@@ -1415,3 +1415,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T17:29:08Z bb-3 run-end 33m reason:other: every queued review was held by a sibling, own stories wait on the merge round; built one refactoring slice stories:ConductionNL/launchpad#4810
 2026-12-28T17:32:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:44:43Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:51:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:08:42Z bb-2 run-end 22m reason:other: every priority/queue review and every cleanup slice was held by a sibling worker, no phpmd/composer vendor to build a refactor; no story built stories:none
