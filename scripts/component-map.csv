@@ -695,7 +695,7 @@ Controller/TranslationController.php,161,Controller,Flows,Flows/Controller/Trans
 Controller/UiController.php,113,Controller,Configuration,Configuration/Controller/UiController.php,0,,Configuration
 Controller/UrnController.php,82,Controller,Service,Service/Controller/UrnController.php,0,,Core
 Controller/UserSettingsController.php,127,Controller,Configuration,Configuration/Controller/UserSettingsController.php,0,,Configuration
-Controller/VerwerkingsactiviteitenController.php,333,Controller,Compliance,Compliance/Controller/VerwerkingsactiviteitenController.php,0,,Compliance
+Controller/ProcessingActivitiesController.php,333,Controller,Compliance,Compliance/Controller/ProcessingActivitiesController.php,0,,Compliance
 Controller/VocabularyController.php,240,Controller,Service,Service/Controller/VocabularyController.php,0,,Core
 Controller/Support/VocabularyConceptReader.php,,Controller,,,,,Core
 Controller/Support/VocabularyOptionsReader.php,,Controller,,,,,Core
@@ -1052,8 +1052,8 @@ Db/TimeTrackerLink.php,54,Db,Integrations,Integrations/Db/TimeTrackerLink.php,0,
 Db/TimeTrackerLinkMapper.php,70,Db,Integrations,Integrations/Db/TimeTrackerLinkMapper.php,0,,Integrations
 Db/Translation.php,59,Db,Configuration,Configuration/Db/Translation.php,0,350,Core
 Db/TranslationMapper.php,265,Db,Configuration,Configuration/Db/TranslationMapper.php,0,82,Core
-Db/Verwerkingsactiviteit.php,88,Db,Compliance,Compliance/Db/Verwerkingsactiviteit.php,5,,Compliance
-Db/VerwerkingsactiviteitMapper.php,133,Db,Compliance,Compliance/Db/VerwerkingsactiviteitMapper.php,2,,Compliance
+Db/ProcessingActivity.php,88,Db,Compliance,Compliance/Db/ProcessingActivity.php,5,,Compliance
+Db/ProcessingActivityMapper.php,133,Db,Compliance,Compliance/Db/ProcessingActivityMapper.php,2,,Compliance
 Db/Webhook.php,189,Db,Integrations,Integrations/Db/Webhook.php,0,135,Integrations
 Db/WebhookLog.php,68,Db,Integrations,Integrations/Db/WebhookLog.php,0,332,Integrations
 Db/WebhookLogMapper.php,71,Db,Integrations,Integrations/Db/WebhookLogMapper.php,0,303,Integrations
@@ -4581,8 +4581,8 @@ Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Core
 Db/TypedFieldsJson.php,,Db,,,,,Kernel
 Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
 Db/UsageMeasurement.php,,Db,,,,,Core
-Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
-Db/VerwerkingsactiviteitMapperInterface.php,,Db,,,,,Compliance
+Db/ProcessingActivity/ProcessingActivityFieldTypes.php,,Db,,,,,Compliance
+Db/ProcessingActivityMapperInterface.php,,Db,,,,,Compliance
 Db/WebhookLogMapperInterface.php,,Db,,,,,Integrations
 Db/WebhookMapperInterface.php,,Db,,,,,Integrations
 Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
@@ -5775,7 +5775,7 @@ Service/Rbac/AuditRowWriter.php,,Service,,,,,Compliance
 Service/Party/PartyParent.php,,Service,,,,,Processes
 Service/Lifecycle/LifecycleStatesKeeper.php,,Service,,,,,Processes
 Service/AcceptLanguageHeader.php,,Service,,,,,Core
-Controller/Support/VerwerkingsactiviteitenControllerServices.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingActivitiesControllerServices.php,,Controller,,,,,Compliance
 Controller/SurveyResultsController.php,200,Controller,Work,Work/Controller/SurveyResultsController.php,0,,Processes
 Controller/SurveyAnswerController.php,,Controller,,,,,Processes
 Files/Service/File/PipelineStepImplementers.php,,Files,,,,,Files

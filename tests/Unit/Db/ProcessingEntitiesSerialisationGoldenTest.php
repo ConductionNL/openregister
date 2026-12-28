@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation of the processing register entities (ProcessingLogEntry, Verwerkingsactiviteit, ProcessingPurpose): the registered field types and the serialised shape,
+ * Characterisation of the processing register entities (ProcessingLogEntry, ProcessingActivity, ProcessingPurpose): the registered field types and the serialised shape,
  * empty and with every field set, pinned key for key and in order against a golden file.
  *
  * @category Test
@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Golden field types and serialisation.
  *
  * @covers \OCA\OpenRegister\Db\ProcessingLogEntry
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @covers \OCA\OpenRegister\Db\ProcessingActivity
  * @covers \OCA\OpenRegister\Db\ProcessingPurpose
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
@@ -46,7 +46,7 @@ final class ProcessingEntitiesSerialisationGoldenTest extends TestCase {
 	public static function entities(): array {
 		return [
 			'ProcessingLogEntry' => [ProcessingLogEntry::class],
-			'Verwerkingsactiviteit' => [Verwerkingsactiviteit::class],
+			'ProcessingActivity' => [ProcessingActivity::class],
 			'ProcessingPurpose' => [ProcessingPurpose::class],
 		];
 	}//end entities()

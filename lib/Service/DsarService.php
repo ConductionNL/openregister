@@ -17,7 +17,7 @@
  * existing AuditTrailMapper hook (Phase 1) tags the audit row with
  * the operator-configured DSAR processing-activity uuid. The configured
  * activity is read from app-config key `dsar_processing_activity` and
- * resolved through `VerwerkingsactiviteitMapper::resolveReference`
+ * resolved through `ProcessingActivityMapper::resolveReference`
  * (accepts both `code` and `uuid`). When unset, the audit row falls
  * back to the schema/register annotation.
  *
@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -59,7 +59,7 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * App-config key for the DSAR processing-activity reference.
 	 *
-	 * Operators register one Verwerkingsactiviteit (typically with
+	 * Operators register one ProcessingActivity (typically with
 	 * code `dsar`) describing the legal basis + purpose of DSAR
 	 * handling itself, then point this app-config key at it. All audit
 	 * rows produced by `eraseObjectsFor` /
@@ -111,9 +111,9 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * Resolves the configured DSAR activity reference.
 	 *
-	 * @var VerwerkingsactiviteitMapperInterface
+	 * @var ProcessingActivityMapperInterface
 	 */
-	private readonly VerwerkingsactiviteitMapperInterface $vrwMapper;
+	private readonly ProcessingActivityMapperInterface $vrwMapper;
 
 	/**
 	 * App-config reader.
@@ -566,7 +566,7 @@ class DsarService implements DsarServiceInterface {
 	}//end persistRectification()
 
 	/**
-	 * Get the configured DSAR Verwerkingsactiviteit uuid.
+	 * Get the configured DSAR ProcessingActivity uuid.
 	 *
 	 * Reads the app-config key, falling back to the
 	 * `DEFAULT_DSAR_ACTIVITY_CODE` literal. Resolves either form

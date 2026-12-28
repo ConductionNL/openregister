@@ -56,11 +56,11 @@ final class ComplianceMapperBindings {
 		ProcessingPurposeMapperInterface::class     => ProcessingPurposeMapper::class,
 		QualityAuditMapperInterface::class          => QualityAuditMapper::class,
 		QualityAuditRunMapperInterface::class       => QualityAuditRunMapper::class,
-		RetainingActivityResolverInterface::class   => VerwerkingsactiviteitMapper::class,
+		RetainingActivityResolverInterface::class   => ProcessingActivityMapper::class,
 		SearchTrailCleanupInterface::class          => SearchTrailMapper::class,
 		SearchTrailMapperInterface::class           => SearchTrailMapper::class,
 		SearchTrailRowsInterface::class             => SearchTrailMapper::class,
 		SubjectExportMapperInterface::class         => SubjectExportMapper::class,
-		VerwerkingsactiviteitMapperInterface::class => VerwerkingsactiviteitMapper::class,
+		ProcessingActivityMapperInterface::class => ProcessingActivityMapper::class,
 	];
 }//end class

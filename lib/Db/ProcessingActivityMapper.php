@@ -41,11 +41,11 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\IDBConnection;
 
 /**
- * Mapper class for Verwerkingsactiviteit rows.
+ * Mapper class for ProcessingActivity rows.
  *
- * @template-extends QBMapper<Verwerkingsactiviteit>
+ * @template-extends QBMapper<ProcessingActivity>
  */
-class VerwerkingsactiviteitMapper extends QBMapper implements VerwerkingsactiviteitMapperInterface {
+class ProcessingActivityMapper extends QBMapper implements ProcessingActivityMapperInterface {
 	use SelectByColumnTrait;
 
 	/**
@@ -57,7 +57,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 		parent::__construct(
 			db: $db,
 			tableName: 'openregister_verwerkingsactiviteiten',
-			entityClass: Verwerkingsactiviteit::class
+			entityClass: ProcessingActivity::class
 		);
 
 	}//end __construct()
@@ -67,12 +67,12 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @param int $id Primary key.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 *
 	 * @throws DoesNotExistException When no row matches the id.
 	 */
 	#[\Override]
-	public function find(int $id): Verwerkingsactiviteit {
+	public function find(int $id): ProcessingActivity {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
 
@@ -81,11 +81,11 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @param string $uuid The activity uuid.
 	 *
-	 * @return Verwerkingsactiviteit|null Null when no row matches.
+	 * @return ProcessingActivity|null Null when no row matches.
 	 */
-	public function findByUuid(string $uuid): ?Verwerkingsactiviteit {
+	public function findByUuid(string $uuid): ?ProcessingActivity {
 		$found = $this->findOneByFilledColumn(name: 'uuid', value: $uuid);
-		if ($found instanceof Verwerkingsactiviteit) {
+		if ($found instanceof ProcessingActivity) {
 			return $found;
 		}
 
@@ -97,12 +97,12 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @param string $code The activity code.
 	 *
-	 * @return Verwerkingsactiviteit|null Null when no row matches.
+	 * @return ProcessingActivity|null Null when no row matches.
 	 */
 	#[\Override]
-	public function findByCode(string $code): ?Verwerkingsactiviteit {
+	public function findByCode(string $code): ?ProcessingActivity {
 		$found = $this->findOneByFilledColumn(name: 'code', value: $code);
-		if ($found instanceof Verwerkingsactiviteit) {
+		if ($found instanceof ProcessingActivity) {
 			return $found;
 		}
 
@@ -118,10 +118,10 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @param string $reference The reference string (code or uuid).
 	 *
-	 * @return Verwerkingsactiviteit|null
+	 * @return ProcessingActivity|null
 	 */
 	#[\Override]
-	public function resolveReference(string $reference): ?Verwerkingsactiviteit {
+	public function resolveReference(string $reference): ?ProcessingActivity {
 		if ($reference === '') {
 			return null;
 		}
@@ -140,7 +140,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 * @param string|null $organisationId Optional multi-tenant filter.
 	 * @param string|null $status Optional status filter.
 	 *
-	 * @return Verwerkingsactiviteit[]
+	 * @return ProcessingActivity[]
 	 */
 	#[\Override]
 	public function findAll(?string $organisationId = null, ?string $status = null): array {
@@ -169,15 +169,15 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * Auto-fills `uuid`, `created`, `updated`, and `status` when blank.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to insert.
+	 * @param ProcessingActivity $entity Entity to insert.
 	 *
-	 * @return Verwerkingsactiviteit Persisted entity with id populated.
+	 * @return ProcessingActivity Persisted entity with id populated.
 	 *
 	 * @throws InvalidArgumentException When `legalBasis` is unset/invalid
 	 *                                  or `name`/`purpose` are blank.
 	 */
 	#[\Override]
-	public function insert($entity): Verwerkingsactiviteit {
+	public function insert($entity): ProcessingActivity {
 		$this->validate(entity: $entity);
 
 		$stamps = new NewRowStamps();
@@ -195,12 +195,12 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	/**
 	 * Update with vocabulary validation. Bumps `updated`.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to update.
+	 * @param ProcessingActivity $entity Entity to update.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
 	#[\Override]
-	public function update($entity): Verwerkingsactiviteit {
+	public function update($entity): ProcessingActivity {
 		$this->validate(entity: $entity);
 		$entity->setUpdated(new DateTime());
 		return parent::update(entity: $entity);
@@ -209,15 +209,15 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	/**
 	 * Validate the entity's required fields + controlled vocabularies.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to validate.
+	 * @param ProcessingActivity $entity Entity to validate.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When validation fails.
 	 */
-	private function validate(Verwerkingsactiviteit $entity): void {
-		$this->requireText(value: $entity->getName(), refusal: 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))');
-		$this->requireText(value: $entity->getPurpose(), refusal: 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))');
+	private function validate(ProcessingActivity $entity): void {
+		$this->requireText(value: $entity->getName(), refusal: 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))');
+		$this->requireText(value: $entity->getPurpose(), refusal: 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))');
 		$this->requireKnownVocabulary(entity: $entity);
 		$this->requireBasisDocuments(entity: $entity);
 	}//end validate()
@@ -228,7 +228,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 * the entity as it will be stored, so an update that leaves these fields
 	 * out is held to what the activity already says.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to validate.
+	 * @param ProcessingActivity $entity Entity to validate.
 	 *
 	 * @return void
 	 *
@@ -236,7 +236,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-processing-activities-must-be-art-301-complete-lifecycle-governed-and-versioned-via-the-audit-trail-or-pa-1
 	 */
-	private function requireBasisDocuments(Verwerkingsactiviteit $entity): void {
+	private function requireBasisDocuments(ProcessingActivity $entity): void {
 		if ($entity->getSpecialCategories() === true) {
 			$this->requireText(
 				value: $entity->getSpecialCategoriesBasis(),
@@ -272,7 +272,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 * Refuse a legal basis outside the AVG Art 6 vocabulary (an unset one included),
 	 * then a set status outside the lifecycle vocabulary (an unset or empty status passes).
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to validate.
+	 * @param ProcessingActivity $entity Entity to validate.
 	 *
 	 * @return void
 	 *
@@ -280,14 +280,14 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 */
-	private function requireKnownVocabulary(Verwerkingsactiviteit $entity): void {
-		if (Verwerkingsactiviteit::isValidLegalBasis($entity->getLegalBasis()) === false) {
+	private function requireKnownVocabulary(ProcessingActivity $entity): void {
+		if (ProcessingActivity::isValidLegalBasis($entity->getLegalBasis()) === false) {
 			throw new InvalidArgumentException($this->legalBasisRefusal(entity: $entity));
 		}
 
 		if ($entity->getStatus() !== null
 			&& $entity->getStatus() !== ''
-			&& Verwerkingsactiviteit::isValidStatus($entity->getStatus()) === false
+			&& ProcessingActivity::isValidStatus($entity->getStatus()) === false
 		) {
 			throw new InvalidArgumentException($this->statusRefusal(entity: $entity));
 		}
@@ -296,30 +296,30 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	/**
 	 * The refusal of a legal basis outside the AVG Art 6 vocabulary.
 	 *
-	 * @param Verwerkingsactiviteit $entity The refused entity.
+	 * @param ProcessingActivity $entity The refused entity.
 	 *
 	 * @return string The message.
 	 */
-	private function legalBasisRefusal(Verwerkingsactiviteit $entity): string {
+	private function legalBasisRefusal(ProcessingActivity $entity): string {
 		return sprintf(
 			'Invalid legalBasis "%s"; expected one of: %s (AVG Art 6)',
 			(string)$entity->getLegalBasis(),
-			implode(', ', Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY)
+			implode(', ', ProcessingActivity::LEGAL_BASIS_VOCABULARY)
 		);
 	}//end legalBasisRefusal()
 
 	/**
 	 * The refusal of a status outside the lifecycle vocabulary.
 	 *
-	 * @param Verwerkingsactiviteit $entity The refused entity.
+	 * @param ProcessingActivity $entity The refused entity.
 	 *
 	 * @return string The message.
 	 */
-	private function statusRefusal(Verwerkingsactiviteit $entity): string {
+	private function statusRefusal(ProcessingActivity $entity): string {
 		return sprintf(
 			'Invalid status "%s"; expected one of: %s',
 			(string)$entity->getStatus(),
-			implode(', ', Verwerkingsactiviteit::STATUS_VOCABULARY)
+			implode(', ', ProcessingActivity::STATUS_VOCABULARY)
 		);
 	}//end statusRefusal()
 }//end class

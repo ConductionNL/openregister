@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AVG Verwerkingsactiviteit entity (GDPR Art 30 processing activity).
+ * AVG ProcessingActivity entity (GDPR Art 30 processing activity).
  *
  * One row in `oc_openregister_verwerkingsactiviteiten` describes a
  * single processing activity: legal basis, purpose, data subject and
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit\VerwerkingsactiviteitFieldTypes;
+use OCA\OpenRegister\Db\ProcessingActivity\ProcessingActivityFieldTypes;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
 use OCP\AppFramework\Db\Entity;
 
@@ -95,7 +95,7 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.TooManyFields)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class Verwerkingsactiviteit extends Entity implements JsonSerializable, RetainingActivityInterface {
+class ProcessingActivity extends Entity implements JsonSerializable, RetainingActivityInterface {
 	use StatusVocabularyTrait;
 	// Serialises as the canonical AVG Art 30 JSON shape: every registered field, in registration order.
 	use TypedFieldsJsonTrait;
@@ -279,7 +279,7 @@ class Verwerkingsactiviteit extends Entity implements JsonSerializable, Retainin
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (VerwerkingsactiviteitFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ProcessingActivityFieldTypes::TYPES as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

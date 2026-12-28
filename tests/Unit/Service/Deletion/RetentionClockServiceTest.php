@@ -29,19 +29,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 final class RetentionClockServiceTest extends TestCase {
 	private function service(?string $retentionPeriod): RetentionClockService {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$mapper = $this->createMock(ProcessingActivityMapper::class);
 		if ($retentionPeriod === null) {
 			$mapper->method('resolveReference')->willReturn(null);
 		} else {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setUuid('activity-1');
 			$activity->setRetentionPeriod($retentionPeriod);
 			$mapper->method('resolveReference')->willReturn($activity);

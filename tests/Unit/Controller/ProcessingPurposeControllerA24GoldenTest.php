@@ -35,7 +35,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -84,8 +84,8 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 		return $purpose;
 	}//end purpose()
 
-	private function activity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setName('Adresonderzoek');
 
@@ -125,7 +125,7 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 
 		$registry = $this->createMock(PurposeRegistry::class);
 		$registry->method('boundActivity')->willReturnCallback(
-			function (ProcessingPurpose $purpose): ?Verwerkingsactiviteit {
+			function (ProcessingPurpose $purpose): ?ProcessingActivity {
 				if ($purpose->getActivity() !== 'VA-01') {
 					return null;
 				}

@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\DsarStores;
@@ -41,7 +41,7 @@ final class DsarStoresValueTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$objects = $this->createMock(ObjectReaderInterface::class);
 		$writer = $this->createMock(ObjectWriterInterface::class);
-		$vrwMapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrwMapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$appConfig = $this->createMock(IAppConfig::class);
 
 		$value = new DsarStores(db: $db, objects: $objects, writer: $writer, vrwMapper: $vrwMapper, appConfig: $appConfig);

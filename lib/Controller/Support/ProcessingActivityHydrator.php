@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 
 /**
- * Hydrate (or update) a Verwerkingsactiviteit from a request payload.
+ * Hydrate (or update) a ProcessingActivity from a request payload.
  *
  * Only fields present in the payload are written. A string field is cast to
  * string (null stays null); an array field takes the value when it is an
@@ -72,14 +72,14 @@ final class ProcessingActivityHydrator {
 	/**
 	 * Write the payload onto the entity.
 	 *
-	 * @param Verwerkingsactiviteit $entity  Fresh or existing entity.
+	 * @param ProcessingActivity $entity  Fresh or existing entity.
 	 * @param array                 $payload Request body / query params.
 	 *
-	 * @return Verwerkingsactiviteit Hydrated entity (NOT yet persisted).
+	 * @return ProcessingActivity Hydrated entity (NOT yet persisted).
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function hydrate(Verwerkingsactiviteit $entity, array $payload): Verwerkingsactiviteit {
+	public function hydrate(ProcessingActivity $entity, array $payload): ProcessingActivity {
 		foreach (self::STRING_FIELDS as $field => $setter) {
 			if (array_key_exists($field, $payload) === true) {
 				$entity->{$setter}($this->stringValue(value: $payload[$field]));

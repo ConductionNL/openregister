@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
@@ -96,10 +96,10 @@ class ProcessingLogListReadTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('act-uuid');
 		$activity->setStatus('published');
-		$vrwMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrwMapper = $this->createMock(ProcessingActivityMapper::class);
 		$vrwMapper->method('resolveReference')->willReturn($activity);
 
 		$user = $this->createMock(IUser::class);

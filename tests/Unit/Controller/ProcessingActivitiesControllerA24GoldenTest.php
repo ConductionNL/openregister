@@ -3,7 +3,7 @@
 /**
  * Golden outcomes of the processing register API, allowed and refused.
  *
- * Pins status and body of every access path of VerwerkingsactiviteitenController:
+ * Pins status and body of every access path of ProcessingActivitiesController:
  * authentication, tenant scoping of the reads and the accountability report,
  * the admin gate on writes, and the 404 and 422 refusals.
  *
@@ -32,10 +32,10 @@ use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Controller\VerwerkingsactiviteitenController;
+use OCA\OpenRegister\Controller\ProcessingActivitiesController;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
@@ -56,21 +56,21 @@ use RuntimeException;
 /**
  * Allowed and refused outcomes of the verwerkingsactiviteiten API.
  */
-final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
+final class ProcessingActivitiesControllerA24GoldenTest extends TestCase {
 	use AdminFollowsGroups;
 
 
 	/**
 	 * The catalog mapper of the controller under test.
 	 *
-	 * @var VerwerkingsactiviteitMapper&MockObject
+	 * @var ProcessingActivityMapper&MockObject
 	 */
 	private $mapper;
 
 	/**
 	 * The catalog: org-a, org-b and one without an organisation.
 	 *
-	 * @var array<int, Verwerkingsactiviteit>
+	 * @var array<int, ProcessingActivity>
 	 */
 	private array $catalog = [];
 
@@ -83,7 +83,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 
 	protected function setUp(): void {
 		foreach ([[1, 'va-a', 'org-a'], [2, 'va-b', 'org-b'], [3, 'va-none', null]] as [$id, $uuid, $org]) {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setId($id);
 			$activity->setUuid($uuid);
 			$activity->setCode('VA-' . $id);
@@ -93,10 +93,10 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 			$this->catalog[$id] = $activity;
 		}
 
-		$this->mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$this->mapper = $this->createMock(ProcessingActivityMapper::class);
 		$this->mapper->method('findAll')->willReturnCallback(fn (): array => array_values($this->catalog));
 		$this->mapper->method('find')->willReturnCallback(
-			function (int $id): Verwerkingsactiviteit {
+			function (int $id): ProcessingActivity {
 				if (isset($this->catalog[$id]) === false) {
 					throw new DoesNotExistException('missing');
 				}
@@ -105,7 +105,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 			}
 		);
 		$this->mapper->method('resolveReference')->willReturnCallback(
-			function (string $reference): ?Verwerkingsactiviteit {
+			function (string $reference): ?ProcessingActivity {
 				foreach ($this->catalog as $activity) {
 					if ($activity->getUuid() === $reference || $activity->getCode() === $reference) {
 						return $activity;
@@ -171,7 +171,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 	 * @param array       $params Request parameters.
 	 * @param bool        $dbFail Whether the aggregation query fails.
 	 *
-	 * @return VerwerkingsactiviteitenController The controller.
+	 * @return ProcessingActivitiesController The controller.
 	 */
 	private function controller(
 		?string $uid,
@@ -179,7 +179,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		?string $active = null,
 		array $params = [],
 		bool $dbFail = false,
-	): VerwerkingsactiviteitenController {
+	): ProcessingActivitiesController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getParams')->willReturn($params);
@@ -211,9 +211,9 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 
 		$organisations->method('getActiveOrganisation')->willReturn($organisation);
 
-		return new VerwerkingsactiviteitenController(
+		return new ProcessingActivitiesController(
 			$request,
-			new \OCA\OpenRegister\Controller\Support\VerwerkingsactiviteitenControllerServices(
+			new \OCA\OpenRegister\Controller\Support\ProcessingActivitiesControllerServices(
 				$this->mapper,
 				new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
 				$this->database($dbFail),
@@ -236,7 +236,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 	public function testAnonymousAndNonAdminWritesAreRefusedWith403(): void {
 		$this->mapper->expects($this->never())->method('insert');
 		$this->mapper->expects($this->never())->method('update');
-		$refusal = [403, ['error' => 'Admin privileges required to manage verwerkingsactiviteiten']];
+		$refusal = [403, ['error' => 'Admin privileges required to manage processing activities']];
 		foreach ([null, 'jan'] as $uid) {
 			$this->assertSame($refusal, $this->outcome($this->controller($uid, false, 'org-a', ['name' => 'x'])->create()));
 			$this->assertSame($refusal, $this->outcome($this->controller($uid, false, 'org-a')->update('1')));
@@ -249,14 +249,14 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		$member = $this->controller('jan', false, 'org-a', ['organisation' => 'org-b'])->index();
 		$orphan = $this->controller('jan', false, null)->index();
 
-		$all = array_map(static fn (Verwerkingsactiviteit $a): array => $a->jsonSerialize(), array_values($this->catalog));
+		$all = array_map(static fn (ProcessingActivity $a): array => $a->jsonSerialize(), array_values($this->catalog));
 		$this->assertSame(['count' => 3, 'results' => $all], $admin);
 		$this->assertSame([200, ['count' => 1, 'results' => [$this->catalog[1]->jsonSerialize()]]], $this->outcome($member));
 		$this->assertSame([200, ['count' => 0, 'results' => []]], $this->outcome($orphan));
 	}//end testIndexIsTenantScoped()
 
 	public function testShowHidesOtherTenantsBehind404(): void {
-		$notFound = static fn (string $id): array => [404, ['error' => 'Verwerkingsactiviteit not found', 'identifier' => $id]];
+		$notFound = static fn (string $id): array => [404, ['error' => 'ProcessingActivity not found', 'identifier' => $id]];
 
 		$this->assertSame([200, $this->catalog[1]->jsonSerialize()], $this->outcome($this->controller('jan', false, 'org-a')->show('va-a')));
 		$this->assertSame($notFound('2'), $this->outcome($this->controller('jan', false, 'org-a')->show('2')));
@@ -282,7 +282,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		}
 
 		$this->assertSame(
-			[404, ['error' => 'Verwerkingsactiviteit not found', 'identifier' => 'VA-404']],
+			[404, ['error' => 'ProcessingActivity not found', 'identifier' => 'VA-404']],
 			$this->outcome($this->controller('root', true)->show('VA-404'))
 		);
 	}//end testShowResolvesTheSameActivityByIdUuidOrCode()
@@ -320,7 +320,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 	public function testUpdateAndDestroy(): void {
 		$this->mapper->method('update')->willReturnArgument(0);
 
-		$missing = [404, ['error' => 'Verwerkingsactiviteit not found', 'identifier' => 'nope']];
+		$missing = [404, ['error' => 'ProcessingActivity not found', 'identifier' => 'nope']];
 		$this->assertSame($missing, $this->outcome($this->controller('root', true)->update('nope')));
 		$this->assertSame($missing, $this->outcome($this->controller('root', true)->destroy('nope')));
 

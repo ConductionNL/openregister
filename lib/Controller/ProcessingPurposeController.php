@@ -341,7 +341,7 @@ class ProcessingPurposeController extends Controller {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ProcessingPurpose::isValidStatus is the
-	 *   entity's own vocabulary check, the same shape Verwerkingsactiviteit uses.
+	 *   entity's own vocabulary check, the same shape ProcessingActivity uses.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */

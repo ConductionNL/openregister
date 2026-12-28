@@ -39,8 +39,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -64,7 +64,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses   \OCA\OpenRegister\Db\ProcessingActivity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -239,15 +239,15 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	 */
 	private function tagged(array $case): array {
 		$this->calls = [];
-		$vrw = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrw = $this->createMock(ProcessingActivityMapper::class);
 		$vrw->method('resolveReference')->willReturnCallback(
-			function (string $reference) use ($case): ?Verwerkingsactiviteit {
+			function (string $reference) use ($case): ?ProcessingActivity {
 				$this->keep(call: 'resolveReference(' . $reference . ')');
 				if (array_key_exists($reference, $case['known']) === false) {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				if ($case['known'][$reference] !== null) {
 					$activity->setUuid($case['known'][$reference]);
 				}
@@ -289,7 +289,7 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 			function (string $id) use ($case, $vrw, $schemas, $registers): object {
 				$this->keep(call: 'container.get(' . $id . ')');
 				return match (true) {
-					$id === VerwerkingsactiviteitMapper::class && ($case['vrw'] ?? true) === true => $vrw,
+					$id === ProcessingActivityMapper::class && ($case['vrw'] ?? true) === true => $vrw,
 					$id === SchemaMapperInterface::class => $schemas,
 					$id === RegisterMapperInterface::class => $registers,
 					default => throw new \RuntimeException('not registered: ' . $id),

@@ -9,7 +9,7 @@
  *      MagicMapper correctly and dedupes by object_id.
  *   2. `getDsarProcessingActivityUuid()` resolves the configured
  *      activity reference (code or uuid) via the existing
- *      VerwerkingsactiviteitMapper resolver.
+ *      ProcessingActivityMapper resolver.
  *   3. `eraseObjectsFor(dryRun: true)` returns the matched-set
  *      summary without touching the underlying objects.
  *   4. `eraseObjectsFor(dryRun: false)` flips the `deleted`
@@ -42,8 +42,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\DsarSubjectQuery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -64,7 +64,7 @@ class DsarServiceIntegrationTest extends TestCase {
 
 	private IDBConnection $db;
 
-	private VerwerkingsactiviteitMapper $vrwMapper;
+	private ProcessingActivityMapper $vrwMapper;
 
 	private RegisterMapper $registerMapper;
 
@@ -122,7 +122,7 @@ class DsarServiceIntegrationTest extends TestCase {
 		parent::setUp();
 		$this->dsar = \OC::$server->get(DsarService::class);
 		$this->db = \OC::$server->get(IDBConnection::class);
-		$this->vrwMapper = \OC::$server->get(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = \OC::$server->get(ProcessingActivityMapper::class);
 		$this->registerMapper = \OC::$server->get(RegisterMapper::class);
 		$this->schemaMapper = \OC::$server->get(SchemaMapper::class);
 		$this->objectMapper = \OC::$server->get(MagicMapper::class);
@@ -461,8 +461,8 @@ class DsarServiceIntegrationTest extends TestCase {
 		return $this->objectMapper->insert($object);
 	}//end makeObjectFixture()
 
-	private function makeDsarActivity(string $code): Verwerkingsactiviteit {
-		$entity = new Verwerkingsactiviteit();
+	private function makeDsarActivity(string $code): ProcessingActivity {
+		$entity = new ProcessingActivity();
 		$entity->setName('phpunit-dsar-activity-' . uniqid());
 		$entity->setCode($code);
 		$entity->setPurpose('Process data-subject access requests under AVG art 12-22');

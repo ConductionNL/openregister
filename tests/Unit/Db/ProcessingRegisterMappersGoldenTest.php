@@ -2,7 +2,7 @@
 
 /**
  * Characterisation of the processing register mappers: the queries ProcessingPurposeMapper and
- * VerwerkingsactiviteitMapper send, what an empty reference answers, how inserts stamp, and
+ * ProcessingActivityMapper send, what an empty reference answers, how inserts stamp, and
  * which activities the register accepts and refuses, with the refusal messages.
  *
  * @category Test
@@ -24,8 +24,8 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,11 +35,11 @@ use PHPUnit\Framework\TestCase;
  * Golden queries, stamps and refusals of the processing register mappers.
  *
  * @covers \OCA\OpenRegister\Db\ProcessingPurposeMapper
- * @covers \OCA\OpenRegister\Db\VerwerkingsactiviteitMapper
+ * @covers \OCA\OpenRegister\Db\ProcessingActivityMapper
  * @uses \OCA\OpenRegister\Db\LinkColumn
  * @uses \OCA\OpenRegister\Db\NewRowStamps
  * @uses \OCA\OpenRegister\Db\ProcessingPurpose
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses \OCA\OpenRegister\Db\ProcessingActivity
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingRegisterMappersGoldenTest extends TestCase {
@@ -55,9 +55,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	/**
 	 * The activity mapper under test.
 	 *
-	 * @var VerwerkingsactiviteitMapper
+	 * @var ProcessingActivityMapper
 	 */
-	private VerwerkingsactiviteitMapper $activities;
+	private ProcessingActivityMapper $activities;
 
 	/**
 	 * Build both mappers over one recording connection.
@@ -68,7 +68,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		parent::setUp();
 		$db = $this->recordingDb();
 		$this->purposes = new ProcessingPurposeMapper($db);
-		$this->activities = new VerwerkingsactiviteitMapper($db);
+		$this->activities = new ProcessingActivityMapper($db);
 	}//end setUp()
 
 	/**
@@ -278,14 +278,14 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testKnownStatusIsAccepted(): void {
-		foreach (Verwerkingsactiviteit::STATUS_VOCABULARY as $status) {
+		foreach (ProcessingActivity::STATUS_VOCABULARY as $status) {
 			$activity = $this->validActivity();
 			$activity->setStatus($status);
 			$this->assertSame($status, $this->activities->insert($activity)->getStatus());
 			$this->assertSame($status, $this->activities->update($activity)->getStatus());
 		}
 
-		foreach (Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY as $basis) {
+		foreach (ProcessingActivity::LEGAL_BASIS_VOCABULARY as $basis) {
 			$activity = $this->validActivity();
 			$activity->setLegalBasis($basis);
 			if ($basis === 'legitimate_interest') {
@@ -305,12 +305,12 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	public static function refusals(): array {
 		$vocabulary = 'consent, contract, legal_obligation, vital_interests, public_task, legitimate_interest';
 		return [
-			'no name' => [['name' => null], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'blank name' => [['name' => "  \t"], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'no name before no purpose' => [['name' => '', 'purpose' => null], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'no purpose' => [['purpose' => null], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
-			'blank purpose' => [['purpose' => ' '], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
-			'purpose before legal basis' => [['purpose' => '', 'legalBasis' => 'x'], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
+			'no name' => [['name' => null], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'blank name' => [['name' => "  \t"], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'no name before no purpose' => [['name' => '', 'purpose' => null], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'no purpose' => [['purpose' => null], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
+			'blank purpose' => [['purpose' => ' '], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
+			'purpose before legal basis' => [['purpose' => '', 'legalBasis' => 'x'], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
 			'no legal basis' => [['legalBasis' => null], 'Invalid legalBasis ""; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'unknown legal basis' => [['legalBasis' => 'whim'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'legal basis before status' => [['legalBasis' => 'whim', 'status' => 'bogus'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
@@ -370,10 +370,10 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	/**
 	 * A valid activity.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function validActivity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function validActivity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setName('Payroll');
 		$activity->setPurpose('Paying staff');
 		$activity->setLegalBasis('contract');
@@ -386,9 +386,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 *
 	 * @param array<string, string|null> $fields The replaced fields.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activityWith(array $fields): Verwerkingsactiviteit {
+	private function activityWith(array $fields): ProcessingActivity {
 		$activity = $this->validActivity();
 		foreach ($fields as $field => $value) {
 			$activity->{'set' . ucfirst($field)}($value);

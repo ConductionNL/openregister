@@ -2629,7 +2629,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *   3. Register configuration key (same key).
 	 *
 	 * Each candidate is run through
-	 * `VerwerkingsactiviteitMapper::resolveReference` so operators can
+	 * `ProcessingActivityMapper::resolveReference` so operators can
 	 * use either the short readable `code` or the canonical `uuid`. A
 	 * miss is logged at debug level (typo guard) and falls through to
 	 * the next candidate; a fully-unresolved chain returns `null` and
@@ -2667,17 +2667,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * Untyped on purpose: whatever the container answers is used as it was
 	 * before this lookup moved into its own method.
 	 *
-	 * @return VerwerkingsactiviteitMapperInterface|null The mapper, or null.
+	 * @return ProcessingActivityMapperInterface|null The mapper, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function processingActivityMapper(): mixed {
 		try {
 			/*
-			 * @var VerwerkingsactiviteitMapper $vrwMapper
+			 * @var ProcessingActivityMapper $vrwMapper
 			 */
 
-			return $this->container->get(VerwerkingsactiviteitMapper::class);
+			return $this->container->get(ProcessingActivityMapper::class);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -2688,14 +2688,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * A miss is logged at debug level (typo guard).
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function overrideActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function overrideActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$override = $objectEntity->getProcessingActivityId();
 		if ($override === null || $override === '') {
 			return null;
@@ -2715,14 +2715,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * 2. The schema-level annotation, when it resolves; a miss is logged as a warning.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function schemaActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function schemaActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$schemaRef = $this->readProcessingActivityFromSchema(schemaId: $objectEntity->getSchema());
 		if ($schemaRef === null || $schemaRef === '') {
 			return null;
@@ -2742,14 +2742,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * 3. The register-level fallback, when it resolves; a miss is logged as a warning.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function registerActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function registerActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$registerRef = $this->readProcessingActivityFromRegister(registerId: $objectEntity->getRegister());
 		if ($registerRef === null || $registerRef === '') {
 			return null;

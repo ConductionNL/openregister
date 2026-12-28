@@ -30,7 +30,7 @@ use OCA\OpenRegister\Controller\ProcessingPurposeController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
@@ -53,8 +53,8 @@ final class ProcessingPurposeControllerTest extends TestCase {
 		return $purpose;
 	}//end purpose()
 
-	private function activity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setCode('VA-01');
 		$activity->setName('Adresonderzoek BRP');
@@ -96,7 +96,7 @@ final class ProcessingPurposeControllerTest extends TestCase {
 		bool $admin = false,
 		array $params = [],
 		?AuditTrailMapper $audit = null,
-		?Verwerkingsactiviteit $bound = null,
+		?ProcessingActivity $bound = null,
 	): ProcessingPurposeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

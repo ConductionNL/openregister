@@ -22,26 +22,26 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\VerwerkingsactiviteitMapper
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @covers \OCA\OpenRegister\Db\ProcessingActivityMapper
+ * @uses \OCA\OpenRegister\Db\ProcessingActivity
  * @uses \OCA\OpenRegister\Db\NewRowStamps
  * @uses \OCA\OpenRegister\Db\LinkColumn
  * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
-class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
+class ProcessingActivityMapperMigratedTest extends TestCase {
 
-	private VerwerkingsactiviteitMapper $mapper;
+	private ProcessingActivityMapper $mapper;
 
 	protected function setUp(): void {
 		$database     = new MigratedSqliteDatabase($this, ['openregister_verwerkingsactiviteiten']);
-		$this->mapper = new VerwerkingsactiviteitMapper(db: $database->idbConnection());
+		$this->mapper = new ProcessingActivityMapper(db: $database->idbConnection());
 	}//end setUp()
 
 	/**
@@ -52,10 +52,10 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	 * @param string|null $status       The status, or null.
 	 * @param string|null $organisation The organisation, or null.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private static function activity(string $name, ?string $code=null, ?string $status=null, ?string $organisation=null): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private static function activity(string $name, ?string $code=null, ?string $status=null, ?string $organisation=null): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setName($name);
 		$activity->setCode($code);
 		$activity->setPurpose('Uitvoering van de Wmo');
@@ -69,12 +69,12 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	/**
 	 * The names of the given activities, in the order they came back.
 	 *
-	 * @param Verwerkingsactiviteit[] $activities The activities.
+	 * @param ProcessingActivity[] $activities The activities.
 	 *
 	 * @return string[]
 	 */
 	private static function names(array $activities): array {
-		return array_map(static fn (Verwerkingsactiviteit $activity): string => (string) $activity->getName(), $activities);
+		return array_map(static fn (ProcessingActivity $activity): string => (string) $activity->getName(), $activities);
 	}//end names()
 
 	/**
@@ -138,10 +138,10 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	 */
 	public function testInsertRefusesInvalidRecords(): void {
 		$cases = [
-			'name'        => static fn (Verwerkingsactiviteit $a) => $a->setName(' '),
-			'purpose'     => static fn (Verwerkingsactiviteit $a) => $a->setPurpose(null),
-			'legal basis' => static fn (Verwerkingsactiviteit $a) => $a->setLegalBasis('whim'),
-			'status'      => static fn (Verwerkingsactiviteit $a) => $a->setStatus('gone'),
+			'name'        => static fn (ProcessingActivity $a) => $a->setName(' '),
+			'purpose'     => static fn (ProcessingActivity $a) => $a->setPurpose(null),
+			'legal basis' => static fn (ProcessingActivity $a) => $a->setLegalBasis('whim'),
+			'status'      => static fn (ProcessingActivity $a) => $a->setStatus('gone'),
 		];
 		foreach ($cases as $field => $break) {
 			$activity = self::activity(name: 'Wmo-aanvraag');

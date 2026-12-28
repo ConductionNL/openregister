@@ -50,8 +50,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCP\IUserSession;
@@ -105,14 +105,14 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * Constructor.
 	 *
 	 * @param ProcessingLogMapperInterface $logMapper Append-only log mapper.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Activity resolver + fallback seed.
+	 * @param ProcessingActivityMapperInterface $vrwMapper Activity resolver + fallback seed.
 	 * @param SchemaCatalogInterface $catalog Schema and register annotation readers (register inheritance).
 	 * @param IUserSession $userSession Actor identity.
 	 * @param LoggerInterface $logger Fail-soft diagnostics.
 	 */
 	public function __construct(
 		private readonly ProcessingLogMapperInterface $logMapper,
-		private readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
+		private readonly ProcessingActivityMapperInterface $vrwMapper,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -438,11 +438,11 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * `retired`/`archived` activities remain resolvable for history but
 	 * MUST NOT accept new processing — they fall back instead.
 	 *
-	 * @param Verwerkingsactiviteit $activity Candidate activity.
+	 * @param ProcessingActivity $activity Candidate activity.
 	 *
 	 * @return bool
 	 */
-	private function isAttributable(Verwerkingsactiviteit $activity): bool {
+	private function isAttributable(ProcessingActivity $activity): bool {
 		$status = (string)$activity->getStatus();
 		return in_array($status, ['retired', 'archived'], true) === false;
 	}//end isAttributable()
@@ -460,7 +460,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 			return (string)$existing->getUuid();
 		}
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setCode(self::FALLBACK_CODE);
 		$activity->setName('Niet-geclassificeerde verwerking');
 		$activity->setPurpose('Catch-all for processing whose activity attribution did not resolve (AVG accountability gap marker).');

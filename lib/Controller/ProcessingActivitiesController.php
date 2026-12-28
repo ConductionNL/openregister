@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AVG Verwerkingsactiviteiten Controller.
+ * AVG processing activities controller.
  *
  * CRUD over the dedicated `oc_openregister_verwerkingsactiviteiten`
  * catalog plus the Art 30 §4 supervisory-review report endpoint
@@ -44,9 +44,9 @@ use OCA\OpenRegister\Controller\Support\ProcessingActivityAuditCounts;
 use OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator;
 use OCA\OpenRegister\Controller\Support\ProcessingActivityViewer;
 use OCA\OpenRegister\Controller\Support\ProcessingActivityVisibility;
-use OCA\OpenRegister\Controller\Support\VerwerkingsactiviteitenControllerServices;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Controller\Support\ProcessingActivitiesControllerServices;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -59,7 +59,7 @@ use OCP\IRequest;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class VerwerkingsactiviteitenController extends Controller {
+class ProcessingActivitiesController extends Controller {
 	/**
 	 * The caller and the admin check.
 	 *
@@ -98,19 +98,19 @@ class VerwerkingsactiviteitenController extends Controller {
 	/**
 	 * The catalog mapper, session, database and org scoping.
 	 *
-	 * @var VerwerkingsactiviteitenControllerServices
+	 * @var ProcessingActivitiesControllerServices
 	 */
-	private readonly VerwerkingsactiviteitenControllerServices $services;
+	private readonly ProcessingActivitiesControllerServices $services;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                                  $request  Active request.
-	 * @param VerwerkingsactiviteitenControllerServices $services The catalog mapper, session, database and org scoping.
+	 * @param ProcessingActivitiesControllerServices $services The catalog mapper, session, database and org scoping.
 	 */
 	public function __construct(
 		IRequest $request,
-		VerwerkingsactiviteitenControllerServices $services,
+		ProcessingActivitiesControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
@@ -158,7 +158,7 @@ class VerwerkingsactiviteitenController extends Controller {
 			viewer: new ProcessingActivityViewer(isAdmin: $scope['admin'], accessibleOrgs: $scope['orgs'])
 		);
 
-		$results = array_map(static fn (Verwerkingsactiviteit $activity): array => $activity->jsonSerialize(), $visible);
+		$results = array_map(static fn (ProcessingActivity $activity): array => $activity->jsonSerialize(), $visible);
 
 		return new JSONResponse(data: ['count' => count($visible), 'results' => $results]);
 	}//end index()
@@ -218,7 +218,7 @@ class VerwerkingsactiviteitenController extends Controller {
 		$payload = $this->params->payload();
 
 		return $this->persist(
-			write: fn () => $this->services->vrwMapper->insert($this->hydrated(entity: new Verwerkingsactiviteit(), payload: $payload)),
+			write: fn () => $this->services->vrwMapper->insert($this->hydrated(entity: new ProcessingActivity(), payload: $payload)),
 			status: Http::STATUS_CREATED
 		);
 	}//end create()
@@ -399,7 +399,7 @@ class VerwerkingsactiviteitenController extends Controller {
 	/**
 	 * The activities as published, each with its audit-trail counts.
 	 *
-	 * @param array<int, Verwerkingsactiviteit> $activities The visible activities.
+	 * @param array<int, ProcessingActivity> $activities The visible activities.
 	 *
 	 * @return array<int, array<string, mixed>> The report rows.
 	 *
@@ -407,7 +407,7 @@ class VerwerkingsactiviteitenController extends Controller {
 	 */
 	private function withAuditCounts(array $activities): array {
 		$auditCounts = $this->auditCounts->byActivity(
-			uuids: array_map(static fn (Verwerkingsactiviteit $a) => (string)$a->getUuid(), $activities)
+			uuids: array_map(static fn (ProcessingActivity $a) => (string)$a->getUuid(), $activities)
 		);
 
 		$payload = [];
@@ -430,11 +430,11 @@ class VerwerkingsactiviteitenController extends Controller {
 	 *
 	 * @param string $identifier Identifier (id|uuid|code).
 	 *
-	 * @return Verwerkingsactiviteit|JSONResponse The activity, or HTTP 403 / 404.
+	 * @return ProcessingActivity|JSONResponse The activity, or HTTP 403 / 404.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function administered(string $identifier): Verwerkingsactiviteit|JSONResponse {
+	private function administered(string $identifier): ProcessingActivity|JSONResponse {
 		if ($this->access->isAdmin() === false) {
 			return $this->forbidden();
 		}
@@ -464,12 +464,12 @@ class VerwerkingsactiviteitenController extends Controller {
 	/**
 	 * Hydrate (or update) an activity from a request payload.
 	 *
-	 * @param Verwerkingsactiviteit $entity  Fresh or existing entity.
+	 * @param ProcessingActivity $entity  Fresh or existing entity.
 	 * @param array                 $payload Request body / query params.
 	 *
-	 * @return Verwerkingsactiviteit Hydrated entity (NOT yet persisted).
+	 * @return ProcessingActivity Hydrated entity (NOT yet persisted).
 	 */
-	private function hydrated(Verwerkingsactiviteit $entity, array $payload): Verwerkingsactiviteit {
+	private function hydrated(ProcessingActivity $entity, array $payload): ProcessingActivity {
 		return (new ProcessingActivityHydrator())->hydrate(entity: $entity, payload: $payload);
 	}//end hydrated()
 
@@ -478,9 +478,9 @@ class VerwerkingsactiviteitenController extends Controller {
 	 *
 	 * @param string $identifier The path parameter value.
 	 *
-	 * @return Verwerkingsactiviteit|null Null when nothing matches.
+	 * @return ProcessingActivity|null Null when nothing matches.
 	 */
-	private function resolveOne(string $identifier): ?Verwerkingsactiviteit {
+	private function resolveOne(string $identifier): ?ProcessingActivity {
 		if ($identifier === '') {
 			return null;
 		}
@@ -504,7 +504,7 @@ class VerwerkingsactiviteitenController extends Controller {
 	 * @return JSONResponse HTTP 404.
 	 */
 	private function notFound(string $identifier): JSONResponse {
-		return $this->replies->notFound(error: 'Verwerkingsactiviteit not found', identifier: $identifier);
+		return $this->replies->notFound(error: 'ProcessingActivity not found', identifier: $identifier);
 	}//end notFound()
 
 	/**
@@ -513,6 +513,6 @@ class VerwerkingsactiviteitenController extends Controller {
 	 * @return JSONResponse Pre-baked 403 with explanatory message.
 	 */
 	private function forbidden(): JSONResponse {
-		return $this->replies->forbidden(message: 'Admin privileges required to manage verwerkingsactiviteiten');
+		return $this->replies->forbidden(message: 'Admin privileges required to manage processing activities');
 	}//end forbidden()
 }//end class

@@ -1,13 +1,13 @@
 <?php
 
 /**
- * OpenRegister VerwerkingsactiviteitFieldTypes
+ * OpenRegister ProcessingActivityFieldTypes
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Database
- * @package  OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @package  OCA\OpenRegister\Db\ProcessingActivity
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,14 +20,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\Verwerkingsactiviteit;
+namespace OCA\OpenRegister\Db\ProcessingActivity;
 
 /**
  * The column types of a processing activity, in registration order.
  *
  * @spec exclude processing activity plumbing moved out of the entity, not a capability of its own
  */
-final class VerwerkingsactiviteitFieldTypes {
+final class ProcessingActivityFieldTypes {
 
 	/**
 	 * Field name to Nextcloud entity type.

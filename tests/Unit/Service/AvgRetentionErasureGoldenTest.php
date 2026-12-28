@@ -22,8 +22,8 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
@@ -100,7 +100,7 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 	public function testRetentionStepsMatchGolden(array $case): void {
 		$this->log = [];
 		$service = $this->service($case);
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('act-1');
 		$activity->setRetentionPeriod('P1Y');
 
@@ -201,7 +201,7 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 			);
 		}
 
-		return new AvgRetentionService(new AvgRetentionSources($db, $this->createMock(VerwerkingsactiviteitMapper::class)), new AvgRetentionObjects($objects, $guard, $writer), $logger, $clocks);
+		return new AvgRetentionService(new AvgRetentionSources($db, $this->createMock(ProcessingActivityMapper::class)), new AvgRetentionObjects($objects, $guard, $writer), $logger, $clocks);
 	}//end service()
 
 	private function queryBuilder(array $case): IQueryBuilder {

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Notifications\Db\WatcherMapper;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Search\Db\View;
@@ -55,7 +55,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\Organisation
  * @covers \OCA\OpenRegister\Db\ProcessingPurpose
  * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @covers \OCA\OpenRegister\Db\ProcessingActivity
  * @covers \OCA\OpenRegister\Notifications\Db\WatcherMapper
  * @covers \OCA\OpenRegister\Db\WebhookLogMapper
  * @covers \OCA\OpenRegister\Search\Db\View
@@ -188,7 +188,7 @@ class SharedDbMethodsGoldenTest extends TestCase {
 
 	public function testStatusVocabularyAcceptsOnlyItsOwnStatuses(): void {
 		$verdicts = [];
-		foreach ([ContentReport::class, ProcessingPurpose::class, Verwerkingsactiviteit::class] as $class) {
+		foreach ([ContentReport::class, ProcessingPurpose::class, ProcessingActivity::class] as $class) {
 			foreach ([null, '', 'open', 'upheld', 'active', 'retired', 'concept', 'archived', 'Open', 'unknown'] as $status) {
 				$verdicts[] = $class::isValidStatus($status);
 			}

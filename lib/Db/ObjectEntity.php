@@ -909,7 +909,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Not persisted to the object itself — the audit trail is the
 	 * canonical record. Accepted as either a `code` or a `uuid`; the
 	 * audit hook resolves both forms via
-	 * `VerwerkingsactiviteitMapper::resolveReference`.
+	 * `ProcessingActivityMapper::resolveReference`.
 	 *
 	 * @var string|null Transient processing-activity reference.
 	 */
