@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -49,6 +48,11 @@ use OCP\Migration\SimpleMigrationStep;
  * Else clause used for table existence check
  */
 class Version1Date20260106000000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_mappings table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/mappings-table.json';
+
 	/**
 	 * Execute actions before schema changes
 	 *
@@ -85,161 +89,9 @@ class Version1Date20260106000000 extends SimpleMigrationStep {
 		if ($schema->hasTable('openregister_mappings') === false) {
 			$output->info(message: '📋 Creating openregister_mappings table...');
 
-			$table = $schema->createTable('openregister_mappings');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				Types::BIGINT,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-				]
-			);
-
-			// UUID for external references.
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-
-			// External reference identifier.
-			$table->addColumn(
-				'reference',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Semantic version.
-			$table->addColumn(
-				'version',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-					'default' => '0.0.1',
-				]
-			);
-
-			// Human-readable name.
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-
-			// Description of the mapping.
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON mapping configuration (Twig templates).
-			$table->addColumn(
-				'mapping',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON array of keys to unset from output.
-			$table->addColumn(
-				'unset',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON object of type casting rules.
-			$table->addColumn(
-				'cast',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Pass-through mode flag.
-			$table->addColumn(
-				'pass_through',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-				]
-			);
-
-			// JSON array of configuration IDs.
-			$table->addColumn(
-				'configurations',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// URL-friendly slug.
-			$table->addColumn(
-				'slug',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Organisation UUID for multi-tenancy.
-			$table->addColumn(
-				'organisation',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Timestamps.
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'default' => 'CURRENT_TIMESTAMP',
-				]
-			);
-
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'default' => 'CURRENT_TIMESTAMP',
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes for common queries.
-			$table->addIndex(['uuid'], 'openreg_mappings_uuid_idx');
-			$table->addIndex(['name'], 'openreg_mappings_name_idx');
-			$table->addIndex(['slug'], 'openreg_mappings_slug_idx');
-			$table->addIndex(['organisation'], 'openreg_mappings_org_idx');
+			$table = (new MigrationData())->read(file: self::TABLE_FILE);
+			$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+			$blueprint->createIn(schema: $schema, tableName: 'openregister_mappings');
 
 			$output->info(message: '   ✓ Table openregister_mappings created successfully');
 		}//end if

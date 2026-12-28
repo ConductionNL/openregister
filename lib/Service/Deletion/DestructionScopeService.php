@@ -92,20 +92,7 @@ class DestructionScopeService {
 	 */
 	public function preview(ObjectEntity $object, ?Schema $schema): array {
 		$declared = $this->reader->declaredOn(schema: $schema);
-		$counts = [];
-		$unavailable = [];
-		$total = 0;
-
-		foreach ($declared['scope'] as $member) {
-			if ($this->isAvailable(member: $member) === false) {
-				$unavailable[] = $member;
-				continue;
-			}
-
-			$count = $this->countMember(member: $member, object: $object);
-			$counts[$member] = $count;
-			$total += $count;
-		}
+		[$counts, $unavailable, $total] = $this->countScope(scope: $declared['scope'], object: $object);
 
 		return [
 			'scope' => $declared['scope'],
@@ -116,6 +103,31 @@ class DestructionScopeService {
 			'destroyable' => ($declared['unknown'] === [] && $unavailable === []),
 		];
 	}//end preview()
+
+	/**
+	 * Count each available member of the scope; a member whose source is not available is listed, not counted.
+	 *
+	 * @param array<int, string> $scope  The declared scope members.
+	 * @param ObjectEntity       $object The object about to be destroyed.
+	 *
+	 * @return array{0: array<string, int>, 1: array<int, string>, 2: int} The counts per member, the unavailable members and the total.
+	 */
+	private function countScope(array $scope, ObjectEntity $object): array {
+		$counts      = [];
+		$unavailable = [];
+		$total       = 0;
+		foreach ($scope as $member) {
+			if ($this->isAvailable(member: $member) === false) {
+				$unavailable[] = $member;
+				continue;
+			}
+
+			$counts[$member] = $this->countMember(member: $member, object: $object);
+			$total          += $counts[$member];
+		}
+
+		return [$counts, $unavailable, $total];
+	}//end countScope()
 
 	/**
 	 * Destroy everything the schema declares, and report what went.
@@ -316,14 +328,8 @@ class DestructionScopeService {
 		$expected = $member->expected;
 
 		return match ($member->name) {
-			DestructionScope::VERSIONS => $this->auditTrailMapper->tombstoneObjectTrail(
-				objectUuid: $uuid,
-				scope: new ActionScope(onlyActions: DestructionScope::VERSION_ACTIONS, excludeActions: DestructionScope::EVIDENCE_ACTIONS)
-			),
-			DestructionScope::AUDIT_CONTENT => $this->auditTrailMapper->tombstoneObjectTrail(
-				objectUuid: $uuid,
-				scope: new ActionScope(onlyActions: null, excludeActions: DestructionScope::EVIDENCE_ACTIONS)
-			),
+			DestructionScope::VERSIONS => $this->tombstoneTrail(uuid: $uuid, onlyActions: DestructionScope::VERSION_ACTIONS),
+			DestructionScope::AUDIT_CONTENT => $this->tombstoneTrail(uuid: $uuid, onlyActions: null),
 			DestructionScope::NOTES => $this->destroyNotes(uuid: $uuid, expected: $expected),
 			DestructionScope::FILES => $this->destroyFiles(object: $object, expected: $expected),
 			DestructionScope::TASKS => $this->destroyTasks(uuid: $uuid),
@@ -331,6 +337,21 @@ class DestructionScopeService {
 			default => 0,
 		};
 	}//end destroyMember()
+
+	/**
+	 * Tombstone the object's audit trail, always keeping the evidence entries.
+	 *
+	 * @param string             $uuid        The object.
+	 * @param array<string>|null $onlyActions The actions to tombstone, or null for every action but the evidence.
+	 *
+	 * @return int The number of entries tombstoned.
+	 */
+	private function tombstoneTrail(string $uuid, ?array $onlyActions): int {
+		return $this->auditTrailMapper->tombstoneObjectTrail(
+			objectUuid: $uuid,
+			scope: new ActionScope(onlyActions: $onlyActions, excludeActions: DestructionScope::EVIDENCE_ACTIONS)
+		);
+	}//end tombstoneTrail()
 
 	/**
 	 * Delete every note on the object.

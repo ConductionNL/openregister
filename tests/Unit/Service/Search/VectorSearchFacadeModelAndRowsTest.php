@@ -89,13 +89,9 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testJunkMetadataBecomesEmpty(): void {
-		$hit    = ['entity_id' => 4, 'entity_type' => 'object', 'chunk_text' => 'tekst', 'similarity' => 0.75, 'metadata' => 'junk'];
-		$filter = $this->createMock(VectorResultFilter::class);
-		$filter->method('inViews')->willReturnArgument(0);
-		$filter->method('readable')->willReturnArgument(0);
+		$hit = ['entity_id' => 4, 'entity_type' => 'object', 'chunk_text' => 'tekst', 'similarity' => 0.75, 'metadata' => 'junk'];
 
-		$rows = (new \ReflectionMethod(VectorSearchFacade::class, 'rows'))
-			->invoke($this->facade($this->createMock(AppSettingsInterface::class), $filter), [$hit], [], 10, 'similarity');
+		$rows = (new \ReflectionMethod(VectorSearchFacade::class, 'rows'))->invoke(null, [$hit], 'similarity');
 
 		$this->assertSame(
 			[['entity_id' => 4, 'entity_type' => 'object', 'chunk_text' => 'tekst', 'similarity' => 0.75, 'metadata' => []]],

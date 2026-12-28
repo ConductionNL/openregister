@@ -47,7 +47,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -55,6 +54,11 @@ use OCP\Migration\SimpleMigrationStep;
  * Create the openregister_notification_queue table.
  */
 class Version1Date20260712120000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_notification_queue table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/notification-queue-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -76,22 +80,9 @@ class Version1Date20260712120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_notification_queue');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('rule_key', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('recipient', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('reason', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => '']);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('payload', Types::TEXT, ['notnull' => true]);
-		$table->addColumn('due_at_hint', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('created_at', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['recipient', 'reason'], 'idx_notifqueue_recip_reason');
-		$table->addIndex(['due_at_hint'], 'idx_notifqueue_due_hint');
-		$table->addIndex(['rule_key', 'recipient'], 'idx_notifqueue_rule_recip');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_notification_queue');
 
 		$output->info('Created openregister_notification_queue table');
 

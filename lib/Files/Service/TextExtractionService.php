@@ -41,6 +41,7 @@ use OCA\OpenRegister\Files\Db\MailHeader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Files\Service\TextExtraction\ObjectHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders;
@@ -199,14 +200,14 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$ncFile = $this->requireNcFile(fileId: $fileId);
 		$stamp  = new SourceStamp(sourceType: 'file', sourceId: $fileId, timestamp: (int)($ncFile['mtime'] ?? time()));
+		$source = new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant');
 		if ($this->isFileUpToDate(stamp: $stamp, forceReExtract: $options->forceReExtract) === true
-			|| $this->skippedAboveCeiling(fileId: $fileId, ncFile: $ncFile) === true
+			|| $this->skippedAboveCeiling(source: $source) === true
 		) {
 			return;
 		}
 
-		$source = new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant');
-		$this->indexOpenedFile(source: $source, sourceTimestamp: $stamp->timestamp, options: $options);
+		$this->indexOpenedFile(file: new OpenedFile(source: $source, timestamp: $stamp->timestamp), options: $options);
 	}//end extractFile()
 
 	/**
@@ -215,21 +216,20 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * An archive is indexed member by member (REQ-AMS-002), or reported when its
 	 * type is not opened (REQ-AMS-003).
 	 *
-	 * @param ExtractionSource      $source          The file and its row.
-	 * @param int                   $sourceTimestamp The file's mtime.
-	 * @param FileExtractionOptions $options         Which entity types to detect and the policy context.
+	 * @param OpenedFile            $file    The file, its row and its mtime.
+	 * @param FileExtractionOptions $options Which entity types to detect and the policy context.
 	 *
 	 * @return void
 	 */
-	private function indexOpenedFile(ExtractionSource $source, int $sourceTimestamp, FileExtractionOptions $options): void {
-		if ($this->readers->archives?->handles(mimeType: (string)($source->sourceMeta['mimetype'] ?? '')) === true) {
-			$this->indexArchive(source: $source, sourceTimestamp: $sourceTimestamp, options: $options);
+	private function indexOpenedFile(OpenedFile $file, FileExtractionOptions $options): void {
+		if ($this->readers->archives?->handles(mimeType: (string)($file->source->sourceMeta['mimetype'] ?? '')) === true) {
+			$this->indexArchive(file: $file, options: $options);
 			return;
 		}
 
 		// Extract and sanitize the source text payload (includes language metadata).
 		$this->indexFilePayload(
-			text: new SourceText(payload: $this->extractSourceText(source: $source), sourceTimestamp: $sourceTimestamp),
+			text: $file->text(payload: $this->extractSourceText(source: $file->source)),
 			options: $options
 		);
 	}//end indexOpenedFile()
@@ -258,18 +258,17 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * A file above the ceiling is never opened: it keeps its metadata chunk,
 	 * so it stays findable by name, and says why it holds no text.
 	 *
-	 * @param int                  $fileId The Nextcloud file ID.
-	 * @param array<string, mixed> $ncFile The file row.
+	 * @param ExtractionSource $source The file and its row.
 	 *
 	 * @return bool True when the file was skipped.
 	 */
-	private function skippedAboveCeiling(int $fileId, array $ncFile): bool {
+	private function skippedAboveCeiling(ExtractionSource $source): bool {
 		$ceiling = $this->extractionCeiling();
-		if ($ceiling->admits(size: ($ncFile['size'] ?? null)) === true) {
+		if ($ceiling->admits(size: ($source->sourceMeta['size'] ?? null)) === true) {
 			return false;
 		}
 
-		$this->persistSkippedFile(fileId: $fileId, ncFile: $ncFile, ceiling: $ceiling);
+		$this->persistSkippedFile(source: $source, ceiling: $ceiling);
 		return true;
 	}//end skippedAboveCeiling()
 
@@ -320,15 +319,16 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * Store only the metadata chunk of a file above the ceiling, with the status and the ceiling that applied.
 	 *
-	 * @param int                  $fileId  The Nextcloud file id.
-	 * @param array<string, mixed> $ncFile  The file row.
-	 * @param ExtractionCeiling    $ceiling The ceiling that kept it closed.
+	 * @param ExtractionSource  $source  The file: its Nextcloud id and its row.
+	 * @param ExtractionCeiling $ceiling The ceiling that kept it closed.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
-	private function persistSkippedFile(int $fileId, array $ncFile, ExtractionCeiling $ceiling): void {
+	private function persistSkippedFile(ExtractionSource $source, ExtractionCeiling $ceiling): void {
+		$fileId = $source->sourceId;
+		$ncFile = $source->sourceMeta;
 		$payload = ['source_type' => 'file', 'source_id' => $fileId] + $this->skippedFileFields(ncFile: $ncFile, ceiling: $ceiling);
 		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: (int)($ncFile['mtime'] ?? time())), chunks: []);
 
@@ -421,9 +421,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * stored under the archive file with `positionReference.member` set to the
 	 * member path, and the archive report kept on the metadata chunk.
 	 *
-	 * @param ExtractionSource      $source          The archive file.
-	 * @param int                   $sourceTimestamp The file's mtime.
-	 * @param FileExtractionOptions $options         The entity types to detect and the redaction policy context.
+	 * @param OpenedFile            $file    The archive file, its row and its mtime.
+	 * @param FileExtractionOptions $options The entity types to detect and the redaction policy context.
 	 *
 	 * @return void
 	 *
@@ -431,12 +430,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, FileExtractionOptions $options): void {
+	private function indexArchive(OpenedFile $file, FileExtractionOptions $options): void {
+		$source     = $file->source;
 		$extraction = $this->archiveExtraction(source: $source);
 		[$chunks, $texts] = $this->archiveMemberChunks(source: $source, extraction: $extraction);
 
 		$payload = [...$this->archivePayload(source: $source, text: implode("\n\n", $texts)), 'archive' => $extraction->report()];
-		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp), chunks: $chunks);
+		$this->persistChunksForSource(text: $file->text(payload: $payload), chunks: $chunks);
 		$this->sources->storage->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
 
 		$this->analysis->logger->debug(
@@ -1396,7 +1396,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->sources->storage->db->beginTransaction();
 
 		try {
-			$this->replaceChunksOf(source: $source, text: $text, chunks: $chunks);
+			$this->replaceChunksOf(text: $text, chunks: $chunks);
 			$this->sources->storage->db->commit();
 		} catch (Throwable $throwable) {
 			$this->sources->storage->db->rollBack();
@@ -1413,13 +1413,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * follow the replacements (ChunkRelationCarryOver), so a re-extract neither
 	 * strands them nor adds a second set.
 	 *
-	 * @param ChunkSource                    $source The source.
-	 * @param SourceText                     $text   The source's text payload, for the metadata chunk.
+	 * @param SourceText                     $text   The source's text payload, for the metadata chunk; names the source.
 	 * @param array<int,array<string,mixed>> $chunks Chunk payloads.
 	 *
 	 * @return void
 	 */
-	private function replaceChunksOf(ChunkSource $source, SourceText $text, array $chunks): void {
+	private function replaceChunksOf(SourceText $text, array $chunks): void {
+		$source   = $text->chunkSource();
 		$previous = $this->takeChunksOf(source: $source);
 
 		$current   = $this->insertChunks(source: $source, chunks: $chunks);

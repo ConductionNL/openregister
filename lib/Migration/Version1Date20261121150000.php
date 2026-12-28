@@ -87,40 +87,24 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 			$this->statement(output: $output, sql: self::chunksIndexSql(config: $config, prefix: $prefix));
 		}
 
-		foreach ($this->magicIndexSql(config: $config, prefix: $prefix) as $sql) {
+		foreach ($this->magicTables(prefix: $prefix) as $tableName) {
+			$sql = TextSearchSql::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName);
 			$this->statement(output: $output, sql: $sql);
 		}
 	}//end afterTargetedSchemaChange()
 
 	/**
-	 * The stemmed text search index on the chunks table.
+	 * The stemmed full-text index on the chunks table for one text-search configuration.
 	 *
-	 * @param string $config The text search configuration.
-	 * @param string $prefix The table prefix.
+	 * @param string $config The text-search configuration.
+	 * @param string $prefix The instance's table prefix.
 	 *
-	 * @return string The statement.
+	 * @return string The CREATE INDEX statement.
 	 */
 	private static function chunksIndexSql(string $config, string $prefix): string {
 		return 'CREATE INDEX IF NOT EXISTS idx_or_chunks_text_search_'.$config.'_gin ON '.$prefix.'openregister_chunks'
 			." USING gin (to_tsvector('".$config."', text_content))";
 	}//end chunksIndexSql()
-
-	/**
-	 * The stemmed metadata index of every magic table.
-	 *
-	 * @param string $config The text search configuration.
-	 * @param string $prefix The table prefix.
-	 *
-	 * @return list<string> The statements, one per magic table.
-	 */
-	private function magicIndexSql(string $config, string $prefix): array {
-		$statements = [];
-		foreach ($this->magicTables(prefix: $prefix) as $tableName) {
-			$statements[] = TextSearchSql::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName);
-		}
-
-		return $statements;
-	}//end magicIndexSql()
 
 	/**
 	 * The magic tables that exist, without the prefix.
@@ -132,17 +116,15 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 	private function magicTables(string $prefix): array {
 		$pattern = str_replace('_', '\\_', $prefix.MagicMapperInterface::TABLE_PREFIX).'%';
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT tablename FROM pg_catalog.pg_tables WHERE tablename LIKE :pattern ORDER BY tablename',
-				['pattern' => $pattern]
-			);
+			$sql    = 'SELECT tablename FROM pg_catalog.pg_tables WHERE tablename LIKE :pattern ORDER BY tablename';
+			$result = $this->connection->executeQuery($sql, ['pattern' => $pattern]);
 			$names  = $result->fetchAll(\PDO::FETCH_COLUMN);
 			$result->closeCursor();
 		} catch (Exception $e) {
 			return [];
 		}
 
-		return array_map(static fn (mixed $name): string => substr((string) $name, strlen($prefix)), $names);
+		return array_map(static fn ($name): string => substr((string) $name, strlen($prefix)), $names);
 	}//end magicTables()
 
 	/**

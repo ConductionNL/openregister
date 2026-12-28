@@ -112,7 +112,16 @@ class GitHubIssueReaderCreatorTest extends TestCase {
 			['number' => 8, 'title' => 'A PR', 'pull_request' => []],
 			'junk',
 		];
-		$reader   = new GitHubIssueReader(client: $this->client(body: $raw, requests: $requests), appConfig: $this->appConfig(token: ''));
+		$client   = $this->client(body: $raw, requests: $requests);
+		$reader   = new GitHubIssueReader(
+			client: $client,
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $this->appConfig(token: ''),
+				config: $this->createMock(IConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
+		);
 
 		$result = $reader->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r'));
 

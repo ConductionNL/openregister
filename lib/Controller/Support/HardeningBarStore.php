@@ -28,7 +28,7 @@ use OCP\IUserManager;
 /**
  * The principal bars and the accounts they name.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HardeningBarStore {
 	/**
@@ -37,7 +37,7 @@ final class HardeningBarStore {
 	 * @param PrincipalBars $bars  The bars.
 	 * @param IUserManager  $users Checks the account exists.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function __construct(
 		public readonly PrincipalBars $bars,
