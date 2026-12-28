@@ -1349,3 +1349,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T05:20:11Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:25:41Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:35:37Z bb-4 end ConductionNL/pipelinq#6322 slice PR #6371 opened; reviewed buildiq#2767 dossiq#10787 stackiq#3438 pipelinq#6361 openregister#19873 dossiq#10170; portaliq#5269 progress
+- 2026-12-28T05:35:37Z bb-4 run-end 40m reason:other: budget of the run used, story 6322 continues next run stories:ConductionNL/pipelinq#6322,ConductionNL/portaliq#5269
