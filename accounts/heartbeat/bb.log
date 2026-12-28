@@ -1213,3 +1213,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T07:51:54Z bb-6 end ConductionNL/pipelinq#6322 receivers, support classes, services, TicketUploads and notices moved out of the in-app Portal naming (PR #6371, claim kept)
 - 2026-12-28T07:51:54Z bb-6 end ConductionNL/openregister#18549 rbac-zaaktype scenarios match the permission check (PR #20127)
 - 2026-12-28T07:51:54Z bb-6 run-end 34m reason:other: ladder worked to the end, review queue empty, remaining pipelinq#6322 items wait on sibling slices #6320/#6321, no stack for the Newman story stories:ConductionNL/pipelinq#6322,ConductionNL/openregister#18549,ConductionNL/openregister#17839
+2026-12-28T07:54:09Z bb-1 end ConductionNL/shillinq#4699 cancel route built and pushed, story continues
+- 2026-12-28T07:54:09Z bb-1 run-end 20m reason:other: stopped early, session got repeated stall prompts; story kept claimed with progress comment stories:ConductionNL/shillinq#4699
