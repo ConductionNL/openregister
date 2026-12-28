@@ -31,3 +31,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T07:06:41Z dd-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
 2026-12-28T07:28:01Z dd-3 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:05:13Z dd-3 end ConductionNL/openregister#16983 ScheduledReminders coupling slice in PR #20125; NoteService slice in progress on feature/16983/or-phpmd-coupling-note-service-dd3 (head 8300a911, NoteMetadata/NoteCommentView/NotePoster split out with tests); reviews: approved #20132 #20135 #20146 #20147 #20148 #20149
+- 2026-12-28T08:05:13Z dd-3 run-end 39m reason:other: review queue empty, next NoteService step needs a signature change that would not fit in the minutes left stories:ConductionNL/openregister#16983
