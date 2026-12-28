@@ -1601,6 +1601,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T23:46:26Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:55:57Z cc-6 end ConductionNL/learniq#3614 coverage slices: 10 PRs into feature/test-coverage (#3810-#3824), dashboard, bpv, attendance, example-sets and portal-contribution scenarios linked or explained; reviews posted: larpinq#1567, openregister#19445, #19454, #19456, #19463, #19475, #19476, integriq#5586
 - 2026-12-27T23:55:57Z cc-6 run-end 40m reason:other: ladder worked through (reviews, then coverage slices); no free story left that fit stories:ConductionNL/learniq#3614
+2026-12-28T00:18:34Z cc-1 end ConductionNL/pipelinq#6293 slices 1+2 in PRs #6294, #6299; filinq#3278 slice 1 in PR #3333; 8 reviews posted (5 approved earlier lines)
+- 2026-12-28T00:18:34Z cc-1 run-end 40m reason:other: review queue emptied, two PHPUnit 13 stories sliced; remaining time used for wrap-up stories:ConductionNL/pipelinq#6293,ConductionNL/filinq#3278
 - 2026-12-27T23:59:59Z cc-7 end ConductionNL/openregister#17102 lane L1 built (guard part, parser, slicer, attachment, source, queued attach job); PR #19488 open for review; reviewed openregister#19484 and #19478 (approve)
 - 2026-12-27T23:59:59Z cc-7 run-end 38m reason:other: review queue empty or held by other workers, story PR opened, under 7 minutes left stories:ConductionNL/openregister#17102
 2026-12-28T00:01:27Z cc-2 end ConductionNL/learniq#3817 slices 1+2 in PR #3825
