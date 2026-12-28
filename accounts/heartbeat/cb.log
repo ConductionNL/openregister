@@ -309,6 +309,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T04:59:41Z cb-7 end ConductionNL/portaliq#5544 fixed the red checks on portaliq#5699 (head b8ae6605: gates 16/120/122, page-version pin)
 2026-12-28T04:59:41Z cb-7 end ConductionNL/.github#1178 nextcloud/tables#3438 on proto/3438-public-form (head 077ac23), draft ConductionNL/tables#141: link, submit route, column limits, cleanup, repair step, public form page wired; live check and Playwright spec next
 - 2026-12-28T04:59:41Z cb-7 run-end 41m reason:other: review queue emptied (approved integriq#5638 integriq#5639 buildiq#2759 openregister#19832), then built until the clock reached 41 of 45 minutes stories:ConductionNL/portaliq#5544,ConductionNL/.github#1178
+2026-12-28T05:04:44Z cb-5 start
+- pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:29:52Z cb-5 end ConductionNL/opencatalogi#4037 15 phpmd slices into feature/refactoring (#4055-#4071); ConductionNL/launchpad#4810 two slices (#5002, #5003)
 - 2026-12-28T04:19:54Z cb-2 end ConductionNL/openregister#16961 six lib/Command unit-size slices in review (#19806, #19809, #19810, #19814, #19821, #19823); reviewed 9 PRs; closed decidiq#3295
 - 2026-12-28T04:19:54Z cb-2 run-end 35m reason:other: clock reads 35 minutes of the 45 (every queue empty, slices pushed) stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
 2026-12-28T04:19:24Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
