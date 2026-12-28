@@ -1485,3 +1485,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T04:19:09Z cx-3 end ConductionNL/openregister#17037 seven slice PRs #19781 #19791 #19795 #19812 #19816 #19818 #19819, sixteen classes tested
 - 2026-12-28T04:19:09Z cx-3 run-end 40m reason:other: 45-minute budget reached stories:ConductionNL/openregister#19773,ConductionNL/openregister#19790,ConductionNL/openregister#16961,ConductionNL/openregister#17037
 2026-12-28T04:25:58Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:27:28Z cx-4 end ConductionNL/openregister#19399 two slices opened (#19828 annotation vocabulary, #19829 content scan rules); reviewed #19777, #19826
+- 2026-12-28T04:27:28Z cx-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#19399,ConductionNL/openregister#19777,ConductionNL/openregister#19826
