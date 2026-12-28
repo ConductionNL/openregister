@@ -47,6 +47,13 @@ final class SchemaPropertyInheritance {
 	private const VALIDATION_FIELDS_FILE = __DIR__ . '/schema-property-validation-fields.json';
 
 	/**
+	 * The constraints a child may not change and the bounds it may not relax.
+	 *
+	 * @var SchemaPropertyConstraintRules
+	 */
+	private readonly SchemaPropertyConstraintRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $schemaId The child schema, for violation messages.
@@ -58,6 +65,7 @@ final class SchemaPropertyInheritance {
 		private readonly string $schemaId,
 		private readonly string $path = '',
 	) {
+		$this->rules = new SchemaPropertyConstraintRules();
 	}//end __construct()
 
 	/**
@@ -277,8 +285,8 @@ final class SchemaPropertyInheritance {
 		match (true) {
 			$constraint === 'type' => $this->assertTypeNotWidened(pair: $pair),
 			$constraint === 'enum' => $this->assertEnumNotWidened(pair: $pair),
-			isset(self::constraintRules()['fixedValueMessages'][$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
-			isset(self::constraintRules()['boundRelaxations'][$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
+			isset($this->rules->read()['fixedValueMessages'][$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
+			isset($this->rules->read()['boundRelaxations'][$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
 			default => null,
 		};
 	}//end assertNotRelaxed()
@@ -362,7 +370,7 @@ final class SchemaPropertyInheritance {
 	private function assertFixedValueKept(string $constraint, array $pair): void {
 		[$parentValue, $childValue] = $pair;
 		if ($parentValue !== null && $parentValue !== $childValue) {
-			$this->refuse(format: self::constraintRules()['fixedValueMessages'][$constraint], args: [$parentValue, $childValue]);
+			$this->refuse(format: $this->rules->read()['fixedValueMessages'][$constraint], args: [$parentValue, $childValue]);
 		}
 	}//end assertFixedValueKept()
 
@@ -382,7 +390,7 @@ final class SchemaPropertyInheritance {
 			return;
 		}
 
-		[$direction, $sign] = self::constraintRules()['boundRelaxations'][$constraint];
+		[$direction, $sign] = $this->rules->read()['boundRelaxations'][$constraint];
 		if (($childValue <=> $parentValue) === $sign) {
 			$format = "Schema '%s': Property '%s' %s cannot be %s from %s to %s (relaxes constraint)";
 			$this->refuse(format: $format, args: [$constraint, $direction, $parentValue, $childValue]);
@@ -420,24 +428,4 @@ final class SchemaPropertyInheritance {
 	private function refuse(string $format, array $args = []): never {
 		throw new Exception(sprintf($format, $this->schemaId, $this->path, ...$args));
 	}//end refuse()
-
-	/**
-	 * The constraint rules, read once per process from schema-property-constraint-rules.json beside this class.
-	 *
-	 * `fixedValueMessages` are the constraints a child may not change once the parent sets
-	 * them, with their violation message; `boundRelaxations` are the numeric bounds, with the
-	 * direction in which a child would relax them and its comparison sign.
-	 *
-	 * @return array{fixedValueMessages: array<string, string>, boundRelaxations: array<string, array{0: string, 1: int}>} The rules.
-	 *
-	 * @spec exclude Internal helper of SchemaMapper schema extension, pinned by SchemaPropertyInheritanceGoldenTest.
-	 */
-	private static function constraintRules(): array {
-		static $rules = null;
-		if ($rules === null) {
-			$rules = json_decode((string) file_get_contents(__DIR__ . '/schema-property-constraint-rules.json'), true, 4, JSON_THROW_ON_ERROR);
-		}
-
-		return $rules;
-	}//end constraintRules()
 }//end class

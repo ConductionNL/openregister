@@ -1055,6 +1055,7 @@ Db/SchemaListAnswerCacheInterface.php,0,Db,Service,Service/Db/SchemaListAnswerCa
 Db/SchemaPreloadInterface.php,0,Db,Service,Service/Db/SchemaPreloadInterface.php,0,,Kernel
 Db/SchemaRelationsInterface.php,0,Db,Service,Service/Db/SchemaRelationsInterface.php,0,,Kernel
 Db/SchemaSlugMapsInterface.php,0,Db,Service,Service/Db/SchemaSlugMapsInterface.php,0,,Kernel
+Db/SchemaPropertyConstraintRules.php,15,Db,Db,Db/SchemaPropertyConstraintRules.php,0,,Core
 Db/SchemaPropertyInheritance.php,243,Db,Db,Db/SchemaPropertyInheritance.php,0,,Core
 Db/SchemaRun.php,82,Db,Service,Service/Db/SchemaRun.php,0,,Core
 Db/SchemaRunEntry.php,44,Db,Service,Service/Db/SchemaRunEntry.php,0,,Core

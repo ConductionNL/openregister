@@ -12,24 +12,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\SchemaPropertyInheritance;
+use OCA\OpenRegister\Db\SchemaPropertyConstraintRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
- * The constraint rules SchemaPropertyInheritance reads from
+ * The constraint rules SchemaPropertyInheritance applies, from
  * schema-property-constraint-rules.json: every fixed-value constraint has a
  * four-placeholder message, and every bound relaxes in the direction its name says.
  */
-#[CoversClass(SchemaPropertyInheritance::class)]
+#[CoversClass(SchemaPropertyConstraintRules::class)]
 class SchemaPropertyConstraintRulesFileTest extends TestCase {
 
 	/**
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function rules(): array {
-		return (new ReflectionMethod(SchemaPropertyInheritance::class, 'constraintRules'))->invoke(null);
+		return (new SchemaPropertyConstraintRules())->read();
 	}
 
 	public function testEveryFixedValueConstraintHasAFourPlaceholderMessage(): void {
