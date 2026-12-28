@@ -171,3 +171,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T00:59:12Z cb-7 run-end 38m reason:other: remaining queue PRs claimed by siblings or too large for the time left stories:ConductionNL/humaniq#1907,ConductionNL/humaniq#1910,ConductionNL/shillinq#4611,ConductionNL/keepiq#2713,ConductionNL/integriq#5582,ConductionNL/larpinq#1576,ConductionNL/dossiq#10723
 2026-12-28T01:05:40Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:10:02Z cb-3 end reviews approved: opencatalogi#4036, opencatalogi#4031, dossiq#10705, dossiq#10700, stackiq#3410, humaniq#1904; design-system#1608 returned unreviewed
+- 2026-12-28T01:10:02Z cb-3 run-end 19m reason:other: review post on design-system#1608 refused by the auto-mode classifier, queue otherwise empty for my claims stories:none
