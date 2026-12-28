@@ -608,3 +608,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T18:49:47Z cb-1 run-end 22m reason:other: one story done, run stopped early by me; own/priority PRs held by siblings, review queue only held same-account PRs stories:ConductionNL/pipelinq#6310
 2026-12-28T18:52:34Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:59:02Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:08:18Z cb-4 run-end 25m reason:other: slow tools (review-queue and gh calls timed out repeatedly), priority PRs only waiting on running CI, review queue empty for this worker, no story built stories:none
