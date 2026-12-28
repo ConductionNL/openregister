@@ -105,6 +105,22 @@ class GeoFenceDeclarationTest extends TestCase {
 		]);
 	}
 
+	public function testARingKeyedByNameIsRefusedAsNotClosed(): void {
+		$keyed = $this->centreSquare();
+		$keyed['coordinates'][0] = array_combine(['a', 'b', 'c', 'd', 'e'], $keyed['coordinates'][0]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Geo-fence "low-emission-zone-centre" has a ring that is not closed.');
+		$this->declaration->fromConfiguration([
+			'geoFences' => [[
+				'name' => 'low-emission-zone-centre',
+				'property' => 'location',
+				'polygon' => $keyed,
+				'events' => ['create'],
+			]],
+		]);
+	}
+
 	public function testAPolygonOfAHundredSquareMetresOrLessIsRefusedNamingTheGeoFence(): void {
 		// About 3.4 by 5.6 metres: roughly 19 m².
 		$tiny = [

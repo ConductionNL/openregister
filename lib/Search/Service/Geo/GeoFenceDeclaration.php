@@ -230,14 +230,14 @@ final class GeoFenceDeclaration {
 	}//end polygon()
 
 	/**
-	 * Whether a ring has at least four numeric positions and ends where it starts.
+	 * Whether a ring is a list of at least four numeric positions that ends where it starts.
 	 *
 	 * @param mixed $ring The raw ring.
 	 *
 	 * @return bool
 	 */
 	private function isClosedRing(mixed $ring): bool {
-		if (is_array($ring) === false || count($ring) < 4) {
+		if (is_array($ring) === false || array_is_list($ring) === false || count($ring) < 4) {
 			return false;
 		}
 
