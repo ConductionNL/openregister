@@ -1663,3 +1663,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T02:39:25Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:53:21Z cc-6 end ConductionNL/learniq#3614 slices open as PRs #3841 #3842 #3843 #3847 #3848 #3851 #3852; 14 reviews posted (hermiq#2886, launchpad#4755, larpinq#1474 #1570-1572, humaniq#1916, integriq#5629 #5590, openregister#19236 #19232 #19714 #19722 #19724, shillinq#4853 #4855, pipelinq#6274 #6281 #6335); opened learniq#3849 (draft)
 - 2026-12-28T02:53:21Z cc-6 run-end 39m (this line replaces the two earlier run-end lines of this run, whose minutes were wrong) reason:other: queue claimed by other workers and the next slices need a browser; stories:ConductionNL/learniq#3614,ConductionNL/learniq#3849
+2026-12-28T03:07:54Z cc-8 end ConductionNL/learniq#3839 PR #3850 into feature/performance: the date-dependent golden test that turned the promotion red
+2026-12-28T03:07:54Z cc-8 end ConductionNL/portaliq#5264 rn-7's slice opened as PR #5703 after merging main; next slice (ledeBeside) on feature/5264/documents-lede-beside, claim kept
+2026-12-28T03:07:54Z cc-8 end ConductionNL/learniq#3614 five coverage slices: PRs #3853 #3854 #3855 #3856 #3857 #3858 into feature/test-coverage
+2026-12-28T03:07:54Z cc-8 end reviews: portaliq#5688 FIXED (confirm-step test and scenarios), opencatalogi#4041 APPROVE, opencatalogi#4042 APPROVE
+- 2026-12-28T03:07:54Z cc-8 run-end 39m reason:other: time used, review queue left only openregister#17081 (1,170 lines, too large for the minutes left) stories:ConductionNL/learniq#3839,ConductionNL/portaliq#5264,ConductionNL/learniq#3614
