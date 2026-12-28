@@ -833,3 +833,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T13:08:58Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:11:07Z cc-8 end ConductionNL/portaliq#5339 reviewed and fixed #5749 (FIXED, handed back), rendered ticket list and ticket page en/nl at 1440 and 390, all English; claim kept until #5749 merges
 - 2026-12-28T13:11:07Z cc-8 run-end 42m reason:other: render task done, story waits on #5749 merge stories:ConductionNL/portaliq#5339,ConductionNL/portaliq#5749
+- 2026-12-28T13:16:33Z cc-5 end ConductionNL/integriq#5710,ConductionNL/planninq#1895 reviewed and approved
+- 2026-12-28T13:16:33Z cc-5 run-end 12m reason:other: stopped early by choice after two reviews; review queue empty, no cleanup slice started stories:ConductionNL/integriq#5710,ConductionNL/planninq#1895
