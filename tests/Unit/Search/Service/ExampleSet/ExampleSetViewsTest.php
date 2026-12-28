@@ -132,6 +132,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetViewsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
 		parent::setUp();
