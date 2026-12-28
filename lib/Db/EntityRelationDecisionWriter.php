@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
-use OCP\IDBConnection;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -39,26 +36,47 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class EntityRelationDecisionWriter {
+
+	/**
+	 * The relation row store and the connection whose transaction spans the row and its audit entry.
+	 *
+	 * @var EntityRelationDecisionStore
+	 */
+	private readonly EntityRelationDecisionStore $store;
+
+	/**
+	 * The audit-row port and the listeners a stored change is told to.
+	 *
+	 * @var EntityRelationDecisionNotices
+	 */
+	private readonly EntityRelationDecisionNotices $notices;
+
+	/**
+	 * Applies the edit's fields to the relation; stateless, so the writer builds it.
+	 *
+	 * @var EntityRelationDecisionRules
+	 */
+	private readonly EntityRelationDecisionRules $decisionRules;
+
 	/**
 	 * Constructor.
 	 *
-	 * @param EntityRelationMapper        $mapper           Stores the relation row.
-	 * @param IDBConnection               $db               The connection whose transaction spans the row and its audit entry.
-	 * @param RetainedAuditRowInterface   $auditTrailMapper Core's audit-row port.
-	 * @param IUserSession                $userSession      Session user lookup for the audit-trail actor.
-	 * @param RecordEventsInterface       $entityEvents     Announces the decision-metadata write to listeners.
-	 * @param LoggerInterface             $logger           Structured log sink.
-	 * @param EntityRelationDecisionRules $decisionRules    Applies the edit's fields to the relation.
+	 * @param EntityRelationDecisionStore   $store       The relation row store and its connection.
+	 * @param EntityRelationDecisionNotices $notices     The audit-row port and the event recorder.
+	 * @param IUserSession                  $userSession Session user lookup for the audit-trail actor.
+	 * @param LoggerInterface               $logger      Structured log sink.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
-		private readonly EntityRelationMapper $mapper,
-		private readonly IDBConnection $db,
-		private readonly RetainedAuditRowInterface $auditTrailMapper,
+		EntityRelationDecisionStore $store,
+		EntityRelationDecisionNotices $notices,
 		private readonly IUserSession $userSession,
-		private readonly RecordEventsInterface $entityEvents,
 		private readonly LoggerInterface $logger,
-		private readonly EntityRelationDecisionRules $decisionRules,
 	) {
+		$this->store         = $store;
+		$this->notices       = $notices;
+		$this->decisionRules = new EntityRelationDecisionRules();
 	}//end __construct()
 
 	/**
@@ -102,13 +120,13 @@ final class EntityRelationDecisionWriter {
 	 * @return EntityRelation The stored relation.
 	 */
 	private function recordDecisionChange(DecisionMetadataChange $change): EntityRelation {
-		$this->db->beginTransaction();
+		$this->store->db->beginTransaction();
 		try {
-			$relation = $this->mapper->update(entity: $change->relation);
+			$relation = $this->store->mapper->update(entity: $change->relation);
 			$this->emitDecisionMetadataAuditEntry(relation: $relation, change: $change);
-			$this->db->commit();
+			$this->store->db->commit();
 		} catch (\Throwable $writeError) {
-			$this->db->rollBack();
+			$this->store->db->rollBack();
 			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
 			$this->logDecisionFailure(message: $message, change: $change, error: $writeError);
 			throw $writeError;
@@ -134,7 +152,7 @@ final class EntityRelationDecisionWriter {
 	 */
 	private function notifyDecisionUpdated(EntityRelation $relation, DecisionMetadataChange $change): void {
 		try {
-			$this->entityEvents->entityRelationDecisionUpdated(
+			$this->notices->entityEvents->entityRelationDecisionUpdated(
 				update: new RelationDecisionUpdate(relation: $relation, changedFields: $change->changedFields, actingUser: $change->actingUser)
 			);
 		} catch (\Throwable $dispatchError) {
@@ -177,7 +195,7 @@ final class EntityRelationDecisionWriter {
 	 * @return void
 	 */
 	private function emitDecisionMetadataAuditEntry(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$this->auditTrailMapper->insert(
+		$this->notices->auditTrailMapper->insert(
 			$change->auditEntry(changed: $this->decisionRules->decisionAuditChanged(relation: $relation, change: $change))
 		);
 	}//end emitDecisionMetadataAuditEntry()

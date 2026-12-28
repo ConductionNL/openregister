@@ -827,7 +827,9 @@ Db/EndpointMapper.php,78,Db,Integrations,Integrations/Db/EndpointMapper.php,0,,I
 Db/EntityChangeDetector.php,37,Db,Service,Service/Db/EntityChangeDetector.php,0,,Core
 Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Files
 Db/EntityRelationMapper.php,475,Db,Service,Service/Db/EntityRelationMapper.php,97,18,Files
+Db/EntityRelationDecisionNotices.php,,Db,,,,,Files
 Db/EntityRelationDecisionRules.php,,Db,,,,,Files
+Db/EntityRelationDecisionStore.php,,Db,,,,,Files
 Db/EntityRelationDecisionWriter.php,,Db,,,,,Files
 Db/EntityRelationRows.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
@@ -1704,6 +1706,7 @@ Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/Resp
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
 Mcp/Service/Chat/StreamYieldChannels.php,,Mcp,,,,,Platform
 Mcp/Service/Chat/ToolManagementHandler.php,194,Mcp,Mcp,Mcp/Service/Chat/ToolManagementHandler.php,1,,Integrations
+Mcp/Service/Chat/ToolParameterSchema.php,,Mcp,,,,,Integrations
 Mcp/Service/ChatService.php,241,Mcp,Mcp,Mcp/Service/ChatService.php,30,115,Integrations
 Mcp/Service/Mcp/McpAnnotationValidator.php,169,Mcp,Mcp,Mcp/Service/Mcp/McpAnnotationValidator.php,10,150,Integrations
 Mcp/Service/Mcp/McpProtocolService.php,82,Mcp,Mcp,Mcp/Service/Mcp/McpProtocolService.php,0,,Integrations
@@ -2732,6 +2735,7 @@ Service/ExportService.php,696,Service,Configuration,Configuration/Service/Export
 Service/ExternalLink/ExternalLinkAnnotationValidator.php,119,Service,Service,Service/ExternalLink/ExternalLinkAnnotationValidator.php,0,,Core
 Service/ExternalLink/ExternalLinkResolver.php,130,Service,Integrations,Integrations/Service/ExternalLink/ExternalLinkResolver.php,0,218,Core
 Service/Federation/OcmShareSender.php,,Service,,,,,Integrations
+Service/Federation/OcmTransport.php,,Service,,,,,Integrations
 Service/Federation/RemoteShareNotification.php,50,Service,Access,Access/Service/Federation/RemoteShareNotification.php,0,,Integrations
 Service/Federation/ShareGrantor.php,57,Service,Access,Access/Service/Federation/ShareGrantor.php,0,367,Core
 Service/Federation/ShareCrosses.php,,Service,,,,,Integrations
@@ -6953,6 +6957,8 @@ Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/LinkedObjectRowsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/OrganisationListInterface.php,,Kernel,,,,,Core
 Service/Sharing/DeclaredObjectLinkMint.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableCatalogQuery.php,,Db,,,,,Core
 Db/MagicMapper/StatisticsEntityCache.php,,Db,,,,,Core
@@ -7034,3 +7040,7 @@ Command/LeafOrganisationStores.php,,Command,,,,,Core
 Command/TablesSyncServices.php,,Command,,,,,Integrations
 Command/Support/OccActor.php,,Command,,,,,Configuration
 Command/Support/OccAdministrators.php,,Command,,,,,Configuration
+Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
