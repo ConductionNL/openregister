@@ -7,9 +7,9 @@
    "apps_green": 15,
    "perf_open": 7,
    "perf_done": 1076,
-   "unit_line_coverage_avg": 99.3,
-   "e2e_scenarios_covered": 49593,
-   "e2e_scenarios_total": 58368
+   "unit_line_coverage_avg": 98.2,
+   "e2e_scenarios_covered": 49597,
+   "e2e_scenarios_total": 58372
   }
  ]
 }
