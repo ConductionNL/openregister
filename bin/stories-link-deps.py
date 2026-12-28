@@ -117,6 +117,28 @@ def branch_story(ref):
     return int(m.group(1)) if m else None
 
 
+def branch_story_repos(body, own, n):
+    """Where the story a branch names may live, most likely first.
+
+    A story in .github or hydra is often built on a branch in an app repo, so `feature/1304/...` in openregister can
+    mean ConductionNL/.github#1304. A full `owner/repo#<n>` ref with that number in the PR body (Refs, Delivers)
+    names the story's repo; otherwise it is the PR's own repo.
+    """
+    out = []
+    for m in re.finditer(r"\b([\w.-]+)/([\w.-]+)#(\d+)\b", strip_code(body or "")):
+        key = f"{m.group(1)}/{m.group(2)}"
+        if int(m.group(3)) == n and key not in out:
+            out.append(key)
+    if own not in out:
+        out.append(own)
+    return out
+
+
+def is_story(it):
+    """An issue (not a pull request) labelled `story`."""
+    return it is not None and "pull_request" not in it and any(l.get("name") == "story" for l in it.get("labels") or [])
+
+
 def gh(*args, data=None):
     cmd = ["gh", "api", *args] + (["--input", "-"] if data is not None else [])
     r = subprocess.run(cmd, input=json.dumps(data) if data is not None else None, capture_output=True, text=True)
@@ -178,9 +200,9 @@ def blocker_issues(repo, num, report):
         if not closes:
             # No `Closes` line: the branch name `feature/<story>/<change>` still says which story the PR implements.
             n = branch_story(issue_pr_head(repo, num))
-            story = issue(repo, n) if n else None
-            if story is not None and not story.get("pull_request"):
-                return [(repo, n)]
+            for story_repo in branch_story_repos(it.get("body") or "", repo, n) if n else []:
+                if is_story(issue(story_repo, n)):
+                    return [(story_repo, n)]
             report.append(f"{name(repo, num)}: waits on a PR without an issue (it closes no issue and its branch names no story)")
         return [(r, n) for r, n in closes]
     return [(repo, num)]
