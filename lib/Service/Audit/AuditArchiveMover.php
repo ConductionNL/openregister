@@ -29,8 +29,8 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use DateInterval;
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\AuditArchiveAge;
 use OCP\IAppConfig;
-use Throwable;
 
 /**
  * Decides which audit rows are old enough to archive and moves them batch by batch.
@@ -69,16 +69,13 @@ class AuditArchiveMover {
 	 * @return DateInterval|null
 	 */
 	public function archiveAfter(): ?DateInterval {
-		$period = $this->appConfig->getValueString('openregister', self::CONFIG_KEY, '');
+		$period = trim($this->appConfig->getValueString('openregister', self::CONFIG_KEY, ''));
 		if ($period === '') {
 			return null;
 		}
 
-		try {
-			return new DateInterval($period);
-		} catch (Throwable) {
-			return null;
-		}
+		// The same check as a settings save, so a zero-length age set past it (P0D) is off too.
+		return AuditArchiveAge::interval(period: $period);
 	}//end archiveAfter()
 
 	/**

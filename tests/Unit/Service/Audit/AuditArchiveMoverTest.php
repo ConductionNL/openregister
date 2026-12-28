@@ -57,6 +57,21 @@ final class AuditArchiveMoverTest extends TestCase {
 	}//end testAnUnreadableSettingCountsAsOff()
 
 	/**
+	 * A zero-length age, which a settings save refuses, also counts as off when set another way.
+	 *
+	 * @return void
+	 */
+	public function testAZeroLengthSettingCountsAsOff(): void {
+		$store = $this->createMock(AuditArchiveStore::class);
+		$store->expects($this->never())->method('move');
+
+		$mover = $this->mover(store: $store, setting: 'P0D');
+
+		$this->assertNull(actual: $mover->archiveAfter());
+		$this->assertSame(expected: 0, actual: $mover->run(now: new \DateTimeImmutable('2026-12-28')));
+	}//end testAZeroLengthSettingCountsAsOff()
+
+	/**
 	 * Archive old entries for performance: rows before the cutoff and below the newest id move, batch by batch.
 	 *
 	 * @return void
