@@ -77,15 +77,30 @@ final class NoteTimeline {
 		$this->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
-				note: new AddedNote(
-					noteId: (string) $comment->getId(),
-					visibility: $metadata->readVisibility(comment: $comment),
-					audienceGroups: $metadata->readAudience(comment: $comment),
-					message: $draft->message
-				),
+				note: self::addedNote(comment: $comment, draft: $draft, metadata: $metadata),
 				actorType: trim($author->type),
 				actorId: trim($author->id)
 			)
 		);
 	}//end announceAdded()
+
+	/**
+	 * The stored note as the added-note event carries it: its id, visibility, audience and text.
+	 *
+	 * @param IComment     $comment  The stored comment.
+	 * @param NoteDraft    $draft    The draft it was stored from, for the text as written.
+	 * @param NoteMetadata $metadata Reads the visibility and audience stored on the comment.
+	 *
+	 * @return AddedNote The note for the event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	private static function addedNote(IComment $comment, NoteDraft $draft, NoteMetadata $metadata): AddedNote {
+		return new AddedNote(
+			noteId: (string) $comment->getId(),
+			visibility: $metadata->readVisibility(comment: $comment),
+			audienceGroups: $metadata->readAudience(comment: $comment),
+			message: $draft->message
+		);
+	}//end addedNote()
 }//end class
