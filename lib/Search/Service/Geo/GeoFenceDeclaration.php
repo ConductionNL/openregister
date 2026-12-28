@@ -117,7 +117,7 @@ final class GeoFenceDeclaration {
 	 * Read and validate one entry.
 	 *
 	 * @param mixed $entry The raw entry.
-	 * @param int   $index Its position in the list, for the message when it has no name.
+	 * @param int $index Its position in the list, for the message when it has no name.
 	 *
 	 * @return GeoFence
 	 *
@@ -159,7 +159,7 @@ final class GeoFenceDeclaration {
 	 * Read the event types of an entry.
 	 *
 	 * @param array<mixed> $entry The raw entry.
-	 * @param string       $name  The geo-fence's name.
+	 * @param string $name The geo-fence's name.
 	 *
 	 * @return list<string>
 	 *
@@ -189,7 +189,7 @@ final class GeoFenceDeclaration {
 	 * Read and validate the polygon of an entry.
 	 *
 	 * @param array<mixed> $entry The raw entry.
-	 * @param string       $name  The geo-fence's name.
+	 * @param string $name The geo-fence's name.
 	 *
 	 * @return array<string,mixed> The GeoJSON Polygon.
 	 *
@@ -212,7 +212,12 @@ final class GeoFenceDeclaration {
 			}
 
 			$ringArea = $this->ringAreaSquareMetres(ring: $ring);
-			$area += ($ringIndex === 0) ? $ringArea : -$ringArea;
+			if ($ringIndex === 0) {
+				$area += $ringArea;
+				continue;
+			}
+
+			$area -= $ringArea;
 		}
 
 		if ($area <= self::MIN_AREA_M2) {

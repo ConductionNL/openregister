@@ -36,7 +36,7 @@ class GeoFenceMatcher {
 	 * Build the matcher.
 	 *
 	 * @param GeoSpatialEvaluator $evaluator The shared spatial evaluator.
-	 * @param GeoFilterApplier    $applier   Reads the GeoJSON value of a property.
+	 * @param GeoFilterApplier $applier Reads the GeoJSON value of a property.
 	 */
 	public function __construct(
 		private readonly GeoSpatialEvaluator $evaluator,
@@ -48,8 +48,8 @@ class GeoFenceMatcher {
 	 * The geo-fences that fire the event type and contain the object's location.
 	 *
 	 * @param array<string,mixed> $objectData The object's data.
-	 * @param list<GeoFence>      $fences     The schema's geo-fences.
-	 * @param string              $eventType  The event type, for example create.
+	 * @param list<GeoFence> $fences The schema's geo-fences.
+	 * @param string $eventType The event type, for example create.
 	 *
 	 * @return list<GeoFence> Every matching geo-fence, in declaration order.
 	 */

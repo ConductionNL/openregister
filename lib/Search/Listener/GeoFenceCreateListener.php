@@ -48,10 +48,10 @@ class GeoFenceCreateListener implements IEventListener {
 	 * Build the listener.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Finds the object's schema.
-	 * @param GeoFenceDeclaration   $declaration  Reads the schema's geo-fences.
-	 * @param GeoFenceMatcher       $matcher      Finds the geo-fences the object is in.
-	 * @param IEventDispatcher      $dispatcher   Dispatches the geo-fence events.
-	 * @param LoggerInterface       $logger       Logs a schema whose declaration is invalid.
+	 * @param GeoFenceDeclaration $declaration Reads the schema's geo-fences.
+	 * @param GeoFenceMatcher $matcher Finds the geo-fences the object is in.
+	 * @param IEventDispatcher $dispatcher Dispatches the geo-fence events.
+	 * @param LoggerInterface $logger Logs a schema whose declaration is invalid.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -65,13 +65,13 @@ class GeoFenceCreateListener implements IEventListener {
 	/**
 	 * Handle an object-created event.
 	 *
-	 * @listener-placement inline cheap-bounded — one schema lookup and an in-memory
-	 * point-in-polygon test per geo-fence; it only dispatches events, and the
-	 * webhook and n8n subscribers defer their own delivery.
-	 *
 	 * @param Event $event The event.
 	 *
 	 * @return void
+	 *
+	 * @listener-placement inline cheap-bounded — one schema lookup and an in-memory
+	 * point-in-polygon test per geo-fence; it only dispatches events, and the
+	 * webhook and n8n subscribers defer their own delivery.
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -95,7 +95,7 @@ class GeoFenceCreateListener implements IEventListener {
 			return;
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		foreach ($this->matcher->matching(objectData: $data, fences: $fences, eventType: 'create') as $fence) {
 			$this->dispatcher->dispatchTyped(
 				new ObjectCreatedInGeoFenceEvent(object: $object, geoFenceName: $fence->name, boundaryId: $fence->boundaryId)

@@ -20,12 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Listener;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
-use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCP\EventDispatcher\Event;
@@ -50,7 +50,7 @@ final class SearchDeclarationChecksListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param WidgetAnnotationValidatorInterface $widgets Validates the widget annotation; it keeps no state.
-	 * @param GeoFenceDeclaration                $geoFences Reads and validates the geo-fences; it keeps no state.
+	 * @param GeoFenceDeclaration $geoFences Reads and validates the geo-fences; it keeps no state.
 	 */
 	public function __construct(
 		private readonly WidgetAnnotationValidatorInterface $widgets,

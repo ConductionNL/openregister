@@ -31,11 +31,11 @@ final class GeoFence {
 	/**
 	 * A geo-fence.
 	 *
-	 * @param string             $name       The geo-fence's name, unique on its schema.
-	 * @param string             $property   The schema's geo property the geo-fence watches.
-	 * @param array<string,mixed> $polygon   The GeoJSON Polygon geometry.
-	 * @param list<string>       $eventTypes The event types it fires: create, enter, exit.
-	 * @param string             $boundaryId The id of the boundary, the name when none is given.
+	 * @param string $name The geo-fence's name, unique on its schema.
+	 * @param string $property The schema's geo property the geo-fence watches.
+	 * @param array<string,mixed> $polygon The GeoJSON Polygon geometry.
+	 * @param list<string> $eventTypes The event types it fires: create, enter, exit.
+	 * @param string $boundaryId The id of the boundary, the name when none is given.
 	 */
 	public function __construct(
 		public readonly string $name,

@@ -37,9 +37,9 @@ class ObjectCreatedInGeoFenceEvent extends Event {
 	/**
 	 * Build the event.
 	 *
-	 * @param ObjectEntity $object       The created object.
-	 * @param string       $geoFenceName The geo-fence's name.
-	 * @param string       $boundaryId   The geo-fence's boundary id.
+	 * @param ObjectEntity $object The created object.
+	 * @param string $geoFenceName The geo-fence's name.
+	 * @param string $boundaryId The geo-fence's boundary id.
 	 */
 	public function __construct(
 		private readonly ObjectEntity $object,
