@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
-use OCA\OpenRegister\Db\FlowTimerMapper;
+use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -56,12 +56,12 @@ class LifecycleScheduleReconciler {
 	 * Constructor.
 	 *
 	 * @param FlowTimerService         $timers  The timer engine.
-	 * @param FlowTimerMapper          $store   Reads the object's open timers.
+	 * @param FlowTimerMapperInterface $store   Reads the object's open timers.
 	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the server's zone.
 	 */
 	public function __construct(
 		private readonly FlowTimerService $timers,
-		private readonly FlowTimerMapper $store,
+		private readonly FlowTimerMapperInterface $store,
 		private ?LifecycleFireMoment $moments = null,
 	) {
 	}//end __construct()

@@ -24,7 +24,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Db\FlowTimerMapper;
+use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -48,8 +48,8 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 	/** @var FlowTimerService&MockObject */
 	private FlowTimerService $timers;
 
-	/** @var FlowTimerMapper&MockObject */
-	private FlowTimerMapper $store;
+	/** @var FlowTimerMapperInterface&MockObject */
+	private FlowTimerMapperInterface $store;
 
 	private LifecycleScheduleReconciler $reconciler;
 
@@ -58,7 +58,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->timers = $this->createMock(FlowTimerService::class);
-		$this->store = $this->createMock(FlowTimerMapper::class);
+		$this->store = $this->createMock(FlowTimerMapperInterface::class);
 		$this->reconciler = new LifecycleScheduleReconciler(timers: $this->timers, store: $this->store, moments: new LifecycleFireMoment(zone: self::ZONE));
 		$this->now = new DateTimeImmutable('2026-12-28 10:00:00', new DateTimeZone(self::ZONE));
 	}//end setUp()
