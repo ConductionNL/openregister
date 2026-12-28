@@ -59,8 +59,8 @@ class EntityOrganisationResolver implements EntityOrganisationResolverInterface 
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	#[\Override]
-	public function forSource(?string $sourceOrganisation): ?string {
-		if ($sourceOrganisation !== null && $sourceOrganisation !== '') {
+	public function forSource(string|null $sourceOrganisation): string|null {
+		if (self::namedOrNull(value: $sourceOrganisation) !== null) {
 			return $sourceOrganisation;
 		}
 
@@ -70,10 +70,21 @@ class EntityOrganisationResolver implements EntityOrganisationResolverInterface 
 			return null;
 		}
 
-		if (is_string($uuid) === false || $uuid === '') {
-			return null;
+		return self::namedOrNull(value: $uuid);
+	}//end forSource()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function namedOrNull(mixed $value): string|null {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
-		return $uuid;
-	}//end forSource()
+		return null;
+	}//end namedOrNull()
 }//end class

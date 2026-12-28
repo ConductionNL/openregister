@@ -40,6 +40,24 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260325120000 extends SimpleMigrationStep {
+
+	/**
+	 * The file action columns, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const FILE_ACTION_COLUMNS = [
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'File description for metadata enrichment']],
+		'category' => [
+			Types::STRING,
+			['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'File category for classification and filtering'],
+		],
+		'locked_by' => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null, 'comment' => 'User ID who locked the file']],
+		'locked_at' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when the file lock was acquired']],
+		'lock_expires' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when the file lock expires (TTL)']],
+		'download_count' => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'comment' => 'Cached download count for audit and analytics']],
+	];
+
 	/**
 	 * Change the database schema.
 	 *
@@ -48,9 +66,6 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper|null The updated schema or null if no changes
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -62,104 +77,20 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable($tableName);
+		$table   = $schema->getTable($tableName);
 		$changed = false;
+		foreach (self::FILE_ACTION_COLUMNS as $name => [$type, $spec]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-		// Add description column for metadata enrichment.
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'File description for metadata enrichment',
-				]
-			);
-			$output->info("Added 'description' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add category column for file classification.
-		if ($table->hasColumn('category') === false) {
-			$table->addColumn(
-				'category',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'default' => null,
-					'comment' => 'File category for classification and filtering',
-				]
-			);
-			$output->info("Added 'category' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add locked_by column for file locking.
-		if ($table->hasColumn('locked_by') === false) {
-			$table->addColumn(
-				'locked_by',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-					'comment' => 'User ID who locked the file',
-				]
-			);
-			$output->info("Added 'locked_by' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add locked_at column for lock timestamp.
-		if ($table->hasColumn('locked_at') === false) {
-			$table->addColumn(
-				'locked_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when the file lock was acquired',
-				]
-			);
-			$output->info("Added 'locked_at' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add lock_expires column for TTL-based lock expiry.
-		if ($table->hasColumn('lock_expires') === false) {
-			$table->addColumn(
-				'lock_expires',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when the file lock expires (TTL)',
-				]
-			);
-			$output->info("Added 'lock_expires' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add download_count column for download tracking.
-		if ($table->hasColumn('download_count') === false) {
-			$table->addColumn(
-				'download_count',
-				Types::INTEGER,
-				[
-					'notnull' => true,
-					'default' => 0,
-					'comment' => 'Cached download count for audit and analytics',
-				]
-			);
-			$output->info("Added 'download_count' column to {$tableName}");
+			$table->addColumn($name, $type, $spec);
+			$output->info("Added '{$name}' column to {$tableName}");
 			$changed = true;
 		}
 
 		if ($changed === false) {
 			$output->info("All file action columns already exist on {$tableName}, skipping");
-			return $schema;
 		}
 
 		return $schema;

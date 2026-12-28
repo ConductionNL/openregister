@@ -373,12 +373,12 @@ final class OAuth2TokenSet {
 	 */
 	private static function grantedScopes(array $response, array $requestedScopes, ?self $previous): array {
 		$scopes = self::stringList(value: ($response['scope'] ?? null));
-		if ($scopes === [] && $requestedScopes !== []) {
+		if ($scopes === []) {
 			$scopes = array_values($requestedScopes);
 		}
 
-		if ($scopes === [] && $previous !== null) {
-			$scopes = $previous->issuance->scopes;
+		if ($scopes === []) {
+			$scopes = ($previous?->issuance->scopes ?? []);
 		}
 
 		return $scopes;

@@ -158,6 +158,17 @@ final class AutomationRecordTest extends TestCase {
 		$this->assertStringContainsString('setFirstResult(50)', $log);
 	}
 
+	public function testAnUntilAloneBoundsOnlyTheEnd(): void {
+		$this->queuedRows = [[]];
+		$filter = new AutomationRecordFilter(window: new AutomationRecordWindow(until: new DateTime('2026-11-02 10:00:00', new DateTimeZone('UTC'))));
+		(new AutomationRecordMapper($this->database()))->findFiltered($filter);
+
+		$log = implode("\n", $this->queryLog);
+		$this->assertStringContainsString('lte(recorded_at, :p1', $log);
+		$this->assertStringContainsString('param :p1 = 2026-11-02 10:00:00', $log);
+		$this->assertStringNotContainsString('gte(', $log);
+	}
+
 	public function testAnEmptyFilterAddsNoConditions(): void {
 		$this->queuedRows = [[]];
 		$this->assertSame([], (new AutomationRecordMapper($this->database()))->findFiltered(new AutomationRecordFilter()));

@@ -59,6 +59,27 @@ class Version1Date20260824120000 extends SimpleMigrationStep {
 	private const TABLE = 'openregister_flow_runs';
 
 	/**
+	 * declareOnFlow() outcome: runAs was declared and the flow written back.
+	 *
+	 * @var string
+	 */
+	private const FLOW_DECLARED = 'declared';
+
+	/**
+	 * declareOnFlow() outcome: a schedule trigger lacks runAs and there is no owner to promote.
+	 *
+	 * @var string
+	 */
+	private const FLOW_UNDECLARABLE = 'undeclarable';
+
+	/**
+	 * declareOnFlow() outcome: nothing to declare on this flow.
+	 *
+	 * @var string
+	 */
+	private const FLOW_SKIPPED = 'skipped';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $connection Used for the post-schema backfill.
@@ -228,27 +249,14 @@ class Version1Date20260824120000 extends SimpleMigrationStep {
 		$undeclarable = [];
 
 		foreach ($result->fetchAll() as $row) {
-			$nodes = json_decode((string)$row['nodes'], true);
-			if (is_array($nodes) === false) {
-				continue;
+			$outcome = $this->declareOnFlow(row: $row);
+			if ($outcome === self::FLOW_DECLARED) {
+				$declared++;
 			}
 
-			$owner = trim((string)($row['owner'] ?? ''));
-			$changed = $this->declareOnScheduleNodes(nodes: $nodes, owner: $owner);
-
-			if ($changed === false) {
-				if ($owner === '' && $this->hasUndeclaredScheduleTrigger(nodes: $nodes) === true) {
-					$undeclarable[] = (string)$row['uuid'];
-				}
-
-				continue;
+			if ($outcome === self::FLOW_UNDECLARABLE) {
+				$undeclarable[] = (string)$row['uuid'];
 			}
-
-			$this->connection->executeStatement(
-				'UPDATE `*PREFIX*openregister_flows` SET `nodes` = ? WHERE `id` = ?',
-				[json_encode($nodes), $row['id']]
-			);
-			$declared++;
 		}
 
 		$result->closeCursor();
@@ -275,6 +283,39 @@ class Version1Date20260824120000 extends SimpleMigrationStep {
 			)
 		);
 	}//end declareScheduleIdentities()
+
+	/**
+	 * Declare `runAs` on the schedule triggers of one flow row and write it back.
+	 *
+	 * The row always carries `owner`, because the query selects it; a null owner
+	 * reads as '' and so as a flow with no identity to promote.
+	 *
+	 * @param array $row One row of the flows query: id, uuid, owner and nodes.
+	 *
+	 * @return string FLOW_DECLARED when the flow was written back, FLOW_UNDECLARABLE
+	 *                when it has an undeclared schedule trigger and no owner, else FLOW_SKIPPED.
+	 */
+	private function declareOnFlow(array $row): string {
+		$nodes = json_decode((string)$row['nodes'], true);
+		if (is_array($nodes) === false) {
+			return self::FLOW_SKIPPED;
+		}
+
+		$owner = trim((string)$row['owner']);
+		if ($this->declareOnScheduleNodes(nodes: $nodes, owner: $owner) === true) {
+			$this->connection->executeStatement(
+				'UPDATE `*PREFIX*openregister_flows` SET `nodes` = ? WHERE `id` = ?',
+				[json_encode($nodes), $row['id']]
+			);
+			return self::FLOW_DECLARED;
+		}
+
+		if ($owner === '' && $this->hasUndeclaredScheduleTrigger(nodes: $nodes) === true) {
+			return self::FLOW_UNDECLARABLE;
+		}
+
+		return self::FLOW_SKIPPED;
+	}//end declareOnFlow()
 
 	/**
 	 * Write `runAs` onto every schedule trigger in one flow's node list.

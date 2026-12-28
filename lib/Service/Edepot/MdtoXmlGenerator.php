@@ -152,10 +152,16 @@ class MdtoXmlGenerator {
 	];
 
 	/**
+	 * The XML primitives. They hold no state, so the generator builds them itself.
+	 *
+	 * @var MdtoDocumentWriter
+	 */
+	private readonly MdtoDocumentWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MdtoValueSources $sources The organisation settings, event history and declared archival values.
-	 * @param MdtoDocumentWriter $writer The XML primitives.
 	 * @param MdtoBestandGenerator $bestandGenerator Builder of a file's own document.
 	 * @param MdtoPreconditions $preconditions What must hold before a document is worth writing.
 	 * @param MdtoContainment|null $containment The records a record contains and is part of; none when null.
@@ -163,7 +169,6 @@ class MdtoXmlGenerator {
 	 */
 	public function __construct(
 		private readonly MdtoValueSources $sources,
-		private readonly MdtoDocumentWriter $writer,
 		private readonly MdtoBestandGenerator $bestandGenerator,
 		private readonly MdtoPreconditions $preconditions,
 		// Optional and last so existing callers keep working; the container
@@ -172,6 +177,7 @@ class MdtoXmlGenerator {
 		// Optional for the same reason: without it no app is asked for supplements.
 		private readonly ?MdtoSupplements $supplements = null,
 	) {
+		$this->writer = new MdtoDocumentWriter();
 	}//end __construct()
 
 	/**
