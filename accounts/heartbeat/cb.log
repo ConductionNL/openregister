@@ -441,3 +441,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T07:21:46Z cb-2 run-end 38m reason:context-full stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10354
 2026-12-28T07:37:37Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:43:49Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:49:22Z cb-2 end ConductionNL/openregister#18115 slice 1 PR #20131 (_ref_list aggregation)
+- 2026-12-28T07:49:22Z cb-2 run-end 25m reason:context-limited stories:ConductionNL/openregister#18115
