@@ -57,7 +57,9 @@ final class SchemaReferencePaths {
 			$was = $this->valueAt(properties: $properties, path: $path);
 			$now = $move->renamed(reference: $was);
 			if ($now !== null) {
-				$this->setAt(properties: $properties, path: $path, value: $now);
+				$slot = &$this->slotAt(properties: $properties, path: $path);
+				$slot = $now;
+				unset($slot);
 				$changes[] = ['path' => $path, 'was' => (string)$was, 'now' => $now];
 			}
 		}
@@ -80,7 +82,9 @@ final class SchemaReferencePaths {
 		foreach ($this->recordedPaths(reference: $reference) as $change) {
 			$path = ($change['path'] ?? null);
 			if (is_array($path) === true && $this->valueAt(properties: $properties, path: $path) === ($change['now'] ?? null)) {
-				$this->setAt(properties: $properties, path: $path, value: (string)($change['was'] ?? ''));
+				$slot = &$this->slotAt(properties: $properties, path: $path);
+				$slot = (string)($change['was'] ?? '');
+				unset($slot);
 				$tally['restored']++;
 				continue;
 			}
@@ -148,20 +152,22 @@ final class SchemaReferencePaths {
 	}//end valueAt()
 
 	/**
-	 * Set the value at a path that exists in the properties.
+	 * The slot at a path in the properties, by reference, for the caller to assign.
 	 *
-	 * @param array<int|string, mixed> $properties The properties (updated in place).
+	 * Only called on a path that exists (the value there was just read), so no
+	 * key is created on the way.
+	 *
+	 * @param array<int|string, mixed> $properties The properties (the slot is a reference into them).
 	 * @param array<int, mixed>        $path       The keys.
-	 * @param string                   $value      The value.
 	 *
-	 * @return void
+	 * @return mixed The slot.
 	 */
-	private function setAt(array &$properties, array $path, string $value): void {
+	private function &slotAt(array &$properties, array $path): mixed {
 		$node = &$properties;
 		foreach ($path as $key) {
 			$node = &$node[(string)$key];
 		}
 
-		$node = $value;
-	}//end setAt()
+		return $node;
+	}//end slotAt()
 }//end class
