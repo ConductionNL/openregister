@@ -237,13 +237,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 * @return void
 	 */
 	private function reconcileTableMetadata(MetadataReconcileRun $run, string $tableName): void {
-		try {
-			$missing = $this->magicMapper->inspectMetadataColumns(tableName: $tableName);
-		} catch (\Throwable $e) {
-			$run->output->writeln(sprintf('<comment>skip %s: %s</comment>', $tableName, $e->getMessage()));
-			return;
-		}
-
+		$missing = $this->missingMetadataColumns(run: $run, tableName: $tableName);
 		if ($missing === []) {
 			return;
 		}
@@ -256,6 +250,23 @@ class ReconcileMagicTablesCommand extends Command {
 			$this->healTableMetadata(run: $run, tableName: $tableName);
 		}
 	}//end reconcileTableMetadata()
+
+	/**
+	 * The metadata columns one table lacks; a table that cannot be inspected is reported as skipped and lacks none.
+	 *
+	 * @param MetadataReconcileRun $run       The pass.
+	 * @param string               $tableName Bare magic table name.
+	 *
+	 * @return array The missing columns, keyed by column name.
+	 */
+	private function missingMetadataColumns(MetadataReconcileRun $run, string $tableName): array {
+		try {
+			return $this->magicMapper->inspectMetadataColumns(tableName: $tableName);
+		} catch (\Throwable $e) {
+			$run->output->writeln(sprintf('<comment>skip %s: %s</comment>', $tableName, $e->getMessage()));
+			return [];
+		}
+	}//end missingMetadataColumns()
 
 	/**
 	 * Add one table's missing metadata columns and print what could not be added.
