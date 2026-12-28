@@ -2020,3 +2020,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
 - 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
+2026-12-28T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
