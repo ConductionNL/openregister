@@ -71,6 +71,7 @@ final class ObjectWriteValidation implements ObjectWriteValidationInterface, Pla
 
 		return $this->validator->generateErrorMessage(result: $result);
 	}//end refusal()
+
 	/**
 	 * The validator's error message for this object, or null when the schema accepts it.
 	 *
