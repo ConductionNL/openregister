@@ -17669,7 +17669,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$results = $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']);
 		return [
 			'results' => $results,
-			'total' => ($total ?? $this->requestMemo()->unionRowTotal ?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs'])),
+			'total' => ($total
+				?? $this->requestMemo()->unionRowTotal
+				?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs'])),
 			'registers' => $tables['registers'],
 			'schemas' => $tables['schemas'],
 			'ignoredFilters' => [],
