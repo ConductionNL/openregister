@@ -92,16 +92,31 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 			$settings[] = self::settingColumns(logData: $data);
 		}
 
-		// When the export holds a settings change, every row carries the setting
-		// and its diff, so a CSV keeps one header for all rows.
-		if (array_filter($settings) !== []) {
-			foreach ($rows as $index => $row) {
-				$rows[$index] = array_merge($row, ($settings[$index] ?? ['setting' => '', 'diff' => '']));
-			}
+		return self::withSettingColumns(rows: $rows, settings: $settings);
+		}//end rows()
+
+	/**
+	 * The rows with the setting and diff columns added, when any row is a settings change.
+	 *
+	 * When the export holds a settings change, every row carries the setting and its diff,
+	 * so a CSV keeps one header for all rows.
+	 *
+	 * @param array<int, array<string, mixed>>                       $rows     The rows.
+	 * @param array<int, array{setting: string, diff: string}|null> $settings Each row's setting columns, null for other rows.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function withSettingColumns(array $rows, array $settings): array {
+		if (array_filter($settings) === []) {
+			return $rows;
+		}
+
+		foreach ($rows as $index => $row) {
+			$rows[$index] = array_merge($row, ($settings[$index] ?? ['setting' => '', 'diff' => '']));
 		}
 
 		return $rows;
-	}//end rows()
+	}//end withSettingColumns()
 
 	/**
 	 * The setting a settings row names and what it changed; null for any other row.
@@ -128,11 +143,23 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 			];
 		}
 
+		return self::keyColumns(app: $app, changed: $changed);
+		}//end settingColumns()
+
+	/**
+	 * The columns of a change to one setting key: the app and key, and old -> new.
+	 *
+	 * @param string               $app     The app the setting belongs to.
+	 * @param array<string, mixed> $changed The changed block, with a `key`.
+	 *
+	 * @return array{setting: string, diff: string} The columns.
+	 */
+	private static function keyColumns(string $app, array $changed): array {
 		return [
 			'setting' => trim($app.' '.(string)$changed['key']),
 			'diff' => self::settingValue(value: ($changed['old'] ?? null)).' -> '.self::settingValue(value: ($changed['new'] ?? null)),
 		];
-	}//end settingColumns()
+	}//end keyColumns()
 
 	/**
 	 * The `changed` block of a settings log entry, or null when the entry is not one.
