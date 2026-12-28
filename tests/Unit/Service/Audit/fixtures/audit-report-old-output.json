@@ -1,0 +1,201 @@
+{
+    "entries": [
+        {
+            "timestamp": "2026-03-31T23:00:00+00:00",
+            "action": "update",
+            "objectUuid": "o-1",
+            "objectName": "Melding 1",
+            "userId": "bob",
+            "ipAddress": "10.0.0.6",
+            "changes": "title"
+        },
+        {
+            "timestamp": "2026-03-12T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-12",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.22",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-11T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-11",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.21",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-10T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-10",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.20",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-09T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-9",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.19",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-08T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-8",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.18",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-07T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-7",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.17",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-06T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-6",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.16",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-05T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-5",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.15",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-03-04T12:00:00+00:00",
+            "action": "read",
+            "objectUuid": "o-4",
+            "objectName": "",
+            "userId": "cas",
+            "ipAddress": "10.0.0.14",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-02-03T09:00:00+00:00",
+            "action": "delete",
+            "objectUuid": "o-3",
+            "objectName": "Melding 3",
+            "userId": "ann",
+            "ipAddress": "10.0.0.5",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-02-02T09:00:00+00:00",
+            "action": "create",
+            "objectUuid": "o-2",
+            "objectName": "Melding 2",
+            "userId": "bob",
+            "ipAddress": "10.0.0.4",
+            "changes": ""
+        },
+        {
+            "timestamp": "2026-01-20T08:30:00+00:00",
+            "action": "update",
+            "objectUuid": "o-2",
+            "objectName": "Melding 2",
+            "userId": "bob",
+            "ipAddress": "10.0.0.3",
+            "changes": "status"
+        },
+        {
+            "timestamp": "2026-01-05T10:00:00+00:00",
+            "action": "update",
+            "objectUuid": "o-1",
+            "objectName": "Melding 1",
+            "userId": "ann",
+            "ipAddress": "10.0.0.2",
+            "changes": "title, status"
+        },
+        {
+            "timestamp": "2026-01-05T10:00:00+00:00",
+            "action": "create",
+            "objectUuid": "o-1",
+            "objectName": "Melding 1",
+            "userId": "ann",
+            "ipAddress": "10.0.0.1",
+            "changes": "title"
+        }
+    ],
+    "summary": {
+        "total": 15,
+        "actions": {
+            "read": 9,
+            "update": 3,
+            "create": 2,
+            "delete": 1
+        },
+        "mostActiveObjects": [
+            {
+                "objectUuid": "o-1",
+                "objectName": "Melding 1",
+                "count": 3
+            },
+            {
+                "objectUuid": "o-2",
+                "objectName": "Melding 2",
+                "count": 2
+            },
+            {
+                "objectUuid": "o-10",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-11",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-12",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-3",
+                "objectName": "Melding 3",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-4",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-5",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-6",
+                "objectName": "",
+                "count": 1
+            },
+            {
+                "objectUuid": "o-7",
+                "objectName": "",
+                "count": 1
+            }
+        ]
+    },
+    "truncated": false
+}

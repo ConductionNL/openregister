@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Parity test: the old AuditReport against the engine template `audit` on one fixture.
+ * Parity test: the engine template `audit` against the recorded output of the old AuditReport on one fixture.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Audit
@@ -24,10 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries;
@@ -36,16 +34,14 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Audit\AuditReport;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Both sides read the same entries: the old report as entities, the engine as the
- * readable list serialises them (without the address, session and request it withholds).
+ * The engine reads the fixture as the readable list serialises it (without the address,
+ * session and request it withholds); the old side is what the removed AuditReport gave for it.
  *
- * @covers \OCA\OpenRegister\Service\Audit\AuditReport
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries
  */
@@ -97,17 +93,13 @@ class AuditReportEngineParityTest extends TestCase {
 	}
 
 	/**
-	 * The old report over the fixture, as an administrator gets it.
+	 * What the old AuditReport::build() gave for this fixture (no register or actor, 2026-01-01 to 2026-03-31),
+	 * recorded from that code before it was removed.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function old(): array {
-		$trail = $this->createMock(AuditTrailPageQueryInterface::class);
-		$trail->method('collect')->willReturn(['results' => array_reverse(self::fixture()), 'truncated' => false]);
-
-		$report = new AuditReport($trail, $this->createMock(ObjectOperationsInterface::class), $this->names());
-
-		return $report->build(null, null, '2026-01-01', '2026-03-31');
+	private static function old(): array {
+		return json_decode((string)file_get_contents(__DIR__.'/fixtures/audit-report-old-output.json'), true, 512, JSON_THROW_ON_ERROR);
 	}
 
 	/**
@@ -175,19 +167,19 @@ class AuditReportEngineParityTest extends TestCase {
 	}
 
 	public function testTheTotalEqualsTheOldReport(): void {
-		$this->assertSame($this->old()['summary']['total'], $this->engine()['entries']['groups'][0]['value']);
+		$this->assertSame(self::old()['summary']['total'], $this->engine()['entries']['groups'][0]['value']);
 	}
 
 	public function testTheCountPerActionEqualsTheOldReportInTheSameOrder(): void {
 		$engine = array_column($this->engine()['actions']['groups'], 'value', 'key');
 
-		$this->assertSame($this->old()['summary']['actions'], $engine);
+		$this->assertSame(self::old()['summary']['actions'], $engine);
 	}
 
 	public function testTheMostActiveObjectsAreTheOldTopTenInTheSameOrder(): void {
 		$old = array_map(
 			static fn (array $object): array => ['key' => $object['objectUuid'], 'value' => $object['count']],
-			$this->old()['summary']['mostActiveObjects']
+			self::old()['summary']['mostActiveObjects']
 		);
 
 		$this->assertCount(10, $old);
@@ -197,7 +189,7 @@ class AuditReportEngineParityTest extends TestCase {
 	public function testEveryEntryRowEqualsTheOldRowExceptTheWithheldAddress(): void {
 		$old = array_map(
 			static fn (array $row): array => [$row['timestamp'], $row['action'], $row['objectUuid'], $row['objectName'], $row['userId'], $row['changes']],
-			$this->old()['entries']
+			self::old()['entries']
 		);
 		$table = $this->engine()['log']['table'];
 

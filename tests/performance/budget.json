@@ -76,12 +76,6 @@
 			"expires": "2027-03-01"
 		},
 		{
-			"request": "GET /index.php/apps/openregister/api/reports/audit",
-			"budgetMs": 200,
-			"reason": "Audit report aggregates the audit trail across registers; measured 390-460 ms on an empty instance.",
-			"expires": "2027-03-01"
-		},
-		{
 			"request": "GET /index.php/apps/openregister/api/archival/*",
 			"budgetMs": 200,
 			"reason": "Archival overview and held-back lists scan every schema's retention settings; measured 380-405 ms on an empty instance.",

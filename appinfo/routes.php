@@ -2310,7 +2310,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// rapportage-bi-export: render a report template over a period. Literal, so before reports/{id}/render.
 		['name' => 'reportTemplate#generate', 'url' => '/api/reports/generate', 'verb' => 'POST'],
 		// rapportage-bi-export: the audit report of a register, an actor and a period, administrators only.
-		['name' => 'auditReport#audit', 'url' => '/api/reports/audit', 'verb' => 'GET'],
 		// rapportage-bi-export: Woo publication timeliness, annual report and publication package. Literal, so before reports/{id}.
 		['name' => 'transparencyReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
 		['name' => 'reports#render',  'url' => '/api/reports/{id}/render',  'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
