@@ -7304,6 +7304,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteServiceBuilder[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteSourceVersions[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteStore[.]php$'

@@ -3663,6 +3663,7 @@ components:
       - ".*/lib/Files/Service/NoteReading[.]php"
       - ".*/lib/Files/Service/NoteReplies[.]php"
       - ".*/lib/Files/Service/NoteService[.]php"
+      - ".*/lib/Files/Service/NoteServiceBuilder[.]php"
       - ".*/lib/Files/Service/NoteSourceVersions[.]php"
       - ".*/lib/Files/Service/NoteStore[.]php"
       - ".*/lib/Files/Service/NoteSyncFields[.]php"

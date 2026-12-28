@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\FilesRegistrar
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  * @uses \OCA\OpenRegister\Db\FilesMapperRegistrar
+ * @uses \OCA\OpenRegister\Files\Service\NoteServiceBuilder
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class FilesWiringTest extends TestCase
