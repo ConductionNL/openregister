@@ -2029,3 +2029,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T06:09:41Z dd-4 run-end 35m reason:other: interfacing slices worked to the end of the run, review queue empty, progress comment posted stories:ConductionNL/openregister#19397,ConductionNL/openregister#16979
 2026-12-28T06:10:11Z dd-5 end ConductionNL/opencatalogi#4076 main failed Hydra gate 66 (PublicationFiles OpenRegister lookups outside their degrading try), red on every PR; fixed in PR opencatalogi#4077, gate checker clean locally, 40 PublicationFiles tests pass
 2026-12-28T06:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:26:50Z dd-6 end ConductionNL/openregister#16983 MdtoSupplements coupling 13 to 11 in #19990; #17037 EdepotSipHandoverEvent test in #19997; reviewed and approved #19983 #19986 #19987 #19988
+- 2026-12-28T06:26:50Z dd-6 run-end 38m reason:other: review queue empty, no further unnamed coupling or coverage slice found in the time left stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
