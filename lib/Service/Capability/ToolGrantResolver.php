@@ -520,8 +520,6 @@ class ToolGrantResolver {
 		return $violations[0];
 	}//end violationFor()
 
-
-
 	/**
 	 * The constraint sets belonging to WAIVED grant entries only, keyed by tool id.
 	 *
@@ -601,8 +599,6 @@ class ToolGrantResolver {
 
 		return (self::violationFor(constraintSets: $alternatives, arguments: $arguments) === null);
 	}//end waivedBy()
-
-
 
 	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard
