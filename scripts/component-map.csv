@@ -6815,6 +6815,7 @@ Kernel/Contracts/Core/AuditTrailResaveInterface.php,,Kernel,,,,,Kernel
 Service/Aggregation/NamedAggregationOptions.php,,Service,,,,,Kernel
 Service/Aggregation/NamedAggregationRef.php,,Service,,,,,Kernel
 Db/SchemaMapper/AdvisoryAnnotationRule.php,,Db,,,,,Kernel
+Db/SchemaMapper/AnnotationFault.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
 Listener/Support/HeldChange.php,,Listener,,,,,Processes
 Service/TimeCapture.php,,Service,,,,,Integrations
