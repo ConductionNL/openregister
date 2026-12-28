@@ -1954,3 +1954,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T03:54:07Z dd-2 run-end 36m reason:other: review queue empty and the cleanup slices checked were all covered by open PRs or absent from feature/test-coverage; too little left for a new slice stories:ConductionNL/openregister#16983
 2026-12-28T03:55:56Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:03:10Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:04:26Z dd-3 correction: the run-end above ran 34m, not the full 45m; it stopped after the CredentialStore candidate turned out to need no slice
