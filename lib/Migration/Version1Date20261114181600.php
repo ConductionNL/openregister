@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -39,6 +38,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 class Version1Date20261114181600 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/id-scheme-runs-table.json';
 	/**
 	 * Change the database schema.
 	 *
@@ -52,38 +57,15 @@ class Version1Date20261114181600 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_id_scheme_runs') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_id_scheme_runs');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('sequence', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('active_sequence', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('property', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('previous_format', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16]);
-		foreach (['total', 'processed', 'rewritten', 'skipped', 'failed'] as $counter) {
-			$table->addColumn($counter, Types::INTEGER, ['notnull' => true, 'default' => 0]);
-		}
-
-		$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('started', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('finished', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('last_error', Types::TEXT, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['active_sequence'], 'idx_or_idsr_active');
-		$table->addIndex(['sequence'], 'idx_or_idsr_sequence');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_id_scheme_runs');
 		$output->info('Created openregister_id_scheme_runs table');
 
 		return $schema;

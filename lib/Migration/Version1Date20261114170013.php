@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -36,6 +35,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class Version1Date20261114170013 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/flow-moments-table.json';
 
 	/**
 	 * The table.
@@ -57,29 +62,15 @@ class Version1Date20261114170013 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
 		$schema = $schemaClosure();
+
 		if ($schema->hasTable(self::TABLE) === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable(self::TABLE);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('flow_uuid', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('node_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('date_value', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('due_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('fired_at', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('run_uuid', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('skipped', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['flow_uuid', 'node_id', 'object_uuid'], 'or_flowmoment_trigger_obj_uq');
-		$table->addIndex(['fired_at', 'due_at'], 'or_flowmoment_due_idx');
-		$table->addIndex(['object_uuid'], 'or_flowmoment_object_idx');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: self::TABLE);
 		$output->info('Created ' . self::TABLE . ' for calendar flow triggers.');
 
 		return $schema;
