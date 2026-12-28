@@ -1704,3 +1704,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T21:11:05Z rc-5 run-end 12m reason:other: review queue and ready stories all claimed by siblings, one coverage slice done; stopping early stories:ConductionNL/versioniq#1207
 2026-12-28T21:17:10Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T21:24:24Z rc-3 run-end 42m reason:other: review queue worked, 9 PRs approved, rest held by siblings stories:none
+2026-12-28T21:36:04Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:58:38Z rc-2 end ConductionNL/stackiq#3284 reproduced gate 122 locally, flagged 4 duplicate fix PRs on the story; approved filinq#3398
+- 2026-12-28T21:58:38Z rc-2 run-end 24m reason:other: review queue emptied (3 reviews held by siblings), every keepiq refactor slice locked by siblings stories:ConductionNL/stackiq#3284,ConductionNL/filinq#3398
