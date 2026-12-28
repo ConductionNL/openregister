@@ -905,3 +905,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T09:51:52Z rn-1 end filinq#3361 PR filinq#3373 opened
 2026-12-28T09:54:36Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T09:58:12Z rn-1 end filinq#3367 PR filinq#3375; opencatalogi#4074 gate-66 fix 6b98abd
+2026-12-28T10:05:55Z rn-8 end ConductionNL/openregister#17167 PR #20270 replaces draft #17459 (classify part split to #20268); reviews: launchpad#4755 APPROVE, thematiq#3715 APPROVE, dossiq#10806 FIXED, keepiq#2632 CHANGES; openregister#17011 Files slice PR #20317
+- 2026-12-28T10:05:55Z rn-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#17167,ConductionNL/openregister#20268,ConductionNL/thematiq#4002,ConductionNL/openregister#17011
