@@ -150,3 +150,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T00:11:33Z cb-5 end ConductionNL/launchpad#4970 approved (migration steps test slice)
 - 2026-12-28T00:11:33Z cb-5 run-end 8m reason:other: context-limited session, reviewed launchpad#4970 (approved); #4971/#4972 claimed by others stories:ConductionNL/launchpad#4970
 2026-12-28T00:12:30Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:20:52Z cb-2 end ConductionNL/keepiq#2713 three PHPUnit 13 slices open as PRs #2714 #2715 #2723, suite green on 13.5.6
+- 2026-12-28T00:20:52Z cb-2 run-end 38m reason:other: every remaining ready PHPUnit 13 story was claimed by another account; keepiq#2713 built in full stories:ConductionNL/keepiq#2713
+2026-12-28T00:20:09Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:25:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
