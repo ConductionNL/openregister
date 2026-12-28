@@ -33,13 +33,11 @@ final class WebhookServiceCallersTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	/**
-	 * The lib files allowed to import or type the concrete class: its binding.
+	 * The lib files allowed to import or type the concrete class: none, the binding lives in integration-wiring-bindings.json.
 	 *
 	 * @var list<string>
 	 */
-	private const ALLOWED = [
-		'Service/Integration/IntegrationWiring.php',
-	];
+	private const ALLOWED = [];
 
 	/**
 	 * The interface carries every method the callers use, and the binding points at the class.
@@ -53,7 +51,7 @@ final class WebhookServiceCallersTest extends TestCase {
 
 		$implemented = class_implements(object_or_class: WebhookService::class);
 		$this->assertContains(needle: WebhookServiceInterface::class, haystack: $implemented);
-		$this->assertSame(expected: WebhookService::class, actual: IntegrationWiring::BINDINGS[WebhookServiceInterface::class]);
+		$this->assertSame(expected: WebhookService::class, actual: IntegrationWiring::bindings()[WebhookServiceInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**
