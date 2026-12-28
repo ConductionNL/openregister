@@ -417,7 +417,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 *
 	 * @return bool True when it holds, or when a named condition in it cannot be resolved.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function conditionHolds(mixed $node, ConditionEvaluation $evaluation): bool {
 		return $this->named->holdsOrUnresolved(node: $node, evaluation: $evaluation);

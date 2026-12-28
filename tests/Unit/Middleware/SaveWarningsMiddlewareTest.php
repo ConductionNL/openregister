@@ -33,7 +33,7 @@ use stdClass;
  * @covers \OCA\OpenRegister\Middleware\SaveWarningsMiddleware
  * @uses \OCA\OpenRegister\Service\Rules\SaveWarnings
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class SaveWarningsMiddlewareTest extends TestCase {
 

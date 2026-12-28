@@ -171,7 +171,7 @@ class SchemaVersioningService implements SchemaChangeClassifierInterface, Schema
 	 *
 	 * @return SchemaChangelog|null
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		return $this->changelog->latestBreakingSince(schemaId: $schemaId, since: $since);

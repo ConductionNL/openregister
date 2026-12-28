@@ -171,7 +171,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return array<string, mixed> The structured refusal.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function unresolvedRefusal(array $failure, array $annotation, ConditionRefusedException $refused): array {
 		return [
