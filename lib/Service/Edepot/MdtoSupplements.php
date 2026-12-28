@@ -27,13 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use DOMDocument;
 use DOMElement;
-use DOMNode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
-use OCA\OpenRegister\Service\Archival\MdtoElementCatalogue;
-use OCA\OpenRegister\Support\NameList;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,19 +41,12 @@ use Throwable;
  * the document is validated after each one. A supplement that makes the
  * document invalid is removed again and logged with the app that added it, so
  * one app's mistake never costs the record its export or another app's
- * elements. Validation reads the schema's contents and uses
- * `schemaValidateSource()`, for the reason {@see MdtoXmlGenerator} documents.
+ * elements. Placement is {@see MdtoSequencePlacement}'s job and validation
+ * {@see MdtoSchemaCheck}'s.
  *
  * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
  */
 class MdtoSupplements {
-
-	/**
-	 * The informatieobject sequence of MDTO-XML 1.0.1 (objectType, then its extension).
-	 *
-	 * The names are in mdto-sequence.json, beside this class, read through NameList.
-	 */
-	private const SEQUENCE_FILE = __DIR__ . '/mdto-sequence.json';
 
 	/**
 	 * The elements the XSD allows once; a supplement does not replace the record's own.
@@ -67,23 +56,20 @@ class MdtoSupplements {
 	private const SINGLE = ['aggregatieniveau', 'activiteit'];
 
 	/**
-	 * The vendored schema's contents, read once.
-	 *
-	 * @var string|null
-	 */
-	private ?string $schema = null;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IEventDispatcher   $dispatcher The dispatcher the listeners hang on.
-	 * @param MdtoDocumentWriter $writer     The XML primitives.
-	 * @param LoggerInterface    $logger     Where dropped supplements are reported.
+	 * @param IEventDispatcher      $dispatcher The dispatcher the listeners hang on.
+	 * @param MdtoDocumentWriter    $writer     The XML primitives.
+	 * @param LoggerInterface       $logger     Where dropped supplements are reported.
+	 * @param MdtoSequencePlacement $placement  Where an element goes in the sequence.
+	 * @param MdtoSchemaCheck       $check      The validation against the vendored XSD.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
 		private readonly MdtoDocumentWriter $writer,
 		private readonly LoggerInterface $logger,
+		private readonly MdtoSequencePlacement $placement=new MdtoSequencePlacement(),
+		private readonly MdtoSchemaCheck $check=new MdtoSchemaCheck(),
 	) {
 	}//end __construct()
 
@@ -125,7 +111,7 @@ class MdtoSupplements {
 	 */
 	private function applyOne(ObjectEntity $object, DOMElement $root, array $supplement): void {
 		$name = $supplement['name'];
-		if (in_array($name, self::SINGLE, true) === true && $this->hasChild(root: $root, name: $name) === true) {
+		if (in_array($name, self::SINGLE, true) === true && $this->placement->hasChild(root: $root, name: $name) === true) {
 			$this->logger->info(
 				'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
 				['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid()]
@@ -135,9 +121,9 @@ class MdtoSupplements {
 
 		$element = $this->writer->element(parent: $root, name: $name);
 		$this->fill(element: $element, value: $supplement['value']);
-		$root->insertBefore($element, $this->successor(root: $root, name: $name));
+		$root->insertBefore($element, $this->placement->successor(root: $root, name: $name));
 
-		$errors = $this->schemaErrors(document: $root->ownerDocument);
+		$errors = $this->check->errors(document: $root->ownerDocument);
 		if ($errors === []) {
 			return;
 		}
@@ -184,112 +170,4 @@ class MdtoSupplements {
 
 		return [$value];
 	}//end repetitions()
-
-	/**
-	 * The first child that the XSD puts after an element of this name, or null to append.
-	 *
-	 * @param DOMElement $root The informatieobject element.
-	 * @param string     $name The element being placed.
-	 *
-	 * @return DOMNode|null The node to insert before.
-	 */
-	private function successor(DOMElement $root, string $name): ?DOMNode {
-		$position = array_search($name, NameList::read(file: self::SEQUENCE_FILE), true);
-		foreach ($root->childNodes as $child) {
-			$childPosition = $this->sequencePosition(node: $child);
-			if ($childPosition !== false && $childPosition > $position) {
-				return $child;
-			}
-		}
-
-		return null;
-	}//end successor()
-
-	/**
-	 * Where a child node stands in the informatieobject sequence.
-	 *
-	 * @param DOMNode $node The child node.
-	 *
-	 * @return int|false The position, or false for a non-element or an element outside the sequence.
-	 */
-	private function sequencePosition(DOMNode $node): int|false {
-		if (($node instanceof DOMElement) === false) {
-			return false;
-		}
-
-		return array_search($node->localName, NameList::read(file: self::SEQUENCE_FILE), true);
-	}//end sequencePosition()
-
-	/**
-	 * Whether the informatieobject already holds an element of this name.
-	 *
-	 * @param DOMElement $root The informatieobject element.
-	 * @param string     $name The element name.
-	 *
-	 * @return bool True when present.
-	 */
-	private function hasChild(DOMElement $root, string $name): bool {
-		foreach ($root->childNodes as $child) {
-			if ($child instanceof DOMElement && $child->localName === $name) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasChild()
-
-	/**
-	 * Validate the document against the vendored XSD.
-	 *
-	 * @param DOMDocument|null $document The document.
-	 *
-	 * @return list<string> libxml's error lines; empty when valid.
-	 */
-	private function schemaErrors(?DOMDocument $document): array {
-		if ($document === null) {
-			return ['the element is detached from its document'];
-		}
-
-		$previous = libxml_use_internal_errors(true);
-		libxml_clear_errors();
-		$valid  = $document->schemaValidateSource($this->schemaSource());
-		$errors = array_map(static fn (object $error): string => trim($error->message), libxml_get_errors());
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
-		return $this->failures(valid: $valid, errors: $errors);
-	}//end schemaErrors()
-
-	/**
-	 * The vendored schema's contents, read on first use.
-	 *
-	 * @return string The XSD text.
-	 */
-	private function schemaSource(): string {
-		if ($this->schema === null) {
-			$this->schema = (string)file_get_contents(MdtoElementCatalogue::XSD_PATH);
-		}
-
-		return $this->schema;
-	}//end schemaSource()
-
-	/**
-	 * The error lines of a validation: none when valid, and never none when invalid.
-	 *
-	 * @param bool         $valid  What schemaValidateSource returned.
-	 * @param list<string> $errors libxml's error lines.
-	 *
-	 * @return list<string> The errors; empty when valid.
-	 */
-	private function failures(bool $valid, array $errors): array {
-		if ($valid === true) {
-			return [];
-		}
-
-		if ($errors === []) {
-			return ['schemaValidateSource returned false without an error'];
-		}
-
-		return $errors;
-	}//end failures()
 }//end class
