@@ -554,11 +554,11 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 */
 	#[\Override]
 	public function findAll(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
+		int|null $limit = null,
+		int|null $offset = null,
+		array|null $filters = [],
+		array|null $searchConditions = [],
+		array|null $searchParams = [],
 		bool $_multitenancy = true,
 	): array {
 		$qb = $this->listingQuery(
