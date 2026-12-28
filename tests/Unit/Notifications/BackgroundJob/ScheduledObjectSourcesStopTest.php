@@ -14,6 +14,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Notifications\BackgroundJob\ReminderHit;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables;
@@ -63,6 +64,6 @@ class ScheduledObjectSourcesStopTest extends TestCase {
 		$object->setUuid('u-1');
 		$object->setObject(['requestedOn' => '2027-03-01', 'status' => $status]);
 
-		$this->assertSame($expected, $sources->stopHolds(plan: $plan, fire: $fire, object: $object));
+		$this->assertSame($expected, $sources->stopHolds(plan: $plan, hit: new ReminderHit(fire: $fire, object: $object)));
 	}//end testStopHoldsOnlyWhenTheConditionMatchesTheObject()
 }//end class
