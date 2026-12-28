@@ -61,6 +61,24 @@ final class ReportSectionRows {
 	}//end withListedRows()
 
 	/**
+	 * A grouped section's groups as the report shows them: listed rows present, small groups hidden.
+	 *
+	 * @param array<int, array<string, mixed>> $groups  The runner's groups (`key`, `value`).
+	 * @param array<string, mixed>             $section The section.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When `minGroupSize` is malformed or the section does not count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function shaped(array $groups, array $section): array {
+		$listed = $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+
+		return $this->withSmallGroupsHidden(groups: $listed, section: $section);
+	}//end shaped()
+
+	/**
 	 * Refuse `minGroupSize` on a section whose kind cannot hide small groups, before it runs.
 	 *
 	 * @param array<string, mixed> $section The section.

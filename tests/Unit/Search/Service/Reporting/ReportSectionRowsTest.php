@@ -166,4 +166,19 @@ class ReportSectionRowsTest extends TestCase {
 		);
 		$this->assertNull($rows->metricBlock(section: ['thresholds' => [['min' => 10, 'level' => 'ok']]], value: 3, decimals: 0)['level']);
 	}//end testAMetricBlockWithoutAValueHasNoLevel()
+
+	/**
+	 * The shaped groups carry the listed rows first and hide small groups.
+	 *
+	 * @return void
+	 */
+	public function testShapedGroupsListRowsAndHideSmallOnes(): void {
+		$shaped = (new ReportSectionRows())->shaped(
+			groups: [['key' => 'a', 'value' => 2], ['key' => 'b', 'value' => 30], ['key' => 'd', 'value' => 9]],
+			section: ['groupBy' => 'x', 'rows' => ['b', 'c'], 'minGroupSize' => 5]
+		);
+
+		$this->assertSame(expected: ['b', 'c', 'a', 'd'], actual: array_column($shaped, 'key'));
+		$this->assertSame(expected: [30, 0, '< 5', '< 5'], actual: array_column($shaped, 'value'));
+	}//end testShapedGroupsListRowsAndHideSmallOnes()
 }//end class
