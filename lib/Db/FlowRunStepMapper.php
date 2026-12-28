@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -182,21 +183,18 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 * One grouped query on (flow_id, ...) with the window's runs as a subquery,
 	 * whatever the number of runs.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, array{executions: int, failed: int, averageMs: float|null}> Keyed by node id.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
-
+	public function aggregatesByNode(string $flowId, FlowRunWindow $window): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->selectNodeAggregates(qb: $qb);
-		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], window: [$from, $to, null])->groupBy('node_id');
+		$this->fromWindowRuns(qb: $qb, query: [$flowId, $window, null])->groupBy('node_id');
 
 		$aggregates = [];
 		$result = $qb->executeQuery();
@@ -215,22 +213,20 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 * A run whose steps retention already pruned is absent, so the caller
 	 * counts it as duration unknown rather than averaging it as zero.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, DateTime> Last finish keyed by run uuid.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function lastFinishedByRun(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
+	public function lastFinishedByRun(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('run_uuid')
 			->selectAlias($qb->func()->max('finished'), 'last_finished');
-		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], window: [$from, $to, FlowRun::STATUS_COMPLETED])
+		$this->fromWindowRuns(qb: $qb, query: [$flowId, $window, FlowRun::STATUS_COMPLETED])
 			->groupBy('run_uuid');
 
 		return $this->lastFinishes(result: $qb->executeQuery());
@@ -302,19 +298,18 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * Restrict a step query to one flow's steps of the window's runs.
 	 *
-	 * @param IQueryBuilder                                $qb     The step query.
-	 * @param array{0: string, 1: string}                  $scope  The flow and the organisation.
-	 * @param array{0: DateTime, 1: DateTime, 2: ?string} $window The window's first and last moment, and the run status or null.
+	 * @param IQueryBuilder                                  $qb    The step query.
+	 * @param array{0: string, 1: FlowRunWindow, 2: ?string} $query The flow, the window, and the run status or null.
 	 *
 	 * @return IQueryBuilder The same query, for chaining.
 	 */
-	private function fromWindowRuns(IQueryBuilder $qb, array $scope, array $window): IQueryBuilder {
+	private function fromWindowRuns(IQueryBuilder $qb, array $query): IQueryBuilder {
 		return $qb->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($scope[0])))
+			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($query[0])))
 			->andWhere(
 				$qb->expr()->in(
 					'run_uuid',
-					$qb->createFunction($this->windowRunsSql(qb: $qb, scope: $scope, window: $window))
+					$qb->createFunction($this->windowRunsSql(qb: $qb, query: $query))
 				)
 			);
 	}//end fromWindowRuns()
@@ -322,21 +317,20 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * The uuids of the window's runs, as subquery SQL bound on the outer query.
 	 *
-	 * @param IQueryBuilder                                $qb     The outer query, which carries the parameters.
-	 * @param array{0: string, 1: string}                  $scope  The flow and the organisation.
-	 * @param array{0: DateTime, 1: DateTime, 2: ?string} $window The window's first and last moment, and the run status or null.
+	 * @param IQueryBuilder                                  $qb    The outer query, which carries the parameters.
+	 * @param array{0: string, 1: FlowRunWindow, 2: ?string} $query The flow, the window, and the run status or null.
 	 *
 	 * @return string The subquery.
 	 */
-	private function windowRunsSql(IQueryBuilder $qb, array $scope, array $window): string {
-		[$first, $last, $status] = $window;
+	private function windowRunsSql(IQueryBuilder $qb, array $query): string {
+		[$flowId, $window, $status] = $query;
 		$runs = $this->db->getQueryBuilder();
 		$runs->select('progressrun.uuid')
 			->from(self::RUNS_TABLE, 'progressrun')
-			->where($runs->expr()->eq('progressrun.flow_id', $qb->createNamedParameter($scope[0])))
-			->andWhere($runs->expr()->eq('progressrun.organisation', $qb->createNamedParameter($scope[1])))
-			->andWhere($runs->expr()->gte('progressrun.created', $qb->createNamedParameter($first, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($runs->expr()->lte('progressrun.created', $qb->createNamedParameter($last, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->where($runs->expr()->eq('progressrun.flow_id', $qb->createNamedParameter($flowId)))
+			->andWhere($runs->expr()->eq('progressrun.organisation', $qb->createNamedParameter($window->organisation)))
+			->andWhere($runs->expr()->gte('progressrun.created', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($runs->expr()->lte('progressrun.created', $qb->createNamedParameter($window->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 		if ($status !== null) {
 			$runs->andWhere($runs->expr()->eq('progressrun.status', $qb->createNamedParameter($status)));
 		}
