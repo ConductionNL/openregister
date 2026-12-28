@@ -18,6 +18,7 @@ use OCA\OpenRegister\Mcp\Tool\ApplicationTool;
 use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
+use OCA\OpenRegister\Tests\Unit\Tool\Fixtures\SchemaTool as OutsideSchemaTool;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -39,6 +40,8 @@ class ToolFunctionRowsFileTest extends TestCase {
 	];
 
 	/**
+	 * @param class-string $class The tool class.
+	 *
 	 * @return array<int, array<int, mixed>>
 	 */
 	private static function rowsOf(string $class): array {
@@ -89,5 +92,23 @@ class ToolFunctionRowsFileTest extends TestCase {
 
 		$this->assertCount(1, $functions);
 		$this->assertSame('ping', $functions[0]['name']);
+	}
+
+	public function testASubclassOfABuiltInToolInheritsItsFunctions(): void {
+		$subclass = new class extends ObjectsTool {
+			public function __construct() {
+			}
+		};
+
+		$names = array_column($subclass->getFunctions(), 'name');
+
+		$this->assertCount(5, $names);
+		$this->assertSame(array_column(self::rowsOf(ObjectsTool::class), 0), $names);
+	}
+
+	public function testAnOutsideToolNamedLikeABuiltInOneListsOnlyItsOwnFunctions(): void {
+		$names = array_column((new OutsideSchemaTool())->getFunctions(), 'name');
+
+		$this->assertSame(['describe_thing'], $names);
 	}
 }

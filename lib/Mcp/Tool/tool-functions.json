@@ -1,5 +1,5 @@
 {
-    "AgentTool": [
+    "OCA\\OpenRegister\\Mcp\\Tool\\AgentTool": [
         [
             "list_agents",
             "agent",
@@ -102,7 +102,7 @@
             ]
         ]
     ],
-    "ApplicationTool": [
+    "OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool": [
         [
             "list_applications",
             "application",
@@ -201,7 +201,7 @@
             ]
         ]
     ],
-    "ObjectsTool": [
+    "OCA\\OpenRegister\\Mcp\\Tool\\ObjectsTool": [
         [
             "search_objects",
             "object",
@@ -307,7 +307,7 @@
             ]
         ]
     ],
-    "RegisterTool": [
+    "OCA\\OpenRegister\\Mcp\\Tool\\RegisterTool": [
         [
             "list_registers",
             "register",
@@ -402,7 +402,7 @@
             ]
         ]
     ],
-    "SchemaTool": [
+    "OCA\\OpenRegister\\Mcp\\Tool\\SchemaTool": [
         [
             "list_schemas",
             "schema",
