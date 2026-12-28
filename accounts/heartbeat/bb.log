@@ -1357,3 +1357,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T15:08:15Z bb-8 end ConductionNL/openregister#17544 C.4 1M-object join timing harness in PR #20674, defaults stay 32 patterns / 10 s
 2026-12-28T15:08:15Z bb-8 end triage: refined label on 11 issues already checked by fleet workers (buildiq#310,311,312,313,316,320,322, openregister#2728,2729, planninq#337, filinq#754)
 - 2026-12-28T15:08:15Z bb-8 run-end 37m reason:other: the review queue was empty, siblings held every priority review, and no free cleanup slice was left (phpmd entries all have PRs, coverage apps saturated); ended early to land the state push stories:ConductionNL/openregister#17552,ConductionNL/openregister#17544
+2026-12-28T15:04:27Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T14:38:44Z bb-7 end none: priority PRs and the account's PRs needed nothing; review queue empty; workspace-demo#403 taken by bb-1; every openregister class-complexity slice tried was locked; the state clone's shallow merge base broke lock pushes for about 20 minutes
+- 2026-12-28T14:38:44Z bb-7 run-end 73m reason:other: no free slice or story could be claimed, state-branch lock pushes failed on a lost shallow merge base stories:ConductionNL/workspace-demo#403,ConductionNL/openregister#16982
