@@ -1,7 +1,7 @@
 <?php
 
 /**
- * CoreMapperRegistrar binds exactly Core's mapper map, the one DbRegistrar holds.
+ * CoreMapperRegistrar binds exactly Core's mapper map, the one DbRegistrar::bindings() returns.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -34,8 +34,8 @@ final class CoreMapperRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		CoreMapperRegistrar::register(context: $context);
 
-		$this->assertNotSame([], DbRegistrar::BINDINGS);
-		$this->assertSame(DbRegistrar::BINDINGS, array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], DbRegistrar::bindings());
+		$this->assertSame(DbRegistrar::bindings(), array_column($context->aliases, 'target', 'alias'));
 	}//end testItAliasesExactlyCoresMapperMap()
 
 	/**
