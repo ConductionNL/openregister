@@ -114,6 +114,7 @@ class DsarRegisterJsonTest extends TestCase {
 	 *
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-denial-ground-is-a-config-driven-enum-not-hard-coded-wording
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-a-denied-case-records-ground-and-regulator-reference
+	 * @spec openspec/specs/dsar-policy-pack/spec.md#scenario-a-denial-ground-shows-jurisdiction-wording-from-the-pack
 	 *
 	 * @return void
 	 */
