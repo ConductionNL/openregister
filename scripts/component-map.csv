@@ -3420,6 +3420,7 @@ Service/Object/MoveObject.php,191,Service,Service,Service/Object/MoveObject.php,
 Service/Object/CopyPayload.php,,Service,,,,,Core
 Service/Object/CopyObject.php,,Service,,,,,Core
 Service/Object/CopyFiles.php,,Service,,,,,Files
+Service/Object/ObjectCopyPair.php,,Service,,,,,Files
 Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.php,0,,Core
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
