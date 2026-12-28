@@ -29,7 +29,7 @@ use OCP\IUserSession;
 /**
  * The platform services of the import preview API.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewPlatform {
 	/**
@@ -52,7 +52,7 @@ final class ImportPreviewPlatform {
 	 * @param SessionPrincipal $principal The session and group manager, kept as userSession and groupManager.
 	 * @param IJobList      $jobList      The background queue.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		SessionPrincipal $principal,

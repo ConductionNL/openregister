@@ -2120,7 +2120,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return array|JSONResponse The import summary, or an error response
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	private function runImport(array $options): array|JSONResponse {
 		if ($options['historic'] !== true) {

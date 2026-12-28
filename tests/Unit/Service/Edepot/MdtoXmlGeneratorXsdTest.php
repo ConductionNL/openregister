@@ -683,7 +683,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements($dispatcher, new MdtoDocumentWriter(), $logger ?? new NullLogger());
+		return new MdtoSupplements($dispatcher, $logger ?? new NullLogger());
 	}//end supplements()
 
 	/**

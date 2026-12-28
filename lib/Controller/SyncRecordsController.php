@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * whose object they may update, and a resolution of an object the caller may
  * not update is refused with 403 and leaves the record a conflict.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncRecordsController extends Controller {
 
@@ -78,7 +78,7 @@ class SyncRecordsController extends Controller {
 	 *   caller's organisation and 404s on a foreign id; each record is shown to a non-admin only when they
 	 *   may update its object.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -109,7 +109,7 @@ class SyncRecordsController extends Controller {
 	 * @no-admin-idor-exempt Organisation-scoped source lookup, the record must belong to that source, and
 	 *   SyncRecordResolver::resolve() checks the caller's update right on the object before any write.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	public function resolve(int $id, int $recordId): JSONResponse {
@@ -138,7 +138,7 @@ class SyncRecordsController extends Controller {
 	 *
 	 * @no-admin-idor-exempt As resolve(): the update right is checked per item before its write.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[NoAdminRequired]
 	public function resolveBulk(int $id): JSONResponse {
