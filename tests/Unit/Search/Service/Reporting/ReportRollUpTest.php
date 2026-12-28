@@ -120,6 +120,14 @@ final class ReportRollUpTest extends TestCase {
 		$this->assertSame([0, 7.0], $rows['Total']);
 	}//end testAMissingParentOrACycleMakesANodeARoot()
 
+	public function testAnAmountWithoutAGroupValueIsARootAndNotItsOwnChild(): void {
+		$rows = self::byKey(ReportRollUp::rows(['nodes' => self::accounts(), 'amounts' => ['100' => 10, '' => 5]]));
+
+		$this->assertSame([1, 5.0], $rows[''], 'the group with no value is one root row');
+		$this->assertSame([1, 10.0], $rows['1'], 'the real roots keep their own subtree');
+		$this->assertSame([0, 15.0], $rows['Total']);
+	}//end testAnAmountWithoutAGroupValueIsARootAndNotItsOwnChild()
+
 	public function testAnEmptyTreeGivesOnlyAZeroTotal(): void {
 		$this->assertSame([['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => 0.0]], ReportRollUp::rows(['nodes' => [], 'amounts' => []]));
 	}//end testAnEmptyTreeGivesOnlyAZeroTotal()

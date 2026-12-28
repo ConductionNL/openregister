@@ -40,7 +40,13 @@ final class ReportRollUp {
 	public const TOTAL = 'Total';
 
 	/**
-	 * Child keys by parent key, in node order; roots under ''.
+	 * The child-list key of the roots. Not '': a group whose value is missing is booked on
+	 * the key '', and listing the roots under that key made such a node its own child.
+	 */
+	private const ROOTS = "\0roots";
+
+	/**
+	 * Child keys by parent key, in node order; roots under ROOTS.
 	 *
 	 * @var array<string, list<string>>
 	 */
@@ -85,7 +91,7 @@ final class ReportRollUp {
 
 		$rows  = [];
 		$total = 0.0;
-		foreach ($rollUp->children[''] ?? [] as $root) {
+		foreach ($rollUp->children[self::ROOTS] ?? [] as $root) {
 			$total += $rollUp->walk(node: ['key' => $root, 'level' => 1, 'sign' => 1], rows: $rows);
 		}
 
@@ -178,7 +184,7 @@ final class ReportRollUp {
 		foreach ($parents as $key => $parent) {
 			$key = (string)$key;
 			if ($parent === '' || isset($parents[$parent]) === false || self::onCycle(key: $key, parents: $parents) === true) {
-				$parent = '';
+				$parent = self::ROOTS;
 			}
 
 			$this->children[$parent][] = $key;
