@@ -8,8 +8,10 @@ use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminExtras;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminParts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminPorts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunQueue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
@@ -81,11 +83,18 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
 
-		$this->runtime = new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger);
+		$this->runtime = new ExampleSetAdminRuntime(
+			appConfig: $appConfig,
+			queue: new ExampleSetRunQueue(jobs: $this->jobs, lock: $this->lock, time: $time),
+			crypto: $crypto,
+			logger: $this->logger
+		);
 		$this->service = new ExampleSetAdminService(
-			ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
+			),
 			runtime: $this->runtime,
-			extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
 		);
 	}
 
@@ -299,7 +308,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
 		$this->daily->expects($this->never())->method('mark');
 		$service = new ExampleSetAdminService(
-			ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(),
+			),
 			runtime: $this->runtime,
 		);
 

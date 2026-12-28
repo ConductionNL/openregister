@@ -232,8 +232,22 @@ class FlowTimerDefinitionStore {
 			return [];
 		}
 
+		return $this->definitionsOf(objects: ($data['components']['objects'] ?? []), schema: $schema);
+	}//end fromDescriptor()
+
+	/**
+	 * The descriptor's objects of one schema, keyed by slug and without their `@self` block.
+	 *
+	 * @param array<mixed, array<string, mixed>>    $objects The descriptor's objects.
+	 * @param string                                $schema  The schema slug to filter on.
+	 *
+	 * @return array<string, array<string, mixed>> Definitions keyed by slug.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 */
+	private function definitionsOf(array $objects, string $schema): array {
 		$definitions = [];
-		foreach (($data['components']['objects'] ?? []) as $object) {
+		foreach ($objects as $object) {
 			$slug = $this->slugOf(object: $object, schema: $schema);
 			if ($slug === '') {
 				continue;
@@ -244,7 +258,7 @@ class FlowTimerDefinitionStore {
 		}
 
 		return $definitions;
-	}//end fromDescriptor()
+	}//end definitionsOf()
 
 	/**
 	 * The decoded descriptor, or false when it is absent or unreadable.

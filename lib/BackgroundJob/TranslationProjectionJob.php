@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -55,11 +55,10 @@ class TranslationProjectionJob extends QueuedJob {
 	/**
 	 * Wire the projection collaborators.
 	 *
-	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface                      $logger     Logs an entry whose projection failed.
-	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
-	 * @param TranslationProjectionInterface       $projection The Core projection port (Kernel contract), bound by Core.
+	 * @param ITimeFactory                   $time       Time factory for the parent job class.
+	 * @param DeferredEntryObjects           $entries    Runs the entries as the actor captured with them, each with its current object.
+	 * @param LoggerInterface                $logger     Logs an entry whose projection failed.
+	 * @param TranslationProjectionInterface $projection The Core projection port (Kernel contract), bound by Core.
 	 *
 	 * @return void
 	 *
@@ -67,9 +66,8 @@ class TranslationProjectionJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly DeferredEntryObjects $entries,
 		private readonly LoggerInterface $logger,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly TranslationProjectionInterface $projection,
 	) {
 		parent::__construct(time: $time);
@@ -86,44 +84,34 @@ class TranslationProjectionJob extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$this->forwarded->runForwarded(
+		$this->entries->each(
 			argument: $argument,
 			job: self::class,
-			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+			work: fn (array $entry, ObjectEntity $object) => $this->projectOne(entry: $entry, object: $object)
 		);
 	}//end run()
 
 	/**
-	 * Project every still-live entry's current state into the sidecar.
+	 * Project one live object, logging a failure so the other entries still run.
 	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param list<array<string, mixed>> $entries The restored deferred entries.
+	 * @param array<string, mixed> $entry  The deferred entry.
+	 * @param ObjectEntity         $object The live object it names.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	private function runDeferred(array $entries): void {
-		foreach ($entries as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
-			if ($object === null) {
-				continue;
-			}
-
-			try {
-				$this->projection->project($object);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[TranslationProjectionJob] Projection failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => ($entry['uuid'] ?? null),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}//end foreach
-	}//end runDeferred()
+	private function projectOne(array $entry, ObjectEntity $object): void {
+		try {
+			$this->projection->project($object);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[TranslationProjectionJob] Projection failed for entry',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'uuid' => ($entry['uuid'] ?? null),
+					'error' => $e->getMessage(),
+				]
+			);
+		}
+	}//end projectOne()
 }//end class

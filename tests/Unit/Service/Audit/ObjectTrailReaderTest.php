@@ -103,7 +103,7 @@ class ObjectTrailReaderTest extends TestCase {
 	public function testTheTrailPortIsBoundToTheMapper(): void {
 		$this->assertSame(
 			\OCA\OpenRegister\Db\AuditTrailMapperInterface::class,
-			\OCA\OpenRegister\Db\DbRegistrar::BINDINGS[ObjectActionsInterface::class] ?? null
+			\OCA\OpenRegister\Db\DbRegistrar::bindings()[ObjectActionsInterface::class] ?? null
 		);
 	}//end testTheTrailPortIsBoundToTheMapper()
 }//end class

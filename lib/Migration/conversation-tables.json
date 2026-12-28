@@ -1,0 +1,262 @@
+{
+    "tables": {
+        "openregister_conversations": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36,
+                        "comment": "Unique identifier for the conversation"
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255,
+                        "default": null,
+                        "comment": "Conversation title (auto-generated)"
+                    }
+                ],
+                "user_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64,
+                        "comment": "User ID who owns the conversation"
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36,
+                        "default": null,
+                        "comment": "Organisation UUID"
+                    }
+                ],
+                "agent_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true,
+                        "default": null,
+                        "comment": "Agent ID used in this conversation"
+                    }
+                ],
+                "metadata": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null,
+                        "comment": "JSON metadata (summary, token_count, etc.)"
+                    }
+                ],
+                "deleted_at": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null,
+                        "comment": "Soft delete timestamp"
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true,
+                        "comment": "Creation timestamp"
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": true,
+                        "comment": "Last update timestamp"
+                    }
+                ]
+            },
+            "indexes": {
+                "conversations_uuid_index": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "conversations_user_id_index": [
+                    [
+                        "user_id"
+                    ],
+                    false
+                ],
+                "conversations_organisation_index": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ],
+                "conversations_agent_id_index": [
+                    [
+                        "agent_id"
+                    ],
+                    false
+                ],
+                "conversations_deleted_at_index": [
+                    [
+                        "deleted_at"
+                    ],
+                    false
+                ],
+                "conversations_created_index": [
+                    [
+                        "created"
+                    ],
+                    false
+                ],
+                "conversations_user_org_deleted_index": [
+                    [
+                        "user_id",
+                        "organisation",
+                        "deleted_at"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_messages": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36,
+                        "comment": "Unique identifier for the message"
+                    }
+                ],
+                "conversation_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true,
+                        "comment": "Conversation ID"
+                    }
+                ],
+                "role": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "comment": "Message role: user or assistant"
+                    }
+                ],
+                "content": [
+                    "text",
+                    {
+                        "notnull": true,
+                        "comment": "Message content"
+                    }
+                ],
+                "sources": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null,
+                        "comment": "JSON array of RAG sources used"
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true,
+                        "comment": "Creation timestamp"
+                    }
+                ]
+            },
+            "indexes": {
+                "messages_uuid_index": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "messages_conversation_id_index": [
+                    [
+                        "conversation_id"
+                    ],
+                    false
+                ],
+                "messages_conversation_created_index": [
+                    [
+                        "conversation_id",
+                        "created"
+                    ],
+                    false
+                ],
+                "messages_role_index": [
+                    [
+                        "role"
+                    ],
+                    false
+                ]
+            }
+        }
+    },
+    "agent_columns": {
+        "views": [
+            "text",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "JSON array of view UUIDs for data scope"
+            }
+        ],
+        "search_files": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": true,
+                "comment": "Whether agent searches in files"
+            }
+        ],
+        "search_objects": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": true,
+                "comment": "Whether agent searches in objects"
+            }
+        ],
+        "is_private": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": true,
+                "comment": "Whether agent is private (not shared with org)"
+            }
+        ],
+        "invited_users": [
+            "text",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "JSON array of user IDs with access to private agent"
+            }
+        ]
+    }
+}

@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -43,15 +41,13 @@ class ExampleSetListCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface         $catalogue Finds the fragments.
-	 * @param ExampleSetRecordInterface            $record    Says whether a set is installed.
-	 * @param ExampleSetAdminServiceInterface|null $admin     Runs started over HTTP, shown next to their set.
+	 * @param ExampleSetListSources                $sources The shipped sets and the install record.
+	 * @param ExampleSetAdminServiceInterface|null $admin   Runs started over HTTP, shown next to their set.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetRecordInterface $record,
+		private readonly ExampleSetListSources $sources,
 		private readonly ?ExampleSetAdminServiceInterface $admin=null,
 	) {
 		parent::__construct();
@@ -84,7 +80,7 @@ class ExampleSetListCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$sets = $this->catalogue->sets();
+		$sets = $this->sources->catalogue->sets();
 		if ($sets === []) {
 			$output->writeln('No enabled app ships an example set.');
 			return self::SUCCESS;
@@ -106,7 +102,7 @@ class ExampleSetListCommand extends Command {
 	 */
 	private function stateOf(int|string $set): string {
 		$state = 'installed';
-		if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
+		if ($this->sources->record->isEmpty(record: $this->sources->record->read(set: $set)) === true) {
 			$state = 'not installed';
 		}
 

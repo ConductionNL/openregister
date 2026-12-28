@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
@@ -91,11 +91,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * when anything changed a new decision object is recorded, superseding
 	 * the old one, and linked from the relation, all in one transaction.
 	 *
-	 * @param EntityRelation       $relation The relation.
+	 * @param EntityRelationInterface       $relation The relation.
 	 * @param array<string, mixed> $body     bases, skipAnonymization, capacity and decisionNote.
 	 * @param IUser                $actor    The reviewer.
 	 *
-	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
+	 * @return array{relation: EntityRelationInterface, decision: Decision|null} The relation and its current decision.
 	 *
 	 * @throws DecisionOwnedException When the decision belongs to someone else, its record is missing, or another reviewer decided first.
 	 * @throws CustomValidationException When the body is malformed.
@@ -103,7 +103,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
-	public function decide(EntityRelation $relation, array $body, IUser $actor): array {
+	public function decide(EntityRelationInterface $relation, array $body, IUser $actor): array {
 		$given      = $this->givenOf(body: $body);
 		$linkedUuid = $relation->getDecisionUuid();
 		$current    = $this->stores->decisions->find(uuid: $linkedUuid);
@@ -191,7 +191,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionRun   $run   The decide pass, its relation replaced by each write.
 	 * @param GivenDecision $given What the body gives.
 	 *
-	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
+	 * @return array{relation: EntityRelationInterface, decision: Decision|null} The relation and its current decision.
 	 *
 	 * @throws DecisionOwnedException When another reviewer linked a first decision first.
 	 */
@@ -225,8 +225,6 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		$before = [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
 		// The relation store's one implementation writes the row it is given and returns the stored row.
 		// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-		/** @var EntityRelation $updated */
 		$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
 		$run->relation = $updated;
 		if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
@@ -248,13 +246,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionRun $run      The decide pass.
 	 * @param Decision    $decision The decision just recorded.
 	 *
-	 * @return EntityRelation The relation as stored with the new link.
+	 * @return EntityRelationInterface The relation as stored with the new link.
 	 *
 	 * @throws DecisionConflictException When another reviewer linked a first decision first.
 	 */
-	private function linkNew(DecisionRun $run, Decision $decision): EntityRelation {
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-		/** @var EntityRelation $linked */
+	private function linkNew(DecisionRun $run, Decision $decision): EntityRelationInterface {
 		$linked = $this->stores->relationMapper->linkDecision(
 			relation: $run->relation,
 			decisionUuid: (string)$decision->getUuid(),
@@ -408,11 +404,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	/**
 	 * The verdict a relation's state expresses.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return string `release` when it is skipped from the anonymise pass, else `redact`.
 	 */
-	private function verdictOf(EntityRelation $relation): string {
+	private function verdictOf(EntityRelationInterface $relation): string {
 		if ($relation->getSkipAnonymization() === true) {
 			return self::VERDICT_RELEASE;
 		}

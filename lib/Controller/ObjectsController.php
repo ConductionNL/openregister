@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -438,24 +439,32 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
 	 */
 	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
-		$registerIdScope = null;
-		if (is_numeric($show->resolved['register']) === true) {
-			$registerIdScope = (int)$show->resolved['register'];
-		}
-
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			return $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
+			return $magicMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
 				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: $registerIdScope
+				_multitenancy: $read->scoped
 			);
 		} catch (\Throwable $e) {
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * The register named in the URL as an id scope, or null when it is not numeric.
+	 *
+	 * @param ObjectShow $show The identifier and the register named in the URL.
+	 *
+	 * @return int|null The register id.
+	 */
+	private static function numericRegisterScope(ObjectShow $show): ?int {
+		if (is_numeric($show->resolved['register']) === true) {
+			return (int)$show->resolved['register'];
+		}
+
+		return null;
+	}//end numericRegisterScope()
 
 	/**
 	 * Check if the current user is in the admin group.
@@ -1823,20 +1832,36 @@ class ObjectsController extends Controller implements
 		do {
 			$size = $scan->pageSize(written: $written);
 			$response = $this->listingPage(listing: $scan->page(cursor: $cursor, size: $size), objectService: $objectService);
-			$data = $response->getData();
-			if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
-				yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+			$results = yield from self::pageLines(response: $response);
+			if ($results === null) {
 				return;
 			}
 
-			foreach ($data['results'] as $row) {
-				yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
-			}
-
-			$written += count($data['results']);
-			$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+			$written += count($results);
+			$cursor = (string)ListingSyncParams::nextCursor(results: $results, limit: $size);
 		} while ($scan->continues(cursor: $cursor, written: $written) === true);
 	}//end jsonLines()
+
+	/**
+	 * The lines of one listing page: one per object, or one `{"error": ...}` line when the page did not answer 200.
+	 *
+	 * @param JSONResponse $response The listing page.
+	 *
+	 * @return \Generator<int, string, mixed, array|null> The page's results, or null after an error line
+	 */
+	private static function pageLines(JSONResponse $response): \Generator {
+		$data = $response->getData();
+		if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+			yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+			return null;
+		}
+
+		foreach ($data['results'] as $row) {
+			yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+		}
+
+		return $data['results'];
+	}//end pageLines()
 
 	/**
 	 * Collect what both listing paths need to know about the request.
@@ -2687,12 +2712,25 @@ class ObjectsController extends Controller implements
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
+			load: self::lookupLoader(objectService: $objectService, register: $registerEntity, schema: $schemaEntity)
 		);
 	}//end draftKeysAnnotation()
+
+	/**
+	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param mixed                     $register      The listing's register entity, or null.
+	 * @param Schema                    $schema        The listing's schema.
+	 *
+	 * @return \Closure(string): mixed The loader.
+	 */
+	private static function lookupLoader(ObjectOperationsInterface $objectService, mixed $register, Schema $schema): \Closure {
+		return fn (string $uuid): mixed => $objectService->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
+		);
+	}//end lookupLoader()
 
 	/**
 	 * Several object list reads in one request: `POST /api/objects/reads`.
@@ -3913,9 +3951,8 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$version = trim((string)$this->request->getParam('version', ''));
-		if (DraftVersionRead::namesADraft(version: $version) === true) {
-			return $this->draftShow(show: $show, read: $read, object: $shown->entity, version: $version);
+		if (DraftVersionRead::namesADraft(version: $this->draftVersion()) === true) {
+			return $this->draftShow(shown: $shown, read: $read);
 		}
 
 		return $this->renderedShow(shown: $shown, read: $read);
@@ -3927,40 +3964,74 @@ class ObjectsController extends Controller implements
 	 * A draft that does not exist, or that the caller may not see, answers 404
 	 * like a missing object, so the answer does not tell which drafts exist.
 	 *
-	 * @param ObjectShow        $show    The request.
-	 * @param ObjectReadOptions $read    The read options.
-	 * @param ObjectEntity      $object  The live object, already read under the caller's access.
-	 * @param string            $version The draft key.
+	 * @param ShownEntity       $shown The request and the live object, already read under the caller's access.
+	 * @param ObjectReadOptions $read  The read options.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
-		$schema = ($show->resolved['schemaEntity'] ?? null);
-		$draft  = null;
-		if ($schema instanceof Schema) {
-			$draft = DraftVersionRead::of(
-				drafts: $this->container->get(DraftService::class),
-				access: new DraftAccess(object: $object, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
-				key: $version
-			);
-		}
-
+	private function draftShow(ShownEntity $shown, ObjectReadOptions $read): JSONResponse {
+		$draft = $this->draftOf(live: $shown, version: $this->draftVersion());
 		if ($draft === null) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$response = $this->renderedShow(shown: new ShownEntity(show: $show, entity: $draft->entity, extend: $read->extend), read: $read);
-		$data     = $response->getData();
+		$drafted = new ShownEntity(show: $shown->show, entity: $draft->entity, extend: $read->extend);
+		return self::stampedDraft(response: $this->renderedShow(shown: $drafted, read: $read), draft: $draft);
+	}//end draftShow()
+
+	/**
+	 * The draft key the request asks for in `version`, trimmed; '' when it names none.
+	 *
+	 * @return string The draft key.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 */
+	private function draftVersion(): string {
+		return trim((string)$this->request->getParam('version', ''));
+	}//end draftVersion()
+
+	/**
+	 * The draft at a version key, read as the current user, or null when the schema did not resolve
+	 * or the draft does not exist or is hidden.
+	 *
+	 * @param ShownEntity $live    The live object and the show request whose schema it has.
+	 * @param string      $version The draft key.
+	 *
+	 * @return DraftVersionRead|null The draft read.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function draftOf(ShownEntity $live, string $version): ?DraftVersionRead {
+		$schema = ($live->show->resolved['schemaEntity'] ?? null);
+		if ($schema instanceof Schema === false) {
+			return null;
+		}
+
+		return DraftVersionRead::of(
+			drafts: $this->container->get(DraftService::class),
+			access: new DraftAccess(object: $live->entity, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
+			key: $version
+		);
+	}//end draftOf()
+
+	/**
+	 * A rendered show with the draft's version stamped on its body, when the body is an array.
+	 *
+	 * @param JSONResponse     $response The rendered show of the draft.
+	 * @param DraftVersionRead $draft    The draft that was rendered.
+	 *
+	 * @return JSONResponse The same response.
+	 */
+	private static function stampedDraft(JSONResponse $response, DraftVersionRead $draft): JSONResponse {
+		$data = $response->getData();
 		if (is_array($data) === true) {
 			$response->setData($draft->stamped(rendered: $data));
 		}
 
 		return $response;
-	}//end draftShow()
+	}//end stampedDraft()
 
 	/**
 	 * Find the object without rendering it.
@@ -5132,6 +5203,24 @@ class ObjectsController extends Controller implements
 				data: ['error' => $e->getMessage(), 'properties' => $e->getProperties()],
 				statusCode: PropertyWriteNotAuthorizedException::HTTP_STATUS
 			),
+			default => $this->stoppedWriteRefusal(exception: $e),
+		};
+	}//end writeRefusal()
+
+	/**
+	 * The write refusals that come after the body checks: a stopping hook, an
+	 * organisation property, a lock, a folder or a sourced object that is gone; or null.
+	 *
+	 * @param \Exception $exception The failure.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function stoppedWriteRefusal(\Exception $exception): ?JSONResponse {
+		$e = $exception;
+
+		return match (true) {
 			$e instanceof HookStoppedException && self::heldChangeAnswer(exception: $e) !== null => self::heldChangeAnswer(exception: $e),
 			$e instanceof HookStoppedException => self::hookWriteRefusal(exception: $e),
 			$e instanceof OrganisationFromPropertyException => new JSONResponse(data: $e->getBody(), statusCode: $e->getStatusCode()),
@@ -5140,7 +5229,7 @@ class ObjectsController extends Controller implements
 			$e instanceof SourcedObjectNotFoundException => new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND),
 			default => null,
 		};
-	}//end writeRefusal()
+	}//end stoppedWriteRefusal()
 
 	/**
 	 * The answer to a create or update a hook stopped: 422, or the client-error status the hook names.
@@ -6379,7 +6468,7 @@ class ObjectsController extends Controller implements
 		$objectService->setSchema(schema: $schema);
 
 		try {
-			$result = $objectService->getObjectUses(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
+			$result = $objectService->getObjectUses(objectId: $id, query: $this->relationQuery());
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}
@@ -6431,7 +6520,7 @@ class ObjectsController extends Controller implements
 		$objectService->setSchema(schema: $schema);
 
 		try {
-			$result = $objectService->getObjectUsedBy(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
+			$result = $objectService->getObjectUsedBy(objectId: $id, query: $this->relationQuery());
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}
@@ -7500,27 +7589,50 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
-		$object = $this->presenceObjectOrRefusal(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->recordBeat(ref: new ObjectRef(register: $register, schema: $schema, id: $id), caller: $caller);
+	}//end presenceBeat()
+
+	/**
+	 * Record a signed-in caller's beat on an object they can read, and answer who else is present.
+	 *
+	 * @param ObjectRef $ref    The object, as the caller addressed it.
+	 * @param string    $caller The caller's user id.
+	 *
+	 * @return JSONResponse Who else is present and the beat interval, or the refusal to read the object.
+	 */
+	private function recordBeat(ObjectRef $ref, string $caller): JSONResponse {
+		$object = $this->presenceObjectOrRefusal(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
 		}
 
 		$service = $this->container->get(ObjectPresenceInterface::class);
-		$arrived = $service->beat(userId: $caller, objectUuid: $id);
-		$present = $service->present(objectUuid: $id, exceptUser: $caller);
-
-		// ONLY on an arrival. A renewal that changed nothing is silent, which
-		// is the whole of D-2 and the reason `beat()` reports which it was
-		// rather than leaving the caller to work it out.
+		$arrived = $service->beat(userId: $caller, objectUuid: $ref->id);
+		$present = $service->present(objectUuid: $ref->id, exceptUser: $caller);
 		if ($arrived === true) {
-			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
-				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
+			$this->pushArrival(object: $object, objectUuid: $ref->id);
 		}
 
-		return new JSONResponse(
-			data: ['present' => $present, 'beatSeconds' => ObjectPresenceInterface::BEAT_SECONDS]
-		);
-	}//end presenceBeat()
+		return new JSONResponse(data: ['present' => $present, 'beatSeconds' => ObjectPresenceInterface::BEAT_SECONDS]);
+	}//end recordBeat()
+
+	/**
+	 * Push who is present on an object after someone arrived on it.
+	 *
+	 * ONLY on an arrival. A renewal that changed nothing is silent, which is
+	 * the whole of D-2 and the reason `beat()` reports which it was rather
+	 * than leaving the caller to work it out.
+	 *
+	 * @param ObjectEntity $object     The object arrived on.
+	 * @param string       $objectUuid The object's identifier as the caller gave it.
+	 *
+	 * @return void
+	 */
+	private function pushArrival(ObjectEntity $object, string $objectUuid): void {
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
+		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+			->pushPresence(object: $object, present: $present);
+	}//end pushArrival()
 
 	/**
 	 * Say that the caller has closed this object.
