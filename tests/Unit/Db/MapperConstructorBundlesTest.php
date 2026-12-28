@@ -3,8 +3,8 @@
 /**
  * The parameter bundles five mappers are built from keep what they were given.
  *
- * ApplicationMapper, FederatedShareMapper, SourceMapper and MappingMapper take a
- * TenantedTable (the connection and the unbound tenancy port); SourceMapper,
+ * FederatedShareMapper, SourceMapper and MappingMapper take a TenantedTable (the
+ * connection and the unbound tenancy port); ApplicationMapper, SourceMapper,
  * MappingMapper and ObjectIndexMapper take a bundle of their other services. A
  * bundle that dropped or swapped a service would hand a mapper the wrong one.
  *
@@ -16,11 +16,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\ApplicationMapperServices;
 use OCA\OpenRegister\Db\MappingMapperServices;
 use OCA\OpenRegister\Db\ObjectIndexMapperServices;
 use OCA\OpenRegister\Db\SourceMapperServices;
 use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
@@ -30,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(TenantedTable::class)]
+#[CoversClass(ApplicationMapperServices::class)]
 #[CoversClass(SourceMapperServices::class)]
 #[CoversClass(MappingMapperServices::class)]
 #[CoversClass(ObjectIndexMapperServices::class)]
@@ -49,6 +52,21 @@ final class MapperConstructorBundlesTest extends TestCase {
 		$this->assertSame($db, $table->db);
 		$this->assertSame($tenancy, $table->tenancy);
 	}//end testTenantedTableKeepsWhatItWasGiven()
+
+	/**
+	 * The application mapper's bundle keeps the tenancy port and the event announcer.
+	 *
+	 * @return void
+	 */
+	public function testApplicationMapperServicesKeepsWhatItWasGiven(): void {
+		$tenancy = $this->createStub(MapperTenancyInterface::class);
+		$events  = $this->createStub(ApplicationEventsInterface::class);
+
+		$services = new ApplicationMapperServices(tenancy: $tenancy, entityEvents: $events);
+
+		$this->assertSame($tenancy, $services->tenancy);
+		$this->assertSame($events, $services->entityEvents);
+	}//end testApplicationMapperServicesKeepsWhatItWasGiven()
 
 	/**
 	 * The source mapper's bundle keeps the event announcer and the app configuration.

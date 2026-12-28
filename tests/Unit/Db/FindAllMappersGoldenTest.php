@@ -439,7 +439,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function applicationMapper(array $persona): ApplicationMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new ApplicationMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), new MapperTenancy($this->connection(), $organisations, $session, $groups)), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		return new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices(new MapperTenancy($this->connection(), $organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))));
 	}//end applicationMapper()
 
 	/**
