@@ -141,18 +141,21 @@ principal without the correction right SHALL be refused, naming the right.
 - **GIVEN** a principal holding the correction right
 - **WHEN** they correct a core value with a reason
 - **THEN** the value changes and the audit entry is a correction carrying the reason and both values
+- @e2e exclude a correction is a service and API write with no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled (the save's entry becomes action `correction` and its changed block carries the old and new value of each field next to the reason, right and actor) and Controller\CorrectionsControllerTest::testACorrectionReturnsTheRecordAndItsEntry (a principal with the right gets 200 with the corrected record)
 
 #### Scenario: no reason, no correction
 
 - **GIVEN** the same principal
 - **WHEN** they correct a value with no reason
 - **THEN** it is refused, naming the requirement
+- @e2e exclude a refusal of the correction service and API with no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused (a blank or missing reason is refused with "A correction needs a reason" before the object is read) and Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred (400 with an error naming the reason)
 
 #### Scenario: an auditor can separate corrections from updates
 
 - **GIVEN** a record with four updates and one correction
 - **WHEN** the trail is filtered to corrections
 - **THEN** one entry is returned
+- @e2e exclude a filter of the audit-trail list query; asserted by phpunit:Db\AuditTrailActionPrefixTest::testTheTrailFilteredToCorrectionsListsOnlyTheCorrection (four updates and one correction in the table; the trail filtered to `correction` answers only that entry)
 
 ### Requirement: Consecutive edits merge only under an administered window (REQ-RGC-004)
 
