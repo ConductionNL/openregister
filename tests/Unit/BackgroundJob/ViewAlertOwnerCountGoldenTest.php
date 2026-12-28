@@ -138,7 +138,7 @@ class ViewAlertOwnerCountGoldenTest extends TestCase {
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
 			new ViewAlertSweepSources($views, $this->objects(count: $count), new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($this->users(), $this->dispatcher(), $this->logger())
+			new ViewAlertSweepPlatform($this->users(), $this->dispatcher(), $this->logger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
 		);
 
 		$method = new \ReflectionMethod(ViewAlertSweepJob::class, 'run');

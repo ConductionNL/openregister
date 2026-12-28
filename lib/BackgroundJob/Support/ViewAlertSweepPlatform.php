@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ final readonly class ViewAlertSweepPlatform {
 	 * @param IUserManager     $users      Resolves each view owner.
 	 * @param IEventDispatcher $dispatcher Dispatches the crossed-alert event.
 	 * @param LoggerInterface  $logger     Logger.
+	 * @param ViewAlertsInterface $alerts  Reads a view's declared alert (Core port).
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
@@ -45,6 +47,7 @@ final readonly class ViewAlertSweepPlatform {
 		public IUserManager $users,
 		public IEventDispatcher $dispatcher,
 		public LoggerInterface $logger,
+		public ViewAlertsInterface $alerts,
 	) {
 	}//end __construct()
 }//end class
