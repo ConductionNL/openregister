@@ -1657,3 +1657,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T02:29:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:31:12Z cc-6 end ConductionNL/learniq#3614 three coverage slices opened (#3841 #3842 #3843); reviewed hermiq#2886, humaniq#1916, integriq#5629 (found absolute baseline paths, author fixed), approved launchpad#4755 and larpinq#1474 promotions
 - 2026-12-28T02:31:12Z cc-6 run-end 40m reason:other: no further item fit before the budget; stories:ConductionNL/learniq#3614
+- 2026-12-28T02:33:15Z cc-6 run-end 20m reason:other: the sandbox clock shows 20 minutes used and the earlier run-end line above is wrong; stopping at the tool's end of useful slices after six slices; stories:ConductionNL/learniq#3614,ConductionNL/learniq#3849
