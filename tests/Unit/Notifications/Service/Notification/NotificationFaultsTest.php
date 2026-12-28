@@ -44,7 +44,8 @@ class NotificationFaultsTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 43, actual: array_sum(array_map('count', $described)));
-		$this->assertSame(expected: 'befde23f4fdffbb1a201324a203083b22c7f13307c0c88ba0c3a048b0986e4b4', actual: hash(algo: 'sha256', data: json_encode(value: $described, flags: JSON_THROW_ON_ERROR)));
+		$hash = hash(algo: 'sha256', data: json_encode(value: $described, flags: JSON_THROW_ON_ERROR));
+		$this->assertSame(expected: 'befde23f4fdffbb1a201324a203083b22c7f13307c0c88ba0c3a048b0986e4b4', actual: $hash);
 	}//end testTheFaultsEqualTheConstantsTheyReplaced()
 
 	/**
@@ -56,7 +57,8 @@ class NotificationFaultsTest extends TestCase {
 		$tables = $this->tables();
 		$dir    = dirname(__DIR__, 5) . '/lib/Notifications/Service/Notification/';
 		foreach (['Annotation' => 'annotation', 'Digest' => 'digest', 'Transport' => 'transport', 'Trigger' => 'trigger'] as $validator => $table) {
-			preg_match_all("/(?<![A-Za-z])fault\(fault: '([a-z-]+)'/", (string) file_get_contents($dir . 'Notification' . $validator . 'Validator.php'), $named);
+			$source = (string) file_get_contents($dir . 'Notification' . $validator . 'Validator.php');
+			preg_match_all("/(?<![A-Za-z])fault\(fault: '([a-z-]+)'/", $source, $named);
 			$this->assertNotSame(expected: [], actual: $named[1], message: $validator);
 			$this->assertSame(expected: [], actual: array_values(array_diff($named[1], array_keys($tables[$table]))), message: $validator);
 		}
