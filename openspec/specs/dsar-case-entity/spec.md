@@ -22,6 +22,7 @@ Entity/Mapper (ADR-001).
 - **WHEN** a data-subject-request case is created and assigned to a handler
 - **THEN** the persisted object MUST hold the `handler`, `receivedAt`, `dueAt`, and (once closed) `closedAt` values
 - **AND** the object MUST be retrievable through `ObjectService` scoped to the caller's RBAC and tenant
+- @e2e exclude {no screen of its own: a register schema contract; asserted by DsarRegisterJsonTest::testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping}
 
 #### Scenario: DPIA flag is recorded on the case
 - **WHEN** a case is flagged as requiring a DPIA
