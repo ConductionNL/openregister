@@ -180,11 +180,12 @@ class AdoptLeafOrganisationsCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		$run = new AdoptionRun(output: $output, dryRun: $dryRun);
 		if ((bool)$input->getOption('rollback') === true) {
-			return $this->rollBack(rows: $rows, output: $output, dryRun: $dryRun);
+			return $this->rollBack(rows: $rows, run: $run);
 		}
 
-		$tally = $this->adoptAll(run: new AdoptionRun(output: $output, dryRun: $dryRun), rows: $rows);
+		$tally = $this->adoptAll(run: $run, rows: $rows);
 
 		$output->writeln(self::summaryLine(tally: $tally, dryRun: $dryRun));
 		$this->logAdoption(input: $input, tally: $tally);
@@ -212,31 +213,43 @@ class AdoptLeafOrganisationsCommand extends Command {
 	/**
 	 * Remove what an adoption of these rows created, keeping anything used since.
 	 *
-	 * @param array<int|string, mixed> $rows   The leaf rows.
-	 * @param OutputInterface          $output Console output stream.
-	 * @param bool                     $dryRun True to report only.
+	 * @param array<int|string, mixed> $rows The leaf rows.
+	 * @param AdoptionRun              $run  The console output stream and whether the run only reports.
 	 *
 	 * @return int The exit code.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	private function rollBack(array $rows, OutputInterface $output, bool $dryRun): int {
+	private function rollBack(array $rows, AdoptionRun $run): int {
 		$uuids = self::rowUuids(rows: $rows);
 		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
 		if ($uuids !== []) {
-			$tally = (new AdoptionRollback(organisationMapper: $this->stores->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
+			$tally = $this->rollbackFor(run: $run)->run(uuids: $uuids, output: $run->output);
 		}
 
-		$output->writeln(
+		$run->output->writeln(
 			sprintf(
 				'<info>Rollback done. Removed=%d, kept=%d, failed=%d%s</info>',
-				$tally['removed'], $tally['kept'], $tally['failed'], self::dryRunSuffix(dryRun: $dryRun)
+				$tally['removed'], $tally['kept'], $tally['failed'], self::dryRunSuffix(dryRun: $run->dryRun)
 			)
 		);
-		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $dryRun]);
+		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $run->dryRun]);
 
 		return self::exitCode(tally: $tally);
 	}//end rollBack()
+
+	/**
+	 * The rollback of an adoption, writing only when the run is not dry.
+	 *
+	 * @param AdoptionRun $run Whether the run only reports.
+	 *
+	 * @return AdoptionRollback The rollback.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	private function rollbackFor(AdoptionRun $run): AdoptionRollback {
+		return new AdoptionRollback(organisationMapper: $this->stores->organisationMapper, dryRun: $run->dryRun);
+	}//end rollbackFor()
 
 	/**
 	 * The non-empty uuids of the given leaf rows, in order.

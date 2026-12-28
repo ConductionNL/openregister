@@ -132,30 +132,13 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		if ($this->printReport(result: $result, options: $options, output: $output) === true) {
-			return Command::FAILURE;
-		}
-
-		return Command::SUCCESS;
-	}//end runMove()
-
-	/**
-	 * Print every register's outcome and, when it happened, the root switch.
-	 *
-	 * @param array{outcomes: list<DocumentMoveOutcome>, rootSwitched: bool} $result  The move's result.
-	 * @param DocumentStoreMoveOptions                                       $options The run's options.
-	 * @param OutputInterface                                                $output  Console output.
-	 *
-	 * @return bool Whether any register was refused.
-	 */
-	private function printReport(array $result, DocumentStoreMoveOptions $options, OutputInterface $output): bool {
-		$refused = $this->printOutcomes(outcomes: $result['outcomes'], output: $output);
+		$exitCode = $this->printOutcomes(outcomes: $result['outcomes'], output: $output);
 		if ($result['rootSwitched'] === true) {
 			$output->writeln(messages: sprintf('Every register is switched: the document store root is now "%s".', $options->targetPath()));
 		}
 
-		return $refused;
-	}//end printReport()
+		return $exitCode;
+	}//end runMove()
 
 	/**
 	 * The run's options from the input, or null after printing why they are refused.
@@ -206,18 +189,18 @@ class DocumentStoreMoveCommand extends Command {
 	 * @param list<DocumentMoveOutcome> $outcomes The outcomes.
 	 * @param OutputInterface           $output   Console output.
 	 *
-	 * @return bool Whether any register was refused.
+	 * @return int Command::FAILURE when any register was refused, else Command::SUCCESS.
 	 */
-	private function printOutcomes(array $outcomes, OutputInterface $output): bool {
-		$refused = false;
+	private function printOutcomes(array $outcomes, OutputInterface $output): int {
+		$exitCode = Command::SUCCESS;
 		foreach ($outcomes as $outcome) {
 			$this->printOutcome(outcome: $outcome, output: $output);
 			if ($outcome->isRefused() === true) {
-				$refused = true;
+				$exitCode = Command::FAILURE;
 			}
 		}
 
-		return $refused;
+		return $exitCode;
 	}//end printOutcomes()
 
 	/**
@@ -239,24 +222,23 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		self::printPurgeRefusal(path: $result['path'], unmapped: $result['unmapped'], output: $output);
+		self::printPurgeRefusal(result: $result, output: $output);
 		return Command::FAILURE;
 	}//end purge()
 
 	/**
 	 * Print why the purge deleted nothing: the items without a verified copy.
 	 *
-	 * @param string          $path     The old tree.
-	 * @param list<string>    $unmapped The items without a verified copy.
-	 * @param OutputInterface $output   Console output.
+	 * @param array{path: string, unmapped: list<string>} $result The purge's result: the old tree and the items without a verified copy.
+	 * @param OutputInterface                             $output Console output.
 	 *
 	 * @return void
 	 */
-	private static function printPurgeRefusal(string $path, array $unmapped, OutputInterface $output): void {
+	private static function printPurgeRefusal(array $result, OutputInterface $output): void {
 		$output->writeln(
-			messages: sprintf('<error>Nothing deleted: %d items in "%s" have no verified copy:</error>', count($unmapped), $path)
+			messages: sprintf('<error>Nothing deleted: %d items in "%s" have no verified copy:</error>', count($result['unmapped']), $result['path'])
 		);
-		self::printList(prefix: '  ', lines: $unmapped, output: $output);
+		$output->writeln(messages: self::prefixed(prefix: '  ', lines: $result['unmapped']));
 	}//end printPurgeRefusal()
 
 	/**
@@ -269,8 +251,8 @@ class DocumentStoreMoveCommand extends Command {
 	 */
 	private function printOutcome(DocumentMoveOutcome $outcome, OutputInterface $output): void {
 		$output->writeln(messages: self::outcomeLine(outcome: $outcome));
-		self::printList(prefix: '  refused: ', lines: $outcome->refusals, output: $output);
-		self::printList(prefix: '  note: ', lines: $outcome->notes, output: $output);
+		$output->writeln(messages: self::prefixed(prefix: '  refused: ', lines: $outcome->refusals));
+		$output->writeln(messages: self::prefixed(prefix: '  note: ', lines: $outcome->notes));
 	}//end printOutcome()
 
 	/**
@@ -297,19 +279,16 @@ class DocumentStoreMoveCommand extends Command {
 	}//end outcomeLine()
 
 	/**
-	 * Print each line with a prefix.
+	 * Each line with a prefix.
 	 *
-	 * @param string          $prefix The prefix.
-	 * @param list<string>    $lines  The lines.
-	 * @param OutputInterface $output Console output.
+	 * @param string       $prefix The prefix.
+	 * @param list<string> $lines  The lines.
 	 *
-	 * @return void
+	 * @return list<string> The prefixed lines, in order.
 	 */
-	private static function printList(string $prefix, array $lines, OutputInterface $output): void {
-		foreach ($lines as $line) {
-			$output->writeln(messages: $prefix.$line);
-		}
-	}//end printList()
+	private static function prefixed(string $prefix, array $lines): array {
+		return array_map(static fn (string $line): string => $prefix.$line, $lines);
+	}//end prefixed()
 
 	/**
 	 * The --register value as an id, or null.

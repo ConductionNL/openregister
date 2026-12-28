@@ -382,7 +382,7 @@ final class ConfigurationEntryRules {
 			return [];
 		}
 
-		if (in_array($key, AnnotationVocabulary::KEYS, true) === true) {
+		if (in_array($key, AnnotationVocabulary::keys(), true) === true) {
 			return [$value];
 		}
 

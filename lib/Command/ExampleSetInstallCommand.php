@@ -34,11 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
-use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -93,18 +89,14 @@ class ExampleSetInstallCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Gathers the set.
-	 * @param ExampleSetInstallerInterface $installer Checks, writes and proves.
-	 * @param ExampleSetDailyMarksInterface|null $daily Marks a set for the daily refresh.
-	 * @param ExampleSetAdminServiceInterface|null $admin Runs started over HTTP; a set with one queued or running is refused here.
+	 * @param ExampleSetInstallServices $services The catalogue that gathers the set and the installer that checks, writes and proves.
+	 * @param ExampleSetInstallExtras   $extras   The daily-refresh marks and the runs started over HTTP, each optional.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetInstallerInterface $installer,
-		private readonly ?ExampleSetDailyMarksInterface $daily=null,
-		private readonly ?ExampleSetAdminServiceInterface $admin=null,
+		private readonly ExampleSetInstallServices $services,
+		private readonly ExampleSetInstallExtras $extras=new ExampleSetInstallExtras(),
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -148,7 +140,8 @@ class ExampleSetInstallCommand extends Command {
 
 		$adopt = array_values(array_filter(array_map('strval', (array) $input->getOption('adopt'))));
 		if ($input->getOption('check') === true) {
-			return $this->reportCheck(result: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt)), output: $output);
+			$result = $this->services->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			return $this->reportCheck(result: $result, output: $output);
 		}
 
 		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
@@ -167,13 +160,13 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	private function installablePlan(InputInterface $input, OutputInterface $output): ?array {
 		try {
-			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
+			$plan = $this->services->catalogue->gather(set: trim((string) $input->getArgument('set')));
 		} catch (ExampleSetException $e) {
 			$output->writeln('<error>'.$e->getMessage().'</error>');
 			return null;
 		}
 
-		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
+		$busy = ExampleSetAdminBusy::message(admin: $this->extras->admin, set: (string) $plan['set']);
 		if ($busy !== null) {
 			$output->writeln('<error>'.$busy.'</error>');
 			return null;
@@ -217,7 +210,7 @@ class ExampleSetInstallCommand extends Command {
 
 		$plan = $install->plan;
 		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
+		$report = $this->services->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
@@ -280,12 +273,12 @@ class ExampleSetInstallCommand extends Command {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
 	private function markDaily(string $set, InputInterface $input): array {
-		if ($this->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
+		if ($this->extras->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
 			return [];
 		}
 
-		$this->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
-		$sets = $this->daily->sets();
+		$this->extras->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
+		$sets = $this->extras->daily->sets();
 		if ($sets === []) {
 			$sets = ['none'];
 		}
