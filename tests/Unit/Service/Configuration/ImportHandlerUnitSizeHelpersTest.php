@@ -13,6 +13,7 @@ use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
+use OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -51,11 +52,11 @@ final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 	public function testAMissingSchemaRejectedByTheSchemaPhaseSaysWhy(): void {
 		$run = $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no'], ['slug' => 'x', 'key' => 'person', 'error' => 'bad type']]);
 
-		$this->assertSame('It was REJECTED by the schema import phase (bad type). ', $this->call(null, 'missingSchemaReason', $run, 'person'));
+		$this->assertSame('It was REJECTED by the schema import phase (bad type). ', RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'person'));
 	}
 
 	public function testAMissingSchemaNeverRejectedShouldHaveBeenCreated(): void {
-		$reason = $this->call(null, 'missingSchemaReason', $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no']]), 'person');
+		$reason = RegisterSchemaLinks::missingSchemaReason(run: $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no']]), schemaSlug: 'person');
 
 		$this->assertSame('This schema should have been created in the TWO-PASS schema import phase. ', $reason);
 	}

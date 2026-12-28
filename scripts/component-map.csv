@@ -1922,6 +1922,7 @@ Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
 Service/Configuration/ExportHandlerMappers.php,15,Service,Configuration,Configuration/Service/Configuration/ExportHandlerMappers.php,0,,Configuration
 Service/Configuration/ImportActingUser.php,183,Service,Configuration,Configuration/Service/Configuration/ImportActingUser.php,0,,Configuration
+Service/Configuration/RegisterSchemaLinks.php,144,Service,Configuration,Configuration/Service/Configuration/RegisterSchemaLinks.php,0,,Configuration
 Service/Configuration/RegisterScopedSchemaIds.php,224,Service,Configuration,Configuration/Service/Configuration/RegisterScopedSchemaIds.php,0,,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core

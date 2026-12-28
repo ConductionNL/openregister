@@ -3193,8 +3193,7 @@ class ImportHandler {
 		foreach ($run->data['components']['registers'] as $slug => $registerData) {
 			$slug = strtolower($slug);
 			$component = new ImportComponent(key: $slug, data: $registerData);
-			$this->linkCreatedSchemas(run: $run, component: $component);
-			$this->inheritConfigurationType(run: $run, component: $component);
+			(new RegisterSchemaLinks(schemasMap: $this->schemasMap, logger: $this->logger))->prepare(run: $run, component: $component);
 
 			$register = $this->importRegisterComponent(run: $run, component: $component);
 			if ($register !== null) {
@@ -3202,126 +3201,6 @@ class ImportHandler {
 			}
 		}
 	}//end importRegisterComponents()
-
-	/**
-	 * Replace a register's listed schema slugs with the ids of the schemas this import created.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The register component.
-	 *
-	 * @return void
-	 */
-	private function linkCreatedSchemas(ImportRun $run, ImportComponent $component): void {
-		if (($component->data['schemas'] ?? null) !== null && is_array($component->data['schemas']) === true) {
-			$component->data['schemas'] = $this->registerSchemaIds(run: $run, schemaSlugs: $component->data['schemas']);
-		}
-	}//end linkCreatedSchemas()
-
-	/**
-	 * Give a register without its own `type` the configuration's `x-openregister.type`.
-	 *
-	 * Consuming apps filter mock/demo data via `GET /api/registers?filters[type]=mock`.
-	 * A per-register `type` takes precedence, so one configuration file can mix register types.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The register component.
-	 *
-	 * @return void
-	 */
-	private function inheritConfigurationType(ImportRun $run, ImportComponent $component): void {
-		$parentType = ($run->data['x-openregister']['type'] ?? null);
-		if (isset($component->data['type']) === false && $parentType !== null && $parentType !== '') {
-			$component->data['type'] = (string)$parentType;
-		}
-	}//end inheritConfigurationType()
-
-	/**
-	 * The ids of the schemas a register lists, taken from the schemas this import created.
-	 *
-	 * There is no database fallback: it may fail on organisation or
-	 * multi-tenancy filters during cross-instance imports.
-	 *
-	 * @param ImportRun $run         The import.
-	 * @param array     $schemaSlugs The schema slugs the register lists.
-	 *
-	 * @return array The ids of the schemas found in the schema map.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function registerSchemaIds(ImportRun $run, array $schemaSlugs): array {
-		$schemaIds = [];
-		foreach ($schemaSlugs as $schemaSlug) {
-			if (($this->schemasMap[$schemaSlug] ?? null) === null) {
-				$this->warnMissingRegisterSchema(run: $run, schemaSlug: $schemaSlug);
-				continue;
-			}
-
-			$schemaIds[] = $this->mappedSchemaId(schemaSlug: $schemaSlug);
-		}
-
-		return $schemaIds;
-	}//end registerSchemaIds()
-
-	/**
-	 * The id of a schema in the schemas map, logged at debug level.
-	 *
-	 * @param mixed $schemaSlug The slug of a schema that is in the map.
-	 *
-	 * @return mixed The schema id.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function mappedSchemaId(mixed $schemaSlug): mixed {
-		$schemaId = $this->schemasMap[$schemaSlug]->getId();
-		$this->logger->debug(
-			message: "[ImportHandler] Schema '{$schemaSlug}' found in schemasMap",
-			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId]
-		);
-		return $schemaId;
-	}//end mappedSchemaId()
-
-	/**
-	 * Warn that a register lists a schema this import did not create, naming the rejection when there was one.
-	 *
-	 * Since pass 1 restores the schema map on every path, a missing schema has
-	 * exactly ONE cause: the schema pass rejected it.
-	 *
-	 * @param ImportRun $run        The import.
-	 * @param mixed     $schemaSlug The schema slug the register lists.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function warnMissingRegisterSchema(ImportRun $run, mixed $schemaSlug): void {
-		$msg = 'Schema with slug %s not found in schemasMap during register import. ';
-		$msg .= self::missingSchemaReason(run: $run, schemaSlug: $schemaSlug);
-		$msg .= 'This register will be created without this schema reference.';
-		$this->logger->warning(
-			message: '[ImportHandler] ' . sprintf($msg, $schemaSlug),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end warnMissingRegisterSchema()
-
-	/**
-	 * Why a register's schema is missing: rejected by the schema import phase, or never created.
-	 *
-	 * @param ImportRun $run        The import run, with the failed schemas.
-	 * @param mixed     $schemaSlug The slug of the missing schema.
-	 *
-	 * @return string The reason, ending in a space.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function missingSchemaReason(ImportRun $run, mixed $schemaSlug): string {
-		foreach ($run->result['failed']['schemas'] as $failedSchema) {
-			if ($failedSchema['slug'] === $schemaSlug || $failedSchema['key'] === $schemaSlug) {
-				return 'It was REJECTED by the schema import phase (' . $failedSchema['error'] . '). ';
-			}
-		}
-
-		return 'This schema should have been created in the TWO-PASS schema import phase. ';
-	}//end missingSchemaReason()
 
 	/**
 	 * Import one register, skipping it with a warning when it fails.
