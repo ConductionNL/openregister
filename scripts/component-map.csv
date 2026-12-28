@@ -6436,6 +6436,7 @@ Controller/Support/InboundMessageReader.php,12,Controller,,,,,Files
 Controller/Support/InboundMessageAccess.php,11,Controller,,,,,Files
 Controller/Support/InboundMessageViewing.php,12,Controller,,,,,Files
 Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
+Files/Service/InboundMessage/HeldReferences.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
 Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core

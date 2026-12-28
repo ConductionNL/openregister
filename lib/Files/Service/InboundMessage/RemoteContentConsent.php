@@ -79,22 +79,22 @@ final class RemoteContentConsent {
 	/**
 	 * Record that the reader allows remote references for this message.
 	 *
-	 * @param string $uid    The reader.
-	 * @param int    $fileId The message's file.
-	 * @param int    $held   How many references the reader saw held.
+	 * @param string         $uid     The reader.
+	 * @param HeldReferences $message The message's file and how many references the reader saw held.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
-	public function allow(string $uid, int $fileId, int $held): void {
+	public function allow(string $uid, HeldReferences $message): void {
+		$fileId    = $message->fileId;
 		$allowed   = array_values(array_diff($this->allowed(uid: $uid), [$fileId]));
 		$allowed[] = $fileId;
 		$allowed   = array_slice($allowed, -self::KEPT);
 		$this->config->setUserValue($uid, AppIdentity::APP_ID, self::PREFERENCE, (string) json_encode($allowed));
 
 		try {
-			$this->audit->record(action: self::AUDIT_ACTION, changed: ['fileId' => $fileId, 'heldReferences' => $held]);
+			$this->audit->record(action: self::AUDIT_ACTION, changed: ['fileId' => $fileId, 'heldReferences' => $message->held]);
 		} catch (Throwable $failure) {
 			$this->logger->error('RemoteContentConsent: the allowance for file ' . $fileId . ' could not be audited: ' . $failure->getMessage());
 		}
