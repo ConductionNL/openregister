@@ -3214,7 +3214,6 @@ components:
       - ".*/lib/Service/Export/ExportRefusedException[.]php"
       - ".*/lib/Service/Export/ExportRequest[.]php"
       - ".*/lib/Service/Export/ExportRightService[.]php"
-      - ".*/lib/Service/Export/ExportRightServiceInterface[.]php"
       - ".*/lib/Service/Export/ExportRunContent[.]php"
       - ".*/lib/Service/Export/ExportRunFile[.]php"
       - ".*/lib/Service/Export/ExportRunOrigin[.]php"
