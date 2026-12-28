@@ -2230,4 +2230,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:35:45Z dd-7 end ConductionNL/openregister#17037 coverage slices PR #21033 WebhookLogFieldTypes and PR #21035 AccessLinkFieldTypes
 - 2026-12-28T21:35:45Z dd-7 run-end 39m reason:other: run time used; review queue empty stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037
 2026-12-28T21:32:53Z dd-8 ConductionNL/.github#1181 #3463 checked in a browser: Tables' standalone mode gives the single-application view; findings in the note
+2026-12-28T21:34:38Z dd-8 ConductionNL/.github#1181 #3463 page title without Tables (740247dc), checked live
 2026-12-28T21:35:05Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
