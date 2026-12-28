@@ -22,11 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\IRequest;
+use Psr\Log\NullLogger;
 
 /**
  * Reads the audit-trail list parameters from a request: paging, sorting, filters, period and category.
@@ -77,12 +79,24 @@ final class AuditListParams {
 	private readonly IRequest $request;
 
 	/**
+	 * Reads the period bounds.
+	 *
+	 * @var DateTimeNormalizerInterface
+	 */
+	private readonly DateTimeNormalizerInterface $dates;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request to read.
+	 * @param IRequest                    $request The request to read.
+	 * @param DateTimeNormalizerInterface $dates   Reads the period bounds.
 	 */
-	public function __construct(IRequest $request) {
+	public function __construct(
+		IRequest $request,
+		DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
+	) {
 		$this->request = $request;
+		$this->dates   = $dates;
 	}//end __construct()
 
 	/**
@@ -273,7 +287,7 @@ final class AuditListParams {
 			}
 		}
 
-		$bounds = self::periodBounds(params: $params);
+		$bounds = $this->periodBounds(params: $params);
 		if ($bounds !== []) {
 			$filters['created'] = $bounds;
 		}
@@ -290,16 +304,16 @@ final class AuditListParams {
 	 *
 	 * @throws \InvalidArgumentException When a bound is not a date.
 	 */
-	private static function periodBounds(array $params): array {
+	private function periodBounds(array $params): array {
 		$bounds = [];
 		$from   = trim((string) ($params['dateFrom'] ?? $params['from'] ?? ''));
 		if ($from !== '') {
-			$bounds['gte'] = self::periodBound(value: $from, endOfDay: false);
+			$bounds['gte'] = $this->periodBound(value: $from, endOfDay: false);
 		}
 
 		$till = trim((string) ($params['dateTo'] ?? $params['to'] ?? ''));
 		if ($till !== '') {
-			$bounds['lte'] = self::periodBound(value: $till, endOfDay: true);
+			$bounds['lte'] = $this->periodBound(value: $till, endOfDay: true);
 		}
 
 		return $bounds;
@@ -317,10 +331,9 @@ final class AuditListParams {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
-	private static function periodBound(string $value, bool $endOfDay): string {
-		try {
-			$date = new DateTimeImmutable($value);
-		} catch (\Exception) {
+	private function periodBound(string $value, bool $endOfDay): string {
+		$date = $this->dates->normalize(value: $value);
+		if ($date === null) {
 			throw new InvalidArgumentException(sprintf('"%s" is not a date.', $value));
 		}
 
