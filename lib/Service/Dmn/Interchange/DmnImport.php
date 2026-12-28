@@ -152,7 +152,7 @@ final class DmnImport {
 			return null;
 		}
 
-		$chosen = (new DmnDecisionChoice(dom: $this->dom))->choose(root: $root, wanted: $wanted, report: $report);
+		$chosen = (new DmnDecisionChoice(dom: $this->dom, report: $report))->choose(root: $root, wanted: $wanted);
 		if ($chosen === null) {
 			return null;
 		}
