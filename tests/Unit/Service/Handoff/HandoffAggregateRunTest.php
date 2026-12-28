@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateStatus;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregate;
+use OCA\OpenRegister\Service\Handoff\HandoffAggregatePort;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateRun;
 use PHPUnit\Framework\TestCase;
 
@@ -30,14 +31,11 @@ use PHPUnit\Framework\TestCase;
 class HandoffAggregateRunTest extends TestCase {
 
 	/**
-	 * The handoff entry: minutes and date copied from each time entry.
+	 * The status writes the port received, as `id=status`.
 	 *
-	 * @var array<string, mixed>
+	 * @var list<string>
 	 */
-	private const ENTRY = [
-		'id'      => 'time-to-invoice',
-		'mapping' => ['minutes' => ['from' => 'minutes'], 'note' => ['const' => 'batch']],
-	];
+	private array $writes = [];
 
 	/**
 	 * Three approved time entries over two clients.
@@ -53,13 +51,76 @@ class HandoffAggregateRunTest extends TestCase {
 	}//end entries()
 
 	/**
-	 * The aggregate block of the entry.
+	 * The aggregate block: approved entries per client, minutes copied, a constant note.
 	 *
 	 * @return HandoffAggregate
 	 */
 	private function aggregate(): HandoffAggregate {
-		return new HandoffAggregate(select: ['status' => 'approved'], groupBy: ['client'], statusField: 'deliveryStatus');
+		return new HandoffAggregate(
+			select: ['status' => 'approved'],
+			groupBy: ['client'],
+			statusField: 'deliveryStatus',
+			handoffId: 'time-to-invoice',
+			mapping: ['minutes' => ['from' => 'minutes'], 'note' => ['const' => 'batch']]
+		);
 	}//end aggregate()
+
+	/**
+	 * A port over the given objects whose receiver is the given callable; status writes are recorded.
+	 *
+	 * @param list<array<string, mixed>> $objects The candidates.
+	 * @param \Closure                   $deliver `fn(array $payload): bool`.
+	 *
+	 * @return HandoffAggregatePort
+	 */
+	private function port(array $objects, \Closure $deliver): HandoffAggregatePort {
+		$writes = &$this->writes;
+
+		return new class($objects, $deliver, $writes) implements HandoffAggregatePort {
+
+			/**
+			 * Constructor.
+			 *
+			 * @param list<array<string, mixed>> $objects The candidates.
+			 * @param \Closure                   $receive The receiver.
+			 * @param list<string>               $writes  The recorded writes.
+			 */
+			public function __construct(private array $objects, private \Closure $receive, private array &$writes) {
+			}//end __construct()
+
+			/**
+			 * The candidates.
+			 *
+			 * @return list<array<string, mixed>>
+			 */
+			public function candidates(): array {
+				return $this->objects;
+			}//end candidates()
+
+			/**
+			 * Hand the payload to the receiver.
+			 *
+			 * @param array<string, mixed> $payload The payload.
+			 *
+			 * @return bool
+			 */
+			public function deliver(array $payload): bool {
+				return ($this->receive)($payload);
+			}//end deliver()
+
+			/**
+			 * Record a status write.
+			 *
+			 * @param string                $memberId The member.
+			 * @param array<string, string> $set      The status.
+			 *
+			 * @return void
+			 */
+			public function saveStatus(string $memberId, array $set): void {
+				$this->writes[] = $memberId.'='.$set['deliveryStatus'];
+			}//end saveStatus()
+		};
+	}//end port()
 
 	/**
 	 * Scenario: An aggregate is delivered as one payload. Each group's members are mapped with the entry's mapping.
@@ -73,15 +134,7 @@ class HandoffAggregateRunTest extends TestCase {
 			return true;
 		};
 
-		(new HandoffAggregateRun())->run(
-			handoffId: 'time-to-invoice',
-			entry: self::ENTRY,
-			aggregate: $this->aggregate(),
-			objects: $this->entries(),
-			deliver: $deliver,
-			writeStatus: static function (): void {
-			}
-		);
+		(new HandoffAggregateRun())->run(aggregate: $this->aggregate(), port: $this->port(objects: $this->entries(), deliver: $deliver));
 
 		self::assertCount(expectedCount: 2, haystack: $payloads);
 		self::assertSame(expected: ['client' => 'anker'], actual: $payloads[0]['group']);
@@ -99,7 +152,6 @@ class HandoffAggregateRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testMembersArePendingThenSyncedOrFailed(): void {
-		$writes  = [];
 		$deliver = static function (array $payload): bool {
 			if ($payload['group']['client'] === 'kade') {
 				throw new \RuntimeException('receiver unreachable');
@@ -108,20 +160,11 @@ class HandoffAggregateRunTest extends TestCase {
 			return true;
 		};
 
-		$results = (new HandoffAggregateRun())->run(
-			handoffId: 'time-to-invoice',
-			entry: self::ENTRY,
-			aggregate: $this->aggregate(),
-			objects: $this->entries(),
-			deliver: $deliver,
-			writeStatus: function (string $memberId, array $set) use (&$writes): void {
-				$writes[] = $memberId.'='.$set['deliveryStatus'];
-			}
-		);
+		$results = (new HandoffAggregateRun())->run(aggregate: $this->aggregate(), port: $this->port(objects: $this->entries(), deliver: $deliver));
 
 		self::assertSame(
 			expected: ['e-1=pending', 'e-2=pending', 'e-1=synced', 'e-2=synced', 'e-3=pending', 'e-3=failed'],
-			actual: $writes
+			actual: $this->writes
 		);
 		self::assertSame(expected: ['synced', 'failed'], actual: array_column(array: $results, column_key: 'status'));
 	}//end testMembersArePendingThenSyncedOrFailed()
@@ -133,27 +176,27 @@ class HandoffAggregateRunTest extends TestCase {
 	 */
 	public function testARefusedGroupKeepsItsKeyOnTheNextRun(): void {
 		$run    = new HandoffAggregateRun();
-		$noop   = static function (): void {
-		};
-		$first  = $run->run(
-			handoffId: 'time-to-invoice',
-			entry: self::ENTRY,
-			aggregate: $this->aggregate(),
-			objects: $this->entries(),
-			deliver: static fn (): bool => false,
-			writeStatus: $noop
-		);
+		$first  = $run->run(aggregate: $this->aggregate(), port: $this->port(objects: $this->entries(), deliver: static fn (): bool => false));
 		$second = $run->run(
-			handoffId: 'time-to-invoice',
-			entry: self::ENTRY,
 			aggregate: $this->aggregate(),
-			objects: array_reverse(array: $this->entries()),
-			deliver: static fn (): bool => true,
-			writeStatus: $noop
+			port: $this->port(objects: array_reverse(array: $this->entries()), deliver: static fn (): bool => true)
 		);
 
 		self::assertSame(expected: 'failed', actual: $first[0]['status']);
 		self::assertSame(expected: $first[0]['idempotencyKey'], actual: $second[1]['idempotencyKey']);
 		self::assertSame(expected: 'synced', actual: $second[1]['status']);
 	}//end testARefusedGroupKeepsItsKeyOnTheNextRun()
+
+	/**
+	 * Without a status field nothing is written back.
+	 *
+	 * @return void
+	 */
+	public function testNoStatusFieldWritesNothing(): void {
+		$aggregate = new HandoffAggregate(select: [], groupBy: ['client'], handoffId: 'h');
+
+		(new HandoffAggregateRun())->run(aggregate: $aggregate, port: $this->port(objects: $this->entries(), deliver: static fn (): bool => true));
+
+		self::assertSame(expected: [], actual: $this->writes);
+	}//end testNoStatusFieldWritesNothing()
 }//end class

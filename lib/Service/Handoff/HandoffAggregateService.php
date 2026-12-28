@@ -29,11 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Exception\HandoffException;
 
 /**
@@ -62,76 +57,47 @@ class HandoffAggregateService {
 	/**
 	 * Run the declared aggregate handoff of a source schema.
 	 *
-	 * @param string $register  The source register slug or id.
-	 * @param string $schema    The source schema slug or id.
-	 * @param string $handoffId The declared handoff entry id.
+	 * @param HandoffAggregateRequest $request The source register, schema and handoff id.
 	 *
 	 * @return list<array{idempotencyKey: string, memberIds: list<string>, status: string}> One result per group.
 	 *
 	 * @throws HandoffException When the entry is not declared or not an aggregate, or no provider takes its kind.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffAggregate::fromEntry is a pure parser of the block.
-	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
-	public function execute(string $register, string $schema, string $handoffId): array {
-		$sourceSchema = $this->objects->schemaMapper->find(id: $schema);
-		$entry        = $this->declaredEntry(schema: $sourceSchema, handoffId: $handoffId);
-		$aggregate    = HandoffAggregate::fromEntry(entry: $entry);
-		if ($aggregate === null) {
-			throw new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'The handoff declares no aggregate source.');
-		}
+	public function execute(HandoffAggregateRequest $request): array {
+		$entry     = $this->declaredEntry(request: $request);
+		$aggregate = $this->aggregateOf(entry: $entry);
+		$bindings  = new HandoffBindings(providers: $this->providers);
+		$provider  = $this->provider(bindings: $bindings, kindUri: (string) ($entry['targetSemanticType'] ?? ''));
 
-		$kindUri  = (string) ($entry['targetSemanticType'] ?? '');
-		$bindings = new HandoffBindings(providers: $this->providers);
-		$provider = $bindings->resolveProvider(kindUri: $kindUri);
-		$target   = null;
-		if ($provider !== null) {
-			$target = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
-		}
+		$this->objects->permissionHandler->checkPermission(schema: $provider->schema, action: 'create');
 
-		if ($provider === null || $target === null) {
-			throw new HandoffException(errorCode: HandoffException::PROVIDER_UNAVAILABLE, message: 'No provider takes the handoff kind.');
-		}
-
-		$this->objects->permissionHandler->checkPermission(schema: $provider, action: 'create');
-		$fieldMap = $bindings->bindingFieldMap(provider: $provider, kindUri: $kindUri);
-		$sources  = $this->candidates(register: $register, schema: $schema, select: $aggregate->select);
-
-		return $this->run->run(
-			handoffId: $handoffId,
-			entry: $entry,
+		$port = new HandoffAggregateProviderPort(
+			objects: $this->objects,
+			request: $request,
 			aggregate: $aggregate,
-			objects: array_values($sources),
-			deliver: fn (array $payload): bool => $this->deliver(
-				payload: $payload,
-				fieldMap: $fieldMap,
-				register: $target,
-				provider: $provider
-			),
-			writeStatus: function (string $memberId, array $set) use ($register, $schema, $sources): void {
-				$this->objects->objectService->saveObject(
-					object: array_merge($sources[$memberId], $set),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $memberId)
-				);
-			}
+			provider: $provider,
+			bindings: $bindings
 		);
+
+		return $this->run->run(aggregate: $aggregate, port: $port);
 	}//end execute()
 
 	/**
-	 * The declared entry with this id.
+	 * The declared entry the request names.
 	 *
-	 * @param Schema $schema    The source schema.
-	 * @param string $handoffId The entry id.
+	 * @param HandoffAggregateRequest $request The request.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @throws HandoffException When the schema declares no such entry.
 	 */
-	private function declaredEntry(Schema $schema, string $handoffId): array {
+	private function declaredEntry(HandoffAggregateRequest $request): array {
+		$schema     = $this->objects->schemaMapper->find(id: $request->schema);
 		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-handoff'] ?? []);
 		foreach ((array) $annotation as $entry) {
-			if (is_array($entry) === true && ($entry['id'] ?? null) === $handoffId) {
+			if (is_array($entry) === true && ($entry['id'] ?? null) === $request->handoffId) {
 				return $entry;
 			}
 		}
@@ -140,64 +106,48 @@ class HandoffAggregateService {
 	}//end declaredEntry()
 
 	/**
-	 * The candidate source objects, keyed by uuid, as the caller may read them.
+	 * The entry's aggregate block.
 	 *
-	 * @param string               $register The source register.
-	 * @param string               $schema   The source schema.
-	 * @param array<string, mixed> $select   The aggregate's selection, passed on as filters.
+	 * @param array<string, mixed> $entry The entry.
 	 *
-	 * @return array<string, array<string, mixed>> Object data with its `id` set to the uuid.
+	 * @return HandoffAggregate The block.
+	 *
+	 * @throws HandoffException When the entry declares no aggregate.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffAggregate::fromEntry is a pure parser of the block.
 	 */
-	private function candidates(string $register, string $schema, array $select): array {
-		$found = $this->objects->objectService->findAll(
-			config: ['register' => $register, 'schema' => $schema, 'filters' => $select]
-		);
-
-		$objects = [];
-		foreach ($found as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
-			}
-
-			$uuid           = (string) $object->getUuid();
-			$data           = $object->getObject();
-			$data['id']     = $uuid;
-			$objects[$uuid] = $data;
+	private function aggregateOf(array $entry): HandoffAggregate {
+		$aggregate = HandoffAggregate::fromEntry(entry: $entry);
+		if ($aggregate === null) {
+			throw new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'The handoff declares no aggregate source.');
 		}
 
-		return $objects;
-	}//end candidates()
+		return $aggregate;
+	}//end aggregateOf()
 
 	/**
-	 * Create the group's target object, unless the provider already holds its idempotency key.
+	 * The provider of the kind, with its register and binding.
 	 *
-	 * @param array<string, mixed>  $payload  The group's payload (contract fields).
-	 * @param array<string, string> $fieldMap The provider's contract-to-property binding.
-	 * @param Register              $register The provider's register.
-	 * @param Schema                $provider The provider schema.
+	 * @param HandoffBindings $bindings The binding helper.
+	 * @param string          $kindUri  The target kind.
 	 *
-	 * @return bool True once the provider holds the group.
+	 * @return HandoffAggregateProvider The provider.
+	 *
+	 * @throws HandoffException When no provider with a register takes the kind.
 	 */
-	private function deliver(array $payload, array $fieldMap, Register $register, Schema $provider): bool {
-		$data     = (new HandoffBindings(providers: $this->providers))->translateThroughBinding(fieldMap: $fieldMap, contractData: $payload);
-		$keyField = ($fieldMap['idempotencyKey'] ?? 'idempotencyKey');
-		$existing = $this->objects->objectService->findAll(
-			config: [
-				'register' => (string) $register->getId(),
-				'schema'   => (string) $provider->getId(),
-				'filters'  => [$keyField => $payload['idempotencyKey']],
-				'limit'    => 1,
-			]
-		);
-		if ($existing !== []) {
-			return true;
+	private function provider(HandoffBindings $bindings, string $kindUri): HandoffAggregateProvider {
+		$schema   = $bindings->resolveProvider(kindUri: $kindUri);
+		$register = null;
+		if ($schema !== null) {
+			$register = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $schema);
 		}
 
-		$this->objects->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $provider))
-		);
+		if ($schema === null || $register === null) {
+			throw new HandoffException(errorCode: HandoffException::PROVIDER_UNAVAILABLE, message: 'No provider takes the handoff kind.');
+		}
 
-		return true;
-	}//end deliver()
+		$fieldMap = $bindings->bindingFieldMap(provider: $schema, kindUri: $kindUri);
+
+		return new HandoffAggregateProvider(schema: $schema, register: $register, fieldMap: $fieldMap);
+	}//end provider()
 }//end class

@@ -39,16 +39,16 @@ class HandoffAggregateStatusTest extends TestCase {
 		$status    = new HandoffAggregateStatus();
 
 		self::assertSame(
-			expected: ['e-1' => ['deliveryStatus' => 'pending'], 'e-3' => ['deliveryStatus' => 'pending']],
-			actual: $status->updates(aggregate: $aggregate, memberIds: ['e-1', 'e-3'], accepted: null)
+			expected: ['deliveryStatus' => 'pending'],
+			actual: $status->set(aggregate: $aggregate, accepted: null)
 		);
 		self::assertSame(
-			expected: ['e-1' => ['deliveryStatus' => 'synced'], 'e-3' => ['deliveryStatus' => 'synced']],
-			actual: $status->updates(aggregate: $aggregate, memberIds: ['e-1', 'e-3'], accepted: true)
+			expected: ['deliveryStatus' => 'synced'],
+			actual: $status->set(aggregate: $aggregate, accepted: true)
 		);
 		self::assertSame(
-			expected: ['e-1' => ['deliveryStatus' => 'failed'], 'e-3' => ['deliveryStatus' => 'failed']],
-			actual: $status->updates(aggregate: $aggregate, memberIds: ['e-1', 'e-3'], accepted: false)
+			expected: ['deliveryStatus' => 'failed'],
+			actual: $status->set(aggregate: $aggregate, accepted: false)
 		);
 	}//end testEveryMemberGetsTheOutcome()
 
@@ -60,6 +60,6 @@ class HandoffAggregateStatusTest extends TestCase {
 	public function testNoStatusFieldWritesNothing(): void {
 		$aggregate = new HandoffAggregate(select: [], groupBy: ['client']);
 
-		self::assertSame(expected: [], actual: (new HandoffAggregateStatus())->updates(aggregate: $aggregate, memberIds: ['e-1'], accepted: true));
+		self::assertSame(expected: [], actual: (new HandoffAggregateStatus())->set(aggregate: $aggregate, accepted: true));
 	}//end testNoStatusFieldWritesNothing()
 }//end class

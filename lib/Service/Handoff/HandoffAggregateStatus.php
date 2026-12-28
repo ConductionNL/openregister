@@ -61,28 +61,20 @@ final class HandoffAggregateStatus {
 	}//end statusFor()
 
 	/**
-	 * The updates to write: member id to `{statusField: status}`.
+	 * The property set to write on every member: `{statusField: status}`.
 	 *
 	 * @param HandoffAggregate $aggregate The aggregate block.
-	 * @param list<string>     $memberIds The group's members.
 	 * @param bool|null        $accepted  The outcome, as in {@see statusFor()}.
 	 *
-	 * @return array<string, array<string, string>> Empty when the block declares no status field.
+	 * @return array<string, string> Empty when the block declares no status field.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
-	public function updates(HandoffAggregate $aggregate, array $memberIds, ?bool $accepted): array {
+	public function set(HandoffAggregate $aggregate, ?bool $accepted): array {
 		if ($aggregate->statusField === null) {
 			return [];
 		}
 
-		$status  = $this->statusFor(accepted: $accepted);
-		$updates = [];
-		foreach ($memberIds as $memberId) {
-			$updates[$memberId] = [$aggregate->statusField => $status];
-		}
-
-		return $updates;
-
-	}//end updates()
+		return [$aggregate->statusField => $this->statusFor(accepted: $accepted)];
+	}//end set()
 }//end class

@@ -37,16 +37,15 @@ final class HandoffAggregateGrouper {
 	/**
 	 * Select the members and split them into groups.
 	 *
-	 * @param string                           $handoffId The handoff entry id, part of every key.
-	 * @param HandoffAggregate                 $aggregate The aggregate block.
-	 * @param list<array<string, mixed>>       $objects   Candidate objects; each carries an `id` (or `uuid`).
+	 * @param HandoffAggregate           $aggregate The aggregate block, with its handoff id.
+	 * @param list<array<string, mixed>> $objects   Candidate objects; each carries an `id` (or `uuid`).
 	 *
 	 * @return list<array{group: array<string, mixed>, members: list<array<string, mixed>>, memberIds: list<string>, idempotencyKey: string}>
 	 *     One entry per group, in the order its first member was seen.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
-	public function group(string $handoffId, HandoffAggregate $aggregate, array $objects): array {
+	public function group(HandoffAggregate $aggregate, array $objects): array {
 		$groups = [];
 		foreach ($objects as $object) {
 			$memberId = $this->memberId(object: $object);
@@ -54,30 +53,49 @@ final class HandoffAggregateGrouper {
 				continue;
 			}
 
-			$values = [];
-			foreach ($aggregate->groupBy as $property) {
-				$values[$property] = ($object[$property] ?? null);
-			}
-
-			$slot = json_encode($values, JSON_THROW_ON_ERROR);
-			if (isset($groups[$slot]) === false) {
-				$groups[$slot] = ['group' => $values, 'members' => [], 'memberIds' => []];
-			}
-
+			$values = $this->groupValues(groupBy: $aggregate->groupBy, object: $object);
+			$slot   = json_encode($values, JSON_THROW_ON_ERROR);
+			$groups[$slot] ??= ['group' => $values, 'members' => [], 'memberIds' => []];
 			$groups[$slot]['members'][]   = $object;
 			$groups[$slot]['memberIds'][] = $memberId;
 		}
 
-		$result = [];
-		foreach ($groups as $group) {
-			sort($group['memberIds'], SORT_STRING);
-			$group['idempotencyKey'] = $this->idempotencyKey(handoffId: $handoffId, memberIds: $group['memberIds']);
-			$result[] = $group;
+		return $this->keyed(handoffId: $aggregate->handoffId, groups: array_values($groups));
+	}//end group()
+
+	/**
+	 * The group values of one member; a missing property groups under null.
+	 *
+	 * @param list<string>         $groupBy The grouping properties.
+	 * @param array<string, mixed> $object  The member.
+	 *
+	 * @return array<string, mixed> Property to value.
+	 */
+	private function groupValues(array $groupBy, array $object): array {
+		$values = [];
+		foreach ($groupBy as $property) {
+			$values[$property] = ($object[$property] ?? null);
 		}
 
-		return $result;
+		return $values;
+	}//end groupValues()
 
-	}//end group()
+	/**
+	 * Sort each group's member ids and add its idempotency key.
+	 *
+	 * @param string                           $handoffId The handoff entry id.
+	 * @param list<array<string, mixed>>       $groups    The groups.
+	 *
+	 * @return list<array<string, mixed>> The keyed groups.
+	 */
+	private function keyed(string $handoffId, array $groups): array {
+		foreach ($groups as $index => $group) {
+			sort($groups[$index]['memberIds'], SORT_STRING);
+			$groups[$index]['idempotencyKey'] = $this->idempotencyKey(handoffId: $handoffId, memberIds: $group['memberIds']);
+		}
+
+		return $groups;
+	}//end keyed()
 
 	/**
 	 * The key of one batch: the handoff id and the sorted member ids, hashed.

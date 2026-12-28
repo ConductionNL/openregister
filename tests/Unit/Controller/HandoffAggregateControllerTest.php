@@ -21,6 +21,7 @@ declare(strict_types=1);
 use OCA\OpenRegister\Controller\HandoffAggregateController;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Handoff\HandoffAggregateRequest;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -43,11 +44,16 @@ class HandoffAggregateControllerTest extends TestCase {
 		if ($outcome instanceof \Throwable) {
 			$service->method('execute')->willThrowException($outcome);
 		} else {
-			$service->method('execute')->willReturn($outcome);
+			$named = static fn (HandoffAggregateRequest $request): bool => [$request->register, $request->schema, $request->handoffId]
+				=== ['hours', 'time-entry', 'time-to-invoice'];
+			$service->method('execute')->with($this->callback($named))->willReturn($outcome);
 		}
 
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnMap([['register', null, 'hours'], ['schema', null, 'time-entry']]);
+
 		return new HandoffAggregateController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $request,
 			service: $service,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
@@ -60,7 +66,7 @@ class HandoffAggregateControllerTest extends TestCase {
 	 */
 	public function testARunAnswersTheGroups(): void {
 		$groups   = [['idempotencyKey' => 'k-1', 'memberIds' => ['e-1'], 'status' => 'synced']];
-		$response = $this->controller(outcome: $groups)->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+		$response = $this->controller(outcome: $groups)->execute(handoffId: 'time-to-invoice');
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: ['groups' => $groups], actual: $response->getData());
@@ -80,7 +86,7 @@ class HandoffAggregateControllerTest extends TestCase {
 		];
 
 		foreach ($cases as $status => $error) {
-			$response = $this->controller(outcome: $error)->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+			$response = $this->controller(outcome: $error)->execute(handoffId: 'time-to-invoice');
 			self::assertSame(expected: $status, actual: $response->getStatus());
 		}
 	}//end testRefusalsAreTyped()

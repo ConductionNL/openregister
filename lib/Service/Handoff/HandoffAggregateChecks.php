@@ -37,6 +37,9 @@ final class HandoffAggregateChecks {
 
 	private const CODE = 'handoff-bad-aggregate';
 
+	private const MALFORMED = '`aggregate` must be an object with a non-empty `groupBy` list, '
+		.'an optional `select` map and an optional `statusField`.';
+
 	/**
 	 * The errors of the entry's `aggregate` block; none when it has no block.
 	 *
@@ -54,23 +57,41 @@ final class HandoffAggregateChecks {
 			return [];
 		}
 
-		$aggregate = null;
-		if (is_array($block) === true) {
-			$aggregate = HandoffAggregate::fromEntry(entry: ['aggregate' => $block]);
-		}
-
+		$aggregate = HandoffAggregate::fromEntry(entry: ['aggregate' => $block]);
 		if ($aggregate === null) {
-			$message = '`aggregate` must be an object with a non-empty `groupBy` list, an optional `select` map and an optional `statusField`.';
-			return [$entry->fault(code: self::CODE, message: $message)];
+			return [$entry->fault(code: self::CODE, message: self::MALFORMED)];
 		}
 
+		return $this->unknownPropertyErrors(entry: $entry, names: $this->named(aggregate: $aggregate));
+	}//end errors()
+
+	/**
+	 * Every source property the block names.
+	 *
+	 * @param HandoffAggregate $aggregate The parsed block.
+	 *
+	 * @return list<string> The names, each once.
+	 */
+	private function named(HandoffAggregate $aggregate): array {
 		$named = array_merge($aggregate->groupBy, array_map(callback: 'strval', array: array_keys($aggregate->select)));
 		if ($aggregate->statusField !== null) {
 			$named[] = $aggregate->statusField;
 		}
 
+		return array_values(array_unique($named));
+	}//end named()
+
+	/**
+	 * One error per named property the source schema lacks.
+	 *
+	 * @param HandoffAnnotationEntry $entry The entry, with the source properties.
+	 * @param list<string>           $names The named properties.
+	 *
+	 * @return array<int, array{code: string, message: string}> The errors.
+	 */
+	private function unknownPropertyErrors(HandoffAnnotationEntry $entry, array $names): array {
 		$errors = [];
-		foreach (array_unique($named) as $property) {
+		foreach ($names as $property) {
 			if (array_key_exists($property, $entry->properties) === false) {
 				$message  = sprintf('`aggregate` names `%s`, which the source schema does not define.', $property);
 				$errors[] = $entry->fault(code: self::CODE, message: $message);
@@ -78,5 +99,5 @@ final class HandoffAggregateChecks {
 		}
 
 		return $errors;
-	}//end errors()
+	}//end unknownPropertyErrors()
 }//end class

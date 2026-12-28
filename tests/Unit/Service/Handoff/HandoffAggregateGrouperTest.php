@@ -38,7 +38,8 @@ class HandoffAggregateGrouperTest extends TestCase {
 		return new HandoffAggregate(
 			select: ['status' => 'approved', 'billed' => false],
 			groupBy: ['client', 'period'],
-			statusField: 'deliveryStatus'
+			statusField: 'deliveryStatus',
+			handoffId: 'time-to-invoice'
 		);
 	}//end aggregate()
 
@@ -63,7 +64,7 @@ class HandoffAggregateGrouperTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachGroupHoldsAllItsMembers(): void {
-		$groups = (new HandoffAggregateGrouper())->group(handoffId: 'time-to-invoice', aggregate: $this->aggregate(), objects: $this->entries());
+		$groups = (new HandoffAggregateGrouper())->group(aggregate: $this->aggregate(), objects: $this->entries());
 
 		self::assertCount(expectedCount: 2, haystack: $groups);
 		self::assertSame(expected: ['client' => 'anker', 'period' => '2026-10'], actual: $groups[0]['group']);
@@ -80,8 +81,8 @@ class HandoffAggregateGrouperTest extends TestCase {
 	 */
 	public function testTheSameMembersGiveTheSameKeyInAnyOrder(): void {
 		$grouper  = new HandoffAggregateGrouper();
-		$first    = $grouper->group(handoffId: 'time-to-invoice', aggregate: $this->aggregate(), objects: $this->entries());
-		$repeated = $grouper->group(handoffId: 'time-to-invoice', aggregate: $this->aggregate(), objects: array_reverse(array: $this->entries()));
+		$first    = $grouper->group(aggregate: $this->aggregate(), objects: $this->entries());
+		$repeated = $grouper->group(aggregate: $this->aggregate(), objects: array_reverse(array: $this->entries()));
 
 		self::assertSame(expected: $first[0]['idempotencyKey'], actual: $repeated[1]['idempotencyKey']);
 		self::assertSame(expected: hash(algo: 'sha256', data: "time-to-invoice\ne-1\ne-3"), actual: $first[0]['idempotencyKey']);
@@ -108,7 +109,7 @@ class HandoffAggregateGrouperTest extends TestCase {
 	 */
 	public function testAMissingGroupValueGroupsUnderNull(): void {
 		$aggregate = new HandoffAggregate(select: [], groupBy: ['client']);
-		$groups    = (new HandoffAggregateGrouper())->group(handoffId: 'h', aggregate: $aggregate, objects: [['uuid' => 'u-1'], ['client' => 'kade']]);
+		$groups    = (new HandoffAggregateGrouper())->group(aggregate: $aggregate, objects: [['uuid' => 'u-1'], ['client' => 'kade']]);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: ['client' => null], actual: $groups[0]['group']);

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Handoff\HandoffAggregateRequest;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateService;
 use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
@@ -153,7 +154,7 @@ class HandoffAggregateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachGroupBecomesOneTargetObject(): void {
-		$results = $this->service()->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+		$results = $this->service()->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice'));
 
 		$targets = array_values(array: array_filter(array: $this->saves, callback: static fn (array $save): bool => $save[1] === null));
 		self::assertCount(expectedCount: 2, haystack: $targets);
@@ -169,7 +170,7 @@ class HandoffAggregateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryMemberIsSavedPendingThenSynced(): void {
-		$this->service()->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+		$this->service()->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice'));
 
 		$members = array_values(array: array_filter(array: $this->saves, callback: static fn (array $save): bool => $save[1] !== null));
 		$written = array_map(callback: static fn (array $save): string => $save[1].'='.$save[0]['deliveryStatus'], array: $members);
@@ -184,7 +185,7 @@ class HandoffAggregateServiceTest extends TestCase {
 	 */
 	public function testAHeldKeyCreatesNoSecondTarget(): void {
 		$service = $this->service(providerHoldsKey: true);
-		$results = $service->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+		$results = $service->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice'));
 
 		$targets = array_filter(array: $this->saves, callback: static fn (array $save): bool => $save[1] === null);
 		self::assertSame(expected: [], actual: array_values(array: $targets));
@@ -210,7 +211,7 @@ class HandoffAggregateServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		try {
-			$service->execute(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice');
+			$service->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice'));
 			self::fail(message: 'A caller without create permission must be refused.');
 		} catch (NotAuthorizedException) {
 			self::assertSame(expected: [7, 'create'], actual: $asked);
@@ -225,6 +226,6 @@ class HandoffAggregateServiceTest extends TestCase {
 	 */
 	public function testAnUndeclaredHandoffIsRefused(): void {
 		$this->expectException(exception: HandoffException::class);
-		$this->service()->execute(register: 'hours', schema: 'time-entry', handoffId: 'to-case');
+		$this->service()->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'to-case'));
 	}//end testAnUndeclaredHandoffIsRefused()
 }//end class

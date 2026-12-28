@@ -29,9 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\HandoffRefusals;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Handoff\HandoffAggregateRequest;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -70,8 +72,8 @@ class HandoffAggregateController extends Controller {
 	 * 403 when the caller may not create on the provider, 404 when the schema
 	 * declares no such aggregate handoff, 409 when no provider takes the kind.
 	 *
-	 * @param string $register  The source register slug or id.
-	 * @param string $schema    The source schema slug or id.
+	 * The register and schema come from the route's `{register}` and `{schema}` parts.
+	 *
 	 * @param string $handoffId The declared handoff entry id.
 	 *
 	 * @return JSONResponse The results or a typed error.
@@ -79,46 +81,48 @@ class HandoffAggregateController extends Controller {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	#[NoAdminRequired]
-	public function execute(string $register, string $schema, string $handoffId): JSONResponse {
+	public function execute(string $handoffId): JSONResponse {
 		try {
-			$groups = $this->service->execute(register: $register, schema: $schema, handoffId: $handoffId);
+			$groups = $this->service->execute(request: $this->aggregateRequest(handoffId: $handoffId));
 			return new JSONResponse(data: ['groups' => $groups], statusCode: Http::STATUS_OK);
 		} catch (HandoffException $e) {
-			return $this->refusal(e: $e);
+			return (new HandoffRefusals())->response(e: $e);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(data: ['error' => 'forbidden', 'message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[HandoffAggregateController] execute failed: '.$e->getMessage(),
-				context: ['exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['error' => 'internal', 'message' => 'Aggregate handoff failed.'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->internalError(e: $e);
 		}
 
 	}//end execute()
 
 	/**
-	 * A missing provider is a 409, anything else not declared is a 404.
+	 * The run the route names: its register and schema parts and the handoff id.
 	 *
-	 * @param HandoffException $e The refusal.
+	 * @param string $handoffId The declared handoff entry id.
 	 *
-	 * @return JSONResponse The 409 or 404.
+	 * @return HandoffAggregateRequest The request.
 	 */
-	private function refusal(HandoffException $e): JSONResponse {
-		if ($e->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
-			return new JSONResponse(
-				data: ['error' => HandoffException::PROVIDER_UNAVAILABLE, 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		return new JSONResponse(
-			data: ['error' => HandoffException::NOT_DECLARED, 'message' => $e->getMessage()],
-			statusCode: Http::STATUS_NOT_FOUND
+	private function aggregateRequest(string $handoffId): HandoffAggregateRequest {
+		return new HandoffAggregateRequest(
+			register: (string) $this->request->getParam(key: 'register'),
+			schema: (string) $this->request->getParam(key: 'schema'),
+			handoffId: $handoffId
 		);
 
-	}//end refusal()
+	}//end aggregateRequest()
+
+	/**
+	 * Log an unexpected failure and answer a generic 500.
+	 *
+	 * @param \Throwable $e The failure.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function internalError(\Throwable $e): JSONResponse {
+		$this->logger->error(message: '[HandoffAggregateController] execute failed: '.$e->getMessage(), context: ['exception' => $e]);
+
+		return new JSONResponse(data: ['error' => 'internal', 'message' => 'Aggregate handoff failed.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+
+	}//end internalError()
+
 }//end class
