@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 298;
+	private const LISTENER_COUNT = 299;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -93,9 +93,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
 	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
 	 * Then GeoFenceCreateListener on ObjectCreatedEvent, right after the threshold evaluator
-	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 297 -> 298).
+	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 297 -> 298),
+	 * and webhook delivery on ObjectCreatedInGeoFenceEvent, right after its ObjectRevertedEvent
+	 * registration (298 -> 299).
 	 */
-	private const SEQUENCE_SHA256 = 'cd381d81420532bc7f17cf85128d73f72b076b67258246a04d1d79c44bd6839a';
+	private const SEQUENCE_SHA256 = 'd2f08fe59b3576edd9393c8305480647fdc10fec2ea1d38d6dc557800148bc19';
 
 	/**
 	 * The registration calls, in call order, with every argument.

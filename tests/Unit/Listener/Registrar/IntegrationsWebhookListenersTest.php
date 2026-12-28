@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -82,7 +83,7 @@ final class IntegrationsWebhookListenersTest extends TestCase {
 	}//end testDeliveryIsWiredToEveryChangeEventInOrder()
 
 	/**
-	 * Lock, unlock and revert each deliver webhooks too.
+	 * Lock, unlock, revert and creation inside a geo-fence each deliver webhooks too.
 	 *
 	 * @return void
 	 */
@@ -91,6 +92,9 @@ final class IntegrationsWebhookListenersTest extends TestCase {
 			static fn (IRegistrationContext $context) => (new IntegrationsWebhookListeners())->objectStateWebhooks(context: $context)
 		);
 
-		$this->assertSame([ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class], $events);
+		$this->assertSame(
+			[ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class, ObjectCreatedInGeoFenceEvent::class],
+			$events
+		);
 	}//end testLockUnlockAndRevertAreWired()
 }//end class

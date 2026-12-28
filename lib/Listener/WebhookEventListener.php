@@ -45,6 +45,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -320,6 +321,10 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			return $this->revertedPayload(event: $event);
 		}
 
+		if ($event instanceof ObjectCreatedInGeoFenceEvent) {
+			return $this->geoFencePayload(event: $event);
+		}
+
 		return null;
 	}//end lifecyclePayload()
 
@@ -420,6 +425,28 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			'revertPoint' => $event->getRevertPoint(),
 		];
 	}//end revertedPayload()
+
+	/**
+	 * Build the payload of an object created inside a geo-fence.
+	 *
+	 * @param ObjectCreatedInGeoFenceEvent $event The event
+	 *
+	 * @return array<string, mixed> The object, its register and schema, and the geo-fence's name and boundary id
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 */
+	private function geoFencePayload(ObjectCreatedInGeoFenceEvent $event): array {
+		$object = $event->getObject();
+		return [
+			'objectType' => 'object',
+			'action' => 'createdInGeoFence',
+			'object' => $object->jsonSerialize(),
+			'objectUuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
+		];
+	}//end geoFencePayload()
 
 	/**
 	 * Build the payload of a saved or deleted object.

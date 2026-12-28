@@ -156,6 +156,14 @@ class WebhooksController extends Controller {
 			'type' => 'after',
 			'properties' => ['object', 'revertPoint'],
 		],
+		[
+			'class' => 'OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent',
+			'name' => 'Object Created In Geo-fence',
+			'description' => 'Triggered once per geo-fence of the schema that a new object lies inside',
+			'category' => 'Object',
+			'type' => 'after',
+			'properties' => ['object', 'geoFence'],
+		],
 
 		// Register events.
 		[
