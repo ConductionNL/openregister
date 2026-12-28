@@ -665,14 +665,19 @@ def cmd_mine(a):
     q = f"org:{ORG}+is:pr+is:open+assignee:{a.login}"
     for it in gh(f"search/issues?q={q}&per_page=50&sort=created&order=asc").get("items", []):
         o, r = it["repository_url"].rsplit("/", 2)[-2:]
-        pr = gh(f"repos/{o}/{r}/pulls/{it['number']}")
-        author = author_worker(o, r, pr)
-        state, why, _ = verdict(o, r, pr, author)
-        if state not in ("handed-back", "changes"):
-            ok, how = green(o, r, pr)
-            if not ok and "new red" in how:
-                state, why = "red", how
-        print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}")
+        try:
+            pr = gh(f"repos/{o}/{r}/pulls/{it['number']}")
+            author = author_worker(o, r, pr)
+            state, why, _ = verdict(o, r, pr, author)
+            if state not in ("handed-back", "changes"):
+                ok, how = green(o, r, pr)
+                if not ok and "new red" in how:
+                    state, why = "red", how
+        except RuntimeError as e:
+            # A repository this session cannot read must not hide the rest of the list (28 Dec 2026).
+            print(f"{o}/{r}#{it['number']}\tunreadable\t-\t{str(e)[:80]}\t{it['title'][:70]}", flush=True)
+            continue
+        print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}", flush=True)
 
 
 def cmd_gate(a):
