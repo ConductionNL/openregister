@@ -33,6 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
@@ -52,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
@@ -75,8 +79,7 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 		$nodes = [
 			new MapNode($l10n, $urls, $this->createMock(MappingRunnerInterface::class), $this->createMock(MappingLookupInterface::class)),
 			new AuditTrailNode(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				userManager: $this->createMock(IUserManager::class),
+				reader: new AuditTrailReader(services: new AuditTrailServices(objects: $this->createMock(ObjectOperationsInterface::class), userManager: $this->createMock(IUserManager::class)), presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
 				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 			),
 			new ExtendInputNode(

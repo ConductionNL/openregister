@@ -75,13 +75,6 @@ class ReportTemplateGenerator {
 	public const DEFAULT_DATE_FIELD = '_created';
 
 	/**
-	 * Orders the sections and narrows one to another's keys (`within`).
-	 *
-	 * @var ReportSectionWithin
-	 */
-	private readonly ReportSectionWithin $within;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
@@ -99,7 +92,6 @@ class ReportTemplateGenerator {
 		private readonly ?ReportMultiValueGroups $multiValue = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
-		$this->within = new ReportSectionWithin();
 	}//end __construct()
 
 	/**
@@ -116,6 +108,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -124,22 +118,10 @@ class ReportTemplateGenerator {
 		}
 
 		$sections = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach ($this->within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = $this->within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = $this->within->keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
 		}
 
 		ksort($byPosition);
@@ -176,6 +158,22 @@ class ReportTemplateGenerator {
 	}//end assertAudience()
 
 	/**
+	 * One section as its resolved widgets: its period blocks around the requested period.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	private function renderedSection(array $section, array $run): array {
+		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
+		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
+	}//end renderedSection()
+
+	/**
 	 * The template's sections, each checked before anything is read.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -208,6 +206,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
