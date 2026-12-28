@@ -44,6 +44,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Db\ObjectReadState
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow

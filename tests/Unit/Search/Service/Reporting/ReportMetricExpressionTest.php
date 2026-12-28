@@ -213,7 +213,7 @@ final class ReportMetricExpressionTest extends TestCase {
 	}//end testConditionValuesAndUnitsReachTheAggregatorAsWritten()
 
 	/**
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
 	public function testCountDistinctAsksTheAggregatorForADistinctCountOfItsField(): void {
 		$calls     = [];
@@ -229,7 +229,7 @@ final class ReportMetricExpressionTest extends TestCase {
 	}//end testCountDistinctAsksTheAggregatorForADistinctCountOfItsField()
 
 	/**
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public function testWithinAndGroupsNameASectionAndAnEmptySetHasNoValue(): void {
 		$calls = [];
