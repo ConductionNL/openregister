@@ -1683,6 +1683,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T20:48:34Z rc-8 end ConductionNL/pipelinq#5824 slice #6427 clears the SearchReportWindow duplicate (gate 122: 19 findings on top of #6408); reviewed APPROVE keepiq#2723 openregister#20969 #20977 #20973; openregister#20950 set blocked on PR #17404; stackiq#3284 PHPUnit red read (risky tests, fix in #3496)
 - 2026-12-28T20:48:34Z rc-8 run-end 40m reason:other: review queue empty and the run used its time stories:ConductionNL/pipelinq#5824,ConductionNL/openregister#20950,ConductionNL/stackiq#3284
 2026-12-28T20:50:11Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:58:52Z rc-4 end ConductionNL/openregister#18108 archive read endpoint built, PR 21008 opened
+- 2026-12-28T20:58:52Z rc-4 run-end 14m reason:other: sonnet worker, review queue all claimed, one story built, stopped early on tool budget stories:ConductionNL/openregister#18108
 2026-12-28T20:55:59Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:58:52Z rc-4 end ConductionNL/openregister#18108 archive read endpoint built, PR 21008 opened
@@ -1696,3 +1698,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T21:11:26Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:11:05Z rc-5 end ConductionNL/versioniq#1207 slice AdvisoryMatching PR #1388
 - 2026-12-28T21:11:05Z rc-5 run-end 12m reason:other: review queue and ready stories all claimed by siblings, one coverage slice done; stopping early stories:ConductionNL/versioniq#1207
+2026-12-28T21:17:10Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
