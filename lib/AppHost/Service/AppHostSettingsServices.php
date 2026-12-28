@@ -61,6 +61,6 @@ final class AppHostSettingsServices {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function settingsAudit(string $appId): AppHostSettingsAudit {
-		return new AppHostSettingsAudit(appId: $appId, container: $this->container, logger: $this->logger);
+		return new AppHostSettingsAudit(appId: $appId, services: $this);
 	}//end settingsAudit()
 }//end class

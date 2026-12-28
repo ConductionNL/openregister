@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Service;
 
 use Closure;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -53,14 +51,12 @@ final class AppHostSettingsAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param string             $appId     The calling (leaf) app id.
-	 * @param ContainerInterface $container The container the auditor is resolved from.
-	 * @param LoggerInterface    $logger    Where a failed hand-off is reported.
+	 * @param string                  $appId    The calling (leaf) app id.
+	 * @param AppHostSettingsServices $services The container the auditor is resolved from, and the logger a failed hand-off is reported to.
 	 */
 	public function __construct(
 		private readonly string $appId,
-		private readonly ContainerInterface $container,
-		private readonly LoggerInterface $logger,
+		private readonly AppHostSettingsServices $services,
 	) {
 	}//end __construct()
 
@@ -77,7 +73,7 @@ final class AppHostSettingsAudit {
 	 */
 	public function update(array $change, Closure $secretKeys): void {
 		try {
-			$auditor = $this->container->get(self::AUDITOR);
+			$auditor = $this->services->container->get(self::AUDITOR);
 			if (method_exists($auditor, 'recordUpdate') === true) {
 				$changedKeys = array_keys(array_merge($change['before'], $change['after']));
 				$auditor->recordUpdate($this->appId, $change['before'], $change['after'], $secretKeys($auditor, $changedKeys));
@@ -100,7 +96,7 @@ final class AppHostSettingsAudit {
 	public function import(Closure $keysOverwritten, bool $forced): void {
 		try {
 			$count   = $keysOverwritten();
-			$auditor = $this->container->get(self::AUDITOR);
+			$auditor = $this->services->container->get(self::AUDITOR);
 			$import  = self::IMPORT;
 			if (method_exists($auditor, 'recordImport') === true && class_exists($import) === true) {
 				$auditor->recordImport($this->appId, new $import($forced, $count));
@@ -163,6 +159,6 @@ final class AppHostSettingsAudit {
 	 * @return void
 	 */
 	private function warn(string $what, Throwable $error): void {
-		$this->logger->warning(sprintf('[AppHost:%s] %s was stored but not audited: %s', $this->appId, $what, $error->getMessage()));
+		$this->services->logger->warning(sprintf('[AppHost:%s] %s was stored but not audited: %s', $this->appId, $what, $error->getMessage()));
 	}//end warn()
 }//end class
