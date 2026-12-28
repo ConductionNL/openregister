@@ -28,7 +28,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 
 /**
- * Compiles an Expand to `(SELECT "a".*, <element> AS "v", <index> AS "v_index" FROM (<input>) AS "a" <expansion>) AS "a"`.
+ * Compiles an Expand to `(SELECT "a".*, <element> AS "v", <index> AS "v_index"[, <field> AS "v_<field>"...]
+ * FROM (<input>) AS "a" <expansion>) AS "a"`.
  *
  * The input is composed in full, with its own scans' rules, and keeps the alias of its first
  * leaf. The expansion is `JSON_TABLE` on MySQL and MariaDB (MySQL 8.0 and MariaDB 10.6 and up
@@ -82,11 +83,38 @@ final class PlanExpand {
 		$elements = $this->dialect->quoted(column: self::ELEMENTS);
 		$parts    = $this->parts(column: $column, elements: $elements);
 
-		$sql  = '(SELECT '.$alias.'.*, '.$parts['element'].' AS '.$element.', '.$parts['index'].' AS '.$position;
+		$sql = '(SELECT '.$alias.'.*, '.$parts['element'].' AS '.$element.', '.$parts['index'].' AS '.$position;
+		foreach ($expand->fields as $field) {
+			$sql .= ', '.$this->field(element: $parts['element'], field: $field);
+			$sql .= ' AS '.$this->dialect->quoted(column: $expand->variable.'_'.$field);
+		}
+
 		$sql .= ' FROM ('.$input->sql.') AS '.$alias.$parts['from'].') AS '.$alias;
 
 		return new CompiledScan(sql: $sql, bindings: $input->bindings);
 	}//end compile()
+
+	/**
+	 * The value of one field inside an element, as text, for the platform.
+	 *
+	 * The field is a plain identifier (Expand checks it), so it is safe inside the path literal.
+	 *
+	 * @param string $element The element expression.
+	 * @param string $field   The field.
+	 *
+	 * @return string The expression.
+	 */
+	private function field(string $element, string $field): string {
+		if ($this->dialect->isPostgres() === true) {
+			return '('.$element." ->> '".$field."')";
+		}
+
+		if ($this->dialect->platform === 'mysql') {
+			return 'JSON_UNQUOTE(JSON_EXTRACT('.$element.", '\$.".$field."'))";
+		}
+
+		return 'json_extract('.$element.", '\$.".$field."')";
+	}//end field()
 
 	/**
 	 * The element, the index and the join of the expansion, for the platform.
