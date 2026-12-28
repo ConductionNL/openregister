@@ -152,18 +152,7 @@ class FlowIdentity {
 	 */
 	public function settleSlug(Flow $flow, bool $requested): void {
 		if ($requested === true) {
-			$slug = self::slugify(text: (string)$flow->getSlug());
-			if ($slug === '') {
-				throw new InvalidArgumentException('slug must contain at least one letter or digit.');
-			}
-
-			if ($this->slugHeldByAnother(flow: $flow, slug: $slug) === true) {
-				throw new InvalidArgumentException(
-					'Another flow of app "' . (string)$flow->getApp() . '" in this organisation already has slug "' . $slug . '".'
-				);
-			}
-
-			$flow->setSlug($slug);
+			$flow->setSlug($this->requestedSlug(flow: $flow));
 			return;
 		}
 
@@ -175,6 +164,30 @@ class FlowIdentity {
 
 		$flow->setSlug($this->freeSlug(flow: $flow, base: self::slugify(text: (string)$flow->getName())));
 	}//end settleSlug()
+
+	/**
+	 * The slug the caller asked for, normalised, once it is usable and free.
+	 *
+	 * @param Flow $flow The flow carrying the requested slug.
+	 *
+	 * @return string The slug.
+	 *
+	 * @throws InvalidArgumentException When it is empty after normalising or another flow holds it.
+	 */
+	private function requestedSlug(Flow $flow): string {
+		$slug = self::slugify(text: (string)$flow->getSlug());
+		if ($slug === '') {
+			throw new InvalidArgumentException('slug must contain at least one letter or digit.');
+		}
+
+		if ($this->slugHeldByAnother(flow: $flow, slug: $slug) === true) {
+			throw new InvalidArgumentException(
+				'Another flow of app "' . (string)$flow->getApp() . '" in this organisation already has slug "' . $slug . '".'
+			);
+		}
+
+		return $slug;
+	}//end requestedSlug()
 
 	/**
 	 * The base slug, or the first numbered variant of it that is free.
@@ -215,16 +228,7 @@ class FlowIdentity {
 	 * @return bool
 	 */
 	private function slugHeldByAnother(Flow $flow, string $slug): bool {
-		$holders = $this->mapper->findAllFlows(
-			selection: new FlowSelection(
-				app: (string)$flow->getApp(),
-				organisation: (string)$flow->getOrganisation(),
-				slug: $slug
-			),
-			query: new ListQuery(limit: 2, offset: 0)
-		);
-
-		foreach ($holders as $holder) {
+		foreach ($this->slugHolders(flow: $flow, slug: $slug) as $holder) {
 			if ($holder->getUuid() !== $flow->getUuid()) {
 				return true;
 			}
@@ -232,6 +236,25 @@ class FlowIdentity {
 
 		return false;
 	}//end slugHeldByAnother()
+
+	/**
+	 * At most two flows of the flow's app and organisation that hold a slug.
+	 *
+	 * @param Flow   $flow The flow whose app and organisation scope the slug.
+	 * @param string $slug The slug.
+	 *
+	 * @return array<int, Flow> The holders.
+	 */
+	private function slugHolders(Flow $flow, string $slug): array {
+		return $this->mapper->findAllFlows(
+			selection: new FlowSelection(
+				app: (string)$flow->getApp(),
+				organisation: (string)$flow->getOrganisation(),
+				slug: $slug
+			),
+			query: new ListQuery(limit: 2, offset: 0)
+		);
+	}//end slugHolders()
 
 	/**
 	 * The flow of an organisation and app with this slug, or null.

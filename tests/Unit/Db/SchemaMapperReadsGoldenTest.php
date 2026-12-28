@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaPage
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\ParentReference

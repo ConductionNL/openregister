@@ -113,4 +113,14 @@ final class ReferrersRecipientValidatorTest extends TestCase {
 			array_column($this->errorsFor($entry), 'code')
 		);
 	}
+
+	public function testABadNestedRecipientIsNamedByItsOwnIndex(): void {
+		$entry = $this->valid();
+		$entry['recipients'] = [['kind' => 'object-acl', 'permission' => 'read'], ['kind' => 'object-acl', 'permission' => 'write']];
+
+		$errors = $this->errorsFor($entry);
+
+		$this->assertSame(['notification-recipient-acl-bad-permission'], array_column($errors, 'code'));
+		$this->assertStringContainsString('recipient[1]', $errors[0]['message']);
+	}
 }//end class

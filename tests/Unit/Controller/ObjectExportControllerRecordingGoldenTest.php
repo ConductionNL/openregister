@@ -29,6 +29,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -149,12 +152,17 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 		$exporter->method('exportToCsv')->willReturn("col1,col2\nval1,val2");
 
 		return new ObjectExportController(
-			appName: 'openregister',
 			request: $request,
-			userSession: $session,
-			exportService: $exporter,
-			container: $container,
-			logger: new NullLogger(),
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $session,
+					exportService: $exporter
+				),
+				lookup: new ObjectExportLookups(
+					container: $container,
+					logger: new NullLogger()
+				)
+			)
 		);
 	}//end controller()
 }//end class

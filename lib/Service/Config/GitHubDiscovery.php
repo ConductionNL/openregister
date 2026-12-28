@@ -342,14 +342,37 @@ final class GitHubDiscovery {
 	 * @return array<string, mixed>
 	 */
 	private function repoCard(array $item): array {
+		return array_merge($this->repoIdentity(item: $item), $this->repoActivity(item: $item));
+	}//end repoCard()
+
+	/**
+	 * The card's naming fields: repository, name, description and link.
+	 *
+	 * @param array<string, mixed> $item The search item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function repoIdentity(array $item): array {
 		return [
 			'repo' => (string)($item['full_name'] ?? ''),
 			'name' => (string)($item['name'] ?? ''),
 			'description' => (string)($item['description'] ?? ''),
 			'url' => (string)($item['html_url'] ?? ''),
+		];
+	}//end repoIdentity()
+
+	/**
+	 * The card's activity fields: stars, last update and topics.
+	 *
+	 * @param array<string, mixed> $item The search item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function repoActivity(array $item): array {
+		return [
 			'stars' => (int)($item['stargazers_count'] ?? 0),
 			'updated' => (string)($item['updated_at'] ?? ''),
 			'topics' => array_values(array_filter((array)($item['topics'] ?? []), 'is_string')),
 		];
-	}//end repoCard()
+	}//end repoActivity()
 }//end class

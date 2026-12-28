@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Dto\DeletionAnalysis
  * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
  * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
  * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
  * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage

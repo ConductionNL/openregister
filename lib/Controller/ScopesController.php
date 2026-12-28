@@ -31,15 +31,16 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\ScopeCaller;
 use OCA\OpenRegister\Controller\Support\ScopeReport;
+use OCA\OpenRegister\Controller\Support\ScopesControllerParts;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserManager;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 
 /**
  * Discovery endpoint for the current user's effective RBAC scopes.
@@ -64,24 +65,38 @@ class ScopesController extends Controller {
 	private readonly ScopeReport $report;
 
 	/**
+	 * Session, group manager and logger.
+	 *
+	 * @var ControllerSession
+	 */
+	private readonly ControllerSession $session;
+
+	/**
+	 * RBAC evaluator that
+	 *
+	 * @var PermissionHandlerInterface
+	 */
+	private readonly PermissionHandlerInterface $permissionHandler;
+
+	/**
+	 * Finds the user a matrix preview is for.
+	 *
+	 * @var IUserManager|null
+	 */
+	private readonly ?IUserManager $userManager;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request Active HTTP request.
-	 * @param ControllerSession $session Session, group manager and logger.
-	 * @param ScopesControllerServices $services Register and schema lookups.
-	 * @param PermissionHandlerInterface $permissionHandler RBAC evaluator that
-	 *                                             owns the rule chain.
-	 * @param IUserManager|null $userManager Finds the user a matrix preview is for.
+	 * @param IRequest              $request  The HTTP request.
+	 * @param ScopesControllerParts $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly ControllerSession $session,
-		ScopesControllerServices $services,
-		private readonly PermissionHandlerInterface $permissionHandler,
-		private readonly ?IUserManager $userManager = null,
-	) {
-		$this->report = $services->scopeReport(permissionHandler: $permissionHandler);
+	public function __construct(IRequest $request, ScopesControllerParts $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->session           = $services->session;
+		$this->permissionHandler = $services->permissionHandler;
+		$this->userManager       = $services->userManager;
+		$this->report = $services->services->scopeReport(permissionHandler: $services->permissionHandler);
 	}//end __construct()
 
 	/**
@@ -177,16 +192,11 @@ class ScopesController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-rbac-department-role-matrix/tasks.md
 	 */
 	public function matrixPreview(string $id, string $user = ''): JSONResponse {
-		$caller = $this->session->userSession->getUser();
-		if ($caller === null || $this->session->groupManager->isAdmin($caller->getUID()) === false) {
+		if ($this->callerIsAdmin() === false) {
 			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
 		}
 
-		$target = null;
-		if (trim($user) !== '') {
-			$target = $this->userManager?->get(trim($user));
-		}
-
+		$target = $this->previewedUser(user: $user);
 		if ($target === null) {
 			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -200,4 +210,30 @@ class ScopesController extends Controller {
 
 		return new JSONResponse(['schema' => $schema->getId(), 'user' => $target->getUID()] + $preview);
 	}//end matrixPreview()
+
+	/**
+	 * Whether the signed-in caller is an administrator.
+	 *
+	 * @return bool False for an anonymous caller or a non-administrator.
+	 */
+	private function callerIsAdmin(): bool {
+		$caller = $this->session->userSession->getUser();
+
+		return $caller !== null && $this->session->groupManager->isAdmin($caller->getUID()) === true;
+	}//end callerIsAdmin()
+
+	/**
+	 * The user a matrix preview is for, or null for a blank or unknown name.
+	 *
+	 * @param string $user The user id the caller asked for.
+	 *
+	 * @return IUser|null The user.
+	 */
+	private function previewedUser(string $user): ?IUser {
+		if (trim($user) === '') {
+			return null;
+		}
+
+		return $this->userManager?->get(trim($user));
+	}//end previewedUser()
 }//end class

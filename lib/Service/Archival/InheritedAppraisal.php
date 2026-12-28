@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -316,7 +317,7 @@ class InheritedAppraisal {
 	 */
 	private function read(string $reference): ?ObjectEntity {
 		try {
-			return $this->objects->findAcrossAllSources(identifier: $reference, includeDeleted: false, _rbac: false, _multitenancy: false)['object'];
+			return $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $reference), _rbac: false, _multitenancy: false)['object'];
 		} catch (Throwable $failure) {
 			$this->logger->info(
 				'[InheritedAppraisal] An ancestor could not be read; the object is held back',
