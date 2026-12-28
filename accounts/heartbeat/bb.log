@@ -1467,3 +1467,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:28:32Z bb-3 run-end 35m reason:other: review queue emptied by siblings after 5 reviews, then two phpmd slices (filinq#3395, #3396), claim kept stories:ConductionNL/filinq#3388
 2026-12-28T21:32:38Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:43:23Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:11:29Z bb-8 end ConductionNL/openregister#17011 reviewed opencatalogi#4100 (approve); opened openregister#21018 (linked-form Kernel contract slice)
+- 2026-12-28T21:11:29Z bb-8 run-end 50m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4094,ConductionNL/openregister#17011
