@@ -403,6 +403,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T11:19:43Z cb-5 run-end 20m reason:other: review queue empty after one review, the remaining ready stories were opus-only, held by siblings or already covered by open PRs stories:stackiq#3476,stackiq#3462
 2026-12-28T11:27:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:30:12Z cb-6 run-end 25m reason:error: state-branch pushes lose the ref lock race every time (about 1500 commits per 15 min), so no story or review claim could land stories:none
+2026-12-28T11:44:46Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:01:25Z cb-2 end ConductionNL/stackiq#3462 resolved the #3470 conflict and cut readRows (FIXED handed back); re-ran #20082 CI
+- 2026-12-28T12:01:25Z cb-2 run-end 30m reason:other: priority reviews and review queue held by siblings, every coverage slice lock held by siblings stories:ConductionNL/stackiq#3462
 - 2026-12-28T11:37:02Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:50:26Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
