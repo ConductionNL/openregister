@@ -319,3 +319,4 @@
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:47:02Z cc-1 end ConductionNL/learniq#3946 PR #3947 opened
 - 2026-12-28T11:47:02Z cc-1 run-end 15m reason:other: context of this session ended after one story; review queue empty, portaliq#5242 waits on others' merges stories:ConductionNL/learniq#3946
+2026-12-28T19:41:12Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
