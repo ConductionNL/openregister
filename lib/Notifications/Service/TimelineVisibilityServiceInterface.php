@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 
 /**
@@ -161,13 +162,11 @@ interface TimelineVisibilityServiceInterface {
 	/**
 	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.
 	 *
-	 * @param ObjectEntity         $object  The object the entry hangs on.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context The audit context.
+	 * @param ObjectAuditEntry $event The object the entry hangs on, the audit action and its context.
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
-	public function auditTimelineEvent(ObjectEntity $object, string $action, array $context): bool;
+	public function auditTimelineEvent(ObjectAuditEntry $event): bool;
 }//end interface

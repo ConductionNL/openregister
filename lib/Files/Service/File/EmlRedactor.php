@@ -44,38 +44,6 @@ use Throwable;
 final class EmlRedactor {
 
 	/**
-	 * MIME types redacted here as text.
-	 *
-	 * @var list<string>
-	 */
-	private const TEXT_TYPES = ['text/plain', 'text/csv', 'text/html', 'text/markdown'];
-
-	/**
-	 * Extensions redacted here as text when the MIME type is generic.
-	 *
-	 * @var list<string>
-	 */
-	private const TEXT_EXTENSIONS = ['txt', 'csv', 'html', 'htm', 'md'];
-
-	/**
-	 * Extensions the document redactor handles (Word and PDF paths).
-	 *
-	 * @var list<string>
-	 */
-	private const DOCUMENT_EXTENSIONS = ['doc', 'docx', 'pdf'];
-
-	/**
-	 * MIME types the document redactor handles.
-	 *
-	 * @var list<string>
-	 */
-	private const DOCUMENT_TYPES = [
-		'application/pdf',
-		'application/msword',
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param array<string, string>                          $replacements Needle to placeholder, shared by every part.
@@ -298,8 +266,8 @@ final class EmlRedactor {
 	 * @return bool
 	 */
 	private static function isText(string $mimeType, string $extension): bool {
-		return in_array($mimeType, self::TEXT_TYPES, true) === true
-			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::TEXT_EXTENSIONS, true) === true);
+		return in_array($mimeType, self::kinds()['text']['types'], true) === true
+			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::kinds()['text']['extensions'], true) === true);
 	}//end isText()
 
 	/**
@@ -311,7 +279,8 @@ final class EmlRedactor {
 	 * @return bool
 	 */
 	private static function isDocument(string $mimeType, string $extension): bool {
-		return in_array($mimeType, self::DOCUMENT_TYPES, true) === true || in_array($extension, self::DOCUMENT_EXTENSIONS, true) === true;
+		$document = self::kinds()['document'];
+		return in_array($mimeType, $document['types'], true) === true || in_array($extension, $document['extensions'], true) === true;
 	}//end isDocument()
 
 	/**
@@ -381,4 +350,22 @@ final class EmlRedactor {
 			unsupported: true
 		);
 	}//end unsupported()
+
+	/**
+	 * The attachment kinds, read once per process from eml-redactor-kinds.json beside this class.
+	 *
+	 * `text` holds the MIME types redacted here as text and the extensions that count as text when
+	 * the MIME type is generic; `document` the MIME types and extensions the document redactor
+	 * handles (the Word and PDF paths).
+	 *
+	 * @return array<string, array<string, list<string>>> The kinds, each with its `types` and `extensions`.
+	 */
+	private static function kinds(): array {
+		static $kinds = null;
+		if ($kinds === null) {
+			$kinds = json_decode((string) file_get_contents(__DIR__ . '/eml-redactor-kinds.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $kinds;
+	}//end kinds()
 }//end class

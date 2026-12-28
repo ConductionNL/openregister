@@ -1401,6 +1401,7 @@ Files/Service/File/OfficeSession.php,32,Files,Files,Files/Service/File/OfficeSes
 Files/Service/File/OfficeSessionService.php,112,Files,Files,Files/Service/File/OfficeSessionService.php,0,,Files
 Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,8,Files,Files,Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,0,,Files
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
+Files/Service/File/Pdf/PdfNameTreeNode.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
 Files/Service/File/Pdf/PdfReachableSerialiser.php,84,Files,Files,Files/Service/File/Pdf/PdfReachableSerialiser.php,0,,Files
 Files/Service/File/Pdf/PdfResidualValidator.php,95,Files,Files,Files/Service/File/Pdf/PdfResidualValidator.php,0,,Files
@@ -1431,6 +1432,9 @@ Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
 Files/Service/File/Sanitizer/XlsxSanitizer.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxSanitizer.php,0,,Files
+Files/Service/File/Sanitizer/XlsxHiddenSheets.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxHiddenCells.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxSharedStrings.php,,Files,,,,,Files
 Files/Service/File/ShareUrlBuilder.php,28,Files,Files,Files/Service/File/ShareUrlBuilder.php,0,455,Files
 Files/Service/File/TagCaller.php,147,Files,Files,Files/Service/File/TagCaller.php,0,,Files
 Files/Service/File/TagColour.php,29,Files,Files,Files/Service/File/TagColour.php,0,,Files
@@ -6368,6 +6372,7 @@ Controller/Support/FlowWebhookTargets.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookRunning.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookControllerServices.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAdmission.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookDelivery.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookCall.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookLiveTarget.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAnswers.php,,Controller,,,,,Processes
@@ -6830,6 +6835,8 @@ Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
 Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
+Db/MagicMapper/MagicBulkPropertyColumns.php,,Db,,,,,Core
+Db/MagicMapper/MagicBulkBatch.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
 Service/ContactCardReader.php,,Service,,,,,Integrations
@@ -7004,6 +7011,8 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Controller/Support/BulkJobParams.php,,Controller,,,,,Processes
+Controller/Support/BulkJobOutcomeCsv.php,,Controller,,,,,Processes
 Service/Registry/RegistryInboundUpdateApplier.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
@@ -7112,3 +7121,5 @@ Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Controller/Support/CeilingGrants.php,,Controller,,,,,Core
+Controller/Support/RoleGain.php,,Controller,,,,,Core
