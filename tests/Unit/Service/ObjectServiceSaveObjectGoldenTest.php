@@ -23,7 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Object\AuditHandler;

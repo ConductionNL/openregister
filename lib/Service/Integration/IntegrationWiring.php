@@ -132,6 +132,7 @@ final class IntegrationWiring {
 		ConnectedSourcesInterface::class => ConnectedSources::class,
 		\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class => \OCA\OpenRegister\Service\AuthenticationService::class,
 		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface::class => DeepLinkRegistryService::class,
 		CloudEventFormatterInterface::class => CloudEventFormatter::class,
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,

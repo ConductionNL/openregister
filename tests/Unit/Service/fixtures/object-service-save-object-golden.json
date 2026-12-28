@@ -305,7 +305,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -607,7 +607,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -991,7 +991,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1375,7 +1375,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1765,7 +1765,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2181,7 +2181,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2705,7 +2705,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3023,7 +3023,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3398,7 +3398,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3736,7 +3736,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4086,7 +4086,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4390,7 +4390,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4779,7 +4779,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5155,7 +5155,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5495,7 +5495,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5887,7 +5887,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6225,7 +6225,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6884,7 +6884,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7186,7 +7186,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7667,7 +7667,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8027,7 +8027,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8364,7 +8364,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8859,7 +8859,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9547,7 +9547,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9934,7 +9934,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10220,7 +10220,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10623,7 +10623,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11003,7 +11003,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11381,7 +11381,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11792,7 +11792,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface"
                 ]
             ],
             [

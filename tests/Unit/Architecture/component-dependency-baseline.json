@@ -1071,7 +1071,6 @@
   "lib/Service/ContractBindings.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/DeepLinkRegistryService.php",
   "lib/Service/ContractBindings.php -> lib/Service/DeepLinkRegistryServiceInterface.php",
-  "lib/Service/ContractBindings.php -> lib/Service/DeepLinkResolverInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/DemoDataServiceInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/ObjectRelationCleanupService.php",
   "lib/Service/ContractBindings.php -> lib/Service/ObjectRelationCleanupServiceInterface.php",
