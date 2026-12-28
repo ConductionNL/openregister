@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\PlanRecursion;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,6 +49,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Recursive::class)]
 #[CoversClass(RecursionWalk::class)]
 #[CoversClass(RecursionEdge::class)]
+#[UsesClass(CompiledScan::class)]
+#[UsesClass(PlanComposer::class)]
+#[UsesClass(ColumnRef::class)]
+#[UsesClass(Filter::class)]
+#[UsesClass(Project::class)]
+#[UsesClass(Scan::class)]
+#[UsesClass(ScanTarget::class)]
+#[UsesClass(Union::class)]
+#[UsesClass(ScanTable::class)]
 class PlanComposerRecursionTest extends TestCase {
 
 	/**
