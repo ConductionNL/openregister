@@ -241,7 +241,7 @@ final class LeanEntry {
 			LeanBoot::boot(root: $this->root);
 		} catch (\Throwable $exception) {
 			// Past this point Nextcloud's own front controller cannot run in this process any more.
-			trigger_error('OpenRegister lean boot failed: ' . $exception->getMessage(), E_USER_WARNING);
+			self::logBootFailure(exception: $exception);
 			self::fail(message: '');
 		}
 
@@ -356,6 +356,21 @@ final class LeanEntry {
 		require $this->root . '/index.php';
 		exit();
 	}//end fallback()
+
+	/**
+	 * Record a failed lean boot in the PHP error log, never in the response.
+	 *
+	 * The request is about to end with an empty 500, so display_errors is switched off for the rest of this
+	 * process first: an instance with it on would otherwise print the exception message into the body.
+	 *
+	 * @param \Throwable $exception Why the boot failed.
+	 *
+	 * @return void
+	 */
+	public static function logBootFailure(\Throwable $exception): void {
+		ini_set('display_errors', '0');
+		trigger_error('OpenRegister lean boot failed: ' . $exception->getMessage(), E_USER_WARNING);
+	}//end logBootFailure()
 
 	/**
 	 * End the request with a 500 and the given body.
