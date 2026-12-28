@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ReindexSelectionService: a register/schema selection loads its batch through one scoped search.
+ * ReindexObjectLoader: a register/schema selection loads its batch through one scoped search.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
 use OCA\OpenRegister\Service\Operations\ReindexRunStore;
-use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
+use OCA\OpenRegister\Service\Operations\ReindexObjectLoader;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserManager;
@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ReindexSelectionService::class)]
+#[CoversClass(ReindexObjectLoader::class)]
 #[UsesClass(ReindexSelection::class)]
 #[UsesClass(ReindexScope::class)]
 #[UsesClass(SearchOptions::class)]
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-final class ReindexSelectionServiceLoadTest extends TestCase {
+final class ReindexObjectLoaderTest extends TestCase {
 
 	/**
 	 * A schema selection searches its register and schema for the batch's uuids and keys the hits by uuid.
@@ -65,15 +65,9 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 			)
 			->willReturn([$hit, 'not-an-entity']);
 
-		$service = new ReindexSelectionService(
-			$objects,
-			new ReindexRunStore($this->createMock(IAppConfig::class), $this->createMock(IJobList::class)),
-			new ObjectReextraction($this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class)),
-			$this->createMock(IUserManager::class)
-		);
+		$loader = new ReindexObjectLoader($objects);
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
-			$service,
+		$loaded = $loader->load(
 			['u-1', 'u-2'],
 			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, scope: new ReindexScope(registerId: 3, schemaId: 4))
 		);
@@ -90,19 +84,72 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('searchObjects')->willReturn(2);
 
-		$service = new ReindexSelectionService(
-			$objects,
-			new ReindexRunStore($this->createMock(IAppConfig::class), $this->createMock(IJobList::class)),
-			new ObjectReextraction($this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class)),
-			$this->createMock(IUserManager::class)
-		);
+		$loader = new ReindexObjectLoader($objects);
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
-			$service,
+		$loaded = $loader->load(
 			['u-1'],
 			new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 4), filters: ['a' => 1])
 		);
 
 		$this->assertSame([], $loaded);
 	}//end testACountAnswerLoadsNothing()
+
+	/**
+	 * A batch lists every uuid, with null where the object could not be read.
+	 *
+	 * @return void
+	 */
+	public function testABatchListsAnUnreadableObjectAsNull(): void {
+		$hit = new ObjectEntity();
+		$hit->setUuid('u-1');
+
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('searchObjects')->willReturn([$hit]);
+
+		$batch = (new ReindexObjectLoader($objects))->batch(
+			['u-1', 'u-2'],
+			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, scope: new ReindexScope(registerId: 3, schemaId: 4))
+		);
+
+		$this->assertSame(['u-1', 'u-2'], array_keys($batch));
+		$this->assertSame($hit, $batch['u-1']);
+		$this->assertNull($batch['u-2']);
+	}//end testABatchListsAnUnreadableObjectAsNull()
+
+	/**
+	 * An id selection reads each uuid on its own and leaves out the ones that throw.
+	 *
+	 * @return void
+	 */
+	public function testAnIdSelectionSkipsAnObjectThatCannotBeFound(): void {
+		$hit = new ObjectEntity();
+		$hit->setUuid('u-1');
+
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->never())->method('searchObjects');
+		$objects->method('findSilent')->willReturnCallback(
+			static fn (string $id): ObjectEntity => ($id === 'u-1') ? $hit : throw new \RuntimeException('gone')
+		);
+
+		$loaded = (new ReindexObjectLoader($objects))->load(
+			['u-1', 'u-2'],
+			new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['u-1', 'u-2'])
+		);
+
+		$this->assertSame(['u-1' => $hit], $loaded);
+	}//end testAnIdSelectionSkipsAnObjectThatCannotBeFound()
+
+	/**
+	 * An id selection resolves to its own ids without a search.
+	 *
+	 * @return void
+	 */
+	public function testAnIdSelectionResolvesToItsIds(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->never())->method('searchObjects');
+
+		$uuids = (new ReindexObjectLoader($objects))->uuidsOf(new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['a', 'b']));
+
+		$this->assertSame(['a', 'b'], $uuids);
+	}//end testAnIdSelectionResolvesToItsIds()
 }//end class
