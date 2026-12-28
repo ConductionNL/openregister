@@ -1,0 +1,25 @@
+{
+    "enabled": false,
+    "embeddingProvider": null,
+    "chatProvider": null,
+    "openaiConfig": {
+        "apiKey": "",
+        "model": null,
+        "chatModel": null,
+        "organizationId": ""
+    },
+    "ollamaConfig": {
+        "url": "http://localhost:11434",
+        "model": null,
+        "chatModel": null
+    },
+    "fireworksConfig": {
+        "apiKey": "",
+        "embeddingModel": null,
+        "chatModel": null,
+        "baseUrl": "https://api.fireworks.ai/inference/v1"
+    },
+    "vectorConfig": {
+        "backend": "php"
+    }
+}

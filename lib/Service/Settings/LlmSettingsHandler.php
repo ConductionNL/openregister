@@ -47,35 +47,12 @@ use RuntimeException;
 class LlmSettingsHandler {
 
 	/**
-	 * The LLM settings returned when none are stored, and the default of every key on update.
+	 * The LLM settings returned when none are stored, and the default of every key on update,
+	 * read once per process from llm-defaults.json beside this class.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<string, mixed>|null
 	 */
-	private const LLM_DEFAULTS = [
-		'enabled' => false,
-		'embeddingProvider' => null,
-		'chatProvider' => null,
-		'openaiConfig' => [
-			'apiKey' => '',
-			'model' => null,
-			'chatModel' => null,
-			'organizationId' => '',
-		],
-		'ollamaConfig' => [
-			'url' => 'http://localhost:11434',
-			'model' => null,
-			'chatModel' => null,
-		],
-		'fireworksConfig' => [
-			'apiKey' => '',
-			'embeddingModel' => null,
-			'chatModel' => null,
-			'baseUrl' => 'https://api.fireworks.ai/inference/v1',
-		],
-		'vectorConfig' => [
-			'backend' => 'php',
-		],
-	];
+	private static ?array $llmDefaults = null;
 
 	/**
 	 * Configuration service
@@ -121,7 +98,7 @@ class LlmSettingsHandler {
 		try {
 			$llmConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'llm', '');
 			if (empty($llmConfig) === true) {
-				return self::LLM_DEFAULTS;
+				return self::llmDefaults();
 			}
 
 			return $this->withCurrentShape(decoded: json_decode($llmConfig, true));
@@ -171,7 +148,7 @@ class LlmSettingsHandler {
 	public function updateLLMSettingsOnly(array $llmData): array {
 		try {
 			// PATCH: a submitted value wins, then the stored one, then the default.
-			$llmConfig = $this->patched(defaults: self::LLM_DEFAULTS, layers: [$llmData, $this->getLLMSettingsOnly()]);
+			$llmConfig = $this->patched(defaults: self::llmDefaults(), layers: [$llmData, $this->getLLMSettingsOnly()]);
 
 			$before = $this->changeRecorder?->snapshot(keys: ['llm']);
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'llm', json_encode($llmConfig));
@@ -208,4 +185,18 @@ class LlmSettingsHandler {
 
 		return $config;
 	}//end patched()
+
+	/**
+	 * The LLM settings returned when none are stored, and the default of every key on update.
+	 *
+	 * @return array<string, mixed> The defaults, provider configs included.
+	 */
+	private static function llmDefaults(): array {
+		if (self::$llmDefaults === null) {
+			$json = (string) file_get_contents(__DIR__.'/llm-defaults.json');
+			self::$llmDefaults = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$llmDefaults;
+	}//end llmDefaults()
 }//end class
