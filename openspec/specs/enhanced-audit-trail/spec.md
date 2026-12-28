@@ -141,14 +141,12 @@ principal without the correction right SHALL be refused, naming the right.
 - **GIVEN** a principal holding the correction right
 - **WHEN** they correct a core value with a reason
 - **THEN** the value changes and the audit entry is a correction carrying the reason and both values
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled
 
 #### Scenario: no reason, no correction
 
 - **GIVEN** the same principal
 - **WHEN** they correct a value with no reason
 - **THEN** it is refused, naming the requirement
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused and phpunit:Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred
 
 #### Scenario: an auditor can separate corrections from updates
 
@@ -168,14 +166,12 @@ SHALL name how many edits it covers.
 - **GIVEN** no aggregation window
 - **WHEN** one actor makes two edits a minute apart
 - **THEN** two entries are recorded, in order
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testNothingMergesByDefault
 
 #### Scenario: a set window says what it merged
 
 - **GIVEN** a window of five minutes
 - **WHEN** one actor makes three edits inside it
 - **THEN** one entry is recorded, naming three edits
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testASetWindowMergesOnlyWhatFallsInside and phpunit:Service\Audit\AuditAggregationServiceTest::testAMergedEntryNamesHowManyEditsItCovers
 
 ### Requirement: A record's file metadata is corrected in one form (REQ-RGC-005)
 
@@ -188,13 +184,11 @@ per file actually changed, and a file left unchanged SHALL write none.
 - **GIVEN** an object with six files, three of them badly named
 - **WHEN** the three are renamed and saved together
 - **THEN** all three are renamed and three audit entries are written
-- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testThreeRenamesWriteThreeEntries (six rows, three renamed, exactly three renames and three logFileAction calls, three unchanged)}
 
 #### Scenario: nothing changed, nothing recorded
 
 - **GIVEN** the same form saved with no edits
 - **THEN** no audit entry is written
-- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testSavingWithNoEditsWritesNothing (no rename, no metadata change, no logFileAction)}
 
 ### Requirement: A read made on a person's behalf names its cause as a lookup
 
@@ -229,7 +223,6 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `meldingen` whose read rule lists the group `behandelaars`
 - **WHEN** an administrator adds the group `stagiairs` to that rule
 - **THEN** the audit trail holds an entry naming the administrator, `meldingen`, and the rule before and after
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\SchemaAuthorizationAuditListenerTest::testAWidenedReadRuleIsTraceable
 
 #### Scenario: A revoked token is traceable without its value
 - **GIVEN** an API token `koppeling-gis` owned by user `jan`
@@ -241,7 +234,6 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `oude-meldingen` without objects
 - **WHEN** an administrator deletes it
 - **THEN** the audit trail holds an entry naming the administrator and `oude-meldingen`
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\EntityEditAuditListenerTest::testAnAdministratorDeletingASchemaIsNamedWithTheSchema (one schema.deleted row: user and display name of the administrator, schema id, slug oude-meldingen and title)
 
 ### Requirement: Every audit entry names the cause of the write (REQ-RCN-001)
 

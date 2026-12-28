@@ -1411,7 +1411,6 @@ message where one is given. Schema-save validation SHALL refuse a
 condition naming a property the schema does not declare.
 
 #### Scenario: one rule guards every path into a state
-@e2e exclude a server-side rule (a state entry condition refuses every move into the state) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a state `besloten` whose entry condition requires `besluit` to be present, reachable by three transitions
 - **WHEN** an object without `besluit` is moved into it by any of the three

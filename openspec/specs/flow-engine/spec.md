@@ -1294,7 +1294,6 @@ switch SHALL be recorded in the audit trail with the actor.
 - **WHEN** the rule inventory for that schema is read
 - **THEN** four entries are returned in evaluation order
 - **AND** each names its source annotation and whether it is enabled
-- @e2e exclude rule inventory asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rules\RuleInventoryServiceTest::testAnAdministratorReadsWhatWillRunInEvaluationOrder
 
 #### Scenario: a removed annotation leaves the inventory
 
@@ -1327,7 +1326,6 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 

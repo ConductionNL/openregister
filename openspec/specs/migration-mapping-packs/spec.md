@@ -84,7 +84,6 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** a pack exported as `<packSlug>.json`
 - **WHEN** an admin uploads that file, with a changed description, to `POST /api/migration-packs/import`
 - **THEN** the existing row with that slug is updated instead of erroring or creating a second pack
-- @e2e exclude a pack import with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testImportDefinitionUpdatesWhenSlugAlreadyExists (updated in place, no insert)
 
 #### Scenario: Anonymous callers are rejected everywhere
 - **GIVEN** a caller without a session, app password or basic auth
@@ -307,7 +306,6 @@ they are dropped.
 - **GIVEN** a signed-in non-admin and a stored pack
 - **WHEN** they call `PUT /api/migration-packs/{id}` for it directly
 - **THEN** the server answers 403 and the pack is unchanged
-- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testANonAdministratorChangesNoPackOnAnyWriteRoute (phpunit)
 
 ### Requirement: Create and update MUST accept a definition envelope and keep the route id
 
@@ -335,7 +333,6 @@ every save.
 - **WHEN** they send `PUT /api/migration-packs/{id}` with `{"definition": {"id": "e2e-pack", ...}}`
 - **THEN** the answer is HTTP 200, not 404
 - **AND** row `{id}` is updated and keeps slug `e2e-pack`
-- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testUpdateEnvelopeKeepsRouteIdAndBodySlug
 
 #### Scenario: A raw body still creates a pack
 
@@ -349,7 +346,6 @@ every save.
 - **WHEN** they send `POST /api/migration-packs` with `{"definition": {...}}` whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and a finding about `name` in `details.errors`
 - **AND** no pack is stored
-- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testCreateAnswersARefusedDefinitionWithItsReasons (phpunit)
 
 #### Scenario: An update of a pack that does not exist is answered 404
 
@@ -364,7 +360,6 @@ every save.
 - **THEN** the server answers 409 with `error` `pack-changed`
 - **AND** the pack is unchanged
 - **AND** the same update naming the pack's current `updatedAt` is answered 200
-- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdateBasedOnAnOutdatedReadAnswersPackChanged and tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdatePassesTheReadUpdateTimeToTheService (phpunit)
 
 ### Requirement: The slug of a built-in pack MUST NOT change
 

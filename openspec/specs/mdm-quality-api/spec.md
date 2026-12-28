@@ -21,23 +21,19 @@ failing.
 - **WHEN** a steward requests quality statistics for a register/schema whose objects carry materialised `qualityScore` and `qualityStatus`
 - **THEN** the response MUST include the average `qualityScore`, a count for each of `good`, `fair`, and `poor`, and the total object count
 - **AND** the sum of the three bucket counts MUST equal the total object count
-- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testAverageAndBucketsOverScoredSchema (phpunit)
 
 #### Scenario: Status buckets honour the schema thresholds
 - **WHEN** the schema's `x-openregister-quality` annotation declares `thresholds` `{ good: 0.8, fair: 0.5 }`
 - **THEN** an object scoring `0.9` MUST be counted in `good`, `0.6` in `fair`, and `0.2` in `poor`, matching `QualityScorer::status()`
-- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testStatusBucketsHonourSchemaThresholds (phpunit)
 
 #### Scenario: Score distribution histogram
 - **WHEN** quality statistics are requested
 - **THEN** the response MUST include a histogram of `qualityScore` frequencies across contiguous buckets spanning the `[0,1]` range
 - **AND** the histogram bucket counts MUST sum to the total object count
-- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testHistogramSumsToTotal (phpunit)
 
 #### Scenario: Empty schema returns zeroed statistics
 - **WHEN** statistics are requested for a register/schema with no readable objects
 - **THEN** the response MUST return zero bucket counts and a total of `0` without erroring
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Quality\QualityStatisticsServiceTest::testEmptySetReturnsZeroedStatistics
 
 #### Scenario: RBAC and tenant scoping are respected
 - **WHEN** two tenants hold objects under the same schema
@@ -55,7 +51,6 @@ and its `qualityStatus`.
 #### Scenario: Worst objects first
 - **WHEN** a steward requests the lowest-quality listing for a register/schema
 - **THEN** the objects MUST be returned in ascending `qualityScore` order (lowest first)
-- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testLowestQualityOrdersAscendingByScore (phpunit)
 
 #### Scenario: Filter by status
 - **WHEN** the request filters `qualityStatus=poor`
@@ -65,7 +60,6 @@ and its `qualityStatus`.
 #### Scenario: Pagination
 - **WHEN** the request supplies a page size and page offset
 - **THEN** the response MUST return at most one page of items plus enough metadata (total and/or next page) to page through the full result set
-- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testLowestQualityPaginates (phpunit)
 
 #### Scenario: Listing respects RBAC
 - **WHEN** the caller lacks read access to some objects of the schema
@@ -90,7 +84,6 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 - **WHEN** a steward requests duplicate candidates for a register/schema declaring `x-openregister-dedup` match rules
 - **THEN** the response MUST list candidate pairs ordered by descending similarity score
 - **AND** each pair MUST include both object identifiers, the score, and the matched fields
-- @e2e exclude covered by tests/Unit/Search/Service/Quality/DuplicateDetectionServiceTest.php::testCandidatePairsHighestScoreFirst (phpunit)
 
 #### Scenario: Threshold filters weak pairs
 - **WHEN** the request supplies a `threshold` higher than the annotation default
@@ -105,7 +98,6 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 #### Scenario: Pagination over candidate pairs
 - **WHEN** the number of candidate pairs exceeds one page
 - **THEN** the response MUST return one page of pairs plus metadata sufficient to retrieve the remaining pairs
-- @e2e exclude covered by tests/Unit/Search/Controller/DuplicateControllerTest.php::testIndexPaginatesCandidatePairs (phpunit)
 
 ### Requirement: Authenticated steward endpoints
 The MDM read/aggregation endpoints SHALL be authenticated steward endpoints, not public. Every
