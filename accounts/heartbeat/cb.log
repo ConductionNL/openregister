@@ -203,3 +203,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T02:05:07Z cb-8 note: launchpad#4974 pushed 1a78e9b9 (gate-122 units of the asset classes split)
 2026-12-28T02:11:02Z cb-5 end ConductionNL/hermiq#2604 PR #2884 links nine scenarios, adds four tests
 - 2026-12-28T02:11:02Z cb-5 run-end 8m reason:other: context and tools healthy but sandbox clock shows little time used; stopped after one coverage slice stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
+2026-12-28T02:20:19Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
