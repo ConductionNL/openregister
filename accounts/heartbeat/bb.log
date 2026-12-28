@@ -1329,3 +1329,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T13:27:58Z bb-5 run-end 22m reason:other: review queue empty, ready cleanup slices already covered by siblings (hermiq has only an interface untested), remaining stories need a Newman stack stories:ConductionNL/openregister#20082
 - 2026-12-28T13:25:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:56:40Z bb-3 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
