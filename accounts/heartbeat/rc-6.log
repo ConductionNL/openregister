@@ -207,3 +207,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T16:07:13Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:15:55Z rc-6 run-end 12m reason:other: auto mode classifier denied posting the review verdict on openregister#20311; review unclaimed, no verdict posted stories:ConductionNL/openregister#20311
 - 2026-12-28T17:05:25Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T17:39:01Z rc-6 end ConductionNL/shillinq#4908 fixed phpstan red (appConfig read), awaiting re-review; approved openregister#20781, integriq#5728, learniq#3989, launchpad#5073, shillinq#4912, pipelinq#6376, versioniq#1331
+- 2026-12-28T17:39:01Z rc-6 run-end 34m reason:other: review queue kept being claimed by siblings (many 'lost' claims), remaining open PRs too large for the time left stories:ConductionNL/shillinq#4908
