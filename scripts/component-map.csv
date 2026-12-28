@@ -1148,6 +1148,7 @@ Event/RegistrySubscriptionRequestedEvent.php,39,Event,Event,Event/RegistrySubscr
 Event/SchemaCreatedEvent.php,14,Event,Event,Event/SchemaCreatedEvent.php,3,,Kernel
 Event/SchemaDeletedEvent.php,14,Event,Event,Event/SchemaDeletedEvent.php,3,,Kernel
 Event/SchemaUpdatedEvent.php,19,Event,Event,Event/SchemaUpdatedEvent.php,17,,Kernel
+Event/SoftDeleteAnnouncements.php,130,Event,Event,Event/SoftDeleteAnnouncements.php,0,,Kernel
 Event/SourceCreatedEvent.php,14,Event,Event,Event/SourceCreatedEvent.php,0,,Kernel
 Event/SourceDeletedEvent.php,14,Event,Event,Event/SourceDeletedEvent.php,0,,Kernel
 Event/SourceUpdatedEvent.php,22,Event,Event,Event/SourceUpdatedEvent.php,0,,Kernel
@@ -6252,6 +6253,8 @@ Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersio
 Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
+Service/Audit/AuditTrailIdRange.php,,Service,,,,,Compliance
+Service/Audit/ObjectAuditChain.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance

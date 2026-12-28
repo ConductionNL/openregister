@@ -6504,6 +6504,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTrailExport[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditTrailIdRange[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditTrailPageService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditTrailPageServiceInterface[.]php$'
@@ -6529,6 +6531,8 @@ deptrac:
           value: 'lib/Service/Audit/HistoryEntryRedactor[.]php$'
         - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ObjectAuditChain[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReaders[.]php$'
         - type: directory
