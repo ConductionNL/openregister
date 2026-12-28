@@ -1271,3 +1271,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:11:33Z bb-2 note state branch hot, claim locks lost races
 2026-12-28T10:25:55Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:33:58Z bb-3 end reviews: keepiq#2793, versioniq#1348, pipelinq#6380, filinq#3368, filinq#3372, launchpad#5043 APPROVE; humaniq#1850 closed (no diff); stackiq#3463 PR #3472 (promotion conflicts)
+- 2026-12-28T10:33:58Z bb-3 run-end 47m reason:other: time used, review queue emptied, duplicate of bb-8's shillinq#4929 work dropped stories:ConductionNL/stackiq#3463,ConductionNL/shillinq#4929
