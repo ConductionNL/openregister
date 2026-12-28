@@ -1928,3 +1928,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T07:49:11Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:56:31Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:12:53Z dd-5 end ConductionNL/openregister#16983 FlowRunMapper coupling 13->12 in #20174; openregister#19397 IntegrationProviderCalls four units to two parameters in #20181; reviewed and approved openregister#20111
+- 2026-12-28T08:12:53Z dd-5 run-end 46m reason:other: 45-minute run used; review queue empty, two slice PRs opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#19397
