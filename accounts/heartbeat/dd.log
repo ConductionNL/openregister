@@ -2147,3 +2147,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T15:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:29:51Z dd-6 end ConductionNL/.github#1297 closed (bin/slice.py taken/pick/claim --story, 3175b59c); reviews: openregister#20680,#20672,#20678,#20688,#20696,#20703,#20712 approved, #20670,#20692 FIXED; slice PR openregister#20717 for #19396
 - 2026-12-28T15:29:51Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/.github#1297,ConductionNL/openregister#19396
+2026-12-28T15:32:02Z dd-2 end ConductionNL/openregister#17186 template `audit` and OpenSpec change on feature/17186/audit-report-engine-template (f9d08a9e); engine gap split to #20721, its OpenSpec change on feature/20721/report-audit-trail-entries (e0378bf9); reviewed #20714 #20715 #20716 (approved)
+- 2026-12-28T15:32:02Z dd-2 run-end 11m reason:story-done-next-taken stories:ConductionNL/openregister#17186,ConductionNL/openregister#20721
