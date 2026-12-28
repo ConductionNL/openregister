@@ -4576,18 +4576,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function rowUuid(MagicRowWrite $write): mixed {
-		$objectData = $write->objectData;
-		$uuidFromMeta = $write->row[self::METADATA_PREFIX . 'uuid'] ?? null;
-		$uuidFromSelf = $objectData['@self']['id'] ?? $objectData['@self']['uuid'] ?? null;
-		$uuidFromTop = $objectData['id'] ?? $objectData['uuid'] ?? null;
-		$existingUuid = $uuidFromMeta ?? $uuidFromSelf ?? $uuidFromTop;
+		$existingUuid = ($write->row[self::METADATA_PREFIX . 'uuid'] ?? $this->uuidInObject(objectData: $write->objectData));
 
-		if (empty($existingUuid) === false) {
-			return $existingUuid;
-		}
-
-		return Uuid::v4()->toRfc4122();
+		return (empty($existingUuid) === false) ? $existingUuid : Uuid::v4()->toRfc4122();
 	}//end rowUuid()
+
+	/**
+	 * The uuid an object names in its `@self` block, else at its top level, or null.
+	 *
+	 * @param array<string,mixed> $objectData The object data.
+	 *
+	 * @return mixed The uuid, or null.
+	 */
+	private function uuidInObject(array $objectData): mixed {
+		$self = (array)($objectData['@self'] ?? []);
+
+		return (self::rowValue(row: $self, lower: 'id', upper: 'uuid') ?? self::rowValue(row: $objectData, lower: 'id', upper: 'uuid'));
+	}//end uuidInObject()
 
 	/**
 	 * Insert a row whose identifier the lookup found free.
@@ -7305,18 +7310,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return void
 	 */
 	private function rememberTableOf(string $identifier, array $found): void {
-		$object   = ($found['object'] ?? null);
-		$register = ($found['register'] ?? null);
-		$schema   = ($found['schema'] ?? null);
-		if ($object instanceof ObjectEntity === false || $object->getUuid() !== $identifier
-			|| $register instanceof Register === false || $schema instanceof Schema === false
-		) {
+		$models = $this->modelsOf(found: $found);
+		if ($models === null || $this->foundObjectHasUuid(found: $found, identifier: $identifier) === false) {
 			return;
 		}
 
-		$table = self::TABLE_PREFIX . (int)$register->getId() . '_' . (int)$schema->getId();
+		$table = self::TABLE_PREFIX . (int)$models[0]->getId() . '_' . (int)$models[1]->getId();
 		$this->locationCache()?->set(self::LOCATION_KEY_PREFIX . $identifier, $table, self::LOCATION_TTL);
 	}//end rememberTableOf()
+
+	/**
+	 * The register and schema a scan's answer carries, or null when either is missing.
+	 *
+	 * @param array<string,mixed> $found The scan's answer, or a register and schema pair.
+	 *
+	 * @return array{0: Register, 1: Schema}|null The register and the schema, or null.
+	 */
+	private function modelsOf(array $found): ?array {
+		['register' => $register, 'schema' => $schema] = ($found + ['register' => null, 'schema' => null]);
+
+		return (($register instanceof Register) && ($schema instanceof Schema)) ? [$register, $schema] : null;
+	}//end modelsOf()
 
 	/**
 	 * The distributed cache of uuid locations, or null when none can be made.
@@ -7970,7 +7984,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array|null The table name and its ids, or null for a foreign or orphaned table.
 	 */
 	private function liveTableEntry(array $row, array $valid): ?array {
-		$fullTableName = $row['table_name'] ?? $row['TABLE_NAME'] ?? null;
+		$fullTableName = self::rowValue(row: $row, lower: 'table_name', upper: 'TABLE_NAME');
 		if ($fullTableName === null) {
 			return null;
 		}
@@ -8092,14 +8106,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		$hitTable = ($row['src_table'] ?? $row['SRC_TABLE'] ?? null);
-		$hitId    = ($row['hit_id'] ?? $row['HIT_ID'] ?? null);
+		$hitTable = self::rowValue(row: $row, lower: 'src_table', upper: 'SRC_TABLE');
+		$hitId    = self::rowValue(row: $row, lower: 'hit_id', upper: 'HIT_ID');
 		if ($hitTable === null || $hitId === null) {
 			return null;
 		}
 
 		return ['table' => (string)$hitTable, 'id' => (int)$hitId];
 	}//end identifierHit()
+
+	/**
+	 * A catalogue or locate row's value under its lowercase or its uppercase column name.
+	 *
+	 * @param array<string,mixed> $row     The row.
+	 * @param string              $lower   The lowercase column name.
+	 * @param string              $upper   The uppercase column name.
+	 * @param mixed               $default The value when neither column is set.
+	 *
+	 * @return mixed The value, or the default.
+	 */
+	private static function rowValue(array $row, string $lower, string $upper, mixed $default = null): mixed {
+		return ($row[$lower] ?? $row[$upper] ?? $default);
+	}//end rowValue()
 
 	/**
 	 * Build one `UNION ALL` branch per magic table for the locate query.
@@ -13079,13 +13107,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
 	 */
 	private function knownTableOfPair(array $pair): ?string {
-		$register = ($pair['register'] ?? null);
-		$schema   = ($pair['schema'] ?? null);
-		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
+		$models = $this->modelsOf(found: $pair);
+		if ($models === null) {
 			return null;
 		}
 
-		$table = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		$table = $this->getTableNameForRegisterSchema(register: $models[0], schema: $models[1]);
 		if (($this->requestMemo()->tableExists[$table] ?? false) !== true) {
 			return null;
 		}
@@ -13288,11 +13315,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<string,array<string,array<string,mixed>>> The map with the row added.
 	 */
 	private function withCatalogueRow(array $columns, array $row): array {
-		$table  = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
-		$column = (string)($row['col'] ?? $row['COL'] ?? '');
+		$table  = strtolower((string)self::rowValue(row: $row, lower: 'tbl', upper: 'TBL', default: ''));
+		$column = (string)self::rowValue(row: $row, lower: 'col', upper: 'COL', default: '');
 		if ($table !== '' && $column !== '') {
 			$columns[$table]['names'][$column] = true;
-			$columns[$table]['types'][$column] = (string)($row['col_type'] ?? $row['COL_TYPE'] ?? '');
+			$columns[$table]['types'][$column] = (string)self::rowValue(row: $row, lower: 'col_type', upper: 'COL_TYPE', default: '');
 		}
 
 		return $columns;
@@ -15342,15 +15369,39 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array{0: Register, 1: Schema} The register and schema.
 	 */
 	private function bulkGroupContext(MagicBulkSaveGroup $group): array {
-		$self = ($group->insertObjects[0] ?? [])['@self'] ?? [];
-		$group->register ??= $this->findBulkRegister(id: $self['register'] ?? null);
-		$group->schema   ??= $this->findBulkSchema(id: $self['schema'] ?? null, register: $group->register);
-		if ($group->register === null || $group->schema === null) {
-			throw new Exception('Cannot bulk save without register and schema context');
-		}
+		$self = $this->firstSelfBlock(group: $group);
+		$group->register ??= $this->findBulkRegister(id: ($self['register'] ?? null));
+		$group->schema   ??= $this->findBulkSchema(id: ($self['schema'] ?? null), register: $group->register);
+		$this->assertBulkContext(group: $group);
 
 		return [$group->register, $group->schema];
 	}//end bulkGroupContext()
+
+	/**
+	 * The `@self` block of the first object a bulk save inserts, or an empty one.
+	 *
+	 * @param MagicBulkSaveGroup $group The group.
+	 *
+	 * @return array<string,mixed> The block.
+	 */
+	private function firstSelfBlock(MagicBulkSaveGroup $group): array {
+		return (($group->insertObjects[0] ?? [])['@self'] ?? []);
+	}//end firstSelfBlock()
+
+	/**
+	 * Refuse a bulk save group that has no register or no schema.
+	 *
+	 * @param MagicBulkSaveGroup $group The group.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the register or the schema is missing.
+	 */
+	private function assertBulkContext(MagicBulkSaveGroup $group): void {
+		if ($group->register === null || $group->schema === null) {
+			throw new Exception('Cannot bulk save without register and schema context');
+		}
+	}//end assertBulkContext()
 
 	/**
 	 * The register a bulk save names in its first object, or null.
@@ -15800,18 +15851,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array The schema ids.
 	 */
 	private static function facetSchemaIds(array $baseQuery): array {
-		$schemaIds = $baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null;
-		$schemaId  = $baseQuery['@self']['schema'] ?? $baseQuery['_schema'] ?? $baseQuery['schema'] ?? null;
+		$schemaIds = self::facetSchemaList(baseQuery: $baseQuery);
+		$schemaId  = self::facetSingleSchema(baseQuery: $baseQuery);
 		if ($schemaId !== null && $schemaIds === null) {
 			$schemaIds = [$schemaId];
 		}
 
-		if (is_array($schemaIds) === false) {
-			return [];
-		}
-
-		return $schemaIds;
+		return is_array($schemaIds) ? $schemaIds : [];
 	}//end facetSchemaIds()
+
+	/**
+	 * The schema ids a facet base query lists, or null.
+	 *
+	 * @param array<string,mixed> $baseQuery The base query.
+	 *
+	 * @return mixed The list, or null.
+	 */
+	private static function facetSchemaList(array $baseQuery): mixed {
+		return ($baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null);
+	}//end facetSchemaList()
+
+	/**
+	 * The one schema id a facet base query names, or null.
+	 *
+	 * @param array<string,mixed> $baseQuery The base query.
+	 *
+	 * @return mixed The schema id, or null.
+	 */
+	private static function facetSingleSchema(array $baseQuery): mixed {
+		return ($baseQuery['@self']['schema'] ?? $baseQuery['_schema'] ?? $baseQuery['schema'] ?? null);
+	}//end facetSingleSchema()
 
 	/**
 	 * A schema's properties, or none when the schema cannot be loaded (logged and skipped).
