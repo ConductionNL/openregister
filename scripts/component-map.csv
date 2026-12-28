@@ -5898,7 +5898,9 @@ BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/AutoTransitionActorCheck.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/ContextChatEntrySync.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionStores.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionServices.php,,BackgroundJob,,,,,Processes
