@@ -137,7 +137,7 @@ final class IntegrationProviderCalls {
 	 *
 	 * @return array<int,mixed> The rows the caller may see.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	private function withTimelineVisibility(array $rows, array $viewer): array {
 		if ($this->visibility->isTimelineIntegration(integrationId: $viewer['integrationId']) === false) {

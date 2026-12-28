@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IRequest;
  * is not batched: its result is a 422 marked `batchable: false`, and the
  * client sends that read as its GET.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 final class ObjectReadBatch {
 
@@ -76,7 +76,7 @@ final class ObjectReadBatch {
 	 * @param ControllerMiddlewareReplayInterface $replay      The dispatcher's after-action steps over OpenRegister's middlewares.
 	 * @param ObjectReadResult                    $results     Shapes each result (and logs an unanswered read).
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -95,7 +95,7 @@ final class ObjectReadBatch {
 	 *
 	 * @return JSONResponse `{results: [{status, data, headers}]}`, or a 400 for a malformed batch.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function respond(mixed $reads): JSONResponse {
 		if ($reads === null || $reads === []) {
@@ -141,7 +141,7 @@ final class ObjectReadBatch {
 	 *
 	 * @return array{status: int, data: mixed, headers: array<string, string>} The result.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function answer(array $read): array {
 		$register    = (string)$read['register'];
@@ -169,7 +169,7 @@ final class ObjectReadBatch {
 	 *
 	 * @return Response The response as its GET would have it.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function outcome(Controller $controller, RegisterSchemaRef $table): Response {
 		$this->runner ??= new ObjectReadRun(controllers: $this->controllers, replay: $this->replay, results: $this->results);
