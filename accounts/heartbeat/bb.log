@@ -1480,3 +1480,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T22:21:01Z bb-1 run-end 43m reason:other: review post refused by auto mode classifier stories:ConductionNL/portaliq#5380
 - 2026-12-28T22:26:10Z bb-5 end ConductionNL/decidiq#3346 PR #3514 opened; reviewed dossiq#10901 (approve); filinq#3388 status comment
 - 2026-12-28T22:26:10Z bb-5 run-end 14m reason:other: review queue empty, coverage slices had no untested classes; ended at budget of this session stories:ConductionNL/decidiq#3346,ConductionNL/filinq#3388
+- 2026-12-28T22:28:33Z bb-5 end ConductionNL/shillinq#4224 PR #4961 (hours source setting, slice 1)
+- 2026-12-28T22:28:33Z bb-5 run-end 30m reason:other: ladder worked through (review queue empty, coverage slices had no untested class); stories:ConductionNL/decidiq#3346,ConductionNL/shillinq#4224,ConductionNL/filinq#3388
