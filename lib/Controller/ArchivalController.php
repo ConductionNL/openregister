@@ -37,6 +37,7 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDesks;
 use OCA\OpenRegister\Controller\Support\ArchivalEntryRoute;
+use OCA\OpenRegister\Controller\Support\WriteAttempt;
 use OCA\OpenRegister\Controller\Support\ArchivalReclassification;
 use OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -221,7 +222,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->approveAndSave(id: $id, params: $this->request->getParams());
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'approve destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, attempt: new WriteAttempt(action: 'approve destruction list', context: ['id' => $id]));
 		}//end try
 	}//end approveDestructionList()
 
@@ -285,7 +286,7 @@ class ArchivalController extends Controller {
 
 			return new JSONResponse(data: $this->destructionService->rejectList($destructionList, $reason), statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'reject destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, attempt: new WriteAttempt(action: 'reject destruction list', context: ['id' => $id]));
 		}//end try
 	}//end rejectDestructionList()
 
@@ -310,7 +311,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->placeLegalHold(params: $params, reason: $reason);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'create legal hold', e: $e);
+			return $this->failedWrite(e: $e, attempt: new WriteAttempt(action: 'create legal hold'));
 		}//end try
 	}//end createLegalHold()
 
@@ -410,7 +411,7 @@ class ArchivalController extends Controller {
 
 			return self::holdAnswer(message: 'Bewaarplicht opgeheven', result: $result);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'release legal hold', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, attempt: new WriteAttempt(action: 'release legal hold', context: ['id' => $id]));
 		}
 	}//end releaseLegalHold()
 
@@ -651,26 +652,25 @@ class ArchivalController extends Controller {
 	 * 500 naming the action; the exception message goes to the server log
 	 * only, never into the response body.
 	 *
-	 * @param string               $action  What failed, after "Failed to ".
-	 * @param \Exception           $e       The failure.
-	 * @param array<string, mixed> $context Log context between the line and the exception.
+	 * @param \Exception   $e       The failure.
+	 * @param WriteAttempt $attempt What failed, after "Failed to ", and the log context between the line and the exception.
 	 *
 	 * @return JSONResponse The error response.
 	 *
 	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
-	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
+	private function failedWrite(\Exception $e, WriteAttempt $attempt): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {
-			return $this->handleApiException(e: $e, context: 'Failed to ' . $action);
+			return $this->handleApiException(e: $e, context: $attempt->failure());
 		}
 
 		$this->logger->error(
-			message: '[ArchivalController] Failed to ' . $action,
-			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context, ['exception' => $e->getMessage()])
+			message: '[ArchivalController] ' . $attempt->failure(),
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $attempt->context, ['exception' => $e->getMessage()])
 		);
 
 		return new JSONResponse(
-			data: ['error' => 'Failed to ' . $action],
+			data: ['error' => $attempt->failure()],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end failedWrite()
