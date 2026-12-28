@@ -781,3 +781,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T00:46:48Z rn-6 run-end 37m reason:other: review queue empty and no free story I could finish before the wall clock; session clock ran slow stories:keepiq#2458,pipelinq#5640
 - 2026-12-28T00:54:24Z rn-7 end ConductionNL/dossiq#10374 four slices: #10717 and #10718 merged, #10722, #10723 and #10725 open into feature/refactoring; reviews: dossiq#10170 (promotion), openregister#19558, #19559, #19566, #19572, stackiq#3409 approved
 - 2026-12-28T00:54:24Z rn-7 run-end 40m reason:other: about 5 minutes left; the next unit (ReviewWrites::pagesSeen) changes an interface and its implementation, and the open reviews (openregister#19561, #19568) are over 2,400 changed lines each stories:ConductionNL/dossiq#10374,ConductionNL/stackiq#3284,ConductionNL/integriq#5578
+2026-12-28T00:54:48Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:59:12Z rn-4 end ConductionNL/learniq#3805,#3804 approved both docs PRs
+- 2026-12-28T00:59:12Z rn-4 run-end 14m reason:other: two reviews posted, remaining queue is two very large openregister refactor PRs returned unreviewed, no budget stop stories:learniq#3805,learniq#3804
