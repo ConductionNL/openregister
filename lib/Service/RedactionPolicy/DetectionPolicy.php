@@ -118,30 +118,27 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$index    = $this->cache->index();
 		$detected = array_values($detected);
 		$detected = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
-		$detected = array_merge(
-			$detected,
-			self::missedAlwaysTerms(
-				occurrences: $this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef),
-				text: $text,
-				detected: $detected
-			)
+		$occurrences = $this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef);
+		$candidates  = array_map(
+			static fn (array $occurrence): array => self::alwaysTermDetection(occurrence: $occurrence, text: $text),
+			array_values($occurrences)
 		);
+		$detected    = array_merge($detected, self::missedAlwaysTerms(candidates: $candidates, detected: $detected));
 
-		return $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
+		return $this->attachMatches(lookup: new PolicyLookup(index: $index, requestRef: $requestRef), detected: $detected);
 	}//end apply()
 
 	/**
 	 * Attach the matching rule, under `policyMatch`, to every detection that matches one.
 	 *
-	 * @param PolicyIndex                      $index      The term lists.
-	 * @param array<int, array<string, mixed>> $detected   The detections, the added ones included.
-	 * @param string|null                      $requestRef The request of the call.
+	 * @param PolicyLookup                     $lookup   The term lists and the request of the call.
+	 * @param array<int, array<string, mixed>> $detected The detections, the added ones included.
 	 *
 	 * @return array<int, array<string, mixed>> The detections, a match under `policyMatch`.
 	 */
-	private function attachMatches(PolicyIndex $index, array $detected, ?string $requestRef): array {
+	private function attachMatches(PolicyLookup $lookup, array $detected): array {
 		foreach ($detected as $position => $detection) {
-			$match = $this->matchDetection(index: $index, detection: $detection, requestRef: $requestRef);
+			$match = $this->matchDetection(lookup: $lookup, detection: $detection);
 			if ($match !== null) {
 				$detected[$position]['policyMatch'] = self::policyMatchOf(match: $match);
 			}
@@ -183,7 +180,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$added = [];
 		foreach ($this->patternFindings(text: $text) as $found) {
 			$detection = self::patternDetection(found: $found, type: strtoupper($found['entityType']));
-			if (self::isCovered(span: $detection, detected: array_merge($detected, $added), type: $detection['type']) === true) {
+			if (self::isCoveredBySameType(span: $detection, detected: array_merge($detected, $added)) === true) {
 				continue;
 			}
 
@@ -256,21 +253,19 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end patternDetection()
 
 	/**
-	 * The always-term occurrences in the text that no detection covers, as detections.
+	 * The always-term occurrences, as detections, that no detection covers.
 	 *
-	 * @param array<int, array<string, mixed>> $occurrences The always-term occurrences the matcher found in the text.
-	 * @param string                           $text        The text.
-	 * @param array<int, array<string, mixed>> $detected    The method's detections.
+	 * @param array<int, array<string, mixed>> $candidates The always-term occurrences the matcher found in the text, as detections.
+	 * @param array<int, array<string, mixed>> $detected   The method's detections.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	private static function missedAlwaysTerms(array $occurrences, string $text, array $detected): array {
+	private static function missedAlwaysTerms(array $candidates, array $detected): array {
 		$added = [];
-		foreach ($occurrences as $occurrence) {
-			$detection = self::alwaysTermDetection(occurrence: $occurrence, text: $text);
-			$covered   = self::isCovered(span: $detection, detected: array_merge($detected, $added));
+		foreach ($candidates as $detection) {
+			$covered = self::isCovered(span: $detection, detected: array_merge($detected, $added));
 			if ($covered === false) {
 				$added[] = $detection;
 			}
@@ -300,22 +295,34 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end alwaysTermDetection()
 
 	/**
-	 * Whether a span overlaps a detection already there (of that type, when one is named).
+	 * Whether a span overlaps a detection of its own type already there.
 	 *
-	 * @param array<string, mixed>             $span     The candidate detection (`position_start`, and the byte after it, `position_end`).
+	 * @param array<string, mixed>             $span     The candidate detection (`type`, `position_start`, `position_end`).
 	 * @param array<int, array<string, mixed>> $detected The detections.
-	 * @param string|null                      $type     Only detections of this type count; any type when null.
 	 *
 	 * @return bool
 	 */
-	private static function isCovered(array $span, array $detected, string|null $type=null): bool {
+	private static function isCoveredBySameType(array $span, array $detected): bool {
+		$type = (string) $span['type'];
+
+		return self::isCovered(
+			span: $span,
+			detected: array_filter($detected, static fn (array $detection): bool => self::isOfType(detection: $detection, type: $type))
+		);
+	}//end isCoveredBySameType()
+
+	/**
+	 * Whether a span overlaps any detection already there.
+	 *
+	 * @param array<string, mixed>             $span     The candidate detection (`position_start`, and the byte after it, `position_end`).
+	 * @param array<int, array<string, mixed>> $detected The detections.
+	 *
+	 * @return bool
+	 */
+	private static function isCovered(array $span, array $detected): bool {
 		$start = (int) $span['position_start'];
 		$end   = (int) $span['position_end'];
 		foreach ($detected as $detection) {
-			if (self::isOfType(detection: $detection, type: $type) === false) {
-				continue;
-			}
-
 			$from  = (int) ($detection['position_start'] ?? -1);
 			$until = (int) ($detection['position_end'] ?? -1);
 			if ($from < $end && $until > $start) {
@@ -327,35 +334,34 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end isCovered()
 
 	/**
-	 * Whether a detection is of the named type; any detection is when no type is named.
+	 * Whether a detection is of the named type.
 	 *
 	 * @param array<string, mixed> $detection The detection.
-	 * @param string|null          $type      The upper-case type, or null for any type.
+	 * @param string               $type      The upper-case type.
 	 *
 	 * @return bool True when the detection counts for the type.
 	 */
-	private static function isOfType(array $detection, string|null $type): bool {
-		return $type === null || strtoupper((string) ($detection['type'] ?? '')) === $type;
+	private static function isOfType(array $detection, string $type): bool {
+		return strtoupper((string) ($detection['type'] ?? '')) === $type;
 	}//end isOfType()
 
 	/**
 	 * The rule a detection matches, under its own type name or the alias a rule may use.
 	 *
-	 * @param PolicyIndex          $index      The term lists.
-	 * @param array<string, mixed> $detection  The detection.
-	 * @param string|null          $requestRef The request of the call.
+	 * @param PolicyLookup         $lookup    The term lists and the request of the call.
+	 * @param array<string, mixed> $detection The detection.
 	 *
 	 * @return PolicyMatch|null
 	 */
-	private function matchDetection(PolicyIndex $index, array $detection, string|null $requestRef): PolicyMatch|null {
+	private function matchDetection(PolicyLookup $lookup, array $detection): PolicyMatch|null {
 		$type        = strtoupper((string) ($detection['type'] ?? ''));
 		$value       = (string) ($detection['value'] ?? '');
 		$identifiers = self::identifiers(type: $type, value: $value);
 
 		foreach (self::typeNames(type: $type) as $entityType) {
 			$match = $this->matcher->match(
-				index: $index,
-				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef)
+				index: $lookup->index,
+				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $lookup->requestRef)
 			);
 			if ($match !== null) {
 				return $match;
