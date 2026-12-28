@@ -44,7 +44,7 @@ Unlocks: `?s ?p ?o`, `SELECT DISTINCT ?p`, patterns into nested objects and arra
 
 Unlocks: property paths `*` and `+`, GROUP BY, HAVING, aggregates, subqueries, EXISTS. Depends on: C.
 
-- [ ] E.1 `Recursive` node over one or more relation columns compiled to `WITH RECURSIVE` per dialect with the depth cap and the truncation marker (REQ-SEA-006). 3 pt
+- [x] E.1 `Recursive` node over one or more relation columns compiled to `WITH RECURSIVE` per dialect with the depth cap and the truncation marker (REQ-SEA-006). 3 pt
 - [ ] E.2 `Group` with arbitrary grouping expressions and the aggregates COUNT, SUM, MIN, MAX, AVG, SAMPLE, GROUP_CONCAT (`STRING_AGG` on PostgreSQL); derived tables; correlated subqueries for EXISTS (REQ-SEA-007). 3 pt
 - [ ] E.3 Tests per dialect. 1 pt
 
