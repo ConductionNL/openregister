@@ -1295,10 +1295,7 @@ class MergeService implements ObjectMergerInterface {
 
 		$moves = [];
 		foreach ($this->heldReverseFkSources(run: $run, descriptor: $descriptor) as $object) {
-			$move = $this->repointSource(
-				run: $run,
-				source: ['object' => $object, 'referenceField' => $descriptor['referenceField']]
-			);
+			$move = $this->repointSource(run: $run, source: ['object' => $object, 'referenceField' => $descriptor['referenceField']]);
 			if ($move !== null) {
 				$moves[] = $move;
 			}
