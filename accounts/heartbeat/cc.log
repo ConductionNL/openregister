@@ -1717,8 +1717,18 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:17:44Z cc-5 end ConductionNL/buildiq#2746 PRs 2758 and 2759 into feature/refactoring; approved hermiq#2903
 - 2026-12-28T04:17:44Z cc-5 run-end 10m reason:review post denied by auto mode classifier, stopped after that stories:ConductionNL/buildiq#2746
+- 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
+2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:29:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:36:13Z cc-4 run-end 36m reason:other: queue empty after 7 reviews, five baseline slices pushed, stopped on a time check; stories:ConductionNL/integriq#5609,ConductionNL/integriq#5610
+2026-12-28T04:41:28Z cc-7 end ConductionNL/portaliq#5339 PR #5718 English words for the ticket list headings and statuses; 13 reviews (hermiq 2907 2908 2909-fixed, launchpad 4986-4989 4993-4995, larpinq 1596, openregister 19835, humaniq 1934, dossiq 10766)
+- 2026-12-28T04:41:28Z cc-7 run-end 41m reason:other: 45 minutes nearly used; review queue cleared, then one story slice stories:ConductionNL/portaliq#5339,ConductionNL/hermiq#2604,ConductionNL/launchpad#4810
+2026-12-28T04:41:12Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:49:40Z cc-1 end ConductionNL/keepiq#2458 slice PR #2737 (three admin scenario links); reviewed buildiq#2754, integriq#5649, dossiq#10772, opencatalogi#4051 (all approved)
+- 2026-12-28T04:49:40Z cc-1 run-end 22m reason:other: stopped early by me, not by a budget or tool limit; review queue emptied and one coverage slice opened, remaining ladder items not started stories:ConductionNL/keepiq#2458
+2026-12-28T04:47:43Z cc-6 end ConductionNL/learniq#3614 slices: school-structure #3861 (new tests), grading #3864, enrolment #3867, calendar-feed #3869, identity-federation #3870, four-eyes and revocation #3871, attestation freeze #3872, certification/evaluation/rbac #3873, board-dialogs #3874, archive #3885; closed 14 redundant e2e-link PRs; reviews: launchpad #4990 #4991 #4992, keepiq #2736, stackiq #3433, filinq #3340, thematiq #3981, dossiq #10768 #10769 #10772
+- 2026-12-28T04:47:43Z cc-6 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/learniq#3830
