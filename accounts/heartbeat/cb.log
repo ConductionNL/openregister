@@ -535,5 +535,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T15:30:17Z cb-5 run-end 33m reason:other: queue saturated by sibling workers (reviews, stories and slices all held); one fix built stories:ConductionNL/openregister#20309
 2026-12-28T15:33:38Z cb-6 end ConductionNL/larpinq#1453 slice staff-roles PR #1633; reviewed thematiq#4027, learniq#3976, pipelinq#6385 (approved)
 2026-12-28T15:38:22Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T15:45:17Z cb-6 run-end 35m reason:other: review queue claims mostly lost to siblings or hung on rate limits, and every spec slice I inspected (humaniq, keepiq, planninq, larpinq, stackiq, versioniq, buildiq, hermiq) was already covered; one slice built (larpinq#1633) stories:ConductionNL/larpinq#1453
 2026-12-28T15:44:28Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:48:05Z cb-7 end ConductionNL/pipelinq#5824 opened #6392: main merged into feature/refactoring (7 conflicts resolved, CallbackOverdueJob notification service restored, SystemRunnerTest fixed); released openregister#19377 (every slice owned by dd); promotion review openregister#16482 unclaimed after the APPROVE post was blocked by the session's auto mode
+- 2026-12-28T15:48:05Z cb-7 run-end 38m reason:other: remaining slices held by siblings; promotion approval blocked by auto mode stories:ConductionNL/pipelinq#5824,ConductionNL/openregister#19377,ConductionNL/portaliq#5746
