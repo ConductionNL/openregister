@@ -2075,6 +2075,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 *
+	 * @deprecated Since this release; removed in the next major. Call slugMatches() with a ListQuery and the tenancy flag instead.
 	 */
 	#[\Override]
 	public function findBySlug(
@@ -2123,7 +2125,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
-	private function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
+	#[\Override]
+	public function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
 		$this->readTrace()->record(method: 'findBySlug');
 		$page = new SchemaPage(query: $query, multitenancy: $multitenancy);
 
