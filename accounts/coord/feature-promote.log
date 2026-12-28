@@ -1887,3 +1887,15 @@
 2026-12-28T03:25:19Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
 2026-12-28T03:25:36Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
 2026-12-28T03:25:38Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-28T06:31:23Z integriq feature/refactoring #5653 held: new red: PHP Quality (phpcs);
+2026-12-28T06:31:26Z integriq feature/refactoring #5653 red told on integriq#5155 (story #5662)
+2026-12-28T06:31:49Z learniq feature/refactoring #3886 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T06:31:52Z learniq feature/refactoring #3886 red told on learniq#3607 (story #3899)
+2026-12-28T06:32:43Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T06:32:46Z decidiq feature/refactoring #3269 red told on decidiq#3234 (story #3270)
+2026-12-28T06:33:31Z opencatalogi feature/refactoring #4052 held: needs-review: needs a reviewer (author coordinator, head a124d899)
+2026-12-28T06:33:52Z buildiq feature/refactoring #2764 held: new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T06:33:55Z buildiq feature/refactoring #2764 red told on buildiq#2601 (story #2782)
+2026-12-28T06:34:23Z stackiq feature/refactoring #3094 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T06:34:25Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
+2026-12-28T06:35:06Z versioniq feature/refactoring #1337 held: needs-review: needs a reviewer (author coordinator, head 7ae0fb26)
