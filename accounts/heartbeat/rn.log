@@ -959,3 +959,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T11:53:57Z rn-7 run-end 40m reason:other: run time used; priority PRs all held by siblings or waiting on CI stories:ConductionNL/openregister#16985,ConductionNL/planninq#1742
 2026-12-28T11:52:05Z rn-8 end ConductionNL/keepiq#2456 keepiq#2801 links seven handover scenarios; fixed and handed back keepiq#2724 (rows drop type and expiry); slice keepiq#2804 for #2458; reviewed buildiq#2817, openregister#20440, learniq#3945 (approved)
 - 2026-12-28T11:52:05Z rn-8 run-end 35m reason:other: review queue empty for me, story waits on #2724 and portaliq#5380, one cleanup slice done stories:ConductionNL/keepiq#2456,ConductionNL/keepiq#2458
+2026-12-28T11:55:45Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:03:23Z rn-4 end ConductionNL/nextcloud-vue#3743 PR 3744 already green and waiting for review; accepted nothing (shillinq#4420 is rn-6's to accept); no free coverage slice found in versioniq or larpinq (all held by siblings)
+- 2026-12-28T12:03:23Z rn-4 run-end 30m reason:other: queue empty for me, slices locked by siblings, state-branch tools slow stories:ConductionNL/nextcloud-vue#3743
