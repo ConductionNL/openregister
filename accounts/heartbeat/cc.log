@@ -921,3 +921,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T17:06:08Z cc-4 run-end 30m reason:other: fixed own red PR shillinq#4837 (phpstan), stackiq#3360 waits on re-review, priority PR #20082 already approved stories:ConductionNL/shillinq#4837
 - 2026-12-28T17:05:30Z cc-1 end ConductionNL/learniq#3614 slice AdmissionPanelReads test, PR #3989 into feature/test-coverage
 - 2026-12-28T17:05:30Z cc-1 run-end 27m reason:other: every review claim and 10 of 10 further coverage slice locks were held by sibling workers; tool calls slow stories:ConductionNL/learniq#3614
+2026-12-28T17:11:54Z cc-8 end ConductionNL/pipelinq#6401 reviewed: FIXED (activity-timeline filter scenario names the five types, 970f071c), handed back to rn-2
+- 2026-12-28T17:11:54Z cc-8 run-end 44m reason:other: review queue fully claimed by siblings after one review; stackiq#3360 waits on bb re-review stories:ConductionNL/pipelinq#6401
