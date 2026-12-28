@@ -44,19 +44,18 @@ final class SchemaReferencePaths {
 	 * not change: the schema keeps both.
 	 *
 	 * @param array<int|string, mixed> $properties The schema's properties.
-	 * @param string                   $from       The slug a reference names now.
-	 * @param string                   $to         The slug it should name.
+	 * @param SchemaSlugMove           $move       The slug a reference names now and the slug it should name.
 	 *
 	 * @return array{0: array<int|string, mixed>, 1: array<int, array{path: array<int, string>, was: string, now: string}>}
 	 *         The properties, and each reference rewritten with its value before and after.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
-	public function rewrite(array $properties, string $from, string $to): array {
+	public function rewrite(array $properties, SchemaSlugMove $move): array {
 		$changes = [];
 		foreach ($this->referencePaths(properties: $properties) as $path) {
 			$was = $this->valueAt(properties: $properties, path: $path);
-			$now = $this->renamedReference(reference: $was, from: $from, to: $to);
+			$now = $move->renamed(reference: $was);
 			if ($now !== null) {
 				$this->setAt(properties: $properties, path: $path, value: $now);
 				$changes[] = ['path' => $path, 'was' => (string)$was, 'now' => $now];
@@ -110,31 +109,6 @@ final class SchemaReferencePaths {
 
 		return $paths;
 	}//end referencePaths()
-
-	/**
-	 * A reference to the old slug rewritten to the new one; null when it does not name the old slug.
-	 *
-	 * @param mixed  $reference The `$ref` value.
-	 * @param string $from      The old slug.
-	 * @param string $to        The new slug.
-	 *
-	 * @return string|null The rewritten reference.
-	 */
-	private function renamedReference(mixed $reference, string $from, string $to): ?string {
-		if (is_string($reference) === false) {
-			return null;
-		}
-
-		if ($reference === $from) {
-			return $to;
-		}
-
-		if (str_ends_with($reference, '/' . $from) === true) {
-			return substr($reference, 0, -strlen($from)) . $to;
-		}
-
-		return null;
-	}//end renamedReference()
 
 	/**
 	 * The recorded changes of a reference; none when the record holds no list of them.

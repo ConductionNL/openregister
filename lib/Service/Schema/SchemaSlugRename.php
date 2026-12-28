@@ -34,7 +34,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRun;
-use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
 
 /**
@@ -57,13 +56,6 @@ final class SchemaSlugRename {
 	 * @var string
 	 */
 	public const REPORT_KEY = 'renameSchema';
-
-	/**
-	 * Run persistence.
-	 *
-	 * @var SchemaRunMapperInterface
-	 */
-	private readonly SchemaRunMapperInterface $runMapper;
 
 	/**
 	 * Schema lookup and persistence.
@@ -94,7 +86,6 @@ final class SchemaSlugRename {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function __construct(SchemaPopulationRuns $runs) {
-		$this->runMapper     = $runs->runMapper;
 		$this->schemaMapper  = $runs->schemaMapper;
 		$this->runs          = $runs;
 		$this->paths         = new SchemaReferencePaths();
@@ -145,7 +136,7 @@ final class SchemaSlugRename {
 			'from' => $from,
 			'to' => $to,
 			'objects' => $this->countObjects(request: $request),
-			'schemas' => self::previewedSchemas(rewrites: $this->referenceRewrites(schema: $schema, from: $from, to: $to)),
+			'schemas' => self::previewedSchemas(rewrites: $this->referenceRewrites(schema: $schema, move: new SchemaSlugMove(from: $from, to: $to))),
 		];
 	}//end preview()
 
@@ -184,14 +175,15 @@ final class SchemaSlugRename {
 	 */
 	public function run(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
 		[$schema, $from, $to] = $this->checkedRename(request: $request);
-		if ($this->runMapper->findActiveForSchema($request->schemaId) !== null) {
+		if ($this->runs->runMapper->findActiveForSchema($request->schemaId) !== null) {
 			throw new SchemaRunConcurrencyException(message: 'An active run already exists for this schema.');
 		}
 
-		$refs         = $this->applyReferenceRewrites(rewrites: $this->referenceRewrites(schema: $schema, from: $from, to: $to));
+		$move         = new SchemaSlugMove(from: $from, to: $to);
+		$refs         = $this->applyReferenceRewrites(rewrites: $this->referenceRewrites(schema: $schema, move: $move));
 		$formerBefore = $schema->getFormerSlugs();
 		$schema->setSlug($to);
-		$schema->setFormerSlugs(self::formerSlugsAfter(former: ($formerBefore ?? []), from: $from, to: $to));
+		$schema->setFormerSlugs($move->formerSlugsAfter(former: ($formerBefore ?? [])));
 		$this->schemaMapper->update($schema);
 
 		$report = ['from' => $from, 'to' => $to, 'formerSlugs' => $formerBefore, 'references' => $refs];
@@ -233,7 +225,7 @@ final class SchemaSlugRename {
 			'processed' => $steps,
 		];
 
-		return $this->runMapper->createFromArray(array_merge(self::requestFields(request: $request), $run, $fields));
+		return $this->runs->runMapper->createFromArray(array_merge(self::requestFields(request: $request), $run, $fields));
 	}//end completedRun()
 
 	/**
@@ -313,44 +305,16 @@ final class SchemaSlugRename {
 	 * not change: the schema keeps both.
 	 *
 	 * @param array<int|string, mixed> $properties The schema's properties.
-	 * @param string                   $from       The slug a reference names now.
-	 * @param string                   $to         The slug it should name.
+	 * @param SchemaSlugMove           $move       The slug a reference names now and the slug it should name.
 	 *
 	 * @return array{0: array<int|string, mixed>, 1: array<int, array{path: array<int, string>, was: string, now: string}>}
 	 *         The properties, and each reference rewritten with its value before and after.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
-	public static function rewriteReferences(array $properties, string $from, string $to): array {
-		return (new SchemaReferencePaths())->rewrite(properties: $properties, from: $from, to: $to);
+	public static function rewriteReferences(array $properties, SchemaSlugMove $move): array {
+		return (new SchemaReferencePaths())->rewrite(properties: $properties, move: $move);
 	}//end rewriteReferences()
-
-	/**
-	 * The former slugs once `from` is renamed to `to`.
-	 *
-	 * `from` is added at the end; `to` leaves the list, because a current slug
-	 * is never also a former one (renaming back to an earlier slug).
-	 *
-	 * @param array<int, mixed> $former The former slugs before.
-	 * @param string            $from   The slug being left.
-	 * @param string            $to     The new slug.
-	 *
-	 * @return array<int, string> The former slugs after.
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
-	 */
-	public static function formerSlugsAfter(array $former, string $from, string $to): array {
-		$after = [];
-		foreach ($former as $slug) {
-			if (is_string($slug) === true && $slug !== $from && $slug !== $to) {
-				$after[] = $slug;
-			}
-		}
-
-		$after[] = $from;
-
-		return $after;
-	}//end formerSlugsAfter()
 
 	/**
 	 * The schema and the two slugs of a rename that can run, or the refusal.
@@ -401,21 +365,20 @@ final class SchemaSlugRename {
 	 * Every schema is read, across organisations: a reference that is not
 	 * rewritten breaks, whoever owns the schema that holds it.
 	 *
-	 * @param Schema $schema The schema being renamed.
-	 * @param string $from   The old slug.
-	 * @param string $to     The new slug.
+	 * @param Schema         $schema The schema being renamed.
+	 * @param SchemaSlugMove $move   The old slug and the new slug.
 	 *
 	 * @return array<int, array{schema: Schema, properties: array<int|string, mixed>,
 	 *     paths: array<int, array{path: array<int, string>, was: string, now: string}>}>
 	 */
-	private function referenceRewrites(Schema $schema, string $from, string $to): array {
+	private function referenceRewrites(Schema $schema, SchemaSlugMove $move): array {
 		$rewrites = [];
 		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $candidate) {
 			if ((int)$candidate->getId() === (int)$schema->getId()) {
 				continue;
 			}
 
-			[$properties, $paths] = $this->paths->rewrite(properties: $candidate->getProperties(), from: $from, to: $to);
+			[$properties, $paths] = $this->paths->rewrite(properties: $candidate->getProperties(), move: $move);
 			if ($paths !== []) {
 				$rewrites[] = ['schema' => $candidate, 'properties' => $properties, 'paths' => $paths];
 			}

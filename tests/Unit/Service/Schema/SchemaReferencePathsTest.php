@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\SchemaReferencePaths;
+use OCA\OpenRegister\Service\Schema\SchemaSlugMove;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +47,7 @@ class SchemaReferencePathsTest extends TestCase {
 			'title'    => 'not a property definition',
 		];
 
-		[$rewritten, $changes] = (new SchemaReferencePaths())->rewrite(properties: $properties, from: 'melding', to: 'signaal');
+		[$rewritten, $changes] = (new SchemaReferencePaths())->rewrite(properties: $properties, move: new SchemaSlugMove(from: 'melding', to: 'signaal'));
 
 		$this->assertSame('signaal', $rewritten['melding']['$ref']);
 		$this->assertSame('#/components/schemas/signaal', $rewritten['meldingen']['items']['$ref']);
@@ -70,7 +71,7 @@ class SchemaReferencePathsTest extends TestCase {
 	public function testRewriteWithoutAMatchAddsNothing(): void {
 		$properties = ['name' => ['type' => 'string'], 'tags' => ['type' => 'array', 'items' => ['type' => 'string']]];
 
-		[$rewritten, $changes] = (new SchemaReferencePaths())->rewrite(properties: $properties, from: 'melding', to: 'signaal');
+		[$rewritten, $changes] = (new SchemaReferencePaths())->rewrite(properties: $properties, move: new SchemaSlugMove(from: 'melding', to: 'signaal'));
 
 		$this->assertSame($properties, $rewritten);
 		$this->assertSame([], $changes);
