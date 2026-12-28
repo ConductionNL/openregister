@@ -1,0 +1,1200 @@
+{
+ "info": {
+  "name": "OpenRegister report sections over nested items and entries (report-grouped-item-sums)",
+  "description": "A grouped report section sums the counts that nested items (`items`) or map entries (`entries`) carry, and the top-N cut applies to the summed rows (openspec/changes/report-grouped-item-sums). Three daily roll-ups and a template are created under run-unique names, rendered as json through POST /api/reports/generate, and a malformed nested section and a limit of 0 are refused before anything is read. Everything it creates is removed at the end.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup: run-unique names",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "var run = Math.random().toString(16).slice(2, 10);",
+       "pm.collectionVariables.set('run', run);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers?_limit=1",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: register",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('register_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Nested sums {{run}}\",\n \"slug\": \"nested-sums-{{run}}\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: roll-up schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('rollup_schema_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Daily roll-up {{run}}\",\n \"slug\": \"daily-rollup-{{run}}\",\n \"properties\": {\n  \"day\": {\n   \"type\": \"string\",\n   \"format\": \"date\"\n  },\n  \"pages\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"path\": {\n      \"type\": \"string\"\n     },\n     \"count\": {\n      \"type\": \"integer\"\n     }\n    }\n   }\n  },\n  \"devices\": {\n   \"type\": \"object\"\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: template schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('template_schema_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Report template {{run}}\",\n \"slug\": \"report-template-{{run}}\",\n \"properties\": {\n  \"name\": {\n   \"type\": \"string\"\n  },\n  \"dataSource\": {\n   \"type\": \"object\"\n  },\n  \"dateField\": {\n   \"type\": \"string\"\n  },\n  \"sections\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"object\"\n   }\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: both schemas in the register",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Nested sums {{run}}\",\n \"slug\": \"nested-sums-{{run}}\",\n \"schemas\": [\n  \"{{rollup_schema_id}}\",\n  \"{{template_schema_id}}\"\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: roll-up 1",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('rollup_1', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"day\": \"2026-03-01\",\n \"pages\": [\n  {\n   \"path\": \"/a\",\n   \"count\": 4\n  },\n  {\n   \"path\": \"/b\",\n   \"count\": 1\n  }\n ],\n \"devices\": {\n  \"desktop\": 12,\n  \"mobile\": 7\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: roll-up 2",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('rollup_2', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"day\": \"2026-03-02\",\n \"pages\": [\n  {\n   \"path\": \"/a\",\n   \"count\": 6\n  },\n  {\n   \"path\": \"/c\",\n   \"count\": 3\n  }\n ],\n \"devices\": {\n  \"desktop\": 3,\n  \"tablet\": 2,\n  \"tv\": 1\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: roll-up 3",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('rollup_3', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"day\": \"2026-03-03\",\n \"pages\": [\n  {\n   \"path\": \"/b\",\n   \"count\": 2\n  },\n  {\n   \"path\": \"/c\"\n  }\n ],\n \"devices\": {\n  \"mobile\": 1,\n  \"unknown\": \"n/a\"\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: report template",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('template_id', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Traffic {{run}}\",\n \"dataSource\": {\n  \"register\": \"nested-sums-{{run}}\",\n  \"schema\": \"daily-rollup-{{run}}\"\n },\n \"dateField\": \"day\",\n \"sections\": [\n  {\n   \"key\": \"pages\",\n   \"type\": \"grouped\",\n   \"title\": \"Views per page\",\n   \"items\": \"pages\",\n   \"groupBy\": \"path\",\n   \"metric\": \"sum\",\n   \"field\": \"count\"\n  },\n  {\n   \"key\": \"devices\",\n   \"type\": \"grouped\",\n   \"title\": \"Views per device\",\n   \"entries\": \"devices\",\n   \"metric\": \"sum\"\n  },\n  {\n   \"key\": \"topDevices\",\n   \"type\": \"grouped\",\n   \"title\": \"Top devices\",\n   \"entries\": \"devices\",\n   \"metric\": \"sum\",\n   \"orderBy\": \"value\",\n   \"direction\": \"desc\",\n   \"limit\": 2,\n   \"other\": \"Other\"\n  },\n  {\n   \"key\": \"topPages\",\n   \"type\": \"grouped\",\n   \"title\": \"Top pages\",\n   \"items\": \"pages\",\n   \"groupBy\": \"path\",\n   \"metric\": \"sum\",\n   \"field\": \"count\",\n   \"orderBy\": \"value\",\n   \"direction\": \"desc\",\n   \"limit\": 2,\n   \"other\": \"Rest\"\n  }\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "A json render sums nested items and entries",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+       "var sections = pm.response.json().sections || [];",
+       "function groupsOf(title) { var s = sections.find(function (x) { return x.title === title; }); return s ? s.groups.map(function (g) { return [String(g.key), Number(g.value)]; }) : null; }",
+       "// @e2e rapportage-bi-export::items-of-a-list-of-objects",
+       "pm.test('items: each path is one row summing its counts over the objects', function () {",
+       "  var rows = groupsOf('Views per page');",
+       "  pm.expect(rows).to.deep.include.members([['/a', 10], ['/b', 3], ['/c', 3]]);",
+       "  pm.expect(rows).to.have.length(3);",
+       "});",
+       "// @e2e rapportage-bi-export::entries-of-a-map-of-counts",
+       "pm.test('entries: each key of the map is one row summing its numbers', function () {",
+       "  var rows = groupsOf('Views per device');",
+       "  pm.expect(rows).to.deep.include.members([['desktop', 15], ['mobile', 8], ['tablet', 2], ['tv', 1]]);",
+       "  pm.expect(rows).to.have.length(4);",
+       "});",
+       "// @e2e rapportage-bi-export::together-with-top-n",
+       "pm.test('top-N: the cut and the other row apply to the summed rows', function () {",
+       "  pm.expect(groupsOf('Top devices')).to.eql([['desktop', 15], ['mobile', 8], ['Other', 3]]);",
+       "});",
+       "// @e2e rapportage-bi-export::ties",
+       "pm.test('ties: /b and /c both sum to 3 at the cut, and the order is stable by key', function () {",
+       "  pm.expect(groupsOf('Top pages')).to.eql([['/a', 10], ['/b', 3], ['Rest', 3]]);",
+       "});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"templateId\": \"{{template_id}}\",\n \"year\": 2026,\n \"format\": \"json\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a malformed template",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('bad_template_id', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Bad {{run}}\",\n \"dataSource\": {\n  \"register\": \"nested-sums-{{run}}\",\n  \"schema\": \"daily-rollup-{{run}}\"\n },\n \"dateField\": \"day\",\n \"sections\": [\n  {\n   \"key\": \"x\",\n   \"type\": \"grouped\",\n   \"entries\": \"devices\",\n   \"metric\": \"avg\"\n  }\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "A nested section with another metric than sum is refused",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 400', function () { pm.expect([400]).to.include(pm.response.code); });",
+       "pm.test('the refusal names the metric', function () { pm.expect(JSON.stringify(pm.response.json())).to.include('metric'); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"templateId\": \"{{bad_template_id}}\",\n \"year\": 2026,\n \"format\": \"json\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a template with a limit of 0",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('bad_limit_id', b.id || (b['@self'] || {}).id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Bad limit {{run}}\",\n \"dataSource\": {\n  \"register\": \"nested-sums-{{run}}\",\n  \"schema\": \"daily-rollup-{{run}}\"\n },\n \"dateField\": \"day\",\n \"sections\": [\n  {\n   \"key\": \"y\",\n   \"type\": \"grouped\",\n   \"entries\": \"devices\",\n   \"metric\": \"sum\",\n   \"orderBy\": \"value\",\n   \"limit\": 0\n  }\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "A limit that is not a whole number of 1 or more is refused",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 400', function () { pm.expect([400]).to.include(pm.response.code); });",
+       "// @e2e rapportage-bi-export::options-the-section-cannot-take-are-refused",
+       "pm.test('the refusal names the option', function () { pm.expect(JSON.stringify(pm.response.json())).to.include('limit'); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/reports/generate",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"templateId\": \"{{bad_limit_id}}\",\n \"year\": 2026,\n \"format\": \"json\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Teardown: object rollup_1",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}/{{rollup_1}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: object rollup_2",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}/{{rollup_2}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: object rollup_3",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{rollup_schema_id}}/{{rollup_3}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: object template_id",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}/{{template_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: object bad_template_id",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}/{{bad_template_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: object bad_limit_id",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{template_schema_id}}/{{bad_limit_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: register",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: roll-up schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{rollup_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: template schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{template_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

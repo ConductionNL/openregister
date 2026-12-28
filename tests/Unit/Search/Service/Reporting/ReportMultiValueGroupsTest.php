@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportNestedSums::class)]
 final class ReportMultiValueGroupsTest extends TestCase {
 
 	private function runner(): AggregationRunnerInterface {
@@ -115,4 +116,11 @@ final class ReportMultiValueGroupsTest extends TestCase {
 		$this->assertTrue($groups->applies(self::source(), ['groupBy' => 'status', 'columnBy' => 'themes']));
 		$this->assertFalse($groups->applies(self::source(), ['groupBy' => 'unknown']));
 	}//end testOnlyAGroupedSectionWithAGroupFieldIsJudged()
+
+	public function testASectionSummingNestedItemsCarriesNoNote(): void {
+		$groups = new ReportMultiValueGroups(new AggregationControllerServices($this->runner(), $this->createMock(TimeseriesRequestValidator::class)));
+
+		// Each item is one input row, so no object is counted under several values.
+		$this->assertFalse($groups->applies(self::source(), ['type' => 'grouped', 'items' => 'themes', 'groupBy' => 'themes', 'field' => 'count']));
+	}//end testASectionSummingNestedItemsCarriesNoNote()
 }//end class

@@ -11,6 +11,18 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               `orderBy` (`value` or `key`), `direction` (`asc`, `desc`)
+ *               and `limit` keep the first N groups and sum the rest into
+ *               one row labelled `other` (a label, or false to leave the
+ *               rest out). Equal values keep a stable order by key. Top
+ *               five subjects:
+ *               `{"type": "grouped", "groupBy": "onderwerp", "orderBy":
+ *               "value", "direction": "desc", "limit": 5, "other": "Overig"}`;
+ *               With `items` (a list of objects; `groupBy` and `field`
+ *               name the item's key and number) or `entries` (a map of
+ *               counts), the numbers nested in each object are summed per
+ *               group: `{"type": "grouped", "items": "pages", "groupBy":
+ *               "path", "metric": "sum", "field": "count"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -179,6 +191,9 @@ class ReportTemplateGenerator {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When the template has no sections or one is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportNestedSums::assertSection() is a pure shape check, run
+	 *   before anything is read, and needs no reader instance.
 	 */
 	private function sections(array $template): array {
 		$sections = ($template['sections'] ?? null);
@@ -190,6 +205,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			ReportNestedSums::assertSection(section: $section, index: $index);
 		}
 
 		return array_values($sections);
@@ -219,8 +235,8 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		if ($type === 'grouped') {
+			$this->sectionQuery->assertGrouped(section: $section, index: $index);
 		}
 
 		if ($type === 'metric') {

@@ -65,11 +65,7 @@ final class ReportMultiValueGroups {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function applies(ReportSectionSource $source, array $section): bool {
-		if ((string)($section['type'] ?? 'grouped') !== 'grouped') {
-			return false;
-		}
-
-		$fields = array_filter([($section['groupBy'] ?? null), ($section['columnBy'] ?? null)], 'is_string');
+		$fields = self::groupFields(section: $section);
 		if ($fields === []) {
 			return false;
 		}
@@ -83,4 +79,20 @@ final class ReportMultiValueGroups {
 
 		return false;
 	}//end applies()
+
+	/**
+	 * The fields a grouped section groups on, or none for another type or a section summing nested items,
+	 * where every item is one input row.
+	 *
+	 * @param array<string, mixed> $section The section definition.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function groupFields(array $section): array {
+		if ((string)($section['type'] ?? 'grouped') !== 'grouped' || array_intersect_key($section, ReportNestedSums::KEYS) !== []) {
+			return [];
+		}
+
+		return array_values(array_filter([($section['groupBy'] ?? null), ($section['columnBy'] ?? null)], 'is_string'));
+	}//end groupFields()
 }//end class

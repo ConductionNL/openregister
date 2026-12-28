@@ -41,11 +41,13 @@ class ReportObjectMetrics {
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
 	 * @param ReportStatusHistory|null $history Answers a section over a status history; without it such a section is refused.
+	 * @param ReportNestedSums|null $nested  Sums the numbers nested items or entries carry; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
 		private readonly ?ReportStatusHistory $history = null,
+		private readonly ?ReportNestedSums $nested = null,
 	) {
 	}//end __construct()
 
@@ -73,6 +75,27 @@ class ReportObjectMetrics {
 
 		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
 	}//end answer()
+
+	/**
+	 * The summed groups of a grouped section over nested `items` or `entries`, as `[{key, value}]`.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and the source filter, narrowed to the period.
+	 *
+	 * @return array<int, array{key: string, value: int|float}>
+	 *
+	 * @throws InvalidArgumentException When no nested reader is wired or the section cannot be answered.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the property.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
+	 */
+	public function nestedGroups(ReportSectionSource $source, array $call): array {
+		if ($this->nested === null) {
+			throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
+		}
+
+		return $this->nested->groups(source: $source, call: $call);
+	}//end nestedGroups()
 
 	/**
 	 * The groups of a section over a status history.

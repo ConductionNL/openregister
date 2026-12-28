@@ -42,7 +42,7 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT and status history sections; without it they are refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, nested sums and status history sections; without it they are refused.
 	 * @param ReportCurrentValueFilter|null $current  Counts only rows that meet a related object's current value; without it `currentValue` is refused.
 	 */
 	public function __construct(
@@ -128,7 +128,28 @@ class ReportSectionQuery {
 	}//end statusHistoryGroups()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * Refuse a grouped section without `groupBy`, or with ordering options it cannot take, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an option has a value it cannot take.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertGrouped(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false && is_string($section['entries'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
+	}//end assertGrouped()
+
+	/**
+	 * A total or grouped section: one total row, or a row per group with the listed rows kept,
+	 * then ordered and cut after `limit` as the section asks.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -149,11 +170,40 @@ class ReportSectionQuery {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groups = $this->groupedRows(source: $source, request: ['section' => $section, 'metric' => $metric, 'field' => $field, 'filter' => $filter]);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		$rows = new ReportSectionRows();
+
+		return $rows->ranked(groups: $rows->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
 	}//end aggregateGroups()
+
+	/**
+	 * The groups of a grouped section: from the aggregation runner, or summed over nested items or entries.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $request `{section, metric, field, filter}`: the section, its metric and field, and the period-narrowed filter.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When the section sums nested items and no reader for them is wired.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
+	 */
+	private function groupedRows(ReportSectionSource $source, array $request): array {
+		$section = $request['section'];
+		if (array_intersect_key($section, ['items' => true, 'entries' => true]) !== []) {
+			if ($this->objects === null) {
+				throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
+			}
+
+			return $this->objects->nestedGroups(source: $source, call: ['section' => $section, 'filter' => $request['filter']]);
+		}
+
+		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
+		$aggregation = $this->query(metric: $request['metric'], field: $request['field'], filter: $request['filter'], layout: $layout);
+
+		return ($this->run(source: $source, query: $aggregation)['groups'] ?? []);
+	}//end groupedRows()
 
 	/**
 	 * A total or grouped count over the rows that meet a related object's current value.
