@@ -45,7 +45,8 @@ class HardeningControlDescriptionsTest extends TestCase {
 		}
 
 		$this->assertCount(expectedCount: 14, haystack: $descriptions);
-		$this->assertSame(expected: '6d3171b9fd81183045c1b65c3435f4842d4ac58429b628b5eaf38bf89a9a984c', actual: hash(algo: 'sha256', data: json_encode(value: $descriptions, flags: JSON_THROW_ON_ERROR)));
+		$hash = hash(algo: 'sha256', data: json_encode(value: $descriptions, flags: JSON_THROW_ON_ERROR));
+		$this->assertSame(expected: '6d3171b9fd81183045c1b65c3435f4842d4ac58429b628b5eaf38bf89a9a984c', actual: $hash);
 	}//end testTheDescriptionsEqualTheConstantTheyReplaced()
 
 	/**
