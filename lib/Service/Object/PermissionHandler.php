@@ -4022,12 +4022,23 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	private function nonEmptyReadEntries(?array $authorization): ?array {
 		$readEntries = ($authorization['read'] ?? null);
-		if (is_array($readEntries) === false || $readEntries === []) {
+		if ($this->isNonEmptyList(value: $readEntries) === false) {
 			return null;
 		}
 
 		return $readEntries;
 	}//end nonEmptyReadEntries()
+
+	/**
+	 * Whether a value is an array with at least one entry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [];
+	}//end isNonEmptyList()
 
 	/**
 	 * Whether a read group set admits everybody (`public`), every signed-in user
@@ -4085,12 +4096,23 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $entry;
 		}
 
+		return $this->arrayEntryGroup(entry: $entry);
+	}//end readEntryGroupId()
+
+	/**
+	 * The group id of a `{group: <id>}` read entry, or null.
+	 *
+	 * @param mixed $entry The read entry.
+	 *
+	 * @return string|null
+	 */
+	private function arrayEntryGroup(mixed $entry): ?string {
 		if (is_array($entry) === true && is_string($entry['group'] ?? null) === true) {
 			return $entry['group'];
 		}
 
 		return null;
-	}//end readEntryGroupId()
+	}//end arrayEntryGroup()
 
 	/**
 	 * Collect the user IDs of all members of the given Nextcloud groups.
@@ -5286,11 +5308,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// second one. The recursion is one level deep by construction: the
 		// nested call is given a block with its own `deny` key removed, so a
 		// `deny.deny` written by hand is dropped rather than descended into.
-		$deny = ($authorization[DenyResolver::DENY_KEY] ?? null);
-		if (is_array($deny) === true && $deny !== []) {
-			unset($deny[DenyResolver::DENY_KEY]);
-			$authorization[DenyResolver::DENY_KEY] = $this->expandRoles(authorization: $deny, schema: $schema);
-		}
+		$authorization = $this->withExpandedDeny(authorization: $authorization, schema: $schema);
 
 		if (is_array($authorization['roles'] ?? null) === false) {
 			return $authorization;
@@ -5301,6 +5319,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			definitions: $this->getRoleDefinitionsForSchema(schema: $schema)
 		);
 	}//end expandRoles()
+
+	/**
+	 * The authorization with its deny block expanded through the same role expander.
+	 *
+	 * @param array  $authorization The authorization block.
+	 * @param Schema $schema        The schema.
+	 *
+	 * @return array The authorization.
+	 */
+	private function withExpandedDeny(array $authorization, Schema $schema): array {
+		$deny = ($authorization[DenyResolver::DENY_KEY] ?? null);
+		if ($this->isNonEmptyList(value: $deny) === true) {
+			unset($deny[DenyResolver::DENY_KEY]);
+			$authorization[DenyResolver::DENY_KEY] = $this->expandRoles(authorization: $deny, schema: $schema);
+		}
+
+		return $authorization;
+	}//end withExpandedDeny()
 
 	/**
 	 * Get role definitions for a schema from its parent register.
