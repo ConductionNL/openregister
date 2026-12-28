@@ -1893,3 +1893,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T01:38:10Z dd-7 end ConductionNL/openregister#18587 PR #19623 open: unit suite on PHPUnit 13, every tests/Unit directory passing; reviews: APPROVE openregister#19622, openregister#19636
 - 2026-12-28T01:38:10Z dd-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#18587,ConductionNL/openregister#19622,ConductionNL/openregister#19636
 2026-12-28T01:41:59Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:22:21Z dd-5 review-blocked ConductionNL/openregister#19642 reviewed in full (approve), but the session's safety check refused posting the review; unclaimed, back in the queue
+2026-12-28T02:22:21Z dd-5 end ConductionNL/openregister#16954 PRs #19653 and #19664 (10 units under 15 lines, ratchet green); #19665 fixes the AggregatePathsAskPermissionTest red on feature/refactoring
+- 2026-12-28T02:22:21Z dd-5 run-end 42m reason:other: 45-minute budget reached; review posting blocked by the session safety check stories:ConductionNL/openregister#16954,ConductionNL/openregister#19642
