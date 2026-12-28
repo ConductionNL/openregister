@@ -67,6 +67,24 @@ class Version1Date20260916094217 extends TargetedMigrationStep {
 	private const COLUMN = 'shared_with';
 
 	/**
+	 * The shared_with column's options.
+	 *
+	 * TEXT rather than a JSON column type: the entity layer already
+	 * encodes and decodes every `json` field itself (Register and
+	 * Schema both do), and a portable TEXT keeps MariaDB, MySQL and
+	 * PostgreSQL on one definition.
+	 *
+	 * Nullable, and that is the backwards-compatibility guarantee: an
+	 * existing row declares nothing, reads as nothing, and the query
+	 * layer widens by nothing.
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'JSON list of organisation UUIDs that may read this row as shared master data',
+	];
+
+	/**
 	 * Add the column to both tables when it is absent.
 	 *
 	 * @param IOutput $output Migration output.
@@ -123,23 +141,7 @@ class Version1Date20260916094217 extends TargetedMigrationStep {
 			return false;
 		}
 
-		// TEXT rather than a JSON column type: the entity layer already
-		// encodes and decodes every `json` field itself (Register and
-		// Schema both do), and a portable TEXT keeps MariaDB, MySQL and
-		// PostgreSQL on one definition.
-		//
-		// Nullable, and that is the backwards-compatibility guarantee: an
-		// existing row declares nothing, reads as nothing, and the query
-		// layer widens by nothing.
-		$table->addColumn(
-			self::COLUMN,
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'JSON list of organisation UUIDs that may read this row as shared master data',
-			]
-		);
+		$table->addColumn(self::COLUMN, Types::TEXT, self::COLUMN_OPTIONS);
 		return true;
 	}//end addSharedWith()
 }//end class
