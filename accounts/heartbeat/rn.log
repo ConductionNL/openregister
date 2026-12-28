@@ -745,6 +745,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T23:40:45Z rn-5 end ConductionNL/shillinq#4222 7 slice PRs open into feature/test-coverage (#4845 #4850 #4851 #4854 #4856 #4858 #4861)
 - 2026-12-27T23:40:45Z rn-5 run-end 39m reason:story-done-next-taken stories:ConductionNL/shillinq#4518,ConductionNL/openregister#19391,ConductionNL/shillinq#4222
 2026-12-27T23:41:52Z rn-5 end review ConductionNL/shillinq#4859 approved
+2026-12-28T00:21:22Z rn-2 end ConductionNL/integriq#5588 slices 1, 2a, 2b open as #5590-5592, slice 3 draft #5602 (67 errors left)
+2026-12-28T00:21:22Z rn-2 run-end 43m reason:time stories:ConductionNL/stackiq#3232,ConductionNL/integriq#5588
 2026-12-27T23:47:19Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:56:47Z rn-8 end ConductionNL/dossiq#10473 PR #10710: old decisionTable schema retired, remaining rows exported to app data, Decision tables card probed
 2026-12-27T23:56:47Z rn-8 end ConductionNL/shillinq#4564 PR #4867: switch alert names the sick period
