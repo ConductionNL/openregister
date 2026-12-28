@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
+use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -659,8 +660,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 		$table = $rows->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
+			heading: new RecordPdfHeading(name: $object->getName(), uuid: $object->getUuid()),
 			properties: $schema->getProperties()
 		);
 
