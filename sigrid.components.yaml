@@ -735,6 +735,7 @@ components:
       - ".*/lib/Db/MagicMapper/TableTermsFacet[.]php"
       - ".*/lib/Db/MagicMapper/TermsFacetTable[.]php"
       - ".*/lib/Db/MagicMapper/TermsFacetUnion[.]php"
+      - ".*/lib/Db/MagicMapper/TmloFilterSql[.]php"
       - ".*/lib/Db/MagicMapper/TokenCeiling[.]php"
       - ".*/lib/Db/MagicMapper/TranslatableValueMatch[.]php"
       - ".*/lib/Db/MagicMapper/TypedColumnRef[.]php"
