@@ -1506,3 +1506,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T23:32:08Z bb-2 run-end 50m reason:other: review queue worked (23 approvals); priority PRs blocked on main CI issues, learniq#3997 waits on nextcloud-vue#3710 stories:none
 - 2026-12-28T23:33:23Z bb-4 end reviews: openregister#21122 and stackiq#3515 approved; openregister#21095 (1361 files) unclaimed, too large to review in the time left
 - 2026-12-28T23:33:23Z bb-4 run-end 34m reason:other: reviews done; every coverage slice tried in stackiq (about 10 classes) was held by a sibling stories:ConductionNL/stackiq#3027
+2026-12-28T23:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
