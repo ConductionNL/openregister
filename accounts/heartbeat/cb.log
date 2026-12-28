@@ -572,3 +572,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T17:51:03Z cb-6 run-end 39m reason:other: review queue empty or held by siblings (priority PRs 17537/17529/17477 claimed by other workers, 20800 just claimed by a sibling) stories:none
 2026-12-28T17:44:44Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:51:45Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
