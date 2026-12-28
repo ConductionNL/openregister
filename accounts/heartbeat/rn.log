@@ -843,3 +843,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T03:16:01Z rn-6 end ConductionNL/humaniq#1913 PR #1922 short variable slice
 - 2026-12-28T03:16:01Z rn-6 run-end 8m reason:other: context spent on a saturated queue; own PRs all approved and waiting for the merge round stories:ConductionNL/humaniq#1913
 2026-12-28T03:15:24Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:32:59Z rn-4 end ConductionNL/dossiq#10374 six unit-size slices as PRs #10747 #10748 #10749 #10752 #10753 #10754; reviewed openregister#19728, hermiq#2888, hermiq#2895, hermiq#2896, buildiq#2751 (all approved)
+- 2026-12-28T03:32:59Z rn-4 run-end 43m reason:other: ladder worked to time, queue empty at end stories:ConductionNL/dossiq#10374
