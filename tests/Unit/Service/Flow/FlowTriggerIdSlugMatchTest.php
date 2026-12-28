@@ -244,6 +244,8 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 	 * uuid, register and schema, attributed to the user who created it.
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md#requirement-object-lifecycle-is-a-native-trigger-req-ft-004
+	 *
+	 * @return void
 	 */
 	public function testCreatingAnObjectQueuesOneRunCarryingItAndItsCreator(): void {
 		$object = new ObjectEntity();
