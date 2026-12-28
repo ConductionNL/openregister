@@ -76,15 +76,28 @@ final class ReportAuditTrailEntries {
 		}
 
 		$columns = array_values(array_map(static fn (mixed $column): string => (string)$column, $columns));
+		self::refuseUnknown(columns: $columns);
+
+		return $columns;
+	}//end columns()
+
+	/**
+	 * Refuse a column the readable trail does not carry.
+	 *
+	 * @param array<int, string> $columns The columns asked for.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a column is not one of COLUMNS.
+	 */
+	private static function refuseUnknown(array $columns): void {
 		$unknown = array_diff($columns, self::COLUMNS);
 		if ($unknown !== []) {
 			throw new InvalidArgumentException(
 				sprintf('An audit trail entry list cannot show: %s (it can show %s)', implode(', ', $unknown), implode(', ', self::COLUMNS))
 			);
 		}
-
-		return $columns;
-	}//end columns()
+	}//end refuseUnknown()
 
 	/**
 	 * The entries as a table with named columns, the shape every report writer renders.
@@ -104,18 +117,31 @@ final class ReportAuditTrailEntries {
 
 		usort($listed, static fn (array $left, array $right): int => self::order(left: $left, right: $right));
 
+		return ['groups' => [], 'table' => ['columns' => $columns, 'rows' => $this->rowsOf(columns: $columns, entries: $listed)]];
+	}//end table()
+
+	/**
+	 * One row per entry, with the object's name filled in when the columns ask for it.
+	 *
+	 * @param array<int, string>               $columns The columns.
+	 * @param array<int, array<string, mixed>> $entries The entries, in order.
+	 *
+	 * @return array<int, array<int, string>> The rows.
+	 */
+	private function rowsOf(array $columns, array $entries): array {
 		$names = [];
 		if (in_array(needle: 'objectName', haystack: $columns, strict: true) === true) {
-			$names = $this->namesOf(entries: $listed);
+			$names = $this->namesOf(entries: $entries);
 		}
 
 		$rows = [];
-		foreach ($listed as $entry) {
-			$rows[] = array_map(fn (string $column): string => $this->cell(entry: $entry, column: $column, names: $names), $columns);
+		foreach ($entries as $entry) {
+			$entry['objectName'] = ($names[(string)($entry['objectUuid'] ?? '')] ?? '');
+			$rows[] = array_map(static fn (string $column): string => self::cell(entry: $entry, column: $column), $columns);
 		}
 
-		return ['groups' => [], 'table' => ['columns' => $columns, 'rows' => $rows]];
-	}//end table()
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * Newest first, then the later id first, as the audit report has always ordered them.
@@ -168,17 +194,12 @@ final class ReportAuditTrailEntries {
 	/**
 	 * One cell: the changed column names the changed fields, never their values.
 	 *
-	 * @param array<string, mixed>  $entry  The entry.
-	 * @param string                $column The column.
-	 * @param array<string, string> $names  Object names by uuid.
+	 * @param array<string, mixed> $entry  The entry, with its object's name.
+	 * @param string               $column The column.
 	 *
 	 * @return string The cell.
 	 */
-	private function cell(array $entry, string $column, array $names): string {
-		if ($column === 'objectName') {
-			return ($names[(string)($entry['objectUuid'] ?? '')] ?? '');
-		}
-
+	private static function cell(array $entry, string $column): string {
 		$value = ($entry[$column] ?? null);
 		if ($column === 'changed') {
 			return implode(', ', array_filter(array_keys((array)$value), static fn (mixed $key): bool => is_string($key) === true));
