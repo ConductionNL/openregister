@@ -82,6 +82,20 @@ class PdfStructureMeter {
 	}//end tagCount()
 
 	/**
+	 * The caller's structure option and the `/StructElem` count of a document before its text is replaced.
+	 *
+	 * @param PDFDoc    $doc               The loaded document, not yet changed.
+	 * @param bool|null $preserveStructure The caller-supplied tri-state preserveStructure option.
+	 *
+	 * @return StructureBaseline The option and the element count before replacement.
+	 *
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md
+	 */
+	public function baseline(PDFDoc $doc, ?bool $preserveStructure): StructureBaseline {
+		return new StructureBaseline(rawOption: $preserveStructure, tagCountBefore: $this->tagCount(doc: $doc));
+	}//end baseline()
+
+	/**
 	 * Attest the structure of a document after its text was replaced.
 	 *
 	 * Re-measures on the SAME in-memory document: `replace_text_in_document`
