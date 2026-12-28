@@ -3902,6 +3902,7 @@ Service/Rules/RuleTrialService.php,140,Service,Flows,Flows/Service/Rules/RuleTri
 Service/Rules/RuleVocabulary.php,95,Service,Flows,Flows/Service/Rules/RuleVocabulary.php,0,,Processes
 Service/Rules/TransitionDocument.php,70,Service,Flows,Flows/Service/Rules/TransitionDocument.php,0,,Processes
 Service/ScheduledReportRun.php,21,Service,Configuration,Configuration/Service/ScheduledReportRun.php,0,,Configuration
+Service/ScheduledReportMailText.php,,Service,Configuration,Configuration/Service/ScheduledReportMailText.php,0,,Configuration
 Service/ScheduledReportService.php,693,Service,Configuration,Configuration/Service/ScheduledReportService.php,0,,Configuration
 Service/Schema/MigrationPlanResult.php,30,Service,Service,Service/Schema/MigrationPlanResult.php,0,,Core
 Service/Schema/PropertyConversionService.php,132,Service,Service,Service/Schema/PropertyConversionService.php,0,,Core
