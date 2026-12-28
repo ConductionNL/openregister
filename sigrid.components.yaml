@@ -1968,6 +1968,7 @@ components:
       - ".*/lib/Service/Schemas/PropertyTitles[.]php"
       - ".*/lib/Service/Schemas/PropertyValidatorHandler[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabulary[.]php"
+      - ".*/lib/Service/Schemas/PropertyVocabularyTables[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabularyException[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabularyInterface[.]php"
       - ".*/lib/Service/Schemas/RandomSequenceCode[.]php"
