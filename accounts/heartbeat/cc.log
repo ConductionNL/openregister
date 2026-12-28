@@ -861,3 +861,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T14:16:23Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:19:05Z cc-6 run-end 25m reason:other: review queue empty, my account's PRs all waiting on other reviewers, assigned story openregister#20294 already built in PR #20342 and its review held by another worker; no build done stories:ConductionNL/openregister#20294
+2026-12-28T14:22:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
