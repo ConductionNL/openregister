@@ -820,3 +820,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T02:22:44Z rn-4 run-end 46m reason:other: 45 minutes used stories:ConductionNL/integriq#5588
 2026-12-28T02:33:40Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:41:24Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:00:41Z rn-2 end ConductionNL/pipelinq#6323 slices: PRs #6336, #6337, #6340 into feature/refactoring; reviews approved: learniq#3851, shillinq#4843
+- 2026-12-28T03:00:41Z rn-2 run-end 20m reason:other: tools slowed (GitHub calls timing out), review queue otherwise taken by siblings stories:ConductionNL/pipelinq#6323
