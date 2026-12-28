@@ -12,6 +12,13 @@ use OCA\OpenRegister\Migration\Version1Date20251102160000;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Migration\Version1Date20260325000003;
+use OCA\OpenRegister\Migration\Version1Date20261113200100;
+use OCA\OpenRegister\Migration\Version1Date20261113200000;
+use OCA\OpenRegister\Migration\Version1Date20261113190000;
+use OCA\OpenRegister\Migration\Version1Date20261113140200;
+use OCA\OpenRegister\Migration\Version1Date20261113120000;
+use OCA\OpenRegister\Migration\Version1Date20261113100000;
+use OCA\OpenRegister\Migration\Version1Date20261112000000;
 use OCA\OpenRegister\Tests\Support\MigrationShapeRecorderTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +57,13 @@ class TableMigrationGoldenTest extends TestCase {
 				Version1Date20260325000003::class,
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
+			'mail headers'                     => [Version1Date20261113200100::class, ['openregister_mail_headers']],
+			'text signatures'                  => [Version1Date20261113200000::class, ['openregister_text_signatures']],
+			'scheduled messages'               => [Version1Date20261113190000::class, ['openregister_scheduled_messages']],
+			'object drafts'                    => [Version1Date20261113140200::class, ['openregister_object_drafts']],
+			'automation records'               => [Version1Date20261113120000::class, ['openregister_automation_records']],
+			'file digests'                     => [Version1Date20261113100000::class, ['openregister_file_digests']],
+			'config bindings'                  => [Version1Date20261112000000::class, ['openregister_config_bindings']],
 		];
 	}
 
