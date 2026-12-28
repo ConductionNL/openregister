@@ -335,6 +335,7 @@ object SHALL carry the same block, key for key.
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`
 - **WHEN** a widget row is read
 - **THEN** the JSON response SHALL NOT include a `_retention` key
+- @e2e exclude {an object read's serialised shape, no screen of its own; asserted by phpunit:Db\ObjectEntityArchivalRetentionTest::testRetentionBlockAbsentWhenNotSet (an object with no archival retention serialises without `_retention`; the paired testRetentionBlockPresentWhenSet shows the key appears once one is set)}
 
 ### Requirement: A schema may declare the archival facts MDTO asks for
 
