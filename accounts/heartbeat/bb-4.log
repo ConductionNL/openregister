@@ -15,3 +15,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:32:09Z bb-4 end ConductionNL/buildiq#2604 offline-app green, dashboard cache fix pushed, picker test still red
 - 2026-12-27T18:32:09Z bb-4 run-end 48m reason:other: story kept claimed, progress comment posted, ~45 min used stories:ConductionNL/buildiq#2604
+2026-12-28T00:03:27Z bb-4 start
+- pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
