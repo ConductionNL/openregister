@@ -2213,3 +2213,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T18:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:10:22Z dd-4 end ConductionNL/openregister#20721 built, PR #20810 open; reviewed and approved #20614 and #20803; #17186 built on its branch (stacked on #20810), PR and progress comment refused by the session safety check
 - 2026-12-28T18:10:22Z dd-4 run-end 38m reason:other: PR for #17186 refused by safety check stories:ConductionNL/openregister#20721,ConductionNL/openregister#17186
+- 2026-12-28T18:14:05Z dd-1 start
+  pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
