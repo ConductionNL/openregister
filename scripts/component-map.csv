@@ -3800,6 +3800,7 @@ Service/Rbac/RecordMetadataConditions.php,94,Service,Access,Access/Service/Rbac/
 Service/Rbac/IdentifierMatchReveal.php,,Service,,,,,Core
 Service/Rbac/RevealCollector.php,69,Service,Access,Access/Service/Rbac/RevealCollector.php,1,338,Core
 Service/Rbac/RevealFlusher.php,81,Service,Platform,Platform/Service/Rbac/RevealFlusher.php,0,,Core
+Service/Rbac/RevealScope.php,,Service,,,,,Core
 Service/Rbac/RuleColumns.php,73,Service,Access,Access/Service/Rbac/RuleColumns.php,0,326,Core
 Service/Rbac/SchemaManageGate.php,80,Service,Access,Access/Service/Rbac/SchemaManageGate.php,0,,Core
 Service/Rbac/ScopeAudit.php,58,Service,Access,Access/Service/Rbac/ScopeAudit.php,0,,Core
