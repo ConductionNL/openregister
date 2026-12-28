@@ -414,3 +414,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
 - 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
+2026-12-28T12:12:20Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:17:30Z cb-6 end ConductionNL/portaliq#5104 task 4 ticked, scenario traced to its tests (portaliq#5756)
+- 2026-12-28T12:17:30Z cb-6 run-end 30m reason:other: review queue held by siblings, took one small story slice; context low on this session stories:ConductionNL/portaliq#5104
