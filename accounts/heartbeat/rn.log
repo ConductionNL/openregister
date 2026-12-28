@@ -1116,3 +1116,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T17:41:53Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:50:18Z rn-7 end reviews: shillinq#4916 shillinq#4912 opencatalogi#4085 portaliq#5740 openregister#20775 #20796 #20795 #20791 #20790 #20780 thematiq#4036 #4035 pipelinq#6392 (APPROVE), pipelinq#6405 CHANGES (noteAs not in OpenRegister yet); opened shillinq#4946; integriq#5737 phpunit 13 started (branch pushed, 3221 errors classified); portaliq#5746 progress
 - 2026-12-28T17:50:18Z rn-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/integriq#5737,ConductionNL/portaliq#5746,ConductionNL/shillinq#4946
+2026-12-28T17:56:46Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
