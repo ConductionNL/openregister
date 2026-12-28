@@ -66,6 +66,8 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork::class)]
 class PublishedDigestMismatchFlagTest extends TestCase {
 
 	private const BYTES = 'the published decision';

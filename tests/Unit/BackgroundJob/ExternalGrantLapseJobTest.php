@@ -34,6 +34,8 @@ use RuntimeException;
 #[UsesClass(ExternalGrantGuard::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(LapseWindow::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources::class)]
 final class ExternalGrantLapseJobTest extends TestCase {
 	private SchemaMapperInterface&MockObject $schemas;
 	private ExternalGrantLapseNotifierInterface&MockObject $notifier;

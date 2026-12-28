@@ -56,12 +56,29 @@ final class H20JobHandlesTest extends TestCase {
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
 		$this->assertSame($class, $handle);
 		$this->assertContains(QueuedJob::class, class_parents($class), $class . ' is a queued job');
-		$types = array_map(
-			static fn (\ReflectionParameter $parameter): string => (string) $parameter->getType(),
-			(new \ReflectionMethod($class, '__construct'))->getParameters()
-		);
-		$this->assertContains(ActorForwardedRunInterface::class, $types, $class . ' runs as the forwarded actor through the Kernel port');
+		$this->assertContains(ActorForwardedRunInterface::class, self::wiredTypes(class: $class), $class . ' runs as the forwarded actor through the Kernel port');
 	}//end testTheHandleIsTheJobClass()
+
+	/**
+	 * The types a class's constructor asks for, including those of the parameter bundles it takes.
+	 *
+	 * @param string             $class The class.
+	 * @param array<string, true> $seen  The classes already read.
+	 *
+	 * @return list<string>
+	 */
+	private static function wiredTypes(string $class, array $seen=[]): array {
+		$types = [];
+		foreach (((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$type    = (string) $parameter->getType();
+			$types[] = $type;
+			if (class_exists($type) === true && isset($seen[$type]) === false) {
+				$types = array_merge($types, self::wiredTypes(class: $type, seen: ($seen + [$type => true])));
+			}
+		}
+
+		return $types;
+	}//end wiredTypes()
 
 	#[DataProvider('jobs')]
 	public function testNoFileOutsideBackgroundJobNamesTheJob(string $handle, string $class): void {

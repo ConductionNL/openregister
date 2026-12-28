@@ -39,6 +39,8 @@ use RuntimeException;
 #[UsesClass(SharerViewSource::class)]
 #[UsesClass(StatisticsScope::class)]
 #[UsesClass(ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources::class)]
 final class SharerAccessSweepJobTest extends TestCase {
 	private SharerFolderAccess&MockObject $sharerAccess;
 	private FolderManagementHandler&MockObject $folders;
