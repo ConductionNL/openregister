@@ -733,6 +733,47 @@
             "created": "2026-09-01T09:00:00+02:00"
         }
     ],
+    "testCancelTimerCancelsOneTimerAndLeavesTheOthers ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "cancelled",
+            "actor": "openregister-lifecycle",
+            "reason": "The object left the source state.",
+            "priorFireAt": "2026-09-15T09:00:00+02:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-02T09:00:00+02:00"
+        }
+    ],
     "testCompletingTheWorkCancelsBothTimersAndRaisesNothing ": [
         {
             "timer": 0,

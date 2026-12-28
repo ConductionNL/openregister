@@ -11,4 +11,4 @@
 - [x] 3.1 `LifecycleScheduleReconciler` arms, supersedes or cancels the object's lifecycle timers after every save (design D-2); unit tests per row of the table
 
 ## 4. Documentation
-- [ ] 4.1 Register authoring docs describe `firesAt` with the conference-round example
+- [x] 4.1 Register authoring docs (`docs/features/workflow-automation.md`) describe `firesAt` with the conference-round example

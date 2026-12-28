@@ -1024,6 +1024,36 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testAnExpiredLifecycleTimerMovesItsObjectAndNotATask()
 
 	/**
+	 * cancelTimer() cancels exactly one open timer with its reason and leaves the subject's others armed;
+	 * a second call on the same timer changes nothing.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function testCancelTimerCancelsOneTimerAndLeavesTheOthers(): void {
+		$start = $this->at('2026-09-01 09:00');
+		$config = [
+			'subjectType' => 'object',
+			'subjectUuid' => 'round-1',
+			'purpose' => 'expiry',
+			'legalEffect' => 'none',
+			'ladder' => null,
+			'sla' => ['value' => 14, 'unit' => 'calendarDays'],
+		];
+		$first = $this->service->arm(config: $this->config(array_merge($config, ['onExpiry' => 'transition:close-booking'])), act: FlowTimerAct::lifecycle(now: $start));
+		$second = $this->service->arm(config: $this->config(array_merge($config, ['onExpiry' => 'transition:archive'])), act: FlowTimerAct::lifecycle(now: $start));
+
+		$change = new TimerChange(reason: 'fallback reason', actor: FlowTimerAct::ACTOR_LIFECYCLE, now: $start->modify('+1 day'));
+		self::assertTrue($this->service->cancelTimer(new TimerDecision(uuid: (string)$first->getUuid(), reason: 'The object left the source state.'), $change));
+		self::assertFalse($this->service->cancelTimer(new TimerDecision(uuid: (string)$first->getUuid(), reason: null), $change), 'a cancelled timer stays as it is');
+
+		$cancelled = $this->store->timerMapper()->findByUuid((string)$first->getUuid());
+		self::assertSame(FlowTimer::STATE_CANCELLED, $cancelled->getState());
+		self::assertSame('The object left the source state.', $cancelled->getCancelReason());
+		self::assertNull($cancelled->getFireAt());
+		self::assertSame(FlowTimer::STATE_ARMED, $this->store->timerMapper()->findByUuid((string)$second->getUuid())->getState());
+	}//end testCancelTimerCancelsOneTimerAndLeavesTheOthers()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#passing-the-due-date-does-not-close-the-work
 	 *
 	 * @return void
