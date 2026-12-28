@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RunObjectLock;
@@ -118,8 +119,8 @@ final class RunLockRegistryReleaseTraceTest extends TestCase {
 		$register = new Register();
 		$schema   = new Schema();
 		$after    = new ObjectEntity();
-		$this->magic->expects($this->once())->method('findAcrossAllSources')
-			->with('o-1', true, false, false)
+		$this->magic->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'o-1' && $find->includeDeleted === true), false, false)
 			->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
 		$this->magic->expects($this->once())->method('unlockIn')
 			->with(new RegisterSchema($register, $schema), new MagicObjectUnlock($object, null, true))
@@ -147,7 +148,7 @@ final class RunLockRegistryReleaseTraceTest extends TestCase {
 	 */
 	public function testAFailedReleaseLogsTheIdsAndTheError(): void {
 		$this->oneRow();
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('no table'));
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('no table'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[RunLockRegistry] Could not release a run lock',
 			$this->callback(

@@ -121,14 +121,14 @@ class DeckController extends Controller {
 	}//end indexFor()
 
 	/**
-	 * The Deck cards linked to the addressed object, or a 404 when it is not found.
+	 * The Deck cards of the object the route names, or a 404 when there is no such object.
 	 *
-	 * @param ObjectRef $ref The register, schema and id.
+	 * @param ObjectRef $ref The object the route names.
 	 *
-	 * @return JSONResponse The cards, or the 404.
+	 * @return JSONResponse
 	 *
 	 * @throws DoesNotExistException When the object does not exist.
-	 * @throws Exception When the cards cannot be read.
+	 * @throws Exception             When the cards cannot be read.
 	 */
 	private function cardsOf(ObjectRef $ref): JSONResponse {
 		$object = $this->validateObject(ref: $ref);

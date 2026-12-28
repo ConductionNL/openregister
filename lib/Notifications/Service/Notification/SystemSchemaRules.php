@@ -48,134 +48,36 @@ class SystemSchemaRules {
 	public const SLUG_WEBHOOK = 'openregister_webhook';
 
 	/**
-	 * Every system rule notifies the administrators.
-	 *
-	 * @var array<int, array<string, mixed>>
-	 */
-	private const ADMINS = [['kind' => 'groups', 'groups' => ['admin']]];
-
-	/**
-	 * Every system rule notifies in-app.
-	 *
-	 * @var array<int, string>
-	 */
-	private const IN_APP = ['nc-notification'];
-
-	/**
-	 * Fires on any update of the entity.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ON_UPDATE = ['type' => 'updated'];
-
-	/**
-	 * Fires when an update leaves the entity in the `error` status.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const ON_ERROR_STATUS = [
-		'type' => 'updated',
-		'condition' => [
-			'field' => 'status',
-			'operator' => 'equals',
-			'value' => 'error',
-		],
-	];
-
-	/**
-	 * All declared system-schema rules, keyed by canonical slug.
+	 * All declared system-schema rules, keyed by canonical slug, beside this class.
 	 *
 	 * Rules follow the same x-openregister-notifications schema as stored-object
-	 * schemas so the dispatcher evaluates them identically.
-	 *
-	 * @var array<string, array<string, mixed>>
+	 * schemas so the dispatcher evaluates them identically. Every rule notifies the
+	 * `admin` group in-app; source and agent rules fire when an update leaves the
+	 * entity in the `error` status, the others on any update.
 	 */
-	private const RULES = [
-		self::SLUG_REGISTER => [
-			'register-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Register "{{title}}" is bijgewerkt',
-					'en' => 'Register "{{title}}" was updated',
-				],
-			],
-		],
-		self::SLUG_SCHEMA => [
-			'schema-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Schema "{{title}}" is bijgewerkt',
-					'en' => 'Schema "{{title}}" was updated',
-				],
-			],
-		],
-		self::SLUG_CONFIGURATION => [
-			'configuration-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Configuratie "{{title}}" is bijgewerkt',
-					'en' => 'Configuration "{{title}}" was updated',
-				],
-			],
-		],
-		self::SLUG_SOURCE => [
-			'source-unhealthy' => [
-				'trigger' => self::ON_ERROR_STATUS,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Bron "{{title}}" is niet beschikbaar',
-					'en' => 'Source "{{title}}" is unhealthy',
-				],
-			],
-			'source-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Bron "{{title}}" is bijgewerkt',
-					'en' => 'Source "{{title}}" was updated',
-				],
-			],
-		],
-		self::SLUG_AGENT => [
-			'agent-unhealthy' => [
-				'trigger' => self::ON_ERROR_STATUS,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Agent "{{name}}" is niet beschikbaar',
-					'en' => 'Agent "{{name}}" is unhealthy',
-				],
-			],
-			'agent-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Agent "{{name}}" is bijgewerkt',
-					'en' => 'Agent "{{name}}" was updated',
-				],
-			],
-		],
-		self::SLUG_WEBHOOK => [
-			'webhook-changed' => [
-				'trigger' => self::ON_UPDATE,
-				'recipients' => self::ADMINS,
-				'channels' => self::IN_APP,
-				'subject' => [
-					'nl' => 'Webhook "{{name}}" is bijgewerkt',
-					'en' => 'Webhook "{{name}}" was updated',
-				],
-			],
-		],
-	];
+	private const FILE = __DIR__ . '/system-schema-rules.json';
+
+	/**
+	 * The rules, read once per process.
+	 *
+	 * @var array<string, array<string, mixed>>|null
+	 */
+	private static ?array $rules = null;
+
+	/**
+	 * The rules from the data file, keyed by slug.
+	 *
+	 * @return array<string, array<string, mixed>> Slug => rules.
+	 *
+	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 */
+	private static function rules(): array {
+		if (self::$rules === null) {
+			self::$rules = json_decode((string) file_get_contents(self::FILE), true, 16, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$rules;
+	}//end rules()
 
 	/**
 	 * Return the declared rules for a given system schema slug, or null when
@@ -188,7 +90,7 @@ class SystemSchemaRules {
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 */
 	public function getRules(string $slug): ?array {
-		return self::RULES[$slug] ?? null;
+		return self::rules()[$slug] ?? null;
 	}//end getRules()
 
 	/**
@@ -199,7 +101,7 @@ class SystemSchemaRules {
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-1
 	 */
 	public function getSlugs(): array {
-		return array_keys(self::RULES);
+		return array_keys(self::rules());
 	}//end getSlugs()
 
 	/**

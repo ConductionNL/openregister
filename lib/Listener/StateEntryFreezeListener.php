@@ -138,7 +138,7 @@ class StateEntryFreezeListener implements IEventListener {
 			return;
 		}
 
-		$this->freeze(object: $object, schema: $schema, event: $event);
+		$this->freeze(schema: $schema, event: $event);
 	}//end freezeIfDeclared()
 
 	/**
@@ -155,13 +155,8 @@ class StateEntryFreezeListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public static function stateFreezes(Schema $schema, string $state): bool {
-		$lifecycle = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($lifecycle) === false || is_array($lifecycle['states'] ?? null) === false) {
-			return false;
-		}
-
-		$block = ($lifecycle['states'][$state] ?? null);
-		if (is_array($block) === false || ($block['enabled'] ?? true) === false) {
+		$block = self::stateBlock(schema: $schema, state: $state);
+		if (($block['enabled'] ?? true) === false) {
 			return false;
 		}
 
@@ -169,17 +164,55 @@ class StateEntryFreezeListener implements IEventListener {
 	}//end stateFreezes()
 
 	/**
+	 * The schema's lifecycle block for one state, or [] when it declares none.
+	 *
+	 * @param Schema $schema The object's schema.
+	 * @param string $state  The state.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function stateBlock(Schema $schema, string $state): array {
+		$states = (self::lifecycleOf(schema: $schema)['states'] ?? null);
+		if (is_array($states) === false) {
+			return [];
+		}
+
+		$block = ($states[$state] ?? null);
+		if (is_array($block) === false) {
+			return [];
+		}
+
+		return $block;
+	}//end stateBlock()
+
+	/**
+	 * The schema's `x-openregister-lifecycle` configuration, or [] when it has none.
+	 *
+	 * @param Schema $schema The object's schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function lifecycleOf(Schema $schema): array {
+		$lifecycle = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($lifecycle) === false) {
+			return [];
+		}
+
+		return $lifecycle;
+	}//end lifecycleOf()
+
+	/**
 	 * Write the freeze marker naming the state, and its audit entry.
 	 *
-	 * @param ObjectEntity           $object The transitioned object.
-	 * @param Schema                 $schema Its schema.
-	 * @param ObjectTransitionedEvent $event The transition: the state entered and the actor.
+	 * @param Schema                  $schema The transitioned object's schema.
+	 * @param ObjectTransitionedEvent $event  The transition: the object, the state entered and the actor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
-	private function freeze(ObjectEntity $object, Schema $schema, ObjectTransitionedEvent $event): void {
+	private function freeze(Schema $schema, ObjectTransitionedEvent $event): void {
+		$object   = $event->getObject();
 		$register = $this->lookup->catalog->registers()->find(id: (string)$object->getRegister());
 
 		$before = clone $object;

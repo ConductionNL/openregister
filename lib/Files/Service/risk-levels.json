@@ -1,0 +1,22 @@
+{
+    "entityRisk": {
+        "SSN": "very_high",
+        "EMAIL": "high",
+        "IBAN": "high",
+        "PERSON": "medium",
+        "PHONE": "medium",
+        "LICENSE_PLATE": "medium",
+        "ADDRESS": "medium",
+        "LOCATION": "low",
+        "ORGANIZATION": "low",
+        "DATE": "low",
+        "IP_ADDRESS": "low"
+    },
+    "order": {
+        "none": 0,
+        "low": 1,
+        "medium": 2,
+        "high": 3,
+        "very_high": 4
+    }
+}

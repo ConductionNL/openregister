@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,8 +83,7 @@ class ExportHandlerTest extends TestCase {
 				objects: $this->objectEntityMapper,
 				configurations: $this->configurationMapper
 			),
-			mappingMapper: $this->mappingMapper,
-			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger),
+			linked: new ExportHandlerLinked(mappings: $this->mappingMapper, flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)),
 			logger: $this->logger
 		);
 	}

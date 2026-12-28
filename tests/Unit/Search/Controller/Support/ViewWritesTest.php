@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Search\Controller\Support\ViewResponses;
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\ViewStoreServices;
 use OCA\OpenRegister\Search\Controller\Support\ViewWrites;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
@@ -70,8 +71,7 @@ class ViewWritesTest extends TestCase {
 		$this->viewService = $this->createMock(originalClassName: ViewService::class);
 		$this->viewers     = $this->createMock(originalClassName: ViewerReachInterface::class);
 		$services          = new ViewsControllerServices(
-			viewService: $this->viewService,
-			viewPresentation: $this->createMock(originalClassName: ViewPresentationService::class),
+			views: new ViewStoreServices(viewService: $this->viewService, viewPresentation: $this->createMock(originalClassName: ViewPresentationService::class)),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			viewers: $this->viewers,
 			alerts: $this->createMock(originalClassName: ViewAlertsInterface::class)

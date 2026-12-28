@@ -36,12 +36,18 @@ use OCP\ICache;
 final class ScheduledScanPass {
 
 	/**
+	 * Drops dedupe rows past their retention, through the same delivery.
+	 *
+	 * @var ScheduledDedupeRetention
+	 */
+	private readonly ScheduledDedupeRetention $retention;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScheduledObjectSources        $sources    Schemas, objects and the filter evaluator.
 	 * @param ScheduledNotificationDelivery $delivery   Dispatcher, dedup state, app config and logger.
 	 * @param ScheduledRuleRun              $ruleRun    Fires one due rule over its schema's objects.
-	 * @param ScheduledDedupeRetention      $retention  Drops dedupe rows past their retention.
 	 * @param ICache|null                   $stateCache Distributed cache holding last-fire timestamps, null when unavailable.
 	 *
 	 * @return void
@@ -50,9 +56,9 @@ final class ScheduledScanPass {
 		private readonly ScheduledObjectSources $sources,
 		private readonly ScheduledNotificationDelivery $delivery,
 		private readonly ScheduledRuleRun $ruleRun,
-		private readonly ScheduledDedupeRetention $retention,
 		private readonly ?ICache $stateCache=null,
 	) {
+		$this->retention = new ScheduledDedupeRetention(delivery: $delivery);
 	}//end __construct()
 
 	/**

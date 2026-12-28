@@ -45,6 +45,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * TimelineEntryServiceTest.
@@ -112,7 +114,9 @@ class TimelineEntryServiceTest extends TestCase {
 				languages: new LanguageDetector()
 			),
 			$this->visibility,
-			$this->userSession,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}
@@ -400,7 +404,9 @@ class TimelineEntryServiceTest extends TestCase {
 		return new TimelineEntryService(
 			new TimelineEntryRecords(entryMapper: $this->entryMapper, kinds: $this->kinds, languages: new LanguageDetector()),
 			$this->visibility,
-			$this->userSession,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}
