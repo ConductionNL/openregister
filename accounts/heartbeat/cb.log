@@ -514,5 +514,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T14:57:53Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:02:18Z cb-4 end ConductionNL/filinq#3351 PR #3382 opened
 - 2026-12-28T15:02:18Z cb-4 run-end 25m reason:other: one story done, context/tool limits; ladder items empty stories:ConductionNL/filinq#3351
+2026-12-28T15:05:31Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:09:30Z cb-8 end ConductionNL/stackiq#3462 #3470 conflict resolved with gate-122 at 0 (FIXED), #3490 risky-test UsesClass; filinq#3085 slices #3380 #3381 #3383; 7 reviews (openregister#20642 #20643 #20648, versioniq#1373, integriq#5714, thematiq#3696 approve; stackiq#3470 fixed)
 - 2026-12-28T15:09:30Z cb-8 run-end 46m reason:other: 45 minutes used stories:ConductionNL/stackiq#3462,ConductionNL/filinq#3085
