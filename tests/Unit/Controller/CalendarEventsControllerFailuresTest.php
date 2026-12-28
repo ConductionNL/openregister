@@ -43,7 +43,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\CalendarPickerWindow
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow
  * @uses   \OCA\OpenRegister\Service\LinkTarget
  * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions

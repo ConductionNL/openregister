@@ -18,10 +18,10 @@ use DateTime;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapper;
-use OCA\OpenRegister\Service\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
-use OCA\OpenRegister\Service\CalendarPickerWindow;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCP\IUser;
@@ -36,9 +36,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\CalendarLinkService
  * @uses   \OCA\OpenRegister\Service\CalendarPickerScan
  * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Service\CalendarEventKey
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey
  * @uses \OCA\OpenRegister\Service\CalendarObjectRef
- * @uses \OCA\OpenRegister\Service\CalendarPickerWindow
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow
  * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  * @uses \OCA\OpenRegister\Service\LinkTarget
  */
