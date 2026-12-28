@@ -166,6 +166,19 @@ final class AppWebhookEvents {
 			return false;
 		}
 
+		return self::isUsablePayload(event: $event, payload: $payload);
+
+	}//end isDeclarable()
+
+	/**
+	 * Whether the payload method exists and can be called on an instance without arguments.
+	 *
+	 * @param string $event   The event class name, known to exist.
+	 * @param string $payload The payload method name.
+	 *
+	 * @return bool True when it is a public, non-static method with no required parameter.
+	 */
+	private static function isUsablePayload(string $event, string $payload): bool {
 		if (method_exists($event, $payload) === false) {
 			return false;
 		}
@@ -175,8 +188,7 @@ final class AppWebhookEvents {
 		return $method->isPublic() === true
 			&& $method->isStatic() === false
 			&& $method->getNumberOfRequiredParameters() === 0;
-
-	}//end isDeclarable()
+	}//end isUsablePayload()
 
 	/**
 	 * The payload of a declared app event.

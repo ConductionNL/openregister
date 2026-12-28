@@ -136,7 +136,7 @@ class DeleteObjectCascadeEdgeTest extends TestCase {
 	 */
 	private function deleteParentWith(mixed $kid): bool {
 		$parent = $this->entity(uuid: 'parent-uuid', schema: '10', object: ['kid' => $kid]);
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $parent, 'register' => $this->register, 'schema' => $this->parentSchema]
 		);
 		$userSession = $this->createMock(IUserSession::class);

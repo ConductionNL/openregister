@@ -59,7 +59,7 @@ final class LockHandlerExplicitAdvisoryTest extends TestCase {
 
 	public function testAnAdvisoryRequestNeverLooksForAStoredObject(): void {
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->expects($this->never())->method('findAcrossAllSources');
+		$magic->expects($this->never())->method('findAcross');
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->once())->method('setValueString');

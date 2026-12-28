@@ -98,11 +98,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$schemas = array_filter(
-				$this->selection->schemas(schemaRef: null),
-				fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
-			);
-			$tables = $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+			$tables = $this->revealTables();
 		} catch (Throwable $e) {
 			$output->warning('Could not list the object tables: ' . $e->getMessage());
 			return;
@@ -110,19 +106,48 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 
 		$rewritten = 0;
 		foreach ($tables as $target) {
-			try {
-				$rewritten += $this->rebuildTable(target: $target);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[WithholdRevealValuesFromRelations] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+			$rewritten += $this->rebuildOrSkip(target: $target, output: $output);
 		}
 
 		$output->info(sprintf('Rebuilt the relations index of %d stored object(s).', $rewritten));
 	}//end run()
+
+	/**
+	 * The object tables of every schema that declares an explicit-reveal property.
+	 *
+	 * @return MagicTableTarget[]
+	 *
+	 * @throws Throwable When the registers, schemas or tables cannot be listed.
+	 */
+	private function revealTables(): array {
+		$schemas = array_filter(
+			$this->selection->schemas(schemaRef: null),
+			fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
+		);
+
+		return $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+	}//end revealTables()
+
+	/**
+	 * Rebuild one table's relations index; a table that fails is logged, reported and skipped.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput          $output The repair output.
+	 *
+	 * @return int The number of objects rewritten, 0 for a skipped table.
+	 */
+	private function rebuildOrSkip(MagicTableTarget $target, IOutput $output): int {
+		try {
+			return $this->rebuildTable(target: $target);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[WithholdRevealValuesFromRelations] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
+			return 0;
+		}
+	}//end rebuildOrSkip()
 
 	/**
 	 * Rebuild the relations index of one table, page by page.
@@ -137,7 +162,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 */
 	private function rebuildTable(MagicTableTarget $target): int {
 		$properties = $this->reveal::explicitProperties(schema: $target->schema);
-		$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
+		$reveal     = array_combine($properties, array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties));
 
 		$rewritten = 0;
 		$lastId = 0;
@@ -145,20 +170,37 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 			$rows = $this->page(tableName: $target->tableName, afterId: $lastId);
 			foreach ($rows as $row) {
 				$lastId = (int)$row['_id'];
-				$relations = RevealRelations::withoutRevealValues(
-					relations: self::decode(value: $row['_relations'] ?? null),
-					properties: $properties,
-					values: self::revealValues(row: $row, columns: $columns)
-				);
-				if ($relations !== null) {
-					$this->write(tableName: $target->tableName, rowId: $lastId, relations: $relations);
-					$rewritten++;
-				}
+				$rewritten += $this->rewriteRow(target: $target, row: $row, reveal: $reveal);
 			}
 		} while (count($rows) === self::PAGE);
 
 		return $rewritten;
 	}//end rebuildTable()
+
+	/**
+	 * Rewrite one row's relations without its reveal values, when that changes them.
+	 *
+	 * @param MagicTableTarget      $target The table.
+	 * @param array<string, mixed>  $row    The row.
+	 * @param array<string, string> $reveal The explicit-reveal property names, each to its column name.
+	 *
+	 * @return int 1 when the row was rewritten, 0 when its relations already hold no reveal value.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function rewriteRow(MagicTableTarget $target, array $row, array $reveal): int {
+		$relations = RevealRelations::withoutRevealValues(
+			relations: self::decode(value: $row['_relations'] ?? null),
+			properties: array_map('strval', array_keys($reveal)),
+			values: self::revealValues(row: $row, columns: array_values($reveal))
+		);
+		if ($relations === null) {
+			return 0;
+		}
+
+		$this->write(tableName: $target->tableName, rowId: (int)$row['_id'], relations: $relations);
+		return 1;
+	}//end rewriteRow()
 
 	/**
 	 * The string values a row holds in its explicit-reveal columns, nested values included.

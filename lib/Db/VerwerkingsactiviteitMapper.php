@@ -148,15 +148,11 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 		$qb->select('*')->from($this->getTableName());
 
 		if ($organisationId !== null && $organisationId !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('organisation_id', $qb->createNamedParameter($organisationId))
-			);
+			$qb->andWhere($qb->expr()->eq('organisation_id', $qb->createNamedParameter($organisationId)));
 		}
 
 		if ($status !== null && $status !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('status', $qb->createNamedParameter($status))
-			);
+			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
 		}
 
 		$qb->orderBy('name', 'ASC');

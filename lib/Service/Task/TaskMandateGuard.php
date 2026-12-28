@@ -96,21 +96,8 @@ class TaskMandateGuard {
 			return null;
 		}
 
-		$verb = $required;
-		if ($verb === '') {
-			$verb = self::READ_VERB;
-		}
-
-		$evidence = null;
-		try {
-			$evidence = $this->evidence(task: $task, uid: $uid, verb: $verb);
-		} catch (Throwable $failure) {
-			$this->logger?->warning(
-				'[TaskMandateGuard] The mandate check did not answer; refusing: ' . $failure->getMessage(),
-				['task' => $task->getUuid(), 'verb' => $verb, 'exception' => $failure]
-			);
-		}
-
+		$verb     = $this->verbFor(task: $task);
+		$evidence = $this->answeredEvidence(task: $task, uid: $uid, verb: $verb);
 		if ($evidence === null) {
 			throw new TaskMandateRefusedException(verb: $verb, uid: $uid);
 		}
@@ -155,6 +142,32 @@ class TaskMandateGuard {
 	}//end verbFor()
 
 	/**
+	 * The evidence of the grant, or null when the person does not hold it or the check broke.
+	 *
+	 * A check that throws is logged and read as not held, so a broken mandate
+	 * source refuses the hand-over instead of letting it through.
+	 *
+	 * @param Task   $task The task.
+	 * @param string $uid  The person.
+	 * @param string $verb The verb asked.
+	 *
+	 * @return array|null The evidence, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 */
+	private function answeredEvidence(Task $task, string $uid, string $verb): ?array {
+		try {
+			return $this->evidence(task: $task, uid: $uid, verb: $verb);
+		} catch (Throwable $failure) {
+			$this->logger?->warning(
+				'[TaskMandateGuard] The mandate check did not answer; refusing: ' . $failure->getMessage(),
+				['task' => $task->getUuid(), 'verb' => $verb, 'exception' => $failure]
+			);
+			return null;
+		}
+	}//end answeredEvidence()
+
+	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
 	 * @param Task   $task The task.
@@ -168,17 +181,6 @@ class TaskMandateGuard {
 			return null;
 		}
 
-		$subject = trim((string)$task->getObjectUuid());
-		if ($subject === '') {
-			$subject = null;
-		}
-
-		return $this->mandates->evidence(
-			verb: $verb,
-			uid: $uid,
-			objectUuid: $subject,
-			registerId: $task->getRegisterId(),
-			schemaId: $task->getSchemaId()
-		);
+		return $this->mandates->evidence(verb: $verb, uid: $uid, task: $task);
 	}//end evidence()
 }//end class

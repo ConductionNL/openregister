@@ -90,7 +90,7 @@ final class MagicColumnDefaults {
 	 */
 	private function alignColumn(TableStructureSync $sync, array $column): bool {
 		[$columnName, $columnDef] = $column;
-		if ($this->concerns(sync: $sync, columnName: $columnName, columnDef: $columnDef) === false) {
+		if ($this->concerns(sync: $sync, column: $column) === false) {
 			return false;
 		}
 
@@ -99,19 +99,19 @@ final class MagicColumnDefaults {
 			return false;
 		}
 
-		return $this->change(sync: $sync, columnName: $columnName, wanted: $wanted);
+		return $this->change(sync: $sync, column: $column);
 	}//end alignColumn()
 
 	/**
 	 * Whether a column is one this step manages.
 	 *
-	 * @param TableStructureSync $sync       The table sync.
-	 * @param string             $columnName The physical column name.
-	 * @param array              $columnDef  The required definition.
+	 * @param TableStructureSync $sync   The table sync.
+	 * @param array              $column Pair of column name and schema definition.
 	 *
 	 * @return bool True for a property column with a scalar (or no) default.
 	 */
-	private function concerns(TableStructureSync $sync, string $columnName, array $columnDef): bool {
+	private function concerns(TableStructureSync $sync, array $column): bool {
+		[$columnName, $columnDef] = $column;
 		if ($this->isPropertyColumn(columnName: $columnName, columnDef: $columnDef) === false) {
 			return false;
 		}
@@ -248,13 +248,14 @@ final class MagicColumnDefaults {
 	/**
 	 * Set or drop one column's default.
 	 *
-	 * @param TableStructureSync $sync       The table sync.
-	 * @param string             $columnName The physical column name.
-	 * @param mixed              $wanted     The schema's default, scalar or null.
+	 * @param TableStructureSync $sync   The table sync.
+	 * @param array              $column Pair of column name and schema definition; its default is set, or dropped when null.
 	 *
 	 * @return bool Whether the statement succeeded.
 	 */
-	private function change(TableStructureSync $sync, string $columnName, mixed $wanted): bool {
+	private function change(TableStructureSync $sync, array $column): bool {
+		[$columnName, $columnDef] = $column;
+		$wanted = ($columnDef['default'] ?? null);
 		$action = 'DROP DEFAULT';
 		if ($wanted !== null) {
 			$action = 'SET DEFAULT ' . (new MagicColumnAdder(db: $this->db, logger: $this->logger))->defaultLiteral(default: $wanted);

@@ -97,7 +97,7 @@ class ConsumerMapperTest extends TestCase {
 		);
 
 		$this->assertSame(11, $consumer->getId());
-		$this->assertNotNull($consumer->getUuid());
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', (string) $consumer->getUuid(), 'a new consumer gets a version 4 UUID as text');
 		$this->assertSame(['apiKey' => 'k-1', 'header' => 'X-Key'], $consumer->getAuthorizationConfiguration());
 		$this->assertCount(1, $this->jsonParams());
 		$this->assertStringContainsString('"apiKey":"orenc:v1:E(k-1)"', $this->jsonParams()[0]);

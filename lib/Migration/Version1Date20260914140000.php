@@ -37,8 +37,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 
 /**
@@ -57,6 +59,19 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 	 * The notification history table, which gains four nullable columns.
 	 */
 	private const HISTORY_TABLE = 'openregister_notification_history';
+
+	/**
+	 * The notification history columns, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const HISTORY_COLUMNS = [
+		'read_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+		'subject_type' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'subject_id' => [Types::STRING, ['notnull' => false, 'length' => 128]],
+		'snoozed_until' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+		'archived_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+	];
 
 	/**
 	 * Create the table when absent, and widen the notification history.
@@ -143,32 +158,7 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::HISTORY_TABLE);
-		$added = 0;
-
-		if ($table->hasColumn('read_at') === false) {
-			$table->addColumn('read_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-			$added++;
-		}
-
-		if ($table->hasColumn('subject_type') === false) {
-			$table->addColumn('subject_type', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$added++;
-		}
-
-		if ($table->hasColumn('subject_id') === false) {
-			$table->addColumn('subject_id', Types::STRING, ['notnull' => false, 'length' => 128]);
-			$added++;
-		}
-
-		if ($table->hasColumn('snoozed_until') === false) {
-			$table->addColumn('snoozed_until', Types::DATETIME_MUTABLE, ['notnull' => false]);
-			$added++;
-		}
-
-		if ($table->hasColumn('archived_at') === false) {
-			$table->addColumn('archived_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-			$added++;
-		}
+		$added = $this->addMissingHistoryColumns(table: $table);
 
 		if ($added > 0 && $table->hasIndex('or_notif_recipient_subject') === false) {
 			// The bell's own read: this user's notices, narrowed to one axis.
@@ -178,4 +168,23 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 		return $added;
 
 	}//end widenNotificationHistory()
+
+	/**
+	 * Add each history column the table lacks.
+	 *
+	 * @param ITable|Table $table The history table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return integer How many columns were added.
+	 */
+	private function addMissingHistoryColumns($table): int {
+		$added = 0;
+		foreach (self::HISTORY_COLUMNS as $name => [$type, $spec]) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, $type, $spec);
+				$added++;
+			}
+		}
+
+		return $added;
+	}//end addMissingHistoryColumns()
 }//end class

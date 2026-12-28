@@ -34,23 +34,55 @@ use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 final class ArchivalDecisions {
+
+	/**
+	 * Destruction service.
+	 *
+	 * @var DestructionServiceInterface
+	 */
+	public readonly DestructionServiceInterface $destructionService;
+
+	/**
+	 * Legal hold service.
+	 *
+	 * @var LegalHoldServiceInterface
+	 */
+	public readonly LegalHoldServiceInterface $legalHoldService;
+
+	/**
+	 * Assignment, sign-off and the decision history.
+	 *
+	 * @var DestructionReviewServiceInterface
+	 */
+	public readonly DestructionReviewServiceInterface $reviews;
+
+	/**
+	 * Carries an answer out against the record.
+	 *
+	 * @var ReviewOutcomeServiceInterface
+	 */
+	public readonly ReviewOutcomeServiceInterface $outcomes;
+
+	/**
+	 * Recomputes the entries' link conflicts on a read; none when null.
+	 *
+	 * @var DestructionListConflictRefresh|null
+	 */
+	public readonly ?DestructionListConflictRefresh $conflictRefresh;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DestructionServiceInterface       $destructionService Destruction service.
-	 * @param LegalHoldServiceInterface         $legalHoldService   Legal hold service.
-	 * @param DestructionReviewServiceInterface $reviews            Assignment, sign-off and the decision history.
-	 * @param ReviewOutcomeServiceInterface     $outcomes           Carries an answer out against the record.
-	 * @param DestructionListConflictRefresh|null $conflictRefresh  Recomputes the entries' link conflicts on a read; none when null.
+	 * @param ArchivalDestruction $destruction The destruction and legal hold services.
+	 * @param ArchivalReview      $review      The review, its outcomes and the conflict refresh.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function __construct(
-		public readonly DestructionServiceInterface $destructionService,
-		public readonly LegalHoldServiceInterface $legalHoldService,
-		public readonly DestructionReviewServiceInterface $reviews,
-		public readonly ReviewOutcomeServiceInterface $outcomes,
-		public readonly ?DestructionListConflictRefresh $conflictRefresh = null,
-	) {
+	public function __construct(ArchivalDestruction $destruction, ArchivalReview $review) {
+		$this->destructionService = $destruction->destructionService;
+		$this->legalHoldService   = $destruction->legalHoldService;
+		$this->reviews            = $review->outcomes->reviews;
+		$this->outcomes           = $review->outcomes->outcomes;
+		$this->conflictRefresh    = $review->conflictRefresh;
 	}//end __construct()
 }//end class
