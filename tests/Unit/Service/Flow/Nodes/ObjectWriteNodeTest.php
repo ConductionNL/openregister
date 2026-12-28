@@ -735,6 +735,7 @@ class ObjectWriteNodeTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-the-node-writes-one-object-per-item-req-own-002
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-upsert-inserts-when-nothing-matches
 	 */
 	public function testUpsertInsertsWhenNothingMatches(): void {
 		$this->tableOf([]);
@@ -1433,6 +1434,7 @@ class ObjectWriteNodeTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-deletion-is-offered-and-guarded-req-own-012
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-ambiguous-delete-match-fails-rather-than-choosing
 	 */
 	public function testAnAmbiguousDeleteMatchFailsRatherThanChoosing(): void {
 		$this->tableOf(
