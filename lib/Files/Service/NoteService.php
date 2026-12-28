@@ -37,8 +37,6 @@ use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
-use OCP\IUserManager;
-use OCP\IUserSession;
 
 /**
  * NoteService wraps ICommentsManager for OpenRegister object notes.
