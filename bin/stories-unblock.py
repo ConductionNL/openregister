@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Release blocked stories whose blockers have all closed (ConductionNL/.github#1232).
 
-  bin/stories-unblock.py [--dry-run] [--limit 200]
+  bin/stories-unblock.py [--dry-run] [--limit 1000]
 
 REST only, like bin/stories-pick.py. Searches open `story` issues labelled
 `status:blocked` across the organisation and reads each one's native
 blocked_by links (`GET repos/{o}/{r}/issues/{n}/dependencies/blocked_by`):
 
-- every blocker closed as completed: drop `status:blocked`, add `status:ready`,
-  one comment naming the blockers that closed;
+- every blocker closed as completed: add `status:ready`, one comment naming the
+  blockers that closed, then drop `status:blocked`;
 - a blocker still open: nothing changes;
 - no blocked_by links at all: nothing changes, listed as "blocked without a link";
 - a blocker closed as not planned: add `status:needs-ruben` and one comment
@@ -20,9 +20,17 @@ A blocker closed as `duplicate` counts as done: the work it stood for lives on
 in the issue it duplicates, which carries on (or closed) under its own number.
 
 A story released once is no longer `status:blocked`, so a second run finds
-nothing to do. `--dry-run` prints the decisions and writes nothing. The last
-line is the count for the coordinator round's report:
+nothing to do. `status:blocked` goes last, after the comment: when the comment
+fails the story stays blocked and the next run releases it again. Before it
+writes a comment the step reads the story's comments and skips its own text
+when it is already there, so a story never gets a second one. A `status:needs-ruben`
+story gets its comment first and the label after it, for the same reason.
+
+`--dry-run` prints the decisions and writes nothing. The last line is the count
+for the coordinator round's report:
 `unblock: released <n>, waiting <n>, without a link <n>, not planned <n>, held <n>, unreadable <n>, failed <n>`.
+When a search page fails, the stories read before it are still handled, the
+count line ends with `, search failed`, and the step exits 1.
 """
 import argparse
 import json
@@ -96,16 +104,20 @@ def comment(action, refs):
 
 
 def blocked_stories(limit):
+    """The blocked stories, and the error of a search page that failed (None when every page answered)."""
     items, page = [], 1
     while len(items) < limit:
-        res = gh("-X", "GET", "search/issues", "-f", f"q={QUERY}", "-f", "per_page=100", "-f", f"page={page}")
+        try:
+            res = gh("-X", "GET", "search/issues", "-f", f"q={QUERY}", "-f", "per_page=100", "-f", f"page={page}")
+        except RuntimeError as e:
+            return items[:limit], f"page {page}: {str(e)[:120]}"
         batch = res.get("items", [])
         items += batch
         if len(batch) < 100:
             break
         page += 1
         time.sleep(2.5)  # search allows 30 calls a minute
-    return items[:limit]
+    return items[:limit], None
 
 
 def blockers_of(story):
@@ -121,17 +133,45 @@ def blockers_of(story):
         page += 1
 
 
+# The fixed start of each comment this step writes; how it recognises its own comment on a later run.
+COMMENT_START = {
+    "release": "Every story this one waited on is closed (",
+    "needs-ruben": "QUESTION: this story is blocked by ",
+}
+
+
+def has_comment(owner_repo, n, action):
+    """Whether the story already carries this step's comment for the action."""
+    page = 1
+    while True:
+        batch = gh(f"repos/{owner_repo}/issues/{n}/comments?per_page=100&page={page}")
+        if not isinstance(batch, list):
+            return False
+        if any(str(c.get("body", "")).startswith(COMMENT_START[action]) for c in batch):
+            return True
+        if len(batch) < 100:
+            return False
+        page += 1
+
+
+def write_comment(owner_repo, n, action, refs):
+    """Post the action's comment unless an earlier run already did."""
+    if has_comment(owner_repo, n, action) is False:
+        gh("-X", "POST", f"repos/{owner_repo}/issues/{n}/comments", data={"body": comment(action, refs)})
+
+
 def apply(story, action, refs):
     owner_repo, n = ref(story).split("#")
     if action == "release":
-        # ready first, so a write that fails halfway never leaves a story with neither label
+        # ready first, so a write that fails halfway never leaves a story with neither label;
+        # blocked last, so a story whose comment failed is found and finished by the next run
         gh("-X", "POST", f"repos/{owner_repo}/issues/{n}/labels", data={"labels": ["status:ready"]})
+        write_comment(owner_repo, n, action, refs)
         gh("-X", "DELETE", f"repos/{owner_repo}/issues/{n}/labels/status:blocked")
     if action == "needs-ruben":
+        # the label holds the story from the next run, so the comment goes first
+        write_comment(owner_repo, n, action, refs)
         gh("-X", "POST", f"repos/{owner_repo}/issues/{n}/labels", data={"labels": ["status:needs-ruben"]})
-    body = comment(action, refs)
-    if body:
-        gh("-X", "POST", f"repos/{owner_repo}/issues/{n}/comments", data={"body": body})
 
 
 def main(argv=None):
@@ -141,7 +181,10 @@ def main(argv=None):
     a = p.parse_args(argv)
 
     counts = {"release": 0, "wait": 0, "nolink": 0, "needs-ruben": 0, "held": 0, "unreadable": 0, "failed": 0}
-    for story in blocked_stories(a.limit):
+    stories, search_error = blocked_stories(a.limit)
+    if search_error is not None:
+        print(f"search\tfailed\t{search_error}")
+    for story in stories:
         labels = [l["name"] for l in story.get("labels", [])]
         try:
             # a held story needs no blocker read
@@ -165,8 +208,9 @@ def main(argv=None):
         f"unblock{' (dry run)' if a.dry_run else ''}: released {counts['release']}, waiting {counts['wait']}, "
         f"without a link {counts['nolink']}, not planned {counts['needs-ruben']}, held {counts['held']}, "
         f"unreadable {counts['unreadable']}, failed {counts['failed']}"
+        f"{', search failed' if search_error is not None else ''}"
     )
-    return 0
+    return 1 if search_error is not None else 0
 
 
 if __name__ == "__main__":
