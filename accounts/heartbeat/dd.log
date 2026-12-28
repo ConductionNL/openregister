@@ -2014,4 +2014,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T11:49:04Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:51:57Z dd-1 end ConductionNL/openregister#16984 GenericStoreService under the class-complexity limit, PR #20456; ErrorMessageTranslationMiddleware in progress on its branch; reviewed openregister#20403 (APPROVE)
 - 2026-12-28T11:51:57Z dd-1 run-end 47m reason:other: run time used, one slice up for review and one in progress stories:ConductionNL/openregister#16984
+2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
