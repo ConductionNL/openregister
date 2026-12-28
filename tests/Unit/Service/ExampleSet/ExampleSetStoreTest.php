@@ -4,7 +4,7 @@
  * The store hands the set's planned accounts to OpenRegister's validator.
  *
  * The installer tests run over an in-memory store, so this is the test that
- * the real store passes the planned account ids on to ValidateObject.
+ * the real store passes the planned account ids on to ValidateObject through PlannedAccountsValidationInterface.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -96,7 +98,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class  => $objects,
-			ValidateObject::class => $validator,
+			PlannedAccountsValidationInterface::class => new ObjectWriteValidation(validator: $validator),
 		});
 
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
@@ -404,7 +406,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $objects,
-			ValidateObject::class => $validator,
+			PlannedAccountsValidationInterface::class => new ObjectWriteValidation(validator: $validator),
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$data  = ['title' => 'Verlichting', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']];

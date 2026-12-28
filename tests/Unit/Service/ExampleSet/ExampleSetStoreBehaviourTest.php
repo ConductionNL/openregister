@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -200,7 +202,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$validator->method('validateWithPlannedAccounts')->willReturn($result);
 		$validator->expects($this->once())->method('generateErrorMessage')->with($result)->willReturn('title is required');
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [PlannedAccountsValidationInterface::class => new ObjectWriteValidation(validator: $validator)])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['title is required'], $refusals);
@@ -211,7 +213,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$validator = $this->createMock(ValidateObject::class);
 		$validator->method('validateWithPlannedAccounts')->willThrowException(new RuntimeException('schema is broken'));
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [PlannedAccountsValidationInterface::class => new ObjectWriteValidation(validator: $validator)])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['the validator could not run: schema is broken'], $refusals);
@@ -483,7 +485,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('getSchema')->willReturn(7);
 		$validator = $this->createMock(ValidateObject::class);
 		$validator->expects($this->once())->method('validateWithPlannedAccounts')->with(['title' => 'T'])->willReturn(new ValidationResult(null));
-		$store = $this->store(services: [ValidateObject::class => $validator]);
+		$store = $this->store(services: [PlannedAccountsValidationInterface::class => new ObjectWriteValidation(validator: $validator)]);
 		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
 
 		$this->assertSame([], $store->refusalsFor(table: $table, check: new ObjectCheck(object: ['title' => 'T'])));
