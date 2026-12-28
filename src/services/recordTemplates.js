@@ -55,12 +55,42 @@ export function valueType(value) {
  * Whether a value still fits a property's declared type. A property without a
  * type takes anything; null fits any property; an integer fits a number; a
  * file property takes what the file input stores (an id, an object or a list).
+ * A value that is not one of the property's `enum` values, or not equal to its
+ * `const`, no longer fits either.
  *
  * @param {*} value The template value.
  * @param {object} property The schema property.
  * @return {boolean}
  */
 export function fitsProperty(value, property) {
+	return fitsType(value, property) && isAllowedValue(value, property)
+}
+
+/**
+ * Whether a value is one the property allows: listed in its `enum` or equal to
+ * its `const`. A property with neither, and null, allow anything.
+ *
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+export function isAllowedValue(value, property) {
+	if (value === null) return true
+	const same = (allowed) => JSON.stringify(allowed) === JSON.stringify(value)
+	if (Array.isArray(property?.enum) && !property.enum.some(same)) return false
+	if (property && Object.hasOwn(property, 'const') && !same(property.const))
+		return false
+	return true
+}
+
+/**
+ * Whether a value still has a type its property declares.
+ *
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function fitsType(value, property) {
 	const declared = property?.type
 	if (!declared || value === null) return true
 	const types = Array.isArray(declared) ? declared : [declared]
@@ -76,7 +106,8 @@ export function fitsProperty(value, property) {
 
 /**
  * A template's values as they apply to a schema today: values whose property
- * no longer exists, or whose type no longer matches, are dropped and named.
+ * no longer exists, whose type no longer matches or that is no longer one of
+ * its allowed values are dropped and named.
  * The record is still saved through the normal save, so validation and RBAC
  * apply to what is kept.
  *
@@ -100,16 +131,18 @@ export function applyTemplate(template, schema) {
 
 /**
  * Why a template value no longer applies to a schema: its property is gone
- * (`missing`) or no longer takes its type (`type`). Empty when it applies.
+ * (`missing`), no longer takes its type (`type`) or is no longer one of its
+ * allowed values (`enum`). Empty when it applies.
  *
  * @param {Array} entry The template's `[field, value]`.
  * @param {object} properties The schema's properties.
- * @return {''|'missing'|'type'} The reason, or ''.
+ * @return {''|'missing'|'type'|'enum'} The reason, or ''.
  */
 function dropReason(entry, properties) {
 	const [field, value] = entry
 	if (!Object.hasOwn(properties, field)) return 'missing'
-	return fitsProperty(value, properties[field]) ? '' : 'type'
+	if (!fitsType(value, properties[field])) return 'type'
+	return isAllowedValue(value, properties[field]) ? '' : 'enum'
 }
 
 /** Property formats whose value belongs to one record: its identity and its dates. */
