@@ -1376,3 +1376,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T06:16:45Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:23:54Z rc-4 reviews after the last line: dossiq#10808 approve (dossiq#10809 was taken by another worker)
 - 2026-12-28T06:23:54Z rc-4 run-end 36m reason:other: review queue empty from 06:22Z, every other open story I checked was held by a sibling or needs a visual check; stories:ConductionNL/portaliq#5730,ConductionNL/portaliq#5084,ConductionNL/opencatalogi#3895
+- 2026-12-28T06:28:54Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
