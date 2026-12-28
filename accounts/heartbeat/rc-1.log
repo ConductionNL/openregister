@@ -258,3 +258,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:51:33Z rc-1 end ConductionNL/openregister#18775 branch feature/18775/component-edges-after-merges at fb422e4f, 18 edges down to 3, no PR yet; reviewed 8 PRs (openregister#19696, humaniq#1918, shillinq#4782, learniq#3847, learniq#3848, pipelinq#6330, pipelinq#6272, pipelinq#6294), all approved
 - 2026-12-28T02:51:33Z rc-1 run-end 31m reason:other: review queue empty and the remaining coverage, burndown and continue stories were done or waiting on other PRs; the 18775 remainder needs Kernel contracts and PHPUnit stories:ConductionNL/openregister#18775
+2026-12-28T09:28:11Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:53:50Z rc-1 end ConductionNL/larpinq#1618 PR 1619 up (PHPUnit 13 doubles); reviews approved: thematiq#3715, learniq#3908,3910,3911,3914,3915, launchpad#5041,5042, filinq#3371
+- 2026-12-28T09:53:50Z rc-1 run-end 40m reason:other: review queue drained by other workers, one story slice done stories:ConductionNL/larpinq#1618
+- 2026-12-28T10:01:57Z rc-1 end ConductionNL/launchpad#4755 promo approved; larpinq#1618 claim released (second criterion waits on #1513)
+- 2026-12-28T10:01:57Z rc-1 run-end 33m reason:other: review queue empty after my reviews, every other free story or slice already held or covered by open PRs (the earlier run-end line above was written early) stories:ConductionNL/larpinq#1618,ConductionNL/keepiq#2771
