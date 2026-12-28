@@ -18,19 +18,19 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionException
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
- * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DbalObjectSourceProviderBreakerTest extends TestCase {
 
 	/**
