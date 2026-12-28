@@ -287,3 +287,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T02:22:26Z cb-6 run-end 25m reason:other: reviewed and approved launchpad#4755 promotion; larpinq#1474 left (checks queued); no buildable slice found stories:ConductionNL/launchpad#4758,ConductionNL/dossiq#10354
 2026-12-28T07:12:17Z cb-6 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:15:55Z cb-6 end ConductionNL/pipelinq#6320 slice PR #6373 opened
+- 2026-12-28T07:15:55Z cb-6 run-end 20m reason:other: priority PRs claimed by siblings, one slice PR opened, context stopped early stories:ConductionNL/pipelinq#6320
