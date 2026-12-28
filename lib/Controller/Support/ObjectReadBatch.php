@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -150,7 +151,8 @@ final class ObjectReadBatch {
 		}
 
 		$controller = $this->controllers->controllerFor(readRequest: $readRequest);
-		$response   = ($this->rateLimit->refusal() ?? $this->run(controller: $controller, register: $register, schema: $schema));
+		$table      = new RegisterSchemaRef(register: $register, schema: $schema);
+		$response   = ($this->rateLimit->refusal() ?? $this->run(controller: $controller, table: $table));
 
 		return $this->results->fromResponse(response: $this->shaped(controller: $controller, response: $response), uri: $readRequest->getRequestUri());
 	}//end answer()
@@ -158,17 +160,16 @@ final class ObjectReadBatch {
 	/**
 	 * The read's response, or what OpenRegister's middlewares make of its exception.
 	 *
-	 * @param Controller $controller The read's controller.
-	 * @param string     $register   The register the read names.
-	 * @param string     $schema     The schema the read names.
+	 * @param Controller        $controller The read's controller.
+	 * @param RegisterSchemaRef $table      The register and the schema the read names.
 	 *
 	 * @return Response The response.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
-	private function run(Controller $controller, string $register, string $schema): Response {
+	private function run(Controller $controller, RegisterSchemaRef $table): Response {
 		try {
-			return $this->controllers->index(controller: $controller, register: $register, schema: $schema);
+			return $this->controllers->index(controller: $controller, register: (string)$table->register, schema: (string)$table->schema);
 		} catch (Exception $e) {
 			return $this->mapException(controller: $controller, exception: $e);
 		} catch (Throwable $e) {
