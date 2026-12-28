@@ -25,9 +25,12 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\NullLogger;
 
 /**
  * Builds the DeletedFilter of the deleted-objects list, or the refusal.
@@ -38,12 +41,14 @@ final class DeletedListFilter {
 	 *
 	 * @param DeletedControllerServices $services The deleted controller services (register and schema mappers).
 	 * @param IRequest $request The current request.
+	 * @param DateTimeNormalizerInterface $dates Reads the `deletedSince` moment.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DeletedControllerServices $services,
 		private readonly IRequest $request,
+		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -106,7 +111,7 @@ final class DeletedListFilter {
 			return false;
 		}
 
-		return self::strictMoment(raw: $raw);
+		return $this->strictMoment(raw: $raw);
 	}//end deletedSince()
 
 	/**
@@ -135,21 +140,28 @@ final class DeletedListFilter {
 
 	/**
 	 * The moment an ISO 8601 string names, or false when it does not parse or
-	 * parses only with a warning (an overflowing day or hour).
+	 * names a day or time that does not exist (an overflowing day or hour).
 	 *
-	 * @param string $raw The date-time.
+	 * PHP rolls an overflowing field over into the next one, so a moment whose
+	 * date, hour and minute do not read back as the string named them is refused.
+	 *
+	 * @param string $raw The date-time, already of the ISO 8601 shape.
 	 *
 	 * @return DateTimeImmutable|false The moment, or false.
 	 */
-	private static function strictMoment(string $raw): DateTimeImmutable|false {
-		try {
-			$moment = new DateTimeImmutable($raw);
-		} catch (\Exception $e) {
+	private function strictMoment(string $raw): DateTimeImmutable|false {
+		$moment = $this->dates->normalize(value: $raw);
+		if ($moment === null) {
 			return false;
 		}
 
-		$errors = DateTimeImmutable::getLastErrors();
-		if ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) {
+		$named  = substr($raw, 0, 16);
+		$format = 'Y-m-d\\TH:i';
+		if (strlen($named) === 10) {
+			$format = 'Y-m-d';
+		}
+
+		if ($moment->format($format) !== $named) {
 			return false;
 		}
 

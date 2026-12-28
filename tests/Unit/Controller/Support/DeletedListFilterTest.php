@@ -222,7 +222,7 @@ class DeletedListFilterTest extends TestCase {
 	 */
 	public function testABadDeletedSinceIs400(): void {
 		$this->registers->expects($this->never())->method('find');
-		foreach (['yesterday', '05-10-2026', '2026-13-45', '2026-02-30T00:00:00Z', '2026-10-05 12:00', ['2026-10-05']] as $bad) {
+		foreach (['yesterday', '05-10-2026', '2026-13-45', '2026-02-30T00:00:00Z', '2026-10-05T25:00Z', '2026-10-05T12:59:60Z', '2026-10-05 12:00', ['2026-10-05']] as $bad) {
 			$response = $this->filter(['deletedSince' => $bad, 'register' => 'r'])->deletedFilter(scoped: true);
 			$this->assertInstanceOf(JSONResponse::class, $response, 'deletedSince ' . json_encode($bad));
 			$this->assertSame(400, $response->getStatus());
