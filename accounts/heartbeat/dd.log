@@ -2194,3 +2194,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T17:03:45Z dd-3 end ConductionNL/openregister#19121 ObjectService renders through render(), renderEntity deprecated; PR #20778 (Refs)
 2026-12-28T17:03:45Z dd-3 end ConductionNL/openregister#19122 four wrappers deprecated, full list on the story; PR #20779 (Refs)
 - 2026-12-28T17:03:45Z dd-3 run-end 36m reason:other: review queue empty, ready stories in reachable repos held by siblings or blocked; reviewed 20739 20747 20761 19268 20584 20777 stories:ConductionNL/.github#1309,ConductionNL/.github#1310,ConductionNL/openregister#19121,ConductionNL/openregister#19122
+2026-12-28T17:02:56Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
