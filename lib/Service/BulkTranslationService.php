@@ -176,13 +176,12 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	private function translateProperties(ObjectTranslationRequest $request, array $plan): array {
 		$result = ['translated' => [], 'skipped' => []];
 		foreach ($plan as $property => $encrypted) {
-			$property = (string) $property;
 			if ($encrypted === true) {
 				$result['skipped'][$property] = 'encrypted-at-rest';
 				continue;
 			}
 
-			$value = $this->translateProperty(request: $request, property: $property);
+			$value = $this->translateProperty(request: $request, property: (string) $property);
 			if ($value['translated'] === true) {
 				$result['translated'][$property] = $value['text'];
 				if (($value['draft'] ?? '') !== '') {
