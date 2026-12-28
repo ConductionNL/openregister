@@ -1298,3 +1298,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:44:40Z rc-7 end ConductionNL/thematiq#3742 zuidwaard create button onto the shared quick-add tokens, PR thematiq#4001; reviews approved openregister#20250 #20251 #20252 #20253 and stackiq#3470; opened thematiq#4003 (main reds), allowlist half on its branch
 - 2026-12-28T09:44:40Z rc-7 run-end 40m reason:other: run time used, thematiq#4003 continues next run stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4003
+2026-12-28T09:55:46Z rc-5 start
+- pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+2026-12-28T09:56:00Z rc-2 end ConductionNL/integriq#5633 PR #5647 accepted cb-6's fix; spec-coverage and maintainability gates fixed (ca82e68f); sig-floor component_independence still red
