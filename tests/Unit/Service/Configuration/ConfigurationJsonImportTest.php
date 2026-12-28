@@ -40,28 +40,26 @@ final class ConfigurationJsonImportTest extends TestCase {
 
 		self::assertSame(['components' => []], $import->data);
 		self::assertNull($import->configuration);
-		self::assertNull($import->owner);
-		self::assertNull($import->appId);
-		self::assertNull($import->version);
-		self::assertFalse($import->force);
+		self::assertNull($import->owner());
+		self::assertNull($import->appId());
+		self::assertNull($import->version());
+		self::assertFalse($import->force());
 	}//end testOnlyTheDataIsRequiredAndTheRestDefaultsAsImportFromJsonDoes()
 
 	/**
-	 * Every value given is kept as given.
+	 * Each wither sets its own value on a copy and leaves the original as it was.
 	 *
 	 * @return void
 	 */
-	public function testEveryValueGivenIsKept(): void {
+	public function testEachWitherSetsItsValueOnACopy(): void {
 		$configuration = new Configuration();
-		$import        = new ConfigurationJsonImport(
-			data: ['x' => 1], configuration: $configuration, owner: 'owner', appId: 'app', version: '1.2.3', force: true
-		);
+		$base          = new ConfigurationJsonImport(data: ['x' => 1], configuration: $configuration);
+		$import        = $base->ownedBy(owner: 'owner')->forApp(appId: 'app')->atVersion(version: '1.2.3')->forced(force: true);
 
+		self::assertNotSame($base, $import);
 		self::assertSame(['x' => 1], $import->data);
 		self::assertSame($configuration, $import->configuration);
-		self::assertSame('owner', $import->owner);
-		self::assertSame('app', $import->appId);
-		self::assertSame('1.2.3', $import->version);
-		self::assertTrue($import->force);
-	}//end testEveryValueGivenIsKept()
+		self::assertSame(['owner', 'app', '1.2.3', true], [$import->owner(), $import->appId(), $import->version(), $import->force()]);
+		self::assertSame([null, null, null, false], [$base->owner(), $base->appId(), $base->version(), $base->force()]);
+	}//end testEachWitherSetsItsValueOnACopy()
 }//end class

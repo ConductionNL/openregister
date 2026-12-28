@@ -258,9 +258,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 		$this->importHandler->expects($this->once())->method('importFromJson')
 			->with($data, $configuration, 'me', 'app', '1.0.0', true)->willReturn(['schemas' => ['s']]);
 
-		$import = new ConfigurationJsonImport(
-			data: $data, configuration: $configuration, owner: 'me', appId: 'app', version: '1.0.0', force: true
-		);
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
+			->ownedBy(owner: 'me')->forApp(appId: 'app')->atVersion(version: '1.0.0')->forced(force: true);
 
 		self::assertSame(['schemas' => ['s']], $this->service()->importConfiguration(import: $import));
 	}//end testTheTypedImportPassesEveryFieldToTheImportHandler()
@@ -286,7 +285,7 @@ class ConfigurationServiceDelegationTest extends TestCase {
 		$service = $this->service();
 		$wrapped = $service->importFromJson(data: $data, configuration: $configuration, owner: 'o', appId: 'a', version: '2.0.0');
 		$typed   = $service->importConfiguration(
-			import: new ConfigurationJsonImport(data: $data, configuration: $configuration, owner: 'o', appId: 'a', version: '2.0.0')
+			import: (new ConfigurationJsonImport(data: $data, configuration: $configuration))->ownedBy(owner: 'o')->forApp(appId: 'a')->atVersion(version: '2.0.0')
 		);
 
 		self::assertSame($typed, $wrapped);

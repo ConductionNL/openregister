@@ -419,12 +419,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		?string $version = null,
 		bool $force = false,
 	): array {
-		return $this->importConfiguration(
-			import: new ConfigurationJsonImport(
-				data: $data, configuration: $configuration, owner: $owner,
-				appId: $appId, version: $version, force: $force
-			)
-		);
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))->ownedBy(owner: $owner)->forApp(appId: $appId);
+		return $this->importConfiguration(import: $import->atVersion(version: $version)->forced(force: $force));
 	}//end importFromJson()
 
 	/**
@@ -442,8 +438,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	public function importConfiguration(ConfigurationJsonImport $import): array {
 		$this->enableOpenConnectorFor(data: $import->data);
 		return $this->getImportHandler()->importFromJson(
-			data: $import->data, configuration: $import->configuration, owner: $import->owner,
-			appId: $import->appId, version: $import->version, force: $import->force
+			data: $import->data, configuration: $import->configuration, owner: $import->owner(),
+			appId: $import->appId(), version: $import->version(), force: $import->force()
 		);
 	}//end importConfiguration()
 
