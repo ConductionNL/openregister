@@ -128,7 +128,7 @@ class ExternalLinkResolver implements ExternalLinkResolverInterface {
 	private function resolveOne(array $declaration, array $object): array|null {
 		$title = trim((string)($declaration['title'] ?? ''));
 		$template = trim((string)($declaration['url'] ?? ''));
-		if ($this->isRenderable(title: $title, template: $template, declaration: $declaration, object: $object) === false) {
+		if ($this->isRenderable(declaration: $declaration, object: $object) === false) {
 			return null;
 		}
 
@@ -144,15 +144,13 @@ class ExternalLinkResolver implements ExternalLinkResolverInterface {
 	/**
 	 * Whether a declaration has a title and a url template and its condition holds for the object.
 	 *
-	 * @param string               $title       The declaration's trimmed title.
-	 * @param string               $template    The declaration's trimmed url template.
 	 * @param array<string, mixed> $declaration The declaration.
 	 * @param array<string, mixed> $object      The object.
 	 *
 	 * @return bool
 	 */
-	private function isRenderable(string $title, string $template, array $declaration, array $object): bool {
-		if ($title === '' || $template === '') {
+	private function isRenderable(array $declaration, array $object): bool {
+		if (trim((string)($declaration['title'] ?? '')) === '' || trim((string)($declaration['url'] ?? '')) === '') {
 			return false;
 		}
 
