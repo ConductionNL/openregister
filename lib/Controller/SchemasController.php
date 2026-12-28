@@ -337,24 +337,46 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->schemaMapper = $services->mappers->schemaMapper;
-		$this->registerMapper = $services->mappers->registerMapper;
-		$this->objectEntityMapper = $services->mappers->objectEntityMapper;
-		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
-		$this->schemaCacheService = $services->schemas->schemaCacheService;
-		$this->facetResults = $services->schemas->facetResults;
-		$this->logger = $services->platform->logger;
-		$this->container = $services->platform->container;
-		$this->schemaVersioning = $services->schemas->versioning;
-		$this->schemaImportService = $services->semantics->schemaImportService;
-		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
-		$this->semanticRoles = $services->semantics->semanticRoles;
+		$this->assignMappers(services: $services);
+		$this->assignSchemaServices(services: $services);
 		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(
 			registerMapper: $this->registerMapper,
 			schemaMapper: $this->schemaMapper
 		);
 		$this->filterOperandGuard = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
 	}//end __construct()
+
+	/**
+	 * Take the four mappers from the services bundle.
+	 *
+	 * @param SchemasControllerServices $services The schemas controller services.
+	 *
+	 * @return void
+	 */
+	private function assignMappers(SchemasControllerServices $services): void {
+		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->registerMapper = $services->mappers->registerMapper;
+		$this->objectEntityMapper = $services->mappers->objectEntityMapper;
+		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
+	}//end assignMappers()
+
+	/**
+	 * Take the schema, semantics and platform services from the services bundle.
+	 *
+	 * @param SchemasControllerServices $services The schemas controller services.
+	 *
+	 * @return void
+	 */
+	private function assignSchemaServices(SchemasControllerServices $services): void {
+		$this->schemaCacheService = $services->schemas->schemaCacheService;
+		$this->facetResults = $services->schemas->facetResults;
+		$this->schemaVersioning = $services->schemas->versioning;
+		$this->logger = $services->platform->logger;
+		$this->container = $services->platform->container;
+		$this->schemaImportService = $services->semantics->schemaImportService;
+		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
+		$this->semanticRoles = $services->semantics->semanticRoles;
+	}//end assignSchemaServices()
 
 	/**
 	 * Retrieves a list of all schemas

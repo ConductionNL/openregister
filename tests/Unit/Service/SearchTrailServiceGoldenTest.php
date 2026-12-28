@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
 use OCA\OpenRegister\Service\SearchMeasurement;
@@ -57,8 +58,7 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	private function service(?int $retentionDays = null, ?bool $selfClearing = null): SearchTrailService {
 		return new SearchTrailService(
 			$this->trailMapper,
-			$this->registerMapper,
-			$this->schemaMapper,
+			$this->catalog(),
 			$retentionDays,
 			$selfClearing
 		);
@@ -674,5 +674,17 @@ class SearchTrailServiceGoldenTest extends TestCase {
 			[['browser' => 'unknown', 'count' => 0, 'percentage' => 0]],
 			$this->service()->getUserAgentStatistics()['browser_distribution']
 		);
+	}
+
+	/**
+	 * The catalog handing out this test's register and schema mappers.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registerMapper);
+		$catalog->method('schemas')->willReturn($this->schemaMapper);
+		return $catalog;
 	}
 }

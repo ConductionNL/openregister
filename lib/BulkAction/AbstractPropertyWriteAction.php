@@ -116,22 +116,33 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are its only constructor.
 	 */
 	private function write(BulkStep $step, array $patch): BulkActionResult {
-		$object = $step->object;
 		try {
-			$this->objectService->patchObject(
-				patch: new ObjectPatch(
-					objectId: (string)$object->getUuid(),
-					data: $patch,
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $step->actor
-				)
-			);
+			$this->objectService->patchObject(patch: self::stepPatch(step: $step, patch: $patch));
 		} catch (\Throwable $exception) {
-			return $this->writeFailed(object: $object, exception: $exception);
+			return $this->writeFailed(object: $step->object, exception: $exception);
 		}
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * The patch of one step's object, made as the job's actor.
+	 *
+	 * @param BulkStep             $step  The step: the object and the actor.
+	 * @param array<string, mixed> $patch The property values to write.
+	 *
+	 * @return ObjectPatch The patch.
+	 */
+	private static function stepPatch(BulkStep $step, array $patch): ObjectPatch {
+		$object = $step->object;
+
+		return new ObjectPatch(
+			objectId: (string)$object->getUuid(),
+			data: $patch,
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			currentUser: $step->actor
+		);
+	}//end stepPatch()
 
 	/**
 	 * Log a failed write and turn it into a failed outcome.

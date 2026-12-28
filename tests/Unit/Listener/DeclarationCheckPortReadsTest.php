@@ -60,6 +60,13 @@ final class DeclarationCheckPortReadsTest extends TestCase {
 			public array $checks = [];
 
 			/**
+			 * The advisory rules contributed, by slot.
+			 *
+			 * @var array<int, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule>
+			 */
+			public array $contributed = [];
+
+			/**
 			 * How often each read was asked.
 			 *
 			 * @var array{stored: int, warns: int}
@@ -86,6 +93,10 @@ final class DeclarationCheckPortReadsTest extends TestCase {
 			 */
 			public function addAt(int $position, Closure $check): void {
 				$this->checks[$position] = $check;
+			}
+
+			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+				$this->contributed[$position] = $rule;
 			}
 
 			/**
@@ -140,7 +151,8 @@ final class DeclarationCheckPortReadsTest extends TestCase {
 
 		$this->assertContains(SchemaDeclarationOrder::LIFECYCLE, array_keys($port->checks));
 		$this->assertContains(SchemaDeclarationOrder::DECLARED_ACTIONS, array_keys($port->checks));
-		$this->assertContains(SchemaDeclarationOrder::PARTY, array_keys($port->checks));
+		$this->assertSame(['x-openregister-party'], array_map(static fn ($rule): string => $rule->key, array_values($port->contributed)));
+		$this->assertSame([SchemaDeclarationOrder::PARTY], array_keys($port->contributed));
 	}//end testTheCoreListenerFillsItsSlotsOnABarePort()
 
 	/**

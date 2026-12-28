@@ -43,6 +43,22 @@ namespace OCA\OpenRegister\Service\Schemas;
 class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 	/**
+	 * Reads the declared and legacy constraints off a schema configuration.
+	 *
+	 * @var UniqueConstraintDeclarations
+	 */
+	private readonly UniqueConstraintDeclarations $declarations;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param UniqueConstraintDeclarations|null $declarations Reads the declared and legacy constraints.
+	 */
+	public function __construct(?UniqueConstraintDeclarations $declarations=null) {
+		$this->declarations = ($declarations ?? new UniqueConstraintDeclarations());
+	}//end __construct()
+
+	/**
 	 * The schema configuration key holding the named constraints.
 	 *
 	 * @var string
@@ -71,6 +87,17 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	public const KEY_SEPARATOR = ':';
 
 	/**
+	 * The refusal of an identity whose action is not `refuse`: the constraint's name, then its action.
+	 */
+	private const IDENTITY_ON_REPORT = 'The constraint "%s" cannot be the identity: its action is "%s", '
+		.'and only a "refuse" constraint keeps a key unique.';
+
+	/**
+	 * The refusal of a second identity: the constraint's name, then the identity accepted before it.
+	 */
+	private const IDENTITY_DECLARED_TWICE = 'The constraint "%s" cannot be the identity: "%s" already is, and a schema has at most one.';
+
+	/**
 	 * The constraints a schema configuration declares.
 	 *
 	 * Each is `{name, properties, action}`. A constraint naming no property,
@@ -97,10 +124,10 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 		$legacy = [];
 		if ($includeLegacy === true) {
-			$legacy = $this->legacyConstraints(value: ($configuration[self::LEGACY_CONFIG_KEY] ?? null));
+			$legacy = $this->declarations->legacy(value: ($configuration[self::LEGACY_CONFIG_KEY] ?? null));
 		}
 
-		return array_merge($legacy, $this->declaredConstraints(declared: ($configuration[self::CONFIG_KEY] ?? null)));
+		return array_merge($legacy, $this->declarations->declared(declared: ($configuration[self::CONFIG_KEY] ?? null)));
 	}//end constraints()
 
 	/**
@@ -175,7 +202,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 * @return array{name:string,properties:array<int,string>,action:string}|null
 	 */
 	private function identityCandidate(int|string $key, mixed $entry): ?array {
-		$constraint = $this->declaredConstraint(key: $key, entry: $entry);
+		$constraint = $this->declarations->one(key: $key, entry: $entry);
 		if ($constraint === null || $this->declaresIdentity(entry: $entry) === false) {
 			return null;
 		}
@@ -245,22 +272,14 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 		if ($constraint['action'] !== self::ACTION_REFUSE) {
 			return [
 				'code' => 'identity-on-report',
-				'message' => sprintf(
-					'The constraint "%s" cannot be the identity: its action is "%s", and only a "refuse" constraint keeps a key unique.',
-					$constraint['name'],
-					$constraint['action']
-				),
+				'message' => sprintf(self::IDENTITY_ON_REPORT, $constraint['name'], $constraint['action']),
 			];
 		}
 
 		if ($identity !== null) {
 			return [
 				'code' => 'identity-declared-twice',
-				'message' => sprintf(
-					'The constraint "%s" cannot be the identity: "%s" already is, and a schema has at most one.',
-					$constraint['name'],
-					$identity
-				),
+				'message' => sprintf(self::IDENTITY_DECLARED_TWICE, $constraint['name'], $identity),
 			];
 		}
 
@@ -306,120 +325,6 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 		return implode(self::KEY_SEPARATOR, $parts);
 	}//end keyOf()
-
-	/**
-	 * The declared constraints that are well formed, in declaration order.
-	 *
-	 * @param mixed $declared The value of the `uniqueConstraints` key.
-	 *
-	 * @return array<int,array{name:string,properties:array<int,string>,action:string}> The constraints.
-	 */
-	private function declaredConstraints(mixed $declared): array {
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		$constraints = [];
-		foreach ($declared as $key => $entry) {
-			$constraint = $this->declaredConstraint(key: $key, entry: $entry);
-			if ($constraint !== null) {
-				$constraints[] = $constraint;
-			}
-		}
-
-		return $constraints;
-	}//end declaredConstraints()
-
-	/**
-	 * The pre-existing `unique` key read as an unnamed refusal: one constraint, or none.
-	 *
-	 * @param mixed $value The value of the legacy `unique` key.
-	 *
-	 * @return array<int,array{name:string,properties:array<int,string>,action:string}> The constraint, or nothing when none is declared.
-	 */
-	private function legacyConstraints(mixed $value): array {
-		$properties = $this->propertyList(value: $value);
-		if ($properties === []) {
-			return [];
-		}
-
-		return [
-			[
-				'name' => implode('+', $properties),
-				'properties' => $properties,
-				'action' => self::ACTION_REFUSE,
-			],
-		];
-	}//end legacyConstraints()
-
-	/**
-	 * One declared constraint entry, normalised, or null when it is malformed.
-	 *
-	 * A constraint naming no property, or an action that is neither refuse nor
-	 * report, is dropped rather than guessed at.
-	 *
-	 * @param int|string $key   The declaration key, used as a name fallback.
-	 * @param mixed      $entry The declared entry.
-	 *
-	 * @return array{name:string,properties:array<int,string>,action:string}|null The constraint, or null when malformed.
-	 */
-	private function declaredConstraint(int|string $key, mixed $entry): ?array {
-		if ($this->isWellFormed(entry: $entry) === false) {
-			return null;
-		}
-
-		return [
-			'name' => $this->constraintName(entry: $entry, key: $key),
-			'properties' => $this->propertyList(value: ($entry['properties'] ?? null)),
-			'action' => $this->actionOf(entry: $entry),
-		];
-	}//end declaredConstraint()
-
-	/**
-	 * Whether a declared entry names at least one property and a known action.
-	 *
-	 * @param mixed $entry The declared entry.
-	 *
-	 * @return bool True when the entry can become a constraint.
-	 */
-	private function isWellFormed(mixed $entry): bool {
-		return is_array($entry) === true
-			&& $this->propertyList(value: ($entry['properties'] ?? null)) !== []
-			&& in_array($this->actionOf(entry: $entry), [self::ACTION_REFUSE, self::ACTION_REPORT], true) === true;
-	}//end isWellFormed()
-
-	/**
-	 * The action an entry declares, lower-cased and trimmed; refuse when it declares none.
-	 *
-	 * @param array<string,mixed> $entry The declared entry.
-	 *
-	 * @return string The action, which may still be an unknown one.
-	 */
-	private function actionOf(array $entry): string {
-		return strtolower(trim((string)($entry['action'] ?? self::ACTION_REFUSE)));
-	}//end actionOf()
-
-	/**
-	 * The name a declared constraint carries: its own, else its key, else the
-	 * property combination.
-	 *
-	 * @param array<string,mixed> $entry The declared entry.
-	 * @param int|string          $key   The declaration key.
-	 *
-	 * @return string The resolved name.
-	 */
-	private function constraintName(array $entry, int|string $key): string {
-		$name = trim((string)($entry['name'] ?? ''));
-		if ($name !== '') {
-			return $name;
-		}
-
-		if (is_string($key) === true) {
-			return $key;
-		}
-
-		return implode('+', $this->propertyList(value: ($entry['properties'] ?? null)));
-	}//end constraintName()
 
 	/**
 	 * The filters that find the objects breaching one constraint.
@@ -509,26 +414,6 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 		return implode(', ', $pairs);
 	}//end pairsOf()
-
-	/**
-	 * Normalise a declared property list.
-	 *
-	 * @param mixed $value A property name, or a list of them.
-	 *
-	 * @return array<int,string> The property names.
-	 */
-	private function propertyList(mixed $value): array {
-		if (is_string($value) === true) {
-			$value = [$value];
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$named = array_filter($value, static fn (mixed $entry): bool => is_string($entry) === true && trim($entry) !== '');
-		return array_values(array_map('trim', $named));
-	}//end propertyList()
 
 	/**
 	 * A value rendered for a message.

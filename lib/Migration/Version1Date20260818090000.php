@@ -80,8 +80,7 @@ class Version1Date20260818090000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_flows');
-		$changed = false;
+		$table = $schema->getTable('openregister_flows');
 
 		if ($table->hasColumn('application_slug') === false) {
 			$table->addColumn(
@@ -93,16 +92,10 @@ class Version1Date20260818090000 extends SimpleMigrationStep {
 					'default' => null,
 				]
 			);
-			$changed = true;
 		}
 
 		if ($table->hasIndex('or_flow_app_slug_idx') === false) {
 			$table->addIndex(['application_slug', 'id'], 'or_flow_app_slug_idx');
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;
