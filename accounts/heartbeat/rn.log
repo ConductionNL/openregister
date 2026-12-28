@@ -903,3 +903,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T09:51:52Z rn-1 end filinq#3361 PR filinq#3373 opened
 2026-12-28T09:54:36Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T09:58:12Z rn-1 end filinq#3367 PR filinq#3375; opencatalogi#4074 gate-66 fix 6b98abd
+2026-12-28T10:01:26Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:14:23Z rn-5 end ConductionNL/thematiq#4002 PR thematiq#4004
+- 2026-12-28T10:14:23Z rn-5 run-end 12m reason:other: PR up for #4002; priority PRs need nothing of mine, review queue held only claimed or own-account PRs stories:ConductionNL/thematiq#4002
