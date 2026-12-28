@@ -68,11 +68,23 @@ final class RegisterSchemaLinks {
 			$component->data['schemas'] = $this->schemaIds(run: $run, schemaSlugs: $component->data['schemas']);
 		}
 
+		$this->inheritType(run: $run, component: $component);
+	}//end prepare()
+
+	/**
+	 * Give a register without its own `type` the configuration's non-empty `x-openregister.type`.
+	 *
+	 * @param ImportRun       $run       The import.
+	 * @param ImportComponent $component The register component.
+	 *
+	 * @return void
+	 */
+	private function inheritType(ImportRun $run, ImportComponent $component): void {
 		$parentType = ($run->data['x-openregister']['type'] ?? null);
 		if (isset($component->data['type']) === false && $parentType !== null && $parentType !== '') {
 			$component->data['type'] = (string)$parentType;
 		}
-	}//end prepare()
+	}//end inheritType()
 
 	/**
 	 * Why a register's schema is missing: rejected by the schema import phase, or never created.
@@ -111,10 +123,8 @@ final class RegisterSchemaLinks {
 			}
 
 			$schemaId = $this->schemasMap[$schemaSlug]->getId();
-			$this->logger->debug(
-				message: "[ImportHandler] Schema '{$schemaSlug}' found in schemasMap",
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId]
-			);
+			$found    = ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId];
+			$this->logger->debug(message: "[ImportHandler] Schema '{$schemaSlug}' found in schemasMap", context: $found);
 			$schemaIds[] = $schemaId;
 		}
 
