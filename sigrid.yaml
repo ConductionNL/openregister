@@ -3002,6 +3002,7 @@ components:
       - ".*/lib/Service/ExampleSet/ExampleSetAdminParts[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetAdminPorts[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetAdminRuntime[.]php"
+      - ".*/lib/Service/ExampleSet/ExampleSetRunQueue[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetAdminService[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetAdminServiceInterface[.]php"
       - ".*/lib/Service/ExampleSet/ExampleSetAppAndHistoryRowKinds[.]php"
