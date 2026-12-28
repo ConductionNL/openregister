@@ -1358,5 +1358,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T05:49:41Z rc-4 pat: as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE
 2026-12-28T05:50:11Z rc-7 end ConductionNL/openregister#18775 a sibling session opened #19918 with the same Kernel contracts (dropped my copy); pushed the ObjectGrantsRolesTest count fix to it and labelled the story in-review; stackiq#3158 reviewer and date columns pushed (head e2366ee, no PR yet); stackiq#3027 slice PR #3446; reviewed buildiq#2774 and versioniq#1318 (approve)
 - 2026-12-28T05:50:11Z rc-7 run-end 41m reason:other: ladder worked to the end of the time budget, review queue left only PRs held by other workers or my own account stories:ConductionNL/openregister#18775,ConductionNL/stackiq#3158,ConductionNL/stackiq#3027
+2026-12-28T06:03:11Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:58:16Z rc-8 end ConductionNL/shillinq#4224 seed and both hour comparisons fixed on PR #4741 (4 defects found on a live stack); both comparisons exit 0 on seeded data; reviews: opencatalogi#4060 humaniq#1957 humaniq#1958 learniq#3888 learniq#3891 learniq#3892 dossiq#10789 pipelinq#6367 approved, planninq#1866 changes
 - 2026-12-28T05:58:16Z rc-8 run-end 41m reason:other: 45-minute budget nearly used stories:ConductionNL/shillinq#4224,ConductionNL/integriq#5178
