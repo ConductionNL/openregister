@@ -4,19 +4,25 @@
 Overwrites accounts/burndown/{apps,history,snapshot}.json in the {"rows": [...]} shape
 described in app-lanes/prompts/burndown-measure.md. REST only (gh api), no GraphQL.
 
-The coverage figures (unit_line_coverage, e2e_scenarios_*) need a coverage run or a
-gate-19 pass over a fresh clone of every app; this script carries the last measured
-values forward for them and says so on stdout, rather than writing a guess.
+With --e2e, the e2e figures are measured: a sparse clone of each app's main
+(openspec/, tests/ and the root files) is scanned by the gate-19 checker from
+ConductionNL/.github (hydra-gates/scripts/lib/check_e2e_coverage.py) in report mode.
+A scenario counts as covered when a running test cites it or it carries a reasoned
+`@e2e exclude`, as the lane prompt asks. An app whose clone or scan fails keeps its
+last value, and the script names it. unit_line_coverage needs a coverage run and is
+still carried forward.
 
-Usage: python3 bin/burndown-measure.py [--dry-run]
+Usage: python3 bin/burndown-measure.py [--dry-run] [--e2e]
 """
 import datetime as dt
 import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ORG = "ConductionNL"
 APPS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq "
@@ -99,6 +105,40 @@ def lane_passes(day):
     return n
 
 
+def git(args, cwd=None, timeout=600):
+    """Run git quietly; True when it succeeded."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True,
+                              timeout=timeout).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def sparse_clone(repo, dest, paths):
+    """A depth-1 clone of main holding only `paths` (plus the root files)."""
+    url = f"https://github.com/{ORG}/{repo}"
+    return (git(["clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", "--single-branch",
+                 "--branch", "main", url, dest])
+            and git(["sparse-checkout", "set", *paths], cwd=dest))
+
+
+def e2e_counts(app, work, checker):
+    """(covered, total) scenarios on the app's main by the gate-19 report, or None."""
+    dest = os.path.join(work, app)
+    if not sparse_clone(app, dest, ["openspec", "tests"]):
+        return None
+    try:
+        out = subprocess.run([sys.executable, checker, "--mode", "report", dest],
+                             capture_output=True, text=True, timeout=600)
+        totals = json.loads(out.stdout)["totals"]
+    except (subprocess.TimeoutExpired, ValueError, KeyError):
+        return None
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+    return totals["covered"] + totals["excluded"], totals["scenarios"]
+
+
 def load(name):
     with open(os.path.join(DIR, name), encoding="utf-8") as fh:
         return json.load(fh)
@@ -111,7 +151,17 @@ def save(name, data):
         fh.write(text)
 
 
-def run(dry):
+def run(dry, measure_e2e=False):
+    work = checker = None
+    if measure_e2e:
+        work = tempfile.mkdtemp(prefix="burndown-")
+        gates = os.path.join(work, ".github")
+        if sparse_clone(".github", gates, ["hydra-gates/scripts/lib"]):
+            checker = os.path.join(gates, "hydra-gates", "scripts", "lib", "check_e2e_coverage.py")
+        if not checker or not os.path.exists(checker):
+            print("e2e: the gate-19 checker could not be fetched; e2e figures carried forward")
+            checker = None
+    kept = []
     today = dt.datetime.now(dt.timezone.utc).date()
     yday = today - dt.timedelta(days=1)
     old_apps = {r["app"]: r for r in load("apps.json")["rows"]}
@@ -121,6 +171,9 @@ def run(dry):
         archived_all += archived
         state, red = main_ci(app)
         prev = old_apps.get(app, {})
+        e2e = e2e_counts(app, work, checker) if checker else None
+        if checker and e2e is None:
+            kept.append(app)
         rows.append({
             "app": app,
             "open_changes": len(open_changes),
@@ -128,8 +181,8 @@ def run(dry):
             "red_jobs": red,
             "maintainability": maintainability(app) or prev.get("maintainability"),
             "unit_line_coverage": prev.get("unit_line_coverage"),
-            "e2e_scenarios_covered": prev.get("e2e_scenarios_covered"),
-            "e2e_scenarios_total": prev.get("e2e_scenarios_total"),
+            "e2e_scenarios_covered": e2e[0] if e2e else prev.get("e2e_scenarios_covered"),
+            "e2e_scenarios_total": e2e[1] if e2e else prev.get("e2e_scenarios_total"),
         })
         print(f"{app}: {len(open_changes)} open, main {state}, red: {red or '-'}")
 
@@ -174,7 +227,13 @@ def run(dry):
         "unit_line_coverage_avg": cov_avg, "e2e_scenarios_covered": e2e_cov, "e2e_scenarios_total": e2e_tot,
     }]}
     print(json.dumps(snap["rows"][0]))
-    print("coverage figures carried forward from the previous measurement")
+    if work:
+        shutil.rmtree(work, ignore_errors=True)
+    if checker:
+        print("unit_line_coverage carried forward; e2e measured" +
+              (f", except {', '.join(kept)} (kept the last value)" if kept else ""))
+    else:
+        print("coverage figures carried forward from the previous measurement")
     if not dry:
         save("apps.json", {"rows": rows})
         save("history.json", hist)
@@ -182,4 +241,4 @@ def run(dry):
 
 
 if __name__ == "__main__":
-    run("--dry-run" in sys.argv)
+    run("--dry-run" in sys.argv, "--e2e" in sys.argv)

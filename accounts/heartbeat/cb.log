@@ -399,6 +399,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T05:49:28Z cb-6 end humaniq#1910 PR #1920 conflict resolved; pipelinq#5858 built (PR #6363); pipelinq#6323 and decidiq#3477 and integriq#5610 psalm/phpstan slices (PRs pipelinq #6364 #6365 #6366 #6367 #6370, decidiq #3487 #3488, integriq #5659 #5660); dossiq#10353 slice PR #10789
 - 2026-12-28T05:49:28Z cb-6 run-end 38m reason:other: ladder worked through to cleanup slices, session clock ended near 45m stories:humaniq#1910,pipelinq#5858,pipelinq#6323,decidiq#3477,integriq#5610,dossiq#10353
 2026-12-28T05:58:29Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:11:47Z cb-6 start
+pat-check cb6 as=clydebarcode-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-28T06:27:46Z cb-6 end launchpad#4758 promotion already approved at head 98e2ebb6; portaliq#5557 and humaniq#1910 relabelled in-review and released
+- 2026-12-28T06:27:46Z cb-6 run-end 25m reason:other: no free buildable story left; review queue empty, ready stories claimed by siblings or in review, coverage and baseline slices saturated stories:portaliq#5557,humaniq#1910,integriq#5610(released)
 - 2026-12-28T06:13:52Z cb-3 end ConductionNL/dossiq#10353 slice PR #10801; reviews: stackiq#3391, thematiq#3968, #3951, #3961, dossiq#10170 approved
 - 2026-12-28T06:13:52Z cb-3 run-end 27m reason:context-full stories:ConductionNL/dossiq#10353
 2026-12-28T06:04:36Z cb-8 end ConductionNL/dossiq#10354 five coverage PRs (#10793 #10794 #10795 #10797 #10798) link ten N to Z scenarios, one new vitest; follow-up story #10796; approved openregister#19920 and humaniq#1960
@@ -408,3 +412,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T06:22:40Z cb-2 end ConductionNL/dossiq#10711 PRs #10799 (rest) and #10800 (Service) open; ConductionNL/dossiq#10353 slice PR #10806
 - 2026-12-28T06:22:40Z cb-2 run-end 50m reason:other: review queue fully claimed by other workers, then 45 minutes used stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10353
 - 2026-12-28T06:23:34Z cb-7 run-end 12m reason:other: auto mode blocked GitHub writes (review post and story comment) stories:ConductionNL/launchpad#4758
+2026-12-28T06:29:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:37:39Z cb-4 end ConductionNL/dossiq#10353 eight coverage slices (PRs #10802, #10803, #10809, #10810, #10813, #10814, #10815, #10817); reviews: portaliq#5708, hermiq#2915 #2916 #2917, keepiq#2757 approved
+- 2026-12-28T06:37:39Z cb-4 run-end 40m reason:other: review queue emptied and coverage slices done, remaining items claimed by others stories:ConductionNL/dossiq#10353
