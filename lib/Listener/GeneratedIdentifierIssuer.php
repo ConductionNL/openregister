@@ -47,13 +47,6 @@ use Throwable;
 final class GeneratedIdentifierIssuer {
 
 	/**
-	 * The width of the openregister_sequences.scope_key column.
-	 *
-	 * @var int
-	 */
-	private const SCOPE_KEY_LENGTH = 64;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param GeneratedIdentifierDeclarations $declarations Reads the declared properties.
@@ -147,19 +140,14 @@ final class GeneratedIdentifierIssuer {
 	 */
 	private function numberFor(GeneratedIdentifierIssueRun $run, string $field): ?string {
 		$declaration = $run->declarations[$field];
-		$supplied = (string)($run->data[$field] ?? '');
+		$counter     = new GeneratedIdentifierCounter(declaration: $declaration, partition: $this->partitionOf(declaration: $declaration, data: $run->data));
+		$supplied    = (string)($run->data[$field] ?? '');
 		if ($supplied !== '') {
-			$this->advancePast(declaration: $declaration, value: $supplied, partition: $this->partitionOf(declaration: $declaration, data: $run->data));
+			$this->advancePast(counter: $counter, value: $supplied);
 			return null;
 		}
 
-		$scope = $this->scopeKey(
-			declaration: $declaration,
-			period: $declaration->periodAt(moment: $run->now),
-			partition: $this->partitionOf(declaration: $declaration, data: $run->data)
-		);
-
-		return $this->firstUnreserved(declaration: $declaration, scope: $scope, moment: $run->now);
+		return $this->firstUnreserved(counter: $counter, moment: $run->now);
 
 	}//end numberFor()
 
@@ -170,9 +158,8 @@ final class GeneratedIdentifierIssuer {
 	 * stays unissued for good. A reserved pattern that matches every value would
 	 * spin forever; after MAX_RESERVED_SKIPS the issue fails and the create is refused.
 	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The identifier's declaration.
-	 * @param string                                  $scope       The key of the counter to take from.
-	 * @param DateTimeImmutable                       $moment      The moment of the create.
+	 * @param GeneratedIdentifierCounter $counter The counter to take from, with the identifier's declaration.
+	 * @param DateTimeImmutable          $moment  The moment of the create, which picks the counter's period.
 	 *
 	 * @return string The first unreserved value.
 	 *
@@ -180,7 +167,9 @@ final class GeneratedIdentifierIssuer {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
-	private function firstUnreserved(GeneratedIdentifierDeclarationInterface $declaration, string $scope, DateTimeImmutable $moment): string {
+	private function firstUnreserved(GeneratedIdentifierCounter $counter, DateTimeImmutable $moment): string {
+		$declaration = $counter->declaration;
+		$scope       = $counter->scopeKey(period: $declaration->periodAt(moment: $moment));
 		for ($tried = 0; $tried <= GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS; $tried++) {
 			$value = $declaration->render(
 				sequenceValue: $this->sequences->reserveNext($scope),
@@ -248,68 +237,25 @@ final class GeneratedIdentifierIssuer {
 	 * annotation existed still has to be importable, and its old numbers are
 	 * not this counter's to reason about.
 	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
-	 * @param string $value The value that was supplied.
-	 * @param string $partition The value that splits the counter, '' for none.
+	 * @param GeneratedIdentifierCounter $counter The counter of the property's declaration.
+	 * @param string                     $value   The value that was supplied.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
-	private function advancePast(GeneratedIdentifierDeclarationInterface $declaration, string $value, string $partition=''): void {
-		$parsed = $declaration->parse(value: $value);
+	private function advancePast(GeneratedIdentifierCounter $counter, string $value): void {
+		$parsed = $counter->declaration->parse(value: $value);
 		if ($parsed === null) {
 			return;
 		}
 
 		$this->sequences->advanceTo(
-			$this->scopeKey(declaration: $declaration, period: $parsed['period'], partition: $partition),
+			$counter->scopeKey(period: $parsed['period']),
 			reserved: $parsed['sequence']
 		);
 
 	}//end advancePast()
-
-	/**
-	 * The scope key one named counter draws from.
-	 *
-	 * A named sequence is stored at register 0 and schema 0, a pair no register
-	 * and no schema can carry, so a NAMED counter can never collide with one
-	 * the `sequence` calculation node scopes to a real (register, schema). That
-	 * sentinel is also what lets two schemas share a counter by naming it,
-	 * which a per-schema scope cannot express.
-	 *
-	 * A partitioned counter adds the partition value, encoded so that no value
-	 * can read as another sequence's name or period. An empty partition value
-	 * draws from the unpartitioned counter, the one the sequence had before it
-	 * was partitioned. A key that would not fit the scope_key column
-	 * (SCOPE_KEY_LENGTH) carries a hash of the sequence and partition instead.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
-	 * @param string $period The period keying the counter.
-	 * @param string $partition The value that splits the counter, '' for none.
-	 *
-	 * @return string The scope key.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
-	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
-	 */
-	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period, string $partition=''): string {
-		if ($partition === '') {
-			return 'gen:'.$declaration->sequence().'|'.$period;
-		}
-
-		$key = 'gen:'.$declaration->sequence().'@'.rawurlencode($partition).'|'.$period;
-		if (strlen($key) <= self::SCOPE_KEY_LENGTH) {
-			return $key;
-		}
-
-		// Too long for the scope_key column: the sequence and partition are
-		// hashed together, so a long value (a uuid, a full name) still gets a
-		// counter of its own, the same one on every write, and the period
-		// still ends the key.
-		return 'gen:#'.sha1($declaration->sequence().'@'.$partition).'|'.$period;
-
-	}//end scopeKey()
 
 	/**
 	 * The value of the object's partition property, or '' when the sequence has
