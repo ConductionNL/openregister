@@ -143,7 +143,7 @@ class DeclaredProviderDecisions {
 			);
 		}
 
-		$this->write(record: $this->record(declaration: $declaration, decision: $decision, decidedBy: $decidedBy, note: $note));
+		$this->write(record: $this->record(declaration: $declaration, verdict: ['status' => $decision, 'by' => $decidedBy, 'note' => $note]));
 		$this->approvals->forget(identifier: $identifier);
 
 		return $this->resolver->resolve(identifier: $identifier);
@@ -181,24 +181,23 @@ class DeclaredProviderDecisions {
 	/**
 	 * The approval record of a decision: who decided, when, on which digest, and what they saw.
 	 *
-	 * @param array{app: string, entry: array<string, mixed>} $declaration The declaration.
-	 * @param string                                         $decision    The decision.
-	 * @param string                                         $decidedBy   The deciding administrator.
-	 * @param string                                         $note        The note.
+	 * @param array{app: string, entry: array<string, mixed>}   $declaration The declaration.
+	 * @param array{status: string, by: string, note: string}   $verdict     The decision, the deciding administrator
+	 *        and the note.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function record(array $declaration, string $decision, string $decidedBy, string $note): array {
+	private function record(array $declaration, array $verdict): array {
 		$entry = $declaration['entry'];
 
 		return [
 			'providerIdentifier' => (string)$entry['identifier'],
 			'declaringApp'       => $declaration['app'],
 			'declarationDigest'  => $this->validator->digest(entry: $entry),
-			'status'             => $decision,
-			'decidedBy'          => $decidedBy,
+			'status'             => $verdict['status'],
+			'decidedBy'          => $verdict['by'],
 			'decidedAt'          => gmdate(DATE_ATOM),
-			'decisionNote'       => trim($note),
+			'decisionNote'       => trim($verdict['note']),
 			'baseUrl'            => (string)$entry['baseUrl'],
 			'allowRulesSnapshot' => array_map(
 				static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],
