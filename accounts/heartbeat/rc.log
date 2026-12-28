@@ -1457,3 +1457,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T16:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:01:34Z rc-2 end ConductionNL/learniq#3984 approved; portaliq#5727 promotion approved; stackiq#3284 progress comment (gate 122 still red)
 - 2026-12-28T17:01:34Z rc-2 run-end 28m reason:other: review queue and priority PRs held by siblings, no further buildable item within time stories:ConductionNL/learniq#3984,ConductionNL/portaliq#5727,ConductionNL/stackiq#3284
+2026-12-28T17:11:03Z rc-8 end reviews: approved openregister#19751, versioniq#1336, dossiq#10751, openregister#20778
+- 2026-12-28T17:11:03Z rc-8 run-end 53m reason:other: 45 minutes used on reviews; many claims lost the state-branch push race stories:ConductionNL/openregister#19751,ConductionNL/versioniq#1336,ConductionNL/dossiq#10751,ConductionNL/openregister#20778
