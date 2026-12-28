@@ -1,4 +1,0 @@
-- [x] Find where defaults are applied before validation
-- [x] Refuse an empty string for a required property
-- [x] Decide and record the null behaviour
-- [x] Tests for the three scenarios

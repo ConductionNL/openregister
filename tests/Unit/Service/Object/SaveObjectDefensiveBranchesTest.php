@@ -19,7 +19,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
@@ -356,34 +355,6 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$call->data = $data;
 		$call->flags = new ObjectSaveFlags();
 		return $call;
-	}
-
-	public function testAnUpdateThatEmptiesARequiredPropertyWithADefaultIsRefusedByName(): void {
-		$schema = self::schema(7, ['status' => ['type' => 'string', 'default' => 'pending']]);
-		$schema->setRequired(['status']);
-
-		try {
-			$this->call('handleObjectUpdate', self::saveCall(null, $schema, ['status' => '']), new ObjectEntity());
-			$this->fail('The update should have been refused.');
-		} catch (CustomValidationException $refusal) {
-			$this->assertSame(['status'], $refusal->getErrors()['required']);
-		}
-	}
-
-	public function testAnUpdateThatSendsNullForARequiredPropertyWithADefaultIsRefused(): void {
-		$schema = self::schema(7, ['status' => ['type' => 'string', 'default' => 'pending']]);
-		$schema->setRequired(['status']);
-
-		$this->expectException(CustomValidationException::class);
-		$this->call('refuseClearingRequired', self::saveCall(null, $schema, ['status' => null]));
-	}
-
-	public function testAnUpdateThatLeavesTheRequiredPropertyOutIsNotRefused(): void {
-		$schema = self::schema(7, ['status' => ['type' => 'string', 'default' => 'pending']]);
-		$schema->setRequired(['status']);
-
-		$this->call('refuseClearingRequired', self::saveCall(null, $schema, ['title' => 'x']));
-		$this->addToAssertionCount(1);
 	}
 
 	public function testARefusalRecordNamesTheSessionUserPseudonymously(): void {

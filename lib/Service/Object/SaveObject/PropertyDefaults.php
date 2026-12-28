@@ -130,32 +130,29 @@ final class PropertyDefaults {
 	/**
 	 * The required properties with a default that an update tries to clear.
 	 *
-	 * On create an empty value still means "use the default"; an update that sends
-	 * null or an empty string for such a property would empty a required field, so
-	 * the caller refuses it. A property that is left out is not cleared.
+	 * On create an empty value means "use the default"; on update it would silently
+	 * overwrite what is stored, so a required property sent as null or an empty
+	 * string is named here for the caller to refuse. A property left out is not named.
 	 *
 	 * @param Schema $schema The schema of the object.
-	 * @param array  $sent   The data the update carries.
+	 * @param array  $data   The data the update sends.
 	 *
-	 * @return array<int, string> The names of the properties that would be cleared.
+	 * @return array<int, string> The names of the cleared properties.
 	 *
-	 * @spec openspec/changes/required-empty-value/specs/required-empty-value/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function clearedRequired(Schema $schema, array $sent): array {
+	public function clearedRequired(Schema $schema, array $data): array {
 		$declared = $this->declaredProperties(schema: $schema);
 		if ($declared === null) {
 			return [];
 		}
 
 		$required = $schema->getRequired();
-		$cleared = [];
+		$cleared  = [];
 		foreach ($declared as $key => $property) {
-			if (is_array($property) === false || array_key_exists($key, $sent) === false) {
-				continue;
-			}
-
-			if (self::isClearedRequired(property: $property, isListed: in_array($key, $required, true), sent: $sent[$key]) === true) {
-				$cleared[] = (string) $key;
+			$empty = (array_key_exists($key, $data) === true && ($data[$key] === null || $data[$key] === ''));
+			if ($empty === true && self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true) {
+				$cleared[] = (string)$key;
 			}
 		}
 
@@ -163,20 +160,20 @@ final class PropertyDefaults {
 	}//end clearedRequired()
 
 	/**
-	 * Whether a required property with a default is sent empty.
+	 * Whether a property is required, by the schema's list or by its own `required: true`, and has a default.
 	 *
-	 * @param array $property The definition.
-	 * @param bool  $isListed Whether the schema's `required` list names it.
-	 * @param mixed $sent     The value the update carries.
+	 * @param mixed $property The property definition.
+	 * @param bool  $listed   Whether the schema's `required` list names it.
 	 *
-	 * @return bool True when it would be cleared.
+	 * @return bool
 	 */
-	private static function isClearedRequired(array $property, bool $isListed, mixed $sent): bool {
-		$isRequired = ($isListed === true || ($property['required'] ?? false) === true);
-		$hasDefault = (($property['default'] ?? null) !== null);
+	private static function isRequiredWithDefault(mixed $property, bool $listed): bool {
+		if (is_array($property) === false || ($property['default'] ?? null) === null) {
+			return false;
+		}
 
-		return $isRequired === true && $hasDefault === true && ($sent === null || $sent === '');
-	}//end isClearedRequired()
+		return $listed === true || ($property['required'] ?? false) === true;
+	}//end isRequiredWithDefault()
 
 	/**
 	 * The property definitions of a schema, or null when it has none to read.

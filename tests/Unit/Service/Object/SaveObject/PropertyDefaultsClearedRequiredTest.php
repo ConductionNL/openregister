@@ -1,70 +1,90 @@
 <?php
 
+/**
+ * Unit test for the required properties an update tries to clear.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
+ */
+
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * An update may not clear a required property that has a default.
- *
- * @spec openspec/changes/required-empty-value/specs/required-empty-value/spec.md
- */
-class PropertyDefaultsClearedRequiredTest extends TestCase
-{
-    private function defaults(): PropertyDefaults
-    {
-        return new PropertyDefaults(
-            $this->createMock(MetadataHydrationHandler::class),
-            $this->createMock(IURLGenerator::class)
-        );
-    }
+#[CoversClass(PropertyDefaults::class)]
+final class PropertyDefaultsClearedRequiredTest extends TestCase {
 
-    private function schema(): Schema
-    {
-        $schema = new Schema();
-        $schema->setRequired(['status', 'name']);
-        $schema->setProperties(
-            [
-                'name'   => ['type' => 'string'],
-                'status' => ['type' => 'string', 'default' => 'pending'],
-                'note' => ['type' => 'string', 'default' => 'none'],
-            ]
-        );
-        return $schema;
-    }
+	private function defaults(array $required): array {
+		$properties = [
+			'status' => ['type' => 'string', 'default' => 'pending'],
+			'note'   => ['type' => 'string', 'default' => 'none'],
+			'title'  => ['type' => 'string'],
+		];
+		$schema     = $this->createMock(Schema::class);
+		$schema->method('getSchemaArray')->willReturn(['type' => 'object', 'properties' => $properties]);
+		$schema->method('getRequired')->willReturn($required);
 
-    public function testEmptyStringForRequiredWithDefaultIsRefusedByName(): void
-    {
-        $this->assertSame(['status'], $this->defaults()->clearedRequired($this->schema(), ['status' => '']));
-    }
+		return [new PropertyDefaults($this->createMock(MetadataHydrationHandler::class), $this->createMock(IURLGenerator::class)), $schema];
+	}
 
-    public function testNullForRequiredWithDefaultIsRefused(): void
-    {
-        $this->assertSame(['status'], $this->defaults()->clearedRequired($this->schema(), ['status' => null]));
-    }
+	public function testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed(): void {
+		[$defaults, $schema] = $this->defaults(required: ['status']);
 
-    public function testLeavingThePropertyOutIsNotAClear(): void
-    {
-        $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), ['name' => 'Jan']));
-    }
+		$this->assertSame(['status'], $defaults->clearedRequired($schema, ['status' => '']));
+	}
 
-    public function testRequiredWithoutDefaultAndOptionalWithDefaultAreNotThisRule(): void
-    {
-        $sent = ['name' => '', 'note' => ''];
-        $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), $sent));
-    }
+	public function testARequiredPropertyWithADefaultSentAsNullIsNamed(): void {
+		[$defaults, $schema] = $this->defaults(required: ['status']);
 
-    public function testAValueIsNotAClear(): void
-    {
-        $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), ['status' => 'approved']));
-    }
-}
+		$this->assertSame(['status'], $defaults->clearedRequired($schema, ['status' => null, 'note' => '']));
+	}
+
+	public function testAPropertyThatIsRequiredByItsOwnFlagIsNamed(): void {
+		$schema = $this->createMock(Schema::class);
+		$schema->method('getSchemaArray')->willReturn(
+			['type' => 'object', 'properties' => ['status' => ['type' => 'string', 'default' => 'pending', 'required' => true]]]
+		);
+		$schema->method('getRequired')->willReturn([]);
+		$defaults = new PropertyDefaults($this->createMock(MetadataHydrationHandler::class), $this->createMock(IURLGenerator::class));
+
+		$this->assertSame(['status'], $defaults->clearedRequired($schema, ['status' => '']));
+	}
+
+	public function testAPropertyLeftOutIsNotNamed(): void {
+		[$defaults, $schema] = $this->defaults(required: ['status']);
+
+		$this->assertSame([], $defaults->clearedRequired($schema, ['title' => 'x']));
+	}
+
+	public function testAPropertyThatIsNotRequiredOrHasNoDefaultIsNotNamed(): void {
+		[$defaults, $schema] = $this->defaults(required: ['title']);
+
+		$this->assertSame([], $defaults->clearedRequired($schema, ['status' => '', 'title' => '']));
+	}
+
+	public function testAValueThatIsSetIsNotNamed(): void {
+		[$defaults, $schema] = $this->defaults(required: ['status']);
+
+		$this->assertSame([], $defaults->clearedRequired($schema, ['status' => 'done']));
+	}
+}//end class

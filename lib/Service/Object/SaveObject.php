@@ -84,7 +84,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseRelations;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite;
-use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
@@ -3512,33 +3511,6 @@ class SaveObject implements SaveObjectInterface {
 	}//end refusePreservedContentWrite()
 
 	/**
-	 * Refuse an update that sends null or an empty string for a required property with a default.
-	 *
-	 * @param ObjectSaveCall $call The save call.
-	 *
-	 * @return void
-	 *
-	 * @throws CustomValidationException When the update would clear a required property.
-	 *
-	 * @spec openspec/changes/required-empty-value/specs/required-empty-value/spec.md
-	 */
-	private function refuseClearingRequired(ObjectSaveCall $call): void {
-		if ($call->schema === null) {
-			return;
-		}
-
-		$cleared = $this->propertyDefaults()->clearedRequired(schema: $call->schema, sent: $call->data);
-		if ($cleared === []) {
-			return;
-		}
-
-		throw new CustomValidationException(
-			message: 'A required property cannot be emptied: '.implode(separator: ', ', array: $cleared),
-			errors: ['required' => $cleared]
-		);
-	}//end refuseClearingRequired()
-
-	/**
 	 * The `@self` an update works from: a version the caller carries counts only for a trusted caller.
 	 *
 	 * An app's seed objects carry their shipped version in `@self.version`, and
@@ -3580,7 +3552,6 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function handleObjectUpdate(ObjectSaveCall $call, ObjectEntity $existingObject): ObjectEntity {
 		self::refuseArchivedUpdate(existingObject: $existingObject);
-		$this->refuseClearingRequired(call: $call);
 		$this->recordUpdateUniqueHints(call: $call, existingObject: $existingObject);
 
 		// Capture the old state BEFORE prepareObjectForUpdate modifies the entity:
@@ -4334,6 +4305,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
+		$cleared = $this->propertyDefaults()->clearedRequired(schema: $preparation->schema, data: $preparation->payload->data);
+		if ($cleared !== []) {
+			throw new ValidationException(message: 'A required property cannot be cleared: '.implode(separator: ', ', array: $cleared));
+		}
+
 		$existingObject = $preparation->existingObject;
 		$preparedData   = $this->preparedUpdateData(preparation: $preparation);
 		$existingObject->setObject($preparedData);
