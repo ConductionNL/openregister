@@ -155,7 +155,7 @@ final class DeletedControllerDestroyGoldenTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->destroy('zaak-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-1');
 
 		return ['status' => $response->getStatus(), 'recorded' => $recorded];
 	}//end destroyWith()
@@ -199,6 +199,6 @@ final class DeletedControllerDestroyGoldenTest extends TestCase {
 		$this->objectMapper->method('restoreObject')->willReturn($trashed);
 
 		self::assertSame('Restored 1 objects, 1 failed (1 not found)', $this->controller->restoreMultiple()->getData()['message']);
-		self::assertSame('Permanently deleted 1 objects, 1 failed (1 not found)', $this->controller->destroyMultiple()->getData()['message']);
+		self::assertSame('Permanently deleted 1 objects, 1 failed (1 not found)', DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData()['message']);
 	}//end testTheBulkMessagesNameTheCountsAndTheMissing()
 }//end class

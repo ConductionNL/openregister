@@ -65,7 +65,7 @@ final class SupportBundleServiceTest extends TestCase {
 		$apps->method('getAppVersion')->willReturn('2.1.32');
 
 		$runs = $this->createMock(JobRunMapper::class);
-		$runs->method('findRecent')->willReturn($failures);
+		$runs->method('findPage')->willReturn($failures);
 
 		$check = $this->createMock(ConsistencyCheckService::class);
 		$check->method('check')->willReturn(['checked' => 3, 'inconsistent' => 0, 'findings' => []]);
@@ -197,7 +197,7 @@ final class SupportBundleServiceTest extends TestCase {
 		);
 
 		$runs = $this->createMock(JobRunMapper::class);
-		$runs->method('findRecent')->willThrowException(new \RuntimeException('job table missing'));
+		$runs->method('findPage')->willThrowException(new \RuntimeException('job table missing'));
 
 		$check = $this->createMock(ConsistencyCheckService::class);
 		$check->method('check')->willThrowException(new \RuntimeException('check timed out'));

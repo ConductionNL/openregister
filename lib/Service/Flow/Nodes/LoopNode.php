@@ -180,20 +180,13 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 */
 	private function batched(array $items, int $size): array {
 		$batches = array_chunk($items, $size);
-		$count = count($batches);
-
-		$out = [];
+		$out     = [];
 		foreach ($batches as $batchIndex => $batch) {
 			$out[] = FlowItems::item(
 				json: [
 					'batchIndex' => $batchIndex,
-					'batchCount' => $count,
-					'items' => array_map(
-						static function (array $item): array {
-							return (array)($item[FlowItems::JSON] ?? []);
-						},
-						$batch
-					),
+					'batchCount' => count($batches),
+					'items' => self::jsonOf(items: $batch),
 				],
 				options: new FlowItemOptions(binary: [], fromItemIndex: ($batchIndex * $size))
 			);
@@ -201,4 +194,20 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 
 		return $out;
 	}//end batched()
+
+	/**
+	 * The JSON of each item, without its binary.
+	 *
+	 * @param array<int, array<string, mixed>> $items The items.
+	 *
+	 * @return array<int, array<string, mixed>> Their JSON, in order.
+	 */
+	private static function jsonOf(array $items): array {
+		return array_map(
+			static function (array $item): array {
+				return (array)($item[FlowItems::JSON] ?? []);
+			},
+			$items
+		);
+	}//end jsonOf()
 }//end class

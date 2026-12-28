@@ -505,7 +505,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadQueriesWithARegisterAndNumericSchema(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->once())->method('findByRelationBatchInSchema')->willReturn([]);
+		$this->objectMapper->expects($this->once())->method('findByRelationBatchIn')->willReturn([]);
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1')], ['children']]);
 	}
@@ -515,7 +515,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutARegister(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1', [], '0')], ['children']]);
 	}
@@ -525,7 +525,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutANumericSchema(): void {
 		$this->stubInverseSchema('unknown-slug');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1')], ['children']]);
 	}
@@ -535,7 +535,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutEntityUuids(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$entity = new ObjectEntity();
 		$entity->setSchema('1');
 		$entity->setRegister('1');

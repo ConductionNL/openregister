@@ -5,7 +5,7 @@
 The object trigger SHALL accept the event `object.noteAdded`, listed in the
 event catalog. It SHALL fire when a note is saved on an object of the
 trigger's register and schema, with the context `noteId`, `actorType`,
-`actorId` and `visibility`. A `visibility` filter (a list of `internal` and
+`actorId`, `visibility` and `message` (the note's text). A `visibility` filter (a list of `internal` and
 `public`) SHALL narrow the trigger to notes of those visibilities; it SHALL be
 refused on any other event.
 
@@ -13,7 +13,7 @@ refused on any other event.
 
 - **GIVEN** a flow with an object trigger on `object.noteAdded` and `visibility: ["public"]`
 - **WHEN** a public note is added to an object of its schema
-- **THEN** a run is queued whose context names the note, its author and its visibility
+- **THEN** a run is queued whose context names the note, its author, its visibility and its text
 - **AND** an internal note on the same object queues no run
 - @e2e exclude trigger firing has no UI of its own; covered by PHPUnit (FlowTriggerOriginTest)
 

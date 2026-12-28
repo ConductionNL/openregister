@@ -41,8 +41,8 @@ use ReflectionMethod;
 class MagicNotSuppliedColumnTest extends TestCase {
 
 	public function testEveryMagicTableCarriesTheColumn(): void {
-		$this->assertArrayHasKey(MagicNotSuppliedColumn::COLUMN, MagicMetadataColumns::ALL);
-		$this->assertSame('json', MagicMetadataColumns::ALL[MagicNotSuppliedColumn::COLUMN]['type']);
+		$this->assertArrayHasKey(MagicNotSuppliedColumn::COLUMN, MagicMetadataColumns::all());
+		$this->assertSame('json', MagicMetadataColumns::all()[MagicNotSuppliedColumn::COLUMN]['type']);
 		$this->assertContains(MagicNotSuppliedColumn::COLUMN, RuleColumns::METADATA);
 	}//end testEveryMagicTableCarriesTheColumn()
 

@@ -48,6 +48,8 @@ use UnexpectedValueException;
 class AggregateNode extends LogicNodeBase implements IFlowNode, AggregateNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
 {
+	use FormFieldsTrait;
+
 	/**
 	 * The step type.
 	 *
@@ -118,25 +120,14 @@ class AggregateNode extends LogicNodeBase implements IFlowNode, AggregateNodeInt
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'groupBy',
-				'label' => $this->l10n->t('Group by'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t(
-					'A list of fields, like ["author.accountId", "leaveType"]. Items with the same values form one group. '
-					. 'Leave empty for one group of all items.'
-				),
-			],
-			[
-				'key' => 'reducers',
-				'label' => $this->l10n->t('Values per group'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t(
-					'An object of output field => {"op": ..., "path": ...}. op is sum, min, max, count, collect or ranges. '
-					. 'ranges takes "dateField", an optional "valueField" and "gapDays", and merges days at most gapDays apart.'
-				),
-				'required' => true,
-			],
+			$this->field(field: new NodeFormField(key: 'groupBy', label: $this->l10n->t('Group by'), type: 'textarea', help: $this->l10n->t(
+				'A list of fields, like ["author.accountId", "leaveType"]. Items with the same values form one group. '
+				. 'Leave empty for one group of all items.'
+			))),
+			$this->requiredField(field: new NodeFormField(key: 'reducers', label: $this->l10n->t('Values per group'), type: 'textarea', help: $this->l10n->t(
+				'An object of output field => {"op": ..., "path": ...}. op is sum, min, max, count, collect or ranges. '
+				. 'ranges takes "dateField", an optional "valueField" and "gapDays", and merges days at most gapDays apart.'
+			))),
 		];
 	}//end configForm()
 

@@ -149,7 +149,9 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 */
 	#[\Override]
 	public function refusedChanges(array $properties, array $incoming, ?array $existing): array {
-		return $this->refusedAmong(candidates: array_keys($incoming), properties: $properties, incoming: $incoming, existing: $existing);
+		$guarded = self::guardedKeys(candidates: array_keys($incoming), properties: $properties);
+
+		return self::changedKeys(keys: $guarded, incoming: $incoming, existing: $existing);
 	}//end refusedChanges()
 
 	/**
@@ -169,38 +171,47 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	#[\Override]
 	public function refusedReplaceChanges(array $properties, array $incoming, ?array $existing): array {
 		$candidates = array_values(array_unique(array_merge(array_keys($properties), array_keys($incoming))));
+		$guarded    = self::guardedKeys(candidates: $candidates, properties: $properties);
 
-		return $this->refusedAmong(candidates: $candidates, properties: $properties, incoming: $incoming, existing: $existing);
+		return self::changedKeys(keys: $guarded, incoming: $incoming, existing: $existing);
 	}//end refusedReplaceChanges()
 
 	/**
-	 * The candidate keys the write would change although their `portal` is not `edit`.
+	 * The candidate keys that are schema properties whose `portal` is not `edit`.
 	 *
-	 * @param array<int, int|string>    $candidates The keys to judge.
-	 * @param array<string, mixed>      $properties The schema's property definitions by name.
-	 * @param array<string, mixed>      $incoming   The values the write sends.
-	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
+	 * @param array<int, int|string> $candidates The keys to judge.
+	 * @param array<string, mixed>   $properties The schema's property definitions by name.
 	 *
-	 * @return array<int, string> The refused property names.
+	 * @return array<int, string> The guarded keys, in candidate order.
 	 */
-	private function refusedAmong(array $candidates, array $properties, array $incoming, array|null $existing): array {
-		$stored = ($existing ?? []);
-
-		$refused = [];
+	private static function guardedKeys(array $candidates, array $properties): array {
+		$guarded = [];
 		foreach ($candidates as $key) {
 			$key = (string)$key;
-			if (self::isPropertyKey(key: $key) === false
-				|| self::levelOf(definition: ($properties[$key] ?? null)) === self::EDIT
-				|| self::changes(key: $key, incoming: $incoming, stored: $stored) === false
-			) {
-				continue;
+			if (self::isPropertyKey(key: $key) === true && self::levelOf(definition: ($properties[$key] ?? null)) !== self::EDIT) {
+				$guarded[] = $key;
 			}
-
-			$refused[] = $key;
 		}
 
-		return $refused;
-	}//end refusedAmong()
+		return $guarded;
+	}//end guardedKeys()
+
+	/**
+	 * The keys whose value the write would change.
+	 *
+	 * @param array<int, string>        $keys     The keys to judge.
+	 * @param array<string, mixed>      $incoming The values the write sends.
+	 * @param array<string, mixed>|null $existing The stored values, null for a create.
+	 *
+	 * @return array<int, string> The changed keys, in the given order.
+	 */
+	private static function changedKeys(array $keys, array $incoming, ?array $existing): array {
+		$stored = ($existing ?? []);
+
+		return array_values(
+			array_filter($keys, static fn (string $key): bool => self::changes(key: $key, incoming: $incoming, stored: $stored))
+		);
+	}//end changedKeys()
 
 	/**
 	 * Whether the write changes one key: a sent value that differs from the stored one, or a stored value a replace drops.

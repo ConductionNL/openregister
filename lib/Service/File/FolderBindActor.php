@@ -68,8 +68,8 @@ final class FolderBindActor {
 		FolderManagementHandlerServices $services,
 		private readonly Closure $fileAccount,
 	) {
-		$this->userSession = $services->userSession;
-		$this->logger      = $services->logger;
+		$this->userSession = $services->caller->userSession;
+		$this->logger      = $services->signals->logger;
 	}//end __construct()
 
 	/**
