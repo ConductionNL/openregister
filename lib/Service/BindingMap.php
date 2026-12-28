@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Service;
  *
  * The file holds fully qualified names, so the class that registers the map carries no `use` list for
  * them. Each file is read once per process.
+ *
+ * @spec exclude Container wiring; no behaviour of its own.
  */
 final class BindingMap {
 

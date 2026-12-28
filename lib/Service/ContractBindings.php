@@ -30,6 +30,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * injects the contract and one that injects the service by its class name
  * get the same object. Other apps keep resolving the services by class name.
  * The pairs are in contract-bindings.json beside this class.
+ *
+ * @spec exclude Container wiring; no behaviour of its own.
  */
 final class ContractBindings {
 
