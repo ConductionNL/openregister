@@ -24,9 +24,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * Moves an object to a state its lifecycle knows, off the declared transitions, as the system for an app.
@@ -74,6 +71,13 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	private readonly TransitionPlatform $platform;
 
 	/**
+	 * Saves the moved object as the system.
+	 *
+	 * @var LifecycleSystemSave
+	 */
+	private readonly LifecycleSystemSave $systemSave;
+
+	/**
 	 * Puts string-typed JSON values back as text before the save; null leaves them decoded.
 	 *
 	 * @var StringTypedValuesRestorerInterface|null
@@ -97,6 +101,7 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		$this->dispatch    = $services->dispatch;
 		$this->platform    = $services->platform;
 		$this->stringTypes = $services->stringTypes;
+		$this->systemSave  = new LifecycleSystemSave(objects: $services->subjects->objectService, userSession: $services->platform->userSession);
 		$this->subject     = new LifecycleOffEdgeSubject(subjects: $this->subjects, edgeResolver: $this->dispatch->edgeResolver);
 	}//end __construct()
 
@@ -213,7 +218,7 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		try {
 			return $this->dispatch->writeBoundary->runningAsSystem(
 				approval: new SystemApproval(app: $app, uuid: $uuid),
-				write: fn (): ObjectEntity => $this->save(object: $object, data: $move['data'])
+				write: fn (): ObjectEntity => $this->systemSave->save(object: $object, data: $move['data'])
 			);
 		} finally {
 			$this->marks->leave(uuid: $uuid);
@@ -286,25 +291,4 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 			properties: array_diff_key($properties, [$field => true])
 		);
 	}//end withStringTypesRestored()
-
-	/**
-	 * Save the object as the system.
-	 *
-	 * @param ObjectEntity         $object The object as read.
-	 * @param array<string, mixed> $data   The data with the new state.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function save(ObjectEntity $object, array $data): ObjectEntity {
-		return $this->subjects->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: $object->getUuid(),
-				actor: new SaveActor(currentUser: $this->platform->userSession->getUser())
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
 }//end class
