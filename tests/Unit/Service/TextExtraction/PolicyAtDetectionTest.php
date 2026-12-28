@@ -312,6 +312,21 @@ class PolicyAtDetectionTest extends TestCase {
 		$this->assertSame(['5.1.2e'], $chosen[0]['bases'], 'the named profile grounds it');
 	}
 
+	public function testTheCallsPolicyContextChoosesTheProfileWhoseGroundReachesTheRelation(): void {
+		$profiles = [
+			['name' => 'woo-besluiten', 'isDefault' => true, 'active' => true, 'basesByEntityType' => ['EMAIL' => ['5.1.2e']]],
+			['name' => 'intern', 'active' => true, 'basesByEntityType' => ['EMAIL' => ['5.1.1d']]],
+		];
+		$policy   = self::policy([], profiles: $profiles);
+
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(), ['method' => 'regex', 'policyContext' => ['profile' => 'intern']]);
+		$this->assertSame(['5.1.1d'], $this->relationFor(text: 'info@voorbeeld.nl')?->getBases(), 'the profile the call names grounds the relation');
+
+		$this->inserted = [];
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(), ['method' => 'regex']);
+		$this->assertSame(['5.1.2e'], $this->relationFor(text: 'info@voorbeeld.nl')?->getBases(), 'without a named profile the default grounds it');
+	}
+
 	public function testARequestScopedRuleAppliesToItsRequestOnly(): void {
 		$letter = 'Bezwaar van P. de Boer tegen het besluit.';
 		$policy = self::policy([
