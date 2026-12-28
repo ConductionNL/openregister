@@ -117,6 +117,22 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 		$this->assertSame(['erased' => 2], $captured->getSummary());
 	}
 
+	public function testTheErasedEventCarriesTheModeTheServiceCarriedOut(): void {
+		$this->withParams(['subject' => 'bsn:123', 'eraseMode' => 'shred']);
+		$this->service->method('erase')->willReturn(['eraseMode' => 'pseudonymise', 'erased' => [], 'complete' => true]);
+		$captured = null;
+		$this->dispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$captured): void {
+				$captured = $event;
+			});
+
+		$this->controller->erase();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\DataSubjectErasedEvent::class, $captured);
+		$this->assertSame('pseudonymise', $captured->getEraseMode());
+	}
+
 	public function testADryRunEraseDispatchesNoEvent(): void {
 		$this->withParams(['subject' => 'bsn:123', 'dryRun' => 'true']);
 		$this->service->method('erase')->willReturn(['erased' => 0, 'dryRun' => true]);

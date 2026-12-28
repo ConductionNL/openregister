@@ -188,8 +188,10 @@ class DataSubjectRequestController extends Controller {
 		$summary = $this->service->erase(request: $erasure);
 
 		if ($erasure->dryRun === false) {
+			// The service pseudonymises on an unknown mode; announce the mode it carried out.
+			$eraseMode = (string)($summary['eraseMode'] ?? $erasure->eraseMode);
 			$this->dispatcher->dispatchTyped(
-				new DataSubjectErasedEvent(subjectId: $subject, type: $erasure->type, eraseMode: $erasure->eraseMode, summary: $summary)
+				new DataSubjectErasedEvent(subjectId: $subject, type: $erasure->type, eraseMode: $eraseMode, summary: $summary)
 			);
 		}
 
