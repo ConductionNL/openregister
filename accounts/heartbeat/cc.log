@@ -912,3 +912,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T16:40:44Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:48:52Z cc-5 end ConductionNL/pipelinq#6369 reviewed 17 PRs (13 approved, 3 fixed or changes handed back, 1 released); opened shillinq#4940
 - 2026-12-28T16:48:52Z cc-5 run-end 39m reason:other: review queue worked; a push to portaliq#5733 and an approval of pipelinq#6371 were stopped by auto mode, then the approval was released unreviewed; claim of a further review hung stories:ConductionNL/shillinq#4940
+2026-12-28T16:56:06Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
