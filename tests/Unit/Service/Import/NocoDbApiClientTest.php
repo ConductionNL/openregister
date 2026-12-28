@@ -60,7 +60,8 @@ final class NocoDbApiClientTest extends TestCase {
 	private function api(int $status, string $body): NocoDbApiClient {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
-		$response->method('getBody')->willReturn($body);
+		// Like Nextcloud's response over a Guzzle stream: the body reads once, then is empty.
+		$response->method('getBody')->willReturnOnConsecutiveCalls($body, '');
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($response): IResponse {
