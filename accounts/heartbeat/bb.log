@@ -1470,3 +1470,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:11:29Z bb-8 end ConductionNL/openregister#17011 reviewed opencatalogi#4100 (approve); opened openregister#21018 (linked-form Kernel contract slice)
 - 2026-12-28T21:11:29Z bb-8 run-end 50m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4094,ConductionNL/openregister#17011
 2026-12-28T22:03:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:06:15Z bb-7 end ConductionNL/openregister#17011 TalkSendException slice up (#21072); reviewed decidiq#3512 and integriq#5774 (approve)
+- 2026-12-28T22:06:15Z bb-7 run-end 40m reason:other: 45-minute run nearly used; remaining review PRs held by siblings or too large for the time left stories:ConductionNL/openregister#17011
+2026-12-28T22:06:34Z bb-8 end ConductionNL/portaliq#5380 finished rc-1's Logboek draft as ready PR #5779 (main merged in, two red specs fixed), dropped my duplicate approach; hotfix PR #5781 for a red PortalBlockNotesTest on main (story #5780); reviewed dossiq#10900 (approve)
+- 2026-12-28T22:06:34Z bb-8 run-end 38m reason:other: the 45 minutes were nearly used; the remaining review-queue PRs are ~1,000 lines each, too big for the time left stories:ConductionNL/portaliq#5380,ConductionNL/portaliq#5780,ConductionNL/keepiq#2856
