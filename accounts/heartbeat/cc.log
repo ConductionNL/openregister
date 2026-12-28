@@ -1801,3 +1801,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:52:05Z cc-2 end ConductionNL/buildiq#2746 slice PR #2785 (deleteApplication flag split)
 - 2026-12-28T06:52:05Z cc-2 run-end 11m reason:other: only ~11 min used, ended early after one slice stories:ConductionNL/buildiq#2746
+2026-12-28T06:54:07Z cc-2 end ConductionNL/buildiq#2746 slice PR #2786 (override upsert context)
+- 2026-12-28T06:54:07Z cc-2 run-end ~13m reason:other: ended after two slices, the sandbox clock showed little time used stories:ConductionNL/buildiq#2746
