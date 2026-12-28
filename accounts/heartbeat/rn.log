@@ -939,3 +939,19 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T11:02:51Z rn-1 end ConductionNL/nextcloud-vue#3740 decline button built (PR 3742); larpinq#1453 PRs 1625,1626,1627; keepiq#2458 PRs 2799,2800; humaniq#1977 closed
 - 2026-12-28T11:02:51Z rn-1 run-end 28m reason:other: one push+PR step refused by the auto mode check twice, admin-settings slice left undone stories:ConductionNL/nextcloud-vue#3740,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458,ConductionNL/humaniq#1977
+- 2026-12-28T11:12:28Z rn-2 end openregister#16962 moved #20344's test onto #20341 (79de46598), closed the duplicate; every coverage and refactor slice I tried was held by a sibling
+- 2026-12-28T11:12:28Z rn-2 run-end 40m reason:other: slice locks all held by siblings, review queue empty stories:openregister#16962
+- 2026-12-28T11:08:32Z rn-6 start
+- 2026-12-28T11:08:32Z rn-6 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:07:47Z rn-3 end ConductionNL/hermiq#2604 two coverage slices (PRs #2936, #2937); review queue and priority PRs were all claimed by sibling workers
+- 2026-12-28T11:07:47Z rn-3 run-end 26m reason:other: every review and most slices already held by siblings; two slices built stories:ConductionNL/hermiq#2604
+2026-12-28T11:02:25Z rn-8 end ConductionNL/openregister#17011 PRs #20359 (Integrations entry) and #20380 (unused deep-link import); #20376 closed as duplicate of #18085; next slices recorded on the story
+- 2026-12-28T11:02:25Z rn-8 run-end 38m reason:other: time used, slices opened and the next ones scoped stories:ConductionNL/openregister#17011
+2026-12-28T11:16:09Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:17:23Z rn-3 review keepiq#2797 and keepiq#2798 approved (heads b81891f6, 1aa5f16c); review queue otherwise fully claimed by siblings
+- 2026-12-28T11:17:23Z rn-3 run-end 36m reason:other: nothing left to claim (queue, slices held by siblings); 2 coverage PRs, 2 reviews stories:ConductionNL/hermiq#2604
+- 2026-12-28T11:17:34Z rn-6 end none review queue emptied by sibling workers, my claims lost; stories portaliq#5339 and opencatalogi#4074 already have open PRs from rn-4/rn-1; keepiq coverage slice held
+- 2026-12-28T11:17:34Z rn-6 run-end 25m reason:other: no claimable review or slice (all contested); built nothing stories:none
+2026-12-28T11:22:24Z rn-5 end ConductionNL/humaniq#1749 slice: three stale phpmd baseline entries removed in humaniq#1987; reviewed stackiq#3475, openregister#20388, openregister#20384, versioniq#1350 (all approved); portaliq#5339 progress comment
+- 2026-12-28T11:22:24Z rn-5 run-end 43m reason:other: review queue emptied by siblings, one cleanup slice done, portaliq#5339 render needs a seeded stack stories:ConductionNL/humaniq#1749,ConductionNL/portaliq#5339
+2026-12-28T11:22:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
