@@ -254,7 +254,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return Schema|null The schema or null if not found
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	private function getSchema(int|string $id): ?Schema {
 		// Return from cache if available, a remembered miss included.
@@ -3682,7 +3682,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function registryStateOf(RegistrySubscriptionService $registrySubscriptions, string $uuid): ?array {
 		$primed = ($this->memo()->registryStates ?? []);
@@ -4219,7 +4219,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, bool>
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	private static function keepSourceDenials(array $can, ?array $source): array {
 		foreach (($source ?? []) as $right => $allowed) {
@@ -5923,7 +5923,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function prefetchPageRegistryStates(array $entities): void {
 		if ($this->runtime->container === null) {
@@ -5945,7 +5945,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function primeRegistryStates(RegistrySubscriptionService $registrySubscriptions, array $entities): void {
 		$uuids = $this->registryRowUuids(registrySubscriptions: $registrySubscriptions, entities: $entities);
@@ -5970,7 +5970,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function registryRowUuids(RegistrySubscriptionService $registrySubscriptions, array $entities): array {
 		$declares = [];
@@ -6013,7 +6013,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function declaresRegistry(RegistrySubscriptionService $registrySubscriptions, string $schemaId): bool {
 		$schema = $this->getSchema(id: $schemaId);

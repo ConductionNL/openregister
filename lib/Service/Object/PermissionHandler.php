@@ -196,7 +196,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * underlying object data, which is the only safe reuse window.
 	 *
 	 * Implements the "scope caching for performance" requirement of the
-	 * rbac-scopes spec (see openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md).
+	 * rbac-scopes spec (see openspec/specs/rbac-scopes/spec.md).
 	 *
 	 * @var array<string, bool>
 	 */
@@ -1939,7 +1939,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller occupies a slot the object grants the action to.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	private function slotGrants(PermissionCheck $check): bool {
 		$entries = $this->objectSlotEntries(check: $check);
@@ -1991,7 +1991,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when a current take of the caller carries the action.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassGrants(PermissionCheck $check): bool {
 		if ($check->object === null || self::hasCaller(check: $check) === false) {
@@ -2027,7 +2027,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when a relationship current today carries the action.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private function relationshipGrants(PermissionCheck $check): bool {
 		if ($check->object === null || self::hasCaller(check: $check) === false) {
@@ -3810,7 +3810,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
-	 * @spec openspec/changes/add-live-updates/tasks.md#task-3
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-the-system-must-resolve-authorised-users-via-permissionhandler
 	 */
 	#[\Override]
 	public function getReadableByUsers(ObjectEntity $object): array {

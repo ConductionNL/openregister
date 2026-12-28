@@ -32,7 +32,7 @@ use DateTimeInterface;
  * through {@see GeneratedIdentifierDeclarationReader::fromProperty()}, so it never
  * names the value class.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 interface GeneratedIdentifierDeclarationInterface {
 	/**
@@ -51,7 +51,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return string The sequence name.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 */
 	public function sequence(): string;
 
@@ -79,7 +79,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return string The period key.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function periodAt(DateTimeInterface $moment): string;
 
@@ -92,7 +92,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return string The rendered identifier.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string;
 
@@ -118,7 +118,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return array{sequence: int, period: string}|null The parsed parts, or null when the value does not match.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function parse(string $value): ?array;
 
@@ -129,7 +129,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return bool True when the value must be skipped.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function isReserved(string $value): bool;
 }//end interface

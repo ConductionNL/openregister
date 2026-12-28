@@ -282,7 +282,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 * @throws TranslationTargetConflictException When a full language-keyed body is
 	 *                                            paired with `X-Translation-Target-Language`.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function normalizeTranslationsForSave(array $objectData, TranslationScope $scope, array $stored=[]): array {
 		$translatableProps = $this->getTranslatableProperties(schema: $scope->schema);
@@ -330,7 +330,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @return string|null The target language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function targetLanguage(): ?string {
 		return $this->languageService->getTargetLanguage();
@@ -360,7 +360,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @throws TranslationTargetConflictException When a language-keyed value meets a target language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private function valueForSave(mixed $value, TranslationSaveField $field): mixed {
 		// A stored map can arrive as its JSON text (a partial update merges the raw
@@ -463,7 +463,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private static function sameLanguageMap(array $left, array $right): bool {
 		ksort($left);
