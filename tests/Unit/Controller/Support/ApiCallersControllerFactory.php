@@ -42,6 +42,7 @@ final class ApiCallersControllerFactory {
 				catalogue: self::versions(catalogue: $catalogue),
 				appConfig: $appConfig,
 				session: $session,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(logger: new \Psr\Log\NullLogger()),
 			),
 		];
 	}//end args()

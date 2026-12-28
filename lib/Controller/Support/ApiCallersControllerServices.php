@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\IAppConfig;
 
 /**
@@ -39,6 +40,7 @@ final class ApiCallersControllerServices {
 	 * @param ApiVersionsInterface $catalogue The declared contract versions.
 	 * @param IAppConfig $appConfig Reads and writes the declaration.
 	 * @param ControllerSession $session Session, group manager and logger.
+	 * @param DateTimeNormalizerInterface $dates Parses the period bounds.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
@@ -47,6 +49,7 @@ final class ApiCallersControllerServices {
 		public readonly ApiVersionsInterface $catalogue,
 		public readonly IAppConfig $appConfig,
 		public readonly ControllerSession $session,
+		public readonly DateTimeNormalizerInterface $dates,
 	) {
 	}//end __construct()
 }//end class

@@ -46,6 +46,7 @@ use OCA\OpenRegister\Controller\Support\ApiCallersControllerServices;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -137,6 +138,13 @@ class ApiCallersController extends Controller {
 	private readonly IAppConfig $appConfig;
 
 	/**
+	 * Parses the period bounds.
+	 *
+	 * @var DateTimeNormalizerInterface
+	 */
+	private readonly DateTimeNormalizerInterface $dates;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The incoming request.
@@ -152,6 +160,7 @@ class ApiCallersController extends Controller {
 		$this->records = $services->records;
 		$this->catalogue = $services->catalogue;
 		$this->appConfig = $services->appConfig;
+		$this->dates = $services->dates;
 
 		$this->userSession = $services->session->userSession;
 		$this->groupManager = $services->session->groupManager;
@@ -448,11 +457,12 @@ class ApiCallersController extends Controller {
 			return $fallback;
 		}
 
-		try {
-			return new DateTime($raw);
-		} catch (Throwable) {
+		$date = $this->dates->normalize(value: $raw);
+		if ($date === null) {
 			return $fallback;
 		}
+
+		return DateTime::createFromImmutable($date);
 
 	}//end dateParam()
 }//end class
