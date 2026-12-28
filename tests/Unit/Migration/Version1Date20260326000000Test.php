@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20260326000000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,10 +20,10 @@ use PHPUnit\Framework\TestCase;
  * Pins which tables are created, that each gets an `id` primary key and its unique indexes, and that
  * a table already present is left alone.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260326000000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260326000000::class)]
 class Version1Date20260326000000Test extends TestCase {
 	use SchemaTableMockTrait;
 

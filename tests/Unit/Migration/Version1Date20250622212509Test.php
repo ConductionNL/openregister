@@ -12,6 +12,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,10 +22,10 @@ use PHPUnit\Framework\TestCase;
  * immutable and configuration; registers gain groups; organisations and data-access profiles
  * are created when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250622212509
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250622212509::class)]
 class Version1Date20250622212509Test extends TestCase {
 	use SchemaTableMockTrait;
 

@@ -15,15 +15,16 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The move of a schema's single `extend` parent into `all_of`, then the drop of `extend`.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251114130000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251114130000::class)]
 class Version1Date20251114130000Test extends TestCase {
 	use SchemaTableMockTrait;
 

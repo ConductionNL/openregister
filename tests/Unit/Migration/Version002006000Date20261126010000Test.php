@@ -23,15 +23,16 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The step sorts after the step that creates the table, and adds the columns only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version002006000Date20261126010000
  *
  * @spec openspec/specs/production-observability/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version002006000Date20261126010000::class)]
 class Version002006000Date20261126010000Test extends TestCase {
 	use SchemaTableMockTrait;
 

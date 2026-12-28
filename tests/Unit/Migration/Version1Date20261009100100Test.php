@@ -22,11 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20261009100100;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Migration\Version1Date20261009100100
- */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261009100100::class)]
 class Version1Date20261009100100Test extends TestCase {
 
 	/**

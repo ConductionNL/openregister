@@ -11,16 +11,17 @@ use OCA\OpenRegister\Migration\Version1Date20250929120000;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The report after the `searchable` column landed on schemas.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250929120000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250929120000::class)]
 class Version1Date20250929120000Test extends TestCase {
 
 	public function testExistingSchemasAreCounted(): void {

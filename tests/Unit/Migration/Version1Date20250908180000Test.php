@@ -10,16 +10,17 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20250908180000;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The `ON UPDATE CURRENT_TIMESTAMP` change (MySQL syntax) on the objects table's `updated` column.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250908180000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250908180000::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class Version1Date20250908180000Test extends TestCase {
 

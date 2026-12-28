@@ -20,15 +20,16 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261125013000: a nullable member path on entity relations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261125013000
  *
  * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261125013000::class)]
 class Version1Date20261125013000Test extends TestCase {
 	use SchemaTableMockTrait;
 

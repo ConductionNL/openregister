@@ -10,16 +10,17 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260326100001;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The drop of the three per-integration link tables replaced by generic linked-entity columns.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260326100001
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260326100001::class)]
 class Version1Date20260326100001Test extends TestCase {
 
 	private const TABLES = ['openregister_email_links', 'openregister_contact_links', 'openregister_deck_links'];

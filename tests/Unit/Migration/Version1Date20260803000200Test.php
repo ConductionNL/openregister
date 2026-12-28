@@ -16,6 +16,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,10 +26,10 @@ use PHPUnit\Framework\TestCase;
  * Pins which tables count as flow stores, which rows are copied, the owning app taken from the
  * register slug, the every-minute guard that lands a flow disabled, and the column normalisation.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260803000200
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260803000200::class)]
 class Version1Date20260803000200Test extends TestCase {
 	use SchemaTableMockTrait;
 

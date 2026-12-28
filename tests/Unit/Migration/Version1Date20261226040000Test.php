@@ -12,16 +12,18 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Adding the `fields` column to the federated shares table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261226040000
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  *
  * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261226040000::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261226040000Test extends TestCase {
 	use SchemaTableMockTrait;
 

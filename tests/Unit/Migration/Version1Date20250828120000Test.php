@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20250828120000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,10 +19,10 @@ use PHPUnit\Framework\TestCase;
  *
  * An index is added only when it is missing and every column it covers exists.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250828120000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250828120000::class)]
 class Version1Date20250828120000Test extends TestCase {
 	use SchemaTableMockTrait;
 

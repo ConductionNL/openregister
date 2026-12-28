@@ -20,15 +20,15 @@ use OCA\OpenRegister\Migration\Version1Date20261113210000;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The index is created where partial indexes exist, skipped where they do not,
  * and a refusal never fails the upgrade.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113210000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113210000::class)]
 class Version1Date20261113210000Test extends TestCase {
 
 	public function testPostgresGetsThePartialIndexOnTheSweepsPredicate(): void {
