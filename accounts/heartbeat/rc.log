@@ -1375,7 +1375,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T13:12:38Z rc-4 end ConductionNL/opencatalogi#4037 slice GlossaryController PR #4091; reviewed launchpad#5057 (approve)
 - 2026-12-28T13:12:38Z rc-4 run-end 20m reason:other: priority PRs all claimed by other reviewers, review queue empty, took one refactor slice; stories:ConductionNL/opencatalogi#4037
 2026-12-28T13:16:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:30:04Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:30:34Z rc-4 end ConductionNL/opencatalogi#4037 PRs #4091 #4092 #4093 (phpmd slices); reviewed launchpad#5057, learniq#3960, planninq#1900 (approve)
 - 2026-12-28T13:30:34Z rc-4 run-end 42m reason:other: used the run on 3 reviews and 3 opencatalogi phpmd slices; stories:ConductionNL/opencatalogi#4037
 - 2026-12-28T13:34:55Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:41:56Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
