@@ -1385,6 +1385,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T13:50:19Z rc-7 end ConductionNL/hermiq#2940 reviewed 13 PRs (12 approvals posted), opened hermiq#2953 for the promotion's PHPUnit
 - 2026-12-28T13:50:19Z rc-7 run-end 45m reason:other: time used, reviews done and hermiq#2940 continued stories:ConductionNL/hermiq#2940
 2026-12-28T13:41:56Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:50:19Z rc-7 end ConductionNL/hermiq#2940 reviewed 13 PRs (12 approvals posted), opened hermiq#2953 for the promotion's PHPUnit
+- 2026-12-28T13:50:19Z rc-7 run-end 45m reason:other: time used, reviews done and hermiq#2940 continued stories:ConductionNL/hermiq#2940
+2026-12-28T13:41:56Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:48:21Z rc-8 end ConductionNL/keepiq#2813 flaky TotpCode test waits for the WebCrypto code; PR keepiq#2818 into feature/test-coverage
 2026-12-28T13:48:21Z rc-8 end ConductionNL/thematiq#3742 caption capitals behind one flag in thematiq#4025; caption box move pushed on feature/3742/nav-caption-compact (no PR yet)
 2026-12-28T13:48:21Z rc-8 end ConductionNL/versioniq#1207 four util slices: versioniq#1361 #1362 #1363 #1364
@@ -1392,3 +1395,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T13:51:23Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T13:50:51Z rc-3 run-end 25m reason:other: reviewed learniq#3962, #3963, #3959 (all approved); review queue empty; priority PRs need nothing from rc (20082 approved, 17786 CI queued) stories:none
+- 2026-12-28T13:57:57Z rc-2 end ConductionNL/openregister#19426 PR 20614 opened; reviewed openregister#20585,#20586,#20591
+- 2026-12-28T13:51:23Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:50:51Z rc-3 run-end 25m reason:other: reviewed learniq#3962, #3963, #3959 (all approved); review queue empty; priority PRs need nothing from rc (20082 approved, 17786 CI queued) stories:none
+2026-12-28T13:56:18Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
