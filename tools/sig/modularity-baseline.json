@@ -1325,11 +1325,11 @@
   "Core": 16904,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14170,
+  "Kernel": 14193,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
-  "Search": 373
+  "Search": 350
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1516,6 +1516,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
@@ -2133,7 +2134,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17015,
+ "kernel_loc": 17038,
  "total_loc": 606978,
  "violation_degree": 0.0018
 }

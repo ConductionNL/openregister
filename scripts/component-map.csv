@@ -1117,7 +1117,7 @@ Event/IdentityClaimsCollectingEvent.php,29,Event,Event,Event/IdentityClaimsColle
 Event/MatrixRowsRequestedEvent.php,35,Event,Event,Event/MatrixRowsRequestedEvent.php,2,,Core
 Event/ObjectActivatedEvent.php,20,Event,Event,Event/ObjectActivatedEvent.php,20,,Core
 Event/ObjectCreatedEvent.php,14,Event,Event,Event/ObjectCreatedEvent.php,1028,,Kernel
-Event/ObjectCreatedInGeoFenceEvent.php,40,Event,Event,Event/ObjectCreatedInGeoFenceEvent.php,0,,Search
+Event/ObjectCreatedInGeoFenceEvent.php,40,Event,Event,Event/ObjectCreatedInGeoFenceEvent.php,0,,Kernel
 Event/ObjectCreatingEvent.php,4,Event,Event,Event/ObjectCreatingEvent.php,1363,,Kernel
 Event/ObjectDeletedEvent.php,14,Event,Event,Event/ObjectDeletedEvent.php,250,,Kernel
 Event/ObjectDeletingEvent.php,4,Event,Event,Event/ObjectDeletingEvent.php,179,,Kernel
