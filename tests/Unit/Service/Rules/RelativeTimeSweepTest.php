@@ -171,11 +171,9 @@ class RelativeTimeSweepTest extends TestCase {
 			)
 			->willReturn(['k1' => ['id' => 'a'], 'k2' => ['id' => 'b']]);
 
-		$due = $this->sweep->dueObjects(
+		$due = $this->sweep->dueObjectsUnscoped(
 			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1', filters: ['status' => 'open']),
-			node: self::threeWorkingHoursOld(),
-			rbac: false,
-			multitenancy: false
+			node: self::threeWorkingHoursOld()
 		);
 
 		$this->assertSame([['id' => 'a'], ['id' => 'b']], $due);
@@ -197,6 +195,26 @@ class RelativeTimeSweepTest extends TestCase {
 
 		$this->assertSame([], $due);
 	}//end testACountAnswerSelectsNothing()
+
+	/**
+	 * A request-bound caller's search keeps both RBAC and multitenancy.
+	 *
+	 * @return void
+	 */
+	public function testARequestBoundSweepKeepsRbacAndMultitenancy(): void {
+		$this->calendars->method('resolve')->willReturn(self::national());
+		$this->objects->expects($this->once())
+			->method('searchObjects')
+			->with($this->anything(), true, true)
+			->willReturn([['id' => 'a']]);
+
+		$due = $this->sweep->dueObjects(
+			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1'),
+			node: self::threeWorkingHoursOld()
+		);
+
+		$this->assertSame([['id' => 'a']], $due);
+	}//end testARequestBoundSweepKeepsRbacAndMultitenancy()
 
 	/**
 	 * The query and the PHP verdict agree on both sides of the threshold.
