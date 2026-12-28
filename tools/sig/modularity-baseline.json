@@ -715,6 +715,8 @@
   "lib/Kernel/Contracts/Integrations/HmacSignature.php",
   "lib/Kernel/Contracts/Integrations/LeafClientBundlesInterface.php",
   "lib/Kernel/Contracts/Integrations/LifecycleHandoffsInterface.php",
+  "lib/Kernel/Contracts/Integrations/LinkedForm.php",
+  "lib/Kernel/Contracts/Integrations/LinkedFormsInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingLookupInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingRunnerInterface.php",
   "lib/Kernel/Contracts/Integrations/McpDeclarationChecksListenerInterface.php",
@@ -1324,7 +1326,7 @@
   "Configuration": 121,
   "Core": 16904,
   "Files": 264,
-  "Integrations": 1987,
+  "Integrations": 2006,
   "Kernel": 14224,
   "Notifications": 578,
   "Platform": 0,
@@ -2136,6 +2138,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17069,
- "total_loc": 607098,
+ "total_loc": 607141,
  "violation_degree": 0.0018
 }

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Integration
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,18 +18,18 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use DateTime;
 use OCA\OpenRegister\Db\FormLink;
 use OCA\OpenRegister\Db\FormLinkMapperInterface;
-use OCA\OpenRegister\Service\LinkedFormReader;
+use OCA\OpenRegister\Service\Integration\LinkedFormReader;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The reader hands out a link's snapshot and nothing for a missing link.
  *
- * @covers \OCA\OpenRegister\Service\LinkedFormReader
+ * @covers \OCA\OpenRegister\Service\Integration\LinkedFormReader
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedForm
  * @uses   \OCA\OpenRegister\Db\FormLink
  */
