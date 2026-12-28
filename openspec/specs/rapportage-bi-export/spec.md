@@ -704,6 +704,51 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - WHEN the schedule stores parameter values
 - THEN each run uses them
 
+### Requirement: A grouped report section MUST support several metrics
+A grouped section MAY list several metrics (`metrics`) and MUST then answer as a table with the groups as rows and one column per metric. A section that lists a metric the engine does not know, a metric without its field, or an empty list MUST be refused before anything is read.
+
+#### Scenario: Several metrics per group
+- GIVEN a grouped section with COUNT, AVG of a duration and SUM of an amount
+- WHEN it renders
+- THEN each group is one row with one column per metric, in the order configured
+
+#### Scenario: A malformed metric list
+- GIVEN a grouped section that lists an unknown metric or a sum without its field
+- WHEN the template is generated
+- THEN it is refused before anything is read
+
+### Requirement: A grouped report section MAY group by two fields
+
+A grouped section of a report template MAY name a second field, `columnBy`, next to `groupBy`. The engine stays generic: any two fields of the section's schema.
+
+#### Scenario: Two grouping fields give one result per pair
+
+- GIVEN objects with `type` and `month`
+- WHEN a grouped section sets `groupBy` to `type` and `columnBy` to `month`
+- THEN the section returns one cell per (type, month) pair with the section's metric, plus a row total per type and a column total per month
+
+#### Scenario: One grouping field behaves as before
+
+- GIVEN a grouped section without `columnBy`
+- WHEN it runs
+- THEN its result equals the result before this change and carries no `pivot`
+
+### Requirement: Every report writer renders a pivot section
+
+A grouped section with `groupBy` and `columnBy` MUST render as a cross table in every export format: csv, xlsx, ods, html and pdf. The section answers its pivot as a table with named columns, and every writer renders that table.
+
+#### Scenario: A pivot renders in every writer
+
+- GIVEN a grouped section with `groupBy` and `columnBy`, and its row and column totals
+- WHEN `ReportRenderService` renders csv, xlsx, ods, html and pdf
+- THEN each shows the rows, one column per `columnBy` value and the totals
+
+#### Scenario: A pair without objects
+
+- GIVEN a pivot where one (row, column) pair has no objects
+- WHEN the section renders
+- THEN that cell is 0 for count and sum, and empty for avg, min and max
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
