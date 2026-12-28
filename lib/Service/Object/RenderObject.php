@@ -61,6 +61,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Service\Rbac\RevealMaskRun;
 use Symfony\Component\Uid\Uuid;
 use WeakMap;
 
@@ -1206,10 +1207,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $objectData;
 		}
 
-		[$objectData, $masked] = $this->revealMasker()->maskObject(
-			schema: $read->schema,
-			object: $objectData,
-			objectIds: [(string)$read->entity->getUuid()]
+		[$objectData, $masked] = $this->revealMasker()->mask(
+			run: new RevealMaskRun(schema: $read->schema, object: $objectData, objectIds: [(string)$read->entity->getUuid()])
 		);
 		$this->withholdEntityCopies(
 			entity: $read->entity,

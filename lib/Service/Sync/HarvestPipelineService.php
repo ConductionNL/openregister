@@ -469,9 +469,11 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		$resolver = $this->importServices->conflictResolver;
 		$strategy = $resolver->strategyFor(
 			source: $source,
-			reason: (string)$item->record->getConflictReason(),
-			externalId: (string)$item->record->getExternalId(),
-			mapped: $item->mapped
+			collision: [
+				'reason'     => (string)$item->record->getConflictReason(),
+				'externalId' => (string)$item->record->getExternalId(),
+				'mapped'     => $item->mapped,
+			]
 		);
 
 		return $resolver->resolve(strategy: $strategy, conflict: new SyncConflict(localChanged: true));
