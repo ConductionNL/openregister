@@ -3423,7 +3423,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * The registers whose configuration names an audit retention, as id and stored configuration.
 	 *
-	 * @return array<int, array{id: int|string, configuration: mixed}>
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
 	 */
 	private function retainingRegisters(): array {
 		$qb = $this->db->getQueryBuilder();

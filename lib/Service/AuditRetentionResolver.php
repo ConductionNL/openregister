@@ -176,11 +176,9 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 			?? $this->fromSchema(object: $object, createdAt: $createdAt);
 
 		// The register's audit retention is a floor under every finite expiry.
-		return RegisterAuditRetention::apply(
-			resolved: $resolved,
-			period: $this->registerPeriod(registerId: $object->getRegister()),
-			createdAt: $createdAt
-		);
+		$period = $this->registerPeriod(registerId: $object->getRegister());
+
+		return RegisterAuditRetention::apply(resolved: $resolved, floor: RegisterAuditRetention::floorOf(period: $period, createdAt: $createdAt));
 	}//end resolve()
 
 	/**
@@ -190,10 +188,12 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	 *
 	 * @return string|null The ISO 8601 duration, or null.
 	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterAuditRetention is a pure policy without state
 	 */
 	private function registerPeriod(?string $registerId): ?string {
-		if ($registerId === null || $registerId === '') {
+		if ((string)$registerId === '') {
 			return null;
 		}
 
@@ -202,7 +202,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 				->find($registerId, _rbac: false, _multitenancy: false);
 
 			return RegisterAuditRetention::periodOf(configuration: $register->getConfiguration());
-		} catch (Throwable $error) {
+		} catch (Throwable) {
 			return null;
 		}
 	}//end registerPeriod()

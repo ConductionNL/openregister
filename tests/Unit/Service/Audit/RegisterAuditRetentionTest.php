@@ -85,8 +85,7 @@ final class RegisterAuditRetentionTest extends TestCase {
 		$created = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
 		$result = RegisterAuditRetention::apply(
 			resolved: ['expires' => new DateTimeImmutable('2027-01-01T00:00:00+00:00'), 'source' => 'schema.archive.defaultBewaartermijn'],
-			period: 'P20Y',
-			createdAt: $created
+			floor: RegisterAuditRetention::floorOf(period: 'P20Y', createdAt: $created)
 		);
 
 		$this->assertEquals(new DateTimeImmutable('2046-01-01T00:00:00+00:00'), $result['expires']);
@@ -104,9 +103,9 @@ final class RegisterAuditRetentionTest extends TestCase {
 		$indefinite = ['expires' => null, 'source' => 'no-retention-policy:indefinite'];
 		$early = ['expires' => new DateTimeImmutable('2027-01-01T00:00:00+00:00'), 'source' => 'object.bewaartermijn'];
 
-		$this->assertSame($later, RegisterAuditRetention::apply(resolved: $later, period: 'P20Y', createdAt: $created));
-		$this->assertSame($indefinite, RegisterAuditRetention::apply(resolved: $indefinite, period: 'P20Y', createdAt: $created));
-		$this->assertSame($early, RegisterAuditRetention::apply(resolved: $early, period: null, createdAt: $created));
+		$this->assertSame($later, RegisterAuditRetention::apply(resolved: $later, floor: RegisterAuditRetention::floorOf(period: 'P20Y', createdAt: $created)));
+		$this->assertSame($indefinite, RegisterAuditRetention::apply(resolved: $indefinite, floor: RegisterAuditRetention::floorOf(period: 'P20Y', createdAt: $created)));
+		$this->assertSame($early, RegisterAuditRetention::apply(resolved: $early, floor: RegisterAuditRetention::floorOf(period: null, createdAt: $created)));
 	}//end testALaterIndefiniteOrUnsetCaseIsLeftAlone()
 
 	/**

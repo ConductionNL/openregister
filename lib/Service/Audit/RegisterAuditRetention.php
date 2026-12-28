@@ -69,6 +69,8 @@ final class RegisterAuditRetention {
 	 * @param array<string, mixed> $configuration The register's configuration.
 	 *
 	 * @return string|null The ISO 8601 duration, or null.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
 	 */
 	public static function periodOf(array $configuration): ?string {
 		$period = ($configuration[self::CONFIG_KEY] ?? null);
@@ -76,6 +78,19 @@ final class RegisterAuditRetention {
 			return null;
 		}
 
+		return self::atLeastMinimum(period: $period);
+	}//end periodOf()
+
+	/**
+	 * A set period as a duration of at least {@see self::MINIMUM}.
+	 *
+	 * @param mixed $period The stored value.
+	 *
+	 * @return string The ISO 8601 duration.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 */
+	private static function atLeastMinimum(mixed $period): string {
 		if (is_string($period) === false || self::isDuration(period: $period) === false) {
 			return self::MINIMUM;
 		}
@@ -86,24 +101,38 @@ final class RegisterAuditRetention {
 		}
 
 		return $period;
-	}//end periodOf()
+	}//end atLeastMinimum()
 
 	/**
-	 * Push a finite expiry out to the row's creation plus the register's period.
+	 * The earliest expiry a register's period allows for a row created at a moment, or null without a period.
 	 *
-	 * @param array{expires: DateTimeImmutable|null, source: string} $resolved  The expiry and its source token.
-	 * @param string|null                                             $period    The register's period, or null for none.
-	 * @param DateTimeInterface                                       $createdAt The audit row's creation instant.
+	 * @param string|null       $period    The register's period, or null for none.
+	 * @param DateTimeInterface $createdAt The audit row's creation instant.
 	 *
-	 * @return array{expires: DateTimeImmutable|null, source: string} The expiry, no earlier than the register asks.
+	 * @return DateTimeImmutable|null
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
 	 */
-	public static function apply(array $resolved, ?string $period, DateTimeInterface $createdAt): array {
-		if ($period === null || $resolved['expires'] === null) {
-			return $resolved;
+	public static function floorOf(?string $period, DateTimeInterface $createdAt): ?DateTimeImmutable {
+		if ($period === null) {
+			return null;
 		}
 
-		$floor = DateTimeImmutable::createFromInterface($createdAt)->add(new DateInterval($period));
-		if ($resolved['expires'] >= $floor) {
+		return DateTimeImmutable::createFromInterface($createdAt)->add(new DateInterval($period));
+	}//end floorOf()
+
+	/**
+	 * Push a finite expiry out to the register's floor.
+	 *
+	 * @param array{expires: DateTimeImmutable|null, source: string} $resolved The expiry and its source token.
+	 * @param DateTimeImmutable|null                                  $floor    The earliest expiry the register allows, or null for none.
+	 *
+	 * @return array{expires: DateTimeImmutable|null, source: string} The expiry, no earlier than the register asks.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 */
+	public static function apply(array $resolved, ?DateTimeImmutable $floor): array {
+		if ($floor === null || $resolved['expires'] === null || $resolved['expires'] >= $floor) {
 			return $resolved;
 		}
 
@@ -119,28 +148,17 @@ final class RegisterAuditRetention {
 	 * The purge reads this so a row written before the register's setting,
 	 * whose stored expiry is earlier, is still kept for the register's period.
 	 *
-	 * @param array<int, array{id: int|string, configuration: mixed}> $registers Register rows, configuration as stored (JSON or array).
-	 * @param DateTimeInterface                                      $now       The moment of the purge.
+	 * @param array<int, array<string, mixed>> $registers Register rows: id and configuration as stored (JSON or array).
+	 * @param DateTimeInterface                $now       The moment of the purge.
 	 *
 	 * @return array<int, DateTimeImmutable> Register id to the creation moment a row must be older than.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
 	 */
 	public static function purgeCutoffs(array $registers, DateTimeInterface $now): array {
 		$cutoffs = [];
 		foreach ($registers as $register) {
-			$configuration = ($register['configuration'] ?? null);
-			if (isset($register['id']) === false) {
-				continue;
-			}
-
-			if (is_string($configuration) === true) {
-				$configuration = json_decode($configuration, true);
-			}
-
-			if (is_array($configuration) === false) {
-				continue;
-			}
-
-			$period = self::periodOf(configuration: $configuration);
+			$period = self::periodOfRow(register: $register);
 			if ($period !== null) {
 				$cutoffs[(int)$register['id']] = DateTimeImmutable::createFromInterface($now)->sub(new DateInterval($period));
 			}
@@ -150,11 +168,35 @@ final class RegisterAuditRetention {
 	}//end purgeCutoffs()
 
 	/**
+	 * The period of one stored register row, or null when it has no id or sets none.
+	 *
+	 * @param array<string, mixed> $register The row: id and configuration as stored.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 */
+	private static function periodOfRow(array $register): ?string {
+		$configuration = ($register['configuration'] ?? null);
+		if (is_string($configuration) === true) {
+			$configuration = json_decode($configuration, true);
+		}
+
+		if (isset($register['id']) === false || is_array($configuration) === false) {
+			return null;
+		}
+
+		return self::periodOf(configuration: $configuration);
+	}//end periodOfRow()
+
+	/**
 	 * Whether a string is an ISO 8601 duration PHP can parse.
 	 *
 	 * @param string $period The candidate.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
 	 */
 	private static function isDuration(string $period): bool {
 		try {
