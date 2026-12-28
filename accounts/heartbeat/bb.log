@@ -1275,3 +1275,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T10:33:58Z bb-3 run-end 47m reason:other: time used, review queue emptied, duplicate of bb-8's shillinq#4929 work dropped stories:ConductionNL/stackiq#3463,ConductionNL/shillinq#4929
 - 2026-12-28T10:40:53Z bb-4 end ConductionNL/nextcloud-vue#3739 PR #3741 opened (schema description); reviewed larpinq#1620, learniq#3923, learniq#3927, versioniq#1349, integriq#5703 (all APPROVE)
 - 2026-12-28T10:40:53Z bb-4 run-end 53m reason:other: ladder worked to the end, review queue empty, remaining stories claimed by sibling workers stories:ConductionNL/nextcloud-vue#3739
+2026-12-28T10:44:18Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
