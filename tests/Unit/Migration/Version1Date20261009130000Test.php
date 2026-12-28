@@ -103,6 +103,32 @@ class Version1Date20261009130000Test extends TestCase {
 	}//end testFavouritesBecomeQuietFollowsAndExistingFollowsWin()
 
 	/**
+	 * One page adds its moved and kept favourites to the running tally and raises the last id handled.
+	 *
+	 * @return void
+	 */
+	public function testAPageAddsToTheTallyAndRaisesTheLastId(): void {
+		$page = [
+			['id' => 9, 'user_id' => 'alice', 'object_uuid' => 'uuid-a', 'register' => '3', 'schema' => '12', 'created' => '2026-10-01 10:00:00'],
+			['id' => 4, 'user_id' => 'alice', 'object_uuid' => 'uuid-b', 'register' => '3', 'schema' => '12', 'created' => '2026-10-02 10:00:00'],
+		];
+		$inserted = [];
+
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('getQueryBuilder')->willReturnCallback(
+			function () use ($page, &$inserted) {
+				return $this->recordingBuilder(favourites: $page, followed: ['alice|uuid-b'], inserted: $inserted);
+			}
+		);
+
+		$method = new \ReflectionMethod(Version1Date20261009130000::class, 'movePage');
+		$tally  = $method->invoke(new Version1Date20261009130000($connection), $page, [3, 4, 2]);
+
+		$this->assertSame([4, 5, 9], $tally);
+		$this->assertSame([['alice', 'uuid-a', false]], $inserted);
+	}//end testAPageAddsToTheTallyAndRaisesTheLastId()
+
+	/**
 	 * No favourites table (a fresh install past the drop): nothing to copy.
 	 *
 	 * @return void
