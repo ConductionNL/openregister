@@ -19,6 +19,8 @@ use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
+use OCA\OpenRegister\Repair\Support\DeclaredJobSources;
 use OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore;
 use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
@@ -31,11 +33,16 @@ use OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
 use OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
+ * @covers \OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources
+ * @covers \OCA\OpenRegister\Repair\Support\DeclaredJobSources
  * @covers \OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore
  * @covers \OCA\OpenRegister\Repair\Support\RepairStore
  * @covers \OCA\OpenRegister\Repair\Support\FlowTimerTables
@@ -57,6 +64,8 @@ final class RepairStepPairsTest extends TestCase {
 		return [
 			'OrganisationAdoptionStore' => [OrganisationAdoptionStore::class, ['db' => IDBConnection::class, 'config' => IAppConfig::class]],
 			'RepairStore' => [RepairStore::class, ['db' => IDBConnection::class, 'config' => IAppConfig::class]],
+			'CalendarTimeZoneSources' => [CalendarTimeZoneSources::class, ['objects' => ObjectOperationsInterface::class, 'config' => IConfig::class]],
+			'DeclaredJobSources' => [DeclaredJobSources::class, ['jobList' => IJobList::class, 'container' => ContainerInterface::class]],
 			'FlowTimerTables' => [FlowTimerTables::class, ['timers' => FlowTimerMapperInterface::class, 'tasks' => TaskMapperInterface::class]],
 			'UniqueUuidIndexTargets' => [UniqueUuidIndexTargets::class, ['selection' => MagicTableSelection::class, 'index' => UniqueUuidIndex::class]],
 			'OrganisationlessRowTargets' => [OrganisationlessRowTargets::class, ['selection' => MagicTableSelection::class, 'adoption' => OrganisationlessRowAdoption::class]],

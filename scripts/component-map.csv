@@ -5903,6 +5903,8 @@ Repair/Support/RepairStore.php,,Repair,,,,,Platform
 Repair/Support/ScheduleSources.php,,Repair,,,,,Processes
 Repair/Support/SpecialRightsStore.php,,Repair,,,,,Core
 Repair/Support/UniqueUuidIndexTargets.php,,Repair,,,,,Core
+Repair/Support/CalendarTimeZoneSources.php,,Repair,,,,,Processes
+Repair/Support/DeclaredJobSources.php,,Repair,,,,,Platform
 Service/Audit/ObjectTrailReader.php,,Service,,,,,Compliance
 Db/AuditTrail/ActionScope.php,,Db,,,,,Kernel
 Command/Support/PurgeSwitches.php,,Command,,,,,Core
