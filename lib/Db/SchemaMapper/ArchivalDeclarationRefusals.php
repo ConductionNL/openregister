@@ -189,10 +189,10 @@ final class ArchivalDeclarationRefusals {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkAnonymisationProfile(Schema $schema): void {
-		$archival   = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);
-		$archive    = $schema->getArchive();
-		$inArchival = self::declaresProfile(block: $archival);
-		$inArchive  = self::declaresProfile(block: $archive);
+		// The archival annotation first, the archive block second, as declaredBlock() reads them.
+		$blocks     = [(array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []), $schema->getArchive()];
+		$inArchival = self::declaresProfile(block: $blocks[0]);
+		$inArchive  = self::declaresProfile(block: $blocks[1]);
 		if ($inArchival === false && $inArchive === false) {
 			return;
 		}
@@ -201,8 +201,9 @@ final class ArchivalDeclarationRefusals {
 		if ($inArchival === true && $inArchive === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
+
 		$annotation->faults()->refuseWith(
-			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival))
+			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: $blocks, inArchival: $inArchival))
 		);
 	}//end checkAnonymisationProfile()
 
