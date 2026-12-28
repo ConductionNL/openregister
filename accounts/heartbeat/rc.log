@@ -1256,3 +1256,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T02:02:32Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:12:39Z rc-6 run-end 15m reason:other: queue empty and the ladder offered nothing buildable beyond one refactor slice; stories:ConductionNL/openregister#16960,ConductionNL/portaliq#5232 (reviews: hermiq#2873,#2874, openregister#19668,#19669)
+2026-12-28T02:09:51Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
