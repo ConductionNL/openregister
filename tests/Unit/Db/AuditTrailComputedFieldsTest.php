@@ -53,8 +53,8 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(
 			[
-				'achternaam' => ['type' => 'string'],
-				'volledig'   => ['type' => 'string', 'computed' => ['expression' => '{{ achternaam }}', 'evaluateOn' => 'save']],
+				'surname'   => ['type' => 'string'],
+				'full_name' => ['type' => 'string', 'computed' => ['expression' => '{{ surname }}', 'evaluateOn' => 'save']],
 			]
 		);
 
@@ -105,7 +105,7 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 		$object->setUuid('u-7');
 		$object->setRegister('1');
 		$object->setSchema('2');
-		$object->setObject(['achternaam' => $surname, 'volledig' => $fullName]);
+		$object->setObject(['surname' => $surname, 'full_name' => $fullName]);
 
 		return $object;
 	}//end object()
@@ -119,7 +119,7 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 		$change = $this->change();
 		$trail  = $this->mapper()->buildEntry(change: $change);
 
-		$this->assertSame(expected: ['volledig'], actual: $trail->getChanged()['computedFields']);
+		$this->assertSame(expected: ['full_name'], actual: $trail->getChanged()['computedFields']);
 	}//end testARecomputedFieldIsNamedOnTheEntry()
 
 	/**

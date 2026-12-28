@@ -133,19 +133,19 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 */
 	public function testANestedValueIsReadFromTheReferencedObjectItself(): void {
 		$properties = [
-			'klant'           => ['type' => 'string', 'format' => 'uuid'],
-			'organisatie'     => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.klant.organisatie_naam }}', 'evaluateOn' => 'save']],
+			'customer'     => ['type' => 'string', 'format' => 'uuid'],
+			'organisation' => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.customer.organisation_name }}', 'evaluateOn' => 'save']],
 		];
 		$looked = [];
 		$stored = $this->pass(
 			properties: $properties,
-			data: ['klant' => 'uuid-klant'],
-			stored: ['uuid-klant' => ['organisatie_naam' => 'Stichting Noord', 'organisatie' => 'uuid-org']],
+			data: ['customer' => 'uuid-customer'],
+			stored: ['uuid-customer' => ['organisation_name' => 'North Foundation', 'organisation' => 'uuid-org']],
 			looked: $looked
 		);
 
-		$this->assertSame(['uuid-klant'], $looked);
-		$this->assertSame('Stichting Noord', $stored['organisatie']);
+		$this->assertSame(['uuid-customer'], $looked);
+		$this->assertSame('North Foundation', $stored['organisation']);
 	}//end testANestedValueIsReadFromTheReferencedObjectItself()
 
 	/**
@@ -157,19 +157,19 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 */
 	public function testAReferenceOfAReferencedObjectIsNotFollowed(): void {
 		$properties = [
-			'klant'        => ['type' => 'string', 'format' => 'uuid'],
-			'organisatie'  => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.klant.organisatie.naam }}', 'evaluateOn' => 'save']],
+			'customer'        => ['type' => 'string', 'format' => 'uuid'],
+			'organisation'  => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.customer.organisation.name }}', 'evaluateOn' => 'save']],
 		];
 		$looked = [];
 		$stored = $this->pass(
 			properties: $properties,
-			data: ['klant' => 'uuid-klant'],
-			stored: ['uuid-klant' => ['organisatie' => 'uuid-org'], 'uuid-org' => ['naam' => 'Stichting Noord']],
+			data: ['customer' => 'uuid-customer'],
+			stored: ['uuid-customer' => ['organisation' => 'uuid-org'], 'uuid-org' => ['name' => 'North Foundation']],
 			looked: $looked
 		);
 
-		$this->assertSame(['uuid-klant'], $looked);
-		$this->assertTrue(($stored['organisatie'] ?? '') === '' || $stored['organisatie'] === null);
+		$this->assertSame(['uuid-customer'], $looked);
+		$this->assertTrue(($stored['organisation'] ?? '') === '' || $stored['organisation'] === null);
 	}//end testAReferenceOfAReferencedObjectIsNotFollowed()
 
 	/**
@@ -192,21 +192,21 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testCountOfRelatedObjects()
 
 	/**
-	 * The schema of a project whose regels are references and whose totals read `_ref_list.regels`.
+	 * The schema of a project whose lines are references and whose totals read `_ref_list.lines`.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private static function projectTotals(): array {
-		$sum = '_ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0)';
+		$sum = '_ref_list.lines|map(r => r.amount)|reduce((c, v) => c + v, 0)';
 
-		$count   = '_ref_list.regels|length';
+		$count   = '_ref_list.lines|length';
 		$average = '{{ ('.$count.') > 0 ? ('.$sum.') / ('.$count.') : 0 }}';
 
 		return [
-			'regels'  => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
-			'aantal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|length }}', 'evaluateOn' => 'save']],
-			'totaal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ '.$sum.' }}', 'evaluateOn' => 'save']],
-			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => $average, 'evaluateOn' => 'save']],
+			'lines'   => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'count'   => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.lines|length }}', 'evaluateOn' => 'save']],
+			'total'   => ['type' => 'integer', 'computed' => ['expression' => '{{ '.$sum.' }}', 'evaluateOn' => 'save']],
+			'average' => ['type' => 'integer', 'computed' => ['expression' => $average, 'evaluateOn' => 'save']],
 		];
 	}//end projectTotals()
 
@@ -222,15 +222,15 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 		$looked = [];
 		$stored = $this->pass(
 			properties: self::projectTotals(),
-			data: ['regels' => ['r-1', 'r-2', 'r-3']],
-			stored: ['r-1' => ['bedrag' => 10], 'r-2' => ['bedrag' => 20], 'r-3' => ['bedrag' => 60]],
+			data: ['lines' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['amount' => 10], 'r-2' => ['amount' => 20], 'r-3' => ['amount' => 60]],
 			looked: $looked
 		);
 
 		$this->assertSame(['r-1', 'r-2', 'r-3'], array_values(array_unique($looked)));
-		$this->assertSame(3, $stored['aantal']);
-		$this->assertSame(90, $stored['totaal']);
-		$this->assertSame(30, $stored['gemiddeld']);
+		$this->assertSame(3, $stored['count']);
+		$this->assertSame(90, $stored['total']);
+		$this->assertSame(30, $stored['average']);
 	}//end testSumAndAverageAcrossRelatedObjects()
 
 	/**
@@ -240,19 +240,19 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 */
 	public function testAnExpressionWithoutRefListLooksUpNoArrayReferences(): void {
 		$properties = [
-			'regels' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
-			'aantal' => ['type' => 'integer', 'computed' => ['expression' => '{{ regels|length }}', 'evaluateOn' => 'save']],
+			'lines' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'count' => ['type' => 'integer', 'computed' => ['expression' => '{{ lines|length }}', 'evaluateOn' => 'save']],
 		];
 		$looked = [];
 		$stored = $this->pass(
 			properties: $properties,
-			data: ['regels' => ['r-1', 'r-2', 'r-3']],
-			stored: ['r-1' => ['bedrag' => 10], 'r-2' => ['bedrag' => 20], 'r-3' => ['bedrag' => 60]],
+			data: ['lines' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['amount' => 10], 'r-2' => ['amount' => 20], 'r-3' => ['amount' => 60]],
 			looked: $looked
 		);
 
 		$this->assertSame([], $looked);
-		$this->assertSame(3, $stored['aantal']);
+		$this->assertSame(3, $stored['count']);
 	}//end testAnExpressionWithoutRefListLooksUpNoArrayReferences()
 
 	/**
@@ -263,11 +263,11 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyCollectionReturnsZeroForAggregation(): void {
-		$stored = $this->pass(properties: self::projectTotals(), data: ['regels' => []]);
+		$stored = $this->pass(properties: self::projectTotals(), data: ['lines' => []]);
 
-		$this->assertSame(0, $stored['aantal']);
-		$this->assertSame(0, $stored['totaal']);
-		$this->assertSame(0, $stored['gemiddeld']);
+		$this->assertSame(0, $stored['count']);
+		$this->assertSame(0, $stored['total']);
+		$this->assertSame(0, $stored['average']);
 	}//end testEmptyCollectionReturnsZeroForAggregation()
 
 	/**

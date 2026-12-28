@@ -173,17 +173,17 @@ Computed expressions MUST support referencing properties of related objects via 
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testNullReferenceReturnsEmptyData
 
 #### Scenario: Nested cross-reference within depth limit
-- **GIVEN** an order references a klant, and the klant stores `organisatie_naam` itself
-- **AND** a computed field uses `{{ _ref.klant.organisatie_naam }}`
+- **GIVEN** an order references a customer, and the customer stores `organisation_name` itself
+- **AND** a computed field uses `{{ _ref.customer.organisation_name }}`
 - **WHEN** the order is saved
-- **THEN** the klant is looked up once and the stored `organisatie_naam` is the computed value
+- **THEN** the customer is looked up once and the stored `organisation_name` is the computed value
 - @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testANestedValueIsReadFromTheReferencedObjectItself
 
 #### Scenario: Cross-reference exceeding MAX_REF_DEPTH
-- **GIVEN** an order references a klant, and the klant holds a reference to an organisatie
-- **AND** a computed field uses `{{ _ref.klant.organisatie.naam }}`
+- **GIVEN** an order references a customer, and the customer holds a reference to an organisation
+- **AND** a computed field uses `{{ _ref.customer.organisation.name }}`
 - **WHEN** ComputedFieldHandler resolves the references
-- **THEN** only the klant is looked up (one level); the organisatie is not followed
+- **THEN** only the customer is looked up (one level); the organisation is not followed
 - **AND** the expression renders an empty value instead of throwing an error
 - @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testAReferenceOfAReferencedObjectIsNotFollowed
 
@@ -206,21 +206,22 @@ Computed expressions MUST support aggregation over collections of related object
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testCountOfRelatedObjects
 
 #### Scenario: SUM of a property across related objects
-- **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
-- **WHEN** the referenced taken have uren values `[8, 4, 6, 2]`
-- **THEN** `totaal_uren` MUST be computed as `20`
+- **GIVEN** schema `projects` with property `tasks` (array of references to schema `tasks`)
+- **AND** a computed field `total_hours` with expression `{{ _ref_list.tasks|map(t => t.hours)|reduce((carry, v) => carry + v, 0) }}`
+- **WHEN** the referenced tasks have hours values `[8, 4, 6, 2]`
+- **THEN** `total_hours` MUST be computed as `20`
 - @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldReferenceScenarioTest.php::testSumAndAverageAcrossRelatedObjects (phpunit)
 
 #### Scenario: AVG of a property across related objects
-- **GIVEN** a computed field `gemiddelde_score` with expression `{{ _ref_list.beoordelingen|map(b => b.score)|reduce((c, v) => c + v, 0) / (_ref_list.beoordelingen|length) }}`
+- **GIVEN** a computed field `average_score` with expression `{{ _ref_list.reviews|map(r => r.score)|reduce((c, v) => c + v, 0) / (_ref_list.reviews|length) }}`
 - **WHEN** scores are `[8, 7, 9]`
-- **THEN** `gemiddelde_score` MUST be computed as `8`
+- **THEN** `average_score` MUST be computed as `8`
 - @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldReferenceScenarioTest.php::testSumAndAverageAcrossRelatedObjects (phpunit)
 
 #### Scenario: Empty collection returns zero for aggregation
-- **GIVEN** a computed field aggregating over `_ref_list.taken`, the AVG expression guarded with `(_ref_list.taken|length) > 0 ? ... : 0`
-- **WHEN** the `taken` array is empty
-- **THEN** `_ref_list.taken` MUST be an empty list
+- **GIVEN** a computed field aggregating over `_ref_list.tasks`, the AVG expression guarded with `(_ref_list.tasks|length) > 0 ? ... : 0`
+- **WHEN** the `tasks` array is empty
+- **THEN** `_ref_list.tasks` MUST be an empty list
 - **AND** COUNT MUST return `0`
 - **AND** SUM MUST return `0`
 - **AND** the guarded AVG MUST return `0` (an unguarded division by zero is a failed evaluation and leaves the field null)
@@ -468,10 +469,10 @@ When a computed field's expression is modified on a schema, all existing objects
 Changes to computed field values MUST be tracked in the audit trail just like manually-entered values. The audit trail MUST record the previous and new computed values, and MUST indicate, by naming the field under `computedFields`, that the change was system-generated (by the computed field engine) rather than user-initiated.
 
 #### Scenario: Computed value change recorded in audit trail
-- **GIVEN** an object with computed `volledigeNaam: "Jan de Vries"`
-- **WHEN** `achternaam` is updated to `van Dijk`, causing `volledigeNaam` to recompute to `"Jan van Dijk"`
-- **THEN** the audit trail entry MUST include the change from `"Jan de Vries"` to `"Jan van Dijk"` for `volledigeNaam`
-- **AND** the entry MUST name `volledigeNaam` under `computedFields`, which marks that change as made by the computed field engine and not typed by a user
+- **GIVEN** an object with computed `fullName: "Jan de Vries"`
+- **WHEN** `surname` is updated to `van Dijk`, causing `fullName` to recompute to `"Jan van Dijk"`
+- **THEN** the audit trail entry MUST include the change from `"Jan de Vries"` to `"Jan van Dijk"` for `fullName`
+- **AND** the entry MUST name `fullName` under `computedFields`, which marks that change as made by the computed field engine and not typed by a user
 - @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:Db\AuditTrail\ComputedChangeMarkerTest::testARecomputedFieldIsNamedAndAUserFieldIsNot
 
 #### Scenario: Batch recalculation audit trail
