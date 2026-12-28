@@ -65,17 +65,17 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 	public function testADateDifferenceInSeconds(): void {
 		$row = ['decided' => '2026-01-02T10:00:00+00:00', '@self' => ['created' => '2026-01-01T10:00:00+00:00']];
 
-		$this->assertSame(86400.0, ReportDateDifference::difference($row, 'decided', '_created'));
-		$this->assertSame(86400.0, ReportDateDifference::difference($row, 'decided', '@self.created'));
-		$this->assertSame(-86400.0, ReportDateDifference::difference($row, '_created', 'decided'));
+		$this->assertSame(86400.0, ReportDateDifference::difference($row, ['later' => 'decided', 'earlier' => '_created']));
+		$this->assertSame(86400.0, ReportDateDifference::difference($row, ['later' => 'decided', 'earlier' => '@self.created']));
+		$this->assertSame(-86400.0, ReportDateDifference::difference($row, ['later' => '_created', 'earlier' => 'decided']));
 	}
 
 	public function testAMissingOrUnreadableMomentGivesNoDifference(): void {
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01'], 'a', 'b'));
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'b' => '   '], 'a', 'b'));
-		$this->assertNull(ReportDateDifference::difference(['a' => 'not a date', 'b' => '2026-01-01'], 'a', 'b'));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01'], ['later' => 'a', 'earlier' => 'b']));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'b' => '   '], ['later' => 'a', 'earlier' => 'b']));
+		$this->assertNull(ReportDateDifference::difference(['a' => 'not a date', 'b' => '2026-01-01'], ['later' => 'a', 'earlier' => 'b']));
 		// A metadata name is read from @self only, never from the data.
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'created' => '2026-01-01'], 'a', '_created'));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'created' => '2026-01-01'], ['later' => 'a', 'earlier' => '_created']));
 	}
 
 	public function testAMomentIsADateTimeOrAParseableString(): void {

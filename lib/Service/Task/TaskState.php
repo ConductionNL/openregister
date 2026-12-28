@@ -47,51 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 final class TaskState {
 
 	/**
-	 * The published legacy mapping: value => [state, outcome].
-	 *
-	 * An outcome of null means the legacy value carried no distinction worth
-	 * preserving beyond the state itself. The six canonical states map to
-	 * themselves with no outcome, so canonical input passes through
-	 * unchanged.
-	 *
-	 * @var array<string, array{0: string, 1: string|null}>
-	 */
-	private const LEGACY = [
-		// Canonical: the six CMMN states pass through.
-		Task::STATE_AVAILABLE => [Task::STATE_AVAILABLE, null],
-		Task::STATE_ENABLED => [Task::STATE_ENABLED, null],
-		Task::STATE_ACTIVE => [Task::STATE_ACTIVE, null],
-		Task::STATE_COMPLETED => [Task::STATE_COMPLETED, null],
-		Task::STATE_TERMINATED => [Task::STATE_TERMINATED, null],
-		Task::STATE_DISABLED => [Task::STATE_DISABLED, null],
-		// Not-yet-started spellings.
-		'open' => [Task::STATE_ENABLED, null],
-		'pending' => [Task::STATE_AVAILABLE, null],
-		'todo' => [Task::STATE_ENABLED, null],
-		'reopen' => [Task::STATE_ENABLED, 'reopened'],
-		// The four spellings of in-progress (with `active` above making four).
-		'in_progress' => [Task::STATE_ACTIVE, null],
-		'in-progress' => [Task::STATE_ACTIVE, null],
-		'in-execution' => [Task::STATE_ACTIVE, null],
-		// Blocked is active work that cannot proceed; the WHY belongs on
-		// `blocked_reason`, not in the state vocabulary.
-		'blocked' => [Task::STATE_ACTIVE, 'blocked'],
-		// Completions: one state, distinct outcomes.
-		'done' => [Task::STATE_COMPLETED, 'done'],
-		'resolved' => [Task::STATE_COMPLETED, 'resolved'],
-		'approved' => [Task::STATE_COMPLETED, 'approved'],
-		'rejected' => [Task::STATE_COMPLETED, 'rejected'],
-		// Deliberate non-performance: CMMN `disabled`.
-		'waived' => [Task::STATE_DISABLED, 'waived'],
-		'skipped' => [Task::STATE_DISABLED, 'skipped'],
-		// External terminations: one state, distinct outcomes.
-		'cancelled' => [Task::STATE_TERMINATED, 'cancelled'],
-		'expired' => [Task::STATE_TERMINATED, 'expired'],
-		'error' => [Task::STATE_TERMINATED, 'error'],
-		'dead_letter' => [Task::STATE_TERMINATED, 'dead_letter'],
-	];
-
-	/**
 	 * Outcomes that reject or return the work, making a comment MANDATORY.
 	 *
 	 * @var array<int, string>
@@ -136,7 +91,7 @@ final class TaskState {
 		$trimmed = trim($value);
 		self::assertMapped(value: $trimmed, sourceVocabulary: $sourceVocabulary);
 
-		[$state, $outcome] = self::LEGACY[$trimmed];
+		[$state, $outcome] = self::legacy()[$trimmed];
 
 		return [
 			'state' => $state,
@@ -161,7 +116,7 @@ final class TaskState {
 			);
 		}
 
-		if (array_key_exists($value, self::LEGACY) === false) {
+		if (array_key_exists($value, self::legacy()) === false) {
 			throw new TaskValidationException(
 				message: sprintf("Unmapped task status '%s': it is in no known fleet vocabulary and is refused, not defaulted.", $value)
 			);
@@ -258,6 +213,29 @@ final class TaskState {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
 	public static function mapping(): array {
-		return self::LEGACY;
+		return self::legacy();
 	}//end mapping()
+
+	/**
+	 * The published legacy mapping, value => [state, outcome], read once per
+	 * process from task-state-legacy.json beside this class.
+	 *
+	 * An outcome of null means the legacy value carried no distinction worth
+	 * preserving beyond the state itself. The six canonical CMMN states map to
+	 * themselves with no outcome, so canonical input passes through unchanged.
+	 * Then, in the file's order: the not-yet-started spellings (`reopen` keeps
+	 * the outcome `reopened`); the spellings of in-progress; `blocked`, active
+	 * work that cannot proceed, whose WHY belongs on `blocked_reason`, not in
+	 * the state vocabulary; the completions, one state with distinct outcomes;
+	 * deliberate non-performance as CMMN `disabled`; and the external
+	 * terminations, one state with distinct outcomes.
+	 *
+	 * @return array<string, array{0: string, 1: string|null}> value => [state, outcome].
+	 */
+	private static function legacy(): array {
+		static $legacy = null;
+		$legacy ??= json_decode((string) file_get_contents(__DIR__ . '/task-state-legacy.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $legacy;
+	}//end legacy()
 }//end class

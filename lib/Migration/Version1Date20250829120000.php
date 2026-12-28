@@ -89,20 +89,20 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 				continue;
 			}
 
-			$this->cleanupTableDuplicates(tableName: $tableName, entityType: $entityType, output: $output);
+			$this->cleanupTableDuplicates(entityType: $entityType, output: $output);
 		}
 	}//end cleanupDuplicateSlugs()
 
 	/**
 	 * Clean up duplicates in a specific table
 	 *
-	 * @param string $tableName The table name
-	 * @param string $entityType The entity type for logging (registers/schemas)
-	 * @param IOutput $output Output interface for logging
+	 * @param string  $entityType The entity type (registers/schemas): the table is openregister_{entityType}
+	 * @param IOutput $output     Output interface for logging
 	 *
 	 * @return void
 	 */
-	private function cleanupTableDuplicates(string $tableName, string $entityType, IOutput $output): void {
+	private function cleanupTableDuplicates(string $entityType, IOutput $output): void {
+		$tableName = "openregister_{$entityType}";
 		// Find duplicates: groups that have more than one record with same (organisation, slug).
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('organisation', 'slug')
@@ -138,9 +138,7 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 			// Skip the first record (keep original), update the rest.
 			foreach (array_slice($duplicates, 1) as $index => $duplicate) {
 				$newSlug = $this->generateUniqueSlug(
-					tableName: $tableName,
-					organisation: $organisation,
-					baseSlug: $originalSlug,
+					group: ['table' => $tableName, 'organisation' => $organisation, 'slug' => $originalSlug],
 					startNumber: ((int)$index + 2)
 				);
 
@@ -164,46 +162,44 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	/**
 	 * Generate a unique slug for the given table and organisation
 	 *
-	 * @param string $tableName The table name
-	 * @param string $organisation The organisation ID
-	 * @param string $baseSlug The base slug to make unique
-	 * @param integer $startNumber The number to start appending (default: 2)
+	 * @param array<string, string> $group       The table (`table`), the organisation ID (`organisation`) and the
+	 *                                           base slug to make unique (`slug`).
+	 * @param integer               $startNumber The number to start appending (default: 2)
+	 *
+	 * @psalm-param array{table: string, organisation: string, slug: string} $group
 	 *
 	 * @return string The unique slug
 	 */
-	private function generateUniqueSlug(
-		string $tableName,
-		string $organisation,
-		string $baseSlug,
-		int $startNumber = 2,
-	): string {
-		$counter = $startNumber;
-		$newSlug = $baseSlug . '-' . $counter;
+	private function generateUniqueSlug(array $group, int $startNumber = 2): string {
+		$baseSlug  = $group['slug'];
+		$counter   = $startNumber;
+		$candidate = array_merge($group, ['slug' => $baseSlug . '-' . $counter]);
 
 		// Keep incrementing until we find a unique slug.
-		while ($this->slugExists(tableName: $tableName, organisation: $organisation, slug: $newSlug) === true) {
+		while ($this->slugExists(candidate: $candidate) === true) {
 			$counter++;
-			$newSlug = $baseSlug . '-' . $counter;
+			$candidate['slug'] = $baseSlug . '-' . $counter;
 		}
 
-		return $newSlug;
+		return $candidate['slug'];
 	}//end generateUniqueSlug()
 
 	/**
 	 * Check if a slug exists for the given organisation in the table
 	 *
-	 * @param string $tableName The table name
-	 * @param string $organisation The organisation ID
-	 * @param string $slug The slug to check
+	 * @param array<string, string> $candidate The table (`table`), the organisation ID (`organisation`) and the slug
+	 *                                         to check (`slug`).
+	 *
+	 * @psalm-param array{table: string, organisation: string, slug: string} $candidate
 	 *
 	 * @return boolean True if slug exists, false otherwise
 	 */
-	private function slugExists(string $tableName, string $organisation, string $slug): bool {
+	private function slugExists(array $candidate): bool {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select($qb->func()->count('id'))
-			->from($tableName)
-			->where($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)))
-			->andWhere($qb->expr()->eq('slug', $qb->createNamedParameter($slug)));
+			->from($candidate['table'])
+			->where($qb->expr()->eq('organisation', $qb->createNamedParameter($candidate['organisation'])))
+			->andWhere($qb->expr()->eq('slug', $qb->createNamedParameter($candidate['slug'])));
 
 		$count = $qb->executeQuery()->fetchOne();
 		return ((int)$count > 0);
@@ -230,8 +226,8 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 		$this->addObjectImageColumn(schema: $schema, output: $output);
 
 		// 2 and 3. Add the unique (organisation, slug) constraint on registers and schemas.
-		$this->addOrganisationSlugUnique(schema: $schema, output: $output, table: 'registers');
-		$this->addOrganisationSlugUnique(schema: $schema, output: $output, table: 'schemas');
+		$this->addOrganisationSlugUnique(output: $output, target: ['schema' => $schema, 'table' => 'registers']);
+		$this->addOrganisationSlugUnique(output: $output, target: ['schema' => $schema, 'table' => 'schemas']);
 
 		return $schema;
 	}//end changeSchema()
@@ -268,13 +264,15 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	/**
 	 * Add the unique (organisation, slug) index to openregister_{table} when both columns exist and it is missing.
 	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Output interface for logging.
-	 * @param string         $table  `registers` or `schemas`.
+	 * @param IOutput              $output Output interface for logging.
+	 * @param array<string, mixed> $target The schema (`schema`) and the table (`table`): `registers` or `schemas`.
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return void
 	 */
-	private function addOrganisationSlugUnique(ISchemaWrapper $schema, IOutput $output, string $table): void {
+	private function addOrganisationSlugUnique(IOutput $output, array $target): void {
+		[$schema, $table] = [$target['schema'], $target['table']];
 		if ($schema->hasTable("openregister_{$table}") === false) {
 			return;
 		}

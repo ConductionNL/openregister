@@ -64,7 +64,7 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 		foreach (self::TABLES as $table => $skipAt36) {
-			$this->rewriteExisting(schema: $schema, output: $output, table: $table, skipAt36: $skipAt36);
+			$this->rewriteExisting(output: $output, target: ['schema' => $schema, 'table' => $table, 'skipAt36' => $skipAt36]);
 		}
 
 		$this->fixConfigurations(schema: $schema, output: $output);
@@ -75,14 +75,16 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 	/**
 	 * Rewrite a table's existing organisation column, unless it is absent or (when asked) already 36 long.
 	 *
-	 * @param ISchemaWrapper $schema   The schema
-	 * @param IOutput        $output   Migration output
-	 * @param string         $table    The table name
-	 * @param bool           $skipAt36 Whether a column already 36 long is left alone
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`), the table name (`table`) and whether a column
+	 *                                     already 36 long is left alone (`skipAt36`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string, skipAt36: bool} $target
 	 *
 	 * @return void
 	 */
-	private function rewriteExisting(ISchemaWrapper $schema, IOutput $output, string $table, bool $skipAt36): void {
+	private function rewriteExisting(IOutput $output, array $target): void {
+		[$schema, $table] = [$target['schema'], $target['table']];
 		if ($schema->hasTable($table) === false) {
 			return;
 		}
@@ -93,11 +95,11 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 		}
 
 		$column = $tableObject->getColumn('organisation');
-		if ($skipAt36 === true && $column->getLength() === 36) {
+		if ($target['skipAt36'] === true && $column->getLength() === 36) {
 			return;
 		}
 
-		$this->toUuid(column: $column, output: $output, table: $table);
+		$this->toUuid(output: $output, target: ['column' => $column, 'table' => $table]);
 	}//end rewriteExisting()
 
 	/**
@@ -119,7 +121,10 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 		}
 
 		if ($table->hasColumn('organisation') === true) {
-			$this->toUuid(column: $table->getColumn('organisation'), output: $output, table: 'openregister_configurations');
+			$this->toUuid(
+				output: $output,
+				target: ['column' => $table->getColumn('organisation'), 'table' => 'openregister_configurations']
+			);
 		}
 	}//end fixConfigurations()
 
@@ -143,15 +148,18 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 	/**
 	 * Make a column a nullable VARCHAR(36) organisation UUID and say so.
 	 *
-	 * @param object  $column The organisation column (the server's own column type)
-	 * @param IOutput $output Migration output
-	 * @param string  $table  The table name, for the message
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The organisation column (`column`, the server's own column type) and the
+	 *                                     table name, for the message (`table`).
+	 *
+	 * @psalm-param array{column: object, table: string} $target
 	 *
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Type::getType is standard Doctrine DBAL pattern
 	 */
-	private function toUuid(object $column, IOutput $output, string $table): void {
+	private function toUuid(IOutput $output, array $target): void {
+		[$column, $table] = [$target['column'], $target['table']];
 		$column->setType(Type::getType(Types::STRING));
 		$column->setLength(36);
 		$column->setNotnull(false);

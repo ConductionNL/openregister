@@ -41,6 +41,13 @@ final class MagicUpsertChunkRun {
 	public bool $isPostgres = false;
 
 	/**
+	 * Whether the table's slug is managed, so the upsert never rewrites it on conflict.
+	 *
+	 * @var boolean
+	 */
+	public bool $freezeSlug = false;
+
+	/**
 	 * Whether callers read the pre-update rows; false narrows the existence check to the uuid.
 	 *
 	 * @var boolean

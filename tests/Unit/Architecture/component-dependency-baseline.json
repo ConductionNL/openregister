@@ -332,7 +332,6 @@
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Object/ObjectValidatorInterface.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Rbac/OwnershipReassignment.php",
-  "lib/Service/ExportService.php -> lib/Service/Rbac/ExplicitReveal.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Db/EntityRelation.php",
   "lib/Service/FileService.php -> lib/Service/File/FolderAccessCheck.php",
   "lib/Service/FileService.php -> lib/Service/File/ObjectFolderOptions.php",

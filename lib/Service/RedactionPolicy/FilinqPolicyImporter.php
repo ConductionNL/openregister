@@ -69,13 +69,6 @@ class FilinqPolicyImporter {
 	public const CONSENT = 'publicationConsent';
 
 	/**
-	 * The match types a term rule accepts.
-	 *
-	 * @var array<int, string>
-	 */
-	private const MATCH_TYPES = ['exact', 'normalized', 'bsn', 'kvk'];
-
-	/**
 	 * The longest match value a term rule stores.
 	 *
 	 * @var int
@@ -88,16 +81,6 @@ class FilinqPolicyImporter {
 	 * @var int
 	 */
 	private const PAGE = 500;
-
-	/**
-	 * Per list, the filinq fields that hold the name, the legal authority and the reason.
-	 *
-	 * @var array<string, array{name: string, authority: string, reason: string}>
-	 */
-	private const LIST_FIELDS = [
-		'always' => ['name' => 'primaryName', 'authority' => 'legalAuthority', 'reason' => 'reason'],
-		'never'  => ['name' => 'entityText', 'authority' => 'legalBasis', 'reason' => 'notes'],
-	];
 
 	/**
 	 * Constructor.
@@ -398,11 +381,8 @@ class FilinqPolicyImporter {
 	 * @return array{name: string, authority: string, reason: string} The field names.
 	 */
 	private static function listFields(string $list): array {
-		if ($list === 'always') {
-			return self::LIST_FIELDS['always'];
-		}
-
-		return self::LIST_FIELDS['never'];
+		$fields = self::tables()['listFields'];
+		return ($fields[$list] ?? $fields['never']);
 	}//end listFields()
 
 	/**
@@ -448,7 +428,7 @@ class FilinqPolicyImporter {
 
 		$type  = ($rule['type'] ?? null);
 		$value = ($rule['value'] ?? null);
-		if (in_array($type, self::MATCH_TYPES, true) === false || self::isText(value: $value) === false) {
+		if (in_array($type, self::tables()['matchTypes'], true) === false || self::isText(value: $value) === false) {
 			return null;
 		}
 
@@ -535,4 +515,17 @@ class FilinqPolicyImporter {
 
 		return $uuid;
 	}//end uuidOf()
+
+	/**
+	 * The fixed tables, read once per process from filinq-importer-tables.json beside this class.
+	 *
+	 * `matchTypes` are the match types a term rule accepts; `listFields` names, per list (`always`
+	 * and `never`), the filinq fields that hold the name, the legal authority and the reason.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `matchTypes` and `listFields`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		return $tables ??= json_decode((string) file_get_contents(__DIR__ . '/filinq-importer-tables.json'), true, 4, JSON_THROW_ON_ERROR);
+	}//end tables()
 }//end class

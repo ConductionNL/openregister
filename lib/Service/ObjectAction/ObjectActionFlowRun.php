@@ -86,7 +86,7 @@ class ObjectActionFlowRun {
 		try {
 			$start = $this->starter->start(run: $run, secret: $secret);
 		} catch (Throwable $e) {
-			return $this->failed(definition: $definition, error: $e);
+			return $this->failed(action: $definition->key, error: $e);
 		}
 
 		return $this->answerFor(run: $run, start: $start);
@@ -95,18 +95,18 @@ class ObjectActionFlowRun {
 	/**
 	 * The answer when the flow could not be started, logged.
 	 *
-	 * @param ObjectActionDefinition $definition The action.
-	 * @param Throwable              $error      What went wrong.
+	 * @param string    $action The action's key.
+	 * @param Throwable $error  What went wrong.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The answer.
 	 */
-	private function failed(ObjectActionDefinition $definition, Throwable $error): array {
+	private function failed(string $action, Throwable $error): array {
 		$this->logger->warning(
 			'[ObjectActionRunner] Action "{action}" failed: {error}',
-			['action' => $definition->key, 'error' => $error->getMessage(), 'exception' => $error]
+			['action' => $action, 'error' => $error->getMessage(), 'exception' => $error]
 		);
 
-		return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $error->getMessage(), 'action' => $definition->key]);
+		return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $error->getMessage(), 'action' => $action]);
 	}//end failed()
 
 	/**

@@ -125,6 +125,22 @@ class EscalationLadderService {
 			return ['rungs' => $this->normaliseRules(rules: $rules, sla: $sla), 'roleBindings' => []];
 		}
 
+		return $this->namedLadder(timer: $timer, sla: $sla);
+	}//end resolveLadder()
+
+	/**
+	 * The ladder a timer names by slug, its rungs normalised against the SLA; no rungs when it names none.
+	 *
+	 * @param FlowTimer                       $timer The timer.
+	 * @param array{value: int, unit: string} $sla   The timer's budget.
+	 *
+	 * @return array{rungs: array<int, array<string, mixed>>, roleBindings: array<string, string>} The ladder.
+	 *
+	 * @throws FlowTimerValidationException When `ladder_slug` names no ladder.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 */
+	private function namedLadder(FlowTimer $timer, array $sla): array {
 		$slug = $this->ladderSlugFor(timer: $timer);
 		if ($slug === '') {
 			return ['rungs' => [], 'roleBindings' => []];
@@ -136,7 +152,7 @@ class EscalationLadderService {
 			'rungs' => $this->normaliseRules(rules: ($ladder['rungs'] ?? []), sla: $sla),
 			'roleBindings' => self::bindingsOf(ladder: $ladder),
 		];
-	}//end resolveLadder()
+	}//end namedLadder()
 
 	/**
 	 * Validate and normalise escalation rules.

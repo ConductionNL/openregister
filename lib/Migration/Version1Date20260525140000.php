@@ -154,7 +154,7 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($this->addMissingColumns(table: $table, output: $output, columns: self::BOOKMARK_COLUMNS) === true) {
+		if ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::BOOKMARK_COLUMNS]) === true) {
 			$changed = true;
 		}
 
@@ -167,15 +167,18 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
 	 * Table. Both answer hasColumn() and addColumn().
 	 *
-	 * @param object                                                  $table   The table (ITable or Doctrine Table).
-	 * @param IOutput                                                 $output  Migration output.
-	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 * @param IOutput              $output  Migration output.
+	 * @param array<string, mixed> $missing The table (`table`, an ITable or Doctrine Table) and its columns
+	 *                                      (`columns`, column name to type and options).
+	 *
+	 * @psalm-param array{table: object, columns: array<string, array{0: string, 1: array<string, mixed>}>} $missing
 	 *
 	 * @return bool True when a column was added.
 	 */
-	private function addMissingColumns(object $table, IOutput $output, array $columns): bool {
+	private function addMissingColumns(IOutput $output, array $missing): bool {
+		$table   = $missing['table'];
 		$changed = false;
-		foreach ($columns as $name => [$type, $options]) {
+		foreach ($missing['columns'] as $name => [$type, $options]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

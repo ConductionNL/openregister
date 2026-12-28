@@ -122,8 +122,8 @@ final class ConfigurationValueStoreTest extends TestCase {
 	public function testReadSnapshotsCarryTheirAddressAndProvenance(): void {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->method('findAtAddress')->willReturnCallback(
-			fn (string $layer, ?string $layerRef, string $configKey) => match ($layer) {
-				ConfigurationLayer::REGISTER => $this->row($layer, $layerRef, $configKey, ['relay' => 'smtp'], 'dep-3'),
+			fn (ConfigurationAddress $address) => match ($address->layer) {
+				ConfigurationLayer::REGISTER => $this->row($address->layer, $address->layerRef, $address->configKey, ['relay' => 'smtp'], 'dep-3'),
 				default => null,
 			}
 		);
@@ -271,7 +271,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->expects($this->once())
 			->method('findAtAddress')
-			->with(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')
+			->with($this->equalTo(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')))
 			->willReturn($row);
 		$mapper->expects($this->once())->method('remove')->with($row);
 

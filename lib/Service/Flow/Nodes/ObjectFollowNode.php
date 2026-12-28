@@ -471,8 +471,9 @@ class ObjectFollowNode implements
 			$reason = $follow['reason'];
 		}
 
-		$json[FlowWriteOutcomes::ITEM_KEY] = (new FlowWriteOutcomes())->record(
-			outcome: (self::WRITE_OUTCOMES[(string)($follow['outcome'] ?? '')] ?? FlowWriteOutcomes::SKIPPED),
+		$outcomes = new FlowWriteOutcomes();
+		$json[FlowWriteOutcomes::ITEM_KEY] = $outcomes->withError(
+			record: $outcomes->record(outcome: (self::WRITE_OUTCOMES[(string)($follow['outcome'] ?? '')] ?? FlowWriteOutcomes::SKIPPED)),
 			error: $reason
 		);
 		$item[FlowItems::JSON] = $json;

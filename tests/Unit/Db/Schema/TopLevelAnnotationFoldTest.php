@@ -87,6 +87,20 @@ class TopLevelAnnotationFoldTest extends TestCase
         );
     }
 
+    public function testBothMarkersFoldInMarkerOrderAndOnlyTheUnnamedOneMoves(): void
+    {
+        $fold = new TopLevelAnnotationFold();
+
+        self::assertSame(
+            ['configuration' => ['x-schema-org' => 'Person', 'x-ooapi' => ['resource' => 'course']]],
+            $fold->folded(['x-ooapi' => ['resource' => 'course'], 'x-schema-org' => 'Person'])
+        );
+        self::assertSame(
+            ['configuration' => ['x-ooapi' => ['resource' => 'program'], 'x-schema-org' => 'Person']],
+            $fold->folded(['x-schema-org' => 'Person', 'x-ooapi' => ['resource' => 'course'], 'configuration' => ['x-ooapi' => ['resource' => 'program']]])
+        );
+    }
+
     public function testTheSchemaEntityFoldsExactlyAsTheFoldDoes(): void
     {
         $document = [

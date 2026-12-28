@@ -145,8 +145,9 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 		?int $limit = null,
 		?int $offset = null,
 	): array {
-		if ((new VeventComponents())->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
-			return $this->everyComponent(pattern: $pattern, searchProperties: $searchProperties);
+		$search = new CalDavWrapperSearch(pattern: $pattern, properties: $searchProperties);
+		if ((new VeventComponents())->wantsComponents(search: $search, options: $options) === true) {
+			return $this->everyComponent(search: $search);
 		}
 
 		$page  = new CalendarSearchPage(limit: $limit, offset: $offset);
@@ -158,17 +159,16 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 * Nextcloud's CalDAV wrapper asks for VEVENT components: read every result of the scope once per request and
 	 * filter those on the summary pattern.
 	 *
-	 * @param string $pattern          The summary text pattern.
-	 * @param array  $searchProperties The properties to search in.
+	 * @param CalDavWrapperSearch $search The searched value and the properties searched in.
 	 *
 	 * @return array The VEVENT components that match.
 	 */
-	private function everyComponent(string $pattern, array $searchProperties): array {
+	private function everyComponent(CalDavWrapperSearch $search): array {
 		$this->everyResult ??= $this->source->searchResults(
 			scope: $this->scope,
 			query: new CalendarSearchQuery()
 		);
-		return (new VeventComponents())->components(results: $this->everyResult, searchProperties: $searchProperties, pattern: $pattern);
+		return (new VeventComponents())->components(results: $this->everyResult, search: $search);
 	}//end everyComponent()
 
 	/**

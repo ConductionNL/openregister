@@ -155,8 +155,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$asked = [];
 		$dates = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class);
 		$dates->method('average')->willReturnCallback(
-			static function (ReportSectionSource $source, array $filter, array $dates) use (&$asked): float {
-				$asked[] = [$filter, $dates];
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['filter'], $call['args']];
 				return 3.25;
 			}
 		);

@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
 use DateTime;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
@@ -234,35 +235,10 @@ class NotificationHistory extends Entity implements JsonSerializable {
 	protected ?string $eventId = null;
 
 	/**
-	 * The column type of each field, registered in the constructor.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FIELD_TYPES = [
-		'ruleId'       => 'string',
-		'schemaId'     => 'string',
-		'registerId'   => 'string',
-		'objectUuid'   => 'string',
-		'channel'      => 'string',
-		'recipient'    => 'string',
-		'subject'      => 'string',
-		'status'       => 'string',
-		'errorMessage' => 'string',
-		'locale'       => 'string',
-		'dispatchedAt' => 'datetime',
-		'readAt'       => 'datetime',
-		'subjectType'  => 'string',
-		'subjectId'    => 'string',
-		'snoozedUntil' => 'datetime',
-		'archivedAt'   => 'datetime',
-		'eventId'      => 'string',
-	];
-
-	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (self::FIELD_TYPES as $fieldName => $type) {
+		foreach (FieldTypesFile::read(path: __DIR__ . '/notification-history-field-types.json') as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

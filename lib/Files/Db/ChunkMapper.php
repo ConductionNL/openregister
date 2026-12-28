@@ -24,7 +24,6 @@ use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
@@ -104,7 +103,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->orderBy('chunk_index', 'ASC');
 
 		return $this->findEntities(query: $qb);
@@ -125,7 +124,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function deleteBySource(string $sourceType, int $sourceId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->executeStatement();
 	}//end deleteBySource()
 
@@ -168,7 +167,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
 			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId));
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb));
 
 		$result = $qb->executeQuery();
 		$value = $result->fetchOne();
@@ -444,20 +443,4 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function searchByKeyword(KeywordChunkSearch $search): array {
 		return $this->keywords->search(search: $search);
 	}//end searchByKeyword()
-
-	/**
-	 * The condition that a chunk belongs to the given source.
-	 *
-	 * @param IQueryBuilder $qb         The query the condition is for.
-	 * @param string        $sourceType Source type identifier.
-	 * @param int           $sourceId   Source identifier.
-	 *
-	 * @return ICompositeExpression
-	 */
-	private function isFromSource(IQueryBuilder $qb, string $sourceType, int $sourceId): ICompositeExpression {
-		return $qb->expr()->andX(
-			$qb->expr()->eq('source_type', $qb->createNamedParameter($sourceType, IQueryBuilder::PARAM_STR)),
-			$qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT))
-		);
-	}//end isFromSource()
 }//end class

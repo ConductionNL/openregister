@@ -67,19 +67,16 @@ final class HandoffAvailability {
 	 */
 	public function of(ObjectEntity $source): array {
 		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema());
-		$entries = $this->handoffs->declaredHandoffs(schema: $sourceSchema);
 		$parked = $this->parkedByHandoffId(source: $source);
 
 		$availability = [];
-		foreach ($entries as $entry) {
+		foreach ($this->handoffs->declaredHandoffs(schema: $sourceSchema) as $entry) {
 			$record = $this->declaredRecord(entry: $entry);
-			$handoffId = $record['id'];
-			if (isset($parked[$handoffId]) === true) {
-				$availability[] = $record + ['state' => 'queued', 'queueEntry' => $parked[$handoffId]->jsonSerialize()];
-				continue;
-			}
-
-			$availability[] = $record + $this->providerState(kindUri: $record['targetSemanticType'], source: $source);
+			// A parked handoff is queued; any other one reports its provider's state.
+			$availability[] = $record + match (isset($parked[$record['id']])) {
+				true => ['state' => 'queued', 'queueEntry' => $parked[$record['id']]->jsonSerialize()],
+				false => $this->providerState(kindUri: $record['targetSemanticType'], source: $source),
+			};
 		}
 
 		return $availability;

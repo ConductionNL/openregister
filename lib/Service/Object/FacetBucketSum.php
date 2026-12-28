@@ -109,12 +109,26 @@ final class FacetBucketSum {
 			$facet['buckets'][$position[$key]] = $this->withCounts(target: $facet['buckets'][$position[$key]], bucket: $bucket);
 		}
 
+		return $this->withMissing(facet: $facet, more: $more);
+	}//end sumFacet()
+
+	/**
+	 * The facet with the second set's missing count added, when that set has one.
+	 *
+	 * @param array<mixed> $facet The facet of the first set.
+	 * @param array<mixed> $more  The same facet of the second set.
+	 *
+	 * @return array<mixed> The facet with both missing counts.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
+	 */
+	private function withMissing(array $facet, array $more): array {
 		if (is_numeric($more['missing']['results'] ?? null) === true) {
 			$facet['missing']['results'] = (int)($facet['missing']['results'] ?? 0) + (int)$more['missing']['results'];
 		}
 
 		return $facet;
-	}//end sumFacet()
+	}//end withMissing()
 
 	/**
 	 * The index of each bucket by its key.

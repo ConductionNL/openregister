@@ -300,16 +300,10 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	private function createOnce(string $integrationId, ObjectRef $object): JSONResponse {
-		$payload  = $this->collectPayload();
+		$call     = $this->createCall(integrationId: $integrationId, object: $object);
 		$replayed = false;
-		$create   = function ($provider) use ($integrationId, $object, $payload, &$replayed): array {
-			$result   = $this->calls->create(
-				provider: $provider,
-				integrationId: $integrationId,
-				ref: $object,
-				payload: $payload,
-				key: (string)$this->request->getHeader('Idempotency-Key')
-			);
+		$create   = function ($provider) use ($call, &$replayed): array {
+			$result   = $this->calls->create($provider, ...$call);
 			$replayed = $result['replayed'];
 
 			return $result['answer'];
@@ -320,6 +314,24 @@ class ObjectIntegrationsController extends Controller {
 
 		return $response;
 	}//end createOnce()
+
+	/**
+	 * The arguments of one create call besides its provider: the integration, the object,
+	 * the request's payload and its Idempotency-Key (empty when none was sent).
+	 *
+	 * @param string    $integrationId Integration id.
+	 * @param ObjectRef $object        The object the linked thing is created on.
+	 *
+	 * @return array{integrationId: string, ref: ObjectRef, payload: array, key: string}
+	 */
+	private function createCall(string $integrationId, ObjectRef $object): array {
+		return [
+			'integrationId' => $integrationId,
+			'ref'           => $object,
+			'payload'       => $this->collectPayload(),
+			'key'           => (string)$this->request->getHeader('Idempotency-Key'),
+		];
+	}//end createCall()
 
 	/**
 	 * PUT /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}

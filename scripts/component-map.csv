@@ -1401,6 +1401,7 @@ Files/Service/File/OfficeSession.php,32,Files,Files,Files/Service/File/OfficeSes
 Files/Service/File/OfficeSessionService.php,112,Files,Files,Files/Service/File/OfficeSessionService.php,0,,Files
 Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,8,Files,Files,Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,0,,Files
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
+Files/Service/File/Pdf/PdfNameTreeNode.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
 Files/Service/File/Pdf/PdfReachableSerialiser.php,84,Files,Files,Files/Service/File/Pdf/PdfReachableSerialiser.php,0,,Files
 Files/Service/File/Pdf/PdfResidualValidator.php,95,Files,Files,Files/Service/File/Pdf/PdfResidualValidator.php,0,,Files
@@ -1426,10 +1427,14 @@ Files/Service/File/SanitizationResult.php,10,Files,Files,Files/Service/File/Sani
 Files/Service/File/Sanitizer/DocxSanitizer.php,468,Files,Files,Files/Service/File/Sanitizer/DocxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OdtSanitizer.php,197,Files,Files,Files/Service/File/Sanitizer/OdtSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OoxmlCommonParts.php,70,Files,Files,Files/Service/File/Sanitizer/OoxmlCommonParts.php,0,,Files
+Files/Service/File/Sanitizer/PartRelationTypes.php,,Files,,,,,Files
 Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File/Sanitizer/OoxmlPackage.php,0,,Files
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
 Files/Service/File/Sanitizer/XlsxSanitizer.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxSanitizer.php,0,,Files
+Files/Service/File/Sanitizer/XlsxHiddenSheets.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxHiddenCells.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxSharedStrings.php,,Files,,,,,Files
 Files/Service/File/ShareUrlBuilder.php,28,Files,Files,Files/Service/File/ShareUrlBuilder.php,0,455,Files
 Files/Service/File/TagCaller.php,147,Files,Files,Files/Service/File/TagCaller.php,0,,Files
 Files/Service/File/TagColour.php,29,Files,Files,Files/Service/File/TagColour.php,0,,Files
@@ -1964,7 +1969,9 @@ Push/PushEvents.php,7,Push,Platform,Platform/Push/PushEvents.php,0,,Notification
 Reference/ObjectReferenceProvider.php,62,Reference,Platform,Platform/Reference/ObjectReferenceProvider.php,0,,Platform
 Reference/ObjectTeamResourceProvider.php,,Reference,,,,,Core
 Reference/TeamResourceDeclaration.php,,Reference,,,,,Core
+Reference/TeamResourceFound.php,,Reference,,,,,Core
 Reference/TeamResourcePage.php,,Reference,,,,,Core
+Reference/TeamResourcePosition.php,,Reference,,,,,Core
 Reference/TeamResourceQuery.php,,Reference,,,,,Core
 Reference/TeamResourceSlice.php,,Reference,,,,,Core
 Repair/AbstractRegisterImportStep.php,46,Repair,Platform,Platform/Repair/AbstractRegisterImportStep.php,0,,Platform
@@ -2538,6 +2545,10 @@ Service/Credential/OAuth2Endpoints.php,33,Service,Integrations,Integrations/Serv
 Service/Credential/OAuth2InstanceClient.php,125,Service,Integrations,Integrations/Service/Credential/OAuth2InstanceClient.php,0,,Integrations
 Service/Credential/OAuth2InstanceHost.php,59,Service,Integrations,Integrations/Service/Credential/OAuth2InstanceHost.php,0,,Integrations
 Service/Credential/OAuth2RefreshService.php,296,Service,Integrations,Integrations/Service/Credential/OAuth2RefreshService.php,0,,Integrations
+Service/Credential/CredentialMetadataMirror.php,55,Service,Integrations,Integrations/Service/Credential/CredentialMetadataMirror.php,0,,Integrations
+Service/Credential/OAuth2TokenSetCustody.php,41,Service,Integrations,Integrations/Service/Credential/OAuth2TokenSetCustody.php,0,,Integrations
+Service/Credential/CredentialRelinkMarker.php,26,Service,Integrations,Integrations/Service/Credential/CredentialRelinkMarker.php,0,,Integrations
+Service/Credential/OAuth2TokenRotation.php,37,Service,Integrations,Integrations/Service/Credential/OAuth2TokenRotation.php,0,,Integrations
 Service/Credential/OAuth2RegistrationFailedException.php,6,Service,Integrations,Integrations/Service/Credential/OAuth2RegistrationFailedException.php,0,,Integrations
 Service/Credential/OAuth2RelayGuard.php,57,Service,Integrations,Integrations/Service/Credential/OAuth2RelayGuard.php,0,,Integrations
 Service/Credential/OAuth2StateService.php,98,Service,Integrations,Integrations/Service/Credential/OAuth2StateService.php,0,,Integrations
@@ -2629,6 +2640,8 @@ Service/Edepot/MdtoContainment.php,54,Service,Compliance,Compliance/Service/Edep
 Service/Edepot/MdtoDocumentWriter.php,87,Service,Compliance,Compliance/Service/Edepot/MdtoDocumentWriter.php,0,,Compliance
 Service/Edepot/MdtoEventMapper.php,134,Service,Compliance,Compliance/Service/Edepot/MdtoEventMapper.php,0,,Compliance
 Service/Edepot/MdtoPreconditions.php,103,Service,Compliance,Compliance/Service/Edepot/MdtoPreconditions.php,0,,Compliance
+Service/Edepot/MdtoSchemaCheck.php,107,Service,Compliance,Compliance/Service/Edepot/MdtoSchemaCheck.php,0,,Compliance
+Service/Edepot/MdtoSequencePlacement.php,84,Service,Compliance,Compliance/Service/Edepot/MdtoSequencePlacement.php,0,,Compliance
 Service/Edepot/MdtoSourceReader.php,148,Service,Compliance,Compliance/Service/Edepot/MdtoSourceReader.php,0,,Compliance
 Service/Edepot/MdtoValueReader.php,45,Service,Compliance,Compliance/Service/Edepot/MdtoValueReader.php,0,,Compliance
 Service/Edepot/MdtoXmlGenerator.php,218,Service,Compliance,Compliance/Service/Edepot/MdtoXmlGenerator.php,0,,Compliance
@@ -4083,6 +4096,8 @@ Service/Translation/IdentityTranslationProvider.php,11,Service,Access,Access/Ser
 Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configuration/Service/Translation/TranslationCsvCodec.php,0,,Configuration
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
+Service/TranslationRows.php,146,Service,Configuration,Configuration/Service/TranslationRows.php,0,,Core
+Service/TranslationTargets.php,101,Service,Configuration,Configuration/Service/TranslationTargets.php,0,,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/Urn/UrnCatalogLookup.php,,Service,,,,,Core
@@ -4243,6 +4258,7 @@ Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
+Middleware/MatchedErrorTemplate.php,,Middleware,,,,,Platform
 Notification/,,Notification,,,,,Notifications
 Notifications/,,Notifications,,,,,Notifications
 Push/,,Push,,,,,Notifications
@@ -5336,6 +5352,7 @@ Calendar/ObjectDateCalendar.php,54,Calendar,Platform,Platform/Calendar/ObjectDat
 Calendar/ObjectDateCalendarScope.php,14,Calendar,Platform,Platform/Calendar/ObjectDateCalendarScope.php,0,,Integrations
 Calendar/VeventSearchShape.php,202,Calendar,Platform,Platform/Calendar/VeventSearchShape.php,0,,Integrations
 Calendar/VeventComponents.php,95,Calendar,Platform,Platform/Calendar/VeventComponents.php,0,,Integrations
+Calendar/CalDavWrapperSearch.php,,Calendar,,,,,Integrations
 Controller/ScheduledMessagesController.php,113,Controller,Integrations,Integrations/Controller/ScheduledMessagesController.php,0,,Notifications
 Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Kernel
 Notifications/Controller/NotificationRecipientAnswerController.php,52,Notifications,Notifications,Notifications/Controller/NotificationRecipientAnswerController.php,0,,Notifications
@@ -5605,6 +5622,7 @@ Listener/PersonalTokenGrantRevokedListener.php,,Listener,Access,Access/Listener/
 Service/Rbac/TokenGrantRenewals.php,,Service,Access,Access/Service/Rbac/TokenGrantRenewals.php,0,,Integrations
 Service/Rbac/TokenGrantPreview.php,,Service,Access,Access/Service/Rbac/TokenGrantPreview.php,0,,Core
 Search/FileHitSearch.php,,Search,,,,,Search
+Search/FileHitQuery.php,,Search,,,,,Search
 Kernel/Contracts/FileOwnerLookupInterface.php,,Kernel,,,,,Kernel
 Service/Import/RecordImport/FailedRowExport.php,,Service,,,,,Core
 Service/Import/RecordImport/ImportProgress.php,,Service,,,,,Core
@@ -6354,6 +6372,7 @@ Controller/Support/FlowWebhookTargets.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookRunning.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookControllerServices.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAdmission.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookDelivery.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookCall.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookLiveTarget.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAnswers.php,,Controller,,,,,Processes
@@ -6816,6 +6835,8 @@ Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
 Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
+Db/MagicMapper/MagicBulkPropertyColumns.php,,Db,,,,,Core
+Db/MagicMapper/MagicBulkBatch.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
 Service/ContactCardReader.php,,Service,,,,,Integrations
@@ -6990,6 +7011,9 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Controller/Support/BulkJobParams.php,,Controller,,,,,Processes
+Controller/Support/BulkJobOutcomeCsv.php,,Controller,,,,,Processes
+Service/Registry/RegistryInboundUpdateApplier.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/LinkedObjectRowsInterface.php,,Kernel,,,,,Core
@@ -7052,6 +7076,7 @@ Service/Object/SaveObject/ObjectSlugSeedInterface.php,,Service,,,,,Kernel
 Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
+Service/Credential/CredentialRecords.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Formats/DutchStringFormats.php,,Formats,,,,,Core
 Formats/ExtendedFieldTypeValidatorInterface.php,,Formats,,,,,Core
@@ -7085,6 +7110,8 @@ Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifi
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
+BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Db/MagicMapper/MagicSearchTables.php,,Db,,,,,Core
 Db/TenantedTable.php,,Db,,,,,Integrations
@@ -7095,3 +7122,6 @@ Db/ApplicationMapperServices.php,,Db,,,,,Configuration
 Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
+Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Controller/Support/CeilingGrants.php,,Controller,,,,,Core
+Controller/Support/RoleGain.php,,Controller,,,,,Core

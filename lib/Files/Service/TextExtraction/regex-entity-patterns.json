@@ -1,0 +1,26 @@
+{
+    "_about": [
+        "The regex pattern definitions RegexEntityDetector detects with: entity type, pattern, category and confidence. The type and category values are those of EntityVocabulary.",
+        "The phone pattern matches a phone number, not any run of digits: an international number (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch national one (0 and nine more digits) or a 3-3-4 number with separators, each standing alone. The old \\+?[1-9]\\d{1,14} read every year and amount as a phone (a PDF's CreationDate then failed redaction) and cut '06-12345678' to '12345678'."
+    ],
+    "patterns": [
+        {
+            "type": "EMAIL",
+            "pattern": "/\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b/",
+            "category": "personal_data",
+            "confidence": 0.9
+        },
+        {
+            "type": "PHONE",
+            "pattern": "/(?<![\\w+])(?:(?:\\+|00)[1-9]\\d{0,2}(?:[\\s.-]?\\(0\\))?(?:[\\s.-]?\\d){6,12}|0(?:[\\s.-]?\\d){9}|\\(?\\d{3}\\)?[-.\\s]\\d{3}[-.\\s]\\d{4})(?!\\w)/",
+            "category": "personal_data",
+            "confidence": 0.7
+        },
+        {
+            "type": "IBAN",
+            "pattern": "/[A-Z]{2}\\d{2}[A-Z0-9]{4}\\d{7}([A-Z0-9]?){0,16}/",
+            "category": "sensitive_pii",
+            "confidence": 0.8
+        }
+    ]
+}

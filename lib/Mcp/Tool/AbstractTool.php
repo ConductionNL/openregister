@@ -118,14 +118,16 @@ abstract class AbstractTool implements ToolInterface {
 	}//end setAgent()
 
 	/**
-	 * The function rows of the tool; a subclass redeclares it.
+	 * The function rows of a tool that keeps them in code; a subclass may redeclare it.
+	 *
+	 * OpenRegister's own tools keep their rows in tool-functions.json instead (see functionRows()).
 	 *
 	 * @var array<int, array<int, mixed>>
 	 */
 	protected const FUNCTIONS = [];
 
 	/**
-	 * Get function definitions for LLphant, expanded from the FUNCTIONS rows.
+	 * Get function definitions for LLphant, expanded from the tool's function rows.
 	 *
 	 * @return array<int, array<string, mixed>> Array of function definitions
 	 *
@@ -133,8 +135,55 @@ abstract class AbstractTool implements ToolInterface {
 	 */
 	#[\Override]
 	public function getFunctions(): array {
-		return ToolFunctionTable::expand(rows: static::FUNCTIONS);
+		return ToolFunctionTable::expand(rows: static::functionRows());
 	}//end getFunctions()
+
+	/**
+	 * The tool's function rows, from the nearest class in its hierarchy that has some.
+	 *
+	 * Walks the tool's class and then its parents. A class that declares its own
+	 * FUNCTIONS constant answers with it; one of OpenRegister's own tools answers with
+	 * its entry in tool-functions.json, keyed by fully qualified class name. So a
+	 * subclass of a built-in tool inherits that tool's rows, and a tool another app
+	 * ships keeps its own constant whatever its short name.
+	 *
+	 * @return array<int, array<int, mixed>> The rows ToolFunctionTable expands.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	protected static function functionRows(): array {
+		foreach ([static::class, ...array_values(class_parents(static::class))] as $class) {
+			$rows = self::rowsDeclaredBy(class: $class);
+			if ($rows !== null) {
+				return $rows;
+			}
+		}
+
+		return [];
+	}//end functionRows()
+
+	/**
+	 * The rows one class declares itself: its own FUNCTIONS constant, else its file entry.
+	 *
+	 * The file beside this class is read once per process. One row per function:
+	 * [name, subject, action, description, {parameter: [type, description]}, required],
+	 * expanded by {@see ToolFunctionTable::expand()}.
+	 *
+	 * @param class-string $class The class to ask.
+	 *
+	 * @return array<int, array<int, mixed>>|null The rows, or null when the class declares none.
+	 */
+	private static function rowsDeclaredBy(string $class): ?array {
+		static $file = null;
+		$constant = (new \ReflectionClass($class))->getReflectionConstant('FUNCTIONS');
+		if ($constant !== false && $constant->getDeclaringClass()->getName() === $class && $class !== self::class) {
+			return $constant->getValue();
+		}
+
+		$file ??= json_decode((string) file_get_contents(__DIR__ . '/tool-functions.json'), true, 6, JSON_THROW_ON_ERROR);
+
+		return ($file[$class] ?? null);
+	}//end rowsDeclaredBy()
 
 	/**
 	 * Run a function for a tool that refuses a call without a user context.

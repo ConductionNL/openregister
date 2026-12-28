@@ -163,7 +163,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	private function importableFields(array $table): array {
 		$fields = [];
 		foreach ((array) ($table['fields'] ?? []) as $field) {
-			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::fieldTypes(table: 'computed'), true) === false) {
+			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::fieldTypes()['computed'], true) === false) {
 				$fields[] = $field;
 			}
 		}
@@ -218,7 +218,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			return new BaseColumn(name: $name, type: $numberType, primary: $primary);
 		}
 
-		return new BaseColumn(name: $name, type: (self::fieldTypes(table: 'types')[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
+		return new BaseColumn(name: $name, type: (self::fieldTypes()['types'][$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
 	}//end column()
 
 	/**
@@ -313,21 +313,20 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	}//end name()
 
 	/**
-	 * One of the field-type tables, read once per process from airtable-field-types.json
-	 * beside this class.
+	 * The field-type tables, read once per process from airtable-field-types.json beside this class.
 	 *
-	 * - `computed`: Airtable field types without a stored value of their own.
-	 * - `types`: Airtable field types by the neutral BaseColumn::TYPE_* value they
-	 *   read as; any other type reads as a string.
+	 * `computed` lists the Airtable field types without a stored value (formula, rollup, lookup and
+	 * the like), which are not read as columns; `types` maps Airtable field types to the neutral
+	 * BaseColumn type they read as. Any other type reads as a string.
 	 *
-	 * @param string $table The table's key in the JSON file
-	 *
-	 * @return array<int|string, string> The table
+	 * @return array{computed: list<string>, types: array<string, string>} The tables.
 	 */
-	private static function fieldTypes(string $table): array {
+	private static function fieldTypes(): array {
 		static $tables = null;
-		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/airtable-field-types.json'), true, 3, JSON_THROW_ON_ERROR);
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/airtable-field-types.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
 
-		return $tables[$table];
+		return $tables;
 	}//end fieldTypes()
 }//end class

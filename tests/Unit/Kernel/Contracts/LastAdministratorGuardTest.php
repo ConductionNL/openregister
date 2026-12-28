@@ -39,9 +39,7 @@ class LastAdministratorGuardTest extends TestCase {
 	 */
 	public function testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister(): void {
 		$refusal = LastAdministratorGuard::refusal(
-			kind: 'register',
-			name: 'Vergunningen',
-			stored: ['manage' => ['beheerders'], 'read' => ['medewerkers']],
+			definition: ['kind' => 'register', 'name' => 'Vergunningen', 'stored' => ['manage' => ['beheerders'], 'read' => ['medewerkers']]],
 			document: ['authorization' => ['read' => ['medewerkers']]]
 		);
 
@@ -60,7 +58,7 @@ class LastAdministratorGuardTest extends TestCase {
 		$stored = ['manage' => [['group' => 'beheerders']]];
 		foreach ([['manage' => []], null, [], ['manage' => [['group' => '']]], ['manage' => ['  ']]] as $incoming) {
 			$this->assertNotNull(
-				LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming]),
+				LastAdministratorGuard::refusal(definition: ['kind' => 'schema', 'name' => 'Zaak', 'stored' => $stored], document: ['authorization' => $incoming]),
 				'Refused for '.json_encode($incoming)
 			);
 		}
@@ -75,7 +73,7 @@ class LastAdministratorGuardTest extends TestCase {
 		$stored = ['manage' => ['beheerders', 'functioneel-beheer']];
 		foreach ([['manage' => ['functioneel-beheer']], ['manage' => ['nieuw']], ['manage' => [['group' => 'x']]]] as $incoming) {
 			$this->assertNull(
-				LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming])
+				LastAdministratorGuard::refusal(definition: ['kind' => 'schema', 'name' => 'Zaak', 'stored' => $stored], document: ['authorization' => $incoming])
 			);
 		}
 	}//end testAnEditThatKeepsAnAdministratorPasses()
@@ -92,7 +90,7 @@ class LastAdministratorGuardTest extends TestCase {
 			[['manage' => ['a']], ['title' => 'Nieuw']],
 		];
 		foreach ($cases as [$stored, $document]) {
-			$this->assertNull(LastAdministratorGuard::refusal(kind: 'register', name: 'R', stored: $stored, document: $document));
+			$this->assertNull(LastAdministratorGuard::refusal(definition: ['kind' => 'register', 'name' => 'R', 'stored' => $stored], document: $document));
 		}
 	}//end testNothingDeclaredBehavesAsBefore()
 }//end class

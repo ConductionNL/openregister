@@ -33,29 +33,9 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260326100000 extends SimpleMigrationStep {
 	/**
-	 * The linked entity type columns to add.
-	 *
-	 * Note: _files is excluded because it already exists on entity tables
-	 * or is handled by existing migrations.
+	 * The JSON file beside this migration that holds the linked-entity columns it adds and the tables it adds them to.
 	 */
-	private const LINKED_COLUMNS = [
-		'_mail',
-		'_contacts',
-		'_notes',
-		'_todos',
-		'_calendar',
-		'_talk',
-		'_deck',
-	];
-
-	/**
-	 * The entity tables to update.
-	 */
-	private const ENTITY_TABLES = [
-		'openregister_registers',
-		'openregister_schemas',
-		'openregister_organisations',
-	];
+	private const DATA_FILE = __DIR__ . '/linked-entity-columns.json';
 
 	/**
 	 * Change the database schema.
@@ -74,9 +54,9 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		foreach (self::ENTITY_TABLES as $tableName) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['entity_tables'] as $tableName) {
 			if ($schema->hasTable($tableName) === true) {
-				$this->addLinkedColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output);
+				$this->addLinkedColumns(output: $output, target: ['table' => $schema->getTable($tableName), 'name' => $tableName]);
 			}
 		}
 
@@ -86,14 +66,16 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 	/**
 	 * Add each linked entity type column the table lacks, writing a line for each.
 	 *
-	 * @param mixed   $table     The entity table.
-	 * @param string  $tableName Its name, for the line.
-	 * @param IOutput $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The entity table (`table`) and its name, for the line (`name`).
+	 *
+	 * @psalm-param array{table: mixed, name: string} $target
 	 *
 	 * @return void
 	 */
-	private function addLinkedColumns(mixed $table, string $tableName, IOutput $output): void {
-		foreach (self::LINKED_COLUMNS as $columnName) {
+	private function addLinkedColumns(IOutput $output, array $target): void {
+		[$table, $tableName] = [$target['table'], $target['name']];
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['linked_columns'] as $columnName) {
 			if ($table->hasColumn($columnName) === true) {
 				continue;
 			}

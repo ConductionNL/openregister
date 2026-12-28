@@ -263,9 +263,7 @@ class HardeningHeldGrantController extends Controller {
 	 */
 	private function lastAdministratorRefusal(array $held): ?array {
 		return LastAdministratorGuard::refusal(
-			kind: $held['kind'],
-			name: (string) $held['name'],
-			stored: $this->applier->storedAuthorization(held: $held),
+			definition: ['kind' => $held['kind'], 'name' => (string) $held['name'], 'stored' => $this->applier->storedAuthorization(held: $held)],
 			document: ['authorization' => $held['authorization']]
 		);
 	}//end lastAdministratorRefusal()

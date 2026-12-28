@@ -144,7 +144,7 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 
 		$dimension = $this->resolveConfiguredDimension();
 
-		$this->createSidecarTable(prefix: $prefix, dimension: $dimension, output: $output);
+		$this->createSidecarTable(output: $output, table: ['prefix' => $prefix, 'dimension' => $dimension]);
 		$this->createHnswIndex(output: $output);
 	}//end postSchemaChange()
 
@@ -286,15 +286,17 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	/**
 	 * Create the sidecar table when missing (idempotent).
 	 *
-	 * @param string $prefix Nextcloud table prefix (used for the FK target)
-	 * @param int $dimension Vector dimension
-	 * @param IOutput $output Migration output
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $table  The Nextcloud table prefix, used for the FK target (`prefix`), and the vector
+	 *                                     dimension (`dimension`).
+	 *
+	 * @psalm-param array{prefix: string, dimension: int} $table
 	 *
 	 * @return void
 	 */
-	private function createSidecarTable(string $prefix, int $dimension, IOutput $output): void {
+	private function createSidecarTable(IOutput $output, array $table): void {
 		$sidecar = PgVectorPlatform::SIDECAR_TABLE;
-		$mainTable = $prefix . 'openregister_vectors';
+		$mainTable = $table['prefix'] . 'openregister_vectors';
 
 		try {
 			$result = $this->connection->executeQuery(
@@ -310,11 +312,11 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 			$this->connection->executeStatement(
 				"CREATE TABLE IF NOT EXISTS $sidecar ("
 				. "vector_id BIGINT PRIMARY KEY REFERENCES $mainTable (id) ON DELETE CASCADE, "
-				. "embedding vector($dimension) NOT NULL"
+				. "embedding vector({$table['dimension']}) NOT NULL"
 				. ')'
 			);
 
-			$output->info("Created pgvector ANN sidecar table $sidecar (vector($dimension), cascade to $mainTable)");
+			$output->info("Created pgvector ANN sidecar table $sidecar (vector({$table['dimension']}), cascade to $mainTable)");
 		} catch (Exception $e) {
 			$output->warning(
 				'Failed to create pgvector ANN sidecar table ' . $sidecar . ': ' . $e->getMessage()

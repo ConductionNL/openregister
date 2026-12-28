@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\SearchedProperty;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use PHPUnit\Framework\TestCase;
@@ -102,7 +103,7 @@ final class MagicSearchHandlerPartyAddressListTest extends TestCase {
 	 * @return mixed The definition as read.
 	 */
 	private function readAs(Schema $schema, string $field, array $property): mixed {
-		return (new ReflectionMethod(MagicSearchHandler::class, 'withPartyAddressMatch'))->invoke(null, $schema, $field, $property);
+		return (new ReflectionMethod(MagicSearchHandler::class, 'withPartyAddressMatch'))->invoke(null, $schema, new SearchedProperty(field: $field, config: $property));
 	}//end readAs()
 
 	/**
