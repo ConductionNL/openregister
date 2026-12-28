@@ -74,7 +74,7 @@ class FlowTransitionChoice {
 	 */
 	public function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;
-		$enabled  = (new FlowInclusiveJoin())->ready(enabled: $enabled, flow: $pass->flow, workflow: $pass->workflow, subject: $pass->subject);
+		$enabled  = (new FlowInclusiveJoin(workflow: $pass->workflow, subject: $pass->subject))->ready(enabled: $enabled, flow: $pass->flow);
 
 		foreach ($enabled as $transition) {
 			$condition = $this->services->router->conditionReaching(flow: $pass->flow, nodeId: $transition->getName());

@@ -71,7 +71,7 @@ final class CalendarRangeValue {
 			return str_replace('{name}', $name, $problem);
 		}
 
-		return $this->orderProblem(start: $value['start'], end: $value['end'], name: $name);
+		return $this->orderProblem(value: $value, name: $name);
 	}//end validate()
 
 	/**
@@ -116,7 +116,11 @@ final class CalendarRangeValue {
 	 */
 	private function firstMemberProblem(array $value, string $format): ?string {
 		foreach (self::MEMBERS as $member) {
-			$problem = $this->memberProblem(value: $value, member: $member, format: $format);
+			if ($this->isMissing(value: $value, member: $member) === true) {
+				return "Property '{name}': calendar-range is missing '{$member}'";
+			}
+
+			$problem = $this->formatProblem(member: [$member => $value[$member]], format: $format);
 			if ($problem !== null) {
 				return $problem;
 			}
@@ -124,23 +128,6 @@ final class CalendarRangeValue {
 
 		return null;
 	}//end firstMemberProblem()
-
-	/**
-	 * What is wrong with one member of a range, with `{name}` standing for the property.
-	 *
-	 * @param array  $value  The range object.
-	 * @param string $member `start` or `end`.
-	 * @param string $format `date` or `date-time`.
-	 *
-	 * @return string|null Null when the member is present and in the format.
-	 */
-	private function memberProblem(array $value, string $member, string $format): ?string {
-		if ($this->isMissing(value: $value, member: $member) === true) {
-			return "Property '{name}': calendar-range is missing '{$member}'";
-		}
-
-		return $this->formatProblem(member: [$member => $value[$member]], format: $format);
-	}//end memberProblem()
 
 	/**
 	 * What is wrong with a present member's format, with `{name}` standing for the property.
@@ -200,13 +187,14 @@ final class CalendarRangeValue {
 	 * comparison is on the instant, so offsets in different zones compare
 	 * correctly.
 	 *
-	 * @param string $start The start member.
-	 * @param string $end   The end member.
-	 * @param string $name  The property name.
+	 * @param array<string, string> $value The range, both members present and in their format.
+	 * @param string                $name  The property name.
 	 *
 	 * @return string|null
 	 */
-	private function orderProblem(string $start, string $end, string $name): ?string {
+	private function orderProblem(array $value, string $name): ?string {
+		$start = $value['start'];
+		$end   = $value['end'];
 		try {
 			$ends = new DateTimeImmutable($end);
 			$starts = new DateTimeImmutable($start);

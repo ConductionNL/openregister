@@ -118,6 +118,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function isKnownValue(?string $value): bool {
 		if (is_string($value) === false) {
 			return false;
@@ -160,6 +161,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayManageObject(?ObjectEntity $object): bool {
 		return $this->holds(object: $object, action: 'manage');
 	}//end mayManageObject()
@@ -345,6 +347,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function auditNoteMove(ObjectEntity $object, NoteVisibilityMove $move): bool {
 		$context = ['noteId' => $move->noteId, 'from' => $this->normalise(value: $move->from), 'to' => $this->normalise(value: $move->to)];
 		if ($context['from'] === $context['to']) {
@@ -391,6 +394,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
+	#[\Override]
 	public function auditTimelineEvent(ObjectEntity $object, string $action, array $context): bool {
 		try {
 			$this->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));

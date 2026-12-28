@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Aggregation;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 
 /**
  * The access decisions an aggregation runs under: schema RBAC, the organisation boundary, property RBAC and explicit reveal.
@@ -43,13 +43,13 @@ final readonly class AggregationAccess {
 	 * @param PermissionHandlerInterface         $permissionHandler   RBAC verdict on the schema's list action.
 	 * @param OrganisationScopeResolverInterface $organizationHandler The organisation boundary the native SQL renders.
 	 * @param PropertyRbacHandler|null           $propertyRbac        Withholds unreadable properties; absent, a governed property is withheld.
-	 * @param ExplicitReveal|null                $explicitReveal      Trusted-code reveal state; absent, only a system operation may reveal.
+	 * @param ExplicitRevealInterface|null       $explicitReveal      Trusted-code reveal state; absent, only a system operation may reveal.
 	 */
 	public function __construct(
 		public PermissionHandlerInterface $permissionHandler,
 		public OrganisationScopeResolverInterface $organizationHandler,
 		public ?PropertyRbacHandler $propertyRbac = null,
-		public ?ExplicitReveal $explicitReveal = null,
+		public ?ExplicitRevealInterface $explicitReveal = null,
 	) {
 	}//end __construct()
 }//end class

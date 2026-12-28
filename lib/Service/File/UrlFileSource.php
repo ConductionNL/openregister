@@ -26,9 +26,6 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\FilesMetadata\IFilesMetadataManager;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -69,20 +66,14 @@ class UrlFileSource {
 	/**
 	 * Constructor.
 	 *
-	 * @param UrlFileFetcher         $fetcher         The shared fetch behind the address guard.
-	 * @param FileValidationHandler  $validator       The upload checks every file passes.
-	 * @param IFilesMetadataManager  $metadataManager Where the provenance is kept.
-	 * @param ITimeFactory           $timeFactory     The clock.
-	 * @param LoggerInterface        $logger          The logger.
-	 * @param UploadCeilingInterface $uploadCeiling   The instance's upload ceiling.
+	 * @param UrlFileIntake     $intake     The guarded fetch, the upload checks and the upload ceiling.
+	 * @param UrlFileProvenance $provenance The metadata store and the clock, to keep where a file came from.
+	 * @param LoggerInterface   $logger     The logger.
 	 */
 	public function __construct(
-		private readonly UrlFileFetcher $fetcher,
-		private readonly FileValidationHandler $validator,
-		private readonly IFilesMetadataManager $metadataManager,
-		private readonly ITimeFactory $timeFactory,
+		private readonly UrlFileIntake $intake,
+		private readonly UrlFileProvenance $provenance,
 		private readonly LoggerInterface $logger,
-		private readonly UploadCeilingInterface $uploadCeiling,
 	) {
 	}//end __construct()
 
@@ -100,15 +91,15 @@ class UrlFileSource {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function fetch(string $url, string $fileName): FetchedFile {
-		$bytes = $this->fetcher->fetch(url: $url, maxBytes: $this->ceilingBytes());
+		$bytes = $this->intake->fetcher->fetch(url: $url, maxBytes: $this->ceilingBytes());
 
 		// The same checks as an uploaded file, on every byte rather than a prefix.
-		$this->validator->blockExecutableFile(fileName: $fileName, fileContent: $bytes);
+		$this->intake->validator->blockExecutableFile(fileName: $fileName, fileContent: $bytes);
 
 		return new FetchedFile(
 			bytes: $bytes,
 			sourceUrl: $url,
-			fetchedAt: $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM),
+			fetchedAt: $this->provenance->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM),
 			sha256: hash('sha256', $bytes),
 		);
 	}//end fetch()
@@ -147,11 +138,11 @@ class UrlFileSource {
 	 * @return void
 	 */
 	private function storeSource(int $fileId, FetchedFile $fetched): void {
-		$metadata = $this->metadataManager->getMetadata($fileId, true);
+		$metadata = $this->provenance->metadataManager->getMetadata($fileId, true);
 		$metadata->setString(self::KEY_SOURCE_URL, $fetched->sourceUrl);
 		$metadata->setString(self::KEY_FETCHED_AT, $fetched->fetchedAt);
 		$metadata->setString(self::KEY_SHA256, $fetched->sha256);
-		$this->metadataManager->saveMetadata($metadata);
+		$this->provenance->metadataManager->saveMetadata($metadata);
 	}//end storeSource()
 
 	/**
@@ -163,6 +154,6 @@ class UrlFileSource {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function ceilingBytes(): int {
-		return ($this->uploadCeiling->uploadCeilingBytes() ?? self::DEFAULT_CEILING_BYTES);
+		return ($this->intake->uploadCeiling->uploadCeilingBytes() ?? self::DEFAULT_CEILING_BYTES);
 	}//end ceilingBytes()
 }//end class

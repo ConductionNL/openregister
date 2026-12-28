@@ -145,8 +145,8 @@ final class FlowNodeContext {
 
 		// ATTRIBUTION. Read BEFORE the walk: the audit rows are written during
 		// it, so the base has to be predicted. See {@see FlowStepHistory}.
-		$context[FlowRunContext::CONTEXT_RUN] = (string)$run->getUuid();
-		$context[FlowRunContext::CONTEXT_BASE] = $this->history->baseFor(runUuid: (string)$run->getUuid());
+		$context[FlowRunContextInterface::CONTEXT_RUN] = (string)$run->getUuid();
+		$context[FlowRunContextInterface::CONTEXT_BASE] = $this->history->baseFor(runUuid: (string)$run->getUuid());
 
 		$this->state->attach(run: $run, context: $context);
 

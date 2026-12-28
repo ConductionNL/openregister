@@ -53,30 +53,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20251110000000 extends SimpleMigrationStep {
 
 	/**
-	 * The lines written after a change, in order.
-	 *
-	 * @var list<string>
+	 * The JSON file beside this migration that holds the summary lines printed once the column is in place.
 	 */
-	private const SUMMARY = [
-		'',
-		'🎉 Organisation hierarchy support added successfully!',
-		'',
-		'📊 Summary:',
-		'   • Parent column added to organisations table',
-		'   • Index created for efficient parent lookups',
-		'   • Foreign key constraint will be handled at application level',
-		'',
-		'✨ Features enabled:',
-		'   • Parent-child organisation relationships',
-		'   • Children inherit parent resource access',
-		'   • Recursive parent chain lookups',
-		'   • Support for multi-level hierarchies (max 10 levels)',
-		'',
-		'📖 Use Case Example:',
-		'   VNG (root) → Amsterdam → Deelgemeente Noord',
-		'   → Noord sees schemas from Amsterdam and VNG',
-		'',
-	];
+	private const DATA_FILE = __DIR__ . '/organisation-hierarchy-summary.json';
 
 	/**
 	 * Add parent column and constraints to organisations table
@@ -108,7 +87,7 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		foreach (self::SUMMARY as $line) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
 			$output->info(message: $line);
 		}
 

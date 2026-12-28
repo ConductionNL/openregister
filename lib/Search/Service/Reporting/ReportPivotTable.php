@@ -52,17 +52,17 @@ final class ReportPivotTable {
 	 */
 	public function table(array $section, array $pivot): array {
 		$columns = array_map(static fn (mixed $column): string => (string)$column, self::listOf(pivot: $pivot, key: 'columns'));
-		$empty = $this->emptyCell(section: $section);
+		$frame = ['columns' => $columns, 'empty' => $this->emptyCell(section: $section)];
 		$cells = $this->cellValues(cells: self::listOf(pivot: $pivot, key: 'cells'));
 		$rows = [];
 		foreach ($this->groups(groups: self::listOf(pivot: $pivot, key: 'rowTotals')) as $total) {
 			$byColumn = ($cells[$total['key']] ?? []);
 			$label = (string)($total['label'] ?? $total['key']);
-			$rows[] = array_merge(self::line(label: $label, byColumn: $byColumn, columns: $columns, empty: $empty), [($total['value'] ?? $empty)]);
+			$rows[] = array_merge([$label], self::cellsOf(byColumn: $byColumn, frame: $frame), [($total['value'] ?? $frame['empty'])]);
 		}
 
 		$columnTotals = array_column($this->groups(groups: self::listOf(pivot: $pivot, key: 'columnTotals')), 'value', 'key');
-		$rows[] = array_merge(self::line(label: self::TOTAL, byColumn: $columnTotals, columns: $columns, empty: $empty), [null]);
+		$rows[] = array_merge([self::TOTAL], self::cellsOf(byColumn: $columnTotals, frame: $frame), [null]);
 
 		return ['columns' => array_merge([(string)($section['groupBy'] ?? '')], $columns, [self::TOTAL]), 'rows' => $rows];
 	}//end table()
@@ -80,23 +80,21 @@ final class ReportPivotTable {
 	}//end listOf()
 
 	/**
-	 * One table line: the label, then each column's value or the empty cell.
+	 * One line's cells, in column order: each column's value, or the empty cell.
 	 *
-	 * @param string               $label    The line's label.
-	 * @param array<string, mixed> $byColumn The line's values by column key.
-	 * @param array<int, string>   $columns  The column keys, in order.
-	 * @param mixed                $empty    The value of a column without one.
+	 * @param array<string, mixed>                          $byColumn The line's values by column key.
+	 * @param array{columns: array<int, string>, empty: mixed} $frame    The column keys, in order, and the value of a column without one.
 	 *
 	 * @return array<int, mixed>
 	 */
-	private static function line(string $label, array $byColumn, array $columns, mixed $empty): array {
-		$line = [$label];
-		foreach ($columns as $column) {
-			$line[] = ($byColumn[$column] ?? $empty);
+	private static function cellsOf(array $byColumn, array $frame): array {
+		$cells = [];
+		foreach ($frame['columns'] as $column) {
+			$cells[] = ($byColumn[$column] ?? $frame['empty']);
 		}
 
-		return $line;
-	}//end line()
+		return $cells;
+	}//end cellsOf()
 
 	/**
 	 * The cells by row key and column key.

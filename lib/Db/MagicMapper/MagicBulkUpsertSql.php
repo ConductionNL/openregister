@@ -196,23 +196,22 @@ class MagicBulkUpsertSql {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
 	 */
 	private static function columnChanged(string $column, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
-		$frozen = ($column === '_slug' && $freezeSlug === true);
+		$stored = "`{$column}`";
+		$fresh  = "VALUES(`{$column}`)";
 		if ($isPostgres === true) {
-			$stored   = "\"{$fullTableName}\".\"{$column}\"";
-			$incoming = "EXCLUDED.\"{$column}\"";
-			if ($frozen === true) {
-				$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
-			}
-
-			return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
+			$stored = "\"{$fullTableName}\".\"{$column}\"";
+			$fresh  = "EXCLUDED.\"{$column}\"";
 		}
 
-		$incoming = "VALUES(`{$column}`)";
-		if ($frozen === true) {
-			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
+		if ($column === '_slug' && $freezeSlug === true) {
+			$fresh = "COALESCE(NULLIF({$stored}, ''), {$fresh})";
 		}
 
-		return "NOT (`{$column}` <=> {$incoming})";
+		if ($isPostgres === true) {
+			return "({$stored})::text IS DISTINCT FROM ({$fresh})::text";
+		}
+
+		return "NOT ({$stored} <=> {$fresh})";
 	}//end columnChanged()
 
 	/**

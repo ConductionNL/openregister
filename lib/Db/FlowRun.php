@@ -423,7 +423,7 @@ class FlowRun extends Entity implements JsonSerializable {
 	 * Constructor: declare field types so the mapper hydrates them correctly.
 	 */
 	public function __construct() {
-		foreach (FlowRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

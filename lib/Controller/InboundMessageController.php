@@ -20,15 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\InboundMessageServices;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
-use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -50,25 +49,42 @@ class InboundMessageController extends Controller {
 	private readonly CallerFileAccess $fileAccess;
 
 	/**
+	 * The message as the viewer shows it.
+	 *
+	 * @var InboundMessageView
+	 */
+	private readonly InboundMessageView $view;
+
+	/**
+	 * The reader.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest           $request       HTTP request.
-	 * @param InboundMessageView $view          The message as the viewer shows it.
-	 * @param IUserSession       $userSession   The reader.
-	 * @param IRootFolder        $rootFolder    Root folder for the per-user file access check.
-	 * @param LoggerInterface    $logger        Logger.
-	 * @param FileReadScope|null $fileReadScope The object read rule for an object's file.
+	 * @param IRequest               $request  The HTTP request.
+	 * @param InboundMessageServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly InboundMessageView $view,
-		private readonly IUserSession $userSession,
-		IRootFolder $rootFolder,
-		private readonly LoggerInterface $logger,
-		?FileReadScope $fileReadScope = null,
-	) {
+	public function __construct(IRequest $request, InboundMessageServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->fileAccess = new CallerFileAccess(fileReadScope: $fileReadScope, userSession: $userSession, rootFolder: $rootFolder);
+		$this->view        = $services->view;
+		$this->userSession = $services->userSession;
+		$this->logger      = $services->logger;
+		$this->fileAccess = new CallerFileAccess(
+			fileReadScope: $services->fileReadScope,
+			userSession: $services->userSession,
+			rootFolder: $services->rootFolder
+		);
 	}//end __construct()
 
 	/**

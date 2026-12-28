@@ -627,9 +627,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			entities: $request->entities,
 			lookup: new PlaceholderLookup(
 				skippedValues: $skippedValues,
-				entityRows: $entityRows,
+				stored: new PlaceholderStoredRows(entityRows: $entityRows, grounds: $grounds),
 				translator: $this->translatorFor(request: $request),
-				grounds: $grounds,
 				maskForms: $this->maskFormsFor(options: $request->options)
 			)
 		);

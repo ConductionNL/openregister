@@ -67,6 +67,20 @@ final class FlowNodeInvoker {
 			return $node->execute($call->items, $call->config, $call->context);
 		}
 
+		return $this->executeUndeclared(node: $node, call: $call);
+	}//end execute()
+
+	/**
+	 * Call a node that implements neither call interface, in the shape its own execute() declares.
+	 *
+	 * @param IFlowNode    $node The node.
+	 * @param FlowNodeCall $call The call.
+	 *
+	 * @return array The node's output items.
+	 *
+	 * @throws RuntimeException When the node has no execute() at all.
+	 */
+	private function executeUndeclared(IFlowNode $node, FlowNodeCall $call): array {
 		if (method_exists($node, 'execute') === false) {
 			throw new RuntimeException(sprintf('Flow node %s declares no execute().', $node::class));
 		}
@@ -77,5 +91,5 @@ final class FlowNodeInvoker {
 		}
 
 		return $execute($call->items, $call->config, $call->context);
-	}//end execute()
+	}//end executeUndeclared()
 }//end class

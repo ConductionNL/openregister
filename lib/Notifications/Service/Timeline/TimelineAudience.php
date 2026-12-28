@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -58,6 +58,22 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 		private readonly ?IGroupManager $groups,
 	) {
 	}//end __construct()
+
+	/**
+	 * The current reader's uid; null without a session (a listener, a job).
+	 *
+	 * @return string|null The uid.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function readerUid(): ?string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		return $user->getUID();
+	}//end readerUid()
 
 	/**
 	 * The current reader's group ids; none without a session.
@@ -243,7 +259,7 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 			throw new TimelineValidationException(['audienceGroups' => 'This instance cannot restrict an entry to groups']);
 		}
 
-		$this->writeOnto(entry: $entry, value: $requested, public: TimelineVisibilityService::PUBLIC_ENTRY);
+		$this->writeOnto(entry: $entry, value: $requested, public: TimelineVisibilityServiceInterface::PUBLIC_ENTRY);
 	}//end writeRequested()
 
 	/**

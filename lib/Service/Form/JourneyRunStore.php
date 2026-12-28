@@ -187,12 +187,14 @@ final class JourneyRunStore
 	public function commitRepeating(JourneyStepInput $input, array $writes, FormSubmitter $submitter, ?string $reference): array {
 		return $this->repeating->commit(
 			step: new JourneyStepCommit(
-				journeyId: $input->journeyId,
-				stepId: $input->stepId,
+				input: new JourneyStepInput(
+					journeyId: $input->journeyId,
+					stepId: $input->stepId,
+					answers: $input->answers,
+					reference: $reference
+				),
 				writes: $writes,
-				answers: $input->answers,
-				submitter: $submitter,
-				reference: $reference
+				submitter: $submitter
 			)
 		);
 	}//end commitRepeating()

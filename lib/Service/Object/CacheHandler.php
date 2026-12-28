@@ -767,9 +767,20 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function isUsableNameEnvelope(mixed $cached): bool {
 		return is_array($cached) === true
 			&& is_string($cached['n'] ?? null) === true
-			&& $this->isEnvelopeOrganisation(organisation: ($cached['o'] ?? null)) === true
-			&& $this->isEnvelopeSource(source: ($cached['s'] ?? null)) === true;
+			&& $this->hasUsableOrigin(cached: $cached) === true;
 	}//end isUsableNameEnvelope()
+
+	/**
+	 * Whether an envelope's organisation and source are both usable.
+	 *
+	 * @param array<string, mixed> $cached The envelope
+	 *
+	 * @return bool True when usable
+	 */
+	private function hasUsableOrigin(array $cached): bool {
+		return $this->isEnvelopeOrganisation(organisation: ($cached['o'] ?? null)) === true
+			&& $this->isEnvelopeSource(source: ($cached['s'] ?? null)) === true;
+	}//end hasUsableOrigin()
 
 	/**
 	 * Whether an envelope's organisation is usable: null (unknown) or a string.
@@ -867,10 +878,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function sortNameCandidate(NameVisibilityRun $run, string $key): void {
 		$source = $this->nameSources[$key] ?? null;
 		if ($source === self::NAME_SOURCE_ORGANISATION) {
-			if ($this->hasOrganisationAccess(organisation: ($this->nameOrganisations[$key] ?? null)) === true) {
-				$run->visible[$key] = $run->candidates[$key];
-			}
-
+			$this->keepIfOrganisationVisible(run: $run, key: $key);
 			return;
 		}
 
@@ -878,6 +886,20 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			$run->uuidsBySource[$source][] = $key;
 		}
 	}//end sortNameCandidate()
+
+	/**
+	 * Mark a candidate visible when the caller has access to its organisation.
+	 *
+	 * @param NameVisibilityRun $run The visibility run
+	 * @param string            $key The candidate's UUID
+	 *
+	 * @return void
+	 */
+	private function keepIfOrganisationVisible(NameVisibilityRun $run, string $key): void {
+		if ($this->hasOrganisationAccess(organisation: ($this->nameOrganisations[$key] ?? null)) === true) {
+			$run->visible[$key] = $run->candidates[$key];
+		}
+	}//end keepIfOrganisationVisible()
 
 	/**
 	 * Ask the read path about the UUIDs of one source not yet in the caller's memo.
@@ -1856,10 +1878,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function cachedSingleName(string $key): ?array {
-		if (($this->nameCache[$key] ?? null) !== null && isset($this->nameSources[$key]) === true) {
-			$this->stats['name_hits']++;
-			$this->countLookups(cache: 'name', hit: true);
-			return ['name' => ($this->visibleNames(candidates: [$key => $this->nameCache[$key]])[$key] ?? null)];
+		if ($this->isMemoisedName(key: $key) === true) {
+			return $this->memoisedName(key: $key);
 		}
 
 		if ($this->nameDistributedCache === null) {
@@ -1868,6 +1888,30 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $this->distributedSingleName(key: $key);
 	}//end cachedSingleName()
+
+	/**
+	 * Whether a UUID's name and source are both in the in-memory memo.
+	 *
+	 * @param string $key The UUID
+	 *
+	 * @return bool
+	 */
+	private function isMemoisedName(string $key): bool {
+		return ($this->nameCache[$key] ?? null) !== null && isset($this->nameSources[$key]) === true;
+	}//end isMemoisedName()
+
+	/**
+	 * A memoised name, counted as a hit and decided for the caller.
+	 *
+	 * @param string $key The UUID
+	 *
+	 * @return array{name: string|null}
+	 */
+	private function memoisedName(string $key): array {
+		$this->stats['name_hits']++;
+		$this->countLookups(cache: 'name', hit: true);
+		return ['name' => ($this->visibleNames(candidates: [$key => $this->nameCache[$key]])[$key] ?? null)];
+	}//end memoisedName()
 
 	/**
 	 * A distributed-cache hit for one UUID, taken into memory and decided.
@@ -2000,12 +2044,24 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		$uuid  = (string)$object->getUuid();
 		$entry = new CachedName(name: $name, organisation: $object->getOrganisation(), source: $source);
-		foreach (array_unique([(string)$identifier, $uuid]) as $key) {
-			$this->cacheName(key: $key, entry: $entry);
-		}
+		$this->cacheNameUnder(keys: [(string)$identifier, $uuid], entry: $entry);
 
 		return ($this->visibleNames(candidates: [$uuid => $name])[$uuid] ?? null);
 	}//end foundObjectName()
+
+	/**
+	 * Cache one name entry under each distinct key.
+	 *
+	 * @param array<int, string> $keys  The keys, which may repeat
+	 * @param CachedName         $entry The entry
+	 *
+	 * @return void
+	 */
+	private function cacheNameUnder(array $keys, CachedName $entry): void {
+		foreach (array_unique($keys) as $key) {
+			$this->cacheName(key: $key, entry: $entry);
+		}
+	}//end cacheNameUnder()
 
 	/**
 	 * The name source of a found object: the register and schema it was found in, else its own.
@@ -2625,13 +2681,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function warmObjectName(ObjectEntity $object): void {
 		$name = $object->getName() ?? $object->getUuid();
 		$uuid = $object->getUuid();
-		if ($uuid === null || $name === null || ($this->nameCache[$uuid] ?? null) !== null) {
+		if ($this->isWarmable(uuid: $uuid, name: $name) === false) {
 			return;
 		}
 
 		$source = self::objectNameSource(register: $object->getRegister(), schema: $object->getSchema());
 		$this->rememberName(key: $uuid, entry: new CachedName(name: $name, organisation: $object->getOrganisation(), source: $source));
 	}//end warmObjectName()
+
+	/**
+	 * Whether an object has a UUID and a name and is not yet in the memo.
+	 *
+	 * @param string|null $uuid The object's UUID
+	 * @param string|null $name The object's name
+	 *
+	 * @return bool
+	 */
+	private function isWarmable(?string $uuid, ?string $name): bool {
+		return $uuid !== null && $name !== null && ($this->nameCache[$uuid] ?? null) === null;
+	}//end isWarmable()
 
 	/**
 	 * Load object names from magic tables.
@@ -2827,14 +2895,28 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return 0;
 		}
 
-		$name = ($row['_name'] ?? null);
-		if ($name === null || trim($name) === '') {
-			$name = $uuid;
-		}
+		$name = $this->magicRowName(row: $row, uuid: $uuid);
 
 		$this->rememberName(key: $uuid, entry: new CachedName(name: $name, organisation: $row['_organisation'] ?? null, source: $source));
 		return 1;
 	}//end cacheMagicRow()
+
+	/**
+	 * A magic row's display name, falling back to its UUID when the name is missing or blank.
+	 *
+	 * @param array<string, mixed> $row  The magic table row
+	 * @param string               $uuid The row's UUID
+	 *
+	 * @return string
+	 */
+	private function magicRowName(array $row, string $uuid): string {
+		$name = ($row['_name'] ?? null);
+		if ($name === null || trim($name) === '') {
+			return $uuid;
+		}
+
+		return $name;
+	}//end magicRowName()
 
 	/**
 	 * Batch load names for specific UUIDs from magic tables.

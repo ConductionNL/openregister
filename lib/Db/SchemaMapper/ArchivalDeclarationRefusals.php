@@ -189,23 +189,31 @@ final class ArchivalDeclarationRefusals {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkAnonymisationProfile(Schema $schema): void {
-		$archival = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);
-		$archive  = $schema->getArchive();
-
-		$inArchival = (($archival[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
-		$inArchive  = (($archive[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
+		$archival   = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);
+		$archive    = $schema->getArchive();
+		$inArchival = self::declaresProfile(block: $archival);
+		$inArchive  = self::declaresProfile(block: $archive);
+		if ($inArchival === false && $inArchive === false) {
+			return;
+		}
 
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-archival');
 		if ($inArchival === true && $inArchive === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
-
-		if ($inArchival === false && $inArchive === false) {
-			return;
-		}
-
 		$this->refusePlan(annotation: $annotation, schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival));
 	}//end checkAnonymisationProfile()
+
+	/**
+	 * Whether a block declares the anonymisation profile.
+	 *
+	 * @param array<mixed>|null $block The archival annotation or the archive block.
+	 *
+	 * @return bool
+	 */
+	private static function declaresProfile(?array $block): bool {
+		return (($block[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
+	}//end declaresProfile()
 
 	/**
 	 * The block that declares the profile: the archival annotation when it does, else the archive block.

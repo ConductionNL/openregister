@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -301,7 +302,7 @@ class NamedConditionTest extends TestCase {
 	public function testTheAnnotationIsInTheSchemaVocabulary(): void {
 		$this->assertContains(
 			NamedConditionLibrary::ANNOTATION,
-			Schema::ANNOTATION_VOCABULARY,
+			AnnotationVocabulary::keys(),
 			'absent from the vocabulary, setConfiguration() drops the library and every rule referencing it refuses'
 		);
 	}//end testTheAnnotationIsInTheSchemaVocabulary()
