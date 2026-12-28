@@ -1334,6 +1334,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T04:38:13Z rc-2 run-end 15m reason:other: stopped after one story to report; PR #5647 open stories:ConductionNL/integriq#5633
 - 2026-12-28T04:49:57Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:24:01Z rc-7 end ConductionNL/openregister#18775 PR #19918, 0 component edges outside the baseline
+- 2026-12-28T05:24:01Z rc-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#18775
+- 2026-12-28T04:49:57Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:18:40Z rc-4 end ConductionNL/humaniq#1913 nine phpmd slice PRs (#1941-#1943, #1946-#1951), larpinq#1453 PR #1597, opencatalogi#4037 PR #4054
 - 2026-12-28T05:18:40Z rc-4 run-end 36m reason:other: no further buildable slice found in the time left (remaining baselines need wide refactors or per-class dead-code analysis, noted on hermiq#2871) stories:ConductionNL/humaniq#1913,ConductionNL/larpinq#1453,ConductionNL/opencatalogi#4037,ConductionNL/hermiq#2871
 2026-12-28T04:53:03Z rc-8 end ConductionNL/integriq#5178 7.6 found done (openregister#16639), 7.1 parity PR #5640 (strippenkaart and CRM vs importer output); #5633 e2e for Register app + AppRegistrationTest off the old classes (branch, no PR yet); #5631 on hold, new story #5646 built as PR #5648 (inbound status map in the github-issues flows); coverage slices #5649 #5650 #5651 #5652 (integriq#5159); reviews: learniq#3874 fixed, dossiq#10774 launchpad#4996 thematiq#3980 stackiq#3436 approved
@@ -1344,3 +1348,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T05:01:04Z rc-5 run-end 38m reason:other: review queue emptied, then the coverage and refactor slices I opened (versioniq#1207, thematiq, launchpad, planninq#1742) were all already on their stream branches; siblings hold integriq and shillinq stories stories:ConductionNL/portaliq#5722,ConductionNL/dossiq#10777
 2026-12-28T05:10:32Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:18:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:28:15Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:30:33Z rc-1 end - nothing built: continue-stories wait on merges/review (integriq#5647, stackiq#3392), coverage saturated (planninq, larpinq, versioniq), shillinq#4224 waits on seed PR #4741
+- 2026-12-28T05:30:33Z rc-1 run-end 8m reason:other: no buildable story found for a Sonnet worker in this run; every candidate waits on a merge, review or real instance stories:none
