@@ -51,7 +51,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCA\OpenRegister\Service\Object\QuietWrites;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 

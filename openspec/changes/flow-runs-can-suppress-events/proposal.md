@@ -5,7 +5,7 @@ A resync or a backfill writes what another system already holds. On cloud a resy
 
 ## What changes
 - A flow declares `suppressEvents: true` on its trigger step's config; one run declares it with `context.suppressEvents: true` on `POST /api/flows/{id}/run`. The run carries the flag on its token, so its later slices and the sub-flow runs it starts inherit it.
-- Every step of such a run executes inside the quiet-write scope (`QuietWrites`). An object event made inside it reports `isQuiet() === true` (`QuietAwareEvent`), also when it is deferred to `DeferredObjectEventJob` (the job argument carries `quiet`).
+- Every node of such a run executes inside the quiet-write scope (`QuietWrites`). An object event made inside it reports `isQuiet() === true` (`QuietAwareEvent`), also when it is deferred to `DeferredObjectEventJob` (the job argument carries `quiet`).
 - Silent on a quiet write: schema notifications (`x-openregister-notifications`), the activity stream, webhooks, and object-triggered flows. Skipping the flow triggers is the guard against echo: a resync cannot send its cases back to Jira or GitHub, also where a trigger's `ignoreWritesFrom` misses a writing flow (`jira-issue-relations`, `github-case-publish` lists none).
 - Not suppressed: the audit trail and history, search index, caches, metrics, follows, lifecycle records, and every listener that keeps derived data right. Apps that notify from their own PHP listeners read `isQuiet()` on the event.
 

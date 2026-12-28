@@ -253,7 +253,7 @@ class FlowNodeConfigCheck {
 	 * apps that shipped before this contract existed. That is today's behaviour
 	 * preserved exactly — no node gets WORSE, some get better.
 	 *
-	 * Four exemptions, all deliberate:
+	 * Three exemptions, all deliberate:
 	 *
 	 * - A key beginning with `$` is an authoring annotation. `$why` and
 	 *   `$comment` appear throughout the fleet's flow documents, explaining to
@@ -264,8 +264,6 @@ class FlowNodeConfigCheck {
 	 *   FlowTriggerValidator writes it on every save that delegates, and
 	 *   FlowRunAttribution reads it at fire time. Refusing it refused every
 	 *   delegated schedule, calendar or webhook trigger on its own save.
-	 * - `suppressEvents` on a trigger step is a run option the engine reads
-	 *   ({@see FlowRunEvents}), not the trigger node's own config.
 	 * - `onError` gets its own diagnosis rather than a generic "unknown key",
 	 *   because the author did not invent it — they put a real engine option
 	 *   one level too deep, and telling them so is worth more than telling them
@@ -289,11 +287,6 @@ class FlowNodeConfigCheck {
 		// validator writes on save and the run attribution reads at fire time.
 		if (in_array('runAs', $known, true) === true) {
 			$known[] = FlowTriggerValidator::CONFIG_DECLARED_BY;
-		}
-
-		// A trigger step declares whether the flow's runs suppress events.
-		if ($node instanceof IFlowTriggerNode) {
-			$known[] = FlowRunEvents::KEY;
 		}
 
 		return $step->dialectFindings(known: $known);

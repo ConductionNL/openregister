@@ -19,7 +19,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
-use OCA\OpenRegister\Service\Object\QuietWrites;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use PHPUnit\Framework\TestCase;
 
 /**

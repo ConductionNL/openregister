@@ -36,7 +36,7 @@ use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Notifications\Service\ActivityService;
-use OCA\OpenRegister\Service\Object\QuietWrites;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 

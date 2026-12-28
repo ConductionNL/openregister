@@ -67,7 +67,7 @@ use OCA\OpenRegister\Event\ViewUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Service\WebhookService;
-use OCA\OpenRegister\Service\Object\QuietWrites;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;

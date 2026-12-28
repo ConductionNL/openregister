@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
+
 /**
  * Reads a run's `suppressEvents` declaration and carries it on the run's token.
  *
@@ -42,6 +44,13 @@ final class FlowRunEvents {
 	 * @var string
 	 */
 	public const KEY = 'suppressEvents';
+
+	/**
+	 * The type prefix of the steps that may declare it: the trigger steps.
+	 *
+	 * @var string
+	 */
+	public const TRIGGER_PREFIX = 'openregister.trigger-';
 
 	/**
 	 * Put the declaration on the run's token when the flow or the run makes it.
@@ -90,6 +99,28 @@ final class FlowRunEvents {
 	}//end suppressed()
 
 	/**
+	 * Run a step's node, inside the quiet-write scope when its run suppresses events.
+	 *
+	 * Applied around every node rather than in the object-write node, so that
+	 * every write the step makes is quiet, including those a contributed node or
+	 * a leaf app makes several calls deep.
+	 *
+	 * @param array    $context   The node context.
+	 * @param callable $operation The node's execution.
+	 *
+	 * @return mixed What the node returned.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-runs/spec.md
+	 */
+	public function around(array $context, callable $operation): mixed {
+		if ($this->suppressed(context: $context) === false) {
+			return $operation();
+		}
+
+		return (new QuietWrites())->during(operation: $operation);
+	}//end around()
+
+	/**
 	 * Whether the flow's trigger step declares `suppressEvents: true`.
 	 *
 	 * A trigger step is any `openregister.trigger-*` step.
@@ -103,7 +134,7 @@ final class FlowRunEvents {
 	public function declaredBy(array $flow): bool {
 		foreach ((array)($flow['nodes'] ?? []) as $node) {
 			$type = (string)(((array)$node)['type'] ?? '');
-			if (str_starts_with($type, 'openregister.trigger-') === false) {
+			if (str_starts_with($type, self::TRIGGER_PREFIX) === false) {
 				continue;
 			}
 

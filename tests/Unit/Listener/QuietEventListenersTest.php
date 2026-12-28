@@ -22,7 +22,7 @@ use OCA\OpenRegister\Notifications\Service\ActivityService;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
-use OCA\OpenRegister\Service\Object\QuietWrites;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;

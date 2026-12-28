@@ -10,7 +10,7 @@
  * object-triggered flow, so a resync of 8,969 Jira cases neither pages their
  * handlers nor echoes every case back to Jira.
  *
- * The scope is ambient, like {@see \OCA\OpenRegister\Db\AfterCommitQueue}: the
+ * The scope is ambient, like the write transaction's after-commit queue: the
  * write may happen several calls deep inside a node or a leaf app, and an event
  * constructed anywhere inside the scope reports itself quiet.
  *
@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Object
+ * @package  OCA\OpenRegister\Kernel\Contracts\Objects
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Object;
+namespace OCA\OpenRegister\Kernel\Contracts\Objects;
 
 use OCA\OpenRegister\Event\QuietAwareEvent;
 use OCP\EventDispatcher\Event;
