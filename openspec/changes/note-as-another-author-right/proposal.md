@@ -19,7 +19,7 @@ the note author has none.
   note at all.
 
 ## Impact
-- `GovernedVerbsInterface`, `PermissionHandler::CANONICAL_ACTIONS`, `NoteAuthorVerdict`,
+- `GovernedVerbsInterface`, `PermissionHandler::CANONICAL_ACTIONS`, `ObjectNoteAsRightsInterface` / `ObjectNoteAsRights`,
   `ObjectStepRights`, `ObjectNoteNode`.
 - Apps that declare `noteAs` (pipelinq lead and ticket, dossiq case) need this version installed
   first: an older OpenRegister refuses a schema naming an unknown verb.

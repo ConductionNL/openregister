@@ -1212,6 +1212,7 @@ components:
       - ".*/lib/Service/Object/ObjectMove[.]php"
       - ".*/lib/Service/Object/ObjectNameWriterInterface[.]php"
       - ".*/lib/Service/Object/ObjectNamesByUuid[.]php"
+      - ".*/lib/Service/Object/ObjectNoteAsRights[.]php"
       - ".*/lib/Service/Object/ObjectReadAccess[.]php"
       - ".*/lib/Service/Object/ObjectReadAccessInterface[.]php"
       - ".*/lib/Service/Object/ObjectReadRights[.]php"

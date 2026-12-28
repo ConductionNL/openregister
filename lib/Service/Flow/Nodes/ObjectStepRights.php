@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
@@ -49,14 +50,14 @@ class ObjectStepRights {
 	 * @param ObjectUpdateRightsInterface $update     Answers whether an account may update an object.
 	 * @param ObjectReadRightsInterface   $read       Answers whether an account may read an object.
 	 * @param SchemaMapperInterface       $schemas    Loads an object's schema for the read check.
-	 * @param NoteAuthorVerdict|null      $noteAs     Answers whether an account may file a note under another account.
+	 * @param ObjectNoteAsRightsInterface|null $noteAs Answers whether an account may file a note under another account.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectUpdateRightsInterface $update,
 		private readonly ObjectReadRightsInterface $read,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ?NoteAuthorVerdict $noteAs = null,
+		private readonly ?ObjectNoteAsRightsInterface $noteAs = null,
 	) {
 	}//end __construct()
 
@@ -115,17 +116,10 @@ class ObjectStepRights {
 		}
 
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $uuid));
-			if (($object instanceof ObjectEntity) === false) {
-				return false;
-			}
-
-			$schema = $this->schemas->find((string)$object->getSchema());
+			return $this->noteAs->mayNoteAsOnObject(uuid: $uuid, userId: $actor->getUID());
 		} catch (Throwable $e) {
 			return false;
 		}
-
-		return $this->noteAs->mayNoteAs(userId: $actor->getUID(), schema: $schema, object: $object);
 	}//end mayNoteAs()
 
 	/**

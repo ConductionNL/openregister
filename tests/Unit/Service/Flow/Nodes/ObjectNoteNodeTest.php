@@ -32,9 +32,9 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
+use OCA\OpenRegister\Service\Object\ObjectNoteAsRights;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Flow\Nodes\NoteAuthorVerdict;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -218,7 +218,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		});
 
 		return new ObjectNoteNode(
-			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $schemas, new NoteAuthorVerdict($permissions)),
+			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $schemas, new ObjectNoteAsRights($objects, $schemas, $permissions)),
 			new FlowRunActor($users, $groups),
 			new ObjectNoteWriters($notes, $this->timeline),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
@@ -493,10 +493,32 @@ final class ObjectNoteNodeTest extends TestCase {
 	}
 
 	public function testARulesFailureIsARefusal(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturn(new ObjectEntity());
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(new Schema());
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
 		$permissions->method('resolveAuthorization')->willThrowException(new RuntimeException('down'));
+		$rights = new ObjectStepRights(
+			$objects,
+			$this->createMock(ObjectUpdateRightsInterface::class),
+			$this->createMock(ObjectReadRightsInterface::class),
+			$schemas,
+			new ObjectNoteAsRights($objects, $schemas, $permissions)
+		);
 
-		$this->assertFalse((new NoteAuthorVerdict($permissions))->mayNoteAs(userId: 'sync-bot', schema: new Schema(), object: new ObjectEntity()));
+		$this->assertFalse($rights->mayNoteAs(uuid: 'case-1', actor: $this->user('sync-bot')));
+	}
+
+	public function testWithoutTheNoteAsCheckNobodyHoldsIt(): void {
+		$rights = new ObjectStepRights(
+			$this->createMock(ObjectOperationsInterface::class),
+			$this->createMock(ObjectUpdateRightsInterface::class),
+			$this->createMock(ObjectReadRightsInterface::class),
+			$this->createMock(SchemaMapperInterface::class)
+		);
+
+		$this->assertFalse($rights->mayNoteAs(uuid: 'case-1', actor: $this->user('sync-bot')));
 	}
 
 	public function testAnAuthorWhoIsNoAccountFailsOnlyItsItem(): void {

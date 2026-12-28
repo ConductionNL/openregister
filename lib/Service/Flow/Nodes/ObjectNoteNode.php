@@ -9,7 +9,7 @@
  * the right to update each object it writes on: a note is part of the record.
  * A note may be filed under another account (`author`), for a note copied from
  * a system where somebody else wrote it, but only when the run acts as an
- * administrator or holds `noteAs` on the object (NoteAuthorVerdict): putting
+ * administrator or holds `noteAs` on the object (ObjectNoteAsRights): putting
  * words in a colleague's mouth is not a right an ordinary flow author holds.
  *
  * IDEMPOTENT ON REQUEST

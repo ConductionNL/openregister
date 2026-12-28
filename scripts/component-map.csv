@@ -6173,6 +6173,7 @@ Service/OperationsRuns.php,,Service,,,,,Processes
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Kernel/Contracts/ObjectNamesByUuidInterface.php,,Kernel,,,,,Kernel
 Service/Object/ObjectNamesByUuid.php,,Service,,,,,Core
+Service/Object/ObjectNoteAsRights.php,,Service,,,,,Core
 Files/Service/File/ManagedFiles.php,,Files,,,,,Files
 Files/Service/FileSettingRules.php,,Files,,,,,Files
 Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
