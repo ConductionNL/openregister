@@ -1487,6 +1487,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T22:33:11Z bb-5 run-end 21m reason:tool-limit: the safety check refused combined commit and push calls repeatedly, each needed a repeat; stories:ConductionNL/decidiq#3346,ConductionNL/shillinq#4224,ConductionNL/thematiq#3758,ConductionNL/filinq#3388
 - 2026-12-28T22:34:37Z bb-5 run-end 22m reason:other: ladder worked through; commit and push calls were refused once each and needed a repeat; stories:ConductionNL/decidiq#3346,ConductionNL/shillinq#4224,ConductionNL/thematiq#3758,ConductionNL/filinq#3388 (supersedes the run-end line above)
 2026-12-28T22:46:09Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:12:32Z bb-8 end ConductionNL/portaliq#5544 dark tokens branch moved on (merge main, sign-in dark, OpenSpec change); reviewed dossiq#10902 FIXED; blocked hydra#948 and nextcloud-vue#3662
+- 2026-12-28T23:12:32Z bb-8 run-end 40m reason:other: time used, portaliq#5544 continues next run stories:ConductionNL/portaliq#5544,ConductionNL/dossiq#10902,ConductionNL/hydra#948,ConductionNL/nextcloud-vue#3662,ConductionNL/hydra#856
 2026-12-28T22:50:06Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T23:12:32Z bb-8 end ConductionNL/portaliq#5544 dark tokens branch moved on (merge main, sign-in dark, OpenSpec change); reviewed dossiq#10902 FIXED; blocked hydra#948 and nextcloud-vue#3662
