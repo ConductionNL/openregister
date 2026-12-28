@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelAnswers;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -63,5 +64,24 @@ final class DashboardPanelAnswersTest extends TestCase {
 			],
 			(new DashboardPanelAnswers())->of(reads: $this->reads())
 		);
+	}
+
+	public function testAMissingRegisterOrSchemaAnswers404(): void {
+		$answers = new DashboardPanelAnswers();
+		$notFound = new DoesNotExistException('row');
+
+		$register = $answers->calculationFailure(error: new RuntimeException('Register not found: 7', 0, $notFound));
+		$this->assertSame([404, ['error' => 'Register not found']], [$register->getStatus(), $register->getData()]);
+
+		$schema = $answers->calculationFailure(error: new RuntimeException('Schema lookup', 0, $notFound));
+		$this->assertSame([404, ['error' => 'Schema not found']], [$schema->getStatus(), $schema->getData()]);
+	}
+
+	public function testAnyOtherFailureAnswers500WithTheMessage(): void {
+		$answer = (new DashboardPanelAnswers())->calculationFailure(error: new RuntimeException('disk'));
+
+		$this->assertSame(500, $answer->getStatus());
+		$this->assertSame(['status' => 'error', 'message' => 'disk'], array_slice($answer->getData(), 0, 2));
+		$this->assertArrayHasKey('timestamp', $answer->getData());
 	}
 }

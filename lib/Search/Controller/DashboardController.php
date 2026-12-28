@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Search\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardScope;
-use OCA\OpenRegister\Search\Controller\Support\DashboardCalculationFailure;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelAnswers;
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
@@ -399,7 +398,7 @@ class DashboardController extends Controller {
 			// Return successful response with calculation results.
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			return (new DashboardCalculationFailure())->answer(error: $e);
+			return (new DashboardPanelAnswers())->calculationFailure(error: $e);
 		}
 	}//end calculate()
 
