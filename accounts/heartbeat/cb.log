@@ -506,6 +506,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T14:19:39Z cb-6 run-end 25m reason:other: coverage slice done, run cut short by tool refusals and tool-limit stories:ConductionNL/versioniq#1207
 2026-12-28T14:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:29:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:38:39Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:11:36Z cb-1 end ConductionNL/humaniq#1830 merge conflict fixed and handed back (FIXED); approved versioniq#1374
+- 2026-12-28T15:11:36Z cb-1 run-end 33m reason:other: state-branch pushes lost every race (176 local vs 1359 remote commits), slice locks unobtainable; priority PRs all held by sibling reviewers stories:ConductionNL/humaniq#1830,ConductionNL/versioniq#1374,ConductionNL/portaliq#5746
 2026-12-28T14:54:54Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:57:53Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:02:18Z cb-4 end ConductionNL/filinq#3351 PR #3382 opened
