@@ -101,13 +101,20 @@ No user, including administrators, MUST be able to modify or delete audit trail 
 - @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testUpdateReturns405 (phpunit; the only modify route is PUT /api/audit-trails/{id}, a PATCH has no route)
 
 ### Requirement: The audit trail MUST support minimum 10-year retention
-Audit trail entries MUST be retained for at least 10 years, with configurable retention periods per register.
+Audit trail entries MUST be retained for at least 10 years, with configurable retention periods per register. A register sets its period as `auditRetention` in its configuration, an ISO 8601 duration; a shorter or unreadable value counts as ten years. Every finite expiry of an audit row in that register MUST be no earlier than the row's creation plus that period; a row retained indefinitely stays so.
 
 #### Scenario: Configure retention period
-- GIVEN a register `archief` requiring 20-year audit retention
-- WHEN the admin sets retention to 20 years
+- GIVEN a register `archive` whose schema keeps records for one year
+- WHEN the admin sets the register's `auditRetention` to `P20Y`
 - THEN audit entries for this register MUST be retained for 20 years
 - AND entries MUST NOT be purged before the configured retention period
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Audit\RegisterAuditRetentionTest::testConfigureRetentionPeriod
+
+#### Scenario: A register retention below ten years counts as ten years
+- GIVEN a register whose `auditRetention` is `P5Y`
+- WHEN an audit row for that register is written
+- THEN its expiry MUST be at least ten years after its creation
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Audit\RegisterAuditRetentionTest::testAShorterOrUnreadablePeriodCountsAsTheMinimum
 
 #### Scenario: Archive old entries for performance
 - GIVEN 5 million audit trail entries spanning 8 years
@@ -932,7 +939,7 @@ error *code* plus schema/operation context.
   - Hash chain verification endpoint: `GET /api/audit-trails/verify`
   - Export functionality: `GET /api/audit-trails/export` (JSON/CSV)
 - **NOT implemented:**
-  - 10-year retention configuration (no retention period settings per register)
+  - 10-year retention configuration beyond the per-register `auditRetention` floor (no archive of old entries yet)
   - Archive mechanism for old entries (no partitioning or separate archive table)
   - Sensitive data read auditing (no `read` action logging; only mutations are recorded)
 - **Partial:**

@@ -158,6 +158,12 @@ existed verify exactly as before.
 - Background jobs enforce the minimum retention period before any physical removal
 - Audit trail is included in e-Depot SIP packages for permanent archival
 
+A register can ask for a longer audit retention. Set `auditRetention` in the register's configuration to an ISO 8601 duration, for example `P20Y`. Every audit entry of that register then expires no earlier than that period after it was written, so the hourly cleanup cannot remove it sooner. A value under ten years, or one that does not parse, counts as ten years. An entry kept indefinitely, for example under a legal hold, stays so.
+
+```json
+{ "configuration": { "auditRetention": "P20Y" } }
+```
+
 ## Schema, Register and Organisation Edits
 
 Every create, update and delete of a schema, a register or an organisation writes one sealed row on the same hash-chained audit trail, whichever door the write came through: the API, `updateFromArray`, a tool provider, a configuration import or a repair step. The row is written by a listener on the entity's own event, so a door added later is covered without changes.

@@ -1,0 +1,15 @@
+{
+  "change": "audit-retention-per-register",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 18108,
+  "feature_branch": "feature/18108/audit-retention-per-register",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 RegisterAuditRetention reads auditRetention (at least P10Y) and applies it as a floor", "status": "done"},
+    {"id": 2, "title": "1.2 AuditRetentionResolver::resolve() applies the register's floor", "status": "done"},
+    {"id": 3, "title": "1.3 Unit tests in tests/Unit/Service/Audit/RegisterAuditRetentionTest.php", "status": "done"},
+    {"id": 4, "title": "1.4 Spec scenario names the setting and links its test", "status": "done"}
+  ]
+}

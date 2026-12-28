@@ -36,6 +36,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Audit\RegisterAuditRetention;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -74,6 +75,10 @@ use Throwable;
  *    row-level archival, so the audit row inherits the same horizon as the
  *    data it describes.
  * 8. Nothing configured — INDEFINITE.
+ *
+ * After that, the register's `auditRetention` (at least ten years, see
+ * {@see RegisterAuditRetention}) is a floor under every finite outcome, so no
+ * row of that register expires before the register asks.
  *
  * ## The default for objects with no retention policy
  *
@@ -157,15 +162,50 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	 * @return array{expires: \DateTimeImmutable|null, source: string} The
 	 *                                                                 resolved expiry (null meaning "retain indefinitely") and the
 	 *                                                                 machine-readable token explaining which branch produced it.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterAuditRetention is a pure policy without state
 	 */
 	#[\Override]
 	public function resolve(ObjectEntity $object, DateTimeInterface $createdAt): array {
 		$retention = self::objectRetention(object: $object);
 
 		// 6 + 7. Schema-level configuration, when the object itself decides nothing.
-		return $this->fromObjectRetention(retention: $retention, createdAt: $createdAt)
+		$resolved = $this->fromObjectRetention(retention: $retention, createdAt: $createdAt)
 			?? $this->fromSchema(object: $object, createdAt: $createdAt);
+
+		// The register's audit retention is a floor under every finite expiry.
+		return RegisterAuditRetention::apply(
+			resolved: $resolved,
+			period: $this->registerPeriod(registerId: $object->getRegister()),
+			createdAt: $createdAt
+		);
 	}//end resolve()
+
+	/**
+	 * The audit retention the object's register sets, or null when it sets none or cannot be loaded.
+	 *
+	 * @param string|null $registerId The register's id.
+	 *
+	 * @return string|null The ISO 8601 duration, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterAuditRetention is a pure policy without state
+	 */
+	private function registerPeriod(?string $registerId): ?string {
+		if ($registerId === null || $registerId === '') {
+			return null;
+		}
+
+		try {
+			$register = $this->container->get(\OCA\OpenRegister\Db\RegisterMapperInterface::class)
+				->find($registerId, _rbac: false, _multitenancy: false);
+
+			return RegisterAuditRetention::periodOf(configuration: $register->getConfiguration());
+		} catch (Throwable $error) {
+			return null;
+		}
+	}//end registerPeriod()
 
 	/**
 	 * The retention block of an object.
