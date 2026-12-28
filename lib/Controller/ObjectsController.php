@@ -3942,7 +3942,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function shownFound(ShownEntity $shown, ObjectReadOptions $read): JSONResponse {
 		$show  = $shown->show;
-		$moved = $this->movedShowOfFound(show: $show, entity: $shown->entity, read: $read);
+		$moved = $this->movedShowOfFound(shown: $shown, read: $read);
 		if ($moved !== null) {
 			return $moved;
 		}
@@ -4345,18 +4345,20 @@ class ObjectsController extends Controller implements
 	 * lives where it was asked for never reaches the lookup, so the read path
 	 * of every other object stays as it was.
 	 *
-	 * @param ObjectShow        $show   The object asked for and its resolved scope.
-	 * @param ObjectEntity      $entity The object find() answered.
-	 * @param ObjectReadOptions $read   The caller's scope.
+	 * @param ShownEntity       $shown The object asked for with its resolved scope, and the object find() answered.
+	 * @param ObjectReadOptions $read  The caller's scope.
 	 *
 	 * @return JSONResponse|null The object with `@self.movedTo`, or null when it lives here or did not move from here.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
-	private function movedShowOfFound(ObjectShow $show, ObjectEntity $entity, ObjectReadOptions $read): ?JSONResponse {
+	private function movedShowOfFound(ShownEntity $shown, ObjectReadOptions $read): ?JSONResponse {
 		if ($this->followingMove === true) {
 			return null;
 		}
+
+		$show   = $shown->show;
+		$entity = $shown->entity;
 
 		$livesHere = (string)$entity->getRegister() === (string)($show->resolved['register'] ?? '')
 			&& (string)$entity->getSchema() === (string)($show->resolved['schema'] ?? '');
