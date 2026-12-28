@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
 use OCA\OpenRegister\Service\Operations\ReindexRunStore;
@@ -52,6 +53,7 @@ use RuntimeException;
 
 #[CoversClass(ReindexSelectionService::class)]
 #[CoversClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 #[CoversClass(ReindexProgress::class)]
 #[CoversClass(ReindexRefusedException::class)]
 #[UsesClass(SearchOptions::class)]
@@ -299,12 +301,12 @@ final class ReindexSelectionTest extends TestCase {
 	}
 
 	public function testAStoredSelectionReadsBackAsTheSameSelection(): void {
-		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 7, filters: ['a' => 'b']);
+		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 7), filters: ['a' => 'b']);
 		$this->assertEquals($selection, ReindexSelection::fromArray(stored: $selection->toArray()));
 
 		$this->assertSame(['a' => 'b', '@self' => ['register' => 3, 'schema' => 7]], $selection->query());
 		$this->assertSame(['@self' => ['register' => 3, 'schema' => 7]], $selection->scope());
-		$paged = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 7, filters: ['_limit' => 5, '_extend' => ['x'], '@self' => ['owner' => 'bea', 'register' => 9]]);
+		$paged = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 7), filters: ['_limit' => 5, '_extend' => ['x'], '@self' => ['owner' => 'bea', 'register' => 9]]);
 		$this->assertSame(['@self' => ['owner' => 'bea', 'register' => 3, 'schema' => 7]], $paged->query());
 		$ids = new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['x']);
 		$this->assertSame([], $ids->query());

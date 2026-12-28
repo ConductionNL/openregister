@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
 use OCA\OpenRegister\Service\Operations\ReindexRunStore;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexSelectionService::class)]
 #[UsesClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 #[UsesClass(SearchOptions::class)]
 #[UsesClass(ReindexRunStore::class)]
 #[UsesClass(ObjectReextraction::class)]
@@ -73,7 +75,7 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
 			$service,
 			['u-1', 'u-2'],
-			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, registerId: 3, schemaId: 4)
+			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, scope: new ReindexScope(registerId: 3, schemaId: 4))
 		);
 
 		$this->assertSame(['u-1' => $hit], $loaded);
@@ -98,7 +100,7 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
 			$service,
 			['u-1'],
-			new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 4, filters: ['a' => 1])
+			new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 4), filters: ['a' => 1])
 		);
 
 		$this->assertSame([], $loaded);

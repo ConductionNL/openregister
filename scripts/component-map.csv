@@ -6243,6 +6243,7 @@ Service/Schemas/PortalPropertyPolicy.php,,Service,,,,,Core
 Exception/PortalPropertyRefusedException.php,,Exception,,,,,Platform
 Middleware/PortalPropertyMiddleware.php,,Middleware,,,,,Platform
 Kernel/Contracts/DefaultOrganisationInterface.php,,Kernel,,,,,Kernel
+Service/Operations/ReindexScope.php,,Service,,,,,Core
 Service/Operations/ReindexSelection.php,,Service,,,,,Core
 Service/Operations/ReindexRefusedException.php,,Service,,,,,Core
 Service/Operations/ReindexProgress.php,,Service,,,,,Core
