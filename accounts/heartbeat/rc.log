@@ -1501,3 +1501,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T19:33:00Z rc-5 run-end 40m reason:other: review queue emptied by siblings and no free ready story at the end; two stories built, four PRs reviewed stories:ConductionNL/hermiq#2918,ConductionNL/pipelinq#6303,ConductionNL/openregister#20891
 2026-12-28T19:41:27Z rc-8 end ConductionNL/pipelinq#5604 TicketFileNames unit test in pipelinq#6423; pipelinq#5946 slice dropped, already done by #6104
 - 2026-12-28T19:41:27Z rc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5604
+- 2026-12-28T19:50:33Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
