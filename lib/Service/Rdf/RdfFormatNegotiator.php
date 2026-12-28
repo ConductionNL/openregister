@@ -115,19 +115,26 @@ class RdfFormatNegotiator {
 	 *
 	 * @param array<int, array{format: RdfFormat|null, q: float, rank: int, order: int}> $ranges Sorted, best first.
 	 *
-	 * @return RdfFormat The format.
+	 * @return RdfFormat|null The format, or null when the best range is no RDF type.
 	 *
 	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
-	private function firstInTableOrder(array $ranges): RdfFormat {
+	private function firstInTableOrder(array $ranges): ?RdfFormat {
 		$best = $ranges[0];
-		$tied = array_filter(
-			$ranges,
-			static fn (array $range): bool => $range['format'] !== null && $range['q'] === $best['q'] && $range['rank'] === $best['rank']
-		);
-		$cases = RdfFormat::cases();
-		usort($tied, static fn (array $a, array $b): int => array_search($a['format'], $cases, true) <=> array_search($b['format'], $cases, true));
-		return $tied[0]['format'];
+		$tied = [];
+		foreach ($ranges as $range) {
+			if ($range['q'] === $best['q'] && $range['rank'] === $best['rank']) {
+				$tied[] = $range['format'];
+			}
+		}
+
+		foreach ($this->registry->all() as $format) {
+			if (in_array($format, $tied, true) === true) {
+				return $format;
+			}
+		}
+
+		return null;
 	}//end firstInTableOrder()
 
 	/**

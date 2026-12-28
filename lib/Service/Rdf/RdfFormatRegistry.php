@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Rdf;
 /**
  * The lookups over the six RDF formats that negotiation needs.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) RdfFormat::cases() is how PHP lists the cases of an enum; there is nothing to inject.
+ *
  * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
  */
 class RdfFormatRegistry {
