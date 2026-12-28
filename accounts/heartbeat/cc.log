@@ -972,3 +972,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:06:25Z cc-7 end ConductionNL/integriq#5608 two phpmd baseline slices up for review (#5768 UpstreamSelector, #5770 GraphMailboxTransport); released stale buildiq AppList lock (covered by #2828)
 - 2026-12-28T21:06:25Z cc-7 run-end 45m reason:other: run time used; review queue empty, integriq psalm slices all held stories:ConductionNL/integriq#5608
+- 2026-12-28T21:11:20Z cc-1 end ConductionNL/integriq#5610 slice FlowBindings pushed as PR #5771; reviews posted: openregister#20994, openregister#20998, filinq#3393
+- 2026-12-28T21:11:20Z cc-1 run-end 38m reason:other: review queue emptied by siblings, one cleanup slice done, time used stories:ConductionNL/integriq#5610
