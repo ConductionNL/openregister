@@ -143,9 +143,7 @@ final class AdvisoryAnnotationChecks {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function checkHinge(Schema $schema): void {
-		$keys = [Schema::LENS_ANNOTATION, Schema::LIST_ANNOTATION, Schema::GEO_INHERITANCE_ANNOTATION];
-		$declared = array_intersect_key(($schema->getConfiguration() ?? []), array_flip($keys));
-		$declared = array_filter($declared, static fn (mixed $value): bool => $value !== null);
+		$declared = self::declaredHinge(schema: $schema);
 		if ($declared === []) {
 			return;
 		}
@@ -159,6 +157,22 @@ final class AdvisoryAnnotationChecks {
 			)
 		);
 	}//end checkHinge()
+
+	/**
+	 * The hinge annotations (lens, list and geo inheritance) the schema declares with a value.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed> The declared annotations, keyed by annotation name.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
+	 */
+	private static function declaredHinge(Schema $schema): array {
+		$keys     = [Schema::LENS_ANNOTATION, Schema::LIST_ANNOTATION, Schema::GEO_INHERITANCE_ANNOTATION];
+		$declared = array_intersect_key(($schema->getConfiguration() ?? []), array_flip($keys));
+
+		return array_filter($declared, static fn (mixed $value): bool => $value !== null);
+	}//end declaredHinge()
 
 	/**
 	 * Validate the optional `x-openregister-survivorship` annotation.
