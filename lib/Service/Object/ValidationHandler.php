@@ -333,8 +333,8 @@ class ValidationHandler {
 				'register' => $register,
 			];
 		} catch (\Exception $e) {
-			$details = ['register_id' => $registerId, 'schema_id' => $schemaId];
-			$this->logLoadFailure(message: '[ValidationHandler] Failed to load schema or register', details: $details, error: $e);
+			$details = ['register_id' => $registerId, 'schema_id' => $schemaId, 'error' => $e->getMessage()];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to load schema or register', details: $details);
 			return null;
 		}//end try
 	}//end loadSchemaAndRegister()
@@ -354,8 +354,8 @@ class ValidationHandler {
 			$table = new RegisterSchema(register: $loaded['register'], schema: $loaded['schema']);
 			return $this->catalog->tables()->findAllInRegisterSchemaTable(table: $table);
 		} catch (\Exception $e) {
-			$details = ['schema_id' => $schemaId];
-			$this->logLoadFailure(message: '[ValidationHandler] Failed to get objects from magic table', details: $details, error: $e);
+			$details = ['schema_id' => $schemaId, 'error' => $e->getMessage()];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to get objects from magic table', details: $details);
 			return null;
 		}//end try
 	}//end loadObjectsForValidation()
@@ -364,15 +364,14 @@ class ValidationHandler {
 	 * Log a failed load with what was being loaded and why it failed.
 	 *
 	 * @param string               $message The log message.
-	 * @param array<string, mixed> $details What was being loaded.
-	 * @param \Exception           $error   The failure.
+	 * @param array<string, mixed> $details What was being loaded, and under `error` why it failed.
 	 *
 	 * @return void
 	 */
-	private function logLoadFailure(string $message, array $details, \Exception $error): void {
+	private function logLoadFailure(string $message, array $details): void {
 		$this->logger->error(
 			message: $message,
-			context: ['file' => __FILE__, 'line' => __LINE__] + $details + ['error' => $error->getMessage()]
+			context: ['file' => __FILE__, 'line' => __LINE__] + $details
 		);
 	}//end logLoadFailure()
 
@@ -555,7 +554,7 @@ class ValidationHandler {
 			$this->logger->info(message: '[ValidationHandler] Chunk validation completed', context: $context + $done);
 			return $counts;
 		} catch (\Exception $e) {
-			return $this->chunkFailed(chunk: $chunk, context: $context, error: $e);
+			return $this->chunkFailed(chunk: $chunk, context: $context + ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()]);
 		}
 	}//end processValidationChunk()
 
@@ -563,15 +562,14 @@ class ValidationHandler {
 	 * Log a failed chunk and count all its objects as failed.
 	 *
 	 * @param ValidationChunk      $chunk   The chunk.
-	 * @param array<string, mixed> $context The chunk's log context.
-	 * @param \Exception           $error   The failure.
+	 * @param array<string, mixed> $context The chunk's log context, with its offset and why it failed.
 	 *
 	 * @return array{processed: int, updated: int, failed: int}
 	 */
-	private function chunkFailed(ValidationChunk $chunk, array $context, \Exception $error): array {
+	private function chunkFailed(ValidationChunk $chunk, array $context): array {
 		$this->logger->error(
 			message: '[ValidationHandler] Chunk validation failed',
-			context: $context + ['chunkOffset' => $chunk->offset, 'error' => $error->getMessage()]
+			context: $context
 		);
 
 		return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
