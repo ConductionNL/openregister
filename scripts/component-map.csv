@@ -4543,6 +4543,7 @@ Db/ApiCall/ApiCallPeriod.php,,Db,,,,,Integrations
 Db/ApiCallKey.php,,Db,,,,,Kernel
 Db/ApiCallKeys.php,,Db,,,,,Platform
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
+Db/ApiCallRoute.php,,Db,,,,,Kernel
 Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
