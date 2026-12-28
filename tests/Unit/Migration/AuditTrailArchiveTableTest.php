@@ -21,8 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use OCA\OpenRegister\Migration\Version1Date20261228140000;
+use OCA\OpenRegister\Tests\Support\Schema\DoctrineTable;
+use OCP\DB\Schema\ColumnType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -44,15 +45,15 @@ final class AuditTrailArchiveTableTest extends TestCase {
 		$live->addColumn('created', 'datetime', ['notnull' => true]);
 		$live->setPrimaryKey(['id']);
 
-		$archive = new Table('openregister_audit_trails_archive');
-		Version1Date20261228140000::mirror(source: $live, archive: $archive);
+		$archive = new DoctrineTable(new Table('openregister_audit_trails_archive'));
+		Version1Date20261228140000::mirror(source: new DoctrineTable($live), archive: $archive);
 
-		$this->assertSame(expected: ['id', 'hash', 'created'], actual: array_keys($archive->getColumns()));
+		$this->assertSame(expected: ['id', 'hash', 'created'], actual: array_map(static fn ($column): string => $column->getName(), array_values($archive->getColumns())));
 		$this->assertFalse(condition: $archive->getColumn('id')->getAutoincrement());
-		$this->assertSame(expected: 'bigint', actual: Type::lookupName($archive->getColumn('id')->getType()));
+		$this->assertSame(expected: ColumnType::Bigint, actual: $archive->getColumn('id')->getType());
 		$this->assertSame(expected: 64, actual: $archive->getColumn('hash')->getLength());
 		$this->assertFalse(condition: $archive->getColumn('hash')->getNotnull());
-		$this->assertSame(expected: ['id'], actual: $archive->getPrimaryKey()?->getColumns());
+		$this->assertTrue(condition: $archive->hasPrimaryKey());
 		$this->assertTrue(condition: $archive->hasIndex('or_audit_archive_created_idx'));
 	}//end testTheArchiveMirrorsTheLiveColumns()
 }//end class

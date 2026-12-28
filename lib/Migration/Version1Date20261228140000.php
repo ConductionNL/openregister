@@ -21,9 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
-use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 
 /**
@@ -66,18 +65,16 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	/**
 	 * Give the archive table every column of the live table, the id without autoincrement, keyed on id.
 	 *
-	 * @param Table $source  The live audit table.
-	 * @param Table $archive The new, empty archive table.
+	 * @param ITable $source  The live audit table.
+	 * @param ITable $archive The new, empty archive table.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Type::lookupName is DBAL's way to name a column's type
 	 */
-	public static function mirror(Table $source, Table $archive): void {
+	public static function mirror(ITable $source, ITable $archive): void {
 		foreach ($source->getColumns() as $column) {
 			$archive->addColumn(
 				$column->getName(),
-				Type::lookupName($column->getType()),
+				$column->getType(),
 				[
 					'notnull' => $column->getNotnull(),
 					'default' => $column->getDefault(),

@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Audit\AuditChainWindow;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
@@ -169,6 +170,13 @@ class AuditHashService implements
 	 * @var integer
 	 */
 	private const SWEEP_BATCH_SIZE = 500;
+
+	/**
+	 * Whether the audit archive table exists; null until first asked.
+	 *
+	 * @var boolean|null
+	 */
+	private ?bool $archiveExists = null;
 
 	/**
 	 * Most ids in one IN list when a seal reads the payload of unsealed rows.
@@ -1959,25 +1967,57 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function readChainWindow(int $afterId, ?int $to): array {
-		$result = $this->chainWindowQuery(afterId: $afterId, to: $to)->executeQuery();
+		$rows = $this->fetchWindow(qb: $this->chainWindowQuery(afterId: $afterId, to: $to, table: AuditChainWindow::LIVE));
+		if ($this->hasArchive() === false) {
+			return $rows;
+		}
+
+		$archived = $this->fetchWindow(qb: $this->chainWindowQuery(afterId: $afterId, to: $to, table: AuditChainWindow::ARCHIVE));
+
+		return AuditChainWindow::merge(live: $rows, archive: $archived, limit: self::SWEEP_BATCH_SIZE);
+	}//end readChainWindow()
+
+	/**
+	 * Run a window query and return its rows.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function fetchWindow(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
 		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
-	}//end readChainWindow()
+	}//end fetchWindow()
+
+	/**
+	 * Whether the audit archive table exists, read once per service.
+	 *
+	 * @return bool
+	 */
+	private function hasArchive(): bool {
+		if ($this->archiveExists === null) {
+			$this->archiveExists = $this->db->tableExists(AuditChainWindow::ARCHIVE);
+		}
+
+		return $this->archiveExists;
+	}//end hasArchive()
 
 	/**
 	 * The query for the next window of audit rows, in id order, up to an optional last id.
 	 *
 	 * @param int      $afterId The id the window starts after.
 	 * @param int|null $to      The last id to read, or null for no end.
+	 * @param string   $table   The live audit table or the archive.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function chainWindowQuery(int $afterId, ?int $to): IQueryBuilder {
+	private function chainWindowQuery(int $afterId, ?int $to, string $table=AuditChainWindow::LIVE): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
-			->from('openregister_audit_trails')
+			->from($table)
 			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'ASC')
 			->setMaxResults(self::SWEEP_BATCH_SIZE);
@@ -2126,9 +2166,11 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function getHashBefore(int $id): ?string {
-		$result = $this->hashBeforeQuery(id: $id)->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
+		$row = $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::LIVE));
+		if ($this->hasArchive() === true) {
+			$archived = $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::ARCHIVE));
+			$row = AuditChainWindow::latest(live: $row, archive: $archived);
+		}
 
 		if ($row === false || $row['hash'] === null || $row['hash'] === '') {
 			return null;
@@ -2140,15 +2182,16 @@ class AuditHashService implements
 	/**
 	 * The query for the hash of the last sealed row before an id.
 	 *
-	 * @param int $id The id.
+	 * @param int    $id    The id.
+	 * @param string $table The live audit table or the archive.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function hashBeforeQuery(int $id): IQueryBuilder {
+	private function hashBeforeQuery(int $id, string $table=AuditChainWindow::LIVE): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('hash')
-			->from('openregister_audit_trails')
+		$qb->select('id', 'hash')
+			->from($table)
 			->where(
 				$qb->expr()->lt('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT))
 			)
@@ -2161,6 +2204,21 @@ class AuditHashService implements
 
 		return $qb;
 	}//end hashBeforeQuery()
+
+	/**
+	 * The first row a query returns, or false.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, mixed>|false
+	 */
+	private function fetchFirst(IQueryBuilder $qb): array|false {
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+
+		return $row;
+	}//end fetchFirst()
 
 	/**
 	 * Map a database row to entity-compatible array with camelCase keys.
