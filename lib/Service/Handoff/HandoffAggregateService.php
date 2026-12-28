@@ -42,7 +42,7 @@ use OCA\OpenRegister\Exception\HandoffException;
  *
  * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
  */
-final class HandoffAggregateService {
+class HandoffAggregateService {
 
 	/**
 	 * Constructor.

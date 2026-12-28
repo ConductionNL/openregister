@@ -16,6 +16,6 @@ Story: ConductionNL/openregister#17450 (source ConductionNL/openregister#16424).
 
 ## Impact
 
-- `lib/Service/Handoff/`: new `HandoffAggregate` (the parsed block), `HandoffAggregateGrouper` (selection, grouping and the idempotency key) and `HandoffAggregateStatus` (the per-member write-back); `HandoffAnnotationValidator` checks the block at schema save; `HandoffService` runs aggregate entries.
+- `lib/Service/Handoff/`: new `HandoffAggregate` (the parsed block), `HandoffAggregateGrouper` (selection, grouping and the idempotency key) and `HandoffAggregateStatus` (the per-member write-back); `HandoffAggregateChecks`, run by `HandoffAnnotationValidator`, checks the block at schema save; `HandoffAggregateService` runs aggregate entries against the provider of the new `Batch` kind, and `POST /api/handoffs/{register}/{schema}/{handoffId}/aggregate` (`HandoffAggregateController`) starts a run.
 - Spec: one new requirement under `semantic-object-handoff`.
 - No migration: the dialect lives in schema configuration.

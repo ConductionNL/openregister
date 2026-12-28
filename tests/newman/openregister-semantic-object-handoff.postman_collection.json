@@ -700,6 +700,78 @@
 			}
 		},
 		{
+			"name": "Aggregate: a handoff without an aggregate source is a 404",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('404', () => pm.expect(pm.response.code).to.equal(404));",
+							"pm.test('handoff-not-declared', () => pm.expect(pm.response.json().error).to.equal('handoff-not-declared'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/handoffs/{{source_register}}/{{source_schema}}/request-to-case/aggregate"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Aggregate: a handoff the schema does not declare is a 404",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('404', () => pm.expect(pm.response.code).to.equal(404));",
+							"pm.test('handoff-not-declared', () => pm.expect(pm.response.json().error).to.equal('handoff-not-declared'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/handoffs/{{source_register}}/{{source_schema}}/not-declared/aggregate"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
 			"name": "Availability: a reader may see the handoffs",
 			"event": [
 				{
