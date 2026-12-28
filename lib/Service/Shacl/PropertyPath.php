@@ -134,14 +134,23 @@ final class PropertyPath {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When the node is not a list of two or more paths.
+	 * @throws InvalidArgumentException When the node is not a list of two to NESTING_CAP paths ending in
+	 *                                  rdf:nil, or the list is cyclic: never a path cut short.
 	 */
 	private function compileList(Graph $shapes, Resource $head, int $depth): array {
 		$members = [];
 		$cell    = $head;
-		$cells   = 0;
-		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && $cells <= self::NESTING_CAP) {
-			$cells++;
+		$seen    = [];
+		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil') {
+			if (isset($seen[$cell->getUri()]) === true) {
+				throw new InvalidArgumentException(message: 'A property path list is cyclic.');
+			}
+
+			if (count($seen) >= self::NESTING_CAP) {
+				throw new InvalidArgumentException(message: 'A property path list has more than '.self::NESTING_CAP.' members.');
+			}
+
+			$seen[$cell->getUri()] = true;
 			$first = $shapes->get($cell->getUri(), '<'.self::RDF.'first>');
 			if ($first instanceof Resource === false) {
 				throw new InvalidArgumentException(message: 'A property path is neither an IRI, a known path node nor a list of paths.');
@@ -149,6 +158,10 @@ final class PropertyPath {
 
 			$members[] = $this->compile(shapes: $shapes, node: $first, depth: $depth);
 			$cell      = $shapes->get($cell->getUri(), '<'.self::RDF.'rest>');
+		}
+
+		if ($cell instanceof Resource === false) {
+			throw new InvalidArgumentException(message: 'A property path list does not end in rdf:nil.');
 		}
 
 		if (count($members) < 2) {
