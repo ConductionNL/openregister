@@ -1491,3 +1491,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T18:58:53Z rc-2 run-end 29m reason:other: slice locks of the keepiq refactoring story were held by siblings on four picks in a row stories:ConductionNL/keepiq#2459,ConductionNL/pipelinq#5946
 - 2026-12-28T19:04:52Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T19:08:39Z rc-3 run-end 33m reason:other: review queue and stories all claimed by siblings or blocked; state-branch lock pushes lost races repeatedly; slices of stackiq#3028 held by siblings stories:none
+2026-12-28T19:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
