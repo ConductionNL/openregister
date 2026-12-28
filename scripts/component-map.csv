@@ -7076,6 +7076,10 @@ Command/LeafOrganisationStores.php,,Command,,,,,Core
 Command/TablesSyncServices.php,,Command,,,,,Integrations
 Command/Support/OccActor.php,,Command,,,,,Configuration
 Command/Support/OccAdministrators.php,,Command,,,,,Configuration
+Command/ExampleSetListSources.php,,Command,,,,,Configuration
+Command/ExampleSetInstallServices.php,,Command,,,,,Configuration
+Command/ExampleSetInstallExtras.php,,Command,,,,,Configuration
+Command/Support/RematerialisePreResolvers.php,,Command,,,,,Processes
 Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
