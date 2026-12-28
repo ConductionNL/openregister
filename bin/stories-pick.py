@@ -152,7 +152,8 @@ def issue_events(o, r, n):
 
 def cmd_claim(a):
     """Claim a story: assign your account's login (visible on GitHub) and take the state-branch lock (decides between
-    the workers of one account). No comment. Exit 0 the story is yours, 3 someone else has it."""
+    the workers of one account). No comment. Exit 0 the story is yours, 3 someone else has it, 2 the state clone
+    could not sync (re-clone the state branch and claim again, .github#1309)."""
     o, r, n = parse(a.story)
     issue = gh(f"repos/{o}/{r}/issues/{n}")
     others = [x["login"] for x in issue.get("assignees", []) if x["login"].lower() != a.assignee.lower()]
@@ -163,7 +164,13 @@ def cmd_claim(a):
         sys.exit(3)
     if not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
         h = claimlock.holder(f"{o}/{r}#{n}", CLAIM_HOURS)
-        print(f"lost: {h[0]} of your account has it" if h else "lost: the lock push lost the race every time; try again")
+        if h:
+            print(f"lost: {h[0]} of your account has it")
+            sys.exit(3)
+        if claimlock.sync_error:
+            print(f"not claimed: {claimlock.sync_error}")
+            sys.exit(2)
+        print("lost: the lock push lost the race every time; try again")
         sys.exit(3)
     gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.assignee]})
     gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["status:claimed"]})

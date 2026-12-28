@@ -3,7 +3,7 @@
 workers write the same test file twice, ClientVcardControllerTest among them, and every pair conflicted).
 
   bin/slice.py claim <owner/repo> <slice> --worker <WORKER> [--story <owner/repo#n>]
-                                                    # exit 0: yours; exit 3: another worker holds it or is changing it
+                                                    # exit 0: yours; exit 3: another worker holds it or is changing it; exit 2: the state clone could not sync
   bin/slice.py release <owner/repo> <slice> --worker <WORKER>
   bin/slice.py taken <owner/repo#n> [--worker <WORKER>]
                                                     # the classes other workers are changing for this story
@@ -187,7 +187,11 @@ def main():
         if claimlock.claim(r, a.worker, HOURS):
             print(f"slice {a.slice} in {a.target} is yours for {HOURS} hours")
             return 0
-        print(f"slice {a.slice} in {a.target} is held by {(claimlock.holder(r, HOURS) or ['another worker'])[0]}; take another")
+        h = claimlock.holder(r, HOURS)
+        if not h and claimlock.sync_error:
+            print(f"slice {a.slice} in {a.target} not claimed: {claimlock.sync_error}")
+            return 2
+        print(f"slice {a.slice} in {a.target} is held by {(h or ['another worker'])[0]}; take another")
         return 3
     claimlock.release(r, a.worker)
     print(f"released slice {a.slice} in {a.target}")

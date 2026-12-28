@@ -503,13 +503,20 @@ def cmd_list(a):
 
 def cmd_claim(a):
     """Claim a review: assign your login to the PR (visible on GitHub) and take the state-branch lock (decides between
-    the workers of your account). No comment. Exit 0 the review is yours, 3 someone else has it."""
+    the workers of your account). No comment. Exit 0 the review is yours, 3 someone else has it, 2 the state clone
+    could not sync (nobody may hold it: re-clone the state branch and claim again, .github#1309)."""
     o, r, n = parse(a.ref)
     pr = gh(f"repos/{o}/{r}/pulls/{n}")
     if same_worker(a.worker, author_worker(o, r, pr)):
         print("lost: you wrote this PR")
         sys.exit(3)
-    if taken(pr, a.login, a.worker) or not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
+    if taken(pr, a.login, a.worker):
+        print("lost: another worker has this review")
+        sys.exit(3)
+    if not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
+        if claimlock.sync_error and not taken(pr, a.login, a.worker):
+            print(f"not claimed: {claimlock.sync_error}")
+            sys.exit(2)
         print("lost: another worker has this review")
         sys.exit(3)
     gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.login]})
