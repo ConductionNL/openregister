@@ -6150,7 +6150,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             query: $query
         );
 
-        $this->recordSearch(query: $query, result: $result, startTime: $searchStartTime);
+        $this->recordSearch(search: [$query, $result], startTime: $searchStartTime);
 
         return $result;
     }//end searchObjectsPaginated()
@@ -6183,14 +6183,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Record a finished search: its search trail (with the real response time) and the
      * processing log of the objects it read.
      *
-     * @param array<string, mixed> $query     The scoped search query.
-     * @param array<string, mixed> $result    The paginated search result.
-     * @param float                $startTime When the search started (microtime).
+     * @param array{0: array<string, mixed>, 1: array<string, mixed>} $search    The scoped search query and the paginated search result.
+     * @param float                                                    $startTime When the search started (microtime).
      *
      * @return void
      */
-    private function recordSearch(array $query, array $result, float $startTime): void
+    private function recordSearch(array $search, float $startTime): void
     {
+        [$query, $result] = $search;
         (new SearchTrailRecorder(
             searchQueryHandler: $this->search->searchQueryHandler,
             logger: $this->logger,
