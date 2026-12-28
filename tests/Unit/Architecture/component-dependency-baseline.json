@@ -1193,7 +1193,6 @@
   "lib/Service/Flow/FlowMessagingService.php -> lib/Notifications/Service/Notification/PreferenceTopic.php",
   "lib/Service/Flow/FlowMessagingService.php -> lib/Notifications/Service/Notification/PushRideAlong.php",
   "lib/Service/Flow/FlowMessagingService.php -> lib/Notifications/Service/Notification/TalkMessage.php",
-  "lib/Service/Flow/FlowMessagingService.php -> lib/Notifications/Service/Notification/TalkSendException.php",
   "lib/Service/Flow/FlowRecipientAddresses.php -> lib/Notifications/Service/Notification/RecipientSource.php",
   "lib/Service/Flow/FlowRunAdvancer.php -> lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/Flow/FlowRunAdvancer.php -> lib/Service/Rbac/RevealingProcess.php",

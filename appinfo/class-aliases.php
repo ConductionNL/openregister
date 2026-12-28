@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69239,
+	'jsonSize' => 69444,
 	'entries'  => [
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
@@ -192,7 +192,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Notification\\SystemEntityChange' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityChange', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\SystemEntityObjectAdapter' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityObjectAdapter', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\SystemSchemaRules' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemSchemaRules', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TalkSender' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSender', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TaskNotificationRules' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskNotificationRules', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TaskObjectAdapter' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskObjectAdapter', 'eager' => false, 'service' => true],
@@ -386,5 +386,6 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'eager' => true, 'service' => true],
 	],
 ];

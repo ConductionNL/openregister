@@ -214,6 +214,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Listener\\Registrar\\NotificationsListenerRegistrar', 'OCA\\OpenRegister\\Listener\\Registrar\\NotificationsListenerRegistrar');
 	class_alias('OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener', 'OCA\\OpenRegister\\Listener\\SystemEntityNotificationListener');
 	class_alias('OCA\\OpenRegister\\Mcp\\Listener\\ToolRegistrationListener', 'OCA\\OpenRegister\\Listener\\ToolRegistrationListener');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException');
 	class_alias('OCA\\OpenRegister\\Files\\Repair\\MoveObjectFilesToOpenRegisterAccount', 'OCA\\OpenRegister\\Repair\\MoveObjectFilesToOpenRegisterAccount');
 	class_alias('OCA\\OpenRegister\\Notifications\\Search\\TimelineEntriesProvider', 'OCA\\OpenRegister\\Search\\TimelineEntriesProvider');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\ActivityService', 'OCA\\OpenRegister\\Service\\ActivityService');
@@ -349,7 +350,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityChange', 'OCA\\OpenRegister\\Service\\Notification\\SystemEntityChange');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityObjectAdapter', 'OCA\\OpenRegister\\Service\\Notification\\SystemEntityObjectAdapter');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemSchemaRules', 'OCA\\OpenRegister\\Service\\Notification\\SystemSchemaRules');
-	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException', 'OCA\\OpenRegister\\Service\\Notification\\TalkSendException');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'OCA\\OpenRegister\\Service\\Notification\\TalkSendException');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSender', 'OCA\\OpenRegister\\Service\\Notification\\TalkSender');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskNotificationRules', 'OCA\\OpenRegister\\Service\\Notification\\TaskNotificationRules');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskObjectAdapter', 'OCA\\OpenRegister\\Service\\Notification\\TaskObjectAdapter');

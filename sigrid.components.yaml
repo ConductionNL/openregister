@@ -4336,7 +4336,6 @@ components:
       - ".*/lib/Notifications/Service/Notification/SystemEntityObjectAdapter[.]php"
       - ".*/lib/Notifications/Service/Notification/SystemSchemaRules[.]php"
       - ".*/lib/Notifications/Service/Notification/TalkMessage[.]php"
-      - ".*/lib/Notifications/Service/Notification/TalkSendException[.]php"
       - ".*/lib/Notifications/Service/Notification/TalkSender[.]php"
       - ".*/lib/Notifications/Service/Notification/TalkSenderInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/TalkUserPost[.]php"

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses -- local stand-ins for Talk's exceptions.
 
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -47,7 +47,7 @@ final class RoomNotFoundException extends RuntimeException {
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkMessage
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkSendException
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException
  */
 final class TalkUserPostTest extends TestCase {
 
