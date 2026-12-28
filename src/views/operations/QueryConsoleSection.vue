@@ -176,7 +176,11 @@ export default {
 		 * @return {Array<object>} The editor extensions
 		 */
 		queryExtensions() {
-			return [EditorView.contentAttributes.of({ 'aria-label': t('openregister', 'GraphQL query') })]
+			return [
+				EditorView.contentAttributes.of({
+					'aria-label': t('openregister', 'GraphQL query'),
+				}),
+			]
 		},
 
 		/**
@@ -187,7 +191,11 @@ export default {
 		 * @return {Array<object>} The editor extensions
 		 */
 		variablesExtensions() {
-			return [EditorView.contentAttributes.of({ 'aria-label': t('openregister', 'Variables (JSON)') })]
+			return [
+				EditorView.contentAttributes.of({
+					'aria-label': t('openregister', 'Variables (JSON)'),
+				}),
+			]
 		},
 
 		/**

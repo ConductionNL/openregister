@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -64,7 +65,8 @@ final class DeferredEventQueue {
 	/**
 	 * Queue the job once the write commits; when adding it fails, log and dispatch inline.
 	 *
-	 * @param array<string, mixed> $argument The job argument without the acting user; carries the `uuid`.
+	 * @param array<string, mixed> $argument The job argument without the acting user; carries the `uuid`. Gains `quiet`
+	 *                                       for a write inside the quiet-write scope.
 	 * @param callable             $inline   The inline dispatch, for a queueing failure after the commit.
 	 *
 	 * @return void
@@ -77,6 +79,13 @@ final class DeferredEventQueue {
 		// A job has no session and reads are organisation-filtered against
 		// the session user: without the actor every listener sees nothing.
 		$argument['user'] = ($this->userSession->getUser()?->getUID() ?? '');
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		$quiet = new QuietWrites();
+		if ($quiet->active() === true) {
+			$argument['quiet'] = true;
+			$inline = static fn (): mixed => $quiet->during(operation: $inline);
+		}
+
 
 		$jobList = $this->jobList;
 		if ($jobList === null) {
