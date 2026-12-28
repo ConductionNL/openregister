@@ -2189,3 +2189,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T16:52:26Z dd-1 run-end 38m reason:other: review queue down to two large PRs, coverage slices until the time was used stories:ConductionNL/openregister#17037,ConductionNL/openregister#20546,ConductionNL/openregister#20435,ConductionNL/openregister#20433,ConductionNL/openregister#17432,ConductionNL/openregister#17172
 2026-12-28T16:55:48Z dd-2 end ConductionNL/openregister#20040 started: response-body preview split out on feature/20040/webhook-service-split (7837baed5), claim kept; coverage PR #20772 for #17037; reviews approved #20623 #20611 #20761 #20614 #19231; #19493 updated with main
 - 2026-12-28T16:55:48Z dd-2 run-end 35m reason:other: reviews done, queue empty, slice PR opened, refactor story started and pushed stories:ConductionNL/openregister#20040,ConductionNL/openregister#17037
+2026-12-28T17:03:45Z dd-3 end ConductionNL/.github#1309 claim sync deepens and reports a failed sync; PR openregister#20770 into sig-pipeline/state
+2026-12-28T17:03:45Z dd-3 end ConductionNL/.github#1310 (new) review claims ignore the author's own assignment; PR openregister#20773
+2026-12-28T17:03:45Z dd-3 end ConductionNL/openregister#19121 ObjectService renders through render(), renderEntity deprecated; PR #20778 (Refs)
+2026-12-28T17:03:45Z dd-3 end ConductionNL/openregister#19122 four wrappers deprecated, full list on the story; PR #20779 (Refs)
+- 2026-12-28T17:03:45Z dd-3 run-end 36m reason:other: review queue empty, ready stories in reachable repos held by siblings or blocked; reviewed 20739 20747 20761 19268 20584 20777 stories:ConductionNL/.github#1309,ConductionNL/.github#1310,ConductionNL/openregister#19121,ConductionNL/openregister#19122
