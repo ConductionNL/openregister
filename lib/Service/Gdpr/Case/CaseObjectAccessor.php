@@ -102,6 +102,7 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 *
 	 * @spec openspec/specs/dsar-retention-sweep/spec.md
 	 */
+	#[\Override]
 	public function findAllCaseEntities(): array {
 		$rendered = $this->objectService->findAll(config: self::CASE_QUERY, _rbac: true, _multitenancy: true);
 
@@ -154,6 +155,7 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 *
 	 * @spec openspec/specs/dsar-retention-sweep/spec.md
 	 */
+	#[\Override]
 	public function deleteForSweep(string $caseUuid): bool {
 		return $this->objectService->deleteObject(
 			deletion: new ObjectDeletion(

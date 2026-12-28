@@ -70,20 +70,6 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private const READ_CAP = 1000;
 
 	/**
-	 * The core object fields: field => [VTODO key, default when absent].
-	 *
-	 * @var array<string, array{0: string, 1: string|null}>
-	 */
-	private const CORE_FIELDS = [
-		'title' => ['summary', ''],
-		'description' => ['description', ''],
-		'status' => ['status', ''],
-		'dueDate' => ['due', null],
-		'completed' => ['completed', null],
-		'priority' => ['priority', null],
-	];
-
-	/**
 	 * App availability checks.
 	 *
 	 * @var IAppManager
@@ -330,7 +316,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	private function taskData(array $task): array {
 		$data = [];
-		foreach (self::CORE_FIELDS as $field => [$key, $default]) {
+		foreach (self::coreFields() as $field => [$key, $default]) {
 			$data[$field] = ($task[$key] ?? $default);
 		}
 
@@ -340,4 +326,20 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 
 		return $data;
 	}//end taskData()
+
+	/**
+	 * The core object fields, read once per process from caldav-vtodo-core-fields.json beside this class.
+	 *
+	 * Each object field maps to the VTODO key it reads and the value it takes when the key is absent.
+	 *
+	 * @return array<string, array{0: string, 1: string|null}> Field => [VTODO key, default when absent].
+	 */
+	private static function coreFields(): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/caldav-vtodo-core-fields.json'), true, 4, JSON_THROW_ON_ERROR)['fields'];
+		}
+
+		return $fields;
+	}//end coreFields()
 }//end class

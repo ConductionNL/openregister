@@ -40,13 +40,20 @@ final class ImageRedactionTools {
 	public readonly OcrWordLocator $locator;
 
 	/**
+	 * Places a scanned PDF's text-layer words on its page image. It holds no state either,
+	 * so the bundle builds it too.
+	 *
+	 * @var PdfTextLayerWords
+	 */
+	public readonly PdfTextLayerWords $textLayer;
+
+	/**
 	 * Bundle the tools.
 	 *
 	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
 	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
-	 * @param PdfTextLayerWords|null      $textLayer Places a scanned PDF's text-layer words on its page image; none locates nothing without OCR words.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
 	 */
@@ -55,8 +62,8 @@ final class ImageRedactionTools {
 		public readonly ImageBurnerInterface $burner,
 		public readonly ?OfficeMediaBurner $media = null,
 		public readonly ?PdfPageImagesInterface $pdfImages = null,
-		public readonly ?PdfTextLayerWords $textLayer = null,
 	) {
-		$this->locator = new OcrWordLocator();
+		$this->locator   = new OcrWordLocator();
+		$this->textLayer = new PdfTextLayerWords();
 	}//end __construct()
 }//end class

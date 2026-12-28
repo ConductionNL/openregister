@@ -48,6 +48,20 @@ final class AggregateReportPeriods {
 	public const DEFAULT_BUCKETS = 12;
 
 	/**
+	 * One bucket's width per gap, as a DateTimeImmutable::modify() amount; any other gap is a day.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GAP_STEPS = [
+		'minute'  => '1 minute',
+		'hour'    => '1 hour',
+		'week'    => '7 days',
+		'month'   => '1 month',
+		'quarter' => '3 months',
+		'year'    => '1 year',
+	];
+
+	/**
 	 * The range a time series covers when the caller sent none: the bucket
 	 * holding `$now` and the eleven before it, `to` being the start of the
 	 * next bucket (exclusive, as the runner reads it).
@@ -63,12 +77,12 @@ final class AggregateReportPeriods {
 		$current = self::bucketStart(moment: $now, gap: $gap);
 		$from = $current;
 		for ($i = 1; $i < self::DEFAULT_BUCKETS; $i++) {
-			$from = self::step(start: $from, gap: $gap, direction: -1);
+			$from = self::previous(start: $from, gap: $gap);
 		}
 
 		return [
 			'from' => $from->format('Y-m-d\TH:i:s\Z'),
-			'to' => self::step(start: $current, gap: $gap, direction: 1)->format('Y-m-d\TH:i:s\Z'),
+			'to' => self::next(start: $current, gap: $gap)->format('Y-m-d\TH:i:s\Z'),
 		];
 	}//end defaultRange()
 
@@ -335,7 +349,7 @@ final class AggregateReportPeriods {
 	private static function wholePeriodGap(DateTimeImmutable $start, DateTimeImmutable $next): ?string {
 		foreach (['year', 'quarter', 'month'] as $gap) {
 			$isStart = (self::bucketStart(moment: $start, gap: $gap)->format('c') === $start->format('c'));
-			if ($isStart === true && self::step(start: $start, gap: $gap, direction: 1)->format('c') === $next->format('c')) {
+			if ($isStart === true && self::next(start: $start, gap: $gap)->format('c') === $next->format('c')) {
 				return $gap;
 			}
 		}
@@ -411,7 +425,7 @@ final class AggregateReportPeriods {
 			}
 
 			$starts[] = $start->format('Y-m-d\TH:i:s\Z');
-			$start = self::step(start: $start, gap: $gap, direction: 1);
+			$start = self::next(start: $start, gap: $gap);
 		}
 
 		return $starts;
@@ -443,32 +457,28 @@ final class AggregateReportPeriods {
 	}//end bucketStart()
 
 	/**
-	 * The bucket start one bucket later (direction 1) or earlier (-1).
+	 * The bucket start one bucket later.
 	 *
-	 * @param DateTimeImmutable $start     A bucket start.
-	 * @param string            $gap       The bucket width.
-	 * @param int               $direction 1 or -1.
+	 * @param DateTimeImmutable $start A bucket start.
+	 * @param string            $gap   The bucket width.
 	 *
 	 * @return DateTimeImmutable
 	 */
-	private static function step(DateTimeImmutable $start, string $gap, int $direction): DateTimeImmutable {
-		$amount = match ($gap) {
-			'minute' => '1 minute',
-			'hour' => '1 hour',
-			'week' => '7 days',
-			'month' => '1 month',
-			'quarter' => '3 months',
-			'year' => '1 year',
-			default => '1 day',
-		};
+	private static function next(DateTimeImmutable $start, string $gap): DateTimeImmutable {
+		return $start->modify('+'.(self::GAP_STEPS[$gap] ?? '1 day'));
+	}//end next()
 
-		$sign = '+';
-		if ($direction < 0) {
-			$sign = '-';
-		}
-
-		return $start->modify($sign . $amount);
-	}//end step()
+	/**
+	 * The bucket start one bucket earlier.
+	 *
+	 * @param DateTimeImmutable $start A bucket start.
+	 * @param string            $gap   The bucket width.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private static function previous(DateTimeImmutable $start, string $gap): DateTimeImmutable {
+		return $start->modify('-'.(self::GAP_STEPS[$gap] ?? '1 day'));
+	}//end previous()
 
 	/**
 	 * Parse an ISO-8601 moment, reading one without an offset as UTC.

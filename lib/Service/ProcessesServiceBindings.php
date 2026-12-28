@@ -354,6 +354,8 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorder;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleTrialService;
 use OCA\OpenRegister\Service\Rules\RuleTrialServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
 use OCA\OpenRegister\Service\Task\TaskFormResolver;
@@ -529,6 +531,7 @@ final class ProcessesServiceBindings {
 		StateConditionEvaluatorInterface::class          => StateConditionEvaluator::class,
 		StateFieldRuleResolverInterface::class           => StateFieldRuleResolver::class,
 		SubstantiveChangeEvaluatorInterface::class       => SubstantiveChangeEvaluator::class,
+		TaskAuthorizationServiceInterface::class         => TaskAuthorizationService::class,
 		TaskFormCompletionInterface::class               => TaskFormCompletion::class,
 		TaskFormResolverInterface::class                 => TaskFormResolver::class,
 		TaskManagerInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
@@ -553,6 +556,7 @@ final class ProcessesServiceBindings {
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
+		\OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,
 		ObjectQuotaServiceInterface::class               => ObjectQuotaService::class,

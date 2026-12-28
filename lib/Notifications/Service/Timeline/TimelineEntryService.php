@@ -34,9 +34,10 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
@@ -68,7 +69,7 @@ class TimelineEntryService {
 	 * Constructor.
 	 *
 	 * @param TimelineEntryRecords      $records    The record store, kind registry and language detector.
-	 * @param TimelineVisibilityService $visibility Normalises the flag and decides who may set it.
+	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag and decides who may set it.
 	 * @param TimelineEntryGuards       $guards     The audience (the caller and the groups) and the closure check.
 	 * @param LoggerInterface           $logger     Logger for the fail-open paths.
 	 *
@@ -76,7 +77,7 @@ class TimelineEntryService {
 	 */
 	public function __construct(
 		private readonly TimelineEntryRecords $records,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly TimelineEntryGuards $guards,
 		private readonly LoggerInterface $logger,
 	) {
@@ -359,9 +360,11 @@ class TimelineEntryService {
 	 */
 	private function auditWithdrawal(ObjectEntity $object, TimelineEntry $entry): void {
 		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::WITHDRAW_AUDIT_ACTION,
-			context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::WITHDRAW_AUDIT_ACTION,
+				context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			)
 		);
 	}//end auditWithdrawal()
 

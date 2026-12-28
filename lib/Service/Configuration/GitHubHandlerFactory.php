@@ -63,8 +63,7 @@ final class GitHubHandlerFactory
 			issueReader: new GitHubIssueReader(client: $client, appConfig: $appConfig),
 			issueCreator: new GitHubIssueCreator(
 				client: $client,
-				appConfig: $appConfig,
-				config: $config,
+				tokens: $tokens,
 				attributionFormatter: $attributionFormatter,
 				logger: $logger
 			)

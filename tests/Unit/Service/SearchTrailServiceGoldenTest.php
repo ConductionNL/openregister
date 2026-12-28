@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
+use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
@@ -494,8 +495,8 @@ class SearchTrailServiceGoldenTest extends TestCase {
 		$this->trailMapper->expects($this->once())->method('getPopularSearchTerms')
 			->willReturnCallback(function (...$args) {
 				$this->assertSame(5, $args[0]);
-				$this->assertNull($args[1]);
-				$this->assertSame('2024-02-02 00:00:00', $args[2]->format('Y-m-d H:i:s'));
+				$this->assertNull($args[1]->from);
+				$this->assertSame('2024-02-02 00:00:00', $args[1]->to->format('Y-m-d H:i:s'));
 				return [
 					['term' => 'a', 'count' => 3, 'avg_results' => 2.0],
 					['term' => 'b', 'count' => 1, 'avg_results' => 0],
@@ -568,7 +569,8 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	public function testSearchActivity(array $activity, array $insights): void {
 		$this->trailMapper->expects($this->once())->method('getSearchActivityByTime')
 			->willReturnCallback(function (...$args) use ($activity) {
-				$this->assertSame(['week', null, null], $args);
+				$this->assertSame('week', $args[0]);
+				$this->assertEquals(new CreatedRange(), $args[1]);
 				return $activity;
 			});
 
@@ -622,7 +624,8 @@ class SearchTrailServiceGoldenTest extends TestCase {
 		$chrome = 'Mozilla/5.0 AppleWebKit/537.36 Chrome/120.0.1 Safari/537.36';
 		$this->trailMapper->expects($this->once())->method('getUserAgentStatistics')
 			->willReturnCallback(function (...$args) use ($chrome) {
-				$this->assertSame([3, null, null], $args);
+				$this->assertSame(3, $args[0]);
+				$this->assertEquals(new CreatedRange(), $args[1]);
 				return [
 					['user_agent' => $chrome, 'count' => 2],
 					['user_agent' => 'Mozilla/5.0 Firefox/115.0', 'count' => 5],

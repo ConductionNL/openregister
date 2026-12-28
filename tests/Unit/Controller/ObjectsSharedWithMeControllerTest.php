@@ -17,6 +17,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices;
+use OCA\OpenRegister\Controller\Support\SharedWithMeCaller;
+use OCA\OpenRegister\Controller\Support\SharedWithMeReading;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
@@ -129,10 +132,16 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 
 		return new ObjectsSharedWithMeController(
 			request: $request,
-			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
-			logger: $this->createMock(LoggerInterface::class)
+			services: new ObjectsSharedWithMeServices(
+				caller: new SharedWithMeCaller(
+					session: $session,
+					grants: $grants
+				),
+				reading: new SharedWithMeReading(
+					rows: new SharedWithMeRows(objects: $objects),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end controller()
 
@@ -238,10 +247,16 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 
 		$response = (new ObjectsSharedWithMeController(
 			request: $this->createMock(IRequest::class),
-			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
-			logger: $this->createMock(LoggerInterface::class)
+			services: new ObjectsSharedWithMeServices(
+				caller: new SharedWithMeCaller(
+					session: $session,
+					grants: $grants
+				),
+				reading: new SharedWithMeReading(
+					rows: new SharedWithMeRows(objects: $objects),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		))->index();
 
 		$this->assertSame(500, $response->getStatus());

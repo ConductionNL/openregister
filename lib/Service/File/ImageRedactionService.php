@@ -225,7 +225,7 @@ class ImageRedactionService {
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
 		$words = $this->ocrWordsOf(fileId: $fileId)['words'];
-		if ($words === [] && $this->tools->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
+		if ($words === [] && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
 			// A scan with an OCR text layer was read as text, so no OCR words were stored; its text layer places the words.
 			$words = $this->tools->textLayer->words(bytes: (string)$file->getContent());
 		}

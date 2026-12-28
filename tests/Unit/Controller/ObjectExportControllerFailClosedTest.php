@@ -27,6 +27,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
@@ -144,12 +147,17 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->objectService->method('setSchema')->willReturnSelf();
 
 		$this->controller = new ObjectExportController(
-			'openregister',
-			$this->request,
-			$this->userSession,
-			$this->exportService,
-			$this->container,
-			$this->logger
+			request: $this->request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $this->userSession,
+					exportService: $this->exportService
+				),
+				lookup: new ObjectExportLookups(
+					container: $this->container,
+					logger: $this->logger
+				)
+			)
 		);
 	}//end setUp()
 

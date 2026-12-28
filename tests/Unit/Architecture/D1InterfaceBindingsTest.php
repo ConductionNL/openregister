@@ -116,7 +116,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testTheRegistrarBindsTheInterface(string $class, string $interface, string $registrar): void {
-		$this->assertSame($class, constant($registrar . '::BINDINGS')[$interface] ?? null, $interface . ' is bound in ' . $registrar);
+		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 
 	/**
@@ -152,7 +152,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 		DbRegistrar::register(context: $context);
 
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(DbRegistrar::BINDINGS, $aliases);
+		$this->assertSame(DbRegistrar::bindings(), $aliases);
 	}//end testDbRegistrarAliasesEveryBinding()
 
 	/**
@@ -161,7 +161,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDbBindingIsImplementedByADbClass(): void {
-		foreach (DbRegistrar::BINDINGS as $interface => $class) {
+		foreach (DbRegistrar::bindings() as $interface => $class) {
 			$this->assertStringStartsWith('OCA\\OpenRegister\\Db\\', $class);
 			$this->assertTrue((new \ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
@@ -174,7 +174,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 */
 	public function testContractBindingsBindsNoDbClass(): void {
 		$dbClasses = array_filter(
-			ContractBindings::BINDINGS,
+			ContractBindings::bindings(),
 			static fn (string $class): bool => str_starts_with($class, 'OCA\\OpenRegister\\Db\\')
 		);
 

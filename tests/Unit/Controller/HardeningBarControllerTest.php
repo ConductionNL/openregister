@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\HardeningBarController;
+use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
+use OCA\OpenRegister\Controller\Support\HardeningBarServices;
+use OCA\OpenRegister\Controller\Support\HardeningBarStore;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
@@ -68,7 +71,19 @@ class HardeningBarControllerTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid !== 'ghost');
 
-		return new HardeningBarController(request: $request, bars: $bars, elevation: $elevation, userSession: $session, users: $users);
+		return new HardeningBarController(
+			request: $request,
+			services: new HardeningBarServices(
+				bars: new HardeningBarStore(
+					bars: $bars,
+					users: $users
+				),
+				admin: new HardeningAdministrator(
+					userSession: $session,
+					elevation: $elevation
+				)
+			)
+		);
 	}//end controller()
 
 	/**

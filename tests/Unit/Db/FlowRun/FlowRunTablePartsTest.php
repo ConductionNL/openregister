@@ -27,6 +27,7 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 
 final class FlowRunTablePartsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -51,7 +52,7 @@ final class FlowRunTablePartsTest extends TestCase {
 		$parts = $this->parts([[['uuid' => 'a']], [['flow_id' => 'f1', 'total' => 2]]]);
 
 		$this->assertSame(['a'], $parts->retention->byFlow('f1'));
-		$this->assertSame(['f1' => 2], $parts->flowCounts->countSince(['f1'], new DateTime('2026-12-01'), new FlowRunViewer(requesterUid: null, ownedFlowIds: [])));
+		$this->assertSame(['f1' => 2], $parts->flowCounts->countSince(new FlowActivityWindow(flowIds: ['f1'], since: new DateTime('2026-12-01')), new FlowRunViewer(requesterUid: null, ownedFlowIds: [])));
 		$this->assertSame(['#1 from(runs_table, NULL)', '#2 delete(runs_table, NULL)', '#3 from(runs_table, NULL)'], array_values(preg_grep('/from\(|delete\(/', $this->queryLog)));
 	}
 

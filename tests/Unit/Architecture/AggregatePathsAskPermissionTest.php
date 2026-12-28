@@ -84,6 +84,9 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		// an occ command, so the unique index can be added. A metadata column,
 		// not a schema property; the count goes to the administrator's log only.
 		'lib/Service/Object/UniqueUuidIndex.php' => 'counts duplicate uuids for the unique-index repair, reads no schema property',
+		// Groups registers by their slug and counts each duplicate's objects to decide
+		// whether it is empty; the count goes to the administrator's console only.
+		'lib/Command/DedupeRegistersCommand.php' => 'groups registers by slug and counts their objects for the duplicate merge, reads no schema property',
 
 		// Validate or persist a CONFIGURATION that names a property. They never
 		// read a value. `ViewPresentationRules` checks a kanban groupByField exists;

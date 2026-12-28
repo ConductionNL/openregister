@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateSearchFilter;
 use OCA\OpenRegister\Calendar\VeventSearchShape;
@@ -36,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DeclaredDateSearchFilter::class)]
 #[UsesClass(VeventSearchShape::class)]
 #[UsesClass(CalendarSearchQuery::class)]
+#[UsesClass(CalendarSearchCriteria::class)]
+#[UsesClass(CalendarSearchPage::class)]
 #[UsesClass(ObjectDateEvents::class)]
 class DeclaredDateSearchFilterTest extends TestCase {
 
@@ -59,8 +63,8 @@ class DeclaredDateSearchFilterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->filter = new DeclaredDateSearchFilter(shape: new VeventSearchShape());
 		$this->events = new ObjectDateEvents(name: 'Zittingen', timeZone: new DateTimeZone(timezone: 'Europe/Amsterdam'), events: []);
+		$this->filter = new DeclaredDateSearchFilter(shape: new VeventSearchShape(), events: $this->events);
 	}//end setUp()
 
 	/**
@@ -84,7 +88,7 @@ class DeclaredDateSearchFilterTest extends TestCase {
 	 * @return CalendarSearchQuery
 	 */
 	private function query(string $pattern, array $options=[]): CalendarSearchQuery {
-		return new CalendarSearchQuery(pattern: $pattern, options: $options, limit: null, offset: null);
+		return new CalendarSearchQuery(criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options));
 	}//end query()
 
 	/**
@@ -96,7 +100,7 @@ class DeclaredDateSearchFilterTest extends TestCase {
 	 * @return bool
 	 */
 	private function filterMatches(array $vevent, CalendarSearchQuery $query): bool {
-		return $this->filter->matches(vevent: $vevent, events: $this->events, query: $query);
+		return $this->filter->matches(vevent: $vevent, query: $query);
 	}//end filterMatches()
 
 	/**

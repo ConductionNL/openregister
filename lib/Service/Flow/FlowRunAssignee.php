@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IGroupManager;
 
 /**
@@ -63,7 +63,7 @@ class FlowRunAssignee {
 	 *                                         container; absent, a group assignment
 	 *                                         REFUSES rather than admits — the
 	 *                                         fail-closed direction.
-	 * @param PrincipalResolverRegistry|null $principals Resolves a TYPED reference to the
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves a TYPED reference to the
 	 *                                         users it currently means. Nullable for the
 	 *                                         same reason and with the same direction:
 	 *                                         absent, a typed assignment refuses.
@@ -72,7 +72,7 @@ class FlowRunAssignee {
 	 */
 	public function __construct(
 		private readonly ?IGroupManager $groupManager = null,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 	}//end __construct()
 

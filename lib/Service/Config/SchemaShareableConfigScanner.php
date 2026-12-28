@@ -164,7 +164,7 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	 *
 	 * Follows the `x-openregister-*` vendor-extension convention (sibling of
 	 * `x-openregister-lifecycle`, `-mcp`, …). The key must also be declared in
-	 * {@see Schema::ANNOTATION_VOCABULARY}, otherwise setConfiguration() drops
+	 * {@see AnnotationVocabulary::keys()}, otherwise setConfiguration() drops
 	 * it before it ever reaches this scanner.
 	 *
 	 * @var string

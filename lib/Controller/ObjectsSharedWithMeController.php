@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
@@ -54,22 +55,45 @@ class ObjectsSharedWithMeController extends Controller {
 	private const MAX_LIMIT = 50;
 
 	/**
+	 * The signed-in caller.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $session;
+
+	/**
+	 * The object grants the caller holds.
+	 *
+	 * @var ObjectGrantResolverInterface
+	 */
+	private readonly ObjectGrantResolverInterface $grants;
+
+	/**
+	 * The granted objects the caller can still read, as rows.
+	 *
+	 * @var SharedWithMeRows
+	 */
+	private readonly SharedWithMeRows $rows;
+
+	/**
+	 * Logs a failed read without its data.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                     $request The request.
-	 * @param IUserSession                 $session The signed-in caller.
-	 * @param ObjectGrantResolverInterface $grants  The object grants the caller holds.
-	 * @param SharedWithMeRows             $rows    The granted objects the caller can still read, as rows.
-	 * @param LoggerInterface              $logger  Logs a failed read without its data.
+	 * @param IRequest                    $request  The HTTP request.
+	 * @param ObjectsSharedWithMeServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly IUserSession $session,
-		private readonly ObjectGrantResolverInterface $grants,
-		private readonly SharedWithMeRows $rows,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(IRequest $request, ObjectsSharedWithMeServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->session = $services->session;
+		$this->grants  = $services->grants;
+		$this->rows    = $services->rows;
+		$this->logger  = $services->logger;
 	}//end __construct()
 
 	/**

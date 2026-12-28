@@ -41,8 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
-
 /**
  * Judges Woo publication timeliness and builds the Woo reports.
  *
@@ -186,14 +184,13 @@ class TransparencyComplianceReport {
 		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
 
 		return [
-			self::widget(title: 'Documenten per informatiecategorie', subtitle: (string)$year, data: ['table' => self::categoryTable(figures: $current)]),
-			self::widget(title: 'Tijdigheid', subtitle: (string)$year, data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
+			self::widget(heading: ['Documenten per informatiecategorie', (string)$year], data: ['table' => self::categoryTable(figures: $current)]),
+			self::widget(heading: ['Tijdigheid', (string)$year], data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
 			self::widget(
-				title: 'Vergelijking met het vorige jaar',
-				subtitle: ($year - 1).' en '.$year,
-				data: ['table' => self::trendTable(current: $current, previous: $previous, year: $year)]
+				heading: ['Vergelijking met het vorige jaar', ($year - 1).' en '.$year],
+				data: ['table' => ['columns' => self::trendColumns(year: $year), 'rows' => self::trendRows(current: $current, previous: $previous)]]
 			),
-			self::widget(title: 'Documenten', subtitle: (string)$year, data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
+			self::widget(heading: ['Documenten', (string)$year], data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
 		];
 	}//end annualWidgets()
 
@@ -304,16 +301,16 @@ class TransparencyComplianceReport {
 	/**
 	 * Judge one document.
 	 *
-	 * @param array<string, mixed> $row    The rendered object.
-	 * @param TransparencyReportFields      $fields The field names.
-	 * @param DateTimeImmutable    $today  Today.
+	 * @param array<string, mixed>      $row     The rendered object.
+	 * @param TransparencyReportRequest $request The request: its field names, and today for the status.
 	 *
 	 * @return array<string, mixed> `{identifier, title, categories, deadline, publicationDate, status, year}`; dates as Y-m-d.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public static function judge(array $row, TransparencyReportFields $fields, DateTimeImmutable $today): array {
-		$dates = self::judgedDates(row: $row, fields: $fields);
+	public static function judge(array $row, TransparencyReportRequest $request): array {
+		$fields = $request->fields;
+		$dates  = self::judgedDates(row: $row, fields: $fields);
 
 		return [
 			'identifier' => self::identifier(row: $row),
@@ -321,7 +318,7 @@ class TransparencyComplianceReport {
 			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
 			'deadline' => $dates['deadline'],
 			'publicationDate' => $dates['published'],
-			'status' => self::statusOn(dates: $dates, today: $today->format('Y-m-d')),
+			'status' => self::statusOn(dates: $dates, today: $request->today->format('Y-m-d')),
 			'year' => self::yearOf(reference: ($dates['deadline'] ?? $dates['published'] ?? $dates['created'])),
 		];
 	}//end judge()
@@ -484,7 +481,7 @@ class TransparencyComplianceReport {
 		[$register, $schema] = $this->reader->pair(registerRef: $request->registerRef, schemaRef: $request->schemaRef);
 		$years = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: [], fields: $request->fields->read()) as $row) {
-			$document = self::judge(row: $row, fields: $request->fields, today: $request->today);
+			$document = self::judge(row: $row, request: $request);
 			if ($document['year'] !== null) {
 				$years[$document['year']][] = $document;
 			}
@@ -500,14 +497,13 @@ class TransparencyComplianceReport {
 	/**
 	 * One resolved widget.
 	 *
-	 * @param string               $title    The title.
-	 * @param string               $subtitle The subtitle.
-	 * @param array<string, mixed> $data     Its data.
+	 * @param array{0: string, 1: string} $heading The title and the subtitle.
+	 * @param array<string, mixed>        $data    Its data.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private static function widget(string $title, string $subtitle, array $data): array {
-		return ['widget' => ['title' => $title, 'subtitle' => $subtitle, 'type' => 'table'], 'data' => $data];
+	private static function widget(array $heading, array $data): array {
+		return ['widget' => ['title' => $heading[0], 'subtitle' => $heading[1], 'type' => 'table'], 'data' => $data];
 	}//end widget()
 
 	/**
@@ -546,15 +542,14 @@ class TransparencyComplianceReport {
 	}//end timelinessGroups()
 
 	/**
-	 * This year beside the previous one, per category and in total.
+	 * This year beside the previous one, per category and in total; the columns are {@see self::trendColumns()}.
 	 *
 	 * @param array<string, mixed> $current  This year's figures.
 	 * @param array<string, mixed> $previous The previous year's figures.
-	 * @param int                  $year     This year.
 	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
+	 * @return list<list<mixed>>
 	 */
-	private static function trendTable(array $current, array $previous, int $year): array {
+	private static function trendRows(array $current, array $previous): array {
 		$before = self::rowsByCategory(figures: $previous);
 		$rows   = [];
 		foreach (array_merge($current['categories'], [$current['totals']]) as $row) {
@@ -562,8 +557,8 @@ class TransparencyComplianceReport {
 			$rows[] = [$row['category'], $was['total'], $row['total'], ($row['total'] - $was['total']), $was['compliance'], $row['compliance']];
 		}
 
-		return ['columns' => self::trendColumns(year: $year), 'rows' => $rows];
-	}//end trendTable()
+		return $rows;
+	}//end trendRows()
 
 	/**
 	 * The category rows and the totals row of a year's figures, keyed by category.
