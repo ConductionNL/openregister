@@ -81,7 +81,7 @@ class ViewAlertSweepJobTest extends TestCase {
 		$this->job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
 			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($this->users, $dispatcher, new NullLogger())
+			new ViewAlertSweepPlatform($this->users, $dispatcher, new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
 		);
 	}//end setUp()
 
@@ -209,7 +209,7 @@ class ViewAlertSweepJobTest extends TestCase {
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
 				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
-				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
+				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
 			)
 		);
 
@@ -235,7 +235,7 @@ class ViewAlertSweepJobTest extends TestCase {
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
 				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
-				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
+				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
 			)
 		);
 
@@ -330,7 +330,7 @@ class ViewAlertSweepJobTest extends TestCase {
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
 			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
-			new ViewAlertSweepPlatform($this->users, $dispatcher, $logger)
+			new ViewAlertSweepPlatform($this->users, $dispatcher, $logger, new \OCA\OpenRegister\Service\View\ViewAlertDeclarations())
 		);
 
 		$this->pass($job);

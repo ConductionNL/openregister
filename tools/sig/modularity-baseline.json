@@ -1300,7 +1300,6 @@
   "lib/Service/UrnServiceInterface.php",
   "lib/Service/Vectorization/Strategies/FileVectorizationStrategyInterface.php",
   "lib/Service/Vectorization/Strategies/ObjectVectorizationStrategyInterface.php",
-  "lib/Service/View/ViewAlert.php",
   "lib/Service/WriteCause.php",
   "lib/Service/WritePhase.php",
   "lib/Support/AggregationFilterRequest.php",
@@ -1320,10 +1319,10 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16889,
+  "Core": 16725,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14159,
+  "Kernel": 14164,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 615,
@@ -2130,7 +2129,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17004,
- "total_loc": 602080,
+ "kernel_loc": 17009,
+ "total_loc": 604358,
  "violation_degree": 0.0018
 }
