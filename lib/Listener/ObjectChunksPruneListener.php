@@ -61,12 +61,12 @@ final class ObjectChunksPruneListener implements IEventListener {
 	 * A soft delete keeps them, so a restored object stays searchable. A failure
 	 * is logged and never reaches the deletion.
 	 *
-	 * @listener-placement inline correctness — one delete by the indexed source uuid, so no search sees the text
-	 *     of an object that is already gone; it is bounded by that object's own chunks.
-	 *
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return void
+	 *
+	 * @listener-placement inline correctness — one delete by the indexed source uuid, so no search sees the text
+	 *   of an object that is already gone; it is bounded by that object's own chunks.
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
