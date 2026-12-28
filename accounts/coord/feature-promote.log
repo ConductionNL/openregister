@@ -1872,3 +1872,6 @@
 2026-12-27T20:15:20Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-27T20:15:37Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
 2026-12-27T20:16:21Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-28T00:36:37Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpcs);
+2026-12-28T00:36:38Z decidiq feature/refactoring #3269 red told on decidiq#3234 (story #3270)
+2026-12-28T00:37:12Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
