@@ -187,11 +187,6 @@ final class DetectionPatternRunner {
 	 */
 	private function detection(array $pattern, array $match): array {
 		[$value, $start] = $match;
-		$bases = $pattern['bases'] ?? [];
-		if (is_array($bases) === false) {
-			$bases = [];
-		}
-
 		return [
 			'entityType' => (string)$pattern['entityType'],
 			'text' => $value,
@@ -199,7 +194,23 @@ final class DetectionPatternRunner {
 			'end' => $start + strlen($value),
 			'confidence' => (float)($pattern['confidence'] ?? 1.0),
 			'detectionMethod' => self::METHOD_PREFIX.(string)($pattern['slug'] ?? ''),
-			'bases' => array_values(array_filter($bases, 'is_string')),
+			'bases' => self::basesOf(pattern: $pattern),
 		];
 	}//end detection()
+
+	/**
+	 * The legal bases a pattern names, keeping only the strings.
+	 *
+	 * @param array<string, mixed> $pattern The pattern.
+	 *
+	 * @return array<int, string> The bases, or none when the pattern carries no list.
+	 */
+	private static function basesOf(array $pattern): array {
+		$bases = $pattern['bases'] ?? [];
+		if (is_array($bases) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($bases, 'is_string'));
+	}//end basesOf()
 }//end class
