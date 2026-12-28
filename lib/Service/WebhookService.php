@@ -65,7 +65,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Webhook delivery requires mapping, formatting, and logging dependencies
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
-class WebhookService {
+class WebhookService implements WebhookServiceInterface {
 
 	/**
 	 * HTTP client
