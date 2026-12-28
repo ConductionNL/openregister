@@ -181,3 +181,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:08:33Z rc-6 end ConductionNL/keepiq#2458 two coverage slices PR #2680 #2681; openregister#17036 released to in-review; closing dd-2's draft #18627 was refused by the safety check, not done
 - 2026-12-27T21:08:33Z rc-6 run-end 36m reason:other: tool-limit after a refused action, coverage slices done stories:ConductionNL/keepiq#2458,ConductionNL/openregister#17036
+2026-12-28T05:03:13Z rc-6 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:08:55Z rc-6 end ConductionNL/openregister#19881,#19879 approved; dossiq#10703 review blocked by auto mode, unclaimed
+- 2026-12-28T05:08:55Z rc-6 run-end 12m reason:other: auto mode blocked the dossiq#10703 review post, stopped instead of working around it stories:ConductionNL/openregister#19881,ConductionNL/openregister#19879
