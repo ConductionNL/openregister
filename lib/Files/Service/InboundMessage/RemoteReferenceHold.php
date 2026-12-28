@@ -33,7 +33,7 @@ use DOMXPath;
  * `background`, `poster` and `data` attribute and every CSS `url()` that points outside the
  * message (anything but `data:` and `cid:`), so a tracking pixel does not fire on opening.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class RemoteReferenceHold {
 
@@ -62,7 +62,7 @@ final class RemoteReferenceHold {
 	 *
 	 * @return array{html: string, held: int} The cleaned body markup and the number of references held.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function apply(string $html, bool $allowRemote): array {
 		if (trim($html) === '') {
@@ -120,7 +120,7 @@ final class RemoteReferenceHold {
 	 *
 	 * @return bool True for anything but an empty value, a fragment, `data:` and `cid:`.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public static function isRemote(string $value): bool {
 		$value = strtolower(trim($value, " \t\n\r\0\x0B'\""));

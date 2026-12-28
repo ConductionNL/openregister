@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The request middleware (Platform) asks; instance hardening (Compliance)
  * answers and binds its bars to this contract.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 interface PrincipalBarReaderInterface {
 
@@ -36,7 +36,7 @@ interface PrincipalBarReaderInterface {
 	 *
 	 * @return array{reason: string, barredBy: string, barredAt: string}|null The bar.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function barOf(string $userId): ?array;
 }//end interface
