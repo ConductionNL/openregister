@@ -67,6 +67,6 @@ class ReportObjectMetrics {
 			return $this->products->sum(source: $source, call: $call);
 		}
 
-		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
+		return $this->dates->average(source: $source, call: $call);
 	}//end answer()
 }//end class

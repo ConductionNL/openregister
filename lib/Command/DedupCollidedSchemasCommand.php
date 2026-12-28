@@ -49,11 +49,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
@@ -107,15 +107,6 @@ class DedupCollidedSchemasCommand extends Command {
                         GROUP BY s2.id HAVING COUNT(*) > 1)';
 
 	/**
-	 * The command's options: name, mode and description.
-	 */
-	private const OPTIONS = [
-		['apply', InputOption::VALUE_NONE, 'Actually write changes. Without this the command only reports.'],
-		['register', InputOption::VALUE_REQUIRED, 'Limit to a single register slug.'],
-		['schema', InputOption::VALUE_REQUIRED, 'Limit to a single schema id.'],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -141,9 +132,7 @@ class DedupCollidedSchemasCommand extends Command {
 				description: 'Split schemas shared by multiple registers so each register owns its own copy (#2150 backwards fix)'
 			);
 
-		foreach (self::OPTIONS as [$name, $mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/dedup-collided-schemas-options.json');
 
 	}//end configure()
 

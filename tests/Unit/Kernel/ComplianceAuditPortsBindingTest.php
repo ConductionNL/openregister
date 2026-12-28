@@ -47,7 +47,7 @@ final class ComplianceAuditPortsBindingTest extends TestCase {
 	}
 
 	public function testTheConsumerRegisterBindsTheAccountConsumer(): void {
-		$this->assertSame(AccountConsumerLookup::class, IntegrationWiring::BINDINGS[AccountConsumerInterface::class]);
+		$this->assertSame(AccountConsumerLookup::class, IntegrationWiring::bindings()[AccountConsumerInterface::class]);
 		$this->assertTrue(is_subclass_of(AccountConsumerLookup::class, AccountConsumerInterface::class));
 	}
 

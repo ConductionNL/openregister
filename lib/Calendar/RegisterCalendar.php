@@ -182,8 +182,9 @@ class RegisterCalendar implements ICalendar {
 		?int $offset = null,
 	): array {
 		$wrapper = new VeventComponents();
-		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
-			return $wrapper->components(results: $this->everyResult(), searchProperties: $searchProperties, pattern: $pattern);
+		$search  = new CalDavWrapperSearch(pattern: $pattern, properties: $searchProperties);
+		if ($wrapper->wantsComponents(search: $search, options: $options) === true) {
+			return $wrapper->components(results: $this->everyResult(), search: $search);
 		}
 
 		$page  = new CalendarSearchPage(limit: $limit, offset: $offset);
