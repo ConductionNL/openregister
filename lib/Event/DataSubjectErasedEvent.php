@@ -51,6 +51,8 @@ class DataSubjectErasedEvent extends Event {
 	 * The subject value that was erased.
 	 *
 	 * @return string The subject.
+	 *
+	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
 	 */
 	public function getSubjectId(): string {
 		return $this->subjectId;
@@ -60,6 +62,8 @@ class DataSubjectErasedEvent extends Event {
 	 * The entity type filter of the request.
 	 *
 	 * @return string|null The type, or null when the request had none.
+	 *
+	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
 	 */
 	public function getType(): ?string {
 		return $this->type;
@@ -69,6 +73,8 @@ class DataSubjectErasedEvent extends Event {
 	 * The erase mode of the request.
 	 *
 	 * @return string The mode.
+	 *
+	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
 	 */
 	public function getEraseMode(): string {
 		return $this->eraseMode;
@@ -78,6 +84,8 @@ class DataSubjectErasedEvent extends Event {
 	 * The erasure summary.
 	 *
 	 * @return array<string, mixed> The summary buckets.
+	 *
+	 * @spec openspec/changes/dsar-erased-event/specs/gdpr-data-subject-rights/spec.md#requirement-a-carried-out-erasure-is-announced-to-other-apps
 	 */
 	public function getSummary(): array {
 		return $this->summary;
