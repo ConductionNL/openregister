@@ -6955,6 +6955,8 @@ Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/LinkedObjectRowsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/OrganisationListInterface.php,,Kernel,,,,,Core
 Service/Sharing/DeclaredObjectLinkMint.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableCatalogQuery.php,,Db,,,,,Core
 Db/MagicMapper/StatisticsEntityCache.php,,Db,,,,,Core
