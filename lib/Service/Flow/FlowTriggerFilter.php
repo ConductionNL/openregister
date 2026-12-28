@@ -68,10 +68,19 @@ final class FlowTriggerFilter {
 	 */
 	public function accepts(?array $graph, string $event, array $context): bool {
 		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $event);
-		if ($triggers === []) {
-			return true;
-		}
 
+		return $triggers === [] || $this->anyTriggerAccepts(triggers: $triggers, context: $context);
+	}//end accepts()
+
+	/**
+	 * Whether at least one of the triggers' filters accepts the context.
+	 *
+	 * @param array<int, array<string, mixed>> $triggers The trigger configs.
+	 * @param array<string, mixed>             $context  The firing's context.
+	 *
+	 * @return bool
+	 */
+	private function anyTriggerAccepts(array $triggers, array $context): bool {
 		foreach ($triggers as $config) {
 			if ($this->triggerAccepts(config: $config, context: $context) === true) {
 				return true;
@@ -79,7 +88,7 @@ final class FlowTriggerFilter {
 		}
 
 		return false;
-	}//end accepts()
+	}//end anyTriggerAccepts()
 
 	/**
 	 * The configs of the graph's object triggers that name this event.
@@ -90,20 +99,45 @@ final class FlowTriggerFilter {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function objectTriggersFor(array $graph, string $event): array {
-		$configs = [];
-		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			if (is_array($node) === false || (string)($node['type'] ?? '') !== FlowTriggerDerivation::OBJECT_TRIGGER) {
-				continue;
-			}
+		$nodes   = array_filter((array)($graph['nodes'] ?? []), $this->isObjectTrigger(...));
+		$configs = array_map($this->configOf(...), $nodes);
 
-			$config = (array)($node['config'] ?? []);
-			if (trim((string)($config['event'] ?? '')) === $event) {
-				$configs[] = $config;
-			}
-		}
-
-		return $configs;
+		return array_values(array_filter($configs, fn (array $config): bool => $this->namesEvent(config: $config, event: $event)));
 	}//end objectTriggersFor()
+
+	/**
+	 * Whether a graph node is an object trigger.
+	 *
+	 * @param mixed $node The graph node.
+	 *
+	 * @return bool
+	 */
+	private function isObjectTrigger(mixed $node): bool {
+		return is_array($node) === true && (string)($node['type'] ?? '') === FlowTriggerDerivation::OBJECT_TRIGGER;
+	}//end isObjectTrigger()
+
+	/**
+	 * The config of a trigger node.
+	 *
+	 * @param array<string, mixed> $node The trigger node.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function configOf(array $node): array {
+		return (array)($node['config'] ?? []);
+	}//end configOf()
+
+	/**
+	 * Whether a trigger config names the event.
+	 *
+	 * @param array<string, mixed> $config The trigger config.
+	 * @param string               $event  The event id.
+	 *
+	 * @return bool
+	 */
+	private function namesEvent(array $config, string $event): bool {
+		return trim((string)($config['event'] ?? '')) === $event;
+	}//end namesEvent()
 
 	/**
 	 * Whether one trigger's filters accept the context.
@@ -233,18 +267,35 @@ final class FlowTriggerFilter {
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	private function namesWriter(string $reference, array $context): bool {
-		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
-		if ($reference === '' || strtolower($reference) === $writer) {
-			return $reference !== '';
+		if ($reference === '') {
+			return false;
 		}
 
+		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
+		if (strtolower($reference) === $writer) {
+			return true;
+		}
+
+		return $this->resolvesToWriter(reference: $reference, writer: $writer, context: $context);
+	}//end namesWriter()
+
+	/**
+	 * Whether a flow reference resolves, from the holder flow, to the writer flow.
+	 *
+	 * @param string               $reference The entry.
+	 * @param string               $writer    The writer flow id, lowercase.
+	 * @param array<string, mixed> $context   The firing's context, with the holder flow.
+	 *
+	 * @return bool
+	 */
+	private function resolvesToWriter(string $reference, string $writer, array $context): bool {
 		$holder = trim((string)($context[self::HOLDER] ?? ''));
 		if ($this->locator === null || $holder === '') {
 			return false;
 		}
 
 		return $this->locator->resolveFlowReference(reference: $reference, fromFlowId: $holder) === $writer;
-	}//end namesWriter()
+	}//end resolvesToWriter()
 
 	/**
 	 * Every list the filter holds contains the transition's own value.
