@@ -923,3 +923,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T06:12:06Z rn-4 run-end 26m reason:other: 4 reviews approved (shillinq#4820, integriq#5661, buildiq#2775), portaliq#5731 released (depends on unmerged #5514), portaliq#5729 planned and claim kept stories:ConductionNL/portaliq#5729
 - 2026-12-28T06:20:50Z rn-3 end ConductionNL/stackiq#3284 gate 122 findings in CmdbWorkbookReader fixed in stackiq#3453; five reviews approved (stackiq#3447, #3448, openregister#19942, #19940, #19944)
 - 2026-12-28T06:20:50Z rn-3 run-end 36m reason:other: review queue emptied, one priority-1 slice built, remaining ready stories claimed or too deep for the time left stories:ConductionNL/stackiq#3284
+2026-12-28T06:18:55Z rn-4 end ConductionNL/portaliq#5729 PR #5733 opened
+- 2026-12-28T06:18:55Z rn-4 run-end 30m reason:other: review queue empty; 3 reviews approved, portaliq#5729 built (PR #5733), portaliq#5731 released (depends on unmerged #5514) stories:ConductionNL/portaliq#5729
