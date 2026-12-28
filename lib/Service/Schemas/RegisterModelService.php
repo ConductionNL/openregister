@@ -145,30 +145,33 @@ class RegisterModelService {
 	 */
 	private function propertyEdges(string $from, Schema $schema): array {
 		$edges = [];
-		foreach ($schema->getProperties() as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
+		foreach (array_filter($schema->getProperties(), 'is_array') as $name => $property) {
+			$ref = self::refOf(property: $property)[0];
+			if ($ref !== null) {
+				$label   = self::propertyLabel(name: (string)$name, property: $property);
+				$edges[] = $this->edge(from: $from, target: $ref, label: $label);
 			}
-
-			[$ref, $cardinality] = self::refOf(property: $property);
-			if ($ref === null) {
-				continue;
-			}
-
-			$edges[] = $this->edge(
-				from: $from,
-				target: $ref,
-				label: [
-					'property' => (string)$name,
-					'cardinality' => $cardinality,
-					'inverse' => self::text(value: ($property['inversedBy'] ?? null)),
-					'source' => 'property',
-				]
-			);
 		}
 
 		return $edges;
 	}//end propertyEdges()
+
+	/**
+	 * The edge label of a `$ref` or `items.$ref` property.
+	 *
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return array{property: string, cardinality: string, inverse: ?string, source: string}
+	 */
+	private static function propertyLabel(string $name, array $property): array {
+		return [
+			'property' => $name,
+			'cardinality' => self::refOf(property: $property)[1],
+			'inverse' => self::text(value: ($property['inversedBy'] ?? null)),
+			'source' => 'property',
+		];
+	}//end propertyLabel()
 
 	/**
 	 * The edges of a schema's declared relations, leaving out one a `$ref` property already draws.
@@ -222,22 +225,30 @@ class RegisterModelService {
 			return null;
 		}
 
+		return $this->edge(from: $from, target: $target, label: self::declaredLabel(name: $name, entry: $entry));
+	}//end declaredEdge()
+
+	/**
+	 * The edge label of a declared relation; any cardinality but `many` links one.
+	 *
+	 * @param string               $name  The relation name.
+	 * @param array<string, mixed> $entry The declared relation.
+	 *
+	 * @return array{property: string, cardinality: string, inverse: ?string, source: string}
+	 */
+	private static function declaredLabel(string $name, array $entry): array {
 		$cardinality = 'one';
 		if (($entry['cardinality'] ?? null) === 'many') {
 			$cardinality = 'many';
 		}
 
-		return $this->edge(
-			from: $from,
-			target: $target,
-			label: [
-				'property' => $name,
-				'cardinality' => $cardinality,
-				'inverse' => self::text(value: ($entry['inverseOf'] ?? null)),
-				'source' => 'declared',
-			]
-		);
-	}//end declaredEdge()
+		return [
+			'property' => $name,
+			'cardinality' => $cardinality,
+			'inverse' => self::text(value: ($entry['inverseOf'] ?? null)),
+			'source' => 'declared',
+		];
+	}//end declaredLabel()
 
 	/**
 	 * One edge; a target that does not resolve leaves it dangling.
@@ -308,6 +319,24 @@ class RegisterModelService {
 	 * @return array<string, mixed>
 	 */
 	private static function node(Schema $schema, bool $external): array {
+		return [
+			'id' => (string)$schema->getId(),
+			'slug' => $schema->getSlug(),
+			'title' => $schema->getTitle(),
+			'external' => $external,
+			'readable' => true,
+			'properties' => self::propertyTypes(schema: $schema),
+		];
+	}//end node()
+
+	/**
+	 * The name and type of each property of a schema; a property that is no array has no type.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return list<array{name: string, type: ?string}>
+	 */
+	private static function propertyTypes(Schema $schema): array {
 		$properties = [];
 		foreach ($schema->getProperties() as $name => $property) {
 			$type = null;
@@ -318,15 +347,8 @@ class RegisterModelService {
 			$properties[] = ['name' => (string)$name, 'type' => $type];
 		}
 
-		return [
-			'id' => (string)$schema->getId(),
-			'slug' => $schema->getSlug(),
-			'title' => $schema->getTitle(),
-			'external' => $external,
-			'readable' => true,
-			'properties' => $properties,
-		];
-	}//end node()
+		return $properties;
+	}//end propertyTypes()
 
 	/**
 	 * A schema outside the register: drawn in full when the caller may read it, nameless when not.

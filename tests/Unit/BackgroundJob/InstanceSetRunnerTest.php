@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
+use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -87,17 +88,8 @@ class InstanceSetRunnerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->runner  = new InstanceSetRunner(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $this->logger
-			),
-			run: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun(
-				jobs: $this->jobs,
-				actor: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetActor(
-					userManager: $this->users,
-					userSession: $this->session
-				)
-			)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun(jobs: $this->jobs, actor: new InstanceSetActor(userManager: $this->users, userSession: $this->session))
 		);
 	}//end setUp()
 

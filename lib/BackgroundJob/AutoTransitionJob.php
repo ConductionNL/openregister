@@ -35,7 +35,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
 use OCP\BackgroundJob\QueuedJob;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,9 +58,10 @@ use Throwable;
  *
  * IDENTITY. The forwarded run (Core's `ActorForwardedRunInterface` port, the
  * `ActorForwardedJob` plumbing) restores the captured user and refuses one that
- * no longer resolves. This job adds the disabled-account check locally, as
- * `FlowRunAsScope` does: an automatic move must never run as an account someone
- * has deliberately switched off. Moving the base class onto ADR-099's
+ * no longer resolves. This job adds the disabled-account check locally
+ * (AutoTransitionActorCheck), as `FlowRunAsScope` does: an automatic move must
+ * never run as an account someone has deliberately switched off. Moving the
+ * base class onto ADR-099's
  * `setVolatileActiveUser()` touches five other jobs and is a follow-up.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
@@ -69,28 +69,21 @@ use Throwable;
 class AutoTransitionJob extends QueuedJob {
 
 	/**
-	 * Forwarded, taken from the constructor bundle.
+	 * Runs the work as the actor captured with the entries.
 	 *
 	 * @var ActorForwardedRunInterface
 	 */
 	private readonly ActorForwardedRunInterface $forwarded;
 
 	/**
-	 * UserManager, taken from the constructor bundle.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Logger, taken from the constructor bundle.
+	 * Logs a refused move.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Moves, taken from the constructor bundle.
+	 * The actor check, entry re-fetch, the transition engine and the pass.
 	 *
 	 * @var AutoTransitionServices
 	 */
@@ -100,7 +93,7 @@ class AutoTransitionJob extends QueuedJob {
 	 * Wire the application collaborators.
 	 *
 	 * @param JobRuntime        $runtime The job runtime: scheduler clock and run log.
-	 * @param AutoTransitionRun $run     The actor the transition runs as and the transition services.
+	 * @param AutoTransitionRun $run     The forwarded-actor port and the moves the run makes.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -108,8 +101,7 @@ class AutoTransitionJob extends QueuedJob {
 		JobRuntime $runtime,
 		AutoTransitionRun $run,
 	) {
-		$this->forwarded = $run->actor->forwarded;
-		$this->userManager = $run->actor->userManager;
+		$this->forwarded = $run->forwarded;
 		$this->logger = $runtime->logger;
 		$this->moves = $run->moves;
 		parent::__construct(time: $runtime->time);
@@ -145,7 +137,7 @@ class AutoTransitionJob extends QueuedJob {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function runDeferred(array $entries, ?string $userId): void {
-		if ($this->actorIsUsable(userId: $userId) === false) {
+		if ($this->moves->actors->isUsable(userId: $userId) === false) {
 			return;
 		}
 
@@ -170,50 +162,6 @@ class AutoTransitionJob extends QueuedJob {
 
 		return $object !== null && $this->isUnchanged(object: $object, entry: $entry) === true;
 	}//end isStillApplicable()
-
-	/**
-	 * Whether the captured actor may still act.
-	 *
-	 * A uid of null is a session-less origin, which the forwarded run already
-	 * runs without impersonation; there is no account to check. A uid that
-	 * resolves to a DISABLED account is refused here: the base class does not
-	 * check, and an automatic move must not run as an account someone switched
-	 * off.
-	 *
-	 * @param string|null $userId The captured acting user id.
-	 *
-	 * @return bool True when the queued moves may be applied.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function actorIsUsable(?string $userId): bool {
-		if ($userId === null) {
-			return true;
-		}
-
-		$user = $this->userManager->get($userId);
-		if ($user !== null && $user->isEnabled() === true) {
-			return true;
-		}
-
-		$this->logUnusableActor(userId: $userId);
-		return false;
-	}//end actorIsUsable()
-
-	/**
-	 * Log that the queued moves are skipped because their user is gone or disabled.
-	 *
-	 * @param string $userId The captured acting user id.
-	 *
-	 * @return void
-	 */
-	private function logUnusableActor(string $userId): void {
-		$this->logger->warning(
-			message: '[AutoTransitionJob] The captured user is gone or disabled — queued automatic '
-				. 'transitions skipped rather than applied under another identity',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
-		);
-	}//end logUnusableActor()
 
 	/**
 	 * Whether the object still stands as it did when the move was decided.

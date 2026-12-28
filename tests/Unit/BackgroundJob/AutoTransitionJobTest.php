@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\AutoTransitionJob;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionActorCheck;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
@@ -73,17 +74,8 @@ class AutoTransitionJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new AutoTransitionJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $this->logger
-			),
-			run: new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun(
-				actor: new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionActor(
-					forwarded: $this->forwardedPort(),
-					userManager: $this->userManager
-				),
-				moves: new AutoTransitionServices($this->resolver, $this->engine, $this->pass)
-			)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun(forwarded: $this->forwardedPort(), moves: new AutoTransitionServices($this->resolver, $this->engine, $this->pass, new AutoTransitionActorCheck($this->userManager, $this->logger)))
 		);
 	}//end setUp()
 

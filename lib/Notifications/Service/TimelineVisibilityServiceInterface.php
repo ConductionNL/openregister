@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 
 /**
@@ -123,4 +124,49 @@ interface TimelineVisibilityServiceInterface {
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
 	public function isTimelineIntegration(string $integrationId): bool;
+
+	/**
+	 * Whether a raw value names a valid flag at all.
+	 *
+	 * @param string|null $value The raw value from a payload.
+	 *
+	 * @return boolean True when the value is `internal` or `public`.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	public function isKnownValue(?string $value): bool;
+
+	/**
+	 * Whether the caller manages this object, the right to rewrite what a note says.
+	 *
+	 * @param ObjectEntity|null $object The object the note hangs on.
+	 *
+	 * @return boolean True when the caller holds `manage` on the object.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function mayManageObject(?ObjectEntity $object): bool;
+
+	/**
+	 * Record a note's move across the counter on the object's audit trail.
+	 *
+	 * @param ObjectEntity       $object The object the note hangs on.
+	 * @param NoteVisibilityMove $move   The note and its values before and after.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	public function auditNoteMove(ObjectEntity $object, NoteVisibilityMove $move): bool;
+
+	/**
+	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.
+	 *
+	 * @param ObjectAuditEntry $event The object the entry hangs on, the audit action and its context.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function auditTimelineEvent(ObjectAuditEntry $event): bool;
 }//end interface

@@ -111,23 +111,15 @@ class DeferredObjectEventJobSessionTest extends TestCase {
 		});
 
 		$job = new DeferredObjectEventJob(
-			time: $this->createMock(ITimeFactory::class),
-			services: new \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices(
-				inputs: new \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventInputs(
-					lookup: new DeferredObjectEventLookup(
+			$this->createMock(ITimeFactory::class),
+			new \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices(inputs: new \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventInputs(lookup: new DeferredObjectEventLookup(
 				catalog: new SchemaCatalog(
 					registers: $this->createMock(RegisterMapperInterface::class),
 					schemas: $this->createMock(SchemaMapperInterface::class),
 					tables: $objects
-				)
-			),
-					actor: new DeferredObjectEventActor($session, $users)
 				),
-				outputs: new \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventOutputs(
-					platform: new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger()),
-					snapshots: $this->createMock(DeferredEventSnapshots::class)
-				)
-			)
+				snapshots: $this->createMock(DeferredEventSnapshots::class)
+			), actor: new DeferredObjectEventActor($session, $users)), platform: new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger()))
 		);
 
 		$method = new \ReflectionMethod(DeferredObjectEventJob::class, 'run');

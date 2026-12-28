@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
@@ -39,7 +39,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator
@@ -76,7 +76,7 @@ class MagicColumnNameTest extends TestCase {
 	public static function readers(): array {
 		return [
 			'writer MagicMapper'     => [MagicMapper::class, 'sanitizeColumnName'],
-			'bulk'                   => [MagicBulkRowPreparer::class, 'sanitizeColumnName'],
+			'bulk'                   => [MagicBulkPropertyColumns::class, 'sanitizeColumnName'],
 			'statistics'             => [MagicRowHydrator::class, 'sanitizeColumnName'],
 			'search'                 => [MagicSearchHandler::class, 'sanitizeColumnName'],
 			'facet'                  => [MagicFacetHandler::class, 'sanitizeColumnName'],

@@ -96,16 +96,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function readable(ObjectRef $ref): ObjectEntity {
-		try {
-			$object = $this->findUnderRbac(
-				id: $ref->id,
-				where: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				multitenancy: true
-			);
-		} catch (Throwable $e) {
-			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
-		}
-
+		$object = $this->findForRead(ref: $ref);
 		if ($object instanceof ObjectEntity === false
 			|| $this->mayUseFiles(object: $object, verb: self::READ_FILES) === false
 		) {
@@ -114,6 +105,27 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 
 		return $object;
 	}//end readable()
+
+	/**
+	 * The object an ObjectRef names, found under RBAC and multitenancy; any failure reads as not readable.
+	 *
+	 * @param ObjectRef $ref The register, schema and object references from the route.
+	 *
+	 * @return mixed What the finder returned; the caller checks that it is an ObjectEntity.
+	 *
+	 * @throws ObjectFileAccessDeniedException With 404 when the lookup fails.
+	 */
+	private function findForRead(ObjectRef $ref) {
+		try {
+			return $this->findUnderRbac(
+				id: $ref->id,
+				where: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+				multitenancy: true
+			);
+		} catch (Throwable $e) {
+			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
+		}
+	}//end findForRead()
 
 	/**
 	 * The object an ObjectRef names, when the caller may change it.

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schemas;
 
 use Exception;
+use OCA\OpenRegister\Support\NameList;
 
 /**
  * Refuses an `x-error-messages` map the validator could never use.
@@ -47,26 +48,20 @@ final class ErrorMessagesDeclaration {
 	/**
 	 * The keywords a declared message may answer.
 	 *
-	 * @var array<int, string>
+	 * The names are in error-message-keywords.json, beside this class, read through NameList.
 	 */
-	public const KEYWORDS = [
-		'required',
-		'type',
-		'enum',
-		'const',
-		'pattern',
-		'format',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'multipleOf',
-		'minLength',
-		'maxLength',
-		'minItems',
-		'maxItems',
-		'uniqueItems',
-	];
+	private const KEYWORDS_FILE = __DIR__ . '/error-message-keywords.json';
+
+	/**
+	 * The keywords a declared message may answer, in file order.
+	 *
+	 * @return list<string> The keywords.
+	 *
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+	 */
+	public static function keywords(): array {
+		return NameList::read(file: self::KEYWORDS_FILE);
+	}//end keywords()
 
 	/**
 	 * Refuse a property whose `x-error-messages` cannot be used.
@@ -125,10 +120,10 @@ final class ErrorMessagesDeclaration {
 	 * @return void
 	 */
 	private static function assertKeyword(string $keyword, string $path): void {
-		if (in_array($keyword, self::KEYWORDS, true) === false) {
+		if (in_array($keyword, self::keywords(), true) === false) {
 			throw new Exception(
 				"'".self::KEY."' at '$path' names '$keyword', which is not a validation keyword a message can answer. Use one of: "
-				.implode(', ', self::KEYWORDS)
+				.implode(', ', self::keywords())
 			);
 		}
 	}//end assertKeyword()

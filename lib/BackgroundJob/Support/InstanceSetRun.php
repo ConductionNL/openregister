@@ -22,10 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 
 /**
- * What an instance set run needs: the queued instance set jobs and the actor it restores.
+ * What an instance-set run needs: the job it runs and the administrator it signs in as.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -33,8 +34,8 @@ final class InstanceSetRun {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param InstanceSetJobs  $jobs  The instance set jobs the run executes.
-	 * @param InstanceSetActor $actor The user lookup and session.
+	 * @param InstanceSetJobs  $jobs  Runs the job.
+	 * @param InstanceSetActor $actor Finds the starting administrator and signs the job in as them.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */

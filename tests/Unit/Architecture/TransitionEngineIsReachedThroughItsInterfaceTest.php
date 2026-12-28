@@ -50,7 +50,7 @@ final class TransitionEngineIsReachedThroughItsInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInterfaceIsBound(): void {
-		$this->assertSame(TransitionEngine::class, FlowWiring::BINDINGS[TransitionEngineInterface::class] ?? null);
+		$this->assertSame(TransitionEngine::class, FlowWiring::bindings()[TransitionEngineInterface::class] ?? null);
 	}
 
 	/**

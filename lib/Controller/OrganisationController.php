@@ -279,7 +279,7 @@ class OrganisationController extends Controller {
 	 * @return void
 	 */
 	private function assignServices(OrganisationControllerServices $services): void {
-		$this->grantAuditor = $services->domain->grantAuditor;
+		$this->grantAuditor = $services->auditing->grantAuditor;
 		$this->organisationService = $services->domain->organisationService;
 		$this->organisationMapper = $services->mappers->organisationMapper;
 		$this->logger = $services->session->logger;
@@ -1171,22 +1171,24 @@ class OrganisationController extends Controller {
 			$organisation->{'set'.ucfirst($field)}(self::quotaLimit(value: $quota[$key]));
 		}
 
-		$this->applyNestedQuotaSchema(organisation: $organisation, quota: $quota, data: $data);
+		// A flat `objectQuotaSchema` wins over the nested one.
+		if (array_key_exists('objectQuotaSchema', $data) === false) {
+			$this->applyNestedQuotaSchema(organisation: $organisation, quota: $quota);
+		}
 	}//end applyNestedQuotaUpdates()
 
 	/**
-	 * Apply the object-quota schema of a nested `quota` block; a flat `objectQuotaSchema` wins, empty stores null.
+	 * Apply the object-quota schema of a nested `quota` block; empty stores null. The caller skips it when a flat `objectQuotaSchema` is given.
 	 *
 	 * @param object               $organisation Organisation entity.
 	 * @param array<string, mixed> $quota        The nested quota block.
-	 * @param array<string, mixed> $data         Request data.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-the-edit-dialog-saves-the-quotas-it-shows
 	 */
-	private function applyNestedQuotaSchema(object $organisation, array $quota, array $data): void {
-		if (array_key_exists('objectsSchema', $quota) === false || array_key_exists('objectQuotaSchema', $data) === true) {
+	private function applyNestedQuotaSchema(object $organisation, array $quota): void {
+		if (array_key_exists('objectsSchema', $quota) === false) {
 			return;
 		}
 

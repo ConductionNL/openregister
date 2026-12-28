@@ -104,7 +104,7 @@ class FlowTaskMootness {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-task-whose-run-or-branch-has-died-is-terminated-not-orphaned
 	 */
 	private function runUuidOf(array $context): string {
-		return trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		return trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 	}//end runUuidOf()
 
 	/**
@@ -120,7 +120,7 @@ class FlowTaskMootness {
 	private function pruned(FlowPruningRun $run, array $places): int {
 		$terminated = 0;
 		foreach ($run->state->all() as $nodeId => $slot) {
-			$taskUuid = trim((string)($slot[FlowTaskBridge::SLOT_TASK_UUID] ?? ''));
+			$taskUuid = trim((string)($slot[FlowTaskNodeBridgeInterface::SLOT_TASK_UUID] ?? ''));
 			if ($taskUuid === '' || $this->standsOn(nodeId: $nodeId, places: $places) === false) {
 				continue;
 			}
@@ -145,7 +145,7 @@ class FlowTaskMootness {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-task-whose-run-or-branch-has-died-is-terminated-not-orphaned
 	 */
 	private function taskUuidAt(FlowPruningRun $run, string $nodeId): string {
-		return trim((string)($run->state->read(nodeId: $nodeId)[FlowTaskBridge::SLOT_TASK_UUID] ?? ''));
+		return trim((string)($run->state->read(nodeId: $nodeId)[FlowTaskNodeBridgeInterface::SLOT_TASK_UUID] ?? ''));
 	}//end taskUuidAt()
 
 	/**
@@ -235,7 +235,7 @@ class FlowTaskMootness {
 	 */
 	private static function mootTrigger(FlowPruningRun $run, array $at): TaskTrigger {
 		return new TaskTrigger(
-			source: FlowTaskBridge::ACTOR_PREFIX . $at['taskRun'],
+			source: FlowTaskNodeBridgeInterface::ACTOR_PREFIX . $at['taskRun'],
 			reason: sprintf(
 				"Branch decision at '%s' in run '%s' made node '%s' unreachable; its task can no longer be used.",
 				$run->byTransition,

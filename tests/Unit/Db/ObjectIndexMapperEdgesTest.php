@@ -47,7 +47,7 @@ final class ObjectIndexMapperEdgesTest extends TestCase {
 	 * @return ObjectIndexMapper The mapper.
 	 */
 	private function mapper(IDBConnection $db, ?IAppConfig $config = null, ?LoggerInterface $logger = null): ObjectIndexMapper {
-		return new ObjectIndexMapper($db, $config ?? $this->createStub(IAppConfig::class), $logger ?? $this->createStub(LoggerInterface::class));
+		return new ObjectIndexMapper($db, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($config ?? $this->createStub(IAppConfig::class), $logger ?? $this->createStub(LoggerInterface::class)));
 	}//end mapper()
 
 	/**

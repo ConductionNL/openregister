@@ -138,7 +138,7 @@ class StateEntryFreezeListener implements IEventListener {
 			return;
 		}
 
-		$this->freeze(object: $object, schema: $schema, event: $event);
+		$this->freeze(schema: $schema, event: $event);
 	}//end freezeIfDeclared()
 
 	/**
@@ -204,15 +204,15 @@ class StateEntryFreezeListener implements IEventListener {
 	/**
 	 * Write the freeze marker naming the state, and its audit entry.
 	 *
-	 * @param ObjectEntity           $object The transitioned object.
-	 * @param Schema                 $schema Its schema.
-	 * @param ObjectTransitionedEvent $event The transition: the state entered and the actor.
+	 * @param Schema                  $schema The transitioned object's schema.
+	 * @param ObjectTransitionedEvent $event  The transition: the object, the state entered and the actor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
-	private function freeze(ObjectEntity $object, Schema $schema, ObjectTransitionedEvent $event): void {
+	private function freeze(Schema $schema, ObjectTransitionedEvent $event): void {
+		$object   = $event->getObject();
 		$register = $this->lookup->catalog->registers()->find(id: (string)$object->getRegister());
 
 		$before = clone $object;

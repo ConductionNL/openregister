@@ -103,27 +103,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	#[\Override]
 	public function advance(FlowRun $run, bool $rethrow = false): FlowRun {
 		try {
-			$pass = $this->passes->resolvedPass(run: $run);
-			if (is_string($pass) === true) {
-				return $this->failRun(run: $run, error: $pass);
-			}
-
-			// 🔴 THE PIN. The pass carries the LIVE flow definition — which is
-			// correct for authorization (a revoked owner must stop the next
-			// hop) and wrong for the graph. A run parked on a human step for a
-			// week must finish the flow it started, not the one its author has
-			// since edited. So the graph, and only the graph, comes from the
-			// version this run was pinned to at queue time.
-			// The pin itself is enforced inside FlowRunService::execute(), which
-			// every path into the engine goes through. Checking it here as well
-			// would be a second copy of the rule — and the two would drift.
-
-			$seed = $this->payloadSeed(pass: $pass);
-
-			return $this->asRevealingProcess(
-				run: $run,
-				operation: fn (): FlowRun => $this->execution->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
-			);
+			return $this->advancePinned(run: $run);
 		} catch (Throwable $e) {
 			$this->logAdvanceFailure(run: $run, error: $e);
 
@@ -133,8 +113,38 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 
 			return $run;
 		}//end try
-
 	}//end advance()
+
+	/**
+	 * Resolve the run's pass and execute it, or fail the run when it cannot be resolved.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return FlowRun The run after the pass.
+	 */
+	private function advancePinned(FlowRun $run): FlowRun {
+		$pass = $this->passes->resolvedPass(run: $run);
+		if (is_string($pass) === true) {
+			return $this->failRun(run: $run, error: $pass);
+		}
+
+		// 🔴 THE PIN. The pass carries the LIVE flow definition — which is
+		// correct for authorization (a revoked owner must stop the next
+		// hop) and wrong for the graph. A run parked on a human step for a
+		// week must finish the flow it started, not the one its author has
+		// since edited. So the graph, and only the graph, comes from the
+		// version this run was pinned to at queue time.
+		// The pin itself is enforced inside FlowRunService::execute(), which
+		// every path into the engine goes through. Checking it here as well
+		// would be a second copy of the rule — and the two would drift.
+
+		$seed = $this->payloadSeed(pass: $pass);
+
+		return $this->asRevealingProcess(
+			run: $run,
+			operation: fn (): FlowRun => $this->execution->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
+		);
+	}//end advancePinned()
 
 	/**
 	 * Mark a run failed with a reason and store it.

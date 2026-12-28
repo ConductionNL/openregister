@@ -74,6 +74,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
@@ -434,11 +435,11 @@ final class ConfigurationServiceFactories {
 	 *
 	 * @param ImportHandlerBuildRun $run The build.
 	 *
-	 * @return ShippedConfigurationGuard|null The guard, or null when it is not there.
+	 * @return ShippedConfigurationGuardInterface|null The guard, or null when it is not there.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuard {
+	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuardInterface {
 		try {
 			return $run->container->get(ShippedConfigurationGuard::class);
 		} catch (\Throwable $e) {

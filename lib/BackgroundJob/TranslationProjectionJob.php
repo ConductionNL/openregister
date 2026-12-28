@@ -35,10 +35,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
+use OCA\OpenRegister\BackgroundJob\Support\TranslationProjectionWork;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -53,44 +53,44 @@ use Psr\Log\LoggerInterface;
  */
 class TranslationProjectionJob extends QueuedJob {
 	/**
-	 * Forwarded, taken from the constructor bundle.
+	 * Runs the entries as the actor captured with them, each with its current object.
 	 *
-	 * @var ActorForwardedRunInterface
+	 * @var DeferredEntryObjects
 	 */
-	private readonly ActorForwardedRunInterface $forwarded;
+	private readonly DeferredEntryObjects $entries;
 
 	/**
-	 * Logger, taken from the constructor bundle.
+	 * Logs an entry whose projection failed.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Resolver, taken from the constructor bundle.
+	 * The Core projection port (Kernel contract), bound by Core.
 	 *
-	 * @var DeferredEntryObjectResolverInterface
+	 * @var TranslationProjectionInterface
 	 */
-	private readonly DeferredEntryObjectResolverInterface $resolver;
+	private readonly TranslationProjectionInterface $projection;
 
 	/**
 	 * Wire the projection collaborators.
 	 *
-	 * @param DeferredEntryJobServices       $services   The job runtime and the actor-forwarded entry replay.
-	 * @param TranslationProjectionInterface $projection The Core projection port (Kernel contract), bound by Core.
+	 * @param JobRuntime                $runtime The job runtime: scheduler clock and run log.
+	 * @param TranslationProjectionWork $work    The deferred entries with their objects, and the projection port.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		DeferredEntryJobServices $services,
-		private readonly TranslationProjectionInterface $projection,
+		JobRuntime $runtime,
+		TranslationProjectionWork $work,
 	) {
-		$this->forwarded = $services->entries->forwarded;
-		$this->logger = $services->runtime->logger;
-		$this->resolver = $services->entries->resolver;
-		parent::__construct(time: $services->runtime->time);
+		$this->entries = $work->entries;
+		$this->logger = $runtime->logger;
+		$this->projection = $work->projection;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
@@ -104,32 +104,12 @@ class TranslationProjectionJob extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$this->forwarded->runForwarded(
+		$this->entries->each(
 			argument: $argument,
 			job: self::class,
-			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+			work: fn (array $entry, ObjectEntity $object) => $this->projectOne(entry: $entry, object: $object)
 		);
 	}//end run()
-
-	/**
-	 * Project every still-live entry's current state into the sidecar.
-	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param list<array<string, mixed>> $entries The restored deferred entries.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	private function runDeferred(array $entries): void {
-		foreach ($entries as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
-			if ($object !== null) {
-				$this->projectOne(entry: $entry, object: $object);
-			}
-		}
-	}//end runDeferred()
 
 	/**
 	 * Project one live object, logging a failure so the other entries still run.

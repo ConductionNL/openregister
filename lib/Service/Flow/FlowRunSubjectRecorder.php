@@ -164,7 +164,7 @@ class FlowRunSubjectRecorder {
 	 * @return void
 	 */
 	private function logAmbiguous(array $context, FlowSubjectCandidates $candidates): void {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		$this->logger->info(
 			message: '[FlowRunSubjectRecorder] A step on run "' . $runUuid . '" records its object as "'
 				. trim($candidates->role) . '" but acted on ' . (string)count($candidates->uuids) . ' of them, so nothing was recorded. '
@@ -183,7 +183,7 @@ class FlowRunSubjectRecorder {
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
 	public function runFor(array $context): ?FlowRun {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			return null;
 		}

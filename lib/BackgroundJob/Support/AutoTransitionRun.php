@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister auto transition run
+ * OpenRegister auto-transition run
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,22 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+
 /**
- * What an automatic transition job runs: the actor it runs as and the transition services.
+ * What an automatic transition run needs: the forwarded-actor port and the moves it makes.
  *
- * @spec openspec/specs/event-driven-architecture/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class AutoTransitionRun {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AutoTransitionActor    $actor The forwarded run and the user lookup.
-	 * @param AutoTransitionServices $moves The entry resolver, transition engine and pass.
+	 * @param ActorForwardedRunInterface $forwarded Runs the work as the actor captured with the entries.
+	 * @param AutoTransitionServices     $moves     The actor check, entry re-fetch, the transition engine and the pass.
 	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		public readonly AutoTransitionActor $actor,
+		public readonly ActorForwardedRunInterface $forwarded,
 		public readonly AutoTransitionServices $moves,
 	) {
 	}//end __construct()

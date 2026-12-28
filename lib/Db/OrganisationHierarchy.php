@@ -79,60 +79,16 @@ class OrganisationHierarchy {
 	private readonly ?OrganisationReadCache $reads;
 
 	/**
-	 * The recursive hierarchy queries, per chain: the SQL (`{table}` is the
-	 * prefixed organisations table), the debug log key, and the log noun.
-	 * Each walks at most ten levels to prevent infinite loops.
+	 * The recursive hierarchy queries, per chain: the debug log key and the log
+	 * noun. The SQL of each is organisation-hierarchy-<chain>.sql beside this
+	 * class (`{table}` is the prefixed organisations table); each walks at most
+	 * ten levels to prevent infinite loops.
 	 *
-	 * @var array<string, array{sql: string, key: string, noun: string}>
+	 * @var array<string, array{key: string, noun: string}>
 	 */
 	private const HIERARCHY_CHAINS = [
-		'parent' => [
-			'sql' => '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: the organisation itself
-                SELECT uuid, parent, 0 as level
-                FROM {table}
-                WHERE uuid = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: get parent organisations
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM {table} o
-                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            WHERE level > 0
-            ORDER BY level ASC
-        ',
-			'key' => 'parents',
-			'noun' => 'parent chain',
-		],
-		'children' => [
-			'sql' => '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: direct children
-                SELECT uuid, parent, 0 as level
-                FROM {table}
-                WHERE parent = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: children of children
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM {table} o
-                INNER JOIN org_hierarchy oh ON o.parent = oh.uuid
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            ORDER BY level ASC
-        ',
-			'key' => 'children',
-			'noun' => 'children chain',
-		],
+		'parent' => ['key' => 'parents', 'noun' => 'parent chain'],
+		'children' => ['key' => 'children', 'noun' => 'children chain'],
 	];
 
 	/**
@@ -264,7 +220,7 @@ class OrganisationHierarchy {
 	 * @return list<string>|null The chain's UUIDs nearest first, or null when the query failed (fail gracefully).
 	 */
 	private function hierarchyChain(string $chain, string $organisationUuid): ?array {
-		$query = self::HIERARCHY_CHAINS[$chain];
+		$query = self::HIERARCHY_CHAINS[$chain] + ['sql' => self::chainSql(chain: $chain)];
 		$uuids = $this->tryReadHierarchyUuids(query: $query, organisationUuid: $organisationUuid);
 		if ($uuids === null) {
 			return null;
@@ -506,4 +462,21 @@ class OrganisationHierarchy {
 	private function getTablePrefix(): string {
 		return $this->config->getSystemValue('dbtableprefix', 'oc_');
 	}//end getTablePrefix()
+
+	/**
+	 * The SQL of one hierarchy chain, read once per process from
+	 * organisation-hierarchy-<chain>.sql beside this class.
+	 *
+	 * @param string $chain 'parent' or 'children' (a HIERARCHY_CHAINS key).
+	 *
+	 * @return string The SQL, with `{table}` for the organisations table.
+	 */
+	private static function chainSql(string $chain): string {
+		static $sql = [];
+		if (isset($sql[$chain]) === false) {
+			$sql[$chain] = (string) file_get_contents(__DIR__.'/organisation-hierarchy-'.$chain.'.sql');
+		}
+
+		return $sql[$chain];
+	}//end chainSql()
 }//end class

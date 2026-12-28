@@ -35,7 +35,7 @@ interface NamedConditionLibraryInterface {
 	/**
 	 * The schema annotation the library is declared under.
 	 *
-	 * 🔴 IT MUST BE IN `Schema::ANNOTATION_VOCABULARY`, or `setConfiguration()`
+	 * 🔴 IT MUST BE IN `AnnotationVocabulary::keys()`, or `setConfiguration()`
 	 * DROPS it on every save: the library would sit declared in the app's
 	 * register JSON, visible in the repo, and never reach the running system,
 	 * while every rule referencing it refused. The file records that trap five

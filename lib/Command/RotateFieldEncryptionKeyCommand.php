@@ -30,10 +30,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\FieldEncryptionHandlerInterface;
-use OCA\OpenRegister\Service\FieldEncryptionKeyRing;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -46,20 +43,16 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	use MagicColumnNameTrait;
 
 	/**
-	 * Wire the table selection, the key ring, the envelope logic and the connection.
+	 * Wire the table selection and the key rewrap services.
 	 *
-	 * @param MagicTableSelection             $selection  Finds the tables to work on.
-	 * @param FieldEncryptionKeyRing          $keyRing    Adds the new key.
-	 * @param FieldEncryptionHandlerInterface $encryption Re-wraps the values.
-	 * @param IDBConnection                   $db         Reads and writes the rows.
+	 * @param MagicTableSelection $selection Finds the tables to work on.
+	 * @param FieldKeyRewrap      $rewrap    Adds the new key, and re-wraps the values in their rows.
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
 	 */
 	public function __construct(
 		MagicTableSelection $selection,
-		private readonly FieldEncryptionKeyRing $keyRing,
-		private readonly FieldEncryptionHandlerInterface $encryption,
-		private readonly IDBConnection $db,
+		private readonly FieldKeyRewrap $rewrap,
 	) {
 		parent::__construct(selection: $selection);
 	}//end __construct()
@@ -90,7 +83,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	#[\Override]
 	protected function isReady(MagicTableRun $run): bool {
 		if ($run->input->getOption('new-key') === true && $run->isDryRun() === false) {
-			$run->output->writeln(sprintf('<info>Added field encryption key %s; it is now the active key.</info>', $this->keyRing->rotate()));
+			$run->output->writeln(sprintf('<info>Added field encryption key %s; it is now the active key.</info>', $this->rewrap->keyRing->rotate()));
 		}
 
 		return true;
@@ -119,8 +112,8 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$label = 'the instance secret';
-		if ($this->keyRing->activeKeyId() !== '') {
-			$label = 'key ' . $this->keyRing->activeKeyId();
+		if ($this->rewrap->keyRing->activeKeyId() !== '') {
+			$label = 'key ' . $this->rewrap->keyRing->activeKeyId();
 		}
 
 		$run->output->writeln(sprintf('<info>Re-wrapping encrypted fields under %s%s</info>', $label, $run->dryRunNote(words: ' (dry run)')));
@@ -175,7 +168,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 * @return void
 	 */
 	private function rewrapColumn(FieldEncryptionPass $pass): void {
-		$select = $this->db->getQueryBuilder();
+		$select = $this->rewrap->columns->db->getQueryBuilder();
 		$select->select('_id', $pass->column)
 			->from($pass->target->tableName)
 			->where($select->expr()->isNotNull($pass->column));
@@ -197,12 +190,12 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 */
 	private function rewrapRow(array $row, FieldEncryptionPass $pass): void {
 		$value = $row[$pass->column] ?? null;
-		if (is_string($value) === false || $this->encryption->isEnvelope(value: $value) === false) {
+		if (is_string($value) === false || $this->rewrap->columns->encryption->isEnvelope(value: $value) === false) {
 			return;
 		}
 
 		$pass->scanned++;
-		if ($this->encryption->needsRewrap(envelope: $value) === false) {
+		if ($this->rewrap->columns->encryption->needsRewrap(envelope: $value) === false) {
 			return;
 		}
 
@@ -227,9 +220,9 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	private function writeRewrapped(array $row, FieldEncryptionPass $pass): void {
 		$value = (string) $row[$pass->column];
 		try {
-			$update = $this->db->getQueryBuilder();
+			$update = $this->rewrap->columns->db->getQueryBuilder();
 			$update->update($pass->target->tableName)
-				->set($pass->column, $update->createNamedParameter($this->encryption->rewrap(envelope: $value)))
+				->set($pass->column, $update->createNamedParameter($this->rewrap->columns->encryption->rewrap(envelope: $value)))
 				->where($update->expr()->eq('_id', $update->createNamedParameter($row['_id'], IQueryBuilder::PARAM_INT)))
 				->andWhere($update->expr()->eq($pass->column, $update->createNamedParameter($value)));
 			$update->executeStatement();

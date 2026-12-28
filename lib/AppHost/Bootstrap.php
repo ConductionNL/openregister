@@ -178,7 +178,7 @@ class Bootstrap {
 		array $options = [],
 		?LeafAdoption $adoption = null,
 	): void {
-		$adoption = self::adoptionOf(appId: $appId, options: $options, adoption: $adoption);
+		$adoption = ($adoption ?? self::adoptionOf(appId: $appId, options: $options));
 		self::registerPlanes(leaf: new LeafRegistration(context: $context, appId: $adoption->appId), adoption: $adoption);
 		self::registerExtras(context: $context, adoption: $adoption);
 	}//end register()
@@ -294,30 +294,27 @@ class Bootstrap {
 		?string $controllerNs = null,
 		?LeafAdoption $adoption = null,
 	): void {
-		$adoption = self::adoptionOf(appId: $appId, options: [], adoption: $adoption);
+		$adoption = ($adoption ?? self::adoptionOf(appId: $appId, options: []));
 		(new LeafRegistration(context: $context, appId: $adoption->appId))->aliasStoreController(
 			controllerNs: ($controllerNs ?? $adoption->namespace(option: 'controllerNamespace', suffix: 'Controller'))
 		);
 	}//end aliasStoreController()
 
 	/**
-	 * The adoption a call names, built from the app id and options when it names none.
+	 * The adoption an app id names: the adoption itself, or one built from the app id and options.
 	 *
-	 * @param string|LeafAdoption|null $appId    The app id, or the adoption.
-	 * @param array<string, mixed>     $options  The overrides.
-	 * @param LeafAdoption|null        $adoption The adoption.
+	 * A call that passes an explicit adoption uses that one; its callers check it first.
+	 *
+	 * @param string|LeafAdoption|null $appId   The app id, or the adoption.
+	 * @param array<string, mixed>     $options The overrides.
 	 *
 	 * @return LeafAdoption The adoption.
 	 *
 	 * @throws \InvalidArgumentException When neither an app id nor an adoption is given.
 	 */
-	private static function adoptionOf(string|LeafAdoption|null $appId, array $options, ?LeafAdoption $adoption): LeafAdoption {
+	private static function adoptionOf(string|LeafAdoption|null $appId, array $options): LeafAdoption {
 		if ($appId instanceof LeafAdoption) {
-			return ($adoption ?? $appId);
-		}
-
-		if ($adoption !== null) {
-			return $adoption;
+			return $appId;
 		}
 
 		if ($appId === null) {

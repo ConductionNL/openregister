@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
 
 /**
  * The services of the journey run API.
@@ -51,16 +49,9 @@ final class JourneyRunServices {
 	/**
 	 * Counts attempts on unknown journeys.
 	 *
-	 * @var IThrottler
+	 * @var JourneyRunGuard
 	 */
-	public readonly IThrottler $throttler;
-
-	/**
-	 * Logs a throttler failure.
-	 *
-	 * @var LoggerInterface
-	 */
-	public readonly LoggerInterface $logger;
+	public readonly JourneyRunGuard $guard;
 
 	/**
 	 * Bundle the services.
@@ -73,7 +64,6 @@ final class JourneyRunServices {
 	public function __construct(JourneyRunSubject $run, JourneyRunGuard $guard) {
 		$this->runs        = $run->runs;
 		$this->userSession = $run->userSession;
-		$this->throttler   = $guard->throttler;
-		$this->logger      = $guard->logger;
+		$this->guard       = $guard;
 	}//end __construct()
 }//end class

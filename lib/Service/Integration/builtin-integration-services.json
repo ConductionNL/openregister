@@ -1,0 +1,287 @@
+{
+    "bundles": {
+        "connectorRouting": [
+            "OCA\\OpenRegister\\Service\\Integration\\Providers\\ConnectorRouting",
+            {
+                "router": "OCA\\OpenRegister\\Service\\Integration\\ExternalIntegrationRouter",
+                "appManager": "OCP\\App\\IAppManager",
+                "l10n": "OCP\\IL10N"
+            }
+        ],
+        "appProviderDescription": [
+            "OCA\\OpenRegister\\Service\\Integration\\Providers\\AppProviderDescription",
+            {
+                "appManager": "OCP\\App\\IAppManager",
+                "l10n": "OCP\\IL10N"
+            }
+        ],
+        "leafMarkerScanning": [
+            "OCA\\OpenRegister\\Service\\Integration\\Providers\\LeafMarkerScanning",
+            {
+                "db": "OCP\\IDBConnection",
+                "appManager": "OCP\\App\\IAppManager",
+                "l10n": "OCP\\IL10N",
+                "logger": "Psr\\Log\\LoggerInterface"
+            }
+        ],
+        "leafProviderPlatform": [
+            "OCA\\OpenRegister\\Service\\Integration\\Providers\\LeafProviderPlatform",
+            {
+                "db": "OCP\\IDBConnection",
+                "appManager": "OCP\\App\\IAppManager",
+                "l10n": "OCP\\IL10N"
+            }
+        ]
+    },
+    "factories": {
+        "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\FilesProvider": {
+            "fileService": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\EntityFolderInterface",
+            "container": "@container",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\NotesProvider": {
+            "noteService": "OCA\\OpenRegister\\Kernel\\Contracts\\NoteServiceInterface",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\TasksProvider": {
+            "services": [
+                "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\TasksProviderServices",
+                {
+                    "taskService": "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectCalendarTasksInterface",
+                    "registerMapper": "OCA\\OpenRegister\\Db\\RegisterMapperInterface",
+                    "schemaMapper": "OCA\\OpenRegister\\Db\\SchemaMapperInterface",
+                    "objectService": "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface"
+                }
+            ],
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\TagsProvider": {
+            "tagManager": "OCP\\SystemTag\\ISystemTagManager",
+            "objectMapper": "OCP\\SystemTag\\ISystemTagObjectMapper",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\BuiltinProviders\\AuditTrailProvider": {
+            "history": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadableObjectHistoryInterface",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\XwikiProvider": {
+            "routing": "@bundle:connectorRouting",
+            "xwikiLinkMapper": "OCA\\OpenRegister\\Db\\XwikiLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\XwikiLinkService": {
+            "xwikiLinkMapper": "OCA\\OpenRegister\\Db\\XwikiLinkMapperInterface",
+            "container": "@container",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "cacheFactory": "OCP\\ICacheFactory"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkProvider": {
+            "routing": "@bundle:connectorRouting",
+            "logger": "Psr\\Log\\LoggerInterface",
+            "mockRegister": [
+                "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkMockRegister",
+                {
+                    "container": "@container"
+                }
+            ]
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenCorporatesProvider": {
+            "routing": "@bundle:connectorRouting",
+            "logger": "Psr\\Log\\LoggerInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\ExternalRegisterProvider": {
+            "lookup": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupInterface",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookup": {
+            "access": [
+                "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupAccess",
+                {
+                    "registers": "OCA\\OpenRegister\\Db\\RegisterMapperInterface",
+                    "schemas": "OCA\\OpenRegister\\Db\\SchemaMapperInterface",
+                    "permissions": "OCA\\OpenRegister\\Kernel\\Contracts\\SchemaReadCheckInterface",
+                    "logger": "Psr\\Log\\LoggerInterface"
+                }
+            ],
+            "source": [
+                "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupSource",
+                {
+                    "http": "OCA\\OpenRegister\\Service\\ObjectSource\\OpenConnectorHttpProvider",
+                    "degrade": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterDegrade",
+                    "caches": "OCP\\ICacheFactory",
+                    "time": "OCP\\AppFramework\\Utility\\ITimeFactory"
+                }
+            ]
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatchProvider": {
+            "routing": "@bundle:connectorRouting",
+            "logger": "Psr\\Log\\LoggerInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenProjectProvider": {
+            "routing": "@bundle:connectorRouting",
+            "linkMapper": "OCA\\OpenRegister\\Db\\OpenProjectLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\OpenProjectLinkService": {
+            "openProjectLinkMapper": "OCA\\OpenRegister\\Db\\OpenProjectLinkMapperInterface",
+            "provider": "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenProjectProvider",
+            "router": "OCA\\OpenRegister\\Service\\Integration\\ExternalIntegrationRouter",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\CalendarProvider": {
+            "calendar": [
+                "OCA\\OpenRegister\\Service\\Integration\\Providers\\CalendarProviderServices",
+                {
+                    "calendarEventService": "OCA\\OpenRegister\\Service\\CalendarEventService",
+                    "calendarLinkService": "OCA\\OpenRegister\\Service\\CalendarLinkService"
+                }
+            ],
+            "appManager": "OCP\\App\\IAppManager",
+            "l10n": "OCP\\IL10N",
+            "logger": "Psr\\Log\\LoggerInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\ContactsProvider": {
+            "description": "@bundle:appProviderDescription",
+            "contactService": "OCA\\OpenRegister\\Service\\ContactService"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\DeckProvider": {
+            "description": "@bundle:appProviderDescription",
+            "deckLinkService": "OCA\\OpenRegister\\Service\\DeckLinkService"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\EmailProvider": {
+            "emailService": "OCA\\OpenRegister\\Notifications\\Service\\EmailServiceInterface",
+            "emailLinkService": "OCA\\OpenRegister\\Service\\EmailLinkService",
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\ActivityProvider": {
+            "leaf": "@bundle:leafMarkerScanning"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\FormsProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "formLinkMapper": "OCA\\OpenRegister\\Db\\FormLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\SharesProvider": {
+            "l10n": "OCP\\IL10N"
+        },
+        "OCA\\OpenRegister\\Service\\ShareLinkService": {
+            "logger": "Psr\\Log\\LoggerInterface"
+        },
+        "OCA\\OpenRegister\\Service\\CaseTokenService": {
+            "issuance": [
+                "OCA\\OpenRegister\\Service\\CaseTokenIssuance",
+                {
+                    "mapper": "OCA\\OpenRegister\\Db\\CaseTokenMapperInterface",
+                    "secureRandom": "OCP\\Security\\ISecureRandom",
+                    "urlGenerator": "OCP\\IURLGenerator"
+                }
+            ],
+            "userSession": "OCP\\IUserSession",
+            "logger": "Psr\\Log\\LoggerInterface",
+            "container": "@container"
+        },
+        "OCA\\OpenRegister\\Service\\AnalyticsSeriesService": {
+            "mapper": "OCA\\OpenRegister\\Db\\AnalyticsSeriesMapperInterface",
+            "registry": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
+            "userSession": "OCP\\IUserSession",
+            "groupManager": "OCP\\IGroupManager"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\BookmarksProvider": {
+            "description": "@bundle:appProviderDescription",
+            "bookmarkLinkMapper": "OCA\\OpenRegister\\Db\\BookmarkLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\TalkProvider": {
+            "container": "@container",
+            "description": "@bundle:appProviderDescription",
+            "userSession": "OCP\\IUserSession",
+            "talkLinkMapper": "OCA\\OpenRegister\\Db\\TalkLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\TalkLinkService": {
+            "talkLinkMapper": "OCA\\OpenRegister\\Db\\TalkLinkMapperInterface",
+            "talk": [
+                "OCA\\OpenRegister\\Service\\TalkLink\\TalkGateway",
+                {
+                    "container": "@container",
+                    "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+                }
+            ],
+            "l10n": "OCP\\IL10N",
+            "schemaMapper": "OCA\\OpenRegister\\Db\\SchemaMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\PollsProvider": {
+            "platform": "@bundle:leafProviderPlatform",
+            "pollLinkMapper": "OCA\\OpenRegister\\Db\\PollLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\FlowProvider": {
+            "platform": "@bundle:leafProviderPlatform",
+            "flowLinkMapper": "OCA\\OpenRegister\\Db\\FlowLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\ActivityFilterService": {
+            "db": "OCP\\IDBConnection",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\MapsProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "mapLinkMapper": "OCA\\OpenRegister\\Db\\MapLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\MapLinkService": {
+            "mapLinkMapper": "OCA\\OpenRegister\\Db\\MapLinkMapperInterface",
+            "container": "@container",
+            "urlGenerator": "OCP\\IURLGenerator",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\PhotosProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "photoLinkMapper": "OCA\\OpenRegister\\Db\\PhotoLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\PhotoLinkService": {
+            "photoLinkMapper": "OCA\\OpenRegister\\Db\\PhotoLinkMapperInterface",
+            "container": "@container",
+            "urlGenerator": "OCP\\IURLGenerator",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\CollectivesProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "collectiveLinkMapper": "OCA\\OpenRegister\\Db\\CollectiveLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\AnalyticsProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "analyticsLinkMapper": "OCA\\OpenRegister\\Db\\AnalyticsLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\CospendProvider": {
+            "platform": "@bundle:leafProviderPlatform",
+            "cospendLinkMapper": "OCA\\OpenRegister\\Db\\CospendLinkMapperInterface"
+        },
+        "OCA\\OpenRegister\\Service\\CospendLinkService": {
+            "cospendLinkMapper": "OCA\\OpenRegister\\Db\\CospendLinkMapperInterface",
+            "container": "@container",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "db": "OCP\\IDBConnection"
+        },
+        "OCA\\OpenRegister\\Service\\CollectiveLinkService": {
+            "collectiveLinkMapper": "OCA\\OpenRegister\\Db\\CollectiveLinkMapperInterface",
+            "container": "@container",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "urlGenerator": "OCP\\IURLGenerator"
+        },
+        "OCA\\OpenRegister\\Service\\AnalyticsLinkService": {
+            "analyticsLinkMapper": "OCA\\OpenRegister\\Db\\AnalyticsLinkMapperInterface",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "container": "@container"
+        },
+        "OCA\\OpenRegister\\Service\\Integration\\Providers\\TimeProvider": {
+            "leaf": "@bundle:leafMarkerScanning",
+            "linkMapper": "OCA\\OpenRegister\\Db\\TimeTrackerLinkMapperInterface",
+            "config": "OCP\\IConfig"
+        },
+        "OCA\\OpenRegister\\Service\\TimeTrackerLinkService": {
+            "timeTrackerLinkMapper": "OCA\\OpenRegister\\Db\\TimeTrackerLinkMapperInterface",
+            "db": "OCP\\IDBConnection",
+            "container": "@container",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+        },
+        "OCA\\OpenRegister\\Service\\ObjectSource\\OpenConnectorHttpProvider": {
+            "router": "OCA\\OpenRegister\\Service\\Integration\\ExternalIntegrationRouterInterface",
+            "mappingMapper": "OCA\\OpenRegister\\Db\\MappingMapperInterface",
+            "mappingService": "OCA\\OpenRegister\\Service\\MappingService",
+            "logger": "Psr\\Log\\LoggerInterface"
+        }
+    }
+}

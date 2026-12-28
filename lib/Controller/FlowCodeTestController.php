@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
@@ -211,9 +212,7 @@ class FlowCodeTestController extends Controller {
 			source: (string) $config['source'],
 			mode: (string) $config['mode'],
 			items: $items,
-			timeoutMs: (int) $config['timeoutMs'],
-			memoryMb: (int) $config['memoryMb'],
-			egress: []
+			limits: new CodeRunLimits(timeoutMs: (int) $config['timeoutMs'], memoryMb: (int) $config['memoryMb'])
 		);
 	}//end codeRun()
 

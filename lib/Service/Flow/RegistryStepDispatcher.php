@@ -154,13 +154,11 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// Scope the run's resume state to THIS node before calling it, so a node
 		// reads and writes its own progress without having to know its own id —
 		// and cannot reach another node's slot even by accident.
-		$scoped = $this->scopeResumeState(step: $call->step, context: $context);
-
-		// Scope the resume SIGNAL the same way. Without this, the payload that
+		// The resume SIGNAL is scoped the same way. Without that, the payload that
 		// answered ONE node's question is readable by every wait node the
 		// resumed walk goes on to enter, and each of them completes on somebody
 		// else's answer instead of suspending with a question of its own.
-		$this->scopeSignal(context: $context, scoped: $scoped);
+		$scoped = (new FlowNodeResumeScope())->apply(step: $call->step, context: $context);
 
 		// The step's onError policy lives on the step, one level above
 		// `config`, so a node never saw it. A node that can isolate failures
@@ -276,89 +274,6 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 			}
 		);
 	}//end executeScoped()
-
-	/**
-	 * Put this node's resume slot into the context it is about to be called with.
-	 *
-	 * Returns the scoped handle so the caller can clear it on a normal return.
-	 * Null when there is nothing to scope: a dispatcher built by the container
-	 * (the flow tester, node unit tests) walks a context with no run behind it,
-	 * and a node with no id has no slot to key.
-	 *
-	 * @param array $step The step configuration, whose `id` keys the slot.
-	 * @param array $context The node context, modified in place.
-	 *
-	 * @return FlowNodeResumeState|null The scoped handle, or null when unavailable.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-must-be-able-to-resume-from-where-it-stopped
-	 */
-	private function scopeResumeState(array $step, array &$context): ?FlowNodeResumeState {
-		$state = ($context[FlowResumeState::CONTEXT_KEY] ?? null);
-		if ($state instanceof FlowResumeState === false) {
-			return null;
-		}
-
-		$nodeId = trim((string)($step['id'] ?? ''));
-		if ($nodeId === '') {
-			return null;
-		}
-
-		$scoped = $state->forNode(nodeId: $nodeId);
-		$context[FlowNodeResumeState::CONTEXT_KEY] = $scoped;
-
-		return $scoped;
-	}//end scopeResumeState()
-
-	/**
-	 * Withhold the resume signal from every node except the one it answers.
-	 *
-	 * A signal wakes a RUN, but it answers one NODE: the one that suspended and
-	 * whose resume slot is still held. The walk's context is shared, so without
-	 * this gate every wait node the resumed walk re-enters AFTER the answered
-	 * one reads the same payload as its own answer and completes instead of
-	 * suspending — a flow with two approval steps auto-approves the second the
-	 * moment the first is granted, and a decision step downstream of an answered
-	 * task adopts the task's payload as its decision outcome. Observed live on
-	 * dossiq case flows (runs f8996ccc and ca50c56c, 2026-09-01): a DECISION
-	 * node's outcome held `{decision, node: "ask-indiener", taskId}` — an
-	 * applicant task's completion — and a second decision node inherited the
-	 * first decision's reference because it never suspended at all.
-	 *
-	 * The slot is the addressee test, not `$context['resuming']`: the run-wide
-	 * flag is true for every node of a resumed walk, while a held slot marks
-	 * exactly the node that suspended and has not yet been given its answer.
-	 * The dispatcher clears the slot when a node returns, so a wait node
-	 * re-entered later in the SAME walk (a loop) asks fresh rather than
-	 * re-reading a consumed answer. With no slot machinery at all (a
-	 * container-built dispatcher walking a tester context) the signal is
-	 * withheld too: with no slots there is no addressee, and withholding makes
-	 * the node suspend visibly where delivering would answer the wrong
-	 * question silently.
-	 *
-	 * The strip is LOCAL to this node's context copy — `dispatch()` receives
-	 * `$context` by value — so the walk keeps carrying the signal to the node
-	 * whose slot it answers, wherever in the round-robin that node is visited.
-	 *
-	 * @param array $context The node context, modified in place.
-	 * @param FlowNodeResumeState|null $scoped This node's resume slot, when it has one.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
-	 */
-	private function scopeSignal(array &$context, ?FlowNodeResumeState $scoped): void {
-		if (array_key_exists(FlowRunServiceInterface::SIGNAL_CONTEXT_KEY, $context) === false) {
-			return;
-		}
-
-		if ($scoped !== null && $scoped->isResuming() === true) {
-			// This node is the one that suspended: the answer is its to read.
-			return;
-		}
-
-		unset($context[FlowRunServiceInterface::SIGNAL_CONTEXT_KEY]);
-
-	}//end scopeSignal()
 
 	/**
 	 * Stop a step that took longer than its own `maxRuntimeSeconds`.

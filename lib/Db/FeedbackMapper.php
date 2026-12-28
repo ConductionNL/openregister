@@ -72,12 +72,9 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 			$entity->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
 		}
 
-		// Set timestamps.
+		// Set timestamps, keeping a given creation moment.
 		$now = new DateTime();
-		if ($entity->getCreated() === null) {
-			$entity->setCreated($now);
-		}
-
+		$entity->setCreated($entity->getCreated() ?? $now);
 		$entity->setUpdated($now);
 
 		return parent::insert(entity: $entity);

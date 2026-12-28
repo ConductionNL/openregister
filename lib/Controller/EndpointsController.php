@@ -384,7 +384,7 @@ class EndpointsController extends Controller {
 			// Throws DoesNotExistException when the endpoint does not exist.
 			$this->services->endpointMapper->find($id);
 			[$limit, $offset] = $this->page();
-			$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $id, limit: $limit, offset: $offset);
+			$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $id, query: new ListQuery(limit: $limit, offset: $offset));
 			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
@@ -656,7 +656,7 @@ class EndpointsController extends Controller {
 		}
 
 		return [
-			$mapper->findByEndpoint(endpointId: $endpointId, limit: $query->limit, offset: $query->offset),
+			$mapper->findByEndpoint(endpointId: $endpointId, query: $query),
 			$mapper->countByEndpoints(endpointIds: [$endpointId]),
 		];
 	}//end logsAndTotal()

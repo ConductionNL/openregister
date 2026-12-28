@@ -101,26 +101,32 @@ class NoteTriggerContext {
 			return $uids;
 		}
 
-		$groups = $this->groups;
-		if ($groups === null) {
+		if ($this->groups === null) {
 			return [];
 		}
 
-		return array_values(
-			array_filter(
-				$uids,
-				static function (string $uid) use ($audience, $groups): bool {
-					foreach ($audience as $group) {
-						if ($groups->isInGroup($uid, $group) === true) {
-							return true;
-						}
-					}
+		$isReader = fn (string $uid): bool => $this->isInAnyGroup(uid: $uid, audience: $audience);
 
-					return false;
-				}
-			)
-		);
+		return array_values(array_filter($uids, $isReader));
 	}//end withinAudience()
+
+	/**
+	 * Whether a user belongs to at least one of the groups a note is for.
+	 *
+	 * @param string             $uid      The user id.
+	 * @param array<int, string> $audience The group ids.
+	 *
+	 * @return bool False as well when no group manager is available.
+	 */
+	private function isInAnyGroup(string $uid, array $audience): bool {
+		foreach ($audience as $group) {
+			if ($this->groups?->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isInAnyGroup()
 
 	/**
 	 * The groups a stored note is for; none when it names none or cannot be read.

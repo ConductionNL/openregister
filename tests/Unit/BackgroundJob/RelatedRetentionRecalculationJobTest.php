@@ -149,17 +149,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		);
 
 		$this->job = new RelatedRetentionRecalculationJob(
-			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
-				time: $this->createMock(ITimeFactory::class),
-				logger: $logger
-			),
-			work: new \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionWork(
-				inputs: new \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs(
-					lookup: new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-					rules: new RelatedRetentionRules($this->index, $calculator, $retention)
-				),
-				objects: $this->systemScope()
-			)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs(lookup: new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)), rules: new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()))
 		);
 	}//end setUp()
 

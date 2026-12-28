@@ -35,33 +35,10 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260322000000 extends SimpleMigrationStep {
 
 	/**
-	 * The lifecycle and environment columns of organisations, in order: name => [type, options].
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 * The JSON file beside this migration that holds the organisation lifecycle columns it adds (name => [type, options]).
 	 */
-	private const ORGANISATION_COLUMNS = [
-		'status'           => [
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length'  => 20,
-				'default' => 'active',
-				'comment' => 'Tenant lifecycle status: provisioning, active, suspended, deprovisioning, archived',
-			],
-		],
-		'environment'      => [
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length'  => 20,
-				'default' => 'production',
-				'comment' => 'OTAP environment: development, test, acceptance, production',
-			],
-		],
-		'provisioned_at'   => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was provisioned']],
-		'suspended_at'     => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was suspended']],
-		'deprovisioned_at' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation deprovisioning started']],
-	];
+	private const DATA_FILE = __DIR__ . '/organisation-lifecycle-columns.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -105,7 +82,7 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 		$table = $schema->getTable($tableName);
 		$changed = false;
 
-		foreach (self::ORGANISATION_COLUMNS as $column => [$type, $columnOptions]) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['organisation_columns'] as $column => [$type, $columnOptions]) {
 			if ($table->hasColumn($column) === true) {
 				continue;
 			}

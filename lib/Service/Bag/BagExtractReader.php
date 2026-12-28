@@ -41,34 +41,12 @@ use InvalidArgumentException;
 final class BagExtractReader {
 
 	/**
-	 * The schema property each accepted column name fills.
+	 * The schema property each accepted column name fills, read once from
+	 * bag-extract-columns.json as the `columns` table.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<string, string>>|null
 	 */
-	private const COLUMNS = [
-		'identificatie' => 'identificatie',
-		'nummeraanduiding' => 'identificatie',
-		'nummeraanduiding_identificatie' => 'identificatie',
-		'nummeraanduidingidentificatie' => 'identificatie',
-		'huisnummer' => 'huisnummer',
-		'huisletter' => 'huisletter',
-		'huisnummertoevoeging' => 'huisnummertoevoeging',
-		'toevoeging' => 'huisnummertoevoeging',
-		'postcode' => 'postcode',
-		'status' => 'status',
-		'typeadresseerbaarobject' => 'typeAdresseerbaarObject',
-		'type_adresseerbaar_object' => 'typeAdresseerbaarObject',
-		'openbareruimtenaam' => 'openbareRuimteNaam',
-		'openbare_ruimte_naam' => 'openbareRuimteNaam',
-		'straat' => 'openbareRuimteNaam',
-		'woonplaatsnaam' => 'woonplaatsNaam',
-		'woonplaats_naam' => 'woonplaatsNaam',
-		'woonplaats' => 'woonplaatsNaam',
-		'adresseerbaarobject' => 'adresseerbaarObject',
-		'adresseerbaar_object_identificatie' => 'adresseerbaarObject',
-		'adresseerbaarobjectidentificatie' => 'adresseerbaarObject',
-		'verblijfsobject' => 'adresseerbaarObject',
-	];
+	private static ?array $columnTables = null;
 
 	/**
 	 * The rows of an extract file.
@@ -150,7 +128,7 @@ final class BagExtractReader {
 	private static function properties(array $record): array {
 		$data = [];
 		foreach ($record as $column => $value) {
-			$property = (self::COLUMNS[strtolower(trim((string) $column))] ?? null);
+			$property = (self::columnTable(name: 'columns')[strtolower(trim((string) $column))] ?? null);
 			$value    = self::cellValue(value: $value);
 			if ($property === null || $value === null || array_key_exists($property, $data) === true) {
 				continue;
@@ -376,4 +354,22 @@ final class BagExtractReader {
 			}
 		}
 	}//end recordRows()
+
+	/**
+	 * One of the tables read from bag-extract-columns.json.
+	 *
+	 * @param string $name The table: columns.
+	 *
+	 * @return array<string, string> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function columnTable(string $name): array {
+		if (self::$columnTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/bag-extract-columns.json');
+			self::$columnTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$columnTables[$name];
+	}//end columnTable()
 }//end class

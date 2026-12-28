@@ -74,14 +74,14 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @var string
 	 */
-	public const PROVIDER_ID = 'dbal-source';
+	public const PROVIDER_ID = DbalSourceKeys::PROVIDER_ID;
 
 	/**
 	 * Separator joining the parts of a synthesised composite-primary-key id.
 	 *
 	 * @var string
 	 */
-	public const COMPOSITE_ID_SEPARATOR = '::';
+	public const COMPOSITE_ID_SEPARATOR = DbalSourceKeys::COMPOSITE_ID_SEPARATOR;
 
 	/**
 	 * Constructor.

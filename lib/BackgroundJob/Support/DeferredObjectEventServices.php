@@ -22,23 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+
 /**
- * What a deferred object event job runs on: its inputs and its outputs.
+ * What a deferred object event needs: the re-read and the acting user, and the dispatcher and log.
  *
- * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class DeferredObjectEventServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DeferredObjectEventInputs  $inputs  The object lookup and the actor.
-	 * @param DeferredObjectEventOutputs $outputs The event platform and the snapshots.
+	 * @param DeferredObjectEventInputs   $inputs   The mappers for the scoped re-read and the acting user.
+	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
 	 *
-	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		public readonly DeferredObjectEventInputs $inputs,
-		public readonly DeferredObjectEventOutputs $outputs,
+		public readonly DeferredObjectEventPlatform $platform,
 	) {
 	}//end __construct()
 }//end class

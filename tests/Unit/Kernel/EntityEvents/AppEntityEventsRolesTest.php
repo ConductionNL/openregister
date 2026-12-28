@@ -110,8 +110,17 @@ class AppEntityEventsRolesTest extends TestCase
         $constructor = (new ReflectionClass($mapper))->getConstructor();
         self::assertNotNull($constructor);
 
-        $eventTypes = [];
+        // A mapper may take its role through a constructor bundle (such as ApplicationMapperServices), so look one level in.
+        $parameters = $constructor->getParameters();
         foreach ($constructor->getParameters() as $parameter) {
+            $type = $parameter->getType();
+            if ($type instanceof ReflectionNamedType && str_ends_with($type->getName(), 'MapperServices') && class_exists($type->getName())) {
+                $parameters = array_merge($parameters, ((new ReflectionClass($type->getName()))->getConstructor()?->getParameters() ?? []));
+            }
+        }
+
+        $eventTypes = [];
+        foreach ($parameters as $parameter) {
             $type = $parameter->getType();
             if ($type instanceof ReflectionNamedType && str_contains($type->getName(), '\\EntityEvents')) {
                 $eventTypes[] = $type->getName();

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 
@@ -33,12 +33,12 @@ final class PortalTaskServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FlowTaskBridge            $bridge   Creates and reads the node's task.
+	 * @param FlowTaskNodeBridgeInterface $bridge   Creates and reads the node's task.
 	 * @param PortalPartyResolver       $parties  Resolves the party role against the case.
 	 * @param PortalTaskDeliveryService $delivery Records the ask for the portal seam.
 	 */
 	public function __construct(
-		public readonly FlowTaskBridge $bridge,
+		public readonly FlowTaskNodeBridgeInterface $bridge,
 		public readonly PortalPartyResolver $parties,
 		public readonly PortalTaskDeliveryService $delivery,
 	) {

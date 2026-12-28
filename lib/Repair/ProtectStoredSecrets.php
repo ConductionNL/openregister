@@ -117,7 +117,8 @@ class ProtectStoredSecrets implements IRepairStep {
 				continue;
 			}
 
-			$this->updateRow(table: 'openregister_webhooks', id: (int)$row['id'], values: ['secret' => $this->secrets->seal(value: $secret)]);
+			$sealedSecret = $this->secrets->seal(value: $secret);
+			$this->updateRow(table: 'openregister_webhooks', change: ['id' => (int)$row['id'], 'values' => ['secret' => $sealedSecret]]);
 			$sealed++;
 		}
 
@@ -137,7 +138,7 @@ class ProtectStoredSecrets implements IRepairStep {
 				continue;
 			}
 
-			$this->updateRow(table: 'openregister_consumers', id: (int)$row['id'], values: ['authorization_configuration' => $sealedJson]);
+			$this->updateRow(table: 'openregister_consumers', change: ['id' => (int)$row['id'], 'values' => ['authorization_configuration' => $sealedJson]]);
 			$sealed++;
 		}
 
@@ -179,7 +180,7 @@ class ProtectStoredSecrets implements IRepairStep {
 				continue;
 			}
 
-			$this->updateRow(table: 'openregister_calendar_feeds', id: (int)$row['id'], values: $values);
+			$this->updateRow(table: 'openregister_calendar_feeds', change: ['id' => (int)$row['id'], 'values' => $values]);
 			$hashed++;
 		}
 
@@ -274,20 +275,19 @@ class ProtectStoredSecrets implements IRepairStep {
 	/**
 	 * Write values to one row.
 	 *
-	 * @param string                $table  The table.
-	 * @param int                   $id     The row id.
-	 * @param array<string, string> $values Column => value.
+	 * @param string                                             $table  The table.
+	 * @param array{id: int, values: array<string, string>} $change The row id and its new values, column => value.
 	 *
 	 * @return void
 	 */
-	private function updateRow(string $table, int $id, array $values): void {
+	private function updateRow(string $table, array $change): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($table);
-		foreach ($values as $column => $value) {
+		foreach ($change['values'] as $column => $value) {
 			$qb->set($column, $qb->createNamedParameter($value));
 		}
 
-		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($change['id'], IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
 	}//end updateRow()
 }//end class

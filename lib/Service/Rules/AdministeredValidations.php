@@ -53,7 +53,7 @@ class AdministeredValidations {
 	/**
 	 * The schema annotation validations are declared under.
 	 *
-	 * 🔴 IT MUST BE IN `Schema::ANNOTATION_VOCABULARY`. Absent from that list,
+	 * 🔴 IT MUST BE IN `AnnotationVocabulary::keys()`. Absent from that list,
 	 * `setConfiguration()` DROPS it, and a schema whose author had just added a
 	 * mandatory check would read a 200 and then watch every violating object
 	 * save happily. That is the silent no-op the vocabulary list exists to

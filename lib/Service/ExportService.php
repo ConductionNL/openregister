@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
+use OCA\OpenRegister\Support\NameList;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
@@ -92,30 +93,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 	/**
 	 * The `@self.<field>` metadata columns an admin's export carries, in column order.
+	 *
+	 * The names are in export-admin-metadata-fields.json, beside this class, read through NameList.
 	 */
-	private const ADMIN_METADATA_FIELDS = [
-		'created',
-		'updated',
-		'deleted',
-		'locked',
-		'owner',
-		'organisation',
-		'application',
-		'folder',
-		'size',
-		'version',
-		'schemaVersion',
-		'uri',
-		'register',
-		'schema',
-		'name',
-		'description',
-		'validation',
-		'geo',
-		'retention',
-		'authorization',
-		'groups',
-	];
+	private const ADMIN_METADATA_FIELDS_FILE = __DIR__ . '/export-admin-metadata-fields.json';
 
 	/**
 	 * Maximum number of objects a single PDF export may render.
@@ -178,6 +159,13 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private readonly PropertyAccessInterface $propertyRbacHandler;
 
+	/**
+	 * The explicit-reveal rules: which values an export masks.
+	 *
+	 * @var RevealInterface
+	 */
+	private readonly RevealInterface $reveal;
+
 
 	/**
 	 * Optional register context used during sheet population.
@@ -239,6 +227,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->cacheHandler        = $readers->cacheHandler;
 		$this->groupManager        = $access->groupManager;
 		$this->propertyRbacHandler = $access->propertyRbacHandler;
+		$this->reveal              = $access->reveal;
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
@@ -664,7 +653,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	public function recordToPdf(ObjectEntity $object, Schema $schema, ?IUser $currentUser): string {
 		$this->assertPdfAvailable();
 
-		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
 		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
@@ -1697,7 +1686,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private function getHeaders(ExportRequest $request, array $leftOut = []): array {
 		$schema = $request->schema;
 		// The export's explicit-reveal columns read masked, as on every other route.
-		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
 
 		// The id column comes first and contains the uuid.
 		$names = ['id'];
@@ -1720,7 +1709,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private static function adminMetadataColumns(): array {
 		$columns = [];
-		foreach (self::ADMIN_METADATA_FIELDS as $field) {
+		foreach (NameList::read(file: self::ADMIN_METADATA_FIELDS_FILE) as $field) {
 			$columns[] = '@self.'.$field;
 		}
 
@@ -1927,7 +1916,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$value = $objectData[$header] ?? null;
 		if ($this->isMaskedValue(header: $header, value: $value) === true) {
-			return ExplicitReveal::mask(value: $value);
+			return $this->reveal->mask(value: $value);
 		}
 
 		return $this->convertValueToString(value: $value);

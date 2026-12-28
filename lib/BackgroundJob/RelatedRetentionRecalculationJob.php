@@ -26,13 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
-use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionWork;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -53,49 +52,41 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	public const BATCH = 500;
 
 	/**
-	 * Lookup, taken from the constructor bundle.
+	 * Object, schema and register mappers.
 	 *
 	 * @var RelatedRetentionLookup
 	 */
 	private readonly RelatedRetentionLookup $lookup;
 
 	/**
-	 * Rules, taken from the constructor bundle.
+	 * Dependant index, reference calculator, retention service and system scope.
 	 *
 	 * @var RelatedRetentionRules
 	 */
 	private readonly RelatedRetentionRules $rules;
 
 	/**
-	 * Logger, taken from the constructor bundle.
+	 * The logger.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Objects, taken from the constructor bundle.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objects;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param JobRuntime           $runtime The job runtime: scheduler clock and run log.
-	 * @param RelatedRetentionWork $work    The dependant lookup, retention rules and the object operations.
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param RelatedRetentionInputs $inputs  The mappers, and the dependant index, calculator, retention service and system scope.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
 		JobRuntime $runtime,
-		RelatedRetentionWork $work,
+		RelatedRetentionInputs $inputs,
 	) {
-		$this->lookup = $work->inputs->lookup;
-		$this->rules = $work->inputs->rules;
+		$this->lookup = $inputs->lookup;
+		$this->rules = $inputs->rules;
 		$this->logger = $runtime->logger;
-		$this->objects = $work->objects;
 		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
@@ -156,7 +147,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateDependantsOf(string $uuid): int {
-		return $this->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));
+		return $this->rules->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));
 	}//end recalculateDependantsOf()
 
 	/**

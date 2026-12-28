@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
@@ -419,17 +420,33 @@ class NoteService implements NoteServiceInterface {
 		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
-				noteId: (string) $comment->getId(),
+				note: $this->addedNote(comment: $comment, draft: $draft),
 				actorType: trim($author->type),
-				actorId: trim($author->id),
-				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment),
-				message: $draft->message
+				actorId: trim($author->id)
 			)
 		);
 
 		return $this->commentToArray(comment: $comment);
 	}//end postNote()
+
+	/**
+	 * The stored note as the added-note event carries it: its id, visibility, audience and text.
+	 *
+	 * @param IComment  $comment The stored comment.
+	 * @param NoteDraft $draft   The draft it was stored from, for the text as written.
+	 *
+	 * @return AddedNote The note for the event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	private function addedNote(IComment $comment, NoteDraft $draft): AddedNote {
+		return new AddedNote(
+			noteId: (string) $comment->getId(),
+			visibility: $this->readVisibility(comment: $comment),
+			audienceGroups: $this->readAudience(comment: $comment),
+			message: $draft->message
+		);
+	}//end addedNote()
 
 	/**
 	 * Refuse a note without an author, and one on a record closed to new entries.
@@ -586,10 +603,8 @@ class NoteService implements NoteServiceInterface {
 		$userId = $this->sessionAuthor()->id;
 		$comment = $this->readableComment(noteId: $noteId);
 		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
-			comment: $comment,
-			edit: $edit,
-			userId: $userId,
-			audience: $this->readAudience(comment: $comment)
+			note: ['comment' => $comment, 'audience' => $this->readAudience(comment: $comment)],
+			editing: ['edit' => $edit, 'userId' => $userId]
 		);
 
 		return [$comment, $userId];
