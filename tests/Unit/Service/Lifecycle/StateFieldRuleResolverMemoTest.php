@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -57,8 +58,7 @@ class StateFieldRuleResolverMemoTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 
 		return new StateFieldRuleResolver(
-			$session,
-			$this->createMock(IGroupManager::class),
+			new StateFieldAudience($session, $this->createMock(IGroupManager::class)),
 			new ConditionDialect($this->createMock(CalculationEvaluatorInterface::class))
 		);
 

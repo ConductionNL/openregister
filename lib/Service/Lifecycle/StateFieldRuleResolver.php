@@ -34,8 +34,6 @@ use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 
 /**
  * One reading of the state's field block, shared by every door.
@@ -57,7 +55,7 @@ use OCP\IUserSession;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The branches are the declaration's
  *   tolerated shapes, not logic: three rule kinds, two spellings of a condition, two of a
- *   field list, four kinds of group clause, and the memo's one guard. Splitting them
+ *   field list, and the memo's one guard (the `groups` clause is read by StateFieldAudience). Splitting them
  *   across classes would put the schema's grammar in two places, which is the drift the
  *   single-reading rule in the docblock above exists to prevent.
  */
@@ -87,8 +85,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession $userSession The session naming the user a rule is resolved for.
-	 * @param IGroupManager $groupManager The group memberships a `groups` clause is tested against.
+	 * @param StateFieldAudience $audience The caller a rule is resolved for, tested against a `groups` clause.
 	 * @param ConditionDialect $dialect The evaluator for a rule's `when` condition, in either dialect.
 	 * @param NamedConditionEvaluator|null $named The evaluator resolving named conditions; built over the
 	 *                                            same dialect when not given.
@@ -98,8 +95,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function __construct(
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		private readonly StateFieldAudience $audience,
 		private readonly ConditionDialect $dialect,
 		?NamedConditionEvaluator $named = null,
 	) {
@@ -197,7 +193,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return $this->resolveInState(annotation: $annotation, object: new ObjectInState(data: $data, state: $state));
 		}
 
-		$key = implode('|', [(string)$schema->getId(), $state, $this->groupsKey()]);
+		$key = implode('|', [(string)$schema->getId(), $state, $this->audience->key()]);
 		return $this->memo[$key] ??= $this->resolveInState(annotation: $annotation, object: new ObjectInState(data: $data, state: $state));
 	}//end resolve()
 
@@ -279,22 +275,6 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 
 		return false;
 	}//end hasConditionalEntry()
-
-	/**
-	 * A stable key for the current user's group membership.
-	 *
-	 * @return string The key.
-	 */
-	private function groupsKey(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return '@anonymous';
-		}
-
-		$groups = $this->groupManager->getUserGroupIds($user);
-		sort($groups);
-		return ($user->getUID() . ':' . implode(',', $groups));
-	}//end groupsKey()
 
 	/**
 	 * The rules that apply, read straight from an annotation.
@@ -557,7 +537,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	public function document(array $data, string $state): array {
 		return [
 			'object' => $data,
-			'user' => ConditionUser::of(userSession: $this->userSession, groupManager: $this->groupManager),
+			'user' => $this->audience->user(),
 			'state' => $state,
 		];
 	}//end document()
@@ -578,7 +558,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return [];
 		}
 
-		if ($this->appliesToUser(entry: $entry) === false) {
+		if ($this->audience->admits(entry: $entry) === false) {
 			return [];
 		}
 
@@ -639,71 +619,4 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 
 		return $out;
 	}//end nonEmptyStrings()
-
-	/**
-	 * Whether an entry's `groups` clause covers the current user.
-	 *
-	 * An entry without `groups` applies to everyone, which is the declared
-	 * contract and the reason a case type can freeze a field for the whole
-	 * organisation in one line.
-	 *
-	 * @param array<string, mixed> $entry The declared entry.
-	 *
-	 * @return bool True when the entry applies.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) `groups` has four accepted forms and
-	 *   two pseudo-groups; each is a branch, and each is a documented part of the contract.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Same reason.
-	 */
-	private function appliesToUser(array $entry): bool {
-		$groups = self::entryGroups(entry: $entry);
-		if ($groups === null) {
-			return true;
-		}
-
-		$admitting = $this->admittingGroups();
-		foreach ($groups as $group) {
-			if (is_string($group) === true && in_array($group, $admitting, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end appliesToUser()
-
-	/**
-	 * The scoping groups that admit the caller: `public` always, `authenticated` when signed in, and the caller's own groups.
-	 *
-	 * @return array<int, string>
-	 */
-	private function admittingGroups(): array {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return ['public'];
-		}
-
-		return array_merge(['public', 'authenticated'], $this->groupManager->getUserGroupIds($user));
-	}//end admittingGroups()
-
-	/**
-	 * The groups an entry is scoped to, or null when it applies to everyone.
-	 *
-	 * A missing, empty or unreadable (non-list, non-string) `groups` scopes the entry to no one in particular.
-	 *
-	 * @param array<string, mixed> $entry The rule entry.
-	 *
-	 * @return array<int|string, mixed>|null
-	 */
-	private static function entryGroups(array $entry): ?array {
-		$groups = ($entry['groups'] ?? null);
-		if (is_string($groups) === true) {
-			$groups = [$groups];
-		}
-
-		if (is_array($groups) === false || $groups === []) {
-			return null;
-		}
-
-		return $groups;
-	}//end entryGroups()
 }//end class

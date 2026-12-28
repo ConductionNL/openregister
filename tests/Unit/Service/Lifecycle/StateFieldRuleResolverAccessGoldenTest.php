@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -76,7 +77,7 @@ class StateFieldRuleResolverAccessGoldenTest extends TestCase {
 			}
 		);
 
-		return new StateFieldRuleResolver($session, $manager, new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($session))));
+		return new StateFieldRuleResolver(new StateFieldAudience($session, $manager), new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($session))));
 	}//end resolver()
 
 	/**
