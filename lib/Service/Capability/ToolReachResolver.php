@@ -115,7 +115,8 @@ class ToolReachResolver implements ToolReachLevels {
 	 *
 	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-an-undeclared-or-unrecognised-reach-resolves-to-external
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar (structured-tool-grants); there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private static function inferFromId(string $toolId): string {
 		$verb = ToolGrantCodec::derivedActionOf(id: $toolId);

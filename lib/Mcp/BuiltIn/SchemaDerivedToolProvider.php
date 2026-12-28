@@ -694,7 +694,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 *
 	 * @return array{slug: string, verb: string}|null Null for another app's id or an unknown verb.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar (structured-tool-grants); there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function parseToolId(string $toolId): ?array {
 		$parts = ToolGrantCodec::segmentsOf(id: $toolId);
