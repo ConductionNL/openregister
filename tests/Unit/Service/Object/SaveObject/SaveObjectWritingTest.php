@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction;
@@ -32,25 +34,25 @@ use PHPUnit\Framework\TestCase;
  */
 class SaveObjectWritingTest extends TestCase {
 	/**
-	 * Every helper passed in is the one read back, and the dispatcher stays optional.
+	 * The helpers passed in are the ones read back, the dispatcher stays optional,
+	 * and the version and own-identifier helpers are built once per bundle.
 	 *
 	 * @return void
 	 */
 	public function testKeepsTheHelpersItWasBuiltWith(): void {
-		$versions   = new ObjectVersionHandler();
 		$nestedSave = new NestedSaveTransaction(db: null);
-		$ownId      = new OwnIdProperty();
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 
-		$writing = new SaveObjectWriting(versions: $versions, nestedSave: $nestedSave, ownId: $ownId, dispatcher: $dispatcher);
+		$writing = new SaveObjectWriting(nestedSave: $nestedSave, dispatcher: $dispatcher);
 
-		self::assertSame($versions, $writing->versions);
 		self::assertSame($nestedSave, $writing->nestedSave);
-		self::assertSame($ownId, $writing->ownId);
 		self::assertSame($dispatcher, $writing->dispatcher);
+		self::assertInstanceOf(ObjectVersionHandler::class, $writing->versions);
+		self::assertInstanceOf(OwnIdProperty::class, $writing->ownId);
 
-		$withoutDispatcher = new SaveObjectWriting(versions: $versions, nestedSave: $nestedSave, ownId: $ownId);
+		$withoutDispatcher = new SaveObjectWriting(nestedSave: $nestedSave);
 		self::assertNull($withoutDispatcher->dispatcher);
+		self::assertNotSame($writing->ownId, $withoutDispatcher->ownId, 'each bundle builds its own helpers');
 	}//end testKeepsTheHelpersItWasBuiltWith()
 
 	/**

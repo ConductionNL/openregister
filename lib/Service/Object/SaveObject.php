@@ -409,12 +409,7 @@ class SaveObject implements SaveObjectInterface {
 			source: new ObjectSlugSource(hydrator: $this->handlers->properties->metaHydrationHandler),
 			log: $slugLog
 		);
-		$this->writing = new SaveObjectWriting(
-			versions: new ObjectVersionHandler(),
-			nestedSave: new NestedSaveTransaction(db: $platform->db),
-			ownId: new OwnIdProperty(),
-			dispatcher: $platform->eventDispatcher
-		);
+		$this->writing = new SaveObjectWriting(nestedSave: new NestedSaveTransaction(db: $platform->db), dispatcher: $platform->eventDispatcher);
 	}//end __construct()
 
 	/**
@@ -2107,11 +2102,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->writing->ownId->split(
-			data: $data,
-			schema: $schema,
-			split: fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid)
-		);
+		[$uuid, $selfData, $data] = $this->writing->ownId->split($data, $schema, fn (array $d) => self::splitSelfData(data: $d, uuid: $options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();

@@ -37,20 +37,33 @@ use OCP\EventDispatcher\IEventDispatcher;
  */
 final class SaveObjectWriting {
 	/**
-	 * Bundle the helpers.
+	 * Stamps `@self.version` on create and bumps it on update.
 	 *
-	 * @param ObjectVersionHandler  $versions   Stamps `@self.version` on create and bumps it on update.
+	 * @var ObjectVersionHandler
+	 */
+	public readonly ObjectVersionHandler $versions;
+
+	/**
+	 * Reads and strips a schema's own identifier property.
+	 *
+	 * @var OwnIdProperty
+	 */
+	public readonly OwnIdProperty $ownId;
+
+	/**
+	 * Bundle the helpers. The version handler and the own-identifier helper hold no state
+	 * and need nothing, so they are built here.
+	 *
 	 * @param NestedSaveTransaction $nestedSave Runs a save that writes nested objects as one transaction.
-	 * @param OwnIdProperty         $ownId      Reads and strips a schema's own identifier property.
 	 * @param ?IEventDispatcher     $dispatcher Event dispatcher for reference events.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly ObjectVersionHandler $versions,
 		public readonly NestedSaveTransaction $nestedSave,
-		public readonly OwnIdProperty $ownId,
 		public readonly ?IEventDispatcher $dispatcher = null,
 	) {
+		$this->versions = new ObjectVersionHandler();
+		$this->ownId    = new OwnIdProperty();
 	}//end __construct()
 }//end class
