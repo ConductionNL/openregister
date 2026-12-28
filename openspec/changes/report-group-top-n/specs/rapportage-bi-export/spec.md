@@ -1,6 +1,6 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: The system MUST support configurable report templates
+### Requirement: A grouped report section MAY keep only its top N groups
 
 A grouped section MAY set `orderBy` (`value` or `key`), `direction` (`asc` or `desc`), `limit` (a whole number of 1 or more) and `other` (a label, or false). The section's groups are ordered, the first `limit` are kept, and the rest are combined into one row labelled `other` (default `other`). Every writer renders that row like any other group.
 
