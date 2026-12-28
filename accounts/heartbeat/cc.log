@@ -982,3 +982,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T21:29:20Z cc-3 end ConductionNL/decidiq#3477 7 psalm slices as PRs #3506-#3512 into feature/refactoring
 - 2026-12-28T21:29:20Z cc-3 run-end 41m reason:other: 45-minute window used on slices stories:ConductionNL/decidiq#3477
 2026-12-28T21:29:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:43:28Z cc-4 end ConductionNL/opencatalogi#4037 slice SettingsService normalisers PR #4101; reviews approved: keepiq#2852, dossiq#10888, openregister#21025, filinq#3395, openregister#21027, openregister#21040
+- 2026-12-28T21:43:28Z cc-4 run-end 42m reason:other: time used, review queue emptied of unclaimed PRs stories:ConductionNL/opencatalogi#4037
+- 2026-12-28T21:48:18Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
