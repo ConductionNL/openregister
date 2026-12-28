@@ -405,7 +405,8 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member
 - **WHEN** that member calls `leaveOrganisation()`
-- **THEN** the service SHALL handle this edge case according to policy (prevent or allow with warning)
+- **THEN** the service SHALL refuse with "Cannot remove the last member of an organisation" and keep the membership, unless the caller is an administrator, who MAY empty it (decided 27 Dec 2026: an organisation without members is invisible to everyone but administrators)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests: tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testTheLastMemberOfAnOrganisationCannotLeaveIt, ::testANonAdminCannotRemoveTheOnlyMemberOfAnOrganisation and ::testAnAdminMayRemoveTheLastMember (phpunit)
 
 #### Scenario: Active organisation cache expires
 - **GIVEN** a user with a cached active organisation
