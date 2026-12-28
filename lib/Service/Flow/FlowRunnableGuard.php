@@ -49,7 +49,7 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowService|null $flows  Resolves a flow under the organisation scoping and the per-flow guard.
+	 * @param FlowServiceInterface|null $flows  Resolves a flow under the organisation scoping and the per-flow guard.
 	 *                                 Nullable because absent must SCOPE, never widen: without it every
 	 *                                 flow answers "no such flow".
 	 * @param FlowAccess|null  $access The flow action-rights matrix. Nullable for the same reason.

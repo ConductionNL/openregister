@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubIssueCreator;
 use OCA\OpenRegister\Service\Configuration\GitHubIssueReader;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -88,8 +89,12 @@ class GitHubIssueReaderCreatorTest extends TestCase {
 
 		return new GitHubIssueCreator(
 			client: $client,
-			appConfig: $this->appConfig(token: $serverToken),
-			config: $config,
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $this->appConfig(token: $serverToken),
+				config: $config,
+				logger: $this->createMock(LoggerInterface::class)
+			),
 			attributionFormatter: $attribution,
 			logger: $this->createMock(LoggerInterface::class)
 		);
