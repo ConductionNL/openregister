@@ -1171,3 +1171,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:59:09Z bb-2 end ConductionNL/launchpad#4672 two table-builder test slices (#4967, #4968); also approved decidiq#3269 promotion; keepiq#2716 key-generator links
 - 2026-12-27T23:59:09Z bb-2 run-end 15m reason:other: nothing more picked; clock shows 15m of 45 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
+- 2026-12-28T00:07:55Z bb-2 run-end 24m reason:other: ladder worked to the cleanup streams; reviews done (decidiq#3269, openregister#19494), five launchpad test slices (#4967-#4973) and keepiq#2716 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
