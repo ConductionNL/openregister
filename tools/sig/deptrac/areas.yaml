@@ -372,7 +372,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|ShaclAttachJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -1403,6 +1403,10 @@ deptrac:
           value: 'lib/Db/Schema/PreviewUrlTemplate[.]php$'
         - type: directory
           value: 'lib/Db/Schema/SchemaGrantEvaluator[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ShaclConfigurationException[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ShaclConfigurationRule[.]php$'
         - type: directory
           value: 'lib/Db/Schema/WriteOnlyPathsDeclaration[.]php$'
         - type: directory
@@ -4085,6 +4089,8 @@ deptrac:
           value: 'lib/Service/Search/SearchIndex/[^/]*$'
         - type: directory
           value: 'lib/Service/Serializer/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Shacl/[^/]*$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkActs[.]php$'
         - type: directory
