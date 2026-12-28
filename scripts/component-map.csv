@@ -6436,6 +6436,7 @@ Controller/Support/FlowWebhookQueueing.php,,Controller,,,,,Processes
 Controller/Support/RecordImportTargets.php,,Controller,,,,,Core
 Db/AuditTrail/ObjectAuditSeal.php,,Db,,,,,Core
 Db/SchemaMapper/SchemaRequestMemo.php,,Db,,,,,Core
+Db/SchemaMapper/SchemaSaveCheckState.php,,Db,,,,,Core
 Db/SchemaMapper/ParentReference.php,,Db,,,,,Kernel
 Service/Lifecycle/LifecycleOffEdgeMarks.php,93,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMarks.php,0,,Processes
 Service/Lifecycle/LifecycleOffEdgeMove.php,190,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMove.php,0,,Processes

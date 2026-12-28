@@ -58,6 +58,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
@@ -181,32 +182,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	// We assign it in the constructor to make it available to the trait methods.
 
 	/**
-	 * Whether a notification url action that cannot be linked to only warns on save.
+	 * What the declaration checks of a save read: the ignored annotations, the stored row and the warn flag.
 	 *
-	 * @var bool
+	 * @var SchemaSaveCheckState|null
 	 */
-	private bool $warnUnlinkable = false;
-
-	/**
-	 * The advisory annotations the last schema save ignored.
-	 *
-	 * @var DiscardedAnnotations|null
-	 */
-	private ?DiscardedAnnotations $discarded = null;
-
-	/**
-	 * The stored row of the schema an update is checking, or null outside an update.
-	 *
-	 * @var Schema|null
-	 */
-	private ?Schema $storedForChecks = null;
-
-	/**
-	 * The checks other areas contribute, once collected.
-	 *
-	 * @var array<int, SchemaDeclarationCheckInterface>|null
-	 */
-	private ?array $declarationChecks = null;
+	private ?SchemaSaveCheckState $saveChecks = null;
 
 	/**
 	 * Cross-request cache of stored rows, keyed on id and `updated` stamp.
@@ -343,6 +323,17 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function readTrace(): SchemaReadTrace {
 		return new SchemaReadTrace(appConfig: $this->appConfig);
 	}//end readTrace()
+
+	/**
+	 * What the declaration checks of a save read, made on first use.
+	 *
+	 * @return SchemaSaveCheckState
+	 */
+	private function saveChecks(): SchemaSaveCheckState {
+		$this->saveChecks ??= new SchemaSaveCheckState();
+
+		return $this->saveChecks;
+	}//end saveChecks()
 
 	/**
 	 * Finds a schema by id, with optional extension for statistics
@@ -2577,7 +2568,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function cleanObject(Schema $schema): void {
 		// Each save starts its own list, so the response names this schema's faults only.
-		$this->discarded = new DiscardedAnnotations();
+		$this->saveChecks()->startSave();
 		$this->prepareForSave(schema: $schema);
 		$this->checkBehaviourDeclarations(schema: $schema);
 		$this->checkDataDeclarations(schema: $schema);
@@ -2680,7 +2671,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function withContributedSteps(array $steps, Schema $schema): array {
 		$section   = SchemaDeclarationOrder::sectionOf(position: (int) array_key_first($steps));
-		$discarded = $this->discarded ?? new DiscardedAnnotations();
+		$discarded = $this->saveChecks()->discarded ?? new DiscardedAnnotations();
 		foreach ($this->contributedDeclarationChecks() as $check) {
 			$slot = $check->position();
 			if ($slot < $section[0] || $slot > $section[1]) {
@@ -2705,17 +2696,20 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @throws LogicException When a contributed check names a slot outside every section.
 	 */
 	private function contributedDeclarationChecks(): array {
-		if ($this->declarationChecks === null) {
-			$event = new SchemaDeclarationChecksEvent(
-				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
-				storedSchema: fn (): ?Schema => $this->storedForChecks
-			);
-			$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
-			self::assertKnownSlots(checks: $event->checks());
-			$this->declarationChecks = $event->checks();
+		$state = $this->saveChecks();
+		if ($state->contributed !== null) {
+			return $state->contributed;
 		}
 
-		return $this->declarationChecks;
+		$event = new SchemaDeclarationChecksEvent(
+			warnsOnUnlinkable: static fn (): bool => $state->warnUnlinkable,
+			storedSchema: static fn (): ?Schema => $state->stored
+		);
+		$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
+		self::assertKnownSlots(checks: $event->checks());
+		$state->contributed = $event->checks();
+
+		return $state->contributed;
 	}//end contributedDeclarationChecks()
 
 	/**
@@ -2759,7 +2753,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return array<int, Closure> The checks by slot.
 	 */
 	private function dataSteps(Schema $schema): array {
-		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->discarded);
+		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->saveChecks()->discarded);
 		$records = new RecordAnnotationRefusals();
 		return [
 			SchemaDeclarationOrder::QUALITY => static fn () => $advisory->checkQuality(schema: $schema),
@@ -2938,7 +2932,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function recordDroppedConfigurationKeys(Schema $schema, array $dropped): void {
 		foreach (self::DROPPED_KEY_MESSAGES as $kind => $template) {
 			foreach ($dropped[$kind] as $key) {
-				$this->discarded?->record(
+				$this->saveChecks()->discarded?->record(
 					family: 'configuration',
 					schema: $schema,
 					errors: [['message' => sprintf($template, $key)]]
@@ -3055,11 +3049,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return Schema
 	 */
 	private function preparedAgainstStored(Schema $old, Entity $schema): Schema {
-		$this->storedForChecks = $old;
+		$this->saveChecks()->stored = $old;
 		try {
 			return $this->preparedOver(old: $old, schema: $schema);
 		} finally {
-			$this->storedForChecks = null;
+			$this->saveChecks()->stored = null;
 		}
 	}//end preparedAgainstStored()
 
@@ -3102,7 +3096,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		try {
 			return $this->preparedForUpdate(schema: $schema);
 		} finally {
-			$this->warnUnlinkable = $wasWarning;
+			$this->saveChecks()->warnUnlinkable = $wasWarning;
 		}
 	}//end preparedOver()
 
@@ -3204,7 +3198,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function discardedAnnotations(): array {
-		return $this->discarded?->all() ?? [];
+		return $this->saveChecks()->discarded?->all() ?? [];
 	}//end discardedAnnotations()
 
 	/**
@@ -3219,10 +3213,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function warnOnUnlinkableNotificationActions(): bool {
-		$previous = $this->warnUnlinkable;
-		$this->warnUnlinkable = true;
-
-		return $previous;
+		return $this->saveChecks()->warnFromNow();
 	}//end warnOnUnlinkableNotificationActions()
 
 	/**
@@ -3234,7 +3225,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function refuseUnlinkableNotificationActions(): void {
-		$this->warnUnlinkable = false;
+		$this->saveChecks()->warnUnlinkable = false;
 	}//end refuseUnlinkableNotificationActions()
 
 	/**
