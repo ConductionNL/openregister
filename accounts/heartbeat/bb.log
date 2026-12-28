@@ -1372,3 +1372,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T15:21:10Z bb-3 end ConductionNL/dossiq#10654 specs rewritten, PR dossiq#10876 (Refs); reviews: portaliq#5279 approved, openregister#17218 fixed+handed back
 - 2026-12-28T15:21:10Z bb-3 run-end 29m reason:other: review queue held by siblings, three spec-drift stories done, ran out of tool-call headroom stories:dossiq#10792,dossiq#10839,dossiq#10654
 2026-12-28T15:28:56Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:33:29Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
