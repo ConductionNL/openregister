@@ -491,9 +491,10 @@ All interaction mutations (note created, note deleted, task created, task comple
 - **THEN** an audit trail entry SHOULD be created with `action: "task.completed"` and the task summary in `data`
 
 #### Scenario: File upload generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Controller/FilesControllerFileUploadedAuditTest.php testAPostedFileIsAuditedAsUploaded / testEveryMultipartFileIsAuditedAsUploaded (phpunit)
 - **GIVEN** user `behandelaar-1` uploads file `contract.pdf` to object `abc-123`
 - **WHEN** the file is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"` and the file metadata in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"`, the file id and the file name, size and MIME type under `changed.data`
 
 #### Scenario: Audit entries are hash-chained
 @e2e exclude hash-chain verification is an auditor/API operation; no screen verifies the chain
