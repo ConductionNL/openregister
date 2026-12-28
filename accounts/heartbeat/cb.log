@@ -336,3 +336,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T05:09:39Z cb-4 run-end 33m reason:other: reviews all claimed by others, one story slice pushed and noted stories:ConductionNL/pipelinq#6320,ConductionNL/integriq#5562
 2026-12-28T05:18:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:26:33Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:30:34Z cb-3 end ConductionNL/dossiq#10353 8 coverage slices (PRs 10778 10779 10780 10783 10784 10787 10790 10791), 15 reviews approved
+- 2026-12-28T05:30:34Z cb-3 run-end 41m reason:other: no further item fit before the 45 minutes; reviews queue empty except buildiq#2773 returned unreviewed stories:ConductionNL/dossiq#10353
