@@ -195,7 +195,7 @@ deptrac:
             - type: directory
               value: 'lib/Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface[.]php$'
             - type: directory
-              value: 'lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|LinkSessionRuntime|OrganisationContext|RecordUpdate|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|SchemaTeardownOverride|SearchMeasurement|ShippedRegister|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php$'
+              value: 'lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|ChangeReason|LinkSessionRuntime|OrganisationContext|RecordUpdate|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|SchemaTeardownOverride|SearchMeasurement|ShippedRegister|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php$'
             - type: directory
               value: 'lib/Service/Aggregation/NamedAggregationOptions[.]php$'
             - type: directory
@@ -845,6 +845,8 @@ deptrac:
           value: 'lib/Controller/Support/VersionsPreview[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VersionsPromotion[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsReadServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VersionsTarget[.]php$'
         - type: directory
@@ -2793,6 +2795,14 @@ deptrac:
           value: 'lib/Service/Object/ValidationSchemaSource[.]php$'
         - type: directory
           value: 'lib/Service/Object/VerbListing[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/VersionComparison[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/VersionDiff[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/VersionPair[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/VersionSides[.]php$'
         - type: directory
           value: 'lib/Service/Object/ViewBoundIds[.]php$'
         - type: directory

@@ -143,6 +143,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Search\HistoryPredicateInterface;
 use OCA\OpenRegister\Service\Search\SearchGrammar;
+use OCA\OpenRegister\Service\ChangeReason;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCA\OpenRegister\Support\FilterParams;
@@ -5231,8 +5232,24 @@ class ObjectsController extends Controller implements
 			return $existing;
 		}
 
-		return $this->updatedResponse(update: $update, existing: $existing);
+		return $this->withChangeReason(operation: fn (): JSONResponse => $this->updatedResponse(update: $update, existing: $existing));
 	}//end update()
+
+	/**
+	 * Run a write with the `_reason` its body gave, so the audit entry records it.
+	 *
+	 * The reason is kept off the object by submittableBody(); ChangeReason
+	 * carries it to the audit trail for this one write.
+	 *
+	 * @param callable(): JSONResponse $operation The write.
+	 *
+	 * @return JSONResponse What the write answered.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+	 */
+	private function withChangeReason(callable $operation): JSONResponse {
+		return (new ChangeReason())->during(reason: ($this->request->getParams()['_reason'] ?? null), operation: $operation);
+	}//end withChangeReason()
 
 	/**
 	 * The update this request asks for.
@@ -5477,7 +5494,7 @@ class ObjectsController extends Controller implements
 		$this->logPatchScope(patch: $patch);
 
 		try {
-			return $this->patchedResponse(patch: $patch);
+			return $this->withChangeReason(operation: fn (): JSONResponse => $this->patchedResponse(patch: $patch));
 		} catch (\Exception $exception) {
 			return ($this->knownPatchRefusal(exception: $exception, objectService: $objectService) ?? $this->unexpectedPatchFailure(exception: $exception));
 		}

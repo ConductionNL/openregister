@@ -35,6 +35,7 @@ use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
 use OCA\OpenRegister\Controller\Support\VersionsPromotion;
 use OCA\OpenRegister\Controller\Support\VersionsTarget;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Object\VersionPair;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -208,6 +209,55 @@ class VersionsController extends Controller {
 	public function preview(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(route: [$register, $schema, $id, $key], action: $this->actions->preview->preview(...));
 	}//end preview()
+
+	/**
+	 * The field-level diff between two versions: `from` and `to` name each as `main`, a
+	 * semantic version, an audit trail id or a draft key; `includeUnchanged=true` adds
+	 * the unchanged fields marked `changed: false`.
+	 *
+	 * The register, schema and object id come from the route through the request.
+	 *
+	 * @return JSONResponse 200 with the fields by name; 404 for a version the caller does not have.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-the-system-must-support-version-comparison-with-visual-diffs
+	 */
+	#[NoAdminRequired]
+	public function diff(): JSONResponse {
+		$route = [(string) $this->request->getParam('register'), (string) $this->request->getParam('schema'), (string) $this->request->getParam('id')];
+
+		return $this->withObject(route: $route, action: $this->compared(...));
+	}//end diff()
+
+	/**
+	 * The diff the request asks for on a readable object.
+	 *
+	 * @param VersionsTarget $target The object and the caller.
+	 *
+	 * @return JSONResponse
+	 */
+	private function compared(VersionsTarget $target): JSONResponse {
+		$pair = new VersionPair(from: (string) $this->request->getParam('from', 'main'), to: (string) $this->request->getParam('to', 'main'));
+		if (filter_var($this->request->getParam('includeUnchanged', false), FILTER_VALIDATE_BOOLEAN) === true) {
+			return self::diffAnswer(diff: $this->services->reads->comparison->allFields(access: $target->access(), pair: $pair));
+		}
+
+		return self::diffAnswer(diff: $this->services->reads->comparison->changes(access: $target->access(), pair: $pair));
+	}//end compared()
+
+	/**
+	 * A diff as the answer, or 404 when either version is missing.
+	 *
+	 * @param array<string, array<string, mixed>>|null $diff The fields by name, or null.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function diffAnswer(?array $diff): JSONResponse {
+		if ($diff === null) {
+			return self::error(message: 'This version does not exist.', status: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($diff);
+	}//end diffAnswer()
 
 	/**
 	 * Promote the draft, `force` from the request.

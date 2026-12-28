@@ -36,6 +36,10 @@ import {
 						<strong>{{ t('openregister', 'Created:') }}</strong>
 						{{ new Date(auditTrail.created).toLocaleString() }}
 					</p>
+					<p v-if="changeReason">
+						<strong>{{ t('openregister', 'Reason') }}:</strong>
+						{{ changeReason }}
+					</p>
 				</div>
 
 				<div v-if="auditTrail.changed" class="audit-trail-changes">
@@ -57,7 +61,7 @@ import {
 							</thead>
 							<tbody>
 								<tr
-									v-for="(change, key) in auditTrail.changed"
+									v-for="(change, key) in fieldChanges"
 									:key="key">
 									<td>
 										<strong>{{ key }}</strong>
@@ -135,6 +139,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import OpenInApp from 'vue-material-design-icons/OpenInApp.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+import { changeReasonOf, fieldChangesOf } from './auditChangeReason.js'
 
 /**
  * A change value that is set, for display: an object as indented JSON, a
@@ -169,6 +174,28 @@ export default {
 			registerLoading: false,
 			auditTrail: {}, // Initialize with an empty object
 		}
+	},
+
+	computed: {
+		/**
+		 * The reason the person gave for this change, when they gave one.
+		 *
+		 * @return {string|null} The reason
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+		 */
+		changeReason() {
+			return changeReasonOf(this.auditTrail)
+		},
+
+		/**
+		 * The changed fields, without the reason, which is shown on its own.
+		 *
+		 * @return {object} The field changes by field name
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+		 */
+		fieldChanges() {
+			return fieldChangesOf(this.auditTrail)
+		},
 	},
 
 	/**

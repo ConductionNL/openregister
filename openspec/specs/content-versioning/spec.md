@@ -122,7 +122,7 @@ A draft version MUST be mergeable into the published version, replacing the curr
 
 Users MUST be able to compare any two versions (draft vs published, any two historical versions) with field-level diffs. The diff MUST identify added, removed, and modified fields with their old and new values.
 
-> **Status: deferred** — No diffing service found in codebase as of 2026-04-30 coverage scan. Track separately before implementing.
+Served by `GET /api/objects/{register}/{schema}/{id}/versions/diff?from=<version>&to=<version>` (`VersionsController::diff`). A version is named `main` for the published object, a semantic version or an audit trail id for a state rebuilt from the audit trail, or a draft key.
 
 #### Scenario: Compare draft with published version
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -152,6 +152,8 @@ Users MUST be able to compare any two versions (draft vs published, any two hist
 - **AND** version `1.0.5` has relation `assignee` pointing to `contact-2` (name: `Piet Jansen`)
 - **WHEN** the user requests a diff between `1.0.2` and `1.0.5`
 - **THEN** the diff MUST show the relation change with both the reference IDs and a human-readable summary: `{"assignee": {"old": {"id": "contact-1", "display": "Jan de Vries"}, "new": {"id": "contact-2", "display": "Piet Jansen"}}}`
+- **AND** a referenced object the reader may not read MUST have `display: null`, so the diff never reveals its name
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionDiffTest::testARelationChangeShowsBothIdsAndTheirDisplayNames and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt
 
 ### Requirement: The system MUST support version rollback
 Users MUST be able to revert an object to any previous version from its history. Rollback MUST create a new version (not delete intermediate versions) to preserve the complete audit trail. The existing `RevertHandler` and `AuditTrailMapper.revertObject()` MUST be extended to support rollback by version number in addition to the existing DateTime and audit trail ID modes.
@@ -253,6 +255,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **WHEN** the object is saved
 - **THEN** the audit trail entry's `changed` field MUST include a `_reason` key with the provided text
 - **AND** the reason MUST be displayed in the version history UI
+- @e2e exclude the reason is carried server-side and rendered by two pure helpers; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailChangeReasonTest::testAnUpdateWithAReasonRecordsItInChanged, phpunit:OCA\OpenRegister\Tests\Unit\Service\ChangeReasonTest and jest:src/modals/objectAuditTrail/auditChangeReason.spec.js
 
 #### Scenario: System-initiated changes record system context
 - **GIVEN** a referential integrity CASCADE operation updates object `order-1` because `person-1` was deleted
@@ -359,6 +362,7 @@ By default, search queries MUST return only published versions of objects. Users
 - **GIVEN** object `melding-1` has a published title `Overlast` and a draft with title `Geluidsoverlast centrum`
 - **WHEN** a user searches for `Geluidsoverlast` without any version parameter
 - **THEN** the search MUST NOT return `melding-1` (the published title does not match)
+- @e2e exclude holds by construction, no screen of its own: a named draft is stored in `openregister_draft_versions` as a delta and never written to the object's table, which is the only table search reads, until DraftPromoter promotes it; a list with drafts present returns the same rows, asserted by phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithDraftsCarriesTheKeysAndKeepsItsRows and phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithoutTheParameterIsUntouched
 
 #### Scenario: Search with draft inclusion
 @e2e exclude _includeDrafts is an API query parameter; the search screen has no draft toggle
@@ -608,6 +612,7 @@ compare with the published version, preview, promote and discard a draft.
 - **THEN** the permit's published status is `in_behandeling`
 - **AND** the draft no longer appears in the tab
 - **AND** a colleague who opened the permit before promotion saw status `nieuw`
+- @e2e tests/e2e/ci/drafts-tab-promote.spec.ts
 
 ### Requirement: Drafts never appear as objects in lists or search
 
