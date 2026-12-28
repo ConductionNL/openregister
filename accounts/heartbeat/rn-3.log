@@ -150,3 +150,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T22:47:30Z rn-3 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-27T22:59:00Z rn-3 end portaliq#5451,openregister#17768,portaliq#5453,pipelinq#6276,opencatalogi#4033 approved (5 reviews) plus decidiq#3255 workflow-sync approval
 - 2026-12-27T22:59:00Z rn-3 run-end 12m reason:other: stopped by the session after five full reviews; the queue still held refactoring PRs (openregister#19379, #19380, #19383) stories:portaliq#5451,openregister#17768,portaliq#5453,pipelinq#6276,opencatalogi#4033
+2026-12-28T00:47:16Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

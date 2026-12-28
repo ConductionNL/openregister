@@ -150,3 +150,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T00:11:33Z cb-5 end ConductionNL/launchpad#4970 approved (migration steps test slice)
 - 2026-12-28T00:11:33Z cb-5 run-end 8m reason:other: context-limited session, reviewed launchpad#4970 (approved); #4971/#4972 claimed by others stories:ConductionNL/launchpad#4970
 2026-12-28T00:12:30Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:20:52Z cb-2 end ConductionNL/keepiq#2713 three PHPUnit 13 slices open as PRs #2714 #2715 #2723, suite green on 13.5.6
+- 2026-12-28T00:20:52Z cb-2 run-end 38m reason:other: every remaining ready PHPUnit 13 story was claimed by another account; keepiq#2713 built in full stories:ConductionNL/keepiq#2713
+2026-12-28T00:20:09Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:25:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:34:38Z cb-8 end ConductionNL/portaliq#5242 apps table PR #5698; portaliq#5310 progress noted, launchpad#4758 promotion checks still running
+- 2026-12-28T00:34:38Z cb-8 run-end 53m reason:story-done-next-taken stories:ConductionNL/portaliq#5242,ConductionNL/portaliq#5310,ConductionNL/launchpad#4758,ConductionNL/nextcloud-vue#3697
+- 2026-12-28T00:35:29Z cb-4 end ConductionNL/openregister#16954 eight slice PRs into feature/refactoring (#19515 #19516 #19520 #19523 #19526 #19538 #19541 #19544); reviews approved: openregister#19486 #19487 #19489 #19540, keepiq#2716 #2717 #2718 #2720, launchpad#4967 #4968 #4969 #4971 #4972, integriq#5598 #5599, dossiq#10717
+- 2026-12-28T00:35:29Z cb-4 run-end 39m reason:other: time budget used, review queue empty at last check stories:ConductionNL/openregister#16954
+2026-12-28T00:44:07Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
