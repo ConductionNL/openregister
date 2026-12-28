@@ -265,15 +265,28 @@ class RepeatingGroupValidator {
 			if ($expected !== null && $this->answers(row: $row, member: $member) === true
 				&& $this->matchesType(value: $row[$member], expected: $expected) === false
 			) {
-				$violations[] = $place->atMember(member: $member)->violation(
-					code: 'repeating-group-member-type',
-					message: "Row {$place->position()} of '{$place->name}' has the wrong kind of value in '$member'. It takes a $expected."
-				);
+				$violations[] = self::mistyped(place: $place, member: $member, expected: $expected);
 			}
 		}
 
 		return $violations;
 	}//end mistypedMembers()
+
+	/**
+	 * The violation of a member whose value is not of its declared type.
+	 *
+	 * @param RepeatingGroupPlace $place    The group at this row.
+	 * @param string              $member   The member.
+	 * @param string              $expected The type it takes.
+	 *
+	 * @return array{property: string, position: int|null, member: string|null, code: string, message: string}
+	 */
+	private static function mistyped(RepeatingGroupPlace $place, string $member, string $expected): array {
+		return $place->atMember(member: $member)->violation(
+			code: 'repeating-group-member-type',
+			message: "Row {$place->position()} of '{$place->name}' has the wrong kind of value in '$member'. It takes a $expected."
+		);
+	}//end mistyped()
 
 	/**
 	 * The declared type of a member, when it is one this class checks.
