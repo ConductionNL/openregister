@@ -1685,3 +1685,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T03:21:32Z cc-1 run-end 43m reason:other: queue kept filling and the 45 minute budget is used; stories:ConductionNL/dossiq#10726,ConductionNL/filinq#3278,ConductionNL/buildiq#2605
 2026-12-28T03:22:55Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:30:11Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:35:05Z cc-4 end ConductionNL/hermiq#2871 four psalm slices (PRs 2895, 2897, 2898, 2899), stackiq#3414 (PR 3428), decidiq#3477 (PR 3480), buildiq#2746 (PR 2751); reviewed hermiq#2890 and dossiq#10752 (approved)
+- 2026-12-28T03:35:05Z cc-4 run-end 33m reason:other: every remaining cleanup slice and review in reach was already named or claimed by another worker stories:ConductionNL/stackiq#3414,ConductionNL/decidiq#3477,ConductionNL/hermiq#2871,ConductionNL/buildiq#2746
