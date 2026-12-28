@@ -88,6 +88,10 @@ class HandoffDeclarationChecksListenerTest extends TestCase {
 				$this->positions[] = $position;
 			}
 
+			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+				$this->positions[] = $position;
+			}
+
 			public function storedSchema(): ?Schema {
 				return null;
 			}

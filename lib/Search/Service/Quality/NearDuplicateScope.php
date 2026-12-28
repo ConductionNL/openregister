@@ -78,6 +78,17 @@ final class NearDuplicateScope {
 			throw new InvalidArgumentException('A near-duplicate scope may hold at most '.self::MAX_FILES.' files');
 		}
 
+		return $this->readableOf(candidates: $candidates);
+	}//end readableFileIds()
+
+	/**
+	 * The files of these the caller may read, in their order.
+	 *
+	 * @param list<int> $candidates The file ids.
+	 *
+	 * @return list<int> The readable ones.
+	 */
+	private function readableOf(array $candidates): array {
 		$readable = [];
 		foreach ($candidates as $fileId) {
 			if ($this->files->mayReadFile(fileId: $fileId) === true) {
@@ -86,7 +97,7 @@ final class NearDuplicateScope {
 		}
 
 		return $readable;
-	}//end readableFileIds()
+	}//end readableOf()
 
 	/**
 	 * The distinct file ids the scope names, before any read check.

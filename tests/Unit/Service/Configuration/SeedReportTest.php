@@ -103,6 +103,28 @@ class SeedReportTest extends TestCase {
 		self::assertSame('Seed partial: 3 file(s), 1 imported, 5 skipped, 5 failure(s)', $report->summary());
 	}//end testFailuresAreNamed()
 
+	public function testOneFileListsSchemasThenObjectsThenRegisters(): void {
+		$result = $this->importResult(
+			[
+				'skipped' => ['registers' => 1],
+				'failed'  => [
+					'objects' => [['slug' => 'theme-1', 'error' => 'duplicate']],
+					'schemas' => [['slug' => 'thema', 'error' => 'bad type'], ['key' => 'naamloos', 'error' => 'no slug']],
+				],
+			]
+		);
+
+		self::assertSame(
+			[
+				['file' => '10-mixed.json', 'entity' => 'schema', 'slug' => 'thema', 'reason' => 'bad type'],
+				['file' => '10-mixed.json', 'entity' => 'schema', 'slug' => 'naamloos', 'reason' => 'no slug'],
+				['file' => '10-mixed.json', 'entity' => 'object', 'slug' => 'theme-1', 'reason' => 'duplicate'],
+				['file' => '10-mixed.json', 'entity' => 'register', 'slug' => '', 'reason' => '1 register(s) could not be imported; the log names them'],
+			],
+			SeedReport::fileFromResult(file: '10-mixed.json', result: $result)['failures']
+		);
+	}//end testOneFileListsSchemasThenObjectsThenRegisters()
+
 	public function testAFailureWithNothingImportedIsFailed(): void {
 		$report = $this->report(files: [SeedReport::failedFile(file: 'a.json', reason: 'a.json is not valid JSON: Syntax error')]);
 
