@@ -1421,3 +1421,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:06:27Z bb-7 end ConductionNL/openregister#17011 PR #20813: DeepLinkRegistryServiceInterface moved to the Kernel; reviewed keepiq#2830 and openregister#20814 (approved)
 - 2026-12-28T18:06:27Z bb-7 run-end 41m reason:other: review queue empty, next slice scouted and noted on the story stories:ConductionNL/openregister#17011,ConductionNL/stackiq#3463
+2026-12-28T18:05:28Z bb-4 start
+pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
