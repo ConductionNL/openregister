@@ -174,3 +174,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T18:51:18Z rn-2 stackiq#3284 merged main into feature/refactoring (7026f4fd), promotion conflict resolved
 2026-12-27T19:16:19Z rn-2 end ConductionNL/stackiq#3284 PRs #3351 and #3361 open, promotion conflict resolved; reviewed 8 PRs, larpinq#1545, pipelinq#6244 opened
 - 2026-12-27T19:16:19Z rn-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/larpinq#1453,ConductionNL/pipelinq#6075
+2026-12-28T03:40:50Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
