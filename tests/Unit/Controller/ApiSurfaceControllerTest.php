@@ -30,18 +30,18 @@ use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ApiSurfaceController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ApiSurfaceControllerServices
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ApiSurfaceController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiSurfaceControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
 class ApiSurfaceControllerTest extends TestCase {
 
 	/**

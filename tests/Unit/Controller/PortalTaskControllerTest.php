@@ -45,6 +45,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,21 +54,23 @@ use RuntimeException;
 
 /**
  * HTTP status and body translation for every portal task route.
- *
- * @covers \OCA\OpenRegister\Controller\PortalTaskController
- * @uses \OCA\OpenRegister\Service\File\MalwareScanRefusal
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskDomain
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskPlatform
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskControllerServices
- * @covers \OCA\OpenRegister\Exception\PortalSubjectException
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Exception\TaskCompleteViaAppException
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubject
- * @uses \OCA\OpenRegister\Service\Portal\PortalCompletion
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Controller\PortalTaskController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\PortalSubjectException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskCompleteViaAppException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 class PortalTaskControllerTest extends TestCase {
 
 	/**

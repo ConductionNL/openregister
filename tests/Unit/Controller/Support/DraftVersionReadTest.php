@@ -28,19 +28,20 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The draft overlay behind `?version=<key>` (records-draft-versions 2.1).
  *
- * @covers \OCA\OpenRegister\Controller\Support\DraftVersionRead
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
 class DraftVersionReadTest extends TestCase {
 
 	/**

@@ -45,28 +45,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Request parameters of the trash listing, and the bulk destroy refusal.
- *
- * @covers \OCA\OpenRegister\Controller\DeletedController
- * @uses \OCA\OpenRegister\Controller\Support\BatchOutcome
- * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
- * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
- * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\DeletedController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BatchOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionServiceBundle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedListParams::class)]
 class DeletedControllerCharacterisationTest extends TestCase {
 	private DeletedController $controller;
 	private IRequest&MockObject $request;

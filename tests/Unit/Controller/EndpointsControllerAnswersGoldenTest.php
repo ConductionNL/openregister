@@ -20,6 +20,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,15 +33,14 @@ use Psr\Log\LoggerInterface;
  * service call, the logger messages and the response, and compares the
  * recording with fixtures/endpoints-answers-golden.json. Only the session user
  * `alice` is an administrator. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\EndpointsController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Endpoint
- * @uses \OCA\OpenRegister\Controller\Support\EndpointsControllerServices
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\EndpointLogScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\EndpointsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Endpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EndpointsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLogScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class EndpointsControllerAnswersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/endpoints-answers-golden.json';
 

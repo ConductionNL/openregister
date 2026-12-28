@@ -46,29 +46,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ArchivalController::classify().
- *
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalNominationSubject
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @uses \OCA\OpenRegister\Service\Archival\NominationRecompute
- * @uses \OCA\OpenRegister\Exception\ValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNominationSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\NominationRecompute::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class ArchivalClassifyTest extends TestCase {
 
 	private IRequest&MockObject $request;
