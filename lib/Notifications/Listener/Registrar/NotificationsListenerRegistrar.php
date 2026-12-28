@@ -33,6 +33,7 @@ use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Notifications\Listener\ObjectNotificationDismissListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
 use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -103,7 +104,8 @@ final class NotificationsListenerRegistrar {
 	/**
 	 * Scheduled-notification per-object dedup pruning (Phase 3.4).
 	 *
-	 * Drops dedup rows on object purge so a re-created UUID re-arms cleanly, and
+	 * Drops dedup rows on object purge so a re-created UUID re-arms cleanly,
+	 * takes a deleted object's notifications out of every bell, and
 	 * drops dedup rows for rule keys removed or renamed in the schema annotation
 	 * so orphan state does not pile up after edits.
 	 *
@@ -115,6 +117,7 @@ final class NotificationsListenerRegistrar {
 	 */
 	public static function dedupe(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectDeletedEvent::class, NotificationDedupePruneListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, ObjectNotificationDismissListener::class);
 		$context->registerEventListener(SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
 		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
 	}//end dedupe()

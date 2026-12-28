@@ -35,6 +35,7 @@ use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Notifications\Listener\ObjectNotificationDismissListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
@@ -103,6 +104,7 @@ final class NotificationsListenerRegistrarTest extends TestCase {
 		$this->assertSame(
 			[
 				[ObjectDeletedEvent::class, NotificationDedupePruneListener::class],
+				[ObjectDeletedEvent::class, ObjectNotificationDismissListener::class],
 				[SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
 				[SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
 			],
