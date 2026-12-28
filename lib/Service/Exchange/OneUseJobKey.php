@@ -66,22 +66,20 @@ class OneUseJobKey {
 	/**
 	 * Store a derived key for one job and return the credential id the job argument carries.
 	 *
-	 * @param string $jobName      What the job is, for the credential name (never a secret).
-	 * @param string $key          The 32-byte derived key.
-	 * @param string $organisation The organisation the job runs for.
-	 * @param string $owner        The administrator who started it.
+	 * @param JobKeyRequest $job Who starts which job, for which organisation; the job name goes into the credential name (never a secret).
+	 * @param string        $key The 32-byte derived key.
 	 *
 	 * @return string The credential UUID; the only thing the job argument may hold.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
-	public function store(string $jobName, #[\SensitiveParameter] string $key, string $organisation, string $owner): string {
+	public function store(JobKeyRequest $job, #[\SensitiveParameter] string $key): string {
 		return $this->keys->put(
 			record: new BrokeredKeyRecord(
 				provider: BrokeredKeys::JOB_PROVIDER,
-				name: 'Job key ' . $jobName,
-				organisation: $organisation,
-				owner: $owner
+				name: 'Job key ' . $job->jobName,
+				organisation: $job->organisation,
+				owner: $job->uid
 			),
 			key: $key
 		);
@@ -90,9 +88,8 @@ class OneUseJobKey {
 	/**
 	 * Run the job's work with its key, and delete the key afterwards whatever happened.
 	 *
-	 * @param string   $credentialId The credential id from the job argument.
-	 * @param string   $organisation The organisation the job runs for.
-	 * @param callable $work         Receives the 32-byte key; its return value is returned.
+	 * @param JobKeyCredential $credential The credential id from the job argument and the organisation the job runs for.
+	 * @param callable         $work       Receives the 32-byte key; its return value is returned.
 	 *
 	 * @return mixed What the work returned.
 	 *
@@ -102,15 +99,15 @@ class OneUseJobKey {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
-	public function withKey(string $credentialId, string $organisation, callable $work): mixed {
+	public function withKey(JobKeyCredential $credential, callable $work): mixed {
 		// The provider and the broker guard are checked before the `finally` is armed: a job
 		// argument naming an export key, or another organisation's job key, is refused and
 		// leaves that credential alone. Only an admitted job key is ever deleted here.
-		$key = $this->keys->get(keyId: $credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: $organisation);
+		$key = $this->keys->get(keyId: $credential->credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: $credential->organisation);
 		try {
 			return $work($key);
 		} finally {
-			$this->keys->remove(keyId: $credentialId);
+			$this->keys->remove(keyId: $credential->credentialId);
 		}
 	}//end withKey()
 

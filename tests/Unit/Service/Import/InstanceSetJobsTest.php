@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
+use OCA\OpenRegister\Service\Exchange\JobKeyCredential;
+use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
@@ -318,12 +320,12 @@ final class InstanceSetJobsTest extends TestCase {
 		$keys->method('passphraseKey')->with('verkeerd')->willReturn(random_bytes(32));
 		$stored = [];
 		$jobKeys = $this->createMock(OneUseJobKey::class);
-		$jobKeys->method('store')->willReturnCallback(static function (string $jobName, string $key) use (&$stored): string {
+		$jobKeys->method('store')->willReturnCallback(static function (JobKeyRequest $job, string $key) use (&$stored): string {
 			$stored['cred-1'] = $key;
 			return 'cred-1';
 		});
-		$jobKeys->method('withKey')->willReturnCallback(static function (string $credentialId, string $organisation, callable $work) use (&$stored): mixed {
-			return $work($stored[$credentialId]);
+		$jobKeys->method('withKey')->willReturnCallback(static function (JobKeyCredential $credential, callable $work) use (&$stored): mixed {
+			return $work($stored[$credential->credentialId]);
 		});
 		$organisation = $this->createMock(ActiveOrganisationReaderInterface::class);
 		$organisation->method('activeOrganisationUuid')->willReturn('org-1');
