@@ -1257,6 +1257,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T03:10:56Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:18:08Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:28:03Z bb-2 end ConductionNL/launchpad#4672 PRs 4981 4982 4983 + attribute slice (conditional-visibility links); 14 PRs approved in review; versioniq PR 1329 closed as redundant
+- 2026-12-28T03:28:03Z bb-2 run-end 38m reason:other: queue empty and the stories I could slice are done or held by siblings; the 45 minute mark was not fully used stories:ConductionNL/launchpad#4672,ConductionNL/opencatalogi#3946,ConductionNL/larpinq#1588,ConductionNL/thematiq#3754
+- 2026-12-28T03:27:31Z bb-6 run-end 20m reason:other: no free slice found; coverage stories all had sibling slices, my one candidate (openregister DraftFinder) turned out already tested, nothing pushed stories:none
+2026-12-28T03:26:06Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:27:31Z bb-6 run-end 20m reason:other: no free slice found; coverage stories all had sibling slices, my one candidate (openregister DraftFinder) turned out already tested, nothing pushed stories:none
 2026-12-28T03:26:06Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:47:49Z bb-5 end ConductionNL/openregister#17011 PRs 19751 and 19774 opened (view alert port, schema drift port)
