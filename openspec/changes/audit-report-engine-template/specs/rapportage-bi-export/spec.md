@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: OpenRegister ships its audit report as the template `audit`
-OpenRegister MUST ship a report template with slug `audit` and app `openregister` whose data source is the audit trail. Rendered for a period and an optional user, it MUST give the total number of audit trail entries, the count per action and the most active objects, each ordered by count, largest first, then by key. Its figures MUST equal those of the audit report code it replaces for an administrator, except for the differences the change names. The audit report screen, route, exports and schedules MUST read the engine render of this template, and the rendering user's read rights MUST limit what is counted.
+OpenRegister MUST ship a report template with slug `audit` and app `openregister` whose data source is the audit trail. Rendered for a period and an optional user, it MUST give the total number of audit trail entries, the count per action and the ten most active objects, each ordered by count, largest first, then by key, and every entry as a row, newest first. Its figures MUST equal those of the audit report code it replaces for an administrator, except for the differences the change names. The audit report screen, route, exports and schedules MUST read the engine render of this template, and the rendering user's read rights MUST limit what is counted.
 
 #### Scenario: The template gives the same figures
 - GIVEN a fixture of audit trail entries and the figures the current audit report code produces for it

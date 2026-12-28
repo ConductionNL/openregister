@@ -13,7 +13,8 @@ For an optional register, actor (`userId`) and period (`from`, `to`), administra
 - openregister ships a template with slug `audit` in `lib/Settings/report_templates_register.json`, `app: openregister`, data source `auditTrail`:
   - a `total` section: the number of entries;
   - a `grouped` section by `action`: the count per action;
-  - a `grouped` section by `object`, limited to the ten largest groups: the most active objects;
+  - a `grouped` section by `objectUuid` with `limit: 10`: the ten most active objects;
+  - an `entries` section: one row per entry, newest first (the later id first at the same moment), with `created`, `action`, `objectUuid`, `objectName`, `user` and `changed`;
   - a parameter `user` that narrows the trail to one actor, and the engine's period for `from` and `to`.
 - The screen, the route and the exports read the engine render of `audit` (json for the screen; the engine's csv, xlsx, ods, html and pdf writers for downloads). Scheduling uses the engine's scheduled template reports.
 - The old controller, services, route and their tests are removed.
@@ -22,11 +23,12 @@ For an optional register, actor (`userId`) and period (`from`, `to`), administra
 Each is a difference the parity test names explicitly, not an accident.
 1. **Rights.** The engine counts only entries about objects the rendering user may read (the scoped list of `GET /api/audit-trails/readable`). The old report read the whole trail and was limited to administrators instead. For an administrator the figures are the same; a non-administrator now gets a report over what they may read rather than a 403.
 2. **Too long a trail.** The old report cut the list at 50,000 entries and set `truncated`. The engine refuses a walk of more than 1000 pages with a 400 that asks for a shorter period or a filter, because a partial count would look complete.
-3. **Register narrowing.** The old report took the register as a query parameter. The engine narrows a template to a register through `dataSource.register`; until a data source accepts a parameter marker there, the register is chosen by rendering the template with that data source set (open question, below).
+3. **IP address.** The old entry rows carried the IP address. The engine reads the scoped audit list, which withholds an entry's address, session and request from every reader, so the template lists no address. An administrator who needs it reads the audit trail itself.
+4. **Names in the top ten.** The old summary gave each of the ten most active objects its name. The engine's grouped section gives the uuid and the count; the name is in the entry rows. Objects without a uuid are counted as their own group where the old summary left them out.
+5. **Register narrowing.** The old report took the register as a query parameter. The engine narrows a template to a register through `dataSource.register`; until a data source accepts a parameter marker there, the register is chosen by rendering the template with that data source set (open question, below).
 
-## Engine gaps this change depends on
-- **Entry list.** The engine has no section that lists audit trail entries one per row with timestamp, action, object, user, IP address and changed fields. Until it does, the per-entry rows of the old report have no engine equivalent. This is a new engine story (E7A, entry list section for the audit trail source); the old route stays until it lands.
-- **Top ten.** A grouped section's `keep` bounds the value of a group, not the number of groups. The ten most active objects need a group-count limit on a grouped section, or the template shows every object ordered by count.
+## Engine support
+The entry list and the top ten come from change `report-audit-trail-entries` (story 20721): an `entries` section on the audit trail source and `limit` on a grouped section. `AuditReportEngineParityTest` renders the shipped template and the old `AuditReport` over one fixture and finds the same total, the same count per action, the same top ten in the same order and the same entry rows.
 
 ## Not in this change
 The content report (`ContentReportService`) and report removal (`ReportRemoval`), which are separate reports.
