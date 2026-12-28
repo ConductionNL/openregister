@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Listener
- * @package  OCA\OpenRegister\Listener
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,11 +20,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * What the import path asks of the notify_push batch: switch it on and off,
  * add a (register, schema) pair, and flush one collection event per pair.
+ * A Kernel contract, so the import (Configuration) does not name a Core listener file.
  *
  * @spec openspec/changes/add-live-updates/tasks.md#task-4
  */

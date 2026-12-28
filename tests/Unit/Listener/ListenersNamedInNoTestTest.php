@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\FilesSidebarListener;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
-use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\NotifyPushBatchInterface;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Listener\PresencePushInterface;
 use OCA\OpenRegister\Listener\ReferencedCalculationListener;

@@ -18,7 +18,7 @@ use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
-use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\NotifyPushBatchInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\PresencePushInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;

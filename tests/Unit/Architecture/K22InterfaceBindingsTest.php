@@ -6,7 +6,8 @@
  * ImportService drove the notify_push batch through the static NotifyPushBatch
  * entry class. It now types against NotifyPushBatchInterface, which
  * PlatformListenerBindings binds to NotifyPushBatch next to the other Platform
- * listener bindings, so no file outside lib/Listener names the class.
+ * listener bindings, so no file outside lib/Listener names the class. The
+ * interface is a Kernel contract, so the import does not name a Listener file either.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Architecture
@@ -23,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
-use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\NotifyPushBatchInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -65,7 +66,7 @@ final class K22InterfaceBindingsTest extends TestCase {
 	}//end classes()
 
 	/**
-	 * The class implements its interface, and both live in one component with the binding.
+	 * The class implements its interface, a Kernel contract, and its component binds it.
 	 *
 	 * @param class-string $class The class.
 	 *
@@ -76,7 +77,7 @@ final class K22InterfaceBindingsTest extends TestCase {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame(explode('\\', $class)[2], explode('\\', $contract)[2], 'The interface lives in the component of the class');
+		$this->assertStringStartsWith(prefix: 'OCA\\OpenRegister\\Kernel\\Contracts\\', string: $contract, message: 'The interface is a Kernel contract');
 		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
