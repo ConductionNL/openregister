@@ -694,6 +694,9 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T07:16:56Z cc-5 run-end 20m reason:other: no further buildable item found within the ladder; priority PRs need nothing from this account, review queue empty stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#392,ConductionNL/integriq#5609
 2026-12-28T07:23:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:28:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
+- 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
+2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
 2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
@@ -721,3 +724,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T08:12:22Z cc-5 run-end 27m reason:other: slice PR opened; session wrapped up stories:ConductionNL/buildiq#2746
 - 2026-12-28T08:18:16Z cc-1 end ConductionNL/shillinq#4705 PR shillinq#4912 (levy posting books a journal entry); ConductionNL/openregister#20171 PR openregister#20177 (orphan probes read the object index); reviewed openregister#20106 #20147 #20148 #20149 #20170, thematiq#3830, hermiq#2927 (all approved)
 - 2026-12-28T08:18:16Z cc-1 run-end 38m reason:other: review queue and ready stories I could claim ran out in the last minutes; two stories built, 7 reviews posted stories:ConductionNL/shillinq#4705,ConductionNL/openregister#20171
+- 2026-12-28T08:16:21Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T08:16:11Z cc-4 run-end 15m reason:other: no priority PR or ready story left that a sibling had not claimed; two integriq psalm slices opened stories:ConductionNL/integriq#5609
+2026-12-28T08:16:11Z cc-4 end ConductionNL/integriq#5609 two psalm slices (#5680, #5681)

@@ -1529,3 +1529,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T08:10:20Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:12:35Z cx-2 end ConductionNL/openregister#19398 seven migration slice PRs into feature/refactoring (#20116 #20150 #20153 #20157 #20165 #20172 #20180); reviews: fixed #20125 #20142, approved #20130 #20128 #20133 #20164; priority PRs of cx checked, nothing actionable (CI running, waiting on other accounts' reviews)
 - 2026-12-28T08:12:35Z cx-2 run-end 40m reason:other: run window used, review queue worked empty stories:ConductionNL/openregister#19398
+- 2026-12-28T08:15:05Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
