@@ -75,3 +75,4 @@ Each linked event SHALL list its invitees, read from the event: `name`, `email` 
 
 #### Scenario: an explanation at the desk
 - **THEN** the appointment lists Sanne de Vries with partstat `needs-action`
+- @e2e exclude read from the linked event's VEVENT, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\CalendarLinkServiceTest::testALinkedEventListsItsInviteesWithTheirAnswers
