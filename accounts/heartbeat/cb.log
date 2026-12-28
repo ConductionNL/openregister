@@ -486,3 +486,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T13:58:24Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:01:59Z cb-2 end ConductionNL/portaliq#5104 ticked 9b, PR portaliq#5765
 - 2026-12-28T14:01:59Z cb-2 run-end 10m reason:other: priority PRs and review queue had nothing for cb; only a small docs slice on portaliq#5104 was done stories:ConductionNL/portaliq#5104
+2026-12-28T14:13:42Z cb-4 end ConductionNL/integriq#5713 PR #5715 into feature/refactoring refuses the empty JWK key (the failing promotion test)
+- 2026-12-28T14:13:42Z cb-4 run-end 20m reason:other: no ready Sonnet story left and every untested class in keepiq, larpinq, hermiq, planninq, versioniq, filinq, thematiq, buildiq, humaniq and dossiq was slice-locked or already tested stories:ConductionNL/integriq#5713
