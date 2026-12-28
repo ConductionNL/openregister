@@ -22,17 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
-<<<<<<< HEAD
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
-use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
-=======
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
->>>>>>> origin/main
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -57,16 +50,6 @@ class RelatedRowQueryApplier {
 	/**
 	 * The alias the list path gives the outer object row, which every clause joins to.
 	 */
-<<<<<<< HEAD
-	public const OUTER_ALIAS = RelatedRowSql::OUTER_ALIAS;
-
-	/**
-	 * The filter reader, clause writer, joiner and read refusal (RelatedRowQueryParts).
-	 *
-	 * @var RelatedRowQueryParts
-	 */
-	private readonly RelatedRowQueryParts $parts;
-=======
 	public const OUTER_ALIAS = RelatedRowSqlParts::OUTER_ALIAS;
 
 	/**
@@ -75,7 +58,6 @@ class RelatedRowQueryApplier {
 	 * @var RelatedRowParts
 	 */
 	private readonly RelatedRowParts $parts;
->>>>>>> origin/main
 
 	/**
 	 * The parser, clause and lookups.
@@ -90,15 +72,9 @@ class RelatedRowQueryApplier {
 		RelatedRowLookups $lookups,
 		IDBConnection $db,
 		LoggerInterface $logger,
-<<<<<<< HEAD
-		private readonly RelatedRowAccess $access,
-	) {
-		$this->parts = new RelatedRowQueryParts(lookups: $lookups, db: $db, logger: $logger, access: $access);
-=======
 		RelatedRowAccess $access,
 	) {
 		$this->parts = new RelatedRowParts(lookups: $lookups, access: $access, db: $db, logger: $logger);
->>>>>>> origin/main
 	}//end __construct()
 
 	/**
@@ -133,11 +109,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-<<<<<<< HEAD
-		$this->parts->refusal->refuse(query: $query, schema: $schema);
-=======
 		$this->parts->refusal->refuseUnreadableFilterOrSort(query: $query, schema: $schema);
->>>>>>> origin/main
 	}//end refuseUnreadableFilterOrSort()
 
 	/**
@@ -165,57 +137,12 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
-<<<<<<< HEAD
-		$filters = array_merge(
-			$this->refusedAsCallerMistake(read: fn (): array => $this->parts->filters->filtersIn(query: $query)),
-			$this->parts->filters->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
-		);
-		if ($filters === []) {
-			return 0;
-		}
-
-		$run = $this->parts->sql->applyRun(target: $target);
-		$this->refusedAsCallerMistake(read: fn (): array => $this->parts->writer->applyAll(run: $run, filters: $filters));
-
-		return $run->applied;
-	}//end apply()
-
-	/**
-	 * Run one step of reading or applying `_related` / `_referenced` blocks, refusing a block the caller wrote wrongly.
-	 *
-	 * A malformed block, or one naming a schema that cannot be resolved (or two
-	 * schemas answering the name), is the caller's mistake, the same as a bad
-	 * `_ref` block: it is refused as a {@see RelatedRowFilterNotSupportedException},
-	 * which the API answers with HTTP 400 naming the part, rather than escaping
-	 * as a 500. A refusal that already has its own 400 keeps its class.
-	 *
-	 * @param callable(): array<mixed> $read The step.
-	 *
-	 * @return array<mixed> What the step returned.
-	 *
-	 * @throws RelatedRowFilterNotSupportedException When a block is unusable.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function refusedAsCallerMistake(callable $read): array {
-		try {
-			return $read();
-		} catch (RelatedRowFilterNotSupportedException | ExplicitRevealQueryException $e) {
-			throw $e;
-		} catch (InvalidArgumentException $e) {
-			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
-		}
-	}//end refusedAsCallerMistake()
-
-	/**
-=======
 		$filters = $this->parts->filters;
 
 		return $filters->apply(target: $target, request: $filters->request(query: $query, schema: $schema));
 	}//end apply()
 
 	/**
->>>>>>> origin/main
 	 * Join the object a reference property points to, for a facet over one of its fields.
 	 *
 	 * `_facets[_ref][<property>][<field>]` counts the queried objects per value
@@ -238,11 +165,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function joinReferenceForFacet(RelatedRowFilterTarget $target, ReferencedField $reference): ?string {
-<<<<<<< HEAD
-		return $this->parts->joiner->joinReferenceForFacet(target: $target, reference: $reference);
-=======
 		return $this->parts->references->joinReferenceForFacet(target: $target, reference: $reference);
->>>>>>> origin/main
 	}//end joinReferenceForFacet()
 
 	/**
@@ -272,12 +195,8 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
-<<<<<<< HEAD
-		return $this->parts->joiner->joinReferenceForOrder(target: $target, reference: $reference, alias: $alias);
-=======
 		$references = $this->parts->references;
 
 		return $references->joinReferenceForOrder(target: $target, order: $references->order(reference: $reference, alias: $alias));
->>>>>>> origin/main
 	}//end joinReferenceForOrder()
 }//end class
