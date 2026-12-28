@@ -13,6 +13,10 @@ use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Migration\Version1Date20260322000000;
 use OCA\OpenRegister\Migration\Version1Date20260325000003;
+use OCA\OpenRegister\Migration\Version1Date20260502190000;
+use OCA\OpenRegister\Migration\Version1Date20260502200000;
+use OCA\OpenRegister\Migration\Version1Date20260511120000;
+use OCA\OpenRegister\Migration\Version1Date20260710000000;
 use OCA\OpenRegister\Migration\Version1Date20260306000000;
 use OCA\OpenRegister\Migration\Version1Date20260430120000;
 use OCA\OpenRegister\Migration\Version1Date20260502130000;
@@ -60,6 +64,10 @@ class TableMigrationGoldenTest extends TestCase {
 				Version1Date20260325000003::class,
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
+			'notification read state'          => [Version1Date20260502190000::class, ['openregister_notification_readstate']],
+			'notification subscriptions'       => [Version1Date20260502200000::class, ['openregister_notification_subscriptions']],
+			'notification dispatch log'        => [Version1Date20260511120000::class, ['openregister_notif_dispatch_log']],
+			'federated shares'                 => [Version1Date20260710000000::class, ['openregister_federated_shares']],
 			'tenant usage'                     => [Version1Date20260322000000::class, ['openregister_tenant_usage']],
 			'workflow engines'                 => [Version1Date20260306000000::class, ['openregister_workflow_engines']],
 			'translations'                     => [Version1Date20260430120000::class, ['openregister_translations']],
