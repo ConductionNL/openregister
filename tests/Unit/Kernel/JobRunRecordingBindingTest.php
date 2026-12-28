@@ -41,8 +41,8 @@ use PHPUnit\Framework\TestCase;
 final class JobRunRecordingBindingTest extends TestCase {
 
 	public function testThePortAndTheRecorderInterfaceResolveToTheSameRecorder(): void {
-		$this->assertSame(JobRunRecorder::class, ContractBindings::BINDINGS[JobRunRecordingInterface::class]);
-		$this->assertSame(JobRunRecorder::class, ContractBindings::BINDINGS[JobRunRecorderInterface::class]);
+		$this->assertSame(JobRunRecorder::class, ContractBindings::bindings()[JobRunRecordingInterface::class]);
+		$this->assertSame(JobRunRecorder::class, ContractBindings::bindings()[JobRunRecorderInterface::class]);
 		$this->assertTrue(is_subclass_of(JobRunRecorderInterface::class, JobRunRecordingInterface::class));
 	}
 

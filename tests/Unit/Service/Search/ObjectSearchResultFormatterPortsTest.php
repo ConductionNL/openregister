@@ -104,7 +104,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 	}
 
 	public function testConfigurationBindsTheLabelsPortToItsPreviewFormatter(): void {
-		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[RegisterSchemaLabelsInterface::class]);
+		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::bindings()[RegisterSchemaLabelsInterface::class]);
 		$this->assertTrue(is_subclass_of(ObjectPreviewFormatter::class, RegisterSchemaLabelsInterface::class));
 	}
 
