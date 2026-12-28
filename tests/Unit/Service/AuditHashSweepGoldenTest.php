@@ -424,6 +424,7 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 				'range' => ['from' => 2, 'to' => 9],
 			],
 			$this->service->verifyChain(2, 9)
@@ -456,6 +457,7 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 				'range' => ['from' => 2, 'to' => 5],
 			],
 			$this->service->verifyChain(null, 5)
@@ -485,6 +487,7 @@ class AuditHashSweepGoldenTest extends TestCase {
 				'unsealedAfterCutover' => 0,
 				'sealCutoverId' => null,
 				'tombstoneLedger' => null,
+				'archiveBoundaryId' => null,
 			],
 			$this->service->verifyChain()
 		);

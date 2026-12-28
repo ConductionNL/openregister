@@ -81,4 +81,19 @@ final class AuditChainWindowTest extends TestCase {
 		$this->assertSame(expected: $archived, actual: AuditChainWindow::latest(live: ['id' => 2, 'hash' => 'x'], archive: $archived));
 		$this->assertFalse(AuditChainWindow::latest(live: false, archive: false));
 	}//end testTheLatestCandidateHasTheHigherId()
+
+	/**
+	 * The boundary is the highest archived id the window kept, and carries over windows without one.
+	 *
+	 * @return void
+	 */
+	public function testTheBoundaryIsTheLastArchivedIdKept(): void {
+		$archive = [['id' => 1], ['id' => 2], ['id' => 6]];
+		$window = AuditChainWindow::merge(live: [['id' => 3], ['id' => 4]], archive: $archive, limit: 3);
+
+		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(archive: $archive, window: $window, current: null));
+		$this->assertSame(expected: 6, actual: AuditChainWindow::lastArchivedId(archive: [['id' => 6]], window: [['id' => 6], ['id' => 7]], current: 2));
+		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(archive: [], window: [['id' => 7]], current: 2));
+		$this->assertNull(actual: AuditChainWindow::lastArchivedId(archive: [], window: [['id' => 7]], current: null));
+	}//end testTheBoundaryIsTheLastArchivedIdKept()
 }//end class

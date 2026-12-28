@@ -179,6 +179,13 @@ class AuditHashService implements
 	private ?bool $archiveExists = null;
 
 	/**
+	 * The highest archived id the current chain walk verified, or null when it read none.
+	 *
+	 * @var integer|null
+	 */
+	private ?int $archiveBoundaryId = null;
+
+	/**
 	 * Most ids in one IN list when a seal reads the payload of unsealed rows.
 	 *
 	 * @var integer
@@ -1643,6 +1650,7 @@ class AuditHashService implements
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
 	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
+	 *     archiveBoundaryId: int|null,
 	 *     range?: array{from: int, to: int}
 	 * }
 	 *
@@ -1651,6 +1659,7 @@ class AuditHashService implements
 	 */
 	#[\Override]
 	public function verifyChain(?int $from = null, ?int $to = null): array {
+		$this->archiveBoundaryId = null;
 		$walk = $this->startChainWalk(from: $from, to: $to);
 
 		// Walk in windows rather than one unbounded query. The DB is not the
@@ -1973,8 +1982,10 @@ class AuditHashService implements
 		}
 
 		$archived = $this->fetchWindow(qb: $this->chainWindowQuery(afterId: $afterId, to: $to, table: AuditChainWindow::ARCHIVE));
+		$window   = AuditChainWindow::merge(live: $rows, archive: $archived, limit: self::SWEEP_BATCH_SIZE);
+		$this->archiveBoundaryId = AuditChainWindow::lastArchivedId(archive: $archived, window: $window, current: $this->archiveBoundaryId);
 
-		return AuditChainWindow::merge(live: $rows, archive: $archived, limit: self::SWEEP_BATCH_SIZE);
+		return $window;
 	}//end readChainWindow()
 
 	/**
@@ -2058,6 +2069,7 @@ class AuditHashService implements
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
 	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
+	 *     archiveBoundaryId: int|null,
 	 *     range?: array{from: int|null, to: int|null}
 	 * }
 	 */
@@ -2126,6 +2138,7 @@ class AuditHashService implements
 			'unsealedAfterCutover' => $walk['unsealedAfterCutover'],
 			'sealCutoverId' => $this->sealCutoverId(),
 			'tombstoneLedger' => $ledger,
+			'archiveBoundaryId' => $this->archiveBoundaryId,
 		];
 	}//end keyAndCutoverFields()
 

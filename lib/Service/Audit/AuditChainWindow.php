@@ -69,6 +69,34 @@ final class AuditChainWindow {
 	}//end merge()
 
 	/**
+	 * The highest archived id a window kept, or the walk's earlier boundary when it kept none.
+	 *
+	 * The merge keeps the lowest ids of both lists, so an archived row is in the
+	 * window exactly when its id is not above the window's last id.
+	 *
+	 * @param array<int, array<string, mixed>> $archive The archived rows the window read.
+	 * @param array<int, array<string, mixed>> $window  The merged window.
+	 * @param int|null                         $current The boundary so far, or null.
+	 *
+	 * @return int|null
+	 */
+	public static function lastArchivedId(array $archive, array $window, ?int $current): ?int {
+		if ($archive === [] || $window === []) {
+			return $current;
+		}
+
+		$lastKept = (int)$window[array_key_last($window)]['id'];
+		foreach ($archive as $row) {
+			$id = (int)$row['id'];
+			if ($id <= $lastKept && ($current === null || $id > $current)) {
+				$current = $id;
+			}
+		}
+
+		return $current;
+	}//end lastArchivedId()
+
+	/**
 	 * Of two candidate rows, the one with the higher id; either may be missing.
 	 *
 	 * @param array<string, mixed>|false $live    The live candidate, or false.
