@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -67,14 +67,14 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 * Constructor. The policy holds no state, so the scheduler builds it itself.
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
-	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
+	 * @param TimelineVisibilityServiceInterface      $visibility Answers whether the caller holds `update` on an object.
 	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,

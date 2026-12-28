@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Files\FilesRegistrar;
+use OCA\OpenRegister\Notifications\NotificationsWiring;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationMapper;
@@ -119,6 +122,8 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		SettingsService::class => SettingsServiceInterface::class,
 		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
+		TimelineVisibilityService::class => TimelineVisibilityServiceInterface::class,
+		\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class => \OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface::class,
 		\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class => \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface::class,
 	];
 
@@ -130,7 +135,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	public function testEveryInterfaceIsImplementedAndBound(): void {
 		foreach (self::HUBS as $class => $interface) {
 			$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
-			$bound = (ContractBindings::bindings() + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::BINDINGS)[$interface] ?? null;
+			$bound = (ContractBindings::bindings() + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::BINDINGS + NotificationsWiring::BINDINGS)[$interface] ?? null;
 			$this->assertSame($class, $bound, $interface . ' is bound');
 		}
 	}//end testEveryInterfaceIsImplementedAndBound()
@@ -150,6 +155,22 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 			);
 		}
 	}//end testAtMostTenFilesNameTheClassItself()
+
+	/**
+	 * AuditTrailMapper is named only by the binding that wires it to its interface.
+	 *
+	 * Its callers type against AuditTrailMapperInterface (or a thinner Core audit role), so a
+	 * change to the 4,800-line mapper reaches them only through that contract.
+	 *
+	 * @return void
+	 */
+	public function testAuditTrailMapperIsNamedOnlyByItsBinding(): void {
+		$this->assertSame(
+			expected: ['Db/ComplianceMapperBindings.php'],
+			actual: $this->filesNaming(class: AuditTrailMapper::class),
+			message: 'type the caller against AuditTrailMapperInterface, not the mapper itself'
+		);
+	}//end testAuditTrailMapperIsNamedOnlyByItsBinding()
 
 	/**
 	 * The lib/ files, other than the class and its interface, whose code names the class.

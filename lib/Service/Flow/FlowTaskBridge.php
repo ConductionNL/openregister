@@ -471,11 +471,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 		}
 
 		try {
-			return $this->container->get(FlowRunAdvancer::class)->advanceStream(
-				run: $woken,
-				streamId: $target['streamId'],
-				budget: $target['firings']
-			);
+			return $this->advanceStream(woken: $woken, target: $target);
 		} catch (Throwable $failure) {
 			// The budget is an optimisation. Its failure mode is the default:
 			// the completion is committed, the run is due, the worker will
@@ -485,6 +481,22 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return $woken;
 		}//end try
 	}//end advanceInRequest()
+
+	/**
+	 * Advance the woken run's stream by the firings the task's completion allows.
+	 *
+	 * @param FlowRun                                       $woken  The run the task woke.
+	 * @param array{streamId: string, firings: int|string} $target The stream and its firing budget.
+	 *
+	 * @return FlowRun The run after the advance.
+	 */
+	private function advanceStream(FlowRun $woken, array $target): FlowRun {
+		return $this->container->get(FlowRunAdvancer::class)->advanceStream(
+			run: $woken,
+			streamId: $target['streamId'],
+			budget: $target['firings']
+		);
+	}//end advanceStream()
 
 	/**
 	 * What to advance in this request: the stream parked on the task's node and the firings

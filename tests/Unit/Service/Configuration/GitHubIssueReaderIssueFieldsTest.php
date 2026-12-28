@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the issue projection of GitHubHandler.
+ * Unit tests for the issue projection of GitHubIssueReader.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Configuration
@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubIssueReader;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -28,7 +28,7 @@ use ReflectionClass;
  *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
  */
-class GitHubHandlerIssueFieldsTest extends TestCase
+class GitHubIssueReaderIssueFieldsTest extends TestCase
 {
 	/**
 	 * Strip one raw issue through the private projection.
@@ -38,11 +38,11 @@ class GitHubHandlerIssueFieldsTest extends TestCase
 	 * @return array<string, mixed>
 	 */
 	private function strip(array $issue): array {
-		$class   = new ReflectionClass(GitHubHandler::class);
-		$handler = $class->newInstanceWithoutConstructor();
+		$class   = new ReflectionClass(GitHubIssueReader::class);
+		$reader  = $class->newInstanceWithoutConstructor();
 		$method  = $class->getMethod('stripIssueFields');
 
-		return $method->invoke($handler, $issue);
+		return $method->invoke($reader, $issue);
 	}//end strip()
 
 	/**

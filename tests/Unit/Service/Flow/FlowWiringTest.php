@@ -80,7 +80,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuard;
-use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck;
@@ -228,7 +228,7 @@ final class FlowWiringTest extends TestCase {
 
 		$this->services = [
 			FlowAccess::class => $this->createMock(FlowAccess::class),
-			FlowService::class => $this->createMock(FlowService::class),
+			FlowServiceInterface::class => $this->createMock(FlowServiceInterface::class),
 			FlowNodeRegistryInterface::class => $this->createMock(FlowNodeRegistryInterface::class),
 			FlowRunAsScope::class => $this->createMock(FlowRunAsScope::class),
 		];
@@ -588,7 +588,7 @@ final class FlowWiringTest extends TestCase {
 		$built = ($this->factories[FlowRunnableGuard::class])($this->container);
 
 		self::assertInstanceOf(FlowRunnableGuard::class, $built);
-		self::assertSame($this->services[FlowService::class], self::field($built, 'flows'));
+		self::assertSame($this->services[FlowServiceInterface::class], self::field($built, 'flows'));
 		self::assertSame($this->services[FlowAccess::class], self::field($built, 'access'));
 	}//end testTheRunnableGuardGetsFlowsAndAccess()
 

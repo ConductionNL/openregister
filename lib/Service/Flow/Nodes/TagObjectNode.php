@@ -40,8 +40,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -100,16 +98,15 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects     Loads each target as the run identity, RBAC-enforcing.
-	 * @param TaggingHandlerInterface   $tags        Reads, assigns and removes object tags.
-	 * @param ObjectUpdateRightsInterface $rights    Answers whether the run identity may update a target.
-	 * @param IUserManager              $userManager Resolves the run's acting identity.
-	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param TagPorts                $ports        The object path the step runs under, and the check that the run
+	 *                                              identity may update a target.
+	 * @param TaggingHandlerInterface $tags         Reads, assigns and removes object tags.
+	 * @param IUserManager            $userManager  Resolves the run's acting identity.
+	 * @param FlowNodePresentation    $presentation Translations and the palette icon.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
+		private readonly TagPorts $ports,
 		private readonly TaggingHandlerInterface $tags,
-		private readonly ObjectUpdateRightsInterface $rights,
 		private readonly IUserManager $userManager,
 		FlowNodePresentation $presentation,
 	) {
@@ -324,7 +321,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 		$this->validateConfig(config: $call->config);
 		$changes = $this->changesFor(items: $items, config: $call->config);
 		$actor = $this->actingUser(context: $call->context);
-		$this->objects->runAs($actor, function () use ($changes, $call, $actor): void {
+		$this->ports->objects->runAs($actor, function () use ($changes, $call, $actor): void {
 			foreach ($changes as $change) {
 				$this->apply(change: $change, config: $call->config, actor: $actor);
 			}
@@ -526,7 +523,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	private function requireUpdate(string $uuid, IUser $actor): void {
 		try {
 			// Core loads the object as a lookup for the step, not a person opening it.
-			$mayWrite = $this->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID());
+			$mayWrite = $this->ports->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID());
 		} catch (Throwable $e) {
 			$mayWrite = false;
 		}

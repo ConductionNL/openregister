@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware\Support;
 
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Exception\SchemaImportException;
 
 /**
  * Refusals thrown with values spliced into a fixed sentence, read from error-message-templates.json.
@@ -48,7 +49,10 @@ final class ErrorMessageTemplates {
 	private static ?array $catalogue = null;
 
 	/**
-	 * Every template, in matching order: the plain ones, the object-state ones, then the located ones.
+	 * Every template, in matching order: the plain ones, the exception constants, then the located ones.
+	 *
+	 * A template an exception class also builds its message from is referenced as that class's constant,
+	 * never copied into the file, so the sentence thrown and the sentence matched cannot drift apart.
 	 *
 	 * @return list<string>
 	 *
@@ -57,6 +61,8 @@ final class ErrorMessageTemplates {
 	public static function all(): array {
 		return [
 			...self::catalogue()['templates'],
+			SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE,
+			SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE,
 			ObjectStateWriteException::ARCHIVED_TEMPLATE,
 			ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE,
 			ObjectStateWriteException::FROZEN_TEMPLATE,

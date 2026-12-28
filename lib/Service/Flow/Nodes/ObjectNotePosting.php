@@ -409,6 +409,19 @@ final class ObjectNotePosting {
 			return $this->present[$uuid];
 		}
 
+		$this->present[$uuid] = $this->readPresent(uuid: $uuid);
+
+		return $this->present[$uuid];
+	}//end presentOn()
+
+	/**
+	 * Read every note on an object, page by page, into the dedupe record.
+	 *
+	 * @param string $uuid The object uuid.
+	 *
+	 * @return array{ids: array, messages: array, unlinked: array, texts: array} What the object already carries.
+	 */
+	private function readPresent(string $uuid): array {
 		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
 		$offset  = 0;
 		do {
@@ -422,10 +435,8 @@ final class ObjectNotePosting {
 			$full    = (count($page) === self::PAGE);
 		} while ($full === true);
 
-		$this->present[$uuid] = $present;
-
 		return $present;
-	}//end presentOn()
+	}//end readPresent()
 
 	/**
 	 * What is there, with one more existing note counted: its text, and its source id or, for a
