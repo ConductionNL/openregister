@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Export;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -97,13 +97,13 @@ class ExportRunRecorder {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper     The runs.
+	 * @param ExportRunMapperInterface $mapper     The runs.
 	 * @param IRootFolder     $rootFolder Resolves a produced file so the sweep can delete it.
 	 * @param ITimeFactory    $time       The clock, injected so expiry is tested by moving it.
 	 * @param LoggerInterface $logger     Logger.
 	 */
 	public function __construct(
-		ExportRunMapper $mapper,
+		ExportRunMapperInterface $mapper,
 		IRootFolder $rootFolder,
 		ITimeFactory $time,
 		LoggerInterface $logger,

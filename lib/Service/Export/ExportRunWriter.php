@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Export;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Symfony\Component\Uid\Uuid;
 
@@ -58,11 +58,11 @@ class ExportRunWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper The runs.
+	 * @param ExportRunMapperInterface $mapper The runs.
 	 * @param ITimeFactory    $time   The clock, injected so expiry is tested by moving it.
 	 */
 	public function __construct(
-		private readonly ExportRunMapper $mapper,
+		private readonly ExportRunMapperInterface $mapper,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
