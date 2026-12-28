@@ -861,5 +861,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T14:16:23Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:19:05Z cc-6 run-end 25m reason:other: review queue empty, my account's PRs all waiting on other reviewers, assigned story openregister#20294 already built in PR #20342 and its review held by another worker; no build done stories:ConductionNL/openregister#20294
+- 2026-12-28T14:21:23Z cc-5 end ConductionNL/decidiq#3500 approved (test-only fix for the test-coverage promotion); openregister#20294 moved to in-review
+- 2026-12-28T14:21:23Z cc-5 run-end 20m reason:other: reviewed decidiq#3500; queue otherwise empty, learniq classes and timetabling scenarios already covered, no cheap slice found; stories:decidiq#3497,openregister#20294
 2026-12-28T14:22:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:25:22Z cc-2 run-end 37m reason:other: priority PRs need nothing from cc (20082 approved, 19646/17866 closed, rest owned by other accounts); review queue entries claimed by siblings or checks not green; cleanup slices all locked by siblings and state-branch merges were slow stories:ConductionNL/decidiq#3497,ConductionNL/openregister#20360
+- 2026-12-28T14:25:38Z cc-3 end ConductionNL/keepiq#2458 two coverage slices (FanOutShareRow #2821, SecretVersion #2822); approved nextcloud-vue#3744
+- 2026-12-28T14:25:38Z cc-3 run-end 33m reason:other: review queue was claimed by siblings or empty; no further buildable item found in the time left stories:ConductionNL/keepiq#2458,ConductionNL/stackiq#3432
