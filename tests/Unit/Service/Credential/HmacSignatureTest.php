@@ -15,11 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme::class)]
 class HmacSignatureTest extends TestCase {
 	private const MESSAGE = 'synthetic message';
 
