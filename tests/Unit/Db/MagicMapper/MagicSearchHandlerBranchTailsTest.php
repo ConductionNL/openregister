@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn;
+use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafRun;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
@@ -193,28 +194,37 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 	}//end testTheRegisterIdIsReadFromAnIntOrADigitString()
 
 	public function testOneArrayFilterValueIsOneContainmentCheck(): void {
-		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
-
-		$this->assertSame("COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb", $this->call('buildArrayPropertyConditionSql', $column, 'red', true));
-		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"red\"]')", $this->call('buildArrayPropertyConditionSql', $column, ['red'], false));
+		$this->assertSame("COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb", $this->call('buildArrayPropertyConditionSql', $this->tagsField(isPostgres: true), 'red'));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"red\"]')", $this->call('buildArrayPropertyConditionSql', $this->tagsField(isPostgres: false), ['red']));
 	}//end testOneArrayFilterValueIsOneContainmentCheck()
 
 	public function testAnEmptyOrNullArrayFilterChecksForAnEmptyString(): void {
-		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
+		$column = $this->tagsField(isPostgres: false);
 
-		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [], false));
-		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, null, false));
-		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [null], false));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, []));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, null));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [null]));
 	}//end testAnEmptyOrNullArrayFilterChecksForAnEmptyString()
 
 	public function testSeveralArrayFilterValuesMatchAnyOfThem(): void {
-		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
+		$column = $this->tagsField(isPostgres: true);
 
 		$this->assertSame(
 			"(COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb OR COALESCE(t.tags, '[]')::jsonb @> '[null]'::jsonb)",
-			$this->call('buildArrayPropertyConditionSql', $column, ['red', null], true)
+			$this->call('buildArrayPropertyConditionSql', $column, ['red', null])
 		);
 	}//end testSeveralArrayFilterValuesMatchAnyOfThem()
+
+	/**
+	 * The `tags` JSON array column as a raw-path field filter.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return RawObjectFieldFilter
+	 */
+	private function tagsField(bool $isPostgres): RawObjectFieldFilter {
+		return new RawObjectFieldFilter(quotedCol: 't.tags', propertyType: 'array', connection: $this->quotingConnection(), isPostgres: $isPostgres);
+	}//end tagsField()
 
 	public function testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns(): void {
 		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic', dateTimeColumns: ['created']);

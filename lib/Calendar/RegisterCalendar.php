@@ -187,9 +187,8 @@ class RegisterCalendar implements ICalendar {
 			return $wrapper->components(results: $this->everyResult(), search: $search);
 		}
 
-		$page  = new CalendarSearchPage(limit: $limit, offset: $offset);
-		$query = new CalendarSearchQuery(criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options), page: $page);
-		return $this->searchOrEmpty(query: $query);
+		$criteria = new CalendarSearchCriteria(pattern: $pattern, options: $options);
+		return $this->searchOrEmpty(query: new CalendarSearchQuery(criteria: $criteria, page: new CalendarSearchPage(limit: $limit, offset: $offset)));
 	}//end search()
 
 	/**

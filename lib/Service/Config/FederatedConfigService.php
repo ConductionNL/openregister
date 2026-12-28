@@ -610,7 +610,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			return [];
 		}
 
-		return $this->discovery->cards(topic: $topic, access: ($access ?? GitHubReadAccess::of(credentialId: null)));
+		return $this->discovery->cards(topic: $topic, access: ($access ?? new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of())));
 	}//end discover()
 
 	/**

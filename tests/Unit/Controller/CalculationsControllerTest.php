@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -96,7 +95,6 @@ class CalculationsControllerTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$trials = new CalculationTrialService(
-			new CalculationAnnotationValidator(),
 			new CalculationEvaluator(new PlaceholderResolver($userSession)),
 			$this->payloadBuilder,
 		);

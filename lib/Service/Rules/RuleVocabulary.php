@@ -90,17 +90,6 @@ final class RuleVocabulary {
 	public const VERDICT_ERROR = 'error';
 
 	/**
-	 * Every kind, with the annotation it is read from and what it does.
-	 *
-	 * `order` is the position the save pipeline evaluates the kind in, and the
-	 * sort key of the inventory; the table, and why each kind sits where it
-	 * does, is {@see RuleVocabularyTable::KINDS}.
-	 *
-	 * @var array<string, array{order: int, source: string, actions: array<int, string>, description: string}>
-	 */
-	public const KINDS = RuleVocabularyTable::KINDS;
-
-	/**
 	 * Refuses the write outright, in the administrator's own words.
 	 */
 	public const ACTION_REFUSE_WRITE = 'refuseWrite';
@@ -136,20 +125,6 @@ final class RuleVocabulary {
 	public const ACTION_RUN_FLOW = 'runFlow';
 
 	/**
-	 * Every verdict, with the sentence a surface renders for it.
-	 *
-	 * @var array<string, string>
-	 */
-	public const VERDICTS = RuleVocabularyTable::VERDICTS;
-
-	/**
-	 * Every action, with the sentence a surface renders for it.
-	 *
-	 * @var array<string, string>
-	 */
-	public const ACTIONS = RuleVocabularyTable::ACTIONS;
-
-	/**
 	 * The whole vocabulary, in the shape a consuming surface renders.
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> The three closed sets,
@@ -175,7 +150,7 @@ final class RuleVocabulary {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function orderOf(string $kind): int {
-		return (self::KINDS[$kind]['order'] ?? 99);
+		return (RuleVocabularyTable::kinds()[$kind]['order'] ?? 99);
 	}//end orderOf()
 
 	/**
@@ -188,6 +163,6 @@ final class RuleVocabulary {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function hasVerdict(string $verdict): bool {
-		return array_key_exists($verdict, self::VERDICTS);
+		return array_key_exists($verdict, RuleVocabularyTable::verdicts());
 	}//end hasVerdict()
 }//end class

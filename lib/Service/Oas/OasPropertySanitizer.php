@@ -93,6 +93,21 @@ class OasPropertySanitizer {
 			return $reference;
 		}
 
+		return $this->cleaned(definition: $definition);
+	}//end sanitize()
+
+	/**
+	 * A property definition without its internal and invalid keywords, its nested
+	 * definitions sanitized and its type normalised; a definition that is not a
+	 * reference gets a default type and description.
+	 *
+	 * @param array<string, mixed> $definition The property definition
+	 *
+	 * @return array<string, mixed> The definition
+	 *
+	 * @spec openspec/specs/oas-generation/spec.md
+	 */
+	private function cleaned(array $definition): array {
 		$clean = $this->nested(clean: $this->keywordsOf(definition: $definition));
 		$clean = $this->normaliseType(clean: $this->withoutInvalidKeywords(clean: $clean));
 		if (isset($clean['$ref']) === false) {
@@ -101,7 +116,7 @@ class OasPropertySanitizer {
 		}
 
 		return $clean;
-	}//end sanitize()
+	}//end cleaned()
 
 	/**
 	 * The OpenAPI type of a property definition or shorthand type name.

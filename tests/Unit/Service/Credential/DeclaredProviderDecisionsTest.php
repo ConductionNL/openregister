@@ -159,7 +159,7 @@ class DeclaredProviderDecisionsTest extends TestCase {
 		$approvals = new DeclaredProviderApprovals($this->objects, $logger);
 		$resolver  = new DeclaredProviderResolver(loader: $loader, approvals: $approvals, validator: $this->validator);
 
-		return [new DeclaredProviderDecisions($loader, $resolver, $approvals, $this->objects, $logger), $resolver];
+		return [new DeclaredProviderDecisions($resolver, $approvals, $this->objects, $logger), $resolver];
 	}
 
 	/**

@@ -256,10 +256,7 @@ final class MagicColumnDefaults {
 	private function change(TableStructureSync $sync, array $column): bool {
 		[$columnName, $columnDef] = $column;
 		$wanted = ($columnDef['default'] ?? null);
-		$action = 'DROP DEFAULT';
-		if ($wanted !== null) {
-			$action = 'SET DEFAULT ' . (new MagicColumnAdder(db: $this->db, logger: $this->logger))->defaultLiteral(default: $wanted);
-		}
+		$action = $this->defaultClause(wanted: $wanted);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Changing column default to follow its schema',
@@ -271,4 +268,19 @@ final class MagicColumnDefaults {
 			failure: new MagicDdlFailure(message: '[MagicMapper] Failed to change column default', context: ['columnName' => $columnName])
 		);
 	}//end change()
+
+	/**
+	 * The ALTER COLUMN clause that gives a column the schema's default: SET DEFAULT with the literal, or DROP DEFAULT for null.
+	 *
+	 * @param mixed $wanted The schema's default, or null for none.
+	 *
+	 * @return string The clause.
+	 */
+	private function defaultClause(mixed $wanted): string {
+		if ($wanted === null) {
+			return 'DROP DEFAULT';
+		}
+
+		return 'SET DEFAULT ' . (new MagicColumnAdder(db: $this->db, logger: $this->logger))->defaultLiteral(default: $wanted);
+	}//end defaultClause()
 }//end class

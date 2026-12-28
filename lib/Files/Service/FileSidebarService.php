@@ -197,7 +197,8 @@ class FileSidebarService {
 
 		$results = [];
 		foreach ($this->findSchemas(schemaIds: $schemaIds) as $schema) {
-			array_push($results, ...$this->objectsInSchema(register: $register, schema: $schema, fileId: $fileId));
+			$table = new FileSidebarTable(register: $register, schema: $schema);
+			array_push($results, ...$this->objectsInSchema(table: $table, fileId: $fileId));
 		}
 
 		return $results;
@@ -209,20 +210,19 @@ class FileSidebarService {
 	 * Only a schema with a file property can reference the file: the others are
 	 * not read at all (each table cost a probe and a query over every column).
 	 *
-	 * @param Register $register The register.
-	 * @param Schema   $schema   The schema.
-	 * @param int      $fileId   The file ID to search for.
+	 * @param FileSidebarTable $table  The register/schema magic table.
+	 * @param int              $fileId The file ID to search for.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function objectsInSchema(Register $register, Schema $schema, int $fileId): array {
-		$fileColumns = self::fileColumns(schema: $schema);
-		if ($fileColumns === []) {
+	private function objectsInSchema(FileSidebarTable $table, int $fileId): array {
+		$search = new FileReferenceSearch(tableName: $table->tableName(), fileId: $fileId);
+		$search->columns = self::fileColumns(schema: $table->schema);
+		if ($search->columns === []) {
 			return [];
 		}
 
-		$table = new FileSidebarTable(register: $register, schema: $schema);
-		return $this->objectsInTable(table: $table, fileId: $fileId, fileColumns: $fileColumns);
+		return $this->objectsInTable(table: $table, search: $search);
 	}//end objectsInSchema()
 
 	/**
@@ -308,23 +308,20 @@ class FileSidebarService {
 	/**
 	 * The objects in one magic table that reference the file; none when the table does not exist.
 	 *
-	 * @param FileSidebarTable $table       The register/schema magic table.
-	 * @param int              $fileId      The file ID to search for.
-	 * @param list<string>     $fileColumns The column names of the schema's file properties.
+	 * @param FileSidebarTable    $table  The register/schema magic table.
+	 * @param FileReferenceSearch $search The table name, the file ID and the schema's file columns.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function objectsInTable(FileSidebarTable $table, int $fileId, array $fileColumns): array {
-		$tableName = $table->tableName();
-
+	private function objectsInTable(FileSidebarTable $table, FileReferenceSearch $search): array {
 		// Check if the table exists before querying.
-		if ($this->db->tableExists($tableName) === false) {
+		if ($this->db->tableExists($search->tableName) === false) {
 			return [];
 		}
 
 		return array_map(
 			fn (array $row): array => $this->objectEntry(row: $row, table: $table),
-			$this->searchTableForFileId(tableName: $tableName, fileId: $fileId, fileColumns: $fileColumns)
+			$this->searchTableForFileId(search: $search)
 		);
 	}//end objectsInTable()
 
@@ -351,18 +348,16 @@ class FileSidebarService {
 	 * File IDs are stored as integer values in object columns. Only the
 	 * columns of the schema's file properties are searched.
 	 *
-	 * @param string       $tableName   The magic table name (without prefix).
-	 * @param int          $fileId      The file ID to search for.
-	 * @param list<string> $fileColumns The column names of the schema's file properties.
+	 * @param FileReferenceSearch $search The table name, the file ID and the schema's file columns.
 	 *
 	 * @return array<int, array<string, mixed>> Matching rows.
 	 */
-	private function searchTableForFileId(string $tableName, int $fileId, array $fileColumns): array {
+	private function searchTableForFileId(FileReferenceSearch $search): array {
 		try {
-			return $this->rowsReferencingFile(search: new FileReferenceSearch(tableName: $tableName, fileId: $fileId), fileColumns: $fileColumns);
+			return $this->rowsReferencingFile(search: $search);
 		} catch (\Exception $e) {
 			$this->logger->debug(
-				'[FileSidebarService] Error searching table ' . $tableName . ': ' . $e->getMessage()
+				'[FileSidebarService] Error searching table ' . $search->tableName . ': ' . $e->getMessage()
 			);
 			return [];
 		}//end try
@@ -371,14 +366,13 @@ class FileSidebarService {
 	/**
 	 * The rows whose data columns hold the file id; none when the table has no data columns.
 	 *
-	 * @param FileReferenceSearch $search      The table and file id; receives the data columns.
-	 * @param list<string>        $fileColumns The column names of the schema's file properties.
+	 * @param FileReferenceSearch $search The table, the file id and the schema's file columns; its columns narrow to those the table has.
 	 *
 	 * @return array<int, array<string, mixed>> Matching rows.
 	 */
-	private function rowsReferencingFile(FileReferenceSearch $search, array $fileColumns): array {
+	private function rowsReferencingFile(FileReferenceSearch $search): array {
 		// A file column the table does not have (yet) is left out, so the query cannot fail on it.
-		$search->columns = array_values(array_intersect($this->searchableColumns(tableName: $search->tableName), $fileColumns));
+		$search->columns = array_values(array_intersect($this->searchableColumns(tableName: $search->tableName), $search->columns));
 		if (empty($search->columns) === true) {
 			return [];
 		}

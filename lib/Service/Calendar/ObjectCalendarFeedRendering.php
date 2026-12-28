@@ -45,6 +45,13 @@ final class ObjectCalendarFeedRendering {
 	private ?ObjectDateEventBuilder $eventBuilder = null;
 
 	/**
+	 * Folds and assembles the body. Stateless, so this class builds it itself.
+	 *
+	 * @var IcalendarWriter
+	 */
+	public readonly IcalendarWriter $writer;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * The event builder comes from the container on first use, not here: the
@@ -55,15 +62,14 @@ final class ObjectCalendarFeedRendering {
 	 *
 	 * @param IDateTimeZone      $dateTimeZone The tenant time zone.
 	 * @param ContainerInterface $container    Resolves the builder of one VEVENT per declared date.
-	 * @param IcalendarWriter    $writer       Folds and assembles the body.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
 	public function __construct(
 		public readonly IDateTimeZone $dateTimeZone,
 		private readonly ContainerInterface $container,
-		public readonly IcalendarWriter $writer,
 	) {
+		$this->writer = new IcalendarWriter();
 	}//end __construct()
 
 	/**

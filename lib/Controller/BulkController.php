@@ -34,15 +34,14 @@ use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
 use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
 use OCA\OpenRegister\Controller\Support\BulkSaveReport;
 use OCA\OpenRegister\Controller\Support\BulkStore;
+use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
+use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
-use OCA\OpenRegister\Exception\ArchivalImmutableException;
-use OCA\OpenRegister\Exception\LockedException;
-use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -723,7 +722,7 @@ class BulkController extends Controller {
 	 *             to delete the schema AND its objects. Retained only for API back-compat;
 	 *             the misleading name is documented rather than changed.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[Sheddable]
 	public function deleteSchema(string $register, string $schema): JSONResponse {
@@ -733,95 +732,14 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->deleteSchemaById(register: $register, schema: $schema);
+			return $this->tableDeletion()->deleteSchema(
+				table: ['register' => $register, 'schema' => $schema],
+				hardDelete: $this->hardDeleteRequested()
+			);
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Schema objects deletion failed: ');
 		}
 	}//end deleteSchema()
-
-	/**
-	 * Delete a schema's objects named by numeric register and schema ids.
-	 *
-	 * @param string $register The register id.
-	 * @param string $schema   The schema id.
-	 *
-	 * @return JSONResponse 400 on a non-numeric id, 404 on an unknown schema, otherwise the outcome.
-	 */
-	private function deleteSchemaById(string $register, string $schema): JSONResponse {
-		$refused = $this->schemaIdRefusal(schema: $schema);
-		if ($refused !== null) {
-			return $refused;
-		}
-
-		$hardDelete = $this->hardDeleteRequested();
-
-		// Set register and schema context.
-		$this->objectService->setRegister($register);
-		$this->objectService->setSchema($schema);
-
-		// Perform schema deletion operation.
-		$result = $this->deleteObjectsOfTable(
-			table: new RegisterSchemaRef(register: (int)$register, schema: (int)$schema),
-			hardDelete: $hardDelete
-		);
-
-		return BulkRefusals::schemaDeleteResponse(result: $result, hardDelete: $hardDelete);
-	}//end deleteSchemaById()
-
-	/**
-	 * Refuse a schema id that is not numeric or names no schema.
-	 *
-	 * @param string $schema The schema id.
-	 *
-	 * @return JSONResponse|null 400 on a non-numeric id, 404 on an unknown schema, or null.
-	 */
-	private function schemaIdRefusal(string $schema): ?JSONResponse {
-		if (is_numeric($schema) === false) {
-			return BulkRefusals::invalidId(what: 'schema');
-		}
-
-		return $this->schemaNotFound(schemaId: (int)$schema);
-	}//end schemaIdRefusal()
-
-	/**
-	 * Answer 404 when the schema does not load.
-	 *
-	 * @param mixed $schemaId The schema id.
-	 *
-	 * @return JSONResponse|null The 404 answer, or null when the schema exists.
-	 */
-	private function schemaNotFound(mixed $schemaId): ?JSONResponse {
-		try {
-			$this->schemaMapper->find($schemaId);
-		} catch (\Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => 'Schema not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return null;
-	}//end schemaNotFound()
-
-	/**
-	 * The 404 for a register id that names no register, or null when it does.
-	 *
-	 * @param int $registerId The register id.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function registerNotFound(int $registerId): ?JSONResponse {
-		try {
-			$this->registerMapper->find($registerId);
-		} catch (\Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => 'Register not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return null;
-	}//end registerNotFound()
 
 	/**
 	 * Whether the request asks for a hard delete.
@@ -839,6 +757,18 @@ class BulkController extends Controller {
 	}//end hardDeleteRequested()
 
 	/**
+	 * The whole-table deletions, on this controller's object service and mappers.
+	 *
+	 * @return BulkTableDeletion
+	 */
+	private function tableDeletion(): BulkTableDeletion {
+		return new BulkTableDeletion(
+			objects: $this->objectService,
+			ids: new BulkTableIds(schemas: $this->schemaMapper, registers: $this->registerMapper)
+		);
+	}//end tableDeletion()
+
+	/**
 	 * Map a failed table delete to its answer.
 	 *
 	 * A frozen row is a 409, a locked row a 423 and a schema holding legally
@@ -850,16 +780,9 @@ class BulkController extends Controller {
 	 * @return JSONResponse The answer.
 	 */
 	private function tableDeleteFailure(Exception $exception, string $prefix): JSONResponse {
-		if ($exception instanceof ObjectStateWriteException) {
-			return new JSONResponse(data: $exception->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
-		}
-
-		if ($exception instanceof LockedException) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: LockedException::HTTP_STATUS);
-		}
-
-		if ($exception instanceof ArchivalImmutableException) {
-			return new JSONResponse(data: $exception->toResponseBody(), statusCode: Http::STATUS_FORBIDDEN);
+		$refused = $this->tableDeletion()->refusedByState(exception: $exception);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		return $this->handleApiException(e: $exception, context: rtrim(string: $prefix, characters: ': '));
@@ -895,69 +818,11 @@ class BulkController extends Controller {
 				return $resolved;
 			}
 
-			return $this->deleteResolvedSchemaObjects(resolved: $resolved);
+			return $this->tableDeletion()->deleteSchemaObjects(resolved: $resolved, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Objects deletion failed: ');
 		}
 	}//end deleteSchemaObjects()
-
-	/**
-	 * Delete every object of the resolved register and schema.
-	 *
-	 * @param array $resolved The resolved register and schema ids.
-	 *
-	 * @return JSONResponse 404 on an unknown schema, otherwise the outcome.
-	 */
-	private function deleteResolvedSchemaObjects(array $resolved): JSONResponse {
-		$missing = $this->schemaNotFound(schemaId: $resolved['schema']);
-		if ($missing !== null) {
-			return $missing;
-		}
-
-		$hardDelete = $this->hardDeleteRequested();
-		$result     = $this->deleteResolvedTable(resolved: $resolved, hardDelete: $hardDelete);
-
-		return BulkRefusals::schemaObjectsDeleteResponse(
-			result: array_merge($result, ['register_id' => $resolved['register']]),
-			hardDelete: $hardDelete
-		);
-	}//end deleteResolvedSchemaObjects()
-
-	/**
-	 * Delete every object of the resolved register and schema table.
-	 *
-	 * @param array $resolved   The resolved register and schema ids.
-	 * @param bool  $hardDelete Whether to delete permanently rather than soft-delete.
-	 *
-	 * @return array The service's delete outcome.
-	 */
-	private function deleteResolvedTable(array $resolved, bool $hardDelete): array {
-		// Set register and schema context using resolved IDs.
-		$this->objectService->setRegister((string)$resolved['register']);
-		$this->objectService->setSchema((string)$resolved['schema']);
-
-		// Perform optimized deletion operation for this register/schema combination.
-		return $this->deleteObjectsOfTable(
-			table: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
-			hardDelete: $hardDelete
-		);
-	}//end deleteResolvedTable()
-
-	/**
-	 * Empty one table through the object service: remove the rows, or mark them deleted.
-	 *
-	 * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted.
-	 * @param bool              $hardDelete Remove the rows instead of marking them deleted.
-	 *
-	 * @return array The service's delete outcome.
-	 */
-	private function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete): array {
-		if ($hardDelete === true) {
-			return $this->objectService->hardDeleteObjectsOfTable(table: $table);
-		}
-
-		return $this->objectService->deleteObjectsOfTable(table: $table);
-	}//end deleteObjectsOfTable()
 
 	/**
 	 * Delete all objects belonging to a specific register
@@ -978,41 +843,11 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->deleteRegisterById(register: $register);
+			return $this->tableDeletion()->deleteRegister(register: $register, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Register objects deletion failed: ');
 		}
 	}//end deleteRegister()
-
-	/**
-	 * Delete every object of a register named by numeric id.
-	 *
-	 * @param string $register The register id.
-	 *
-	 * @return JSONResponse 400 on a non-numeric id, 404 on an unknown register, otherwise the outcome.
-	 */
-	private function deleteRegisterById(string $register): JSONResponse {
-		if (is_numeric($register) === false) {
-			return BulkRefusals::invalidId(what: 'register');
-		}
-
-		$missing = $this->registerNotFound(registerId: (int)$register);
-		if ($missing !== null) {
-			return $missing;
-		}
-
-		// Same normalisation as deleteSchemaObjects(): a form or query request
-		// delivers the string "true".
-		$hardDelete = $this->hardDeleteRequested();
-
-		// Set register context.
-		$this->objectService->setRegister($register);
-
-		// Perform register deletion operation.
-		$result = $this->objectService->deleteObjectsByRegister(registerId: (int)$register, hardDelete: $hardDelete);
-
-		return BulkRefusals::registerDeleteResponse(result: $result, hardDelete: $hardDelete);
-	}//end deleteRegisterById()
 
 	/**
 	 * Run validation for all objects belonging to a specific schema.
