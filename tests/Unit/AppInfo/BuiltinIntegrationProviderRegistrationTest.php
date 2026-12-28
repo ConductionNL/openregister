@@ -277,8 +277,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IDBConnection',
 			'OCA\OpenRegister\Service\LinkServiceRuntime',
 		],
-		'OCA\OpenRegister\Service\Schema\SchemaDiffService' => [
-		],
 		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
