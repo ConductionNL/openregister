@@ -145,9 +145,13 @@ class RevertController extends Controller {
 	 * @throws \Exception Every refusal of the handler, mapped by refusal()
 	 */
 	private function revertTo(ObjectLinkRoute $route, array $data): JSONResponse {
-		$until = self::revertPoint(data: $data);
+		$until = $this->revertPoint(data: $data);
 		if ($until === null) {
 			return new JSONResponse(data: ['error' => 'Must specify either datetime, auditTrailId, or version'], statusCode: 400);
+		}
+
+		if ($until === false) {
+			return new JSONResponse(data: ['error' => 'The datetime could not be read.'], statusCode: 400);
 		}
 
 		$revertedObject = $this->services->revertService->revert(
@@ -167,16 +171,22 @@ class RevertController extends Controller {
 	 *
 	 * @param array<string, mixed> $data The request parameters
 	 *
-	 * @return DateTime|mixed|null The revert point, or null when none is named
+	 * A named datetime is read by the DateTimeNormalizer; one it cannot read
+	 * answers false, so the request is refused with 400 rather than reverted.
 	 *
-	 * @throws \Exception When the datetime cannot be read
+	 * @return DateTime|false|mixed|null The revert point, false for an unreadable datetime, or null when none is named
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
-	private static function revertPoint(array $data): mixed {
+	private function revertPoint(array $data): mixed {
 		$datetime = ($data['datetime'] ?? null);
 		if ($datetime !== null && (is_string($datetime) === false || trim($datetime) !== '')) {
-			return new DateTime($datetime);
+			$moment = $this->services->dates->normalize(value: $datetime);
+			if ($moment === null) {
+				return false;
+			}
+
+			return DateTime::createFromImmutable($moment);
 		}
 
 		if (($data['auditTrailId'] ?? null) !== null) {

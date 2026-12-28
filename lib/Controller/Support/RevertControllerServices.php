@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\RevertHandlerInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * The collaborators of RevertController, wired by DI autowiring.
@@ -36,6 +39,7 @@ final class RevertControllerServices {
 	 * @param RevertHandlerInterface     $revertService The revert service
 	 * @param ?ObjectOperationsInterface $objectService Renders the reverted object as every object read does
 	 * @param ?LoggerInterface           $logger        Holds the text of a failed revert, under the request id the answer names
+	 * @param DateTimeNormalizerInterface $dates        Reads the datetime a revert names
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
@@ -43,6 +47,7 @@ final class RevertControllerServices {
 		public readonly RevertHandlerInterface $revertService,
 		public readonly ?ObjectOperationsInterface $objectService = null,
 		public readonly ?LoggerInterface $logger = null,
+		public readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 }//end class

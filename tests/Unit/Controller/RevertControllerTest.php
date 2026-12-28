@@ -109,6 +109,25 @@ class RevertControllerTest extends TestCase {
 	}
 
 	/**
+	 * A datetime the DateTimeNormalizer cannot read is refused with 400 and reverts nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function testUnreadableDatetimeIsRefusedWith400(): void {
+		$this->request->method('getParams')->willReturn(['datetime' => 'not a moment at all']);
+		$this->revertService->expects($this->never())->method('revert');
+
+		$result = $this->controller->revert('reg', 'schema', 'uuid-123');
+
+		$this->assertSame(
+			expected: [400, ['error' => 'The datetime could not be read.']],
+			actual: [$result->getStatus(), $result->getData()]
+		);
+	}
+
+	/**
 	 * A blank datetime gives way to the version the request also names.
 	 *
 	 * @return void
