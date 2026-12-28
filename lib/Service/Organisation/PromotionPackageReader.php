@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
@@ -50,21 +51,35 @@ use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 class PromotionPackageReader implements PromotionPackageReaderInterface {
 
 	/**
+	 * The registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * The schemas.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PromotionLandingInterface         $landing      The configuration export.
-	 * @param RegisterMapperInterface           $registers    The registers.
-	 * @param SchemaMapperInterface             $schemas      The schemas.
+	 * @param RegisterSchemaCatalogInterface    $catalog      The register and schema mappers.
 	 * @param ConnectedSourcesInterface         $sources      The sources.
 	 * @param IntegrationPromotionRowsInterface $integrations The mappings, webhooks and endpoints.
 	 */
 	public function __construct(
 		private readonly PromotionLandingInterface $landing,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly ConnectedSourcesInterface $sources,
 		private readonly IntegrationPromotionRowsInterface $integrations,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas = $catalog->schemas();
 
 	}//end __construct()
 

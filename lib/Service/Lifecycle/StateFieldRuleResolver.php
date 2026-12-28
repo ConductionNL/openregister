@@ -178,13 +178,10 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 */
 	#[\Override]
 	public function resolve(Schema $schema, array $data, ?string $state = null): StateFieldRules {
-		$annotation = $this->annotationOf(schema: $schema);
+		$annotation = $this->scopedAnnotationOf(schema: $schema);
 		if ($annotation === null) {
 			return new StateFieldRules();
 		}
-
-		// The schema's named conditions, so a `when` naming one resolves.
-		$annotation = NamedConditionScope::withLibrary(annotation: $annotation, configuration: $schema->getConfiguration());
 
 		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
 		if ($state === null) {
@@ -202,9 +199,24 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		}
 
 		$key = implode('|', [(string)$schema->getId(), $state, $this->groupsKey()]);
-		$this->memo[$key] ??= $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
-		return $this->memo[$key];
+		return $this->memo[$key] ??= $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
 	}//end resolve()
+
+	/**
+	 * The schema's lifecycle annotation with the schema's named conditions in scope, so a `when` naming one resolves.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed>|null The annotation, or null when the schema declares none.
+	 */
+	private function scopedAnnotationOf(Schema $schema): ?array {
+		$annotation = $this->annotationOf(schema: $schema);
+		if ($annotation === null) {
+			return null;
+		}
+
+		return NamedConditionScope::withLibrary(annotation: $annotation, configuration: $schema->getConfiguration());
+	}//end scopedAnnotationOf()
 
 	/**
 	 * Whether a state's rules read the object's data at all.
@@ -351,27 +363,31 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		// condition `RuleInventoryService` publishes for a `stateFieldRule`, so
 		// honouring it here is what keeps the operator's inventory honest: a
 		// rule listed as conditional must actually be conditional.
-		if ($this->blockConditionHolds(block: $block, evaluation: $evaluation) === false) {
-			return new StateFieldRules(state: $state);
-		}
-
+		// A block whose `fields` is not a list yields no rules either.
 		$fields = ($block['fields'] ?? []);
-		if (is_array($fields) === false) {
+		if ($this->blockConditionHolds(block: $block, evaluation: $evaluation) === false || is_array($fields) === false) {
 			return new StateFieldRules(state: $state);
 		}
 
 		[$resolved, $messages] = $this->collectFields(fields: $fields, evaluation: $evaluation);
 
-		return new StateFieldRules(
-			state: $state,
-			fields: new StateFieldLists(
-				hidden: array_values($resolved['hidden']),
-				readOnly: array_values($resolved['readOnly']),
-				required: array_values($resolved['required'])
-			),
-			messages: $messages
-		);
+		return new StateFieldRules(state: $state, fields: self::listsOf(resolved: $resolved), messages: $messages);
 	}//end rulesFromBlock()
+
+	/**
+	 * The field lists of the resolved names, each in the order its fields were first listed.
+	 *
+	 * @param array{hidden: array<string, string>, readOnly: array<string, string>, required: array<string, string>} $resolved The names per kind.
+	 *
+	 * @return StateFieldLists
+	 */
+	private static function listsOf(array $resolved): StateFieldLists {
+		return new StateFieldLists(
+			hidden: array_values($resolved['hidden']),
+			readOnly: array_values($resolved['readOnly']),
+			required: array_values($resolved['required'])
+		);
+	}//end listsOf()
 
 	/**
 	 * Whether the block's own `condition` holds (a block without one always holds).
@@ -425,16 +441,34 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 				continue;
 			}
 
-			foreach ($entries as $entry) {
-				$names = $this->applicableFields(entry: $entry, evaluation: $evaluation);
-				// `+=` keeps the first message a field was given, and a field already listed.
-				$resolved[$kind] += array_combine($names, $names);
-				$messages        += self::messagesFor(entry: $entry, names: $names);
-			}
+			[$resolved[$kind], $kindMessages] = $this->collectKind(entries: $entries, evaluation: $evaluation);
+			// `+=` keeps the first message a field was given.
+			$messages += $kindMessages;
 		}
 
 		return [$resolved, $messages];
 	}//end collectFields()
+
+	/**
+	 * The field names one kind's entries apply to, with their messages.
+	 *
+	 * @param array<int|string, mixed> $entries    The kind's entries.
+	 * @param ConditionEvaluation      $evaluation The condition document and named conditions.
+	 *
+	 * @return array{0: array<string, string>, 1: array<string, string>} The names (name => name) and messages by field.
+	 */
+	private function collectKind(array $entries, ConditionEvaluation $evaluation): array {
+		$names    = [];
+		$messages = [];
+		foreach ($entries as $entry) {
+			$applicable = $this->applicableFields(entry: $entry, evaluation: $evaluation);
+			// `+=` keeps the first message a field was given, and a field already listed.
+			$names    += array_combine($applicable, $applicable);
+			$messages += self::messagesFor(entry: $entry, names: $applicable);
+		}
+
+		return [$names, $messages];
+	}//end collectKind()
 
 	/**
 	 * The message an entry gives each of the fields it applies to.

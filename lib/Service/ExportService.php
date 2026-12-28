@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
@@ -55,6 +54,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
+use OCA\OpenRegister\Support\NameList;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
@@ -92,30 +93,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 	/**
 	 * The `@self.<field>` metadata columns an admin's export carries, in column order.
+	 *
+	 * The names are in export-admin-metadata-fields.json, beside this class, read through NameList.
 	 */
-	private const ADMIN_METADATA_FIELDS = [
-		'created',
-		'updated',
-		'deleted',
-		'locked',
-		'owner',
-		'organisation',
-		'application',
-		'folder',
-		'size',
-		'version',
-		'schemaVersion',
-		'uri',
-		'register',
-		'schema',
-		'name',
-		'description',
-		'validation',
-		'geo',
-		'retention',
-		'authorization',
-		'groups',
-	];
+	private const ADMIN_METADATA_FIELDS_FILE = __DIR__ . '/export-admin-metadata-fields.json';
 
 	/**
 	 * Maximum number of objects a single PDF export may render.
@@ -222,11 +203,18 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly ?DocumentStyleReader $documentStyle;
 
 	/**
+	 * Redacts personal data from a public document's rows.
+	 *
+	 * @var AnonymousRedactionInterface|null
+	 */
+	private readonly ?AnonymousRedactionInterface $redaction;
+
+	/**
 	 * Constructor for the ExportService.
 	 *
 	 * @param ExportServiceReaders     $readers The register mapper, object service and name cache.
 	 * @param ExportServiceAccess      $access  The admin-group lookup and the property RBAC handler.
-	 * @param ExportServiceOutput|null $output  The optional office converter, reveal audit and house style.
+	 * @param ExportServiceOutput|null $output  The optional office converter, reveal audit, house style and redaction.
 	 */
 	public function __construct(
 		ExportServiceReaders $readers,
@@ -243,6 +231,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
+		$this->redaction           = $output->redaction;
 	}//end __construct()
 
 	/**
@@ -505,7 +494,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $rows;
 		}
 
-		return self::anonymousRows(rows: $rows);
+		return $this->anonymousRows(rows: $rows);
 	}//end documentRows()
 
 	/**
@@ -515,17 +504,42 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return array<int, array<string, mixed>> The redacted rows.
 	 */
-	private static function anonymousRows(array $rows): array {
-		$envelope = new AnonymousEnvelope();
-
+	private function anonymousRows(array $rows): array {
 		return array_map(
-			static function (array $row) use ($envelope): array {
+			function (array $row): array {
 				unset($row['@self']);
-				return (array)$envelope->redact(data: $row);
+				if ($this->redaction === null) {
+					return (array)self::withoutSelf(data: $row);
+				}
+
+				return (array)$this->redaction->redact(data: $row);
 			},
 			$rows
 		);
 	}//end anonymousRows()
+
+	/**
+	 * Without a redaction port a public document fails closed: every nested `@self`
+	 * is withheld, which is more than the redaction withholds, never less.
+	 *
+	 * @param mixed $data A row or a value inside one.
+	 *
+	 * @return mixed The data without any `@self`.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function withoutSelf(mixed $data): mixed {
+		if ($data instanceof \JsonSerializable === true) {
+			$data = $data->jsonSerialize();
+		}
+
+		if (is_array($data) === false) {
+			return $data;
+		}
+
+		unset($data['@self']);
+		return array_map([self::class, 'withoutSelf'], $data);
+	}//end withoutSelf()
 
 	/**
 	 * Export data to PDF format
@@ -640,12 +654,14 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->assertPdfAvailable();
 
 		$this->maskedColumns = array_fill_keys(($this->reveal?->explicitProperties(schema: $schema) ?? []), true);
-		$table = (new RecordPdfRows())->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
-			properties: $schema->getProperties(),
+		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
+		);
+		$table = $rows->table(
+			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
+			uuid: $object->getUuid(),
+			properties: $schema->getProperties()
 		);
 
 		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
@@ -1693,7 +1709,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private static function adminMetadataColumns(): array {
 		$columns = [];
-		foreach (self::ADMIN_METADATA_FIELDS as $field) {
+		foreach (NameList::read(file: self::ADMIN_METADATA_FIELDS_FILE) as $field) {
 			$columns[] = '@self.'.$field;
 		}
 
@@ -1712,7 +1728,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$col     = 'A';
 		foreach ($names as $name) {
 			$headers[$col] = $name;
-			$col++;
+			$col = str_increment($col);
 		}
 
 		return $headers;

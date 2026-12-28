@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 /**
  * Registry of all ObjectSourceProviderInterface implementations on this NC instance.
  */
-class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
+class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSourceRegistryInterface {
 
 	/**
 	 * Registered providers, keyed by id.

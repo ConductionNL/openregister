@@ -259,7 +259,7 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 	 */
 	public function testOnlyTheOrganisationRowIsWritable(): void {
 		$writable = [];
-		foreach (NcEntitySemanticMap::ENTITIES as $key => $row) {
+		foreach (NcEntitySemanticMap::entities() as $key => $row) {
 			if (($row['writable'] ?? false) === true) {
 				$writable[] = $row['schema'];
 			}
@@ -297,4 +297,20 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 
 		$this->assertContains('Directory schema "nc-organisation" (id 10) ready', $infos);
 	}//end testASaveThatReturnsNoSchemaKeepsTheCorrectedSchema()
+
+	/**
+	 * The property sets equal the constant they replaced, and each slug's set has a string id.
+	 *
+	 * @return void
+	 */
+	public function testThePropertySetsEqualTheConstantTheyReplaced(): void {
+		$properties = SeedDirectoryVirtualSchemas::schemaProperties();
+		$hash       = hash('sha256', json_encode($properties, JSON_THROW_ON_ERROR));
+
+		$this->assertSame(expected: '41adf2ae7cce53a7823604d62bfef9fc324c2197fc42ee5dcb6f3f13947c9e0d', actual: $hash);
+		$this->assertSame(expected: ['nc-user', 'nc-group', 'nc-organisation'], actual: array_keys($properties));
+		foreach ($properties as $slug => $set) {
+			$this->assertSame(expected: 'string', actual: $set['id']['type'], message: $slug);
+		}
+	}//end testThePropertySetsEqualTheConstantTheyReplaced()
 }//end class

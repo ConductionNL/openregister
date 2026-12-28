@@ -42,14 +42,13 @@ final class IntegrationRegistrar {
 	/**
 	 * Contract => the service that implements it.
 	 *
-	 * Callers that only read the registry type against its read-side contracts;
-	 * registration (addProvider, withProviders, setLeafLoader) stays on
-	 * IntegrationRegistry. The lookup and dispatch controllers type against the
-	 * provider contracts.
+	 * @return array<class-string, class-string>
 	 *
-	 * @var array<class-string, class-string>
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = IntegrationWiring::BINDINGS;
+	public static function bindings(): array {
+		return IntegrationWiring::bindings();
+	}//end bindings()
 
 	/**
 	 * The listener contracts the ordered listener list registers, bound to their Integrations listener.

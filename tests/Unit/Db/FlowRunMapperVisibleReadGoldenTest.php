@@ -38,10 +38,12 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 
 /**
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
  * @uses \OCA\OpenRegister\Db\FlowRun
+ * @uses \OCA\OpenRegister\Db\FlowActivityWindow
  * @uses \OCA\OpenRegister\Db\FlowRunQueueExpiry
  * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
  * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
@@ -181,7 +183,7 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 		$scope = new FlowRunSubjectScope(organisation: ($args['organisation'] ?? null), subject: ($args['subject'] ?? null));
 		return match ($method) {
 			'findByUuidVisibleTo' => ['uuid' => $args['uuid'], 'viewer' => $viewer],
-			'countSinceByFlow' => ['flowIds' => $args['flowIds'], 'since' => $args['since'], 'viewer' => $viewer],
+			'countSinceByFlow' => ['window' => new FlowActivityWindow(flowIds: $args['flowIds'], since: $args['since']), 'viewer' => $viewer],
 			'latestRunsByFlow' => ['flowIds' => $args['flowIds'], 'viewer' => $viewer],
 			'findActive', 'findCompletedForSubject' => ['scope' => $scope, 'limit' => ($args['limit'] ?? 25)],
 			'expire' => ['expiry' => new FlowRunQueueExpiry(before: $args['before'], reason: $args['reason'], limit: ($args['limit'] ?? 500))],
