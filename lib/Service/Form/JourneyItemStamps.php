@@ -45,8 +45,8 @@ final class JourneyItemStamps {
 	/**
 	 * The uuid an object of this run is stamped with, or null without a run reference.
 	 *
-	 * @param JourneyStepCommit           $step The step, its submitter and run reference.
-	 * @param array{string, int|null}     $item The write's name, and the item's index (null for a write that does not repeat).
+	 * @param JourneyStepCommit       $step The step, its submitter and run reference.
+	 * @param array{string, int|null} $item The write's name, and the item's index (null for a write that does not repeat).
 	 *
 	 * @return string|null The uuid.
 	 */
