@@ -123,11 +123,9 @@ class ReportTemplateGenerator {
 		}
 
 		// Checked before anything is read, like the sections.
-		$logReads = ($this->readLog?->wanted(template: $template) === true);
+		$this->readLog?->wanted(template: $template);
 		$resolved = $this->resolvedSections(template: $template, period: $period);
-		if ($logReads === true) {
-			$this->readLog?->record(template: $template, counted: $this->countedSources(template: $template, period: $period));
-		}
+		$this->readLog?->record(template: $template, counted: $this->countedSources(template: $template, period: $period));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),

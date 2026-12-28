@@ -70,7 +70,7 @@ final class ReportReadLog {
 	}//end wanted()
 
 	/**
-	 * Log a read of every object the render counted, once per object.
+	 * Log a read of every object the render counted, once per object, when the template asks for it.
 	 *
 	 * @param array<string, mixed>                                       $template The template.
 	 * @param array<int, array{0: ReportSectionSource, 1: ReportPeriod}> $counted  Each section source with the period it counted.
@@ -82,6 +82,22 @@ final class ReportReadLog {
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function record(array $template, array $counted): int {
+		if ($this->wanted(template: $template) === false) {
+			return 0;
+		}
+
+		return $this->logged(template: $template, counted: $counted);
+	}//end record()
+
+	/**
+	 * Defer a read entry for every object the counted sections read, once per object.
+	 *
+	 * @param array<string, mixed>                                $template The template.
+	 * @param list<array{0: ReportSectionSource, 1: ReportPeriod}> $counted  Each section source with the period it counted.
+	 *
+	 * @return int The number of objects logged.
+	 */
+	private function logged(array $template, array $counted): int {
 		$name = self::templateName(template: $template);
 		$seen = [];
 		foreach ($counted as $count) {
@@ -95,7 +111,7 @@ final class ReportReadLog {
 		}
 
 		return count($seen);
-	}//end record()
+	}//end logged()
 
 	/**
 	 * The objects one counted section read over its period, with the caller's rights.
