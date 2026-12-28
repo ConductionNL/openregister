@@ -196,7 +196,7 @@ final class ExternalSourceConfigTest extends TestCase {
 	}//end testOverridesShapeTheMockMeta()
 
 	/**
-	 * An explicit null correlation id counts as none, so one is generated; a non-array override is ignored.
+	 * An explicit null correlation id counts as none, so one is generated; non-array headers or a non-array override are ignored.
 	 *
 	 * @return void
 	 */
@@ -204,6 +204,9 @@ final class ExternalSourceConfigTest extends TestCase {
 		$meta = $this->config->mockMeta(['mockMeta' => ['correlationId' => null]]);
 		$this->assertMatchesRegularExpression('/^MOCK-CID-[0-9a-f]{12}$/', (string) $meta['correlationId']);
 		$this->assertSame(['X-Correlation-ID' => $meta['correlationId']], $meta['headers']);
+
+		$badHeaders = $this->config->mockMeta(['mockMeta' => ['correlationId' => null, 'headers' => 'not a list']]);
+		$this->assertSame(['X-Correlation-ID' => $badHeaders['correlationId']], $badHeaders['headers']);
 
 		$ignored = $this->config->mockMeta(['mockMeta' => 'not an array']);
 		$this->assertSame(200, $ignored['status']);
