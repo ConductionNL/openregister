@@ -183,7 +183,7 @@ final class SyncConflictResolver {
 	 *
 	 * @return string One of the strategy constants.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
 	public function strategyFor(Source $source, string $reason, string $externalId, array $mapped): string {
 		if ($reason === self::REASON_LOCAL_DELETED) {

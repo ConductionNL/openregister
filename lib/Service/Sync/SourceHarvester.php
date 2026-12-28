@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * Looks the source up, checks it can run, holds its lock, runs the pipeline and records the
  * last sync status and date on the source.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceHarvester implements SourceHarvesterInterface {
 
@@ -64,7 +64,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function lockKey(string $sourceUuid): string {
 		return 'openregister/harvest/'.$sourceUuid;
@@ -80,7 +80,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @throws SourceHarvestRefused When the source cannot run now.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function harvest(string $sourceId, string $executionId): array {
