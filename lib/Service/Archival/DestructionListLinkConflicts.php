@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ class DestructionListLinkConflicts {
 	 *
 	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function forEntries(array $entries): array {
 		if ($entries === []) {
@@ -117,7 +117,7 @@ class DestructionListLinkConflicts {
 	 *
 	 * @return array<int, ReferencingSchema>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function referencingSchemas(array $entries): array {
 		$all     = $this->schemas->findAll(_rbac: false, _multitenancy: false);
