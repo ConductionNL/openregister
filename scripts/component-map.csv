@@ -4808,7 +4808,6 @@ Service/MappingServiceInterface.php,,Service,,,,,Integrations
 Service/MappingTwigSandbox.php,,Service,,,,,Integrations
 Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
-Service/MdiIconSvgInterface.php,,Service,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
 Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
@@ -6381,6 +6380,7 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
 Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
 Service/Object/DraftAddress.php,,Service,,,,,Kernel

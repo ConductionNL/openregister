@@ -311,7 +311,6 @@
   "lib/Controller/FlowTimerDiagnosticController.php -> lib/Controller/Support/AdministratorOnlyGate.php",
   "lib/Controller/GdprEntitiesController.php -> lib/Db/GdprEntity.php",
   "lib/Controller/GdprEntitiesController.php -> lib/Db/GdprEntityMapperInterface.php",
-  "lib/Controller/IconController.php -> lib/Service/MdiIconSvgInterface.php",
   "lib/Controller/MapLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/MessageDispatchController.php -> lib/Notifications/Controller/Support/ReadableObject.php",
   "lib/Controller/MigrationPacksController.php -> lib/Controller/Support/ControllerSession.php",

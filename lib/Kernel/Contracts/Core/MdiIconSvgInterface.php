@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service
+ * @category Contracts
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,11 +20,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * Renders a curated MDI icon reference to an SVG document, for callers
- * outside the Service component (the icon endpoint).
+ * outside the Core area (the icon endpoint in Configuration).
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
