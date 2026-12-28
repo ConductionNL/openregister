@@ -213,8 +213,13 @@ final class ReportRollUp {
 		$seen = [$key => true];
 		$at   = $parents[$key] ?? '';
 		while ($at !== '' && isset($parents[$at]) === true) {
-			if (isset($seen[$at]) === true) {
+			if ($at === $key) {
 				return true;
+			}
+
+			if (isset($seen[$at]) === true) {
+				// A cycle further up: this node only hangs below it and keeps its parent.
+				return false;
 			}
 
 			$seen[$at] = true;
