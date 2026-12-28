@@ -93,24 +93,47 @@ class FlowEmailAnnouncer {
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
 	 */
 	private function event(FlowSend $send, FlowSendItem $item): FlowEmailSentEvent {
-		$self = (array)($item->json['@self'] ?? []);
-		$context = $send->context;
-
 		return new FlowEmailSentEvent(
-			item: new FlowEmailItem(
-				register: FlowScalarText::orNull(value: ($self['register'] ?? null)),
-				schema: FlowScalarText::orNull(value: ($self['schema'] ?? null)),
-				objectUuid: FlowScalarText::orNull(value: ($self['id'] ?? ($item->json['uuid'] ?? null)))
-			),
+			item: $this->emailItem(item: $item),
 			message: new FlowEmailMessage(recipient: $item->recipient, channelKind: $item->kind, subject: $item->title, body: $item->body),
-			origin: new FlowEmailOrigin(
-				flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),
-				runId: FlowScalarText::orNull(value: ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
-				stepName: $this->stepName(fallback: $send->stepName),
-				actingUser: $send->actor
-			)
+			origin: $this->origin(send: $send)
 		);
 	}//end event()
+
+	/**
+	 * The object an email was sent about, from the item's `@self`.
+	 *
+	 * @param FlowSendItem $item The item.
+	 *
+	 * @return FlowEmailItem The register, schema and object uuid.
+	 */
+	private function emailItem(FlowSendItem $item): FlowEmailItem {
+		$self = (array)($item->json['@self'] ?? []);
+
+		return new FlowEmailItem(
+			register: FlowScalarText::orNull(value: ($self['register'] ?? null)),
+			schema: FlowScalarText::orNull(value: ($self['schema'] ?? null)),
+			objectUuid: FlowScalarText::orNull(value: ($self['id'] ?? ($item->json['uuid'] ?? null)))
+		);
+	}//end emailItem()
+
+	/**
+	 * Where an email came from: the flow, the run, the step and the acting user.
+	 *
+	 * @param FlowSend $send The send.
+	 *
+	 * @return FlowEmailOrigin The origin.
+	 */
+	private function origin(FlowSend $send): FlowEmailOrigin {
+		$context = $send->context;
+
+		return new FlowEmailOrigin(
+			flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),
+			runId: FlowScalarText::orNull(value: ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
+			stepName: $this->stepName(fallback: $send->stepName),
+			actingUser: $send->actor
+		);
+	}//end origin()
 
 	/**
 	 * The running node's name from the run context, or the fallback.

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\AppRegisterImportRunnerInterface;
 use OCA\OpenRegister\Service\BookmarkLinkService;
 use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
 use OCA\OpenRegister\Service\CollectiveLinkService;

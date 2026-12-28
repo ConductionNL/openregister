@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -97,8 +98,9 @@ class RetentionInheritedAppraisalTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): array {
+		$this->objectMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
+				$identifier = $find->identifier;
 				$this->reads[] = (string) $identifier;
 				$this->assertFalse($_rbac, 'ancestors are read as the system');
 				$this->assertFalse($_multitenancy, 'ancestors are read as the system');

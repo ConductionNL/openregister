@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FlowNodeRegistrationListener;
+use OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
@@ -30,9 +32,12 @@ use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
@@ -49,6 +54,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
@@ -121,7 +127,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 		$core = new CoreFlowNodes(
 			new ItemHandlingFlowNodes(new DataShapingFlowNodes(
 				new FieldFlowNodes($this->node(SetFieldsNodeInterface::class), $this->node(ActionInputsNodeInterface::class)),
-				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
+				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class), new ItemCombineFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 			), new WaitAndBranchFlowNodes(
 				new WaitFlowNodes($this->node(WaitNodeInterface::class), $this->node(AwaitSignalNodeInterface::class)),
 				new BranchFlowNodes($this->node(SwitchNodeInterface::class), $this->node(EndNodeInterface::class)),
@@ -132,7 +138,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 			), new ObjectFlowNodes(
 				new ObjectChangeFlowNodes($this->node(ObjectWriteNodeInterface::class), $this->node(TransitionNodeInterface::class), $this->node(TagObjectNodeInterface::class)),
 				new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
-				new ObjectLookupFlowNodes($this->node(LinkObjectNodeInterface::class), $this->node(ObjectReadNodeInterface::class), $this->node(AuditTrailNodeInterface::class), $this->node(ExtendInputNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class)),
+				new ObjectLookupFlowNodes($this->node(LinkObjectNodeInterface::class), $this->node(ObjectReadNodeInterface::class), $this->node(AuditTrailNodeInterface::class), new EnrichFlowNodes($this->node(ExtendInputNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class))),
 			)),
 		);
 		$actions = new ActionFlowNodes(
@@ -162,12 +168,11 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 				$this->node(TriggerObjectNodeInterface::class),
 				$this->node(TriggerScheduleNodeInterface::class),
 				$this->node(TriggerManualNodeInterface::class),
-				$this->node(TriggerCalendarNodeInterface::class),
-				$this->node(TriggerWebhookNodeInterface::class),
+				new DateAndWebhookTriggerFlowNodes($this->node(TriggerCalendarNodeInterface::class), $this->node(TriggerWebhookNodeInterface::class)),
 			),
 		);
 
-		return new FlowNodeRegistrationListener($core, $actions, $boundary);
+		return new FlowNodeRegistrationListener($core, $actions, $boundary, new OptionalFlowNodes(new OutboundFlowNodes()));
 	}
 
 	public function testRegistersEveryBuiltInOnceInCoreActionBoundaryOrder(): void {

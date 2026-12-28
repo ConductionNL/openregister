@@ -631,14 +631,14 @@ class AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterDocumentLoader::importOf() is the named constructor of the import.
 	 */
 	private function importRegisterConfiguration(bool $force): array {
-		[$data, $version] = $this->resolveRegisterConfiguration();
-		if ($data === null) {
+		$document = $this->resolveRegisterConfiguration();
+		if ($document[0] === null) {
 			return $this->registerJsonNotFound();
 		}
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
 		$before = $this->getSettings();
-		$import = RegisterDocumentLoader::importOf(appId: $this->appId, data: $data, version: $version, force: $force);
+		$import = RegisterDocumentLoader::importOf(appId: $this->appId, document: $document, force: $force);
 		$result = $configurationService->importApp(import: $import);
 
 		if (empty($result) === false) {

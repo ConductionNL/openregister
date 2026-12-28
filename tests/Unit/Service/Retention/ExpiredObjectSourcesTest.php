@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,12 +44,29 @@ final class ExpiredObjectSourcesTest extends TestCase {
 		$audit     = $this->createMock(AuditTrailMapperInterface::class);
 		$db        = $this->createMock(IDBConnection::class);
 
-		$sources = new ExpiredObjectSources(registers: $registers, schemas: $schemas, magic: $magic, audit: $audit, db: $db);
+		$sources = new ExpiredObjectSources(catalog: $this->catalog(registers: $registers, schemas: $schemas, magic: $magic), audit: $audit, db: $db, expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest());
 
 		self::assertSame($registers, $sources->registers);
 		self::assertSame($schemas, $sources->schemas);
 		self::assertSame($magic, $sources->magic);
 		self::assertSame($audit, $sources->audit);
 		self::assertSame($db, $sources->db);
+	}
+
+	/**
+	 * A catalog handing out the given register, schema and magic-table mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 * @param MagicMapperInterface    $magic     The magic-table mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas, MagicMapperInterface $magic): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		$catalog->method('tables')->willReturn($magic);
+		return $catalog;
 	}
 }

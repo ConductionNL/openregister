@@ -42,6 +42,34 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20251202000000 extends SimpleMigrationStep {
 	/**
+	 * The tables that get the timestamps: table name => the noun the column comments use.
+	 */
+	private const TABLES = [
+		'openregister_schemas'   => 'schema',
+		'openregister_registers' => 'register',
+	];
+
+	/**
+	 * The timestamp columns, each with its comment; %s is what a row of the table is.
+	 */
+	private const COMMENTS = [
+		'published'   => 'Publication timestamp. When set, %s becomes publicly accessible regardless of organisation restrictions.',
+		'depublished' => 'Depublication timestamp. When set, %s becomes inaccessible after this date/time.',
+	];
+
+	/**
+	 * The lines printed at the end.
+	 */
+	private const CLOSING = [
+		'✅ Publication fields added successfully',
+		'🎯 Features enabled:',
+		'   • Publication timestamps for schemas and registers',
+		'   • Depublication timestamps for schemas and registers',
+		'   • Publication-based multi-tenancy bypass support',
+		'   • Consistent publication handling across objects, schemas, and registers',
+	];
+
+	/**
 	 * Add publication fields to schemas and registers tables
 	 *
 	 * @param IOutput $output Migration output interface
@@ -49,10 +77,6 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper|null Updated schema
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)       Database migration requires checking many columns
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -63,114 +87,56 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		$output->info('🔧 Adding publication fields to schemas and registers tables...');
-
-		// Add columns to schemas table.
-		if ($schema->hasTable('openregister_schemas') === true) {
-			$schemasTable = $schema->getTable('openregister_schemas');
-
-			// Add published field (datetime) - publication timestamp.
-			if ($schemasTable->hasColumn('published') === false) {
-				$comment = 'Publication timestamp. When set, schema becomes publicly accessible ';
-				$comment .= 'regardless of organisation restrictions.';
-				$schemasTable->addColumn(
-					'published',
-					Types::DATETIME,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => $comment,
-					]
-				);
-
-				$output->info('   ✓ Added published column to schemas table');
-			}
-
-			if ($schemasTable->hasColumn('published') === true) {
-				$output->info('   ⚠️  published column already exists in schemas table');
-			}
-
-			// Add depublished field (datetime) - depublication timestamp.
-			if ($schemasTable->hasColumn('depublished') === false) {
-				$schemasTable->addColumn(
-					'depublished',
-					Types::DATETIME,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'Depublication timestamp. When set, schema becomes inaccessible after this date/time.',
-					]
-				);
-
-				$output->info('   ✓ Added depublished column to schemas table');
-			}
-
-			if ($schemasTable->hasColumn('depublished') === true) {
-				$output->info('   ⚠️  depublished column already exists in schemas table');
-			}
-		}//end if
-
-		if ($schema->hasTable('openregister_schemas') === false) {
-			$output->info('⚠️  Schemas table does not exist!');
+		foreach (self::TABLES as $table => $noun) {
+			$this->addTimestamps(schema: $schema, output: $output, table: $table, noun: $noun);
 		}
 
-		// Add columns to registers table.
-		if ($schema->hasTable('openregister_registers') === true) {
-			$registersTable = $schema->getTable('openregister_registers');
-
-			// Add published field (datetime) - publication timestamp.
-			if ($registersTable->hasColumn('published') === false) {
-				$comment = 'Publication timestamp. When set, register becomes publicly accessible ';
-				$comment .= 'regardless of organisation restrictions.';
-				$registersTable->addColumn(
-					'published',
-					Types::DATETIME,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => $comment,
-					]
-				);
-
-				$output->info('   ✓ Added published column to registers table');
-			}
-
-			if ($registersTable->hasColumn('published') === true) {
-				$output->info('   ⚠️  published column already exists in registers table');
-			}
-
-			// Add depublished field (datetime) - depublication timestamp.
-			if ($registersTable->hasColumn('depublished') === false) {
-				$comment = 'Depublication timestamp. When set, register becomes inaccessible ';
-				$comment .= 'after this date/time.';
-				$registersTable->addColumn(
-					'depublished',
-					Types::DATETIME,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => $comment,
-					]
-				);
-
-				$output->info('   ✓ Added depublished column to registers table');
-			}
-
-			if ($registersTable->hasColumn('depublished') === true) {
-				$output->info('   ⚠️  depublished column already exists in registers table');
-			}
-		}//end if
-
-		if ($schema->hasTable('openregister_registers') === false) {
-			$output->info('⚠️  Registers table does not exist!');
-		}
-
-		$output->info('✅ Publication fields added successfully');
-		$output->info('🎯 Features enabled:');
-		$output->info('   • Publication timestamps for schemas and registers');
-		$output->info('   • Depublication timestamps for schemas and registers');
-		$output->info('   • Publication-based multi-tenancy bypass support');
-		$output->info('   • Consistent publication handling across objects, schemas, and registers');
+		array_map(static fn (string $line) => $output->info($line), self::CLOSING);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Give one table its published and depublished columns, or say the table is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema
+	 * @param IOutput        $output Migration output
+	 * @param string         $table  The table name
+	 * @param string         $noun   What a row of the table is, for the comments
+	 *
+	 * @return void
+	 */
+	private function addTimestamps(ISchemaWrapper $schema, IOutput $output, string $table, string $noun): void {
+		if ($schema->hasTable($table) === false) {
+			$output->info('⚠️  '.ucfirst($noun).'s table does not exist!');
+			return;
+		}
+
+		foreach (array_keys(self::COMMENTS) as $column) {
+			$this->ensureColumn(table: $schema->getTable($table), output: $output, column: $column, noun: $noun);
+		}
+	}//end addTimestamps()
+
+	/**
+	 * Add a nullable timestamp column when the table lacks it, and report it when the table has it.
+	 *
+	 * @param object  $table  The table (the server's own table type)
+	 * @param IOutput $output Migration output
+	 * @param string  $column The column name, a key of COMMENTS
+	 * @param string  $noun   What a row of the table is, for the comment and the messages
+	 *
+	 * @return void
+	 */
+	private function ensureColumn(object $table, IOutput $output, string $column, string $noun): void {
+		$label = $noun.'s';
+		if ($table->hasColumn($column) === false) {
+			$comment = sprintf(self::COMMENTS[$column], $noun);
+			$table->addColumn($column, Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => $comment]);
+			$output->info('   ✓ Added '.$column.' column to '.$label.' table');
+		}
+
+		if ($table->hasColumn($column) === true) {
+			$output->info('   ⚠️  '.$column.' column already exists in '.$label.' table');
+		}
+	}//end ensureColumn()
 }//end class

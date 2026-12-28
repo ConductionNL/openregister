@@ -118,30 +118,17 @@ class Version1Date20260831120000 extends SimpleMigrationStep {
 		 */
 		$schema = $schemaClosure();
 
-		$changed = false;
-
-		if ($schema->hasTable(self::TABLE_TASKS) === false) {
-			$this->createTasksTable(schema: $schema);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::TABLE_CANDIDATES) === false) {
-			$this->createCandidatesTable(schema: $schema);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::TABLE_RELATIONS) === false) {
-			$this->createRelationsTable(schema: $schema);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::TABLE_AUDIT) === false) {
-			$this->createAuditTable(schema: $schema);
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
+		// Each table is created on its own when it is missing, in this order.
+		$creators = [
+			self::TABLE_TASKS      => fn () => $this->createTasksTable(schema: $schema),
+			self::TABLE_CANDIDATES => fn () => $this->createCandidatesTable(schema: $schema),
+			self::TABLE_RELATIONS  => fn () => $this->createRelationsTable(schema: $schema),
+			self::TABLE_AUDIT      => fn () => $this->createAuditTable(schema: $schema),
+		];
+		foreach ($creators as $tableName => $create) {
+			if ($schema->hasTable($tableName) === false) {
+				$create();
+			}
 		}
 
 		return $schema;

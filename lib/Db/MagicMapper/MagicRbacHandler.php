@@ -2880,11 +2880,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return array_merge($ownerAdmits, [$notPrivate]);
 		}
 
-		$readGrant   = $this->readGrantAdmitSqlFor(call: $call);
-		$grantAdmits = [];
-		if ($readGrant !== null) {
-			$grantAdmits = [$readGrant];
-		}
+		// The read grant's admit, when the caller holds one; asked before the rule conditions, as always.
+		$grantAdmits = array_filter([$this->readGrantAdmitSqlFor(call: $call)], static fn (?string $sql): bool => $sql !== null);
 
 		return array_merge($ownerAdmits, $grantAdmits, $this->ruleConditionsSql(call: $call, notPrivate: $notPrivate));
 	}//end admitConditionsSql()

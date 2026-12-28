@@ -331,20 +331,9 @@ class InstanceSetJobs {
 	 */
 	private function runLoad(array $job): array {
 		$jobId = (int)$job['id'];
-		$path  = (string)($job['selection']['path'] ?? '');
-		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
-			throw new InvalidArgumentException('The staged instance set is gone.');
-		}
-
+		$path  = self::stagedPath(job: $job);
 		try {
-			$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
-			$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
-			$rows = $this->services->loader->load(
-				set: (array)$set,
-				progress: function (array $rows) use ($jobId): void {
-					$this->records->save($jobId, self::counts(rows: $rows));
-				}
-			);
+			$rows = $this->loadStaged(job: $job, path: $path);
 		} finally {
 			@unlink($path);
 		}
@@ -354,6 +343,45 @@ class InstanceSetJobs {
 			self::counts(rows: $rows) + ['state' => RunRecordsInterface::STATE_COMPLETED, 'report' => ['rows' => $rows]]
 		);
 	}//end runLoad()
+
+	/**
+	 * The path of a job's staged instance set, which must still be there.
+	 *
+	 * @param array<string, mixed> $job The bulk job.
+	 *
+	 * @return string The staged file's path.
+	 *
+	 * @throws InvalidArgumentException When the staged set is gone or the path is not one this service staged.
+	 */
+	private static function stagedPath(array $job): string {
+		$path = (string)($job['selection']['path'] ?? '');
+		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
+			throw new InvalidArgumentException('The staged instance set is gone.');
+		}
+
+		return $path;
+	}//end stagedPath()
+
+	/**
+	 * Load a job's staged instance set, saving the counts on the job as it goes.
+	 *
+	 * @param array<string, mixed> $job  The bulk job.
+	 * @param string               $path The staged file's path.
+	 *
+	 * @return array<int, array<string, mixed>> The loader's rows.
+	 */
+	private function loadStaged(array $job, string $path): array {
+		$jobId = (int)$job['id'];
+		$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
+		$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+
+		return $this->services->loader->load(
+			set: (array)$set,
+			progress: function (array $rows) use ($jobId): void {
+				$this->records->save($jobId, self::counts(rows: $rows));
+			}
+		);
+	}//end loadStaged()
 
 	/**
 	 * The job's encryption entry for a request's block, or null when it asks for none.

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 
 /**
@@ -36,8 +35,8 @@ interface AccessLinkUseRecorderInterface {
 	/**
 	 * Write the entry for one use; a use without an object writes nothing.
 	 *
-	 * @param AccessLink    $link The link that acted.
-	 * @param AccessLinkUse $use  What it did, to which object, from which address, with what context.
+	 * @param UsedAccessLink $link The link that acted.
+	 * @param AccessLinkUse  $use  What it did, to which object, from which address, with what context.
 	 *
 	 * @return void
 	 *
@@ -45,5 +44,5 @@ interface AccessLinkUseRecorderInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
-	public function recordLinkUse(AccessLink $link, AccessLinkUse $use): void;
+	public function recordLinkUse(UsedAccessLink $link, AccessLinkUse $use): void;
 }//end interface

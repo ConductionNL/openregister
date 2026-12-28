@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -125,7 +126,7 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
         $magic = $this->magic($case);
         $task  = new ArchivalRetentionTask(
             $this->createMock(ITimeFactory::class),
-            new ArchivalRetentionSources($this->db($case), $this->registers($case), $this->schemas($case), $magic, $magic),
+            new ArchivalRetentionSources($this->db($case), $this->catalog(registers: $this->registers($case), schemas: $this->schemas($case)), $magic, $magic),
             new ArchivalRetentionPlatform($this->objects(), $this->holds(), $this->container($case), $this->logger())
         );
         $run = new ReflectionMethod($task, 'run');
@@ -386,4 +387,19 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
 
         return $logger;
     }//end logger()
+
+    /**
+     * A catalog handing out the given register and schema mappers.
+     *
+     * @param RegisterMapperInterface $registers The register mapper.
+     * @param SchemaMapperInterface   $schemas   The schema mapper.
+     *
+     * @return RegisterSchemaCatalogInterface
+     */
+    private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+        $catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+        $catalog->method('registers')->willReturn($registers);
+        $catalog->method('schemas')->willReturn($schemas);
+        return $catalog;
+    }
 }//end class

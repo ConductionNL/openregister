@@ -39,21 +39,27 @@ use Psr\Log\LoggerInterface;
 final class DbalRowReader {
 
 	/**
+	 * Tells a query-backed schema from a table. It holds no state, so the reader builds it.
+	 *
+	 * @var DbalSourceConfig
+	 */
+	private readonly DbalSourceConfig $config;
+
+	/**
 	 * Build the reader.
 	 *
 	 * @param DbalSelectStatements $selects   Builds the find, list and count SELECTs.
 	 * @param DbalSourceConnector  $connector Counts each read's outcome on the source's breaker.
-	 * @param DbalSourceConfig     $config    Tells a query-backed schema from a table.
 	 * @param ReadOnlyReadScope    $readScope Runs a query-backed read read-only with a statement timeout.
 	 * @param LoggerInterface      $logger    Logs a failed read.
 	 */
 	public function __construct(
 		private readonly DbalSelectStatements $selects,
 		private readonly DbalSourceConnector $connector,
-		private readonly DbalSourceConfig $config,
 		private readonly ReadOnlyReadScope $readScope,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->config = new DbalSourceConfig();
 	}//end __construct()
 
 	/**
