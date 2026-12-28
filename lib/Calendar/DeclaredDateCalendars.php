@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
@@ -74,6 +72,13 @@ class DeclaredDateCalendars {
 	public const SCHEMA_KEY_PREFIX = 'openregister-schema-';
 
 	/**
+	 * Reads a generated VEVENT as a search result; stateless, so built here.
+	 *
+	 * @var VeventSearchShape
+	 */
+	private readonly VeventSearchShape $shape;
+
+	/**
 	 * Constructor.
 	 *
 	 * Nextcloud builds every calendar provider on every calendar listing
@@ -86,7 +91,6 @@ class DeclaredDateCalendars {
 	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
 	 * @param SavedViewsInterface             $views       The saved views, through the Search port.
 	 * @param IUserManager                    $userManager The user a principal names.
-	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
@@ -96,9 +100,9 @@ class DeclaredDateCalendars {
 		private readonly NamedUserScopeInterface $userScope,
 		private readonly SavedViewsInterface $views,
 		private readonly IUserManager $userManager,
-		private readonly VeventSearchShape $shape,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->shape = new VeventSearchShape();
 	}//end __construct()
 
 	/**
@@ -141,12 +145,14 @@ class DeclaredDateCalendars {
 	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
-				key: self::SCHEMA_KEY_PREFIX . $schema->getId(),
-				displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
-				color: $this->colorOr(candidate: ($config['color'] ?? null)),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA,
-				scopeId: (string)$schema->getId(),
-				principalUri: $principalUri
+				label: new ObjectDateCalendarLabel(
+					displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
+					color: $this->colorOr(candidate: ($config['color'] ?? null))
+				),
+				listing: new ObjectDateCalendarListing(
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+					principalUri: $principalUri
+				)
 			),
 			source: $this
 		);
@@ -206,7 +212,7 @@ class DeclaredDateCalendars {
 			return [];
 		}
 
-		$results = $this->matchingResults(events: $events, key: $scope->key, query: $query);
+		$results = $this->matchingResults(search: ['events' => $events, 'key' => $scope->key], query: $query);
 
 		return array_values(array_slice($results, (int)($query->offset ?? 0), $query->limit));
 	}//end searchResults()
@@ -214,20 +220,19 @@ class DeclaredDateCalendars {
 	/**
 	 * The generated events as search results that match the pattern and the timerange.
 	 *
-	 * @param ObjectDateEvents    $events The generated events.
-	 * @param string              $key    The calendar key.
-	 * @param CalendarSearchQuery $query  The search.
+	 * @param array<string, mixed> $search The generated events (`events`) and the calendar key (`key`).
+	 * @param CalendarSearchQuery  $query  The search.
+	 *
+	 * @psalm-param array{events: ObjectDateEvents, key: string} $search
 	 *
 	 * @return array<int, array<string, mixed>> The results.
 	 */
-	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
+	private function matchingResults(array $search, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape, events: $search['events']);
 		$results = [];
-		foreach ($events->events as $event) {
-			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null
-				|| $this->matchesPattern(vevent: $result['objects'][0], pattern: $query->pattern) === false
-				|| $this->withinTimerange(vevent: $result['objects'][0], events: $events, options: $query->options) === false
-			) {
+		foreach ($search['events']->events as $event) {
+			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $search['key']);
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], query: $query) === false) {
 				continue;
 			}
 
@@ -236,88 +241,6 @@ class DeclaredDateCalendars {
 
 		return $results;
 	}//end matchingResults()
-
-	/**
-	 * Whether an event's summary contains the pattern ('' matches every event).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param string               $pattern The pattern.
-	 *
-	 * @return bool True on a match.
-	 */
-	private function matchesPattern(array $vevent, string $pattern): bool {
-		if ($pattern === '') {
-			return true;
-		}
-
-		$summary = ($vevent['SUMMARY'][0] ?? '');
-
-		return is_string($summary) === true && stripos($summary, $pattern) !== false;
-	}//end matchesPattern()
-
-	/**
-	 * Whether an event overlaps the search timerange (every event does when none is given).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param ObjectDateEvents     $events  The generated events, for their zone.
-	 * @param array<string, mixed> $options The search options.
-	 *
-	 * @return bool True when the event is in range.
-	 */
-	private function withinTimerange(array $vevent, ObjectDateEvents $events, array $options): bool {
-		$timerange = ($options['timerange'] ?? null);
-		if (is_array($timerange) === false || $timerange === []) {
-			return true;
-		}
-
-		$span = $this->shape->span(vevent: $vevent, timeZone: $events->timeZone);
-		if ($span === null) {
-			return false;
-		}
-
-		return $this->spanOverlaps(span: $span, timerange: $timerange);
-	}//end withinTimerange()
-
-	/**
-	 * Whether an event's span overlaps the timerange; an absent or unreadable bound is open.
-	 *
-	 * @param array<string, mixed> $span      The event's start and end.
-	 * @param array<string, mixed> $timerange The search timerange.
-	 *
-	 * @return bool
-	 */
-	private function spanOverlaps(array $span, array $timerange): bool {
-		$from  = $this->bound(value: ($timerange['start'] ?? null));
-		$until = $this->bound(value: ($timerange['end'] ?? null));
-
-		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end spanOverlaps()
-
-	/**
-	 * A timerange bound as an instant, or null when absent or unreadable.
-	 *
-	 * @param mixed $value The bound.
-	 *
-	 * @return DateTimeImmutable|null The instant.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface is the PHP conversion.
-	 */
-	private function bound(mixed $value): DateTimeImmutable|null {
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $unreadable) {
-			unset($unreadable);
-			return null;
-		}
-	}//end bound()
 
 	/**
 	 * The views the principal may see, listed as the principal; none (logged) on a failure.
@@ -379,12 +302,14 @@ class DeclaredDateCalendars {
 	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
-				key: self::VIEW_KEY_PREFIX . $view->id,
-				displayName: $this->nameOr(candidate: $view->name),
-				color: $this->colorOr(candidate: self::declaredColor(view: $view)),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
-				scopeId: (string)$view->id,
-				principalUri: $principalUri
+				label: new ObjectDateCalendarLabel(
+					displayName: $this->nameOr(candidate: $view->name),
+					color: $this->colorOr(candidate: self::declaredColor(view: $view))
+				),
+				listing: new ObjectDateCalendarListing(
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW, scopeId: (string)$view->id),
+					principalUri: $principalUri
+				)
 			),
 			source: $this
 		);

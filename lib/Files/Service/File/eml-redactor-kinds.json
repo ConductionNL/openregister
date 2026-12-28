@@ -1,0 +1,30 @@
+{
+    "_about": "EmlRedactor's attachment kinds. `text`: the MIME types redacted in place as text, and the extensions that count as text when the MIME type is application/octet-stream. `document`: the MIME types and extensions handed to the document redactor (Word and PDF), matched by either.",
+    "text": {
+        "types": [
+            "text/plain",
+            "text/csv",
+            "text/html",
+            "text/markdown"
+        ],
+        "extensions": [
+            "txt",
+            "csv",
+            "html",
+            "htm",
+            "md"
+        ]
+    },
+    "document": {
+        "types": [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ],
+        "extensions": [
+            "doc",
+            "docx",
+            "pdf"
+        ]
+    }
+}

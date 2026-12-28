@@ -50,20 +50,26 @@ use UnexpectedValueException;
  */
 class DecisionTableInterchangeController extends Controller {
 	/**
+	 * Writes a table as DMN 1.3 XML; it holds no state, so the controller builds its own.
+	 *
+	 * @var DmnExport
+	 */
+	private readonly DmnExport $export;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest           $request The request.
 	 * @param DecisionTableStore $tables  Finds the table with the caller's own read rights.
-	 * @param DmnExport          $export  Writes a table as DMN 1.3 XML.
 	 * @param DmnImport          $import  Reads DMN 1.3 XML into a table, or a report of what it refused.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly DecisionTableStore $tables,
-		private readonly DmnExport $export,
 		private readonly DmnImport $import,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->export = new DmnExport();
 	}//end __construct()
 
 	/**

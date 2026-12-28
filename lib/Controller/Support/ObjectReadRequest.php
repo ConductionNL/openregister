@@ -77,11 +77,9 @@ final class ObjectReadRequest implements IRequest {
 		string $register,
 		string $schema,
 	) {
-		$get = [];
-		parse_str($query, $get);
-		$this->params = array_merge(
-			$get,
-			['register' => $register, 'schema' => $schema, '_route' => 'openregister.objects.index']
+		$this->params = self::readParams(
+			query: $query,
+			route: ['register' => $register, 'schema' => $schema, '_route' => 'openregister.objects.index']
 		);
 
 		$readPath   = 'objects/' . rawurlencode($register) . '/' . rawurlencode($schema);
@@ -89,6 +87,22 @@ final class ObjectReadRequest implements IRequest {
 		$uri        = self::siblingPath(path: (string)strtok($request->getRequestUri(), '?'), readPath: $readPath);
 		$this->uri  = $uri . self::queryPart(query: $query);
 	}//end __construct()
+
+	/**
+	 * The read's parameters: its query string's, then the route's.
+	 *
+	 * @param string               $query The query string the read's GET would send, without `?`.
+	 * @param array<string,string> $route The register, schema and route name of the read.
+	 *
+	 * @return array<string,mixed> The parameters.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 */
+	private static function readParams(string $query, array $route): array {
+		$get = [];
+		parse_str($query, $get);
+		return array_merge($get, $route);
+	}//end readParams()
 
 	/**
 	 * The `?query` suffix of the read's URI, empty without a query.

@@ -45,14 +45,13 @@ final class ReportSectionWithin {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public function computingOrder(array $sections): array {
-		$byKey = self::positionsByKey(sections: $sections);
-		$order = [];
-		$state = [];
+		$byKey    = self::positionsByKey(sections: $sections);
+		$walk  = ['sections' => $sections, 'byKey' => $byKey, 'state' => [], 'order' => []];
 		foreach (array_keys($sections) as $position) {
-			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, state: $state, order: $order);
+			self::visit(walk: $walk, position: $position);
 		}
 
-		return $order;
+		return $walk['order'];
 	}//end computingOrder()
 
 	/**
@@ -116,38 +115,53 @@ final class ReportSectionWithin {
 	/**
 	 * Place a section after the section it names, depth first.
 	 *
-	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
-	 * @param int                                                                         $position The section to place.
-	 * @param array<int, string>                                                          $state    'busy' or 'done' per position.
-	 * @param list<int>                                                                   $order    The order so far.
+	 * The walk holds the sections, their positions by key, 'busy' or 'done' per
+	 * position (`state`), and the order so far (`order`).
+	 *
+	 * @param array<string, mixed> $walk     The walk, updated in place.
+	 * @param int                  $position The section to place.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
 	 */
-	private static function visit(array $walk, int $position, array &$state, array &$order): void {
-		if (($state[$position] ?? '') === 'done') {
+	private static function visit(array &$walk, int $position): void {
+		if (($walk['state'][$position] ?? '') === 'done') {
 			return;
 		}
 
-		if (($state[$position] ?? '') === 'busy') {
+		if (($walk['state'][$position] ?? '') === 'busy') {
 			throw new InvalidArgumentException(sprintf('Section %d is limited to itself through `within`; remove the cycle', $position));
 		}
 
-		$state[$position] = 'busy';
+		$walk['state'][$position] = 'busy';
+		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
+			self::visit(walk: $walk, position: $first);
+		}
+
+		$walk['state'][$position] = 'done';
+		$walk['order'][]          = $position;
+	}//end visit()
+
+	/**
+	 * The positions a section must come after: the one its `within` names first, then those its expression reads.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The positions, in the order they are placed.
+	 *
+	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 */
+	private static function placedBefore(array $walk, int $position): array {
 		$named = self::namedPosition(walk: $walk, position: $position);
 		$leading = [];
 		if ($named !== null) {
 			$leading = [$named];
 		}
 
-		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
-			self::visit(walk: $walk, position: $first, state: $state, order: $order);
-		}
-
-		$state[$position] = 'done';
-		$order[] = $position;
-	}//end visit()
+		return array_merge($leading, self::expressionPositions(walk: $walk, position: $position));
+	}//end placedBefore()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.

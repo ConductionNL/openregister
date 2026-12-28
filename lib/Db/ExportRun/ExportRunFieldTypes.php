@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\ExportRun;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a export run, in registration order.
  *
@@ -30,28 +32,13 @@ namespace OCA\OpenRegister\Db\ExportRun;
 final class ExportRunFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from export-run-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'source' => 'string',
-		'profile' => 'string',
-		'actor' => 'string',
-		'registerName' => 'string',
-		'schemaName' => 'string',
-		'format' => 'string',
-		'filename' => 'string',
-		'rowCount' => 'integer',
-		'fileId' => 'integer',
-		'filePath' => 'string',
-		'downloadCount' => 'integer',
-		'retentionSeconds' => 'integer',
-		'status' => 'string',
-		'producedAt' => 'datetime',
-		'expiresAt' => 'datetime',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/export-run-field-types.json');
+	}//end types()
 }//end class

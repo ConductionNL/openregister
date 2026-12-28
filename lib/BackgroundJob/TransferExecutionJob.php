@@ -178,13 +178,24 @@ class TransferExecutionJob extends QueuedJob {
 		$this->transferService = $records->transferService;
 		$this->transferRecords = $records->recordService;
 		$this->transferListService = $records->listService;
-		$this->sftpTransport = $transports->sftpTransport;
-		$this->restTransport = $transports->restTransport;
-		$this->ocTransport = $transports->ocTransport;
+		$this->assignTransports(transports: $transports);
 		$this->jobList = $platform->jobList;
 		$this->appConfig = $platform->appConfig;
 		$this->logger = $platform->logger;
 	}//end __construct()
+
+	/**
+	 * Take the SFTP, REST and Nextcloud transports.
+	 *
+	 * @param TransferExecutionTransports $transports The three transports.
+	 *
+	 * @return void
+	 */
+	private function assignTransports(TransferExecutionTransports $transports): void {
+		$this->sftpTransport = $transports->sftpTransport;
+		$this->restTransport = $transports->restTransport;
+		$this->ocTransport = $transports->ocTransport;
+	}//end assignTransports()
 
 	/**
 	 * Execute one transfer attempt and schedule the next on non-terminal

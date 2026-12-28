@@ -78,18 +78,27 @@ final class TopLevelConfigurationFold {
 
 		$exportable = $object['exportable'];
 		unset($object['exportable']);
-
 		$config = $this->foldBaseConfiguration(object: $object);
-
-		if (is_array($config) === false || array_key_exists('exportable', $config) === true || $exportable === false) {
-			return $object;
+		if ($this->mirrorsExportable(config: $config, exportable: $exportable) === true) {
+			$object['configuration'] = ($config + ['exportable' => $exportable]);
 		}
-
-		$config['exportable'] = $exportable;
-		$object['configuration'] = $config;
 
 		return $object;
 	}//end foldExportable()
+
+	/**
+	 * Whether the top-level `exportable` is written into the configuration.
+	 *
+	 * Not when the configuration is no array, already holds an explicit `exportable`, or the flag is `false`.
+	 *
+	 * @param mixed $config     The base configuration.
+	 * @param mixed $exportable The top-level flag.
+	 *
+	 * @return bool
+	 */
+	private function mirrorsExportable(mixed $config, mixed $exportable): bool {
+		return is_array($config) === true && array_key_exists('exportable', $config) === false && $exportable !== false;
+	}//end mirrorsExportable()
 
 	/**
 	 * Fold a top-level `linkRoles` and `partyKinds` into the configuration.
@@ -98,7 +107,8 @@ final class TopLevelConfigurationFold {
 	 * either, so a schema body declaring them at the top level, as
 	 * docs/Features/parties.md shows, saved with neither and in silence: every
 	 * role was then accepted and no kind was declared. They are folded the way
-	 * `exportable` is; an explicit `configuration` entry wins. The configuration
+	 * `exportable` is; an explicit `configuration` entry wins (`+` keeps the keys the
+	 * configuration already has). The configuration
 	 * validator then checks them as if they had been written there.
 	 *
 	 * @param array<string, mixed> $object The hydrate input.
@@ -115,8 +125,6 @@ final class TopLevelConfigurationFold {
 
 		$config = $this->foldBaseConfiguration(object: $object);
 		[$object, $vocabularies] = self::splitVocabularies(object: $object, present: $present);
-
-		// An explicit configuration entry wins: `+` keeps the keys it already has.
 		if (is_array($config) === true) {
 			$object['configuration'] = ($config + $vocabularies);
 		}

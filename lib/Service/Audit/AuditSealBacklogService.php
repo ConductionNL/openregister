@@ -99,8 +99,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 		$lastLink = $this->cursor->lastLinkId();
 		$counters = $this->sealWindowsAfter(
 			afterId: $lastLink,
-			maxRows: $maxRows,
-			deadline: $this->deadline(maxSeconds: $maxSeconds),
+			caps: ['maxRows' => $maxRows, 'deadline' => $this->deadline(maxSeconds: $maxSeconds)],
 			onWindow: $onWindow
 		);
 
@@ -130,23 +129,22 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	/**
 	 * Seal window after window from the given id on, until a stop condition holds.
 	 *
-	 * @param int           $afterId  The id the first window starts after.
-	 * @param int           $maxRows  Most rows to seal.
-	 * @param int|null      $deadline The unix time to stop at, or null.
-	 * @param callable|null $onWindow Called after each sealed window.
+	 * @param int                                    $afterId  The id the first window starts after.
+	 * @param array{maxRows: int, deadline: int|null} $caps     Most rows to seal, and the unix time to stop at or null.
+	 * @param callable|null                          $onWindow Called after each sealed window.
 	 *
 	 * @return array{rowsSealed: int, windowsProcessed: int, windowsAbandoned: int, stoppedBy: string}
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
 	 */
-	private function sealWindowsAfter(int $afterId, int $maxRows, int|null $deadline, callable|null $onWindow): array {
+	private function sealWindowsAfter(int $afterId, array $caps, callable|null $onWindow): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
 		while (true) {
-			if ($this->stopsHere(maxRows: $maxRows, deadline: $deadline, counters: $counters) === true) {
+			if ($this->stopsHere(caps: $caps, counters: $counters) === true) {
 				return $counters;
 			}
 
-			$window = $this->nextWindow(afterId: $afterId, remaining: ($maxRows - $counters['rowsSealed']));
+			$window = $this->nextWindow(afterId: $afterId, remaining: ($caps['maxRows'] - $counters['rowsSealed']));
 			if ($window === [] || $this->sealWindow(window: $window, counters: $counters) === false) {
 				return $counters;
 			}
@@ -173,14 +171,13 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	/**
 	 * Whether a cap stops the pass now; records which one in stoppedBy.
 	 *
-	 * @param int                  $maxRows  Most rows to seal in the pass.
-	 * @param int|null             $deadline The unix time to stop at, or null.
-	 * @param array<string, mixed> $counters The pass counters.
+	 * @param array{maxRows: int, deadline: int|null} $caps     Most rows to seal in the pass, and the unix time to stop at or null.
+	 * @param array<string, mixed>                   $counters The pass counters.
 	 *
 	 * @return bool
 	 */
-	private function stopsHere(int $maxRows, ?int $deadline, array &$counters): bool {
-		$stop = $this->capReached(sealed: $counters['rowsSealed'], maxRows: $maxRows, deadline: $deadline);
+	private function stopsHere(array $caps, array &$counters): bool {
+		$stop = $this->capReached(sealed: $counters['rowsSealed'], maxRows: $caps['maxRows'], deadline: $caps['deadline']);
 		if ($stop === null) {
 			return false;
 		}

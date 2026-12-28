@@ -46,6 +46,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * Four guard methods that tests only reached through other paths.
@@ -258,11 +260,16 @@ class NotificationsGuardsDirectTest extends TestCase
     private function timeline(?EntryClosureCheckInterface $closures): TimelineEntryService
     {
         return new TimelineEntryService(
-            (new \ReflectionClass(TimelineEntryRecords::class))->newInstanceWithoutConstructor(),
-            (new \ReflectionClass(TimelineVisibilityService::class))->newInstanceWithoutConstructor(),
-            $this->createMock(IUserSession::class),
-            $this->createMock(LoggerInterface::class),
-            $closures
+            records: (new \ReflectionClass(TimelineEntryRecords::class))->newInstanceWithoutConstructor(),
+            visibility: (new \ReflectionClass(TimelineVisibilityService::class))->newInstanceWithoutConstructor(),
+            guards: new TimelineEntryGuards(
+                audience: new TimelineAudience(
+                    userSession: $this->createMock(originalClassName: IUserSession::class),
+                    groups: null
+                ),
+                closures: $closures
+            ),
+            logger: $this->createMock(originalClassName: LoggerInterface::class)
         );
     }//end timeline()
 

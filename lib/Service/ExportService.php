@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
+use OCA\OpenRegister\Support\NameList;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
@@ -92,30 +93,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 	/**
 	 * The `@self.<field>` metadata columns an admin's export carries, in column order.
+	 *
+	 * The names are in export-admin-metadata-fields.json, beside this class, read through NameList.
 	 */
-	private const ADMIN_METADATA_FIELDS = [
-		'created',
-		'updated',
-		'deleted',
-		'locked',
-		'owner',
-		'organisation',
-		'application',
-		'folder',
-		'size',
-		'version',
-		'schemaVersion',
-		'uri',
-		'register',
-		'schema',
-		'name',
-		'description',
-		'validation',
-		'geo',
-		'retention',
-		'authorization',
-		'groups',
-	];
+	private const ADMIN_METADATA_FIELDS_FILE = __DIR__ . '/export-admin-metadata-fields.json';
 
 	/**
 	 * Maximum number of objects a single PDF export may render.
@@ -1720,7 +1701,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private static function adminMetadataColumns(): array {
 		$columns = [];
-		foreach (self::ADMIN_METADATA_FIELDS as $field) {
+		foreach (NameList::read(file: self::ADMIN_METADATA_FIELDS_FILE) as $field) {
 			$columns[] = '@self.'.$field;
 		}
 

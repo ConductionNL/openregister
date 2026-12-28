@@ -28,7 +28,7 @@ class ContractBindingsTest extends TestCase {
 	 */
 	public function testEveryServiceImplementsItsContract(): void {
 		$wrong = [];
-		foreach (ContractBindings::BINDINGS as $contract => $service) {
+		foreach (ContractBindings::bindings() as $contract => $service) {
 			if (interface_exists($contract) === false || is_subclass_of($service, $contract) === false) {
 				$wrong[] = $contract . ' => ' . $service;
 			}
@@ -51,7 +51,7 @@ class ContractBindingsTest extends TestCase {
 			$aliases[$alias['alias']] = $alias['target'];
 		}
 
-		$this->assertSame(ContractBindings::BINDINGS, $aliases);
+		$this->assertSame(ContractBindings::bindings(), $aliases);
 		$this->assertSame([], $context->services);
 	}//end testRegisterAliasesEveryContract()
 }//end class

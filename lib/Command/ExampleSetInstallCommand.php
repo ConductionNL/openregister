@@ -33,16 +33,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
-use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -53,58 +49,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 class ExampleSetInstallCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'check' => [
-			InputOption::VALUE_NONE,
-			'Validate every object against its schema; writes no account, group or object '
-				.'(a missing required register is still imported, and a missing cast organisation created)',
-		],
-		'adopt' => [
-			(InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY),
-			'An existing account id the set may use although it did not create it; remove leaves it in place',
-		],
-		'refresh' => [
-			InputOption::VALUE_NONE,
-			'Rewrite every object the set declares and already holds to its current values '
-				.'(dates against today, cast, lookups); objects the set did not write are left alone, '
-				.'and accounts, groups, memberships and sub-admins are not touched',
-		],
-		'daily' => [
-			InputOption::VALUE_NONE,
-			'Also refresh the set once a day from now on, so its dates follow the day it is viewed (a demo instance)',
-		],
-		'no-daily' => [
-			InputOption::VALUE_NONE,
-			'Stop the daily refresh of the set',
-		],
-		'password-from-env' => [
-			InputOption::VALUE_NONE,
-			'Use the environment variable OC_PASS as the password of every new account instead of making one each',
-		],
-	];
-
-	/**
-	 * The report's parts, in print order, with the word each line starts with.
-	 */
-	private const REPORT_PARTS = [
-		'registers'   => 'Register',
-		'groups'      => 'Group',
-		'users'       => 'Account',
-		'memberships' => 'Membership',
-		'changes'     => 'Change',
-		'appConfig'   => 'App config',
-		'userPreferences' => 'User preference',
-		'tasks'       => 'Task',
-		'views'       => 'View',
-		'watchers'    => 'Watcher',
-		'parties'     => 'Party',
-		'notes'       => 'Note',
-		'readStates'  => 'Read state',
-		'flows'       => 'Flow',
-	];
-	/**
 	 * Exit code when something did not arrive.
 	 */
 	public const INCOMPLETE = 2;
@@ -112,18 +56,14 @@ class ExampleSetInstallCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Gathers the set.
-	 * @param ExampleSetInstallerInterface $installer Checks, writes and proves.
-	 * @param ExampleSetDailyMarksInterface|null $daily Marks a set for the daily refresh.
-	 * @param ExampleSetAdminServiceInterface|null $admin Runs started over HTTP; a set with one queued or running is refused here.
+	 * @param ExampleSetInstallServices $services The catalogue that gathers the set and the installer that checks, writes and proves.
+	 * @param ExampleSetInstallExtras   $extras   The daily-refresh marks and the runs started over HTTP, each optional.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetInstallerInterface $installer,
-		private readonly ?ExampleSetDailyMarksInterface $daily=null,
-		private readonly ?ExampleSetAdminServiceInterface $admin=null,
+		private readonly ExampleSetInstallServices $services,
+		private readonly ExampleSetInstallExtras $extras=new ExampleSetInstallExtras(),
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -140,9 +80,7 @@ class ExampleSetInstallCommand extends Command {
 		$this->setName(name: 'openregister:example-set:install')
 			->setDescription(description: 'Install a story example set across every enabled app, for a demo or test instance')
 			->addArgument(name: 'set', mode: InputArgument::REQUIRED, description: 'The set id; openregister:example-set:list shows them');
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/example-set-install-options.json');
 	}//end configure()
 
 	/**
@@ -167,7 +105,8 @@ class ExampleSetInstallCommand extends Command {
 
 		$adopt = array_values(array_filter(array_map('strval', (array) $input->getOption('adopt'))));
 		if ($input->getOption('check') === true) {
-			return $this->reportCheck(result: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt)), output: $output);
+			$result = $this->services->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			return $this->reportCheck(result: $result, output: $output);
 		}
 
 		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
@@ -186,13 +125,13 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	private function installablePlan(InputInterface $input, OutputInterface $output): ?array {
 		try {
-			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
+			$plan = $this->services->catalogue->gather(set: trim((string) $input->getArgument('set')));
 		} catch (ExampleSetException $e) {
 			$output->writeln('<error>'.$e->getMessage().'</error>');
 			return null;
 		}
 
-		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
+		$busy = ExampleSetAdminBusy::message(admin: $this->extras->admin, set: (string) $plan['set']);
 		if ($busy !== null) {
 			$output->writeln('<error>'.$busy.'</error>');
 			return null;
@@ -236,7 +175,7 @@ class ExampleSetInstallCommand extends Command {
 
 		$plan = $install->plan;
 		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
+		$report = $this->services->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
@@ -277,7 +216,7 @@ class ExampleSetInstallCommand extends Command {
 	 * @return int 0 when everything arrived, 2 otherwise.
 	 */
 	private function reportInstall(array $report, OutputInterface $output): int {
-		$this->printReport(report: $report, output: $output);
+		(new ExampleSetReportPrinter())->print(report: $report, output: $output);
 		if ($report['ok'] === false) {
 			$output->writeln('<error>The example set is not complete. See the lines above.</error>');
 			return self::INCOMPLETE;
@@ -299,12 +238,12 @@ class ExampleSetInstallCommand extends Command {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
 	private function markDaily(string $set, InputInterface $input): array {
-		if ($this->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
+		if ($this->extras->daily === null || ($input->getOption('daily') !== true && $input->getOption('no-daily') !== true)) {
 			return [];
 		}
 
-		$this->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
-		$sets = $this->daily->sets();
+		$this->extras->daily->mark(set: $set, daily: ($input->getOption('daily') === true));
+		$sets = $this->extras->daily->sets();
 		if ($sets === []) {
 			$sets = ['none'];
 		}
@@ -361,7 +300,7 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	private function printChecked(array $result, OutputInterface $output): void {
 		foreach ($result['registers'] as $slug => $outcome) {
-			$output->writeln('Register '.$slug.': '.self::word(outcome: $outcome));
+			$output->writeln('Register '.$slug.': '.ExampleSetReportPrinter::word(outcome: $outcome));
 		}
 
 		foreach ($result['checked'] as $type => $count) {
@@ -386,179 +325,4 @@ class ExampleSetInstallCommand extends Command {
 			$output->writeln('<error>Refused: '.$refusal.'</error>');
 		}
 	}//end printRefusals()
-
-	/**
-	 * Print what the install did, what went wrong and the new passwords.
-	 *
-	 * @param array<string, mixed> $report The installer's report.
-	 * @param OutputInterface      $output The command output.
-	 *
-	 * @return void
-	 */
-	private function printReport(array $report, OutputInterface $output): void {
-		$this->printParts(report: $report, output: $output);
-		$this->printTypes(types: $report['types'], output: $output);
-
-		if ($report['files'] > 0) {
-			$output->writeln('Files attached: '.$report['files']);
-		}
-
-		$this->printOutstanding(report: $report, output: $output);
-		$this->printPasswords(passwords: $report['passwords'], output: $output);
-	}//end printReport()
-
-	/**
-	 * Print the outcome of every register, group, account and other part the set wrote, part by part.
-	 *
-	 * @param array<string, mixed> $report The installer's report.
-	 * @param OutputInterface      $output The command output.
-	 *
-	 * @return void
-	 */
-	private function printParts(array $report, OutputInterface $output): void {
-		foreach (self::REPORT_PARTS as $part => $word) {
-			foreach (($report[$part] ?? []) as $name => $outcome) {
-				$output->writeln($word.' '.$name.': '.self::word(outcome: $outcome));
-			}
-		}
-	}//end printParts()
-
-	/**
-	 * Print the passwords of the accounts this install made, once.
-	 *
-	 * @param array<string, string> $passwords The new passwords by uid.
-	 * @param OutputInterface       $output    The command output.
-	 *
-	 * @return void
-	 */
-	private function printPasswords(array $passwords, OutputInterface $output): void {
-		if ($passwords === []) {
-			return;
-		}
-
-		$output->writeln('New passwords, shown once and stored nowhere:');
-		foreach ($passwords as $uid => $password) {
-			$output->writeln('  '.$uid.': '.$password);
-		}
-	}//end printPasswords()
-
-	/**
-	 * Print the counts per register and schema.
-	 *
-	 * @param array<string, array<string, int>> $types  Counts by `<register> <schema>`.
-	 * @param OutputInterface                   $output The command output.
-	 *
-	 * @return void
-	 */
-	private function printTypes(array $types, OutputInterface $output): void {
-		foreach ($types as $type => $counts) {
-			$output->writeln(
-				sprintf(
-					'%s: %d declared, %d created, %d already there%s, %d found afterwards',
-					$type,
-					$counts['declared'],
-					$counts['created'],
-					$counts['kept'],
-					$this->refreshedNote(counts: $counts),
-					$counts['arrived']
-				)
-			);
-		}
-	}//end printTypes()
-
-	/**
-	 * " (n refreshed, m unchanged)" after a `--refresh`, nothing otherwise.
-	 *
-	 * @param array<string, int> $counts The counts of one type.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-rewrites-every-object-the-set-declares
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-only-an-object-whose-values-differ
-	 */
-	private function refreshedNote(array $counts): string {
-		if (isset($counts['refreshed']) === false && isset($counts['unchanged']) === false) {
-			return '';
-		}
-
-		return sprintf(' (%d refreshed, %d unchanged)', ($counts['refreshed'] ?? 0), ($counts['unchanged'] ?? 0));
-	}//end refreshedNote()
-
-	/**
-	 * Print what was left as it is, and what is not written, not there or not kept.
-	 *
-	 * @param array<string, mixed> $report The installer's report.
-	 * @param OutputInterface      $output The command output.
-	 *
-	 * @return void
-	 */
-	private function printOutstanding(array $report, OutputInterface $output): void {
-		foreach ($report['left'] as $line) {
-			$output->writeln('Left as it is: '.$line);
-		}
-
-		foreach (($report['skipped'] ?? []) as $line) {
-			$output->writeln('<comment>Skipped (optional): '.$line.'</comment>');
-		}
-
-		$this->printProblems(report: $report, output: $output);
-		$this->printRefusedFiles(refused: ($report['refusedFiles'] ?? []), output: $output);
-	}//end printOutstanding()
-
-	/**
-	 * Print what is not written, refused, not on the instance or not kept, one error line each.
-	 *
-	 * @param array<string, mixed> $report The installer's report.
-	 * @param OutputInterface      $output The command output.
-	 *
-	 * @return void
-	 */
-	private function printProblems(array $report, OutputInterface $output): void {
-		$problems = [
-			'Not written: '          => $report['dropped'],
-			'File refused: '         => ($report['refusedFiles'] ?? []),
-			'Not on the instance: '  => $report['missing'],
-			'Written but not kept: ' => $report['lost'],
-		];
-		foreach ($problems as $words => $lines) {
-			foreach ($lines as $line) {
-				$output->writeln('<error>'.$words.$line.'</error>');
-			}
-		}
-	}//end printProblems()
-
-	/**
-	 * Print how many of the set's files the instance refused, when any was.
-	 *
-	 * @param array<int, string> $refused One line per refused file, each naming the file and why.
-	 * @param OutputInterface    $output  The command output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
-	 */
-	private function printRefusedFiles(array $refused, OutputInterface $output): void {
-		if ($refused === []) {
-			return;
-		}
-
-		$output->writeln(
-			'<error>'.count($refused).' file(s) of the set refused; their objects were written without them.</error>'
-		);
-	}//end printRefusedFiles()
-
-	/**
-	 * The words for an outcome.
-	 *
-	 * @param string $outcome `created`, `adopted` or `kept`.
-	 *
-	 * @return string
-	 */
-	private static function word(string $outcome): string {
-		if ($outcome === 'kept') {
-			return 'already there';
-		}
-
-		return $outcome;
-	}//end word()
 }//end class

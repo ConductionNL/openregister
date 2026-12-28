@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -111,8 +112,7 @@ class ApiCallRecorderBufferTest extends TestCase {
 
 		return new ApiCallRecorder(
 			mapper: $mapper,
-			userSession: $session,
-			appConfig: $appConfig,
+			context: new ApiCallRecordingContext(userSession: $session, appConfig: $appConfig),
 			logger: $this->createMock(LoggerInterface::class),
 			cacheFactory: $factory,
 		);

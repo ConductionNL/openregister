@@ -283,6 +283,6 @@ final class ArchiveMemberSearchTest extends TestCase {
 		$labels->method('resolveRegisterName')->willReturn('Zaken');
 		$labels->method('resolveSchemaName')->willReturn('Zaak');
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}//end formatter()
 }//end class

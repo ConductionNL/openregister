@@ -26,14 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Vector search as the calling user: every row is one the caller can open.
@@ -58,89 +55,37 @@ class VectorSearchFacade {
 	 * @param VectorizationServiceInterface $vectors  Semantic and hybrid search, and embeddings.
 	 * @param VectorResultFilter       $filter   Keeps the rows the caller may open, inside the views.
 	 * @param ChunkMapperInterface     $chunks   The keyword arm of hybrid search.
-	 * @param AppSettingsInterface     $settings Whether an embedding provider is configured.
-	 * @param LoggerInterface          $logger   Logs why the facade reports itself unavailable.
+	 * @param VectorSearchAvailability $availability Whether an embedding provider is configured, and which model.
 	 */
 	public function __construct(
 		private readonly VectorizationServiceInterface $vectors,
 		private readonly VectorResultFilter $filter,
 		private readonly ChunkMapperInterface $chunks,
-		private readonly AppSettingsInterface $settings,
-		private readonly LoggerInterface $logger,
+		private readonly VectorSearchAvailability $availability,
 	) {
 	}//end __construct()
 
 	/**
 	 * Whether vector search can answer: LLM features on and an embedding provider set.
 	 *
-	 * False lets a caller keep its own keyword search.
-	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function isAvailable(): bool {
-		try {
-			$llm = $this->settings->getLLMSettingsOnly();
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[VectorSearchFacade] LLM settings unreadable, vector search unavailable',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-		$provider = ($llm['embeddingProvider'] ?? null);
-
-		return ($llm['enabled'] ?? false) === true && is_string($provider) === true && $provider !== '';
+		return $this->availability->isAvailable();
 	}//end isAvailable()
 
 	/**
-	 * The id of the model embeddings are made with now: `<provider>:<model>`.
+	 * The embedding model vector search uses, or an empty string when it is not available.
 	 *
-	 * Vectors from two models cannot be compared, so a consumer that caches
-	 * embeddings (hermiq's tool search) keys its cache on this. The model is the
-	 * one the embedding service uses for the configured provider, its default
-	 * included. Empty while no embedding provider is available.
-	 *
-	 * @return string The model id, or '' when vector search is unavailable.
+	 * @return string
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function embeddingModelId(): string {
-		if ($this->isAvailable() === false) {
-			return '';
-		}
-
-		try {
-			$llm = $this->settings->getLLMSettingsOnly();
-		} catch (Throwable $e) {
-			return '';
-		}
-
-		return self::modelIdOf(llm: $llm);
+		return $this->availability->embeddingModelId();
 	}//end embeddingModelId()
-
-	/**
-	 * The `<provider>:<model>` id of the embedding model the LLM settings configure.
-	 *
-	 * @param array<string, mixed> $llm The LLM settings.
-	 *
-	 * @return string The id.
-	 *
-	 * @spec openspec/specs/vector-embeddings/spec.md
-	 */
-	private static function modelIdOf(array $llm): string {
-		$provider = (string)$llm['embeddingProvider'];
-		$model    = match ($provider) {
-			'fireworks' => $llm['fireworksConfig']['embeddingModel'] ?? 'thenlper/gte-base',
-			'ollama' => $llm['ollamaConfig']['model'] ?? 'nomic-embed-text',
-			'openai' => $llm['openaiConfig']['model'] ?? 'text-embedding-ada-002',
-			default => 'text-embedding-ada-002',
-		};
-
-		return $provider . ':' . (string)$model;
-	}//end modelIdOf()
 
 	/**
 	 * The passages most similar to a query, as the caller.

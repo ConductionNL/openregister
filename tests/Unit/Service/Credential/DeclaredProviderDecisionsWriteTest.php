@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Credential\DeclarationValidator;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions;
@@ -60,7 +59,6 @@ class DeclaredProviderDecisionsWriteTest extends TestCase {
 			$this->createMock(DeclaredProviderLoader::class),
 			$this->createMock(DeclaredProviderResolver::class),
 			$this->createMock(DeclaredProviderApprovals::class),
-			$this->createMock(DeclarationValidator::class),
 			$objects,
 			$logger
 		);
