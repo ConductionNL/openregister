@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRejection;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
@@ -55,6 +56,16 @@ use OCP\IUserSession;
  * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
  */
 class TransferController extends Controller {
+	/**
+	 * The group whose members may approve a transfer list.
+	 */
+	public const ARCHIVIST_GROUP = 'archivaris';
+
+	/**
+	 * The audit action of an approved transfer list.
+	 */
+	public const AUDIT_APPROVED = 'archival.transfer_approved';
+
 	/**
 	 * The services bundle, for the reads only some actions need.
 	 *
@@ -155,27 +166,92 @@ class TransferController extends Controller {
 	}//end show()
 
 	/**
-	 * Approve a transfer list, so it can be dispatched.
+	 * Approve a transfer list, and start its transfer.
 	 *
-	 * 🔴 WITHOUT THIS THE WHOLE FLOW WAS UNREACHABLE. `create()` refuses to
-	 * dispatch anything that is not `approved`, and nothing could set that
-	 * status: `TransferListServiceInterface::approveTransferList()` was implemented,
-	 * specified, and had no caller anywhere in the fleet. A list could be built
-	 * and then never moved. The service was even already imported here — the
-	 * wiring was started and left unfinished.
+	 * Open to an archivist (a member of the `archivaris` group) or an
+	 * administrator; any other signed-in user gets 403. On approval three
+	 * things happen together: the list is saved as `approved`, a
+	 * `TransferExecutionJob` is queued to build the SIP and transmit it, and the
+	 * audit trail gets an `archival.transfer_approved` entry on the list. An
+	 * approved list therefore does not wait for a second action.
 	 *
 	 * @param string $id The transfer list uuid.
 	 *
-	 * @return JSONResponse The approved list, 404, or 409 when it is not in review.
+	 * @return JSONResponse The approved list, 403, 404, or 409 when it is not in review.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 *
-	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
-	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
+	 * @auth any-user Guarded in this body: refuseNonArchivist()
+	 *   answers 403 unless the caller is in the archivaris group or an administrator.
 	 */
+	#[NoAdminRequired]
 	public function approve(string $id): JSONResponse {
-		return $this->decide(id: $id, decision: ['approve' => true, 'reason' => '']);
+		$refusal = $this->refuseNonArchivist();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$response = $this->decide(id: $id, decision: ['approve' => true, 'reason' => '']);
+		if ($response->getStatus() === Http::STATUS_OK) {
+			$this->startApprovedTransfer(list: $response->getData());
+		}
+
+		return $response;
 	}//end approve()
+
+	/**
+	 * Refuse a caller who is neither an archivist nor an administrator.
+	 *
+	 * Fails closed: without a group manager nobody passes.
+	 *
+	 * @return JSONResponse|null The 401 or 403, or null when the caller may approve.
+	 */
+	private function refuseNonArchivist(): ?JSONResponse {
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return new JSONResponse(data: ['error' => 'Not signed in'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		$groups = $this->services->groupManager;
+		if ($groups !== null && ($groups->isInGroup($uid, self::ARCHIVIST_GROUP) === true || $groups->isAdmin($uid) === true)) {
+			return null;
+		}
+
+		return new JSONResponse(
+			data: ['error' => 'Insufficient rights: the archivist role is required'],
+			statusCode: Http::STATUS_FORBIDDEN
+		);
+	}//end refuseNonArchivist()
+
+	/**
+	 * Queue the execution of a list that was just approved, and audit the approval.
+	 *
+	 * @param mixed $list The approved list as the service returned it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
+	 */
+	private function startApprovedTransfer(mixed $list): void {
+		if (is_array($list) === false || ($list['status'] ?? '') !== TransferListServiceInterface::STATUS_APPROVED) {
+			return;
+		}
+
+		$uuid = (string)($list['uuid'] ?? '');
+		if ($uuid === '') {
+			return;
+		}
+
+		$this->queueExecution(transferListUuid: $uuid);
+		$this->services->transferRecords->recordTransferListEvent(
+			uuid: $uuid,
+			action: self::AUDIT_APPROVED,
+			context: [
+				'approvedBy' => ($list['approvalMetadata']['approvedBy'] ?? null),
+				'objectCount' => ($list['objectCount'] ?? null),
+			]
+		);
+	}//end startApprovedTransfer()
 
 	/**
 	 * Reject a transfer list, with the reason the archivist gave.

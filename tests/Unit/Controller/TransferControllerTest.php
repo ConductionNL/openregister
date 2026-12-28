@@ -73,9 +73,25 @@ class TransferControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->listService,
 			$session,
+			null,
+			null,
+			$this->archivistGroups(),
 		);
 
 	}//end setUp()
+
+	/**
+	 * A group manager that puts the signed-in user in the archivaris group.
+	 *
+	 * @return \OCP\IGroupManager
+	 */
+	private function archivistGroups(): \OCP\IGroupManager {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isInGroup')->willReturn(true);
+		$groups->method('isAdmin')->willReturn(false);
+
+		return $groups;
+	}//end archivistGroups()
 
 	/**
 	 * 🔴 THE DECISION THAT MAKES THE FLOW REACHABLE AT ALL.

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -44,6 +45,7 @@ final class TransferControllerServices {
 	 * @param TransferListServiceInterface   $transferListService   Approves and rejects transfer lists.
 	 * @param RetentionServiceInterface|null $retention             Finds the records due for transfer.
 	 * @param TransferListRunInterface|null  $transferRun           Names the records already on an active transfer list.
+	 * @param IGroupManager|null             $groupManager          Tells an archivist or administrator from other users.
 	 *
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 */
@@ -54,6 +56,7 @@ final class TransferControllerServices {
 		public readonly TransferListServiceInterface $transferListService,
 		public readonly ?RetentionServiceInterface $retention=null,
 		public readonly ?TransferListRunInterface $transferRun=null,
+		public readonly ?IGroupManager $groupManager=null,
 	) {
 	}//end __construct()
 }//end class

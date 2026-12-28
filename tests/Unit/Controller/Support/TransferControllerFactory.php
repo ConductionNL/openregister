@@ -27,6 +27,7 @@ final class TransferControllerFactory {
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param RetentionServiceInterface|null $retention Constructor argument.
 	 * @param TransferListRunInterface|null $transferRun Constructor argument.
+	 * @param IGroupManager|null $groupManager Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -40,6 +41,7 @@ final class TransferControllerFactory {
 		\OCP\IUserSession $userSession,
 		?\OCA\OpenRegister\Service\RetentionServiceInterface $retention=null,
 		?\OCA\OpenRegister\Service\Edepot\TransferListRunInterface $transferRun=null,
+		?\OCP\IGroupManager $groupManager=null,
 	): array {
 		return [
 			$request,
@@ -50,6 +52,7 @@ final class TransferControllerFactory {
 				transferListService: $transferListService,
 				retention: $retention,
 				transferRun: $transferRun,
+				groupManager: $groupManager,
 			),
 			$userSession,
 		];

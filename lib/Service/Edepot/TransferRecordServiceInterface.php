@@ -53,4 +53,17 @@ interface TransferRecordServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function loadTransferList(string $uuid): ?array;
+
+	/**
+	 * Write a named audit entry on a stored transfer list.
+	 *
+	 * @param string               $uuid    The transfer list uuid.
+	 * @param string               $action  The audit action, e.g. `archival.transfer_approved`.
+	 * @param array<string, mixed> $context What to record with it.
+	 *
+	 * @return bool Whether the entry was written.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
+	 */
+	public function recordTransferListEvent(string $uuid, string $action, array $context=[]): bool;
 }//end interface
