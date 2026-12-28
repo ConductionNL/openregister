@@ -3380,7 +3380,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	#[\Override]
 	public function purgeExpiredLogs(): int {
 		try {
-			$cutoffs = RegisterAuditRetention::purgeCutoffs(registers: $this->retainingRegisters(), now: new \DateTimeImmutable());
+			$cutoffs = RegisterAuditRetention::purgeCutoffs(registers: $this->retainingRegisters(), now: new DateTimeImmutable());
 
 			return $this->tombstoneWhere(
 				scope: static function (IQueryBuilder $qb) use ($cutoffs): void {
