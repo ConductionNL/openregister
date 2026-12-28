@@ -130,12 +130,11 @@ class ReportRelationGroups {
 			$counts[self::UNKNOWN] = $unknown;
 		}
 
-		$groups = [];
-		foreach ($counts as $key => $count) {
-			$groups[] = ['key' => (string)$key, 'value' => $count];
-		}
-
-		return $groups;
+		return array_map(
+			static fn (int|string $key, int $count): array => ['key' => (string)$key, 'value' => $count],
+			array_keys($counts),
+			array_values($counts)
+		);
 	}//end sorted()
 
 	/**
@@ -146,12 +145,8 @@ class ReportRelationGroups {
 	 * @return string
 	 */
 	private static function groupKey(mixed $value): string {
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
+		if (is_bool($value) === true) {
+			return var_export($value, true);
 		}
 
 		if (is_scalar($value) === false || (string)$value === '') {

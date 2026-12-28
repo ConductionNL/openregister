@@ -213,6 +213,24 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertCount(2, $this->reads);
 	}
 
+	public function testABooleanRelatedValueGroupsUnderTrueOrFalse(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'r1', data: ['person' => 'p-ann']),
+			self::object(uuid: 'r2', data: ['person' => 'p-bob']),
+			self::object(uuid: 'r3', data: ['person' => 'p-ann']),
+		];
+		$this->objects['people'] = [
+			self::object(uuid: 'p-ann', data: ['active' => true]),
+			self::object(uuid: 'p-bob', data: ['active' => false]),
+		];
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.active'];
+		$result = $this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: [['key' => 'false', 'value' => 1], ['key' => 'true', 'value' => 2]], actual: $result);
+	}
+
 	public function testAGroupedRelationSectionOnlyCounts(): void {
 		$groups = $this->relationGroups();
 		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
