@@ -170,4 +170,23 @@ class ActivityEventListenerTest extends TestCase {
 		$this->listener->handle((new ObjectUpdatedEvent(newObject: $object, oldObject: $object))->asQuiet());
 		$this->listener->handle((new \OCA\OpenRegister\Event\ObjectDeletedEvent(object: $object))->asQuiet());
 	}
+
+	/**
+	 * A quiet update that soft-deletes an object publishes no "deleted" entry either.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 *
+	 * @return void
+	 */
+	public function testAQuietSoftDeletePublishesNoActivity(): void {
+		$this->activityService->expects($this->never())->method($this->anything());
+
+		$before = new ObjectEntity();
+		$before->setUuid('6c1e2f30-0000-4000-8000-000000000001');
+		$after = new ObjectEntity();
+		$after->setUuid($before->getUuid());
+		$after->setDeleted(['deletedBy' => 'flow', 'deletedAt' => '2026-12-28T21:00:00+00:00', 'objectId' => $before->getUuid()]);
+
+		$this->listener->handle((new ObjectUpdatedEvent(newObject: $after, oldObject: $before))->asQuiet());
+	}
 }
