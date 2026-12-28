@@ -4998,6 +4998,7 @@ Service/PersonLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PersonLinkTarget.php,,Service,,,,,Integrations
 Service/PersonLinkTargets.php,,Service,,,,,Integrations
 Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
+Service/PhotoAlbumReader.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
