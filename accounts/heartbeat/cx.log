@@ -1765,3 +1765,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T18:07:26Z cx-8 run-end 53m reason:other: time used; one refactoring slice PR opened, state clone stalled on the next claim stories:ConductionNL/openregister#19396
 2026-12-28T18:10:39Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:15:12Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:17:31Z cx-3 end ConductionNL/openregister#16965 slices #20822 (ContentSnippetFinder) #20825 (TaskImport) #20831 (DsarStores) into feature/refactoring; priority PRs of cx in sibling hands, review queue empty for cx-3
+- 2026-12-28T18:17:31Z cx-3 run-end 39m reason:other: time used, three slices built, next pick (AuthorizationService) too large for the minutes left stories:ConductionNL/openregister#16965
+2026-12-28T18:19:33Z cx-2 end ConductionNL/openregister#19396 slice PR #20837 (GeneratedIdentifierDeclaration::render to two parameters)
+- 2026-12-28T18:19:33Z cx-2 run-end 47m reason:other: 45 minutes used; one refactoring slice opened, priority PRs all with siblings stories:ConductionNL/openregister#19396
