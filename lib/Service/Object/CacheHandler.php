@@ -3031,7 +3031,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(register: $register, schemaId: $schemaId, uuids: $remainingUuids));
+			$table        = new MagicNameTable(registerId: $register->getId(), schemaId: $schemaId);
+			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(table: $table, uuids: $remainingUuids));
 			$run->results = array_merge($run->results, $tableResults);
 		}//end foreach
 
@@ -3063,17 +3064,18 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * The name query on one schema's magic table in a register.
 	 *
-	 * @param Register   $register The register.
-	 * @param int|string $schemaId The schema id, as the register lists it.
-	 * @param string[]   $uuids    The UUIDs not resolved yet.
+	 * @param MagicNameTable $table The register and schema whose magic table is read.
+	 * @param string[]       $uuids The UUIDs not resolved yet.
 	 *
 	 * @return NameTableQuery The query.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function nameTableQuery(Register $register, int|string $schemaId, array $uuids): NameTableQuery {
+	private function nameTableQuery(MagicNameTable $table, array $uuids): NameTableQuery {
 		return new NameTableQuery(
-			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
+			tableName: $table->tableName(),
 			uuids: array_values($uuids),
-			source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
+			source: self::objectNameSource(register: $table->registerId, schema: $table->schemaId)
 		);
 	}//end nameTableQuery()
 
