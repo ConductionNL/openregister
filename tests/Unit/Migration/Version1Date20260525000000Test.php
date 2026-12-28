@@ -82,6 +82,11 @@ class Version1Date20260525000000Test extends TestCase {
 		return (new Version1Date20260525000000())->changeSchema($output, static fn () => $schema, []);
 	}//end runOnExistingTable()
 
+	/**
+	 * A table that already has every Tier-2 column gets nothing added and nothing reported.
+	 *
+	 * @return void
+	 */
 	public function testAnUpToDateTableGetsNothing(): void {
 		$this->runOnExistingTable(['schema_id', 'due_date', 'labels', 'assignees']);
 
@@ -90,6 +95,11 @@ class Version1Date20260525000000Test extends TestCase {
 		$this->assertSame([], $this->messages);
 	}//end testAnUpToDateTableGetsNothing()
 
+	/**
+	 * A Tier-1 table gets schema_id with its index first, then the other columns in order, each reported.
+	 *
+	 * @return void
+	 */
 	public function testATierOneTableGetsEveryColumnInOrderWithTheSchemaIndex(): void {
 		$this->runOnExistingTable([]);
 
@@ -109,6 +119,11 @@ class Version1Date20260525000000Test extends TestCase {
 		);
 	}//end testATierOneTableGetsEveryColumnInOrderWithTheSchemaIndex()
 
+	/**
+	 * Only the missing columns are added; a present schema_id adds no index.
+	 *
+	 * @return void
+	 */
 	public function testOnlyTheMissingColumnsAreAddedAndThePresentSchemaIdKeepsItsIndex(): void {
 		$this->runOnExistingTable(['schema_id', 'due_date']);
 
@@ -116,6 +131,11 @@ class Version1Date20260525000000Test extends TestCase {
 		$this->assertSame([], $this->addedIndexes);
 	}//end testOnlyTheMissingColumnsAreAddedAndThePresentSchemaIdKeepsItsIndex()
 
+	/**
+	 * The step returns the schema it was given.
+	 *
+	 * @return void
+	 */
 	public function testTheSameSchemaIsReturned(): void {
 		$this->assertInstanceOf(ISchemaWrapper::class, $this->runOnExistingTable([]));
 	}//end testTheSameSchemaIsReturned()
