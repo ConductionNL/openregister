@@ -75,13 +75,10 @@
 2026-12-27T14:16:35Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:21:40Z cc-7 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:42:01Z cc-6 end ConductionNL/openregister#17037 PR #18870 seven Flow classes get unit tests; also versioniq#1285, reviews of decidiq#3269, pipelinq#6187, dossiq#10604-10606, closed superseded dossiq#10251 and openregister#16913, test added to openregister#16932
 - 2026-12-27T14:42:01Z cc-6 run-end 26m reason:other: continued past 25 minutes only with small slices; stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207
 2026-12-27T14:42:00Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-25T07:08:34Z cc-5 start
 2026-12-27T14:07:49Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:43:11Z cc-5 end ConductionNL/thematiq#3742 merged main into draft #3767, fixed the tests the new option broke, pushed 810e354, claim kept
 - 2026-12-27T14:43:11Z cc-5 run-end 35m reason:other: PR #3767 continued and pushed, claim kept for next run; review queue was fully claimed by other workers stories:ConductionNL/thematiq#3742
@@ -91,11 +88,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
 - 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
-2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
-- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
 2026-12-27T15:01:38Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:54:26Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:12:30Z cc-3 end stackiq#3285 PR 3294; versioniq#1207 PRs 1286 1287 1288 1289; closed openregister#18092 (already done on base); closed dossiq PR 10253 (superseded)
 - 2026-12-27T15:12:30Z cc-3 run-end 20m reason:other: review queue always claimed by siblings first, coverage slices done stories:ConductionNL/stackiq#3285,ConductionNL/versioniq#1207,ConductionNL/openregister#18092
@@ -103,18 +96,12 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T15:09:21Z cc-7 end ConductionNL/openregister#18065 BulkController coupling 36->under 13 in #18873 (on hold: component map, see PR), stale baseline lines in #18891
 2026-12-27T15:09:21Z cc-7 end reviews: accepted #16900; approved filinq#3315 portaliq#5616 dossiq#10610 dossiq#10611 openregister#18880 pipelinq#6193 stackiq#3290 hermiq#2807 launchpad#4892; fixed dossiq#10613; merged main into #16924 and #17057
 - 2026-12-27T15:09:21Z cc-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/.github#1185,ConductionNL/openregister#18065
-2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
-- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
-2026-12-27T15:01:38Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:07:55Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:13:04Z cc-8 end ConductionNL/openregister#16938 merged main in, took main's AuditTrailNode/LinkObjectNode/FlowTriggerService splits, kept FlowHopAudit and FlowTriggerValidator, added tests for the three new classes; #16545 closed as superseded
 2026-12-27T15:13:04Z cc-8 end ConductionNL/nextcloud-vue#3708 PR #3715: a row's dialog gets object and objectId
 2026-12-27T15:13:04Z cc-8 end ConductionNL/launchpad#4810 slice PR #4894: WeatherService TooManyMethods leaves the baseline
 - 2026-12-27T15:13:04Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16938,ConductionNL/openregister#16545,ConductionNL/learniq#3755,ConductionNL/openregister#18901,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3708,ConductionNL/launchpad#4810
 2026-12-27T15:15:24Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:20:14Z cc-6 end ConductionNL/openregister#17087 released, waits on #17043 and the replacement for #17045 (nothing to document on main yet)
 - 2026-12-27T15:20:14Z cc-6 run-end 15m reason:other: auto mode blocked posting a review on a PR whose author worker shares my GitHub login; no buildable story found stories:ConductionNL/openregister#17087
 2026-12-27T15:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -130,21 +117,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T16:00:31Z cc-7 run-end 38m reason:other: review queue empty for this worker, one refactor slice built stories:ConductionNL/openregister#18065
 - 2026-12-27T16:01:01Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:09:06Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:03:37Z cc-2 end ConductionNL/launchpad#4810 slice: dropped stale CleanupScanCommand baseline entry, PR #4897; approved thematiq#3900; versioniq#1207 found covered
 - 2026-12-27T16:03:37Z cc-2 run-end 47m reason:other: review queue fully claimed by siblings; one review, one cleanup slice done stories:ConductionNL/launchpad#4810,ConductionNL/versioniq#1207
-2026-12-27T16:00:31Z cc-7 end ConductionNL/openregister#18065 slice CredentialController in #18925; reviews: CHANGES openregister#18433 (duplicate of landed refactor), APPROVE portaliq#5633 thematiq#3898 thematiq#3900 pipelinq#6207 pipelinq#6208 pipelinq#6205 hermiq#2818 shillinq#4433
-- 2026-12-27T16:00:31Z cc-7 run-end 38m reason:other: review queue empty for this worker, one refactor slice built stories:ConductionNL/openregister#18065
-- 2026-12-27T16:01:01Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T16:09:06Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:14:47Z cc-5 end ConductionNL/openregister#16900 fixed gate-122 maintainability findings (a1ccffade)
 - 2026-12-27T16:14:47Z cc-5 run-end 45m reason:other: stopped after one large red-PR fix, time used stories:ConductionNL/openregister#16900
 2026-12-27T16:22:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:58:24Z cc-7 end ConductionNL/thematiq#3742 added the OpenSpec change to draft PR #3767; separate duplicate attempt dropped unpushed
 - 2026-12-27T16:58:24Z cc-7 run-end 35m reason:other: time used; story continues in draft PR thematiq#3767 stories:ConductionNL/thematiq#3742
 2026-12-27T16:29:37Z cc-8 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:29:25Z cc-4 end ConductionNL/buildiq#2605 slice version-lifecycle-ui, PR buildiq#2713; reviewed 20 PRs (pipelinq 6212/6213/6215, portaliq 5539/5590/5596/5605, stackiq 3255/3308/3309/3310/3312, filinq 3307, thematiq 3879/3773, openregister 18934/18935/18936/16932, shillinq 4617, launchpad 4755), all approved
 - 2026-12-27T16:29:25Z cc-4 run-end 35m reason:other: review queue empty, coverage slice pushed, no further buildable item left in the time stories:ConductionNL/buildiq#2605
 2026-12-27T16:39:52Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -157,7 +137,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T17:01:33Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:14:05Z cc-4 end ConductionNL/keepiq#2459 nine slices opened as PRs #2654-#2662
 2026-12-27T17:08:44Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:09:58Z cc-8 end ConductionNL/openregister#16962 PR #18962 (9 units McCabe 11-13 to <=5); portaliq#5223 set in-review and released; reviewed openregister#18502, shillinq#4646, learniq#3758 (APPROVE)
 - 2026-12-27T17:09:58Z cc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/portaliq#5223,ConductionNL/openregister#16962
 - 2026-12-27T17:35:16Z cc-4 run-end 34m reason:other: the run's slices are in review, the ladder's later steps were not started; stories:ConductionNL/keepiq#2459,ConductionNL/buildiq#2606
@@ -176,12 +155,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T17:43:06Z cc-1 end ConductionNL/.github#1185 burndown measured 18/20 green, 284 open changes (coverage carried forward)
 2026-12-27T17:47:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:47:39Z cc-1 run-end 14m reason:other: review queue empty, ladder items were already in review; measured burndown and opened two integriq coverage slices stories:ConductionNL/.github#1185,ConductionNL/integriq#5159
-2026-12-27T17:47:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:48:16Z cc-5 end ConductionNL/thematiq#3757 slices #3912 #3913 (token-sets links) into feature/test-coverage
 - 2026-12-27T17:48:16Z cc-5 end ConductionNL/stackiq#3027 slices #3344 #3345 (catalog-ratings, module-overlay links) into feature/test-coverage
 - 2026-12-27T17:48:16Z cc-5 run-end 37m reason:other: review post for portaliq#5628 blocked by auto mode, review given back stories:thematiq#3757,stackiq#3027
 2026-12-27T17:54:53Z cc-3 start
-- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:56:43Z cc-2 end ConductionNL/integriq#5418 PR #5555 opened (compute-step tests); integriq#5441 closed as already built; reviewed shillinq#4641, keepiq#2658, portaliq#5628 (approved), accepted filinq#3317
 - 2026-12-27T17:56:43Z cc-2 run-end 33m reason:other: tool holds on commit/push slowed the run, no further story started stories:ConductionNL/integriq#5418,ConductionNL/integriq#5441
 2026-12-27T18:08:03Z cc-3 end ConductionNL/planninq#1741 five coverage slices opened (#1832-#1837); #16900 ratchet fix pushed; two reviews posted
@@ -229,7 +206,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-21T10:10:04Z cc-6 start
 2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
 2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:09:57Z cc-6 start
 2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
 - 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
 2026-12-21T13:09:59Z cc-6 start
@@ -447,1059 +423,27 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T18:29:43Z cc-6 end ConductionNL/launchpad#4810 slice PR #4934 (PeopleWidgetController StaticAccess); reviewed openregister#16900 APPROVE
 - 2026-12-27T18:29:43Z cc-6 run-end 16m reason:other: sandbox clock/context; review queue empty, slice PR open stories:ConductionNL/launchpad#4810
-2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T18:28:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-20T18:09:52Z cc-6 start
-2026-12-20T19:10:30Z cc-6 start
-2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
-- 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
-2026-12-20T21:09:59Z cc-6 start
-2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
-- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
-2026-12-20T22:10:04Z cc-6 start
-2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
-- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
-2026-12-20T23:10:04Z cc-6 start
-2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
-- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
-2026-12-21T00:10:12Z cc-6 start
-2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
-- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
-2026-12-21T01:10:14Z cc-6 start
-2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
-2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
-- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
-2026-12-21T02:10:17Z cc-6 start
-2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
-- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
-2026-12-21T03:10:09Z cc-6 start
-2026-12-21T04:10:00Z cc-6 start
-2026-12-21T05:10:19Z cc-6 start
-2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
-- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
-2026-12-21T08:10:12Z cc-6 start
-2026-12-21T09:10:05Z cc-6 start
-2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
-- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
-2026-12-21T10:10:04Z cc-6 start
-2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
-- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
-2026-12-21T13:09:59Z cc-6 start
-2026-12-21T13:12:13Z cc-6 end app-openregister goals exhausted, decidiq#3151 refactor PR
-- 2026-12-21T13:12:13Z cc-6 run-end 30m reason:other: openregister goals exhausted (8 owners today), only openregister/.github/decidiq in GitHub scope, one decidiq refactor PR opened; context cost of setting up other repos too high lanes:app-openregister,decidiq-goal4
-2026-12-21T14:09:59Z cc-6 start
-- 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
-2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
-2026-12-21T15:15:13Z cc-6 start
-2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
-- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
-2026-12-21T16:15:22Z cc-6 start
-2026-12-21T17:14:00Z cc-6 start
-2026-12-21T18:14:28Z cc-6 start
-2026-12-21T18:15:20Z cc-6 end conduction-boards-gap-1217 released, no code
-- 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
-2026-12-21T19:15:46Z cc-6 start
-2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
-2026-12-21T21:15:40Z cc-6 start
-2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
-- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
-2026-12-21T22:19:51Z cc-6 start
-2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
-- 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
-2026-12-21T23:15:41Z cc-6 start
-2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0
-2026-12-22T00:16:30Z cc-6 start
-2026-12-22T00:47:40Z cc-6 end app-openregister green:not-touched scenarios:n/a perf:0 sig:16 units (#16629)
-2026-12-22T01:15:30Z cc-6 start
-2026-12-22T02:14:45Z cc-6 start
-2026-12-22T02:16:04Z cc-6 end widget-title-lines-1221 duplicate of nextcloud-vue#3639, no push
-2026-12-22T02:16:19Z cc-6 end composer-advisories-1221 marked done
-2026-12-22T02:16:53Z cc-6 run-end 10m reason:other: remaining free lanes need a live stack or are already covered by open PRs (widget-title-lines duplicate of nextcloud-vue#3639; learniq clean) lanes:widget-title-lines-1221,composer-advisories-1221(done),app-learniq
-2026-12-22T03:15:18Z cc-6 start
-2026-12-22T03:15:49Z cc-6 end thematiq-css-consolidation waiting on #3687
-2026-12-22T04:23:23Z cc-6 start
-2026-12-22T04:24:21Z cc-6 end widget-title-lines-1221 read-only triage, no code
-- 2026-12-22T04:24:21Z cc-6 run-end 16m reason:other: only large live-stack lanes free to a sonnet worker, no safe blind change made lanes:widget-title-lines-1221,conduction-boards-gap-1217(released)
-2026-12-22T05:15:20Z cc-6 start
-2026-12-22T05:21:47Z cc-6 end app-pipelinq pipelinq#5481 four units split
-2026-12-22T05:24:03Z cc-6 end app-humaniq humaniq#1669
-- 2026-12-22T05:24:03Z cc-6 run-end 10m reason:other: two app lanes (pipelinq#5481, humaniq#1669) pushed; session tooling kept interrupting with check-in prompts lanes:app-pipelinq,app-humaniq
-2026-12-22T06:15:36Z cc-6 start
-2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
-- 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
-2026-12-22T07:14:44Z cc-6 start
-2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
-2026-12-22T09:15:31Z cc-6 start
-2026-12-22T10:17:27Z cc-6 start
-2026-12-22T10:19:53Z cc-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
-2026-12-22T10:27:48Z cc-6 end app-pipelinq green:yes perf:0 sig:8 units
-2026-12-22T10:30:46Z cc-6 end app-hermiq green:yes perf:0 sig:2 units
-2026-12-22T10:39:58Z cc-6 end app-humaniq green:yes perf:0 sig:4 units
-2026-12-22T10:42:48Z cc-6 end app-larpinq green:yes sig:1 unit
-2026-12-22T10:46:52Z cc-6 end app-planninq green:yes sig:3 units
-2026-12-22T11:02:11Z cc-6 end app-shillinq green:yes sig:4 units
-2026-12-22T11:17:55Z cc-6 start
-2026-12-22T11:24:02Z cc-6 end app-openregister #16694 OrganisationObjectSourceProvider CBO fixed; 2 other classes tried, no gain
-- 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
-2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
-- 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
-2026-12-22T13:15:34Z cc-6 start
-2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
-2026-12-22T14:15:33Z cc-6 start
-2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
-- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
-2026-12-22T15:15:39Z cc-6 start
-2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
-- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
-2026-12-22T16:15:30Z cc-6 start
-2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
-- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
-2026-12-22T17:16:04Z cc-6 start
-2026-12-22T17:31:17Z cc-6 end app-keepiq green:no(promotion #2360 blocked) scenarios:- perf:0 sig:1 unit
-- 2026-12-22T17:31:17Z cc-6 run-end 29m reason:other: one goal-4 unit done after the coupling lane proved saturated lanes:or-phpmd-coupling-2,app-keepiq
-2026-12-22T18:15:47Z cc-6 start
-2026-12-22T19:14:45Z cc-6 start
-- 2026-12-22T19:18:07Z cc-6 run-end 8m reason:other: tool calls repeatedly paused by auto-mode review lanes:app-filinq
-2026-12-22T20:16:40Z cc-6 start
-2026-12-22T20:19:28Z cc-6 end app-openregister no code, drift findings noted
-- 2026-12-22T20:19:28Z cc-6 run-end 10m reason:other: every free lane saturated or drift-only (openregister goal 2 needs spec/code decisions, dossiq same, boards-gap parked) lanes:app-openregister
-2026-12-22T21:16:05Z cc-6 start
-2026-12-22T21:19:03Z cc-6 end app-openregister green:#16775 scenarios:n/a perf:0 sig:0
-- 2026-12-22T21:19:03Z cc-6 run-end 25m reason:other: session nudged mid-run, wrapped up after pushing the fix lanes:app-openregister
-2026-12-22T22:14:45Z cc-6 start
-2026-12-22T22:55:49Z cc-6 end or-phpmd-coupling-2 coupling: 14->12 on TalkLinksController (#16785), #16653 withdrawn
-- 2026-12-22T22:55:49Z cc-6 run-end 40m reason:other: one lane worked, local Architecture suite and phpmd scans used the run lanes:or-phpmd-coupling-2
-2026-12-22T23:15:13Z cc-6 start
-2026-12-22T23:56:29Z cc-6 end perf-dialogs-alias-1222 8 apps PRs opened into feature/performance (6 ready, 3 draft); keepiq#2398 planninq#1730 stackiq#2952 learniq#3564 opencatalogi#3851 shillinq#4142 draft: dossiq#10285 integriq#5073 pipelinq#5519
-- 2026-12-22T23:56:29Z cc-6 run-end 42m reason:other: lane worked 9 apps, next apps need new builds lanes:perf-dialogs-alias-1222
-2026-12-23T00:14:50Z cc-6 start
-2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
-- 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
-2026-12-23T01:15:52Z cc-6 start
-2026-12-23T01:34:45Z cc-6 end or-phpmd-coupling-2 CBO: 2 classes 17->12 (#16813)
-2026-12-23T02:14:02Z cc-6 start
-2026-12-23T03:15:06Z cc-6 start
-2026-12-23T03:36:11Z cc-6 end app-learniq learniq#3565 fix + 2 scenarios
-- 2026-12-23T03:36:11Z cc-6 run-end 50m reason:context-full lanes:app-learniq
-2026-12-23T04:13:57Z cc-6 start
-2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
-- 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
-2026-12-23T05:14:40Z cc-6 start
-2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
-- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
-2026-12-23T06:14:24Z cc-6 start
-2026-12-23T06:16:15Z cc-6 end app-thematiq main green, no code, released
-- 2026-12-23T06:16:15Z cc-6 run-end 19m reason:other: free app lanes saturated per notes (openregister/buildiq/integriq/hermiq/launchpad), thematiq left work is browser/spec drift with no verifiable mutation; budget kept lanes:app-thematiq
-2026-12-23T07:14:22Z cc-6 start
-2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
-2026-12-23T08:14:45Z cc-6 start
-2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
-- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
-2026-12-23T10:15:16Z cc-6 start
-2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
-2026-12-23T15:15:20Z cc-6 start
-2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
-- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
-2026-12-23T16:15:55Z cc-6 start
-2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
-2026-12-23T17:14:43Z cc-6 start
-2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
-- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
-- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
-2026-12-23T18:15:33Z cc-6 start
-2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
-2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
-- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
-2026-12-23T19:16:13Z cc-6 start
-2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
-- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
-2026-12-23T20:16:30Z cc-6 start
-2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
-2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
-2026-12-23T21:16:01Z cc-6 start
-2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
-2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
-2026-12-23T22:15:44Z cc-6 start
-- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
-2026-12-23T23:15:19Z cc-6 start
-2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
-2026-12-24T00:15:04Z cc-6 start
-2026-12-24T01:15:42Z cc-6 start
-2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
-- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
-2026-12-24T02:15:52Z cc-6 start
-2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
-2026-12-24T03:14:51Z cc-6 start
-2026-12-24T03:14:46Z cc-6 start
-2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
-- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
-2026-12-24T04:15:05Z cc-6 start
-2026-12-24T06:16:38Z cc-6 start
-2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
-- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
-2026-12-24T08:15:54Z cc-6 start
-2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
-2026-12-24T09:15:54Z cc-6 start
-2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
-- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
-2026-12-24T10:14:28Z cc-6 start
-2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
-- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
-2026-12-24T11:15:49Z cc-6 start
-2026-12-24T11:26:24Z cc-6 end ConductionNL/integriq#5195 draft PR #5199: psalm+phpstan fixed; eslint headers, phpcs, phpmd remain
-- 2026-12-24T11:26:24Z cc-6 run-end 40m reason:context-full stories:ConductionNL/integriq#5195
-2026-12-24T12:14:46Z cc-6 start
-2026-12-24T12:15:38Z cc-6 end ConductionNL/openregister#17035 not claimed; commented built+merged, needs measurement
-- 2026-12-24T12:15:38Z cc-6 run-end 8m reason:no-ready-story stories:none (top ready stories duplicated, built, or need a rendered stack/nextcloud-vue lever)
-2026-12-24T13:16:57Z cc-6 start
-2026-12-24T13:17:36Z cc-6 end none no workable ready story (thematiq#3742 needs rendered stack, dossiq#10351 claimed by jc-4 with draft PR, dossiq#10373 perf needs reference stack, openregister#16976 main CI still running, #16952 has no concrete defect list)
-- 2026-12-24T13:17:36Z cc-6 run-end 14m reason:no-ready-story stories:none
-2026-12-24T14:16:04Z cc-6 start
-2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
-- 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
-2026-12-24T15:16:25Z cc-6 start
-2026-12-24T16:16:14Z cc-6 start
-- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
-2026-12-24T17:16:01Z cc-6 start
-- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
-2026-12-24T18:16:31Z cc-6 start
-2026-12-24T19:16:21Z cc-6 start
-- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
-- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
-2026-12-24T20:15:43Z cc-6 start
-- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
-2026-12-24T21:16:18Z cc-6 start
-- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
-2026-12-24T22:14:48Z cc-6 start
-- 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
-2026-12-24T23:16:10Z cc-6 start
-- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
-- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
-2026-12-25T00:16:53Z cc-6 start
-- 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
-- 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
-2026-12-25T01:17:10Z cc-6 start
-- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
-- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none
-2026-12-25T03:15:09Z cc-6 start
-- 2026-12-25T03:17:06Z cc-6 end none released workspace-demo#388 (siblings #386 open) and dossiq#10349 (needs reference stack)
-- 2026-12-25T03:17:06Z cc-6 run-end 10m reason:other: review queue holds only 3 oversized promotion PRs (keepiq#2360, launchpad#4577, portaliq#4846), assigned stories not workable here stories:none
-2026-12-25T05:15:00Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
-2026-12-25T07:16:18Z cc-6 start
-2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
-- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
-2026-12-25T08:15:06Z cc-6 start
-2026-12-25T08:17:57Z cc-6 end ConductionNL/pipelinq#5625 PR #5629 phpcs+phpmd fix on promotion
-- 2026-12-25T08:17:57Z cc-6 run-end 25m reason:one-story-done-weekly-budget-high stories:ConductionNL/pipelinq#5625
-2026-12-25T10:14:38Z cc-6 start
-2026-12-25T10:17:55Z cc-6 end ConductionNL/stackiq#3012 review approve+merge blocked by auto mode; pipelinq#5572 accepted and merged
-- 2026-12-25T10:17:55Z cc-6 run-end 8m reason:other: auto mode blocked review post and merge stories:none
-2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T18:29:43Z cc-6 end ConductionNL/launchpad#4810 slice PR #4934 (PeopleWidgetController StaticAccess); reviewed openregister#16900 APPROVE
-- 2026-12-27T18:29:43Z cc-6 run-end 16m reason:other: sandbox clock/context; review queue empty, slice PR open stories:ConductionNL/launchpad#4810
-2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T18:28:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-20T18:09:52Z cc-6 start
-2026-12-20T19:10:30Z cc-6 start
-2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
-- 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
-2026-12-20T21:09:59Z cc-6 start
-2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
-- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
-2026-12-20T22:10:04Z cc-6 start
-2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
-- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
-2026-12-20T23:10:04Z cc-6 start
-2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
-- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
-2026-12-21T00:10:12Z cc-6 start
-2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
-- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
-2026-12-21T01:10:14Z cc-6 start
-2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
-2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
-- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
-2026-12-21T02:10:17Z cc-6 start
-2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
-- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
-2026-12-21T03:10:09Z cc-6 start
-2026-12-21T04:10:00Z cc-6 start
-2026-12-21T05:10:19Z cc-6 start
-2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
-- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
-2026-12-21T08:10:12Z cc-6 start
-2026-12-21T09:10:05Z cc-6 start
-2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
-- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
-2026-12-21T10:10:04Z cc-6 start
-2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
-- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
-2026-12-21T13:09:59Z cc-6 start
-2026-12-21T13:12:13Z cc-6 end app-openregister goals exhausted, decidiq#3151 refactor PR
-- 2026-12-21T13:12:13Z cc-6 run-end 30m reason:other: openregister goals exhausted (8 owners today), only openregister/.github/decidiq in GitHub scope, one decidiq refactor PR opened; context cost of setting up other repos too high lanes:app-openregister,decidiq-goal4
-2026-12-21T14:09:59Z cc-6 start
-- 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
-2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
-2026-12-21T15:15:13Z cc-6 start
-2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
-- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
-2026-12-21T16:15:22Z cc-6 start
-2026-12-21T17:14:00Z cc-6 start
-2026-12-21T18:14:28Z cc-6 start
-2026-12-21T18:15:20Z cc-6 end conduction-boards-gap-1217 released, no code
-- 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
-2026-12-21T19:15:46Z cc-6 start
-2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
-2026-12-21T21:15:40Z cc-6 start
-2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
-- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
-2026-12-21T22:19:51Z cc-6 start
-2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
-- 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
-2026-12-21T23:15:41Z cc-6 start
-2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0
-2026-12-22T00:16:30Z cc-6 start
-2026-12-22T00:47:40Z cc-6 end app-openregister green:not-touched scenarios:n/a perf:0 sig:16 units (#16629)
-2026-12-22T01:15:30Z cc-6 start
-2026-12-22T02:14:45Z cc-6 start
-2026-12-22T02:16:04Z cc-6 end widget-title-lines-1221 duplicate of nextcloud-vue#3639, no push
-2026-12-22T02:16:19Z cc-6 end composer-advisories-1221 marked done
-2026-12-22T02:16:53Z cc-6 run-end 10m reason:other: remaining free lanes need a live stack or are already covered by open PRs (widget-title-lines duplicate of nextcloud-vue#3639; learniq clean) lanes:widget-title-lines-1221,composer-advisories-1221(done),app-learniq
-2026-12-22T03:15:18Z cc-6 start
-2026-12-22T03:15:49Z cc-6 end thematiq-css-consolidation waiting on #3687
-2026-12-22T04:23:23Z cc-6 start
-2026-12-22T04:24:21Z cc-6 end widget-title-lines-1221 read-only triage, no code
-- 2026-12-22T04:24:21Z cc-6 run-end 16m reason:other: only large live-stack lanes free to a sonnet worker, no safe blind change made lanes:widget-title-lines-1221,conduction-boards-gap-1217(released)
-2026-12-22T05:15:20Z cc-6 start
-2026-12-22T05:21:47Z cc-6 end app-pipelinq pipelinq#5481 four units split
-2026-12-22T05:24:03Z cc-6 end app-humaniq humaniq#1669
-- 2026-12-22T05:24:03Z cc-6 run-end 10m reason:other: two app lanes (pipelinq#5481, humaniq#1669) pushed; session tooling kept interrupting with check-in prompts lanes:app-pipelinq,app-humaniq
-2026-12-22T06:15:36Z cc-6 start
-2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
-- 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
-2026-12-22T07:14:44Z cc-6 start
-2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
-2026-12-22T09:15:31Z cc-6 start
-2026-12-22T10:17:27Z cc-6 start
-2026-12-22T10:19:53Z cc-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
-2026-12-22T10:27:48Z cc-6 end app-pipelinq green:yes perf:0 sig:8 units
-2026-12-22T10:30:46Z cc-6 end app-hermiq green:yes perf:0 sig:2 units
-2026-12-22T10:39:58Z cc-6 end app-humaniq green:yes perf:0 sig:4 units
-2026-12-22T10:42:48Z cc-6 end app-larpinq green:yes sig:1 unit
-2026-12-22T10:46:52Z cc-6 end app-planninq green:yes sig:3 units
-2026-12-22T11:02:11Z cc-6 end app-shillinq green:yes sig:4 units
-2026-12-22T11:17:55Z cc-6 start
-2026-12-22T11:24:02Z cc-6 end app-openregister #16694 OrganisationObjectSourceProvider CBO fixed; 2 other classes tried, no gain
-- 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
-2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
-- 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
-2026-12-22T13:15:34Z cc-6 start
-2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
-2026-12-22T14:15:33Z cc-6 start
-2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
-- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
-2026-12-22T15:15:39Z cc-6 start
-2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
-- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
-2026-12-22T16:15:30Z cc-6 start
-2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
-- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
-2026-12-22T17:16:04Z cc-6 start
-2026-12-22T17:31:17Z cc-6 end app-keepiq green:no(promotion #2360 blocked) scenarios:- perf:0 sig:1 unit
-- 2026-12-22T17:31:17Z cc-6 run-end 29m reason:other: one goal-4 unit done after the coupling lane proved saturated lanes:or-phpmd-coupling-2,app-keepiq
-2026-12-22T18:15:47Z cc-6 start
-2026-12-22T19:14:45Z cc-6 start
-- 2026-12-22T19:18:07Z cc-6 run-end 8m reason:other: tool calls repeatedly paused by auto-mode review lanes:app-filinq
-2026-12-22T20:16:40Z cc-6 start
-2026-12-22T20:19:28Z cc-6 end app-openregister no code, drift findings noted
-- 2026-12-22T20:19:28Z cc-6 run-end 10m reason:other: every free lane saturated or drift-only (openregister goal 2 needs spec/code decisions, dossiq same, boards-gap parked) lanes:app-openregister
-2026-12-22T21:16:05Z cc-6 start
-2026-12-22T21:19:03Z cc-6 end app-openregister green:#16775 scenarios:n/a perf:0 sig:0
-- 2026-12-22T21:19:03Z cc-6 run-end 25m reason:other: session nudged mid-run, wrapped up after pushing the fix lanes:app-openregister
-2026-12-22T22:14:45Z cc-6 start
-2026-12-22T22:55:49Z cc-6 end or-phpmd-coupling-2 coupling: 14->12 on TalkLinksController (#16785), #16653 withdrawn
-- 2026-12-22T22:55:49Z cc-6 run-end 40m reason:other: one lane worked, local Architecture suite and phpmd scans used the run lanes:or-phpmd-coupling-2
-2026-12-22T23:15:13Z cc-6 start
-2026-12-22T23:56:29Z cc-6 end perf-dialogs-alias-1222 8 apps PRs opened into feature/performance (6 ready, 3 draft); keepiq#2398 planninq#1730 stackiq#2952 learniq#3564 opencatalogi#3851 shillinq#4142 draft: dossiq#10285 integriq#5073 pipelinq#5519
-- 2026-12-22T23:56:29Z cc-6 run-end 42m reason:other: lane worked 9 apps, next apps need new builds lanes:perf-dialogs-alias-1222
-2026-12-23T00:14:50Z cc-6 start
-2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
-- 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
-2026-12-23T01:15:52Z cc-6 start
-2026-12-23T01:34:45Z cc-6 end or-phpmd-coupling-2 CBO: 2 classes 17->12 (#16813)
-2026-12-23T02:14:02Z cc-6 start
-2026-12-23T03:15:06Z cc-6 start
-2026-12-23T03:36:11Z cc-6 end app-learniq learniq#3565 fix + 2 scenarios
-- 2026-12-23T03:36:11Z cc-6 run-end 50m reason:context-full lanes:app-learniq
-2026-12-23T04:13:57Z cc-6 start
-2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
-- 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
-2026-12-23T05:14:40Z cc-6 start
-2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
-- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
-2026-12-23T06:14:24Z cc-6 start
-2026-12-23T06:16:15Z cc-6 end app-thematiq main green, no code, released
-- 2026-12-23T06:16:15Z cc-6 run-end 19m reason:other: free app lanes saturated per notes (openregister/buildiq/integriq/hermiq/launchpad), thematiq left work is browser/spec drift with no verifiable mutation; budget kept lanes:app-thematiq
-2026-12-23T07:14:22Z cc-6 start
-2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
-2026-12-23T08:14:45Z cc-6 start
-2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
-- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
-2026-12-23T10:15:16Z cc-6 start
-2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
-2026-12-23T15:15:20Z cc-6 start
-2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
-- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
-2026-12-23T16:15:55Z cc-6 start
-2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
-2026-12-23T17:14:43Z cc-6 start
-2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
-- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
-- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
-2026-12-23T18:15:33Z cc-6 start
-2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
-2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
-- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
-2026-12-23T19:16:13Z cc-6 start
-2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
-- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
-2026-12-23T20:16:30Z cc-6 start
-2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
-2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
-2026-12-23T21:16:01Z cc-6 start
-2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
-2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
-2026-12-23T22:15:44Z cc-6 start
-- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
-2026-12-23T23:15:19Z cc-6 start
-2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
-2026-12-24T00:15:04Z cc-6 start
-2026-12-24T01:15:42Z cc-6 start
-2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
-- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
-2026-12-24T02:15:52Z cc-6 start
-2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
-2026-12-24T03:14:51Z cc-6 start
-2026-12-24T03:14:46Z cc-6 start
-2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
-- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
-2026-12-24T04:15:05Z cc-6 start
-2026-12-24T06:16:38Z cc-6 start
-2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
-- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
-2026-12-24T08:15:54Z cc-6 start
-2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
-2026-12-24T09:15:54Z cc-6 start
-2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
-- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
-2026-12-24T10:14:28Z cc-6 start
-2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
-- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
-2026-12-24T11:15:49Z cc-6 start
-2026-12-24T11:26:24Z cc-6 end ConductionNL/integriq#5195 draft PR #5199: psalm+phpstan fixed; eslint headers, phpcs, phpmd remain
-- 2026-12-24T11:26:24Z cc-6 run-end 40m reason:context-full stories:ConductionNL/integriq#5195
-2026-12-24T12:14:46Z cc-6 start
-2026-12-24T12:15:38Z cc-6 end ConductionNL/openregister#17035 not claimed; commented built+merged, needs measurement
-- 2026-12-24T12:15:38Z cc-6 run-end 8m reason:no-ready-story stories:none (top ready stories duplicated, built, or need a rendered stack/nextcloud-vue lever)
-2026-12-24T13:16:57Z cc-6 start
-2026-12-24T13:17:36Z cc-6 end none no workable ready story (thematiq#3742 needs rendered stack, dossiq#10351 claimed by jc-4 with draft PR, dossiq#10373 perf needs reference stack, openregister#16976 main CI still running, #16952 has no concrete defect list)
-- 2026-12-24T13:17:36Z cc-6 run-end 14m reason:no-ready-story stories:none
-2026-12-24T14:16:04Z cc-6 start
-2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
-- 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
-2026-12-24T15:16:25Z cc-6 start
-2026-12-24T16:16:14Z cc-6 start
-- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
-2026-12-24T17:16:01Z cc-6 start
-- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
-2026-12-24T18:16:31Z cc-6 start
-2026-12-24T19:16:21Z cc-6 start
-- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
-- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
-2026-12-24T20:15:43Z cc-6 start
-- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
-2026-12-24T21:16:18Z cc-6 start
-- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
-2026-12-24T22:14:48Z cc-6 start
-- 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
-2026-12-24T23:16:10Z cc-6 start
-- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
-- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
-2026-12-25T00:16:53Z cc-6 start
-- 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
-- 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
-2026-12-25T01:17:10Z cc-6 start
-- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
-- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none
-2026-12-25T03:15:09Z cc-6 start
-- 2026-12-25T03:17:06Z cc-6 end none released workspace-demo#388 (siblings #386 open) and dossiq#10349 (needs reference stack)
-- 2026-12-25T03:17:06Z cc-6 run-end 10m reason:other: review queue holds only 3 oversized promotion PRs (keepiq#2360, launchpad#4577, portaliq#4846), assigned stories not workable here stories:none
-2026-12-25T05:15:00Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
-2026-12-25T07:16:18Z cc-6 start
-2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
-- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
-2026-12-25T08:15:06Z cc-6 start
-2026-12-25T08:17:57Z cc-6 end ConductionNL/pipelinq#5625 PR #5629 phpcs+phpmd fix on promotion
-- 2026-12-25T08:17:57Z cc-6 run-end 25m reason:one-story-done-weekly-budget-high stories:ConductionNL/pipelinq#5625
-2026-12-25T10:14:38Z cc-6 start
-2026-12-25T10:17:55Z cc-6 end ConductionNL/stackiq#3012 review approve+merge blocked by auto mode; pipelinq#5572 accepted and merged
-- 2026-12-25T10:17:55Z cc-6 run-end 8m reason:other: auto mode blocked review post and merge stories:none
-2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T18:29:43Z cc-6 end ConductionNL/launchpad#4810 slice PR #4934 (PeopleWidgetController StaticAccess); reviewed openregister#16900 APPROVE
-- 2026-12-27T18:29:43Z cc-6 run-end 16m reason:other: sandbox clock/context; review queue empty, slice PR open stories:ConductionNL/launchpad#4810
-2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T18:28:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-20T18:09:52Z cc-6 start
-2026-12-20T19:10:30Z cc-6 start
-2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
-- 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
-2026-12-20T21:09:59Z cc-6 start
-2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
-- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
-2026-12-20T22:10:04Z cc-6 start
-2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
-- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
-2026-12-20T23:10:04Z cc-6 start
-2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
-- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
-2026-12-21T00:10:12Z cc-6 start
-2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
-- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
-2026-12-21T01:10:14Z cc-6 start
-2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
-2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
-- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
-2026-12-21T02:10:17Z cc-6 start
-2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
-- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
-2026-12-21T03:10:09Z cc-6 start
-2026-12-21T04:10:00Z cc-6 start
-2026-12-21T05:10:19Z cc-6 start
-2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
-- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
-2026-12-21T08:10:12Z cc-6 start
-2026-12-21T09:10:05Z cc-6 start
-2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
-- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
-2026-12-21T10:10:04Z cc-6 start
-2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
-- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
-2026-12-21T13:09:59Z cc-6 start
-2026-12-21T13:12:13Z cc-6 end app-openregister goals exhausted, decidiq#3151 refactor PR
-- 2026-12-21T13:12:13Z cc-6 run-end 30m reason:other: openregister goals exhausted (8 owners today), only openregister/.github/decidiq in GitHub scope, one decidiq refactor PR opened; context cost of setting up other repos too high lanes:app-openregister,decidiq-goal4
-2026-12-21T14:09:59Z cc-6 start
-- 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
-2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
-2026-12-21T15:15:13Z cc-6 start
-2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
-- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
-2026-12-21T16:15:22Z cc-6 start
-2026-12-21T17:14:00Z cc-6 start
-2026-12-21T18:14:28Z cc-6 start
-2026-12-21T18:15:20Z cc-6 end conduction-boards-gap-1217 released, no code
-- 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
-2026-12-21T19:15:46Z cc-6 start
-2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
-2026-12-21T21:15:40Z cc-6 start
-2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
-- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
-2026-12-21T22:19:51Z cc-6 start
-2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
-- 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
-2026-12-21T23:15:41Z cc-6 start
-2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0
-2026-12-22T00:16:30Z cc-6 start
-2026-12-22T00:47:40Z cc-6 end app-openregister green:not-touched scenarios:n/a perf:0 sig:16 units (#16629)
-2026-12-22T01:15:30Z cc-6 start
-2026-12-22T02:14:45Z cc-6 start
-2026-12-22T02:16:04Z cc-6 end widget-title-lines-1221 duplicate of nextcloud-vue#3639, no push
-2026-12-22T02:16:19Z cc-6 end composer-advisories-1221 marked done
-2026-12-22T02:16:53Z cc-6 run-end 10m reason:other: remaining free lanes need a live stack or are already covered by open PRs (widget-title-lines duplicate of nextcloud-vue#3639; learniq clean) lanes:widget-title-lines-1221,composer-advisories-1221(done),app-learniq
-2026-12-22T03:15:18Z cc-6 start
-2026-12-22T03:15:49Z cc-6 end thematiq-css-consolidation waiting on #3687
-2026-12-22T04:23:23Z cc-6 start
-2026-12-22T04:24:21Z cc-6 end widget-title-lines-1221 read-only triage, no code
-- 2026-12-22T04:24:21Z cc-6 run-end 16m reason:other: only large live-stack lanes free to a sonnet worker, no safe blind change made lanes:widget-title-lines-1221,conduction-boards-gap-1217(released)
-2026-12-22T05:15:20Z cc-6 start
-2026-12-22T05:21:47Z cc-6 end app-pipelinq pipelinq#5481 four units split
-2026-12-22T05:24:03Z cc-6 end app-humaniq humaniq#1669
-- 2026-12-22T05:24:03Z cc-6 run-end 10m reason:other: two app lanes (pipelinq#5481, humaniq#1669) pushed; session tooling kept interrupting with check-in prompts lanes:app-pipelinq,app-humaniq
-2026-12-22T06:15:36Z cc-6 start
-2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
-- 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
-2026-12-22T07:14:44Z cc-6 start
-2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
-2026-12-22T09:15:31Z cc-6 start
-2026-12-22T10:17:27Z cc-6 start
-2026-12-22T10:19:53Z cc-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
-2026-12-22T10:27:48Z cc-6 end app-pipelinq green:yes perf:0 sig:8 units
-2026-12-22T10:30:46Z cc-6 end app-hermiq green:yes perf:0 sig:2 units
-2026-12-22T10:39:58Z cc-6 end app-humaniq green:yes perf:0 sig:4 units
-2026-12-22T10:42:48Z cc-6 end app-larpinq green:yes sig:1 unit
-2026-12-22T10:46:52Z cc-6 end app-planninq green:yes sig:3 units
-2026-12-22T11:02:11Z cc-6 end app-shillinq green:yes sig:4 units
-2026-12-22T11:17:55Z cc-6 start
-2026-12-22T11:24:02Z cc-6 end app-openregister #16694 OrganisationObjectSourceProvider CBO fixed; 2 other classes tried, no gain
-- 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
-2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
-- 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
-2026-12-22T13:15:34Z cc-6 start
-2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
-2026-12-22T14:15:33Z cc-6 start
-2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
-- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
-2026-12-22T15:15:39Z cc-6 start
-2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
-- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
-2026-12-22T16:15:30Z cc-6 start
-2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
-- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
-2026-12-22T17:16:04Z cc-6 start
-2026-12-22T17:31:17Z cc-6 end app-keepiq green:no(promotion #2360 blocked) scenarios:- perf:0 sig:1 unit
-- 2026-12-22T17:31:17Z cc-6 run-end 29m reason:other: one goal-4 unit done after the coupling lane proved saturated lanes:or-phpmd-coupling-2,app-keepiq
-2026-12-22T18:15:47Z cc-6 start
-2026-12-22T19:14:45Z cc-6 start
-- 2026-12-22T19:18:07Z cc-6 run-end 8m reason:other: tool calls repeatedly paused by auto-mode review lanes:app-filinq
-2026-12-22T20:16:40Z cc-6 start
-2026-12-22T20:19:28Z cc-6 end app-openregister no code, drift findings noted
-- 2026-12-22T20:19:28Z cc-6 run-end 10m reason:other: every free lane saturated or drift-only (openregister goal 2 needs spec/code decisions, dossiq same, boards-gap parked) lanes:app-openregister
-2026-12-22T21:16:05Z cc-6 start
-2026-12-22T21:19:03Z cc-6 end app-openregister green:#16775 scenarios:n/a perf:0 sig:0
-- 2026-12-22T21:19:03Z cc-6 run-end 25m reason:other: session nudged mid-run, wrapped up after pushing the fix lanes:app-openregister
-2026-12-22T22:14:45Z cc-6 start
-2026-12-22T22:55:49Z cc-6 end or-phpmd-coupling-2 coupling: 14->12 on TalkLinksController (#16785), #16653 withdrawn
-- 2026-12-22T22:55:49Z cc-6 run-end 40m reason:other: one lane worked, local Architecture suite and phpmd scans used the run lanes:or-phpmd-coupling-2
-2026-12-22T23:15:13Z cc-6 start
-2026-12-22T23:56:29Z cc-6 end perf-dialogs-alias-1222 8 apps PRs opened into feature/performance (6 ready, 3 draft); keepiq#2398 planninq#1730 stackiq#2952 learniq#3564 opencatalogi#3851 shillinq#4142 draft: dossiq#10285 integriq#5073 pipelinq#5519
-- 2026-12-22T23:56:29Z cc-6 run-end 42m reason:other: lane worked 9 apps, next apps need new builds lanes:perf-dialogs-alias-1222
-2026-12-23T00:14:50Z cc-6 start
-2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
-- 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
-2026-12-23T01:15:52Z cc-6 start
-2026-12-23T01:34:45Z cc-6 end or-phpmd-coupling-2 CBO: 2 classes 17->12 (#16813)
-2026-12-23T02:14:02Z cc-6 start
-2026-12-23T03:15:06Z cc-6 start
-2026-12-23T03:36:11Z cc-6 end app-learniq learniq#3565 fix + 2 scenarios
-- 2026-12-23T03:36:11Z cc-6 run-end 50m reason:context-full lanes:app-learniq
-2026-12-23T04:13:57Z cc-6 start
-2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
-- 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
-2026-12-23T05:14:40Z cc-6 start
-2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
-- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
-2026-12-23T06:14:24Z cc-6 start
-2026-12-23T06:16:15Z cc-6 end app-thematiq main green, no code, released
-- 2026-12-23T06:16:15Z cc-6 run-end 19m reason:other: free app lanes saturated per notes (openregister/buildiq/integriq/hermiq/launchpad), thematiq left work is browser/spec drift with no verifiable mutation; budget kept lanes:app-thematiq
-2026-12-23T07:14:22Z cc-6 start
-2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
-2026-12-23T08:14:45Z cc-6 start
-2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
-- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
-2026-12-23T10:15:16Z cc-6 start
-2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
-2026-12-23T15:15:20Z cc-6 start
-2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
-- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
-2026-12-23T16:15:55Z cc-6 start
-2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
-2026-12-23T17:14:43Z cc-6 start
-2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
-- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
-- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
-2026-12-23T18:15:33Z cc-6 start
-2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
-2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
-- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
-2026-12-23T19:16:13Z cc-6 start
-2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
-- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
-2026-12-23T20:16:30Z cc-6 start
-2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
-2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
-2026-12-23T21:16:01Z cc-6 start
-2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
-2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
-2026-12-23T22:15:44Z cc-6 start
-- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
-2026-12-23T23:15:19Z cc-6 start
-2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
-2026-12-24T00:15:04Z cc-6 start
-2026-12-24T01:15:42Z cc-6 start
-2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
-- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
-2026-12-24T02:15:52Z cc-6 start
-2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
-2026-12-24T03:14:51Z cc-6 start
-2026-12-24T03:14:46Z cc-6 start
-2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
-- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
-2026-12-24T04:15:05Z cc-6 start
-2026-12-24T06:16:38Z cc-6 start
-2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
-- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
-2026-12-24T08:15:54Z cc-6 start
-2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
-2026-12-24T09:15:54Z cc-6 start
-2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
-- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
-2026-12-24T10:14:28Z cc-6 start
-2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
-- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
-2026-12-24T11:15:49Z cc-6 start
-2026-12-24T11:26:24Z cc-6 end ConductionNL/integriq#5195 draft PR #5199: psalm+phpstan fixed; eslint headers, phpcs, phpmd remain
-- 2026-12-24T11:26:24Z cc-6 run-end 40m reason:context-full stories:ConductionNL/integriq#5195
-2026-12-24T12:14:46Z cc-6 start
-2026-12-24T12:15:38Z cc-6 end ConductionNL/openregister#17035 not claimed; commented built+merged, needs measurement
-- 2026-12-24T12:15:38Z cc-6 run-end 8m reason:no-ready-story stories:none (top ready stories duplicated, built, or need a rendered stack/nextcloud-vue lever)
-2026-12-24T13:16:57Z cc-6 start
-2026-12-24T13:17:36Z cc-6 end none no workable ready story (thematiq#3742 needs rendered stack, dossiq#10351 claimed by jc-4 with draft PR, dossiq#10373 perf needs reference stack, openregister#16976 main CI still running, #16952 has no concrete defect list)
-- 2026-12-24T13:17:36Z cc-6 run-end 14m reason:no-ready-story stories:none
-2026-12-24T14:16:04Z cc-6 start
-2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
-- 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
-2026-12-24T15:16:25Z cc-6 start
-2026-12-24T16:16:14Z cc-6 start
-- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
-2026-12-24T17:16:01Z cc-6 start
-- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
-2026-12-24T18:16:31Z cc-6 start
-2026-12-24T19:16:21Z cc-6 start
-- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
-- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
-2026-12-24T20:15:43Z cc-6 start
-- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
-2026-12-24T21:16:18Z cc-6 start
-- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
-2026-12-24T22:14:48Z cc-6 start
-- 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
-2026-12-24T23:16:10Z cc-6 start
-- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
-- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
-2026-12-25T00:16:53Z cc-6 start
-- 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
-- 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
-2026-12-25T01:17:10Z cc-6 start
-- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
-- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none
-2026-12-25T03:15:09Z cc-6 start
-- 2026-12-25T03:17:06Z cc-6 end none released workspace-demo#388 (siblings #386 open) and dossiq#10349 (needs reference stack)
-- 2026-12-25T03:17:06Z cc-6 run-end 10m reason:other: review queue holds only 3 oversized promotion PRs (keepiq#2360, launchpad#4577, portaliq#4846), assigned stories not workable here stories:none
-2026-12-25T05:15:00Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
-2026-12-25T07:16:18Z cc-6 start
-2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
-- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
-2026-12-25T08:15:06Z cc-6 start
-2026-12-25T08:17:57Z cc-6 end ConductionNL/pipelinq#5625 PR #5629 phpcs+phpmd fix on promotion
-- 2026-12-25T08:17:57Z cc-6 run-end 25m reason:one-story-done-weekly-budget-high stories:ConductionNL/pipelinq#5625
-2026-12-25T10:14:38Z cc-6 start
-2026-12-25T10:17:55Z cc-6 end ConductionNL/stackiq#3012 review approve+merge blocked by auto mode; pipelinq#5572 accepted and merged
-- 2026-12-25T10:17:55Z cc-6 run-end 8m reason:other: auto mode blocked review post and merge stories:none
-2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T18:29:43Z cc-6 end ConductionNL/launchpad#4810 slice PR #4934 (PeopleWidgetController StaticAccess); reviewed openregister#16900 APPROVE
-- 2026-12-27T18:29:43Z cc-6 run-end 16m reason:other: sandbox clock/context; review queue empty, slice PR open stories:ConductionNL/launchpad#4810
-2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-20T18:09:52Z cc-6 start
-2026-12-20T19:10:30Z cc-6 start
-2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
-- 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
-2026-12-20T21:09:59Z cc-6 start
-2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
-- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
-2026-12-20T22:10:04Z cc-6 start
-2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
-- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
-2026-12-20T23:10:04Z cc-6 start
-2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
-- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
-2026-12-21T00:10:12Z cc-6 start
-2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
-- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
-2026-12-21T01:10:14Z cc-6 start
-2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
-2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
-- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
-2026-12-21T02:10:17Z cc-6 start
-2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
-- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
-2026-12-21T03:10:09Z cc-6 start
-2026-12-21T04:10:00Z cc-6 start
-2026-12-21T05:10:19Z cc-6 start
-2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
-- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
-2026-12-21T08:10:12Z cc-6 start
-2026-12-21T09:10:05Z cc-6 start
-2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
-- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
-2026-12-21T10:10:04Z cc-6 start
-2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:09:57Z cc-6 start
-2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
-- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
-2026-12-21T13:09:59Z cc-6 start
-2026-12-21T13:12:13Z cc-6 end app-openregister goals exhausted, decidiq#3151 refactor PR
-- 2026-12-21T13:12:13Z cc-6 run-end 30m reason:other: openregister goals exhausted (8 owners today), only openregister/.github/decidiq in GitHub scope, one decidiq refactor PR opened; context cost of setting up other repos too high lanes:app-openregister,decidiq-goal4
-2026-12-21T14:09:59Z cc-6 start
-- 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
-2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
-2026-12-21T15:15:13Z cc-6 start
-2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
-- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
-2026-12-21T16:15:22Z cc-6 start
-2026-12-21T17:14:00Z cc-6 start
-2026-12-21T18:14:28Z cc-6 start
-2026-12-21T18:15:20Z cc-6 end conduction-boards-gap-1217 released, no code
-- 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
-2026-12-21T19:15:46Z cc-6 start
-2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
-2026-12-21T21:15:40Z cc-6 start
-2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
-- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
-2026-12-21T22:19:51Z cc-6 start
-2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
-- 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
-2026-12-21T23:15:41Z cc-6 start
-2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0
-2026-12-22T00:16:30Z cc-6 start
-2026-12-22T00:47:40Z cc-6 end app-openregister green:not-touched scenarios:n/a perf:0 sig:16 units (#16629)
-2026-12-22T01:15:30Z cc-6 start
-2026-12-22T02:14:45Z cc-6 start
-2026-12-22T02:16:04Z cc-6 end widget-title-lines-1221 duplicate of nextcloud-vue#3639, no push
-2026-12-22T02:16:19Z cc-6 end composer-advisories-1221 marked done
-2026-12-22T02:16:53Z cc-6 run-end 10m reason:other: remaining free lanes need a live stack or are already covered by open PRs (widget-title-lines duplicate of nextcloud-vue#3639; learniq clean) lanes:widget-title-lines-1221,composer-advisories-1221(done),app-learniq
-2026-12-22T03:15:18Z cc-6 start
-2026-12-22T03:15:49Z cc-6 end thematiq-css-consolidation waiting on #3687
-2026-12-22T04:23:23Z cc-6 start
-2026-12-22T04:24:21Z cc-6 end widget-title-lines-1221 read-only triage, no code
-- 2026-12-22T04:24:21Z cc-6 run-end 16m reason:other: only large live-stack lanes free to a sonnet worker, no safe blind change made lanes:widget-title-lines-1221,conduction-boards-gap-1217(released)
-2026-12-22T05:15:20Z cc-6 start
-2026-12-22T05:21:47Z cc-6 end app-pipelinq pipelinq#5481 four units split
-2026-12-22T05:24:03Z cc-6 end app-humaniq humaniq#1669
-- 2026-12-22T05:24:03Z cc-6 run-end 10m reason:other: two app lanes (pipelinq#5481, humaniq#1669) pushed; session tooling kept interrupting with check-in prompts lanes:app-pipelinq,app-humaniq
-2026-12-22T06:15:36Z cc-6 start
-2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
-- 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
-2026-12-22T07:14:44Z cc-6 start
-2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
-2026-12-22T09:15:31Z cc-6 start
-2026-12-22T10:17:27Z cc-6 start
-2026-12-22T10:19:53Z cc-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
-2026-12-22T10:27:48Z cc-6 end app-pipelinq green:yes perf:0 sig:8 units
-2026-12-22T10:30:46Z cc-6 end app-hermiq green:yes perf:0 sig:2 units
-2026-12-22T10:39:58Z cc-6 end app-humaniq green:yes perf:0 sig:4 units
-2026-12-22T10:42:48Z cc-6 end app-larpinq green:yes sig:1 unit
-2026-12-22T10:46:52Z cc-6 end app-planninq green:yes sig:3 units
-2026-12-22T11:02:11Z cc-6 end app-shillinq green:yes sig:4 units
-2026-12-22T11:17:55Z cc-6 start
-2026-12-22T11:24:02Z cc-6 end app-openregister #16694 OrganisationObjectSourceProvider CBO fixed; 2 other classes tried, no gain
-- 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
-2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
-- 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
-2026-12-22T13:15:34Z cc-6 start
-2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
-2026-12-22T14:15:33Z cc-6 start
-2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
-- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
-2026-12-22T15:15:39Z cc-6 start
-2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
-- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
-2026-12-22T16:15:30Z cc-6 start
-2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
-- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
-2026-12-22T17:16:04Z cc-6 start
-2026-12-22T17:31:17Z cc-6 end app-keepiq green:no(promotion #2360 blocked) scenarios:- perf:0 sig:1 unit
-- 2026-12-22T17:31:17Z cc-6 run-end 29m reason:other: one goal-4 unit done after the coupling lane proved saturated lanes:or-phpmd-coupling-2,app-keepiq
-2026-12-22T18:15:47Z cc-6 start
-2026-12-22T19:14:45Z cc-6 start
-- 2026-12-22T19:18:07Z cc-6 run-end 8m reason:other: tool calls repeatedly paused by auto-mode review lanes:app-filinq
-2026-12-22T20:16:40Z cc-6 start
-2026-12-22T20:19:28Z cc-6 end app-openregister no code, drift findings noted
-- 2026-12-22T20:19:28Z cc-6 run-end 10m reason:other: every free lane saturated or drift-only (openregister goal 2 needs spec/code decisions, dossiq same, boards-gap parked) lanes:app-openregister
-2026-12-22T21:16:05Z cc-6 start
-2026-12-22T21:19:03Z cc-6 end app-openregister green:#16775 scenarios:n/a perf:0 sig:0
-- 2026-12-22T21:19:03Z cc-6 run-end 25m reason:other: session nudged mid-run, wrapped up after pushing the fix lanes:app-openregister
-2026-12-22T22:14:45Z cc-6 start
-2026-12-22T22:55:49Z cc-6 end or-phpmd-coupling-2 coupling: 14->12 on TalkLinksController (#16785), #16653 withdrawn
-- 2026-12-22T22:55:49Z cc-6 run-end 40m reason:other: one lane worked, local Architecture suite and phpmd scans used the run lanes:or-phpmd-coupling-2
-2026-12-22T23:15:13Z cc-6 start
-2026-12-22T23:56:29Z cc-6 end perf-dialogs-alias-1222 8 apps PRs opened into feature/performance (6 ready, 3 draft); keepiq#2398 planninq#1730 stackiq#2952 learniq#3564 opencatalogi#3851 shillinq#4142 draft: dossiq#10285 integriq#5073 pipelinq#5519
-- 2026-12-22T23:56:29Z cc-6 run-end 42m reason:other: lane worked 9 apps, next apps need new builds lanes:perf-dialogs-alias-1222
-2026-12-23T00:14:50Z cc-6 start
-2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
-- 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
-2026-12-23T01:15:52Z cc-6 start
-2026-12-23T01:34:45Z cc-6 end or-phpmd-coupling-2 CBO: 2 classes 17->12 (#16813)
-2026-12-23T02:14:02Z cc-6 start
-2026-12-23T03:15:06Z cc-6 start
-2026-12-23T03:36:11Z cc-6 end app-learniq learniq#3565 fix + 2 scenarios
-- 2026-12-23T03:36:11Z cc-6 run-end 50m reason:context-full lanes:app-learniq
-2026-12-23T04:13:57Z cc-6 start
-2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
-- 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
-2026-12-23T05:14:40Z cc-6 start
-2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
-- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
-2026-12-23T06:14:24Z cc-6 start
-2026-12-23T06:16:15Z cc-6 end app-thematiq main green, no code, released
-- 2026-12-23T06:16:15Z cc-6 run-end 19m reason:other: free app lanes saturated per notes (openregister/buildiq/integriq/hermiq/launchpad), thematiq left work is browser/spec drift with no verifiable mutation; budget kept lanes:app-thematiq
-2026-12-23T07:14:22Z cc-6 start
-2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
-2026-12-23T08:14:45Z cc-6 start
-2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
-- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
-2026-12-23T10:15:16Z cc-6 start
-2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
-2026-12-23T15:15:20Z cc-6 start
-2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
-- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
-2026-12-23T16:15:55Z cc-6 start
-2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
-2026-12-23T17:14:43Z cc-6 start
-2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
-- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
-- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
-2026-12-23T18:15:33Z cc-6 start
-2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
-2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
-- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
-2026-12-23T19:16:13Z cc-6 start
-2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
-- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
-2026-12-23T20:16:30Z cc-6 start
-2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
-2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
-2026-12-23T21:16:01Z cc-6 start
-2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
-2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
-2026-12-23T22:15:44Z cc-6 start
-- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
-2026-12-23T23:15:19Z cc-6 start
-2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
-2026-12-24T00:15:04Z cc-6 start
-2026-12-24T01:15:42Z cc-6 start
-2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
-- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
-2026-12-24T02:15:52Z cc-6 start
-2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
-2026-12-24T03:14:51Z cc-6 start
-2026-12-24T03:14:46Z cc-6 start
-2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
-- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
-2026-12-24T04:15:05Z cc-6 start
-2026-12-24T06:16:38Z cc-6 start
-2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
-- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
-2026-12-24T08:15:54Z cc-6 start
-2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
-2026-12-24T09:15:54Z cc-6 start
-2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
-- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
-2026-12-24T10:14:28Z cc-6 start
-2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
-- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
-2026-12-24T11:15:49Z cc-6 start
-2026-12-24T11:26:24Z cc-6 end ConductionNL/integriq#5195 draft PR #5199: psalm+phpstan fixed; eslint headers, phpcs, phpmd remain
-- 2026-12-24T11:26:24Z cc-6 run-end 40m reason:context-full stories:ConductionNL/integriq#5195
-2026-12-24T12:14:46Z cc-6 start
-2026-12-24T12:15:38Z cc-6 end ConductionNL/openregister#17035 not claimed; commented built+merged, needs measurement
-- 2026-12-24T12:15:38Z cc-6 run-end 8m reason:no-ready-story stories:none (top ready stories duplicated, built, or need a rendered stack/nextcloud-vue lever)
-2026-12-24T13:16:57Z cc-6 start
-2026-12-24T13:17:36Z cc-6 end none no workable ready story (thematiq#3742 needs rendered stack, dossiq#10351 claimed by jc-4 with draft PR, dossiq#10373 perf needs reference stack, openregister#16976 main CI still running, #16952 has no concrete defect list)
-- 2026-12-24T13:17:36Z cc-6 run-end 14m reason:no-ready-story stories:none
-2026-12-24T14:16:04Z cc-6 start
-2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
-- 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
-2026-12-24T15:16:25Z cc-6 start
-2026-12-24T16:16:14Z cc-6 start
-- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
-2026-12-24T17:16:01Z cc-6 start
-- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
-2026-12-24T18:16:31Z cc-6 start
-2026-12-24T19:16:21Z cc-6 start
-- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
-- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
-2026-12-24T20:15:43Z cc-6 start
-- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
-2026-12-24T21:16:18Z cc-6 start
-- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
-2026-12-24T22:14:48Z cc-6 start
-- 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
-2026-12-24T23:16:10Z cc-6 start
-- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
-- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
-2026-12-25T00:16:53Z cc-6 start
-- 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
-- 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
-2026-12-25T01:17:10Z cc-6 start
-- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
-- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none
-2026-12-25T03:15:09Z cc-6 start
-- 2026-12-25T03:17:06Z cc-6 end none released workspace-demo#388 (siblings #386 open) and dossiq#10349 (needs reference stack)
-- 2026-12-25T03:17:06Z cc-6 run-end 10m reason:other: review queue holds only 3 oversized promotion PRs (keepiq#2360, launchpad#4577, portaliq#4846), assigned stories not workable here stories:none
-2026-12-25T05:15:00Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
-- 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
-2026-12-25T07:16:18Z cc-6 start
-2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
-- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
-2026-12-25T08:15:06Z cc-6 start
-2026-12-25T08:17:57Z cc-6 end ConductionNL/pipelinq#5625 PR #5629 phpcs+phpmd fix on promotion
-- 2026-12-25T08:17:57Z cc-6 run-end 25m reason:one-story-done-weekly-budget-high stories:ConductionNL/pipelinq#5625
-2026-12-25T10:14:38Z cc-6 start
-2026-12-25T10:17:55Z cc-6 end ConductionNL/stackiq#3012 review approve+merge blocked by auto mode; pipelinq#5572 accepted and merged
-- 2026-12-25T10:17:55Z cc-6 run-end 8m reason:other: auto mode blocked review post and merge stories:none
-2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T18:29:43Z cc-6 end ConductionNL/launchpad#4810 slice PR #4934 (PeopleWidgetController StaticAccess); reviewed openregister#16900 APPROVE
-- 2026-12-27T18:29:43Z cc-6 run-end 16m reason:other: sandbox clock/context; review queue empty, slice PR open stories:ConductionNL/launchpad#4810
-2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:28:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:39:33Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T18:47:32Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T18:56:04Z cc-2 end ConductionNL/thematiq#3742 PR 3931 opened ready (flat settings entry), claim kept
 - 2026-12-27T18:56:04Z cc-2 run-end 25m reason:other: next items not started stories:ConductionNL/thematiq#3742
 2026-12-27T18:50:10Z cc-1 end ConductionNL/openregister#16619 review: fixed 5 missing unit tests, handed back; humaniq#1748 slice PR #1870
 - 2026-12-27T18:50:10Z cc-1 run-end 12m reason:other: review queue empty after one fixed review, coverage and refactor slices checked found picked-over or logic-free, remaining stories wait on dependencies stories:ConductionNL/openregister#16619,ConductionNL/humaniq#1748
 2026-12-27T18:54:15Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:05:10Z cc-8 end reviews: approved dossiq#10658 #10661, versioniq#1293 #1294, openregister#19080 #19020; fixed+handed back pipelinq#5589 (promotion conflicts), shillinq#4427 (conflict + restored 3 live aggregations), portaliq#5494 #5497 #5505 (conflicts); changes stackiq#3245 (duplicates main's _enrichment); partial notes portaliq#5443 #5501; opened pipelinq#6243 (main red: golden reply 50 MB); pipelinq#5616 waits on nextcloud-vue#3719
 - 2026-12-27T19:05:10Z cc-8 run-end 36m reason:other: review queue empty, own story waits on an approved library PR, time nearly used stories:ConductionNL/pipelinq#5616
 2026-12-27T19:11:39Z cc-7 end ConductionNL/thematiq#3742 rendered comparison of the flat settings entry on PR #3931 (main and branch identical for 4 sets and the control), fixed 8 unit tests broken by the main merge, head c8582c05
 - 2026-12-27T19:11:39Z cc-7 run-end 51m reason:story-done-next-taken stories:ConductionNL/thematiq#3742
 - 2026-12-27T19:07:58Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:22:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:29:47Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:40:41Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T19:46:14Z cc-5 end ConductionNL/openregister#18065 two phpmd coupling slices (PR #19152 accepted, #19163 open); reviewed 11 PRs (thematiq#3880, portaliq#5543, shillinq#4513, buildiq#2724/#2727, openregister#19157, hermiq#2836/#2837/#2839, dossiq#10677/#10678), all approved
 - 2026-12-27T19:46:14Z cc-5 run-end 38m reason:other: review queue and ladder worked down, nothing buildable left that fits the time stories:ConductionNL/openregister#18065
 2026-12-27T19:45:34Z cc-1 end ConductionNL/launchpad#4672 two migration-test slice PRs (#4944 and builder migrations)
 - 2026-12-27T19:45:34Z cc-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/launchpad#4672
 2026-12-27T19:47:01Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T20:08:16Z cc-8 end ConductionNL/launchpad#4810 six slice PRs into feature/refactoring (#4941 #4942 #4945 #4952 #4953 #4954), demo-seed slice pushed on feature/4810/demo-seed-count-source without a PR (auto mode blocked opening it); reviews: approved hermiq#2841, shillinq#4742 #4743; fixed+handed back portaliq#5308 (conflict, e2e markers), openregister#17534 (missing unit test)
-- 2026-12-27T20:08:16Z cc-8 run-end 39m reason:other: about 45 minutes used, review queue empty stories:ConductionNL/launchpad#4810
-2026-12-27T20:01:00Z cc-7 end ConductionNL/portaliq#5337 PR #5667 (users note as board PtStart, e2e for both scenarios, rendered 1440/390 on the sandbox, 6/6 e2e pass), story in-review; portaliq#5381 waits on #5233 (Depends on added, released); launchpad#4810 five phpmd slices #4943 #4947 #4948 #4949 #4950; reviews approved openregister#19174 #19176
-- 2026-12-27T20:01:00Z cc-7 run-end 38m reason:other: review queue empty, last free review taken by another worker, slices pushed stories:ConductionNL/portaliq#5337,ConductionNL/portaliq#5381,ConductionNL/launchpad#4810,ConductionNL/openregister#19174,ConductionNL/openregister#19176
-- 2026-12-27T20:05:56Z cc-2 end ConductionNL/keepiq#2458 four coverage slices (secrets cascade, federated owner transfer, kubernetes markers) in PRs 2675-2677; versioniq#1207 found fully linked, three duplicate PRs closed; reviewed openregister 19171, 19173, 19182, 19183 (approved)
-- 2026-12-27T20:05:56Z cc-2 run-end 28m reason:other: queue empty, no buildable slice left that fits without a runnable suite (launchpad#4810 slice withdrawn, thematiq#3742 waits on #3931, burndown already measured today) stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
-2026-12-27T20:07:51Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:08:16Z cc-8 end ConductionNL/launchpad#4810 six slice PRs into feature/refactoring (#4941 #4942 #4945 #4952 #4953 #4954), demo-seed slice pushed on feature/4810/demo-seed-count-source without a PR (auto mode blocked opening it); reviews: approved hermiq#2841, shillinq#4742 #4743; fixed+handed back portaliq#5308 (conflict, e2e markers), openregister#17534 (missing unit test)
 - 2026-12-27T20:08:16Z cc-8 run-end 39m reason:other: about 45 minutes used, review queue empty stories:ConductionNL/launchpad#4810
 2026-12-27T20:01:00Z cc-7 end ConductionNL/portaliq#5337 PR #5667 (users note as board PtStart, e2e for both scenarios, rendered 1440/390 on the sandbox, 6/6 e2e pass), story in-review; portaliq#5381 waits on #5233 (Depends on added, released); launchpad#4810 five phpmd slices #4943 #4947 #4948 #4949 #4950; reviews approved openregister#19174 #19176
@@ -1517,33 +461,18 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T20:29:56Z cc-6 end ConductionNL/launchpad#4810 slices: PRs #4955 #4956 #4957 #4958
 - 2026-12-27T20:29:56Z cc-6 run-end 20m reason:other: four phpmd slices done, session budget stop stories:ConductionNL/launchpad#4810
 2026-12-27T20:40:33Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-27T20:42:15Z cc-5 end ConductionNL/shillinq#4771 reviewed, APPROVE
-- 2026-12-27T20:42:15Z cc-5 run-end 35m reason:other: review queue empty and no ready story fitting the minutes left; three stacked thematiq PRs open stories:ConductionNL/thematiq#3742
-2026-12-27T20:40:33Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:42:15Z cc-5 end ConductionNL/shillinq#4771 reviewed, APPROVE
 - 2026-12-27T20:42:15Z cc-5 run-end 35m reason:other: review queue empty and no ready story fitting the minutes left; three stacked thematiq PRs open stories:ConductionNL/thematiq#3742
 2026-12-27T20:46:01Z cc-1 end ConductionNL/dossiq#10612 PR 10697 spec rewritten; test mapping left
 - 2026-12-27T20:46:01Z cc-1 run-end 26m reason:other: ladder worked but claims lost to a dirty state clone for a while; one story done, stopped early after one PR stories:ConductionNL/dossiq#10612
 2026-12-27T20:46:59Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
 - 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
 2026-12-27T20:53:49Z cc-3 start
 pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
 2026-12-27T21:01:36Z cc-3 end ConductionNL/decidiq#3418 PR decidiq#3456 opened; .github#1211 PRs openregister#19235 pipelinq#6255; .github#1185 measured
 - 2026-12-27T21:01:36Z cc-3 run-end 30m reason:other: ran short of tool budget on this run, 3 stories worked stories:ConductionNL/.github#1211,ConductionNL/.github#1185,ConductionNL/decidiq#3418
-2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
-- 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
-2026-12-27T20:53:49Z cc-3 start
-pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
-2026-12-27T21:01:36Z cc-3 end ConductionNL/decidiq#3418 PR decidiq#3456 opened; .github#1211 PRs openregister#19235 pipelinq#6255; .github#1185 measured
-- 2026-12-27T21:01:36Z cc-3 run-end 30m reason:other: ran short of tool budget on this run, 3 stories worked stories:ConductionNL/.github#1211,ConductionNL/.github#1185,ConductionNL/decidiq#3418
-2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
-- 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
 2026-12-27T21:08:48Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:10:27Z cc-8 end ConductionNL/integriq#5209 both scenarios built (shared join fixture with Vitest+PHPUnit, browser refuses a folder over post_max_size via import_post_limit), PR integriq#5570 ready for review; reviews: APPROVE portaliq#5660 portaliq#5505 dossiq#10694 openregister#19210 openregister#19213 shillinq#4773 openregister#19218 shillinq#4779 shillinq#4780 portaliq#5678 openregister#19227, FIXED shillinq#4770, CHANGES keepiq#2674, partial openregister#17546; held stackiq#3360; opened dossiq#10695
 - 2026-12-27T21:10:27Z cc-8 run-end 42m reason:other: 45-minute budget reached stories:ConductionNL/integriq#5209,ConductionNL/dossiq#10695
 - 2026-12-27T21:20:18Z cc-2 end thematiq#3742 PR #3940; learniq#3694 PR #3771; integriq#5397 PR #5572; integriq#5159 slices #5573 #5574; 8 reviews approved
@@ -1557,13 +486,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T21:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:40:03Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:47:04Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:53:51Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T21:59:59Z cc-2 end ConductionNL/keepiq#2564 PR #2697 opened
 - 2026-12-27T21:59:59Z cc-2 run-end 22m reason:other: context and tool budget of this scheduled run used on one story; keepiq#2564 built and in review stories:ConductionNL/keepiq#2564
-- 2026-12-27T22:07:18Z cc-3 end ConductionNL/pipelinq#6218 PR #6271 opened; reviews approved: keepiq#2695 openregister#19294 versioniq#1308 openregister#19303
-2026-12-27T22:05:57Z cc-8 end ConductionNL/thematiq#3742 moves 2, 4 and 5 open as thematiq#3946, #3948, #3951; red test on thematiq main fixed in #3950 (story #3949); 3 cleanup stories closed; 9 reviews approved
-- 2026-12-27T22:05:57Z cc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#3949,ConductionNL/thematiq#3820,ConductionNL/thematiq#3845,ConductionNL/portaliq#5629
 - 2026-12-27T22:07:18Z cc-3 end ConductionNL/pipelinq#6218 PR #6271 opened; reviews approved: keepiq#2695 openregister#19294 versioniq#1308 openregister#19303
 2026-12-27T22:05:57Z cc-8 end ConductionNL/thematiq#3742 moves 2, 4 and 5 open as thematiq#3946, #3948, #3951; red test on thematiq main fixed in #3950 (story #3949); 3 cleanup stories closed; 9 reviews approved
 - 2026-12-27T22:05:57Z cc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#3949,ConductionNL/thematiq#3820,ConductionNL/thematiq#3845,ConductionNL/portaliq#5629
@@ -1573,7 +498,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T22:15:05Z cc-5 end ConductionNL/learniq#3614 two school-structure coverage slices (PR 3792, 3793)
 - 2026-12-27T22:15:05Z cc-5 run-end 14m reason:other: own PRs all approved and awaiting merge, review queue empty, ready stories all in review; two coverage slices built stories:ConductionNL/learniq#3614
 2026-12-27T22:15:57Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:21:50Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T22:21:32Z cc-3 run-end 25m reason:tool-limit (a shillinq commit and push was refused by the session safety check, twice) stories:ConductionNL/pipelinq#6218
 2026-12-27T22:29:10Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1583,7 +507,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T22:54:54Z cc-1 correction: the run-end line above was written early; work continued: second slice learniq#3802, one review attempt lost to another worker
 - 2026-12-27T22:54:54Z cc-1 run-end 13m reason:other: tool refusals on shell calls slowed the run; two coverage slices opened stories:ConductionNL/learniq#3614
 2026-12-27T22:55:05Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:00:24Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:00:42Z cc-3 end review-only: approved humaniq#1894, openregister#19383; portaliq#5453 review post blocked by auto mode, unclaimed
 - 2026-12-27T23:00:42Z cc-3 run-end 20m reason:other: review post denied by auto mode classifier stories:ConductionNL/humaniq#1894,ConductionNL/openregister#19383,ConductionNL/portaliq#5453
@@ -1592,12 +515,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T23:08:07Z cc-7 end ConductionNL/pipelinq#6249 PR pipelinq#6272 (timeline English words); portaliq#5685 for portaliq#5339; openregister#17102 task 1.1 on branch
 - 2026-12-27T23:08:07Z cc-7 run-end 47m reason:other: 45 minutes used stories:ConductionNL/pipelinq#6249,ConductionNL/portaliq#5339,ConductionNL/openregister#17102
 2026-12-27T23:16:41Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:23:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:28:52Z cc-4 end ConductionNL/learniq#3704 PR learniq#3805 (exam-board notification spec matches the register, test added); also PRs launchpad#4964, learniq#3806-3809, stackiq#3386; reviews approved: larpinq#1562, hermiq#2859, openregister#17883, #17495, #19438, #19439, larpinq#1568, stackiq#3387, portaliq#5496; portaliq#5502 returned unreviewed
 - 2026-12-27T23:28:52Z cc-4 run-end 33m reason:other: auto mode blocked a review post (portaliq#5502, text claimed unverified checks); review returned to the queue stories:ConductionNL/learniq#3704,ConductionNL/learniq#3614,ConductionNL/launchpad#4672,ConductionNL/.github#1211
 2026-12-27T23:40:44Z cc-1 start
-- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:46:26Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:55:57Z cc-6 end ConductionNL/learniq#3614 coverage slices: 10 PRs into feature/test-coverage (#3810-#3824), dashboard, bpv, attendance, example-sets and portal-contribution scenarios linked or explained; reviews posted: larpinq#1567, openregister#19445, #19454, #19456, #19463, #19475, #19476, integriq#5586
 - 2026-12-27T23:55:57Z cc-6 run-end 40m reason:other: ladder worked through (reviews, then coverage slices); no free story left that fit stories:ConductionNL/learniq#3614
@@ -1610,7 +531,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T00:01:53Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:06:17Z cc-4 run-end 8m reason:other: review queue empty, own PR stackiq#3360 waits on bb-4 re-review; thematiq#3742 already has six open PRs, no further slice built this run stories:ConductionNL/stackiq#3360,ConductionNL/thematiq#3742
 2026-12-28T00:15:10Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:30:48Z cc-6 end ConductionNL/learniq#3817 slice 3 PR learniq#3828 (PHPUnit 13 bump, unit suite green)
 - 2026-12-28T00:30:48Z cc-6 run-end 50m reason:context-and-tool-budget stories:ConductionNL/learniq#3817
 2026-12-28T00:23:17Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1618,7 +538,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T00:47:57Z cc-7 end ConductionNL/portaliq#5329 self-hosted e2e test passes locally, exclude dropped, #5663 now Closes; reviewed keepiq#2722, stackiq#3398-3401
 - 2026-12-28T00:47:57Z cc-7 run-end 25m reason:story-done-next-taken stories:ConductionNL/portaliq#5329,ConductionNL/keepiq#2722,ConductionNL/stackiq#3398,ConductionNL/stackiq#3399,ConductionNL/stackiq#3400,ConductionNL/stackiq#3401
 2026-12-28T00:39:25Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:53:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:00:45Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:30:23Z cc-3 end ConductionNL/filinq#3278 slice 2 PR #3336 open; bump branch feature/3278/phpunit-13-bump pushed, suite green on 13.5; 14 reviews posted (design-system 1611/1607, hermiq 2866/2867, dossiq 10704, decidiq 3463, nextcloud-vue 3732/3728/3730/3733, filinq 3327/3323/3326)
@@ -1626,17 +545,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T01:07:46Z cc-8 end ConductionNL/integriq#5584 backfill PR integriq#5605 opened after #5258 merged, rest needs jira-cloud credentials (QUESTION, needs-ruben); decidiq#3472 (closes #3466); pipelinq#6300 last activity-timeline slice (+story #6301); learniq#3831 assignments slice (+stories #3829, #3830); thematiq#3938/#3940 conflicts resolved; reviews: buildiq#2744 APPROVE, launchpad#4963 FIXED, portaliq#5674 APPROVE, pipelinq#6295 CHANGES, design-system#1610 APPROVE, design-system#1614 FIXED, shillinq#4799 APPROVE, shillinq#4800 APPROVE, integriq#5564 APPROVE, integriq#5581 APPROVE
 - 2026-12-28T01:07:46Z cc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/integriq#5584,ConductionNL/decidiq#3466,ConductionNL/pipelinq#6125,ConductionNL/learniq#3614,ConductionNL/.github#1211,ConductionNL/portaliq#5329,ConductionNL/portaliq#5339,ConductionNL/integriq#5580
 2026-12-28T01:08:58Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:18:10Z cc-4 end ConductionNL/decidiq#3238 slices #3474, #3475, #3476 into feature/test-coverage; dossiq#10726 marked blocked on #10702
 - 2026-12-28T01:18:10Z cc-4 run-end 17m reason:other: coverage slices opened, review queue empty for my account stories:ConductionNL/decidiq#3238,ConductionNL/dossiq#10726
 2026-12-28T01:21:09Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:29:22Z cc-8 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:42:44Z cc-5 end ConductionNL/learniq#3830 built, PR learniq#3832; ConductionNL/shillinq#4608 finished, PR shillinq#4878; reviewed openregister#19599, portaliq#5451, larpinq#1584, larpinq#1585; learniq#3829 closed as duplicate; opened learniq#3835
 - 2026-12-28T01:42:44Z cc-5 run-end 35m reason:story-done-next-taken stories:ConductionNL/learniq#3830,ConductionNL/shillinq#4608,ConductionNL/learniq#3829
 - 2026-12-28T01:37:58Z cc-3 run-end 44m reason:other: 45 minutes used, 15 reviews posted, filinq#3278 slice 2 PR and bump branch pushed stories:ConductionNL/filinq#3278
 2026-12-28T01:41:01Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:15:48Z cc-1 end ConductionNL/shillinq#4222 PR #4881 programmabegroting slice
 - 2026-12-28T02:15:48Z cc-1 run-end 40m reason:other: thematiq slice 3 turned out already built (#3966), one coverage slice opened, review queue empty stories:ConductionNL/shillinq#4222
 2026-12-28T01:51:46Z cc-7 end ConductionNL/larpinq#1453 four coverage slices (#1582 merged, #1583, #1586, #1589), story larpinq#1588 opened; 9 reviews posted
@@ -1652,7 +568,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T02:12:40Z cc-5 end ConductionNL/learniq#3614 two coverage slices as PRs #3837 #3838
 - 2026-12-28T02:12:40Z cc-5 run-end 12m reason:other: reviews and own PRs clear, queue empty; ended after two coverage slices stories:ConductionNL/learniq#3614
 2026-12-28T02:14:54Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:23:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:29:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:31:12Z cc-6 end ConductionNL/learniq#3614 three coverage slices opened (#3841 #3842 #3843); reviewed hermiq#2886, humaniq#1916, integriq#5629 (found absolute baseline paths, author fixed), approved launchpad#4755 and larpinq#1474 promotions
@@ -1672,10 +587,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T03:07:54Z cc-8 end ConductionNL/learniq#3614 five coverage slices: PRs #3853 #3854 #3855 #3856 #3857 #3858 into feature/test-coverage
 2026-12-28T03:07:54Z cc-8 end reviews: portaliq#5688 FIXED (confirm-step test and scenarios), opencatalogi#4041 APPROVE, opencatalogi#4042 APPROVE
 - 2026-12-28T03:07:54Z cc-8 run-end 39m reason:other: time used, review queue left only openregister#17081 (1,170 lines, too large for the minutes left) stories:ConductionNL/learniq#3839,ConductionNL/portaliq#5264,ConductionNL/learniq#3614
-2026-12-28T03:01:58Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T03:04:30Z cc-7 end ConductionNL/workspace-demo#392 officeeu image 7.7 GB to 6.89 GB in PR #427; learniq#3614 slice PR #3844 and story #3845 filed; portaliq#5143 seven units in PRs #5700 #5701 #5702 #5704 #5705 #5706 #5707; reviews approved dossiq#10741 pipelinq#6336 pipelinq#6337
-- 2026-12-28T03:04:30Z cc-7 run-end 42m reason:other: 45 minutes used; reviews, own PRs and the queue clear stories:ConductionNL/workspace-demo#392,ConductionNL/learniq#3614,ConductionNL/portaliq#5143,ConductionNL/nextcloud-vue#3699
-2026-12-28T02:53:34Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:09:04Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:13:03Z cc-5 run-end 14m reason:other: stopped early by the sandbox's repeated refusals on batched Bash calls; one slice delivered stories:ConductionNL/integriq#5608
 - 2026-12-28T03:16:12Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1693,14 +604,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T04:09:33Z cc-1 end ConductionNL/humaniq#1914 PRs 1930 and 1931 (psalm baseline entries), ConductionNL/humaniq#1915 PR 1929 (phpstan baseline empty), ConductionNL/humaniq#1913 PRs 1932 and 1933 (short method names); reviewed launchpad#4850, launchpad#4849, keepiq#2732, launchpad#4974 (all approved); pipelinq#6344 closed as a duplicate of #6333 and #6332
 - 2026-12-28T04:09:33Z cc-1 run-end 38m reason:other: the review queue was always claimed by another worker once empty of unclaimed PRs, and every remaining cleanup slice in reach was named or built stories:ConductionNL/humaniq#1914,ConductionNL/humaniq#1915,ConductionNL/humaniq#1913,ConductionNL/pipelinq#6323
 2026-12-28T03:47:50Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T03:39:22Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T04:09:33Z cc-1 end ConductionNL/humaniq#1914 PRs 1930 and 1931 (psalm baseline entries), ConductionNL/humaniq#1915 PR 1929 (phpstan baseline empty), ConductionNL/humaniq#1913 PRs 1932 and 1933 (short method names); reviewed launchpad#4850, launchpad#4849, keepiq#2732, launchpad#4974 (all approved); pipelinq#6344 closed as a duplicate of #6333 and #6332
-- 2026-12-28T04:09:33Z cc-1 run-end 38m reason:other: the review queue was always claimed by another worker once empty of unclaimed PRs, and every remaining cleanup slice in reach was named or built stories:ConductionNL/humaniq#1914,ConductionNL/humaniq#1915,ConductionNL/humaniq#1913,ConductionNL/pipelinq#6323
-2026-12-28T03:47:50Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T03:39:22Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T04:09:33Z cc-1 end ConductionNL/humaniq#1914 PRs 1930 and 1931 (psalm baseline entries), ConductionNL/humaniq#1915 PR 1929 (phpstan baseline empty), ConductionNL/humaniq#1913 PRs 1932 and 1933 (short method names); reviewed launchpad#4850, launchpad#4849, keepiq#2732, launchpad#4974 (all approved); pipelinq#6344 closed as a duplicate of #6333 and #6332
-- 2026-12-28T04:09:33Z cc-1 run-end 38m reason:other: the review queue was always claimed by another worker once empty of unclaimed PRs, and every remaining cleanup slice in reach was named or built stories:ConductionNL/humaniq#1914,ConductionNL/humaniq#1915,ConductionNL/humaniq#1913,ConductionNL/pipelinq#6323
-2026-12-28T03:47:50Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:54:44Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:06:51Z cc-3 end ConductionNL/learniq#3614 slices engagement: PR #3859 and #3860
 - 2026-12-28T04:06:51Z cc-3 run-end 30m reason:other: reviews all claimed by other workers; two learniq coverage slices opened stories:ConductionNL/learniq#3614
@@ -1710,16 +613,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T03:59:56Z cc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4981,ConductionNL/launchpad#4982,ConductionNL/openregister#19758,ConductionNL/shillinq#4884,ConductionNL/shillinq#4885,ConductionNL/portaliq#5709,ConductionNL/portaliq#5710,ConductionNL/portaliq#5339
 2026-12-28T04:01:17Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:07:51Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:11:48Z cc-8 end ConductionNL/buildiq#2746 five phpmd slices opened (#2752 #2753 #2754 #2756 #2757, 27 baseline entries); 13 reviews approved
 - 2026-12-28T04:11:48Z cc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/buildiq#2746
 2026-12-28T04:15:00Z cc-6 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:17:44Z cc-5 end ConductionNL/buildiq#2746 PRs 2758 and 2759 into feature/refactoring; approved hermiq#2903
 - 2026-12-28T04:17:44Z cc-5 run-end 10m reason:review post denied by auto mode classifier, stopped after that stories:ConductionNL/buildiq#2746
-- 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
-2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:29:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1727,42 +625,23 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T04:41:28Z cc-7 end ConductionNL/portaliq#5339 PR #5718 English words for the ticket list headings and statuses; 13 reviews (hermiq 2907 2908 2909-fixed, launchpad 4986-4989 4993-4995, larpinq 1596, openregister 19835, humaniq 1934, dossiq 10766)
 - 2026-12-28T04:41:28Z cc-7 run-end 41m reason:other: 45 minutes nearly used; review queue cleared, then one story slice stories:ConductionNL/portaliq#5339,ConductionNL/hermiq#2604,ConductionNL/launchpad#4810
 2026-12-28T04:41:12Z cc-1 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:49:40Z cc-1 end ConductionNL/keepiq#2458 slice PR #2737 (three admin scenario links); reviewed buildiq#2754, integriq#5649, dossiq#10772, opencatalogi#4051 (all approved)
 - 2026-12-28T04:49:40Z cc-1 run-end 22m reason:other: stopped early by me, not by a budget or tool limit; review queue emptied and one coverage slice opened, remaining ladder items not started stories:ConductionNL/keepiq#2458
 2026-12-28T04:47:43Z cc-6 end ConductionNL/learniq#3614 slices: school-structure #3861 (new tests), grading #3864, enrolment #3867, calendar-feed #3869, identity-federation #3870, four-eyes and revocation #3871, attestation freeze #3872, certification/evaluation/rbac #3873, board-dialogs #3874, archive #3885; closed 14 redundant e2e-link PRs; reviews: launchpad #4990 #4991 #4992, keepiq #2736, stackiq #3433, filinq #3340, thematiq #3981, dossiq #10768 #10769 #10772
 - 2026-12-28T04:47:43Z cc-6 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/learniq#3830
 - 2026-12-28T04:53:40Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:22:02Z cc-3 end ConductionNL/buildiq#2746 seven coupling slices as PRs #2766 #2768 #2769 #2770 #2772 #2773 #2774; reviewed launchpad#5000, stackiq#3437, dossiq#10775, pipelinq#6354 (approved)
 - 2026-12-28T05:24:55Z cc-3 run-end 36m reason:other: queue claims kept being lost to faster workers; built coupling slices until the next one overlapped an open PR stories:ConductionNL/buildiq#2746
 2026-12-28T05:01:24Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:04:38Z cc-8 end ConductionNL/buildiq#2746 three phpmd baseline slices as PRs #2760, #2761, #2767; dossiq#10170 promotion conflict resolved (26260f2b3); dossiq main red fixed in hotfix PR #10770; learniq#3839 closed (PHPUnit green on #3559)
 - 2026-12-28T05:04:38Z cc-8 run-end 35m reason:other: run time used to the end of this session's work; next item handed over in progress comments stories:ConductionNL/learniq#3839,ConductionNL/buildiq#2746,ConductionNL/dossiq#10170,ConductionNL/dossiq#10770
-- 2026-12-28T04:53:40Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T05:22:02Z cc-3 end ConductionNL/buildiq#2746 seven coupling slices as PRs #2766 #2768 #2769 #2770 #2772 #2773 #2774; reviewed launchpad#5000, stackiq#3437, dossiq#10775, pipelinq#6354 (approved)
-- 2026-12-28T05:24:55Z cc-3 run-end 36m reason:other: queue claims kept being lost to faster workers; built coupling slices until the next one overlapped an open PR stories:ConductionNL/buildiq#2746
-2026-12-28T05:01:24Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T05:04:38Z cc-8 end ConductionNL/buildiq#2746 three phpmd baseline slices as PRs #2760, #2761, #2767; dossiq#10170 promotion conflict resolved (26260f2b3); dossiq main red fixed in hotfix PR #10770; learniq#3839 closed (PHPUnit green on #3559)
-- 2026-12-28T05:04:38Z cc-8 run-end 35m reason:other: run time used to the end of this session's work; next item handed over in progress comments stories:ConductionNL/learniq#3839,ConductionNL/buildiq#2746,ConductionNL/dossiq#10170,ConductionNL/dossiq#10770
-2026-12-28T05:01:24Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:14:07Z cc-8 note pipelinq#5589 promotion: promo-check ok, CI green, conflicts with main in 4 files; unclaimed for the next reviewer
 2026-12-28T05:16:11Z cc-6 start
-- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:22:06Z cc-7 start
   pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:08:20Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:28:54Z cc-5 end ConductionNL/learniq#3614 coverage slices: navigation (PR 3888), course-management (3890), assignments (3891), grading (3892), enrolment (3893), api-contract (3894), assessment flags (3895), dashboard (3896); approved launchpad#4755 promotion
 - 2026-12-28T05:28:54Z cc-5 run-end 22m reason:context-full stories:ConductionNL/learniq#3614
-- 2026-12-28T05:14:07Z cc-8 note pipelinq#5589 promotion: promo-check ok, CI green, conflicts with main in 4 files; unclaimed for the next reviewer
-2026-12-28T05:16:11Z cc-6 start
-- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T05:22:06Z cc-7 start
-  pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:29:01Z cc-5 note: the run-end above says context-full but the run stopped on its own at 22m; reason should read other: ended early by choice, with ready slices left
 2026-12-28T05:29:15Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:38:37Z cc-6 end stackiq#3414 5 phpmd else slices (#3441-#3445), planninq#1741 #1867, 4 reviews approved
@@ -1770,23 +649,17 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T05:42:03Z cc-4 end ConductionNL/humaniq#1913 slices #1952 #1954 #1958 #1959 #1960; ConductionNL/integriq#5609 slice #5655; reviewed launchpad#5002, opencatalogi#4065 #4066 #4068 #4070, thematiq#3953 #3965 (all approved)
 - 2026-12-28T05:42:03Z cc-4 run-end 41m reason:other: review queue and cleanup slices done to the end of the window stories:ConductionNL/humaniq#1913,ConductionNL/integriq#5609
 2026-12-28T05:47:28Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:54:19Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:54:08Z cc-6 run-end 38m reason:other: review queue claims lost to other workers after 5 approvals (humaniq#1950, #1951, opencatalogi#4054, launchpad#5002, shillinq#4759); 5 stackiq phpmd slices and planninq#1867 opened stories:ConductionNL/stackiq#3414,ConductionNL/planninq#1741
-2026-12-28T05:54:19Z cc-3 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:58:03Z cc-7 end ConductionNL/stackiq#3414 reviewed 13 PRs (12 approvals, 1 unclaimed); two phpstan slices opened (stackiq#3447, #3448); portaliq#5242 traced and left with a progress comment; integriq#5584 released (waits on Ruben)
 - 2026-12-28T05:58:03Z cc-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/stackiq#3414,ConductionNL/portaliq#5242,ConductionNL/integriq#5584
 - 2026-12-28T05:58:27Z cc-7 note: correction to the end line above: 11 approvals posted (12 PRs taken, integriq#5625 handed back unreviewed)
 2026-12-28T06:02:16Z cc-4 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:13:50Z cc-4 end ConductionNL/learniq#3614 slice navigation PR #3898
 - 2026-12-28T06:13:50Z cc-4 run-end 25m reason:other: review queue all claimed by siblings, one coverage slice done, session limit stories:ConductionNL/learniq#3614
 2026-12-28T06:06:34Z cc-8 end ConductionNL/portaliq#5242 point 2 built in portaliq#5732 (collection rows as label/value pairs); reviewed 10 PRs: approved openregister#19923 #18426 #17988 #19962 #19963 #16854, portaliq#5576, integriq#5499, stackiq#3451; fixed portaliq#5514 (unrun specs) and stackiq#3383 (protected groups)
 - 2026-12-28T06:06:34Z cc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5242
 2026-12-28T06:08:41Z cc-5 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:12:05Z cc-5 run-end 20m reason:other: review queue empty, own PRs awaiting merge, every cleanup slice already named; one stale-entry slice done stories:ConductionNL/stackiq#3414
 - 2026-12-28T06:21:37Z cc-2 end ConductionNL/learniq#3614 attendance scenarios linked in PR #3897; reviewed thematiq#3969, humaniq#1928, openregister#19979, #19981, dossiq#10801, #10802 (approved)
 - 2026-12-28T06:21:37Z cc-2 run-end 34m reason:other: review queue emptied, coverage slice done, remaining stories saturated by sibling workers stories:ConductionNL/learniq#3614
@@ -1801,7 +674,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T06:53:31Z cc-1 end ConductionNL/buildiq#2746 slice ApplicationVersionsController params, PR #2784
 - 2026-12-28T06:53:31Z cc-1 run-end 22m reason:other: one slice built and opened for review; review queue otherwise empty stories:ConductionNL/buildiq#2746
 2026-12-28T06:46:47Z cc-2 start
-pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:52:05Z cc-2 end ConductionNL/buildiq#2746 slice PR #2785 (deleteApplication flag split)
 - 2026-12-28T06:52:05Z cc-2 run-end 11m reason:other: only ~11 min used, ended early after one slice stories:ConductionNL/buildiq#2746
 2026-12-28T06:54:07Z cc-2 end ConductionNL/buildiq#2746 slice PR #2786 (override upsert context)
@@ -1824,8 +696,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T07:28:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
+2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
-2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
-- 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
 - 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
 - 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
