@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Support\NameList;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
@@ -47,41 +48,12 @@ use Throwable;
  */
 class ExampleSetTasks extends ExampleSetEngineRows {
 	/**
-	 * The task fields a fragment may set. Everything else a task carries comes
-	 * from the engine's own defaults.
+	 * The task fields a fragment may set, as a list of names in a JSON file beside
+	 * this class. Everything else a task carries comes from the engine's own defaults.
+	 *
+	 * @var string
 	 */
-	public const FIELDS = [
-		'title',
-		'description',
-		'objectUuid',
-		'state',
-		'assignee',
-		'candidateGroups',
-		'priority',
-		'dueAt',
-		'expiresAt',
-		'completedAt',
-		'completedBy',
-		'kind',
-		'performerType',
-		'uploadRules',
-		'checklist',
-		'taskKey',
-		'organisation',
-		'requester',
-		'runUuid',
-		'nodeId',
-		'claimedBy',
-		'claimedAt',
-		'createdAt',
-		'templateId',
-		'templateVersion',
-		'templateSnapshot',
-		'responses',
-		'evidence',
-		'outcome',
-		'metadata',
-	];
+	private const FIELDS_FILE = __DIR__ . '/example-set-task-fields.json';
 
 
 	/**
@@ -357,7 +329,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function fieldsRefusal(array $data): string {
-		$unknown = array_diff(array_keys($data), self::FIELDS);
+		$unknown = array_diff(array_keys($data), NameList::read(file: self::FIELDS_FILE));
 		if ($unknown !== []) {
 			return 'field "'.implode('", "', $unknown).'" is not a task field a set may write';
 		}
