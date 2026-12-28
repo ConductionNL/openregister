@@ -173,4 +173,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:10:02Z cb-3 end reviews approved: opencatalogi#4036, opencatalogi#4031, dossiq#10705, dossiq#10700, stackiq#3410, humaniq#1904; design-system#1608 returned unreviewed
 - 2026-12-28T01:10:02Z cb-3 run-end 19m reason:other: review post on design-system#1608 refused by the auto-mode classifier, queue otherwise empty for my claims stories:none
+- 2026-12-28T01:26:43Z cb-5 end ConductionNL/portaliq#5382 render check partly done, form needs keepiq#2701; reviewed filinq#3333, opencatalogi#4034, pipelinq#6304, larpinq#1578, decidiq#3474 (all approved)
+- 2026-12-28T01:26:43Z cb-5 run-end 33m reason:context-full stories:ConductionNL/portaliq#5382
 2026-12-28T01:18:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:26:27Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:30:13Z cb-4 end ConductionNL/pipelinq#5603 slices my-work, klachtenregistratie, loyalty-program, lead-management (PRs 6307 6308 6309 6312 6313 6314); reviewed integriq#5565, shillinq#4751, decidiq#3460 (approved); launchpad#4794 tests pushed, claim released to cb-6
+2026-12-28T01:32:36Z cb-4 end ConductionNL/pipelinq#5603 more slices: lead-management 10, 28, 45-47 (PRs 6313 6314 6315)
+- 2026-12-28T01:32:36Z cb-4 run-end 32m reason:other: reviews empty, launchpad#4794 and learniq stories taken by others, then coverage slices on pipelinq#5603; ended early on my own estimate of remaining value, not a budget stop stories:ConductionNL/pipelinq#5603,ConductionNL/launchpad#4794
