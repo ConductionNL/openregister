@@ -1370,3 +1370,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T00:46:39Z cx-8 end ConductionNL/openregister#16965 three parameter-list slices #19550 #19552 #19558 into feature/refactoring; approved openregister#19551; nextcloud-vue#3698 moved to in-review
 - 2026-12-28T00:46:39Z cx-8 run-end 32m reason:story-done-next-taken stories:ConductionNL/integriq#5562,ConductionNL/openregister#16965,ConductionNL/nextcloud-vue#3698
 2026-12-28T00:47:12Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:53:05Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:53:48Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
