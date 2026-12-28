@@ -4871,6 +4871,10 @@ exclude:
   # (an OC.L10N.register() call around the same key/value pairs), and l10n/en.mjs
   # from l10n/en.js; no logic.
   - ".*/l10n/[^/]*[.]m?js"
+  # The class alias map compiled for opcache. scripts/class-alias-stubs.py writes
+  # appinfo/class-aliases.php from appinfo/class-aliases.json (one array entry per
+  # moved class, read by lib/AppInfo/ClassAliasMap.php); no logic.
+  - ".*/appinfo/class-aliases[.]php"
   # Developer tooling: translation, quality, release and test-runner scripts.
   # Not part of the shipped app.
   - ".*/scripts/.*"
