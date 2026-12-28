@@ -259,3 +259,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:00:41Z cb-3 end ConductionNL/dossiq#10354 two coverage slice PRs (#10763, #10764), three portaliq PRs approved (#5713 #5714 #5715)
 - 2026-12-28T04:00:41Z cb-3 run-end 20m reason:other: review queue empty, no cleanup slice left that fit; hit effort limit stories:ConductionNL/dossiq#10354
 - 2026-12-28T04:00:18Z cb-1 run-end 30m reason:other: slices done, session wall time well under 45m but tool output budget used stories:ConductionNL/opencatalogi#4037
+2026-12-28T04:05:00Z cb-4 end ConductionNL/portaliq#5557 PR #5717 opened
+- 2026-12-28T04:05:00Z cb-4 run-end 15m reason:other: claim races on the state branch cost time; one small PR opened stories:ConductionNL/portaliq#5557
