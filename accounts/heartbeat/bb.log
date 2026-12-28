@@ -1417,4 +1417,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T19:08:24Z bb-7 end ConductionNL/.github#1314 PRs #1316 (Newman app passwords + helper + allow-list), #1318 (Playwright), #1319 (docs); gate checker on feature/1314/login-password-gate
 - 2026-12-28T19:08:24Z bb-7 run-end 36m reason:other: 45-minute run used; review queue held by others, 17011 slices held by siblings stories:ConductionNL/.github#1314
 - 2026-12-28T19:14:21Z bb-1 run-end 33m reason:error: state-branch lock push lost the race on every story claim (about 10 tries, 7 stories); review queue emptied by siblings; priority PRs already approved or held by other accounts stories:none
+- 2026-12-28T19:28:32Z bb-3 end ConductionNL/portaliq#5310 stack rebuilt, render blocked on portal sign-in, progress comment posted
+- 2026-12-28T19:28:32Z bb-3 run-end 38m reason:other: review queue emptied by siblings, story render needs portal account; accepted keepiq#2836, held learniq#3997 stories:ConductionNL/portaliq#5310
 2026-12-28T19:19:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:22:12Z bb-8 end ConductionNL/openregister#17011 three modularity slices up as #20908, #20909, #20910; duplicate #20826 closed
+- 2026-12-28T19:22:12Z bb-8 run-end 49m reason:story-done-next-taken stories:ConductionNL/openregister#17011
+2026-12-28T19:26:37Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
