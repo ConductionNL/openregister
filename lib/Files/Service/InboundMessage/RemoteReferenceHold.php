@@ -55,6 +55,16 @@ final class RemoteReferenceHold {
 	private const FETCHING = ['src', 'srcset', 'background', 'poster', 'data', 'dynsrc', 'lowsrc', 'xlink:href'];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param RemoteUrls $urls The URL rules: what is remote and what runs script.
+	 */
+	public function __construct(
+		private readonly RemoteUrls $urls=new RemoteUrls(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Clean the HTML; hold its remote references unless `$allowRemote`.
 	 *
 	 * @param string $html        The message's `text/html` part.
@@ -112,24 +122,6 @@ final class RemoteReferenceHold {
 
 		return $held;
 	}//end cleanAll()
-
-	/**
-	 * Whether a reference leaves the message.
-	 *
-	 * @param string $value An attribute value or a CSS url.
-	 *
-	 * @return bool True for anything but an empty value, a fragment, `data:` and `cid:`.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
-	 */
-	public static function isRemote(string $value): bool {
-		$value = strtolower(trim($value, " \t\n\r\0\x0B'\""));
-		if ($value === '' || str_starts_with($value, '#') === true) {
-			return false;
-		}
-
-		return str_starts_with($value, 'data:') === false && str_starts_with($value, 'cid:') === false;
-	}//end isRemote()
 
 	/**
 	 * Remove the elements that never render in the viewer.
@@ -208,7 +200,7 @@ final class RemoteReferenceHold {
 	 * @return int The urls held.
 	 */
 	private function holdStyleElement(DOMElement $element): int {
-		[$css, $count] = $this->holdCssUrls(css: (string) $element->textContent);
+		[$css, $count] = $this->urls->holdCssUrls(css: (string) $element->textContent);
 		$element->textContent = (preg_replace('/@import[^;]*;?/i', '', $css) ?? '');
 
 		return $count;
@@ -226,7 +218,7 @@ final class RemoteReferenceHold {
 	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
+		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->urls->isScriptLink(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 0;
 		}
@@ -249,7 +241,7 @@ final class RemoteReferenceHold {
 	private function holdRemote(DOMElement $element, DOMAttr $attribute): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
+		if ($this->isFetching(element: $element, name: $name) === true && $this->urls->fetchesRemote(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 1;
 		}
@@ -258,7 +250,7 @@ final class RemoteReferenceHold {
 			return 0;
 		}
 
-		[$style, $count] = $this->holdCssUrls(css: $value);
+		[$style, $count] = $this->urls->holdCssUrls(css: $value);
 		$element->setAttribute('style', $style);
 		return $count;
 	}//end holdRemote()
@@ -279,71 +271,6 @@ final class RemoteReferenceHold {
 		// SVG's image, use and feImage fetch their href.
 		return $name === 'href' && in_array(strtolower($element->nodeName), ['image', 'use', 'feimage'], true) === true;
 	}//end isFetching()
-
-	/**
-	 * Whether a link-like attribute runs script.
-	 *
-	 * @param string $name  The attribute name, lower case.
-	 * @param string $value Its value.
-	 *
-	 * @return bool
-	 */
-	private function isScriptLink(string $name, string $value): bool {
-		if (in_array($name, ['href', 'src', 'action', 'formaction', 'xlink:href'], true) === false) {
-			return false;
-		}
-
-		$compact = strtolower(preg_replace('/[\s\x00-\x1F]+/', '', $value) ?? '');
-		return str_starts_with($compact, 'javascript:') === true || str_starts_with($compact, 'vbscript:') === true;
-	}//end isScriptLink()
-
-	/**
-	 * Whether a fetching attribute names a remote resource.
-	 *
-	 * @param string $name  The attribute name, lower case.
-	 * @param string $value Its value.
-	 *
-	 * @return bool
-	 */
-	private function fetchesRemote(string $name, string $value): bool {
-		if ($name !== 'srcset') {
-			return self::isRemote(value: $value);
-		}
-
-		foreach (explode(',', $value) as $candidate) {
-			$url = preg_split('/\s+/', trim($candidate))[0] ?? '';
-			if (self::isRemote(value: $url) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end fetchesRemote()
-
-	/**
-	 * Replace every remote CSS `url()` with an empty one.
-	 *
-	 * @param string $css The CSS.
-	 *
-	 * @return array{0: string, 1: int} The CSS and the number of urls held.
-	 */
-	private function holdCssUrls(string $css): array {
-		$count  = 0;
-		$result = preg_replace_callback(
-			'/url\(\s*([^)]*)\)/i',
-			static function (array $match) use (&$count): string {
-				if (self::isRemote(value: $match[1]) === false) {
-					return $match[0];
-				}
-
-				$count++;
-				return 'url()';
-			},
-			$css
-		);
-
-		return [$result ?? '', $count];
-	}//end holdCssUrls()
 
 	/**
 	 * The markup inside `<body>`, the `<style>` elements of `<head>` first.

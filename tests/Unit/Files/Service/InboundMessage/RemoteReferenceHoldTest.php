@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\InboundMessage;
 
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold;
+use OCA\OpenRegister\Files\Service\InboundMessage\RemoteUrls;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -132,12 +133,12 @@ class RemoteReferenceHoldTest extends TestCase {
 	 * @return void
 	 */
 	public function testWhatCountsAsRemote(): void {
-		$this->assertTrue(RemoteReferenceHold::isRemote(value: 'https://x.example/a.png'));
-		$this->assertTrue(RemoteReferenceHold::isRemote(value: '//x.example/a.png'));
-		$this->assertTrue(RemoteReferenceHold::isRemote(value: '"http://x.example"'));
-		$this->assertFalse(RemoteReferenceHold::isRemote(value: 'cid:a@b'));
-		$this->assertFalse(RemoteReferenceHold::isRemote(value: 'DATA:image/gif;base64,R0'));
-		$this->assertFalse(RemoteReferenceHold::isRemote(value: '#top'));
-		$this->assertFalse(RemoteReferenceHold::isRemote(value: ''));
+		$this->assertTrue((new RemoteUrls())->isRemote(value: 'https://x.example/a.png'));
+		$this->assertTrue((new RemoteUrls())->isRemote(value: '//x.example/a.png'));
+		$this->assertTrue((new RemoteUrls())->isRemote(value: '"http://x.example"'));
+		$this->assertFalse((new RemoteUrls())->isRemote(value: 'cid:a@b'));
+		$this->assertFalse((new RemoteUrls())->isRemote(value: 'DATA:image/gif;base64,R0'));
+		$this->assertFalse((new RemoteUrls())->isRemote(value: '#top'));
+		$this->assertFalse((new RemoteUrls())->isRemote(value: ''));
 	}//end testWhatCountsAsRemote()
 }//end class
