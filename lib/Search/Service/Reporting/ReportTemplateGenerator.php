@@ -58,7 +58,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'entries'];
 
 	/**
 	 * The most years one section may show side by side.
@@ -353,12 +353,13 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
 		if ($run->source->type !== 'auditTrail') {
+			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
