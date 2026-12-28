@@ -76,10 +76,10 @@ class FileChunkSearch {
 			return [];
 		}
 
-		$limit = max(1, $limit);
+		$scope = new FileChunkScope(ids: $ids, limit: max(1, $limit));
 		$rows  = $this->guardedRows(
-			ranked: fn (): array => $this->rankedRows(words: $words, ids: $ids, limit: $limit),
-			unranked: fn (): array => $this->unrankedRows(words: $words, ids: $ids, limit: $limit)
+			ranked: fn (): array => $this->rankedRows(words: $words, scope: $scope),
+			unranked: fn (): array => $this->unrankedRows(words: $words, scope: $scope)
 		);
 
 		return array_map(static fn (array $row): array => self::hit(row: $row), $rows);
@@ -209,22 +209,21 @@ class FileChunkSearch {
 	/**
 	 * Ranked chunk rows on PostgreSQL.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids, positive integers only.
-	 * @param int       $limit The most rows.
+	 * @param string         $words The words, trimmed.
+	 * @param FileChunkScope $scope The file ids (positive integers only) and the most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, with `score`.
 	 */
-	private function rankedRows(string $words, array $ids, int $limit): array {
+	private function rankedRows(string $words, FileChunkScope $scope): array {
 		// The ids are integers by construction (fileIdList), so they are safe to place in the statement.
 		$tsVector = "to_tsvector('simple', text_content)";
 		$sql      = 'SELECT source_id, text_content, '
 			. 'ts_rank(' . $tsVector . ", plainto_tsquery('simple', :query)) AS score "
 			. 'FROM *PREFIX*' . self::TABLE . ' '
-			. "WHERE source_type = 'file' AND source_id IN (" . implode(',', $ids) . ') '
+			. "WHERE source_type = 'file' AND source_id IN (" . $scope->idList() . ') '
 			. 'AND ' . $tsVector . " @@ plainto_tsquery('simple', :query) "
 			. 'ORDER BY score DESC '
-			. 'LIMIT ' . $limit;
+			. 'LIMIT ' . $scope->limit;
 
 		return self::rowsOf(result: $this->db->executeQuery($sql, ['query' => $words]));
 	}//end rankedRows()
@@ -232,22 +231,21 @@ class FileChunkSearch {
 	/**
 	 * Unranked chunk rows: a case-insensitive substring match.
 	 *
-	 * @param string    $words The words, trimmed.
-	 * @param list<int> $ids   The file ids.
-	 * @param int       $limit The most rows.
+	 * @param string         $words The words, trimmed.
+	 * @param FileChunkScope $scope The file ids and the most rows.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
-	private function unrankedRows(string $words, array $ids, int $limit): array {
+	private function unrankedRows(string $words, FileChunkScope $scope): array {
 		$pattern = '%' . $this->db->escapeLikeParameter($words) . '%';
 		$qb      = $this->db->getQueryBuilder();
 		$qb->select('source_id', 'text_content')
 			->from(self::TABLE)
 			->where($qb->expr()->eq('source_type', $qb->createNamedParameter('file', IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($scope->ids, IQueryBuilder::PARAM_INT_ARRAY)))
 			->andWhere($qb->expr()->iLike('text_content', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC')
-			->setMaxResults($limit);
+			->setMaxResults($scope->limit);
 
 		return self::rowsOf(result: $qb->executeQuery());
 	}//end unrankedRows()
