@@ -108,36 +108,8 @@ final class ObjectEntityJson {
 	 * @spec exclude object plumbing moved out of the entity, not a capability of its own
 	 */
 	public function transient(array $fields): array {
-		$rendered = [
-			'relevance'               => 'relevance',
-			'urn'                     => 'urn',
-			'translationCompleteness' => 'translationCompleteness',
-			'_retention'              => 'archivalRetention',
-			'_clocks'                 => 'retentionClocks',
-			'registry'                => 'registryState',
-			'fieldRules'              => 'fieldRules',
-			'key'                     => 'identityKey',
-			'confidentiality'         => 'confidentiality',
-			'matchedFile'             => 'matchedFile',
-			'matchedFileId'           => 'matchedFileId',
-			'matchedMember'           => 'matchedMember',
-			'droppedProperties'       => 'droppedProperties',
-		];
-		$reader   = [
-			'watching'           => 'watching',
-			'watcherCount'       => 'watcherCount',
-			'unread'             => 'unread',
-			'watchNotify'        => 'watchNotify',
-			'favourite'          => 'watching',
-			'viewedAt'           => 'viewedAt',
-			'childCount'         => 'childCount',
-			'parentHidden'       => 'parentHidden',
-			'can'                => 'can',
-			'readOnlyProperties' => 'readOnlyProperties',
-		];
-
 		$transient = [];
-		foreach (array_merge($rendered, $reader) as $key => $name) {
+		foreach (self::transientFields() as $key => $name) {
 			$transient[$key] = ($fields[$name] ?? null);
 		}
 
@@ -169,20 +141,18 @@ final class ObjectEntityJson {
 	 * @return array<string, mixed>
 	 */
 	private function identity(array $fields): array {
-		return [
+		$identity = [
 			'id' => ($fields['uuid'] ?? null),
 			'slug' => ($fields['slug'] ?? null),
 			'name' => ($fields['name'] ?? $fields['uuid'] ?? null),
-			// No fallback: the row id is not a description, and showed as "1" on cards.
-			'description' => ($fields['description'] ?? null),
-			'summary' => ($fields['summary'] ?? null),
-			'image' => ($fields['image'] ?? null),
-			'uri' => ($fields['uri'] ?? null),
-			'version' => ($fields['version'] ?? null),
-			'register' => ($fields['register'] ?? null),
-			'schema' => ($fields['schema'] ?? null),
-			'schemaVersion' => ($fields['schemaVersion'] ?? null),
 		];
+		// No fallback for description: the row id is not a description, and showed as "1" on cards.
+		$names = ['description', 'summary', 'image', 'uri', 'version', 'register', 'schema', 'schemaVersion'];
+		foreach ($names as $name) {
+			$identity[$name] = ($fields[$name] ?? null);
+		}
+
+		return $identity;
 	}//end identity()
 
 	/**
@@ -226,4 +196,21 @@ final class ObjectEntityJson {
 
 		return $lifecycle;
 	}//end lifecycle()
+
+	/**
+	 * The transient `@self` keys and the entity field each is read from, from
+	 * transient-fields.json beside this class, read once per process: first what the
+	 * read path rendered onto the object, then what it is for this reader (`favourite`
+	 * mirrors `watching`).
+	 *
+	 * @return array<string, string> `@self` key => entity field.
+	 */
+	private static function transientFields(): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/transient-fields.json'), true, 2, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields;
+	}//end transientFields()
 }//end class

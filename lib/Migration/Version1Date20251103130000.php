@@ -46,48 +46,34 @@ class Version1Date20251103130000 extends SimpleMigrationStep {
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$updated = false;
 
-		// Add authorization to organisations table.
-		if ($schema->hasTable('openregister_organisations') === true) {
-			$organisationsTable = $schema->getTable('openregister_organisations');
-
-			if ($organisationsTable->hasColumn('authorization') === false) {
-				$organisationsTable->addColumn(
-					'authorization',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-				$output->info(message: 'Added authorization column to openregister_organisations');
-				$updated = true;
-			}
-		}//end if
-
-		// Add authorization to applications table.
-		if ($schema->hasTable('openregister_applications') === true) {
-			$applicationsTable = $schema->getTable('openregister_applications');
-
-			if ($applicationsTable->hasColumn('authorization') === false) {
-				$applicationsTable->addColumn(
-					'authorization',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-				$output->info(message: 'Added authorization column to openregister_applications');
-				$updated = true;
-			}
-		}//end if
-
-		if ($updated === true) {
-			return $schema;
+		foreach (['openregister_organisations', 'openregister_applications'] as $tableName) {
+			$this->addAuthorizationColumn(schema: $schema, tableName: $tableName, output: $output);
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the authorization column to the table when the table exists and lacks it.
+	 *
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table.
+	 * @param IOutput        $output    Migration output.
+	 *
+	 * @return void
+	 */
+	private function addAuthorizationColumn(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
+		if ($schema->hasTable($tableName) === false) {
+			return;
+		}
+
+		$table = $schema->getTable($tableName);
+		if ($table->hasColumn('authorization') === true) {
+			return;
+		}
+
+		$table->addColumn('authorization', Types::TEXT, ['notnull' => false, 'default' => null]);
+		$output->info(message: 'Added authorization column to ' . $tableName);
+	}//end addAuthorizationColumn()
 }//end class

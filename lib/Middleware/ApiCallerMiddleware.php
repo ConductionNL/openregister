@@ -44,6 +44,8 @@ namespace OCA\OpenRegister\Middleware;
 use Exception;
 use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use OCA\OpenRegister\Middleware\Exception\CeilingClock;
+use OCA\OpenRegister\Middleware\Exception\CeilingRate;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 use OCA\OpenRegister\Service\ApiCaller\ApiClientName;
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicyInterface;
@@ -287,10 +289,8 @@ class ApiCallerMiddleware extends Middleware {
 		$ceiling = $this->policy->limitFor(principal: $principal);
 
 		return new CeilingBreach(
-			limit: $outcome['limit'],
-			windowSeconds: (int)($ceiling['windowSeconds'] ?? 60),
-			resetAt: $outcome['resetAt'],
-			now: $now,
+			rate: new CeilingRate(limit: $outcome['limit'], windowSeconds: (int)($ceiling['windowSeconds'] ?? 60)),
+			clock: new CeilingClock(resetAt: $outcome['resetAt'], now: $now),
 		);
 
 	}//end ceilingBreach()

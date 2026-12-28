@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ContactLink\PartyLinkPresence;
@@ -72,6 +73,7 @@ final class IntegrationsMapperBindings {
 		MapLinkMapperInterface::class         => MapLinkMapper::class,
 		MappingMapperInterface::class         => MappingMapper::class,
 		MappingLookupInterface::class         => MappingMapper::class,
+		MappingImportStoreInterface::class    => MappingMapper::class,
 		OpenProjectLinkMapperInterface::class => OpenProjectLinkMapper::class,
 		PhotoLinkMapperInterface::class       => PhotoLinkMapper::class,
 		PollLinkMapperInterface::class        => PollLinkMapper::class,

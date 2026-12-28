@@ -124,14 +124,26 @@ class AutoTransitionJob extends QueuedJob {
 		}
 
 		foreach ($entries as $entry) {
-			$object = $this->moves->resolver->resolve(entry: $entry);
-			if ($object === null || $this->isUnchanged(object: $object, entry: $entry) === false) {
-				continue;
+			if ($this->isStillApplicable(entry: $entry) === true) {
+				$this->applyEntry(entry: $entry);
 			}
-
-			$this->applyEntry(entry: $entry);
 		}
 	}//end runDeferred()
+
+	/**
+	 * Whether an entry's object still exists and is unchanged since the decision.
+	 *
+	 * @param array<string, mixed> $entry The restored deferred entry.
+	 *
+	 * @return bool True when the entry may be applied.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isStillApplicable(array $entry): bool {
+		$object = $this->moves->resolver->resolve(entry: $entry);
+
+		return $object !== null && $this->isUnchanged(object: $object, entry: $entry) === true;
+	}//end isStillApplicable()
 
 	/**
 	 * Whether the captured actor may still act.

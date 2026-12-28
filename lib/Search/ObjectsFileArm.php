@@ -111,7 +111,10 @@ final class ObjectsFileArm {
 	 */
 	private function fileHitsOrNone(ListQuery $page, array $target): array {
 		try {
-			return $this->fileHits->search(term: trim((string)($page->search ?? '')), schemaIds: $target['schemaIds'], limit: $page->limit);
+			return $this->fileHits->search(
+				query: new FileHitQuery(term: (string)($page->search ?? ''), schemaIds: $target['schemaIds']),
+				limit: $page->limit
+			);
 		} catch (\Throwable $e) {
 			$this->output->logger->error(
 				'[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}',
