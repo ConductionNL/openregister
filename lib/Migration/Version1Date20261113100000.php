@@ -42,6 +42,31 @@ use OCP\Migration\IOutput;
 class Version1Date20261113100000 extends TargetedMigrationStep {
 
 	/**
+	 * The table's columns, in order: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'id'               => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'uuid'             => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'file_id'          => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'object_uuid'      => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'sha256'           => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'size'             => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'etag'             => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'published_at'     => [Types::DATETIME, ['notnull' => true]],
+		'unpublished_at'   => [Types::DATETIME, ['notnull' => false]],
+		'audit_trail_uuid' => [Types::STRING, ['notnull' => false, 'length' => 36]],
+	];
+
+	/**
+	 * The table's indexes, in order: name => [columns, unique].
+	 */
+	private const INDEXES = [
+		'idx_or_fdigest_uuid'      => [['uuid'], true],
+		'idx_or_fdigest_file_open' => [['file_id', 'unpublished_at'], false],
+		'idx_or_fdigest_object'    => [['object_uuid'], false],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -64,22 +89,7 @@ class Version1Date20261113100000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_file_digests');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('sha256', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('size', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('etag', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('published_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('unpublished_at', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('audit_trail_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_fdigest_uuid');
-		$table->addIndex(['file_id', 'unpublished_at'], 'idx_or_fdigest_file_open');
-		$table->addIndex(['object_uuid'], 'idx_or_fdigest_object');
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_file_digests');
 
 		$output->info('Created openregister_file_digests table');
 
