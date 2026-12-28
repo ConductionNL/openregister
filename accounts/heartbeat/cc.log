@@ -966,3 +966,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T20:29:28Z cc-3 run-end 43m reason:other: queue contested; 4 reviews posted, 1 accept; stories:ConductionNL/dossiq#10888,ConductionNL/dossiq#10889,ConductionNL/dossiq#10706,ConductionNL/decidiq#3502,ConductionNL/openregister#18926,ConductionNL/openregister#19192
 - 2026-12-28T20:33:21Z cc-4 end reviews: dossiq#10891, integriq#5767, stackiq#3501, launchpad#5082 approved; keepiq#2723 returned unreviewed (too large)
 - 2026-12-28T20:33:21Z cc-4 run-end 38m reason:other: review queue and cleanup slices all held by sibling workers; no story claimed stories:none
+- 2026-12-28T20:41:34Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
