@@ -38,8 +38,8 @@ use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\DetectionGroundsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
-use OCA\OpenRegister\Service\RedactionPolicy\ProfileGrounds;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
@@ -195,9 +195,9 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	/**
 	 * The chosen profile's grounds, or null for none.
 	 *
-	 * @var ProfileGrounds|null
+	 * @var DetectionGroundsInterface|null
 	 */
-	private readonly ?ProfileGrounds $grounds;
+	private readonly ?DetectionGroundsInterface $grounds;
 
 	/**
 	 * The register of officials a person's capacity is read from (REQ-DKP-001).

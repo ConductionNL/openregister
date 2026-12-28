@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
+use OCA\OpenRegister\Kernel\Contracts\DetectionGroundsInterface;
+
 /**
  * Fills the `bases` of a detection no rule and no pattern grounded from the
  * `basesByEntityType` of the profile the call chooses.
@@ -34,7 +36,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  *
  * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
  */
-final class ProfileGrounds {
+final class ProfileGrounds implements DetectionGroundsInterface {
 
 	/**
 	 * Constructor.
@@ -56,6 +58,7 @@ final class ProfileGrounds {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
+	#[\Override]
 	public function fill(array $detected, array $policyContext): array {
 		$grounds = $this->groundsOf(policyContext: $policyContext);
 		if ($grounds === []) {
