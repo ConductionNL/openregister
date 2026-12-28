@@ -1561,3 +1561,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T08:52:58Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:54:05Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:20:03Z cx-3 end ConductionNL/openregister#16965 six interfacing slice PRs into feature/refactoring (#20230 #20240 #20249 #20252 #20255 #20262); reviews: approved #20223 #17492; priority PRs of cx checked (CI still queued, nothing to fix)
+- 2026-12-28T09:20:03Z cx-3 run-end 41m reason:other: run window nearly used, review queue empty stories:ConductionNL/openregister#16965,ConductionNL/openregister#20223,ConductionNL/openregister#17492
