@@ -1370,3 +1370,17 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T05:44:21Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:49:51Z bb-2 start
   pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:56:40Z bb-7 end ConductionNL/openregister#17011 slice PR #19959 opened (ObjectSourceRegistry behind a Core port); reviews approved humaniq#1952 opencatalogi#4071 pipelinq#6365 versioniq#1323 versioniq#1317
+- 2026-12-28T05:56:40Z bb-7 run-end 41m reason:other: time used, review queue claimed by others stories:ConductionNL/openregister#17011,ConductionNL/humaniq#1952,ConductionNL/opencatalogi#4071,ConductionNL/pipelinq#6365,ConductionNL/versioniq#1323,ConductionNL/versioniq#1317
+- 2026-12-28T05:49:51Z bb-2 start
+  pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:03:37Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:04:56Z bb-8 end ConductionNL/versioniq#1325 reviewed: CHANGES (psalm 7 breaks composer psalm), follow-up story versioniq#1340; approved stackiq#3387 #3446 #3442 #3443 #3449, decidiq#3487
+- 2026-12-28T06:04:56Z bb-8 run-end 40m reason:other: review queue drained, promotion launchpad#4755 red, claim of versioniq#1340 lost the lock race twice stories:ConductionNL/versioniq#1340,ConductionNL/stackiq#3245
+2026-12-28T06:09:58Z bb-8 end ConductionNL/versioniq#1340 branch feature/1340/psalm-7 at b1800ce: psalm 7, extensions declared, nullsafe findings fixed (289 to 249), claim kept
+- 2026-12-28T06:09:58Z bb-8 run-end 45m reason:other: run time used, versioniq#1340 continues stories:ConductionNL/versioniq#1340
+2026-12-28T06:08:56Z bb-1 end ConductionNL/humaniq#1749 slice NlCaoChecks complexity, PR #1961
+- 2026-12-28T06:08:56Z bb-1 run-end 24m reason:other: every review in the queue was claimed by a sibling worker first, state-branch lock races blocked several story claims, one cleanup slice built stories:ConductionNL/humaniq#1749
+2026-12-28T06:13:10Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
