@@ -105,6 +105,13 @@ class SelectiveImportTest extends TestCase {
 	private array $imported = [];
 
 	/**
+	 * The version the ImportHandler was asked to import as, one entry per call.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $importedVersions = [];
+
+	/**
 	 * The order the import handler was called in.
 	 *
 	 * @var array<int, string>
@@ -194,10 +201,11 @@ class SelectiveImportTest extends TestCase {
 			}
 		);
 		$importHandler->method('importFromJson')->willReturnCallback(
-			function (array $data) {
+			function (array $data, mixed $configuration = null, ?string $owner = null, ?string $appId = null, ?string $version = null) {
 				$this->steps[] = 'import';
 				($this->onImport)();
 				$this->imported[] = $data;
+				$this->importedVersions[] = $version;
 				$result = ['registers' => [], 'schemas' => [], 'objects' => [], 'endpoints' => [], 'sources' => [],
 					'mappings' => [], 'jobs' => [], 'synchronizations' => [], 'rules' => []];
 				$id = 10;
@@ -329,6 +337,7 @@ class SelectiveImportTest extends TestCase {
 		$this->assertSame(['k1'], array_map(static fn (array $o): string => $o['@self']['slug'], $data['components']['objects']));
 		$this->assertArrayNotHasKey('seedData', $data['x-openregister'] ?? [], 'a selective import does not bring unselected seed objects');
 		$this->assertSame('2.0.0', $data['info']['version']);
+		$this->assertSame(expected: ['2.0.0'], actual: $this->importedVersions, message: 'a partial import is imported as the remote version');
 
 		// The configuration tracks what it brought in, keeping what it had.
 		$this->assertSame([5, 10], $this->configuration->getSchemas());
@@ -395,6 +404,7 @@ class SelectiveImportTest extends TestCase {
 
 		$this->assertCount(1, $this->imported);
 		$this->assertSame(self::REMOTE, $this->imported[0], 'auto-update hands the whole document over, seed data included');
+		$this->assertSame(expected: ['2.0.0'], actual: $this->importedVersions);
 		$this->assertSame('2.0.0', $this->configuration->getLocalVersion());
 		$this->assertSame([10], $this->configuration->getRegisters());
 		$this->assertSame([5, 11, 12], $this->configuration->getSchemas());
