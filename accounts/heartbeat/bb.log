@@ -1491,4 +1491,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T23:12:32Z bb-8 run-end 40m reason:other: time used, portaliq#5544 continues next run stories:ConductionNL/portaliq#5544,ConductionNL/dossiq#10902,ConductionNL/hydra#948,ConductionNL/nextcloud-vue#3662,ConductionNL/hydra#856
 2026-12-28T22:50:06Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:58:05Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:05:26Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
