@@ -761,3 +761,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:55:01Z bb-5 run-end 42m reason:other: time used, queue worked and four cleanup slices pushed stories:ConductionNL/filinq#3388
 2026-12-28T23:11:30Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:36:39Z bb-5 end ConductionNL/versioniq#1207 AppDataFiles slice PR #1407; reviewed keepiq#2866, humaniq#2003, humaniq#2005, stackiq#3514
+- 2026-12-28T23:36:39Z bb-5 run-end 27m reason:other: review queue and slice locks held by siblings, context of the tool calls slow stories:ConductionNL/versioniq#1207
