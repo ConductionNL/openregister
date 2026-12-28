@@ -42,6 +42,14 @@ the save, so a save never moves the object twice in one request.
 The engine is looked up from the container when a timer fires, because the engine reaches
 the flow nodes, which reach the timer service.
 
+Why the system path and not `transition()`, which `autoWhen` moves use: an `autoWhen` move
+acts as the user whose save triggered it (a queued one forwards that user's session). A
+timer fires from cron, long after any save, with no session; `transition()` would then run
+the anonymous rules and refuse most schemas. The schema author declared the move, so
+OpenRegister takes the caller decision itself, naming `openregister` as the app, and the
+audit row says so. `TransitionEngineAsSystemTest::testNoControllerCallsTheSystemPath` keeps
+refusing any controller caller and now names this class as the only caller inside OpenRegister.
+
 The engine itself refuses a transition whose `from` states no longer hold the object's value,
 so a save that moved the object first wins. A refusal (that, or a guard that does not hold)
 is logged with the timer, the object and the reason, and the object stays where it is; the

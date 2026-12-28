@@ -11,7 +11,14 @@ its guards, `actions[]` and notifications run as for any other transition.
 
 A transition WITHOUT `firesAt` SHALL behave exactly as before. Schema save SHALL refuse a
 `firesAt` naming an unknown property or a property that is not a date, and `firesAt` together
-with `autoWhen` on one transition.
+with `autoWhen` on one transition, and `firesAt` on a graph block.
+
+#### Scenario: a firesAt that names no date refuses the save
+
+- **GIVEN** a transition whose `firesAt` names an undeclared property, or a property that is not a `date` or `date-time` string
+- **WHEN** the schema is saved
+- **THEN** the save MUST be refused with an error naming the transition and the property
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleFiresAtValidationTest.php (phpunit)
 
 #### Scenario: a transition fires when its date passes
 
