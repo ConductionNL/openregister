@@ -1,0 +1,12 @@
+{
+    "uuid": "string",
+    "code": "string",
+    "name": "string",
+    "description": "string",
+    "activity": "string",
+    "activityUuid": "string",
+    "organisationId": "string",
+    "status": "string",
+    "created": "datetime",
+    "updated": "datetime"
+}

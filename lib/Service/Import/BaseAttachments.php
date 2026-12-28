@@ -54,15 +54,9 @@ final class BaseAttachments {
 			return [];
 		}
 
-		$files = [];
-		foreach ($raw as $file) {
-			$attachment = self::attachmentOf(file: $file, keys: $keys);
-			if ($attachment !== null) {
-				$files[] = $attachment;
-			}
-		}
+		$files = array_map(static fn (mixed $file): ?array => self::attachmentOf(file: $file, keys: $keys), $raw);
 
-		return $files;
+		return array_values(array_filter($files, static fn (?array $attachment): bool => $attachment !== null));
 	}//end fromCell()
 
 	/**

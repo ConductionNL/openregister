@@ -39,21 +39,10 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20251102150000 extends SimpleMigrationStep {
 
 	/**
-	 * The JSON columns added to views when missing, in order, with their options.
-	 *
-	 * @var array<string, array<string, mixed>>
+	 * The JSON file beside this migration that holds the view columns it adds (name => options).
 	 */
-	private const VIEW_COLUMNS = [
-		'query'      => [
-			'notnull' => true,
-			'comment' => 'Query parameters: registers, schemas, search terms, and facet filters',
-		],
-		'favored_by' => [
-			'notnull' => false,
-			'default' => null,
-			'comment' => 'Array of user IDs who favorited this view',
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/view-columns.json';
+
 	/**
 	 * Update views table structure
 	 *
@@ -98,7 +87,7 @@ class Version1Date20251102150000 extends SimpleMigrationStep {
 			$output->info(message: '   ✓ Dropped old configuration column');
 		}
 
-		foreach (self::VIEW_COLUMNS as $name => $columnOptions) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['view_columns'] as $name => $columnOptions) {
 			if ($table->hasColumn($name) === false) {
 				$table->addColumn($name, Types::JSON, $columnOptions);
 				$output->info(message: '   ✓ Added ' . $name . ' column');

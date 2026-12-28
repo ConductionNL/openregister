@@ -36,8 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
-use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
 use OCA\OpenRegister\Service\Archival\DestructionListTally;
@@ -132,14 +130,20 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly RetentionBlockRules $blockRules;
 
 	/**
+	 * The optional inherited appraisal and destruction-list link conflicts.
+	 *
+	 * @var RetentionArchivalChecks
+	 */
+	private readonly RetentionArchivalChecks $archival;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
 	 * @param RetentionRules $rules Archival settings, row scanner, action date calculator and selectielijst resolver.
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
-	 * @param InheritedAppraisal|null $inherited Holds an object back while a declared ancestor is kept permanently.
-	 * @param DestructionListLinkConflicts|null $linkConflicts Finds each new list entry's link conflicts; null records none.
+	 * @param RetentionArchivalChecks|null $archival The inherited appraisal and the destruction-list link conflicts, each optional.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A DI constructor for an aggregate service.
 	 *              Every parameter is a distinct collaborator this class genuinely uses, and the tenth
@@ -151,9 +155,9 @@ class RetentionService implements RetentionServiceInterface {
 		private readonly RetentionRules $rules,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ?InheritedAppraisal $inherited=null,
-		private readonly ?DestructionListLinkConflicts $linkConflicts=null,
+		?RetentionArchivalChecks $archival=null,
 	) {
+		$this->archival     = ($archival ?? new RetentionArchivalChecks());
 		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
 		$this->draft        = new DestructionListDraft();
 		$this->categoryChange = new CategoryChange();
@@ -847,7 +851,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
-		return $this->inherited?->holdBack(object: $object);
+		return $this->archival->inherited?->holdBack(object: $object);
 	}//end heldBackByAncestor()
 
 	/**
@@ -988,7 +992,7 @@ class RetentionService implements RetentionServiceInterface {
 
 		// Once for the whole list: the finder queries each referencing
 		// schema once for every entry together, never once per entry.
-		$conflicts = ($this->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
+		$conflicts = ($this->archival->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
 
 		$objectEntries = [];
 		foreach ($objects as $object) {

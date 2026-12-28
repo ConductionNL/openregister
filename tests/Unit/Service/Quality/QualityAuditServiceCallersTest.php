@@ -33,13 +33,11 @@ final class QualityAuditServiceCallersTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../../lib';
 
 	/**
-	 * The lib files allowed to name the concrete class: its binding.
+	 * The lib files allowed to name the concrete class: none, the binding lives in contract-bindings.json.
 	 *
 	 * @var list<string>
 	 */
-	private const ALLOWED = [
-		'Service/ContractBindings.php',
-	];
+	private const ALLOWED = [];
 
 	/**
 	 * The interface carries every method the callers use and the two constants, and the class implements it.
@@ -54,7 +52,7 @@ final class QualityAuditServiceCallersTest extends TestCase {
 		$this->assertSame(expected: 'schedule', actual: QualityAuditServiceInterface::STARTED_BY_SCHEDULE);
 		$this->assertSame(expected: 'error', actual: QualityAuditService::VERDICT_ERROR);
 		$this->assertContains(needle: QualityAuditServiceInterface::class, haystack: class_implements(object_or_class: QualityAuditService::class));
-		$this->assertSame(expected: QualityAuditService::class, actual: ContractBindings::BINDINGS[QualityAuditServiceInterface::class]);
+		$this->assertSame(expected: QualityAuditService::class, actual: ContractBindings::bindings()[QualityAuditServiceInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**

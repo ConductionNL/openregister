@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -162,8 +163,10 @@ final class RecomputeFixture {
 			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation(
 				$evaluator,
-				$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
-				$test->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+				new RematerialisePreResolvers(
+					$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
+					$test->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+				)
 			),
 			new SchemaTypeConverter(),
 		];

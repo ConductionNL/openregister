@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -62,19 +63,33 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	public const DONE_KEY = 'special_rights_opened_to_everyone';
 
 	/**
+	 * The one writer of special rights.
+	 *
+	 * @var OrganisationSpecialRightsInterface
+	 */
+	private readonly OrganisationSpecialRightsInterface $specialRights;
+
+	/**
+	 * Records that the step ran.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationSpecialRightsInterface $specialRights The one writer of special rights.
-	 * @param IAppConfig $appConfig Records that the step ran.
+	 * @param SpecialRightsStore $pair The writer of special rights and the app config that records that the step ran.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OrganisationSpecialRightsInterface $specialRights,
-		private readonly IAppConfig $appConfig,
+		SpecialRightsStore $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->specialRights = $pair->specialRights;
+		$this->appConfig = $pair->appConfig;
 	}//end __construct()
 
 	/**

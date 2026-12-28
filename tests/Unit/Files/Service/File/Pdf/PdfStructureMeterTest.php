@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeter;
+use OCA\OpenRegister\Files\Service\File\Pdf\StructureBaseline;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -56,7 +57,8 @@ class PdfStructureMeterTest extends TestCase {
 	public function testAnUntouchedTaggedDocumentIsPreserved(): void {
 		$meter = new PdfStructureMeter(structureInspector: $this->inspector(count: 4, tagged: true));
 
-		$result = $meter->attestReplaced(doc: $this->createMock(PDFDoc::class), rawOption: true, tagCountBefore: 4, streamsModified: 0);
+		$before = new StructureBaseline(rawOption: true, tagCountBefore: 4);
+		$result = $meter->measureReplaced(doc: $this->createMock(PDFDoc::class), before: $before)->attest(streamsModified: 0);
 
 		$this->assertInstanceOf(StructurePreservation::class, $result);
 		$this->assertTrue($result->requested);
@@ -74,7 +76,8 @@ class PdfStructureMeterTest extends TestCase {
 	public function testAModifiedTaggedDocumentReportsTheLoss(): void {
 		$meter = new PdfStructureMeter(structureInspector: $this->inspector(count: 3, tagged: true));
 
-		$result = $meter->attestReplaced(doc: $this->createMock(PDFDoc::class), rawOption: true, tagCountBefore: 3, streamsModified: 2);
+		$before = new StructureBaseline(rawOption: true, tagCountBefore: 3);
+		$result = $meter->measureReplaced(doc: $this->createMock(PDFDoc::class), before: $before)->attest(streamsModified: 2);
 
 		$this->assertFalse($result->preserved);
 		$this->assertNotSame([], $result->lossReasons);
@@ -89,7 +92,8 @@ class PdfStructureMeterTest extends TestCase {
 	public function testTheAfterCountIsMeasuredAgain(): void {
 		$meter = new PdfStructureMeter(structureInspector: $this->inspector(count: 0, tagged: false));
 
-		$result = $meter->attestReplaced(doc: $this->createMock(PDFDoc::class), rawOption: null, tagCountBefore: 6, streamsModified: 1);
+		$before = new StructureBaseline(rawOption: null, tagCountBefore: 6);
+		$result = $meter->measureReplaced(doc: $this->createMock(PDFDoc::class), before: $before)->attest(streamsModified: 1);
 
 		$this->assertSame(6, $result->tagCountBefore);
 		$this->assertSame(0, $result->tagCountAfter);
