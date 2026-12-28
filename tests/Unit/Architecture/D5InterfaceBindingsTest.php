@@ -117,7 +117,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testInterfaceIsBound(string $class): void {
 		[$interface, $registrar] = self::CASES[$class];
-		$this->assertSame($class, constant($registrar . '::BINDINGS')[$interface] ?? null);
+		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null);
 	}//end testInterfaceIsBound()
 
 	/**

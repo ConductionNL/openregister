@@ -218,7 +218,7 @@ class BulkJobsController extends Controller {
 			return $this->jobMapper->findJobs(query: new ListQuery(limit: $limit, offset: $offset, filters: ['state' => $state]));
 		}
 
-		return $this->jobMapper->findByActor(startedBy: $uid, state: $state, limit: $limit, offset: $offset);
+		return $this->jobMapper->findJobsOf(startedBy: $uid, query: new ListQuery(limit: $limit, offset: $offset, filters: ['state' => $state]));
 	}//end visibleJobs()
 
 	/**

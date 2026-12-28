@@ -231,6 +231,33 @@ final class TextGroupsTest extends TestCase {
 	}//end testTheEarliestFileRepresents()
 
 	/**
+	 * A pair exactly as alike as the threshold is grouped: the threshold is a lower bound, inclusive.
+	 *
+	 * @return void
+	 */
+	public function testAPairExactlyAtTheThresholdIsGrouped(): void {
+		$signer = new TextSignature();
+		$text   = NearDuplicateTexts::letter(seed: 41);
+		$first  = $signer->sign($text)['signature'];
+		$second = $signer->sign(NearDuplicateTexts::edited(text: $text, positions: [40]))['signature'];
+		$files  = [
+			1 => ['signature' => $first, 'textSha256' => 'a', 'created' => null],
+			2 => ['signature' => $second, 'textSha256' => 'b', 'created' => null],
+		];
+
+		$alike = $signer->estimate($first, $second);
+		$this->assertGreaterThanOrEqual(0.5, $alike);
+		$this->assertLessThan(1.0, $alike);
+
+		$groups = (new TextGroups())->group($files, $alike);
+		$this->assertCount(1, $groups);
+		$this->assertSame([1, 2], array_column($groups[0]['members'], 'fileId'));
+
+		$copies = (new TextGroups())->group([1 => $files[1], 3 => $files[1]], 1.0);
+		$this->assertSame([1, 3], array_column($copies[0]['members'], 'fileId'));
+	}//end testAPairExactlyAtTheThresholdIsGrouped()
+
+	/**
 	 * Among 1000 distinct signatures banding compares a handful of pairs, not all 499500, and still finds the copies.
 	 *
 	 * @return void

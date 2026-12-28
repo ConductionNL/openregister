@@ -19,9 +19,13 @@ use OCA\OpenRegister\Listener\NativeShareTagDescriber;
 use OCP\EventDispatcher\Event;
 use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Node;
+use OCP\IUser;
+use OCP\Share\Events\ShareCreatedEvent;
+use OCP\Share\IShare;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAssignedEvent;
+use OCP\User\Events\UserDeletedEvent;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -75,6 +79,44 @@ final class NativeFlowEventDescriberTest extends TestCase {
 		$described = (new NativeFlowEventDescriber(tagManager: $this->createMock(ISystemTagManager::class)))->describe(event: new Event());
 		$this->assertSame([null, []], $described);
 	}//end testOtherEvent()
+
+	/**
+	 * A deleted user becomes `user.deleted` with the user's uid.
+	 *
+	 * @return void
+	 */
+	public function testUserDeleted(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$event = $this->createMock(UserDeletedEvent::class);
+		$event->method('getUser')->willReturn($user);
+
+		$described = (new NativeFlowEventDescriber(tagManager: $this->createMock(ISystemTagManager::class)))->describe(event: $event);
+		$this->assertSame(['user.deleted', ['uid' => 'alice']], $described);
+	}//end testUserDeleted()
+
+	/**
+	 * A created share becomes `share.created` with its fields; an unreadable
+	 * node path is left out of the payload.
+	 *
+	 * @return void
+	 */
+	public function testShareCreated(): void {
+		$share = $this->createMock(IShare::class);
+		$share->method('getId')->willReturn('12');
+		$share->method('getNodeId')->willReturn(34);
+		$share->method('getShareType')->willReturn(IShare::TYPE_USER);
+		$share->method('getSharedWith')->willReturn('bob');
+		$share->method('getNode')->willThrowException(new RuntimeException('node gone'));
+		$event = $this->createMock(ShareCreatedEvent::class);
+		$event->method('getShare')->willReturn($share);
+
+		$described = (new NativeFlowEventDescriber(tagManager: $this->createMock(ISystemTagManager::class)))->describe(event: $event);
+		$this->assertSame(
+			['share.created', ['shareId' => '12', 'nodeId' => 34, 'shareType' => IShare::TYPE_USER, 'sharedWith' => 'bob']],
+			$described
+		);
+	}//end testShareCreated()
 
 	/**
 	 * A tag assignment carries the tag names; an unknown tag has no name.

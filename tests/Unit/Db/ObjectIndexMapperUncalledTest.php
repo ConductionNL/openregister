@@ -65,7 +65,7 @@ class ObjectIndexMapperUncalledTest extends TestCase
         $logger->expects($this->never())->method('error');
         $logger->expects($this->once())->method('warning')->with($this->anything(), ['reason' => 'test']);
 
-        (new ObjectIndexMapper($this->createStub(IDBConnection::class), $this->config(true), $logger))->markIncomplete('test');
+        (new ObjectIndexMapper($this->createStub(IDBConnection::class), new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(true), $logger)))->markIncomplete('test');
     }
 
     public function testMarkIncompleteStillWarnsWhenConfigFails(): void
@@ -76,7 +76,7 @@ class ObjectIndexMapperUncalledTest extends TestCase
         $logger->expects($this->once())->method('error')->with($this->stringContains('locked'));
         $logger->expects($this->once())->method('warning');
 
-        (new ObjectIndexMapper($this->createStub(IDBConnection::class), $config, $logger))->markIncomplete('x');
+        (new ObjectIndexMapper($this->createStub(IDBConnection::class), new \OCA\OpenRegister\Db\ObjectIndexMapperServices($config, $logger)))->markIncomplete('x');
     }
 
     public function testSetSlugUpdatesOneRowOfAMagicTable(): void
@@ -86,7 +86,7 @@ class ObjectIndexMapperUncalledTest extends TestCase
         $db->expects($this->once())->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
         $db->method('inTransaction')->willReturn(false);
         $db->expects($this->never())->method('beginTransaction');
-        $mapper = new ObjectIndexMapper($db, $this->config(false), $this->createStub(LoggerInterface::class));
+        $mapper = new ObjectIndexMapper($db, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(false), $this->createStub(LoggerInterface::class)));
 
         $mapper->setSlug('openregister_table_4_9', 'u-1', 'mijn-zaak');
 
@@ -101,11 +101,11 @@ class ObjectIndexMapperUncalledTest extends TestCase
     {
         $db = $this->createMock(IDBConnection::class);
         $db->expects($this->never())->method('getQueryBuilder');
-        (new ObjectIndexMapper($db, $this->config(false), $this->createStub(LoggerInterface::class)))->setSlug('oc_users', 'u', 's');
+        (new ObjectIndexMapper($db, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(false), $this->createStub(LoggerInterface::class))))->setSlug('oc_users', 'u', 's');
 
         $failing = $this->createStub(IDBConnection::class);
         $failing->method('getQueryBuilder')->willThrowException(new RuntimeException('gone'));
-        $mapper = new ObjectIndexMapper($failing, $this->config(true), $this->createStub(LoggerInterface::class));
+        $mapper = new ObjectIndexMapper($failing, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(true), $this->createStub(LoggerInterface::class)));
         $mapper->setSlug('openregister_table_4_9', 'u-1', null);
     }
 
@@ -113,7 +113,7 @@ class ObjectIndexMapperUncalledTest extends TestCase
     {
         $ignored = $this->createMock(IDBConnection::class);
         $ignored->expects($this->never())->method('beginTransaction');
-        (new ObjectIndexMapper($ignored, $this->config(false), $this->createStub(LoggerInterface::class)))->resync('openregister_registers');
+        (new ObjectIndexMapper($ignored, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(false), $this->createStub(LoggerInterface::class))))->resync('openregister_registers');
 
         $db = $this->createStub(IDBConnection::class);
         $db->method('beginTransaction')->willThrowException(new RuntimeException('no connection'));
@@ -123,6 +123,6 @@ class ObjectIndexMapperUncalledTest extends TestCase
         $logger->expects($this->once())->method('warning')
             ->with($this->anything(), ['reason' => 'resync of openregister_table_4_9 failed']);
 
-        (new ObjectIndexMapper($db, $this->config(true), $logger))->resync('openregister_table_4_9');
+        (new ObjectIndexMapper($db, new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->config(true), $logger)))->resync('openregister_table_4_9');
     }
 }
