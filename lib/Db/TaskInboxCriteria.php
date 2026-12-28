@@ -297,7 +297,7 @@ final class TaskInboxCriteria {
 	 *
 	 * @return array<int, string> The names, without duplicates.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeNames(): array {
 		$names = [$this->uid, 'user:' . $this->uid];

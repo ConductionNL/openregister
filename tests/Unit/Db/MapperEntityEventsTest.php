@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -236,9 +237,8 @@ final class MapperEntityEventsTest extends TestCase {
 		$db = $this->connection();
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->entityEvents()),
 			$this->createMock(IUserSession::class),
-			$this->entityEvents(),
 			new NullLogger()
 		);
 

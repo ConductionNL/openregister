@@ -257,7 +257,7 @@ class ObjectChangeListener implements IEventListener {
 		);
 
 		try {
-			$this->textExtractSvc->extractObject(objectId: $run->objectId, forceReExtract: false);
+			$this->textExtractSvc->extractObject(objectId: $run->objectId);
 			$this->logger->info(
 				message: '[ObjectChangeListener] Immediate extraction completed',
 				context: self::context(line: __LINE__, fields: ['object_id' => $run->objectId])

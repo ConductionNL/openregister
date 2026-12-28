@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the two nullable columns that make a calendar link public.
  *
- * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
+ * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
  */
 class Version1Date20261207080000 extends TargetedMigrationStep {
 
@@ -52,7 +52,7 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-a-calendar-link-may-carry-public-words
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

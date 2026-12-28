@@ -353,15 +353,27 @@ class SearchDictionaryProvider {
 			return [];
 		}
 
-		[$registerId, $conceptId, $schemeSchemaId] = $ids;
-
-		$schemes    = new RegisterSchemaRef(register: $registerId, schema: $schemeSchemaId);
+		$schemes    = new RegisterSchemaRef(register: $ids[0], schema: $ids[2]);
 		$schemeUuid = $this->administeredScheme(table: $schemes, schemeUri: $schemeUri);
 		if ($schemeUuid === null) {
 			return [];
 		}
 
-		$concepts = new RegisterSchemaRef(register: $registerId, schema: $conceptId);
+		return $this->conceptRows(ids: $ids, schemeUuid: $schemeUuid);
+	}//end conceptsIn()
+
+	/**
+	 * The concepts filed under one scheme, at most CONCEPT_LIMIT of them.
+	 *
+	 * @param array{0: int, 1: int, 2: int} $ids        The vocabulary register, concept schema and scheme schema ids.
+	 * @param string                        $schemeUuid The scheme object's uuid, which `inScheme` holds.
+	 *
+	 * @return array<int, array<string, mixed>> The concepts.
+	 *
+	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 */
+	private function conceptRows(array $ids, string $schemeUuid): array {
+		$concepts = new RegisterSchemaRef(register: $ids[0], schema: $ids[1]);
 		return $this->rows->payloads(
 			result: $this->pageOf(
 				table: $concepts,
@@ -371,7 +383,7 @@ class SearchDictionaryProvider {
 				]
 			)
 		);
-	}//end conceptsIn()
+	}//end conceptRows()
 
 	/**
 	 * The ids of the vocabulary register, its concept schema and its scheme schema.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
  * Admin only (no NoAdminRequired). An app that lets an organisation's owner
  * halt its own work calls OrganisationHaltService with its own guard.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class OrganisationHaltController extends Controller {
 
@@ -63,7 +63,7 @@ class OrganisationHaltController extends Controller {
 	 * @NoCSRFRequired
 	 * @auth admin-only halts name incidents and the people who engaged them, which only an administrator reads here
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function index(string $uuid): JSONResponse {
 		return new JSONResponse(data: ['results' => $this->halts->list(organisation: $uuid)]);
@@ -81,7 +81,7 @@ class OrganisationHaltController extends Controller {
 	 *
 	 * @auth admin-only engaging a halt stops an organisation's work, so only an administrator does it here, with the CSRF check on
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function create(string $uuid, string $app='', string $reason='', ?string $nodeTypePrefix=null): JSONResponse {
 		$request = new HaltRequest(organisation: $uuid, app: $app, reason: $reason, nodeTypePrefix: (string)$nodeTypePrefix);
@@ -116,7 +116,7 @@ class OrganisationHaltController extends Controller {
 	 *
 	 * @auth admin-only releasing a halt lets halted work run again, so only an administrator does it here, with the CSRF check on
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function destroy(string $id): JSONResponse {
 		if ($this->halts->release(id: $id) === false) {
