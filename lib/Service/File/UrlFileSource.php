@@ -28,8 +28,6 @@ use DateTimeInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\FilesMetadata\IFilesMetadataManager;
-use Psr\Log\LoggerInterface;
 
 /**
  * The URL side of creating a file: fetch, check, and record the provenance.
@@ -71,17 +69,15 @@ class UrlFileSource {
 	 *
 	 * @param UrlFileFetcher         $fetcher         The shared fetch behind the address guard.
 	 * @param FileValidationHandler  $validator       The upload checks every file passes.
-	 * @param IFilesMetadataManager  $metadataManager Where the provenance is kept.
+	 * @param FetchedFileProvenance  $provenance      Where the provenance is kept.
 	 * @param ITimeFactory           $timeFactory     The clock.
-	 * @param LoggerInterface        $logger          The logger.
 	 * @param UploadCeilingInterface $uploadCeiling   The instance's upload ceiling.
 	 */
 	public function __construct(
 		private readonly UrlFileFetcher $fetcher,
 		private readonly FileValidationHandler $validator,
-		private readonly IFilesMetadataManager $metadataManager,
+		private readonly FetchedFileProvenance $provenance,
 		private readonly ITimeFactory $timeFactory,
-		private readonly LoggerInterface $logger,
 		private readonly UploadCeilingInterface $uploadCeiling,
 	) {
 	}//end __construct()
@@ -114,9 +110,7 @@ class UrlFileSource {
 	}//end fetch()
 
 	/**
-	 * Keep the provenance on the created file. Best-effort: the file exists
-	 * already, and the caller gets the provenance in the response and on the
-	 * object's audit trail either way.
+	 * Keep the provenance on the created file; best-effort, see FetchedFileProvenance.
 	 *
 	 * @param int         $fileId  The created file.
 	 * @param FetchedFile $fetched What was fetched.
@@ -126,33 +120,8 @@ class UrlFileSource {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function remember(int $fileId, FetchedFile $fetched): bool {
-		try {
-			$this->storeSource(fileId: $fileId, fetched: $fetched);
-			return true;
-		} catch (\Throwable $error) {
-			$this->logger->warning(
-				message: '[UrlFileSource] Could not store where a fetched file came from',
-				context: ['fileId' => $fileId, 'error' => $error->getMessage()]
-			);
-			return false;
-		}
+		return $this->provenance->remember(fileId: $fileId, fetched: $fetched);
 	}//end remember()
-
-	/**
-	 * Write the source URL, fetch time and checksum into the file's metadata.
-	 *
-	 * @param int         $fileId  The file id.
-	 * @param FetchedFile $fetched What was fetched.
-	 *
-	 * @return void
-	 */
-	private function storeSource(int $fileId, FetchedFile $fetched): void {
-		$metadata = $this->metadataManager->getMetadata($fileId, true);
-		$metadata->setString(self::KEY_SOURCE_URL, $fetched->sourceUrl);
-		$metadata->setString(self::KEY_FETCHED_AT, $fetched->fetchedAt);
-		$metadata->setString(self::KEY_SHA256, $fetched->sha256);
-		$this->metadataManager->saveMetadata($metadata);
-	}//end storeSource()
 
 	/**
 	 * The instance's upload ceiling in bytes: the lower of PHP's

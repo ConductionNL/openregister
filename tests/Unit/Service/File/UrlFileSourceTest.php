@@ -26,6 +26,7 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\File\FetchedFile;
+use OCA\OpenRegister\Service\File\FetchedFileProvenance;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
@@ -98,9 +99,8 @@ class UrlFileSourceTest extends TestCase {
 		return new UrlFileSource(
 			new UrlFileFetcher($this->opener),
 			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
-			$this->metadataManager,
+			new FetchedFileProvenance($this->metadataManager, $this->logger),
 			$clock,
-			$this->logger,
 			$this->ceiling,
 		);
 	}

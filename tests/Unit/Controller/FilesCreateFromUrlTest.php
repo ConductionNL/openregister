@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\FetchedFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCA\OpenRegister\Service\FileServiceInterface;
@@ -189,9 +190,8 @@ class FilesCreateFromUrlTest extends TestCase {
 		$source = new UrlFileSource(
 			new UrlFileFetcher($this->opener),
 			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
-			$this->metadataManager,
+			new FetchedFileProvenance($this->metadataManager, $this->createMock(LoggerInterface::class)),
 			$clock,
-			$this->createMock(LoggerInterface::class),
 			$this->uploadCeiling(),
 		);
 
