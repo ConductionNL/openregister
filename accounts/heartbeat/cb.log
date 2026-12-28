@@ -530,3 +530,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T15:27:28Z cb-3 run-end 35m reason:budget-of-context-and-time stories:ConductionNL/pipelinq#6287,ConductionNL/learniq#3845,ConductionNL/filinq#3352,ConductionNL/keepiq#2743
 2026-12-28T15:30:17Z cb-5 end ConductionNL/openregister#20309 imagick added to the PHPUnit leg, PR .github#1307
 - 2026-12-28T15:30:17Z cb-5 run-end 33m reason:other: queue saturated by sibling workers (reviews, stories and slices all held); one fix built stories:ConductionNL/openregister#20309
+2026-12-28T15:33:38Z cb-6 end ConductionNL/larpinq#1453 slice staff-roles PR #1633; reviewed thematiq#4027, learniq#3976, pipelinq#6385 (approved)
