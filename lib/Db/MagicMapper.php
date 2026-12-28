@@ -13438,6 +13438,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findObject() with a MagicIdentifierFind instead.
 	 */
 	#[\Override]
 	public function find(
@@ -13450,8 +13452,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
-		$run   = fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
-		return $this->timedSelect(run: $run, table: $table);
+		return $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end find()
 
 	/**
@@ -13467,7 +13468,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end timedSelect()
 
 	/**
-	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
+	 * Find an object by identifier, as one timed select: in its register+schema table when given, else across the magic tables.
 	 *
 	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count and, without a table, the register to narrow to.
 	 * @param RegisterSchema|null $table         The register and schema whose table to search, or null to scan.
@@ -13483,23 +13484,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
-		if ($table !== null) {
-			$entity = $this->findInTable(
-				table: $table,
-				find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
-				_rbac: $_rbac,
-				_multitenancy: $_multitenancy
-			);
-			$entity->setSource('orm');
-			return $entity;
-		}
+		$run = function () use ($find, $table, $_rbac, $_multitenancy): ObjectEntity {
+			if ($table !== null) {
+				$entity = $this->findInTable(
+					table: $table,
+					find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
+					_rbac: $_rbac,
+					_multitenancy: $_multitenancy
+				);
+				$entity->setSource('orm');
+				return $entity;
+			}
 
-		// A register WITHOUT a schema still bounds the search: only that
-		// register's magic tables can hold the object. Passing it turns an
-		// instance-wide union into a handful of branches.
-		$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
-		$result['object']->setSource('orm');
-		return $result['object'];
+			// A register WITHOUT a schema still bounds the search: only that
+			// register's magic tables can hold the object. Passing it turns an
+			// instance-wide union into a handful of branches.
+			$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			$result['object']->setSource('orm');
+			return $result['object'];
+		};
+
+		return $this->timedSelect(run: $run, table: $table);
 	}//end findObject()
 
 	/**
