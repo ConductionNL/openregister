@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Throwable;
 /**
  * Turns a read's response into `{status, data, headers}`.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadResult {
 
@@ -40,7 +40,7 @@ final class ObjectReadResult {
 	 *
 	 * @param LoggerInterface $logger Where an unanswered read is logged.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -75,7 +75,7 @@ final class ObjectReadResult {
 	 *
 	 * @return array{status: int, data: mixed, headers: array<string, string>} The result.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function fromResponse(Response $response, string $uri): array {
 		$data = null;
@@ -106,7 +106,7 @@ final class ObjectReadResult {
 	 *
 	 * @return array{status: int, data: mixed, headers: array<string, string>} The result.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function withReadInstance(array $result, string $uri): array {
 		if ($result['status'] >= 400 && is_array($result['data']) === true
@@ -125,7 +125,7 @@ final class ObjectReadResult {
 	 *
 	 * @return bool Whether to pass it on.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function isReadHeader(string $name): bool {
 		$lower = strtolower($name);
@@ -143,7 +143,7 @@ final class ObjectReadResult {
 	 *
 	 * @return JSONResponse The refusal, marked `batchable: false`.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
 	public function notBatchable(string $reason): JSONResponse {
 		return new JSONResponse(
@@ -159,7 +159,7 @@ final class ObjectReadResult {
 	 *
 	 * @return JSONResponse The 500.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function serverError(Throwable $exception): JSONResponse {
 		$this->logger->error(

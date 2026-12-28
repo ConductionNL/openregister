@@ -33,6 +33,16 @@ use OCP\Migration\SimpleMigrationStep;
  * @package  OCA\OpenRegister\Migration
  */
 class Version1Date20250102000001 extends SimpleMigrationStep {
+	/**
+	 * The options of the active column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => true,
+		'default' => true,
+		'comment' => 'Whether the organisation is active',
+	];
 
 	/**
 	 * Pre-schema change operations
@@ -68,15 +78,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 
 			// Add active field (boolean).
 			if ($table->hasColumn('active') === false) {
-				$table->addColumn(
-					'active',
-					Types::BOOLEAN,
-					[
-						'notnull' => true,
-						'default' => true,
-						'comment' => 'Whether the organisation is active',
-					]
-				);
+				$table->addColumn('active', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added active column to organisations table');
 			}
 		}

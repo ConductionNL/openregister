@@ -63,8 +63,8 @@ class DeclaredDateSearchFilterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->filter = new DeclaredDateSearchFilter(shape: new VeventSearchShape());
 		$this->events = new ObjectDateEvents(name: 'Zittingen', timeZone: new DateTimeZone(timezone: 'Europe/Amsterdam'), events: []);
+		$this->filter = new DeclaredDateSearchFilter(shape: new VeventSearchShape(), events: $this->events);
 	}//end setUp()
 
 	/**
@@ -100,7 +100,7 @@ class DeclaredDateSearchFilterTest extends TestCase {
 	 * @return bool
 	 */
 	private function filterMatches(array $vevent, CalendarSearchQuery $query): bool {
-		return $this->filter->matches(vevent: $vevent, events: $this->events, query: $query);
+		return $this->filter->matches(vevent: $vevent, query: $query);
 	}//end filterMatches()
 
 	/**

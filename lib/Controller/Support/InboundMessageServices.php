@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the inbound message viewer API.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class InboundMessageServices {
 
@@ -76,7 +76,7 @@ final class InboundMessageServices {
 	 * @param InboundMessageViewing $viewing The message view and its logger.
 	 * @param InboundMessageAccess  $access  The reader's file access.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function __construct(InboundMessageViewing $viewing, InboundMessageAccess $access) {
 		$this->view          = $viewing->view;

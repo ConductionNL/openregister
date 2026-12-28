@@ -3,6 +3,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCP\IAppConfig;
@@ -35,8 +36,7 @@ class WebhookMapperTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 
 		$this->mapper = new WebhookMapper(
-			$this->db,
-			new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager),
+			new TenantedTable($this->db, new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager)),
 			$this->appConfig
 		);
 	}

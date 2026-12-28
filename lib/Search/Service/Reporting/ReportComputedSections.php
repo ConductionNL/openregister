@@ -75,7 +75,7 @@ class ReportComputedSections {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $span->source, section: $section, filter: $span->narrowedFilter());
+		return $this->history->groups(span: $span, section: $section);
 	}//end statusHistoryGroups()
 
 	/**

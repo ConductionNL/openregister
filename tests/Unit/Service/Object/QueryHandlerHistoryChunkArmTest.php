@@ -77,7 +77,7 @@ final class QueryHandlerHistoryChunkArmTest extends TestCase {
 		$content = $this->createMock(ContentSearchHandler::class);
 		$content->method('widen')->willReturnCallback(
 			function (ContentSearchWidening $widening) use (&$seen): array {
-				$seen = $widening->ids;
+				$seen = $widening->reach->ids;
 				return ['results' => [], 'total' => 0];
 			}
 		);

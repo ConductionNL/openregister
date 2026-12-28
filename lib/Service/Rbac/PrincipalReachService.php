@@ -166,10 +166,8 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 				continue;
 			}
 
-			$provenance = $this->provenanceOf(schema: $schema, actions: $actions, principal: $principal);
-			foreach ($actions as $action) {
-				$entries[] = $this->authorizationEntry(schema: $schema, action: $action, grantedBy: ($provenance[$action] ?? null));
-			}
+			$request = new ProvenanceRequest(schema: $schema, actions: $actions, userId: $principal, object: null);
+			array_push($entries, ...$this->authorizationEntries(request: $request, provenance: $this->provenanceOf(request: $request)));
 		}
 
 		return $entries;
@@ -187,10 +185,7 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 		try {
 			return $this->permissions->permittedActionsFor(listing: new VerbListing(schema: $schema, userId: $principal));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[PrincipalReach] Could not read the permitted actions on a schema',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
+			$this->warnUnreadable(what: 'the permitted actions on a schema', context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]);
 			return [];
 		}
 	}//end actionsOn()
@@ -198,48 +193,45 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 	/**
 	 * The rule that granted each action; empty when the resolver cannot say.
 	 *
-	 * @param Schema             $schema    The schema asked about.
-	 * @param array<int, string> $actions   The permitted actions.
-	 * @param string             $principal The account.
+	 * @param ProvenanceRequest $request The schema, the permitted actions and the account.
 	 *
 	 * @return array<string, mixed> The provenance per action.
 	 */
-	private function provenanceOf(Schema $schema, array $actions, string $principal): array {
+	private function provenanceOf(ProvenanceRequest $request): array {
 		try {
-			return $this->permissions->provenanceFor(
-				request: new ProvenanceRequest(schema: $schema, actions: $actions, userId: $principal, object: null)
-			);
+			return $this->permissions->provenanceFor(request: $request);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[PrincipalReach] Could not read the provenance of a grant',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
+			$this->warnUnreadable(what: 'the provenance of a grant', context: ['schema' => $request->schema->getId(), 'error' => $e->getMessage()]);
 			return [];
 		}
 	}//end provenanceOf()
 
 	/**
-	 * One verb the cascade grants on one schema.
+	 * One entry per verb the cascade grants on one schema, in the order of the actions.
 	 *
-	 * @param Schema $schema    The schema.
-	 * @param string $action    The granted verb.
-	 * @param mixed  $grantedBy The rule that granted it, or null when unknown.
+	 * @param ProvenanceRequest    $request    The schema and the granted verbs.
+	 * @param array<string, mixed> $provenance The rule that granted each verb; a verb without one gets null.
 	 *
-	 * @return array<string, mixed> The entry.
+	 * @return array<int, array<string, mixed>> The entries.
 	 */
-	private function authorizationEntry(Schema $schema, string $action, mixed $grantedBy): array {
-		return [
-			'source' => PrincipalReach::SOURCE_AUTHORIZATION,
-			'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_AUTHORIZATION),
-			'schema' => $schema->getId(),
-			'schemaTitle' => $schema->getTitle(),
-			'action' => $action,
-			// The rule that decided, straight from the resolver. Without
-			// it an administrator is told they can act and not why, and
-			// cannot tell which rule to change.
-			'grantedBy' => $grantedBy,
-		];
-	}//end authorizationEntry()
+	private function authorizationEntries(ProvenanceRequest $request, array $provenance): array {
+		$entries = [];
+		foreach ($request->actions as $action) {
+			$entries[] = [
+				'source' => PrincipalReach::SOURCE_AUTHORIZATION,
+				'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_AUTHORIZATION),
+				'schema' => $request->schema->getId(),
+				'schemaTitle' => $request->schema->getTitle(),
+				'action' => $action,
+				// The rule that decided, straight from the resolver. Without
+				// it an administrator is told they can act and not why, and
+				// cannot tell which rule to change.
+				'grantedBy' => ($provenance[$action] ?? null),
+			];
+		}
+
+		return $entries;
+	}//end authorizationEntries()
 
 	/**
 	 * The groups the principal belongs to, which rules then name.
@@ -276,7 +268,7 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 		try {
 			$grants = $this->sources->derived->grantsFor(userId: $principal);
 		} catch (Throwable $e) {
-			$this->warnUnreadable(what: 'the derived grants', principal: $principal, error: $e);
+			$this->warnUnreadable(what: 'the derived grants', context: ['principal' => $principal, 'error' => $e->getMessage()]);
 			return [];
 		}
 
@@ -309,7 +301,7 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 		try {
 			$held = $this->sources->delegations->findHeldBy(principal: $principal);
 		} catch (Throwable $e) {
-			$this->warnUnreadable(what: 'the delegations held', principal: $principal, error: $e);
+			$this->warnUnreadable(what: 'the delegations held', context: ['principal' => $principal, 'error' => $e->getMessage()]);
 			return [];
 		}
 
@@ -346,19 +338,15 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 	}//end delegationEntry()
 
 	/**
-	 * Log that a per-principal source could not be read.
+	 * Log that a source could not be read.
 	 *
-	 * @param string    $what      What could not be read, as it reads in the message.
-	 * @param string    $principal The account.
-	 * @param Throwable $error     The failure.
+	 * @param string               $what    What could not be read, as it reads in the message.
+	 * @param array<string, mixed> $context The account or schema asked about, and the failure's message.
 	 *
 	 * @return void
 	 */
-	private function warnUnreadable(string $what, string $principal, Throwable $error): void {
-		$this->logger->warning(
-			message: '[PrincipalReach] Could not read ' . $what,
-			context: ['principal' => $principal, 'error' => $error->getMessage()]
-		);
+	private function warnUnreadable(string $what, array $context): void {
+		$this->logger->warning(message: '[PrincipalReach] Could not read ' . $what, context: $context);
 	}//end warnUnreadable()
 
 	/**

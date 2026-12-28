@@ -316,7 +316,10 @@ class DocumentBodyParser {
 			return;
 		}
 
-		$read = $this->contentReader->table(table: $table, relationships: $this->relationships, depth: ($depth + 1));
+		$read = $this->contentReader->table(
+			table: $table,
+			run: new BlockReadRun(relationships: $this->relationships, depth: ($depth + 1))
+		);
 
 		$this->appendBlock(block: ['type' => 'table', 'rows' => $read->rows]);
 		foreach ($read->images as $image) {
