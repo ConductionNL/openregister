@@ -1408,3 +1408,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:24:54Z bb-1 end ConductionNL/pipelinq#6383 built, PR pipelinq#6404 open for review
 - 2026-12-28T17:24:54Z bb-1 run-end 40m reason:other: reviews and promotion approvals until the queue's remaining items were too large, one story built stories:ConductionNL/pipelinq#6383
+2026-12-28T17:26:31Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
