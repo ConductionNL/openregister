@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -126,11 +126,13 @@ class TrgmProbeAndAppConfigurationsDirectTest extends TestCase
         $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
         $mapper = new ConfigurationMapper(
             $db,
-            new TenancyServices(
+            new MapperTenancy(
+                $db,
                 $this->createStub(OrganisationMapperInterface::class),
                 $this->createStub(IUserSession::class),
                 $this->createStub(IGroupManager::class)
             ),
+            $this->createStub(IUserSession::class),
             $this->createStub(EntityEventsInterface::class)
         );
 

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Db;
 
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\IAppConfig;
 
 /**
@@ -34,13 +34,13 @@ final class ViewMapperAccess {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TenancyServices $tenancy   The organisation mapper, user session and group manager for multi-tenancy and RBAC.
-	 * @param IAppConfig      $appConfig App configuration for multitenancy settings.
+	 * @param MapperTenancyInterface $tenancy   The organisation filter, organisation checks and RBAC check (Core's port).
+	 * @param IAppConfig             $appConfig App configuration for multitenancy settings.
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function __construct(
-		public readonly TenancyServices $tenancy,
+		public readonly MapperTenancyInterface $tenancy,
 		public readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
+use OCA\OpenRegister\Service\Dbal\DbalSourceKeys;
 
 /**
  * The INSERT path of the database object source, kept apart from the provider
@@ -102,7 +102,7 @@ final class DbalInserter {
 		}
 
 		$this->insertRow(target: $target, values: $values);
-		return implode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $parts);
+		return implode(DbalSourceKeys::COMPOSITE_ID_SEPARATOR, $parts);
 	}//end insertComposite()
 
 	/**

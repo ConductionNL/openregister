@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -62,19 +63,33 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	public const DONE_KEY = 'special_rights_opened_to_everyone';
 
 	/**
+	 * The one writer of special rights.
+	 *
+	 * @var OrganisationSpecialRightsInterface
+	 */
+	private readonly OrganisationSpecialRightsInterface $specialRights;
+
+	/**
+	 * Records that the step ran.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationSpecialRightsInterface $specialRights The one writer of special rights.
-	 * @param IAppConfig $appConfig Records that the step ran.
+	 * @param SpecialRightsStore $pair The writer of special rights and the app config that records that the step ran.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly OrganisationSpecialRightsInterface $specialRights,
-		private readonly IAppConfig $appConfig,
+		SpecialRightsStore $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->specialRights = $pair->specialRights;
+		$this->appConfig = $pair->appConfig;
 	}//end __construct()
 
 	/**
@@ -107,11 +122,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 		try {
 			$totals = $this->openEveryRight();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$output->warning('Special rights were not opened in every organisation: ' . $e->getMessage());
+			$this->reportUnfinished(output: $output, error: $e);
 			return;
 		}
 
@@ -135,6 +146,22 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 
 		return ['changed' => $changed, 'organisations' => $organisations];
 	}//end openEveryRight()
+
+	/**
+	 * Log and report a run that did not open every right; the done flag stays unset.
+	 *
+	 * @param IOutput   $output The repair output.
+	 * @param Throwable $error  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportUnfinished(IOutput $output, Throwable $error): void {
+		$this->logger->warning(
+			message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$output->warning('Special rights were not opened in every organisation: ' . $error->getMessage());
+	}//end reportUnfinished()
 
 	/**
 	 * The line the step prints when it finished.

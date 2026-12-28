@@ -81,7 +81,7 @@ class EntityFieldTypesTablesTest extends TestCase
         $entity = new $entityClass();
         $this->assertInstanceOf(Entity::class, $entity);
 
-        $table = constant($tableClass . '::TYPES');
+        $table = $tableClass::types();
         $this->assertNotSame([], $table);
 
         $registered = $entity->getFieldTypes();

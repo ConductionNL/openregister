@@ -1,0 +1,16 @@
+{
+    "linked_columns": [
+        "_mail",
+        "_contacts",
+        "_notes",
+        "_todos",
+        "_calendar",
+        "_talk",
+        "_deck"
+    ],
+    "entity_tables": [
+        "openregister_registers",
+        "openregister_schemas",
+        "openregister_organisations"
+    ]
+}

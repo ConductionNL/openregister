@@ -377,7 +377,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function migrateFromVault(string $uuid, string $scope = 'personal'): ?string {
-		if ($scope !== self::SCOPE_ORGANISATION && $this->userSession->getUser() === null) {
+		if ($this->mayMigrate(scope: $scope) === false) {
 			return null;
 		}
 
@@ -393,6 +393,22 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 
 		return $legacy;
 	}//end migrateFromVault()
+
+	/**
+	 * Whether a vault secret of this scope may be migrated now.
+	 *
+	 * An organisation secret sits under the reserved system identity and needs no
+	 * session; a personal secret sits in the session user's vault and needs one.
+	 *
+	 * @param string $scope The credential scope (`personal`|`organisation`).
+	 *
+	 * @return bool True when the vault may be read for this scope.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function mayMigrate(string $scope): bool {
+		return $scope === self::SCOPE_ORGANISATION || $this->userSession->getUser() !== null;
+	}//end mayMigrate()
 
 	/**
 	 * Put a vault secret into Doriath; false (logged) when the put fails.

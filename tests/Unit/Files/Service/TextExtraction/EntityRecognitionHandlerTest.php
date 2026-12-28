@@ -1394,7 +1394,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	// =========================================================================
 
 	public function testGetRegexPatternsReturnsExpectedStructure(): void {
-		$patterns = $this->invokePrivateMethod('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertIsArray($patterns);
 		$this->assertNotEmpty($patterns);
@@ -1412,7 +1412,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	}
 
 	public function testGetRegexPatternsContainsEmailPhoneIban(): void {
-		$patterns = $this->invokePrivateMethod('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$types = array_column($patterns, 'type');
 		$this->assertContains('EMAIL', $types);

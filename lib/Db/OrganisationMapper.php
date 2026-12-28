@@ -57,7 +57,6 @@ use Symfony\Component\Uid\Uuid;
  * @template-extends QBMapper<Organisation>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
@@ -134,8 +133,25 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		$this->activeSelection = new OrganisationActiveSelection($logger, $this->config, $this->getDefaultOrganisationFromConfig(...));
 		$this->saveChecks = new OrganisationSaveChecks($this->findBySlug(...), $this->uuidExists(...));
 		$this->mergeChain = new OrganisationMergeChain($logger, $this->findByUuid(...));
-		$this->hierarchy = new OrganisationHierarchy($this->db, $logger, $this->config, $this->reads, $this->tableName, $this);
+		$this->hierarchy = $this->hierarchyOf(logger: $logger);
 	}//end __construct()
+
+	/**
+	 * The hierarchy of this mapper's organisations table.
+	 *
+	 * @param LoggerInterface $logger The logger of hierarchy failures.
+	 *
+	 * @return OrganisationHierarchy
+	 */
+	private function hierarchyOf(LoggerInterface $logger): OrganisationHierarchy {
+		$database = new OrganisationHierarchyDatabase(db: $this->db, config: $this->config);
+		$lookups = new OrganisationHierarchyLookups(mapper: $this, reads: $this->reads);
+
+		return new OrganisationHierarchy(
+			storage: new OrganisationHierarchyStorage(database: $database, table: $this->tableName),
+			reading: new OrganisationHierarchyReading(logger: $logger, lookups: $lookups)
+		);
+	}//end hierarchyOf()
 
 	/**
 	 * Insert a new organisation
@@ -823,7 +839,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function isEntityRbacEnforcementEnabled(): bool {
-		return $this->appConfig->getValueString('openregister', 'rbac_entity_enforcement', '') === 'enabled';
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->entityRbacEnforced();
 	}//end isEntityRbacEnforcementEnabled()
 
 	/**
@@ -833,22 +849,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function getDefaultOrganisationFromConfig(): ?string {
-		// Try direct config key (newer format).
-		$defaultOrg = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-		if (empty($defaultOrg) === false) {
-			return $defaultOrg;
-		}
-
-		// Try nested organisation config (legacy format).
-		$organisationConfig = $this->appConfig->getValueString('openregister', 'organisation', '');
-		if (empty($organisationConfig) === false) {
-			$storedData = json_decode($organisationConfig, true);
-			if (isset($storedData['default_organisation']) === true) {
-				return $storedData['default_organisation'];
-			}
-		}
-
-		return null;
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->defaultOrganisation();
 	}//end getDefaultOrganisationFromConfig()
 
 	/**

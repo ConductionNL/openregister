@@ -102,31 +102,31 @@ final class FlowFilePlan {
 			throw new RuntimeException($this->presentation->l10n->t('The file name is empty for object %s.', [$uuid]));
 		}
 
-		$content = $this->contentFor(json: $json, config: $config, name: $name, uuid: $uuid);
+		$write            = ['uuid' => $uuid, 'name' => $name];
+		$write['content'] = $this->contentFor(json: $json, config: $config, write: $write);
 
-		return ['uuid' => $uuid, 'name' => $name, 'content' => $content, 'share' => (($config['share'] ?? false) === true)];
+		return $write + ['share' => (($config['share'] ?? false) === true)];
 	}//end planFor()
 
 	/**
 	 * The content one item writes: the step's content template, else the item's `content`, base64-decoded when the step says so.
 	 *
-	 * @param array<string, mixed> $json   The item's JSON.
-	 * @param array<string, mixed> $config The node config.
-	 * @param string               $name   The file name, for messages.
-	 * @param string               $uuid   The object's uuid, for messages.
+	 * @param array<string, mixed>              $json   The item's JSON.
+	 * @param array<string, mixed>              $config The node config.
+	 * @param array{uuid: string, name: string} $write  The object and the file name, for messages.
 	 *
 	 * @return string
 	 *
 	 * @throws RuntimeException When there is no content or base64 is invalid.
 	 */
-	private function contentFor(array $json, array $config, string $name, string $uuid): string {
+	private function contentFor(array $json, array $config, array $write): string {
 		$content = self::rawContent(json: $json, config: $config);
 		if (is_scalar($content) === false || (string)$content === '') {
-			throw new RuntimeException($this->presentation->l10n->t('There is no content to write as "%s" on object %s.', [$name, $uuid]));
+			throw new RuntimeException($this->presentation->l10n->t('There is no content to write as "%s" on object %s.', [$write['name'], $write['uuid']]));
 		}
 
 		if (($config['encoding'] ?? WriteFileNode::ENCODING_TEXT) === WriteFileNode::ENCODING_BASE64) {
-			return $this->decodedBase64(content: (string)$content, name: $name);
+			return $this->decodedBase64(content: (string)$content, name: $write['name']);
 		}
 
 		return (string)$content;

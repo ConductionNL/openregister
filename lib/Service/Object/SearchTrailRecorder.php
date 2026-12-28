@@ -109,19 +109,28 @@ final class SearchTrailRecorder
      */
     private function write(array $query, array $result): void
     {
+        $this->searchQueryHandler->logSearchTrail(_query: $query, _measured: $this->measurement(result: $result));
+    }//end write()
+
+    /**
+     * What the search took: result counts, response time and whether the index answered.
+     *
+     * @param array $result The paginated search result.
+     *
+     * @return SearchMeasurement The measurement.
+     */
+    private function measurement(array $result): SearchMeasurement
+    {
         $executionType = 'database';
         if (($result['@self']['source'] ?? 'database') === 'index') {
             $executionType = 'index';
         }
 
-        $this->searchQueryHandler->logSearchTrail(
-            _query: $query,
-            _measured: new SearchMeasurement(
-                resultCount: count($result['results'] ?? []),
-                totalResults: (int) ($result['total'] ?? 0),
-                responseTime: (float) ((microtime(true) - $this->startTime) * 1000.0),
-                executionType: $executionType
-            )
+        return new SearchMeasurement(
+            resultCount: count($result['results'] ?? []),
+            totalResults: (int) ($result['total'] ?? 0),
+            responseTime: (float) ((microtime(true) - $this->startTime) * 1000.0),
+            executionType: $executionType
         );
-    }//end write()
+    }//end measurement()
 }//end class

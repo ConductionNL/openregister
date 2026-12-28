@@ -67,7 +67,6 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_audit_trails');
-		$changed = false;
 
 		if ($table->hasColumn('purged_at') === false) {
 			$table->addColumn(
@@ -78,7 +77,6 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 					'default' => null,
 				]
 			);
-			$changed = true;
 			$output->info('Added openregister_audit_trails.purged_at (retention tombstone marker).');
 		}
 
@@ -86,11 +84,6 @@ class Version1Date20260805000000 extends SimpleMigrationStep {
 		// this column across a table that is now expected to grow for years.
 		if ($table->hasIndex('or_audit_purged_at_idx') === false) {
 			$table->addIndex(['purged_at'], 'or_audit_purged_at_idx');
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;

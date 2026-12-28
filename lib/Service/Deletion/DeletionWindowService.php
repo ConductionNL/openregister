@@ -215,14 +215,11 @@ class DeletionWindowService {
 		}
 
 		$metadata  = ($query->object->getDeleted() ?? []);
-		$moment    = ($query->now ?? new DateTimeImmutable());
-		$deletedAt = $this->parseDate(value: ($metadata['deletedAt'] ?? $metadata['deleted'] ?? null), fallback: $moment);
+		$moment    = $this->momentOf(query: $query);
+		$deletedAt = $this->deletedAtOf(metadata: $metadata, moment: $moment);
 		$retention = $this->recordedRetention(metadata: $metadata, schema: $query->schema);
 
-		$destroyableFrom = $this->parseDate(
-			value: ($metadata['destroyableFrom'] ?? $metadata['purgeDate'] ?? null),
-			fallback: $deletedAt->modify('+' . $retention->days . ' days')
-		);
+		$destroyableFrom = $this->destroyableFromOf(metadata: $metadata, fallback: $deletedAt->modify('+' . $retention->days . ' days'));
 
 		return new DeletionWindow(
 			destroyableFrom: $destroyableFrom,
@@ -231,6 +228,44 @@ class DeletionWindowService {
 			deletedAt: $deletedAt
 		);
 	}//end windowOf()
+
+	/**
+	 * The moment the question is asked: the query's own, else now.
+	 *
+	 * @param DeletionWindowQuery $query The window query.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function momentOf(DeletionWindowQuery $query): DateTimeImmutable {
+		return ($query->now ?? new DateTimeImmutable());
+	}//end momentOf()
+
+	/**
+	 * When the object was deleted, from the recorded metadata, else the given moment.
+	 *
+	 * @param array<string, mixed> $metadata The deletion metadata.
+	 * @param DateTimeImmutable    $moment   The fallback.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function deletedAtOf(array $metadata, DateTimeImmutable $moment): DateTimeImmutable {
+		return $this->parseDate(value: ($metadata['deletedAt'] ?? $metadata['deleted'] ?? null), fallback: $moment);
+	}//end deletedAtOf()
+
+	/**
+	 * When the object may be destroyed, from the recorded metadata, else the fallback.
+	 *
+	 * @param array<string, mixed> $metadata The deletion metadata.
+	 * @param DateTimeImmutable    $fallback Deletion plus retention.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function destroyableFromOf(array $metadata, DateTimeImmutable $fallback): DateTimeImmutable {
+		return $this->parseDate(
+			value: ($metadata['destroyableFrom'] ?? $metadata['purgeDate'] ?? null),
+			fallback: $fallback
+		);
+	}//end destroyableFromOf()
 
 	/**
 	 * The retention recorded on the deletion, completed from the rule that applies now.
@@ -245,10 +280,7 @@ class DeletionWindowService {
 	 * @return DeletionRetention The retention the window is computed from.
 	 */
 	private function recordedRetention(array $metadata, Schema|null $schema): DeletionRetention {
-		$days = null;
-		if (is_numeric($metadata['retentionPeriod'] ?? null) === true && (int)$metadata['retentionPeriod'] > 0) {
-			$days = (int)$metadata['retentionPeriod'];
-		}
+		$days = $this->recordedDays(metadata: $metadata);
 
 		$source = (string)($metadata['retentionSource'] ?? '');
 		if ($days !== null && $source !== '') {
@@ -259,6 +291,21 @@ class DeletionWindowService {
 
 		return new DeletionRetention(days: ($days ?? $resolved['days']), source: $resolved['source']);
 	}//end recordedRetention()
+
+	/**
+	 * The retention period in days the deletion recorded, or null when none usable is recorded.
+	 *
+	 * @param array<string, mixed> $metadata The deletion metadata.
+	 *
+	 * @return int|null
+	 */
+	private function recordedDays(array $metadata): ?int {
+		if (is_numeric($metadata['retentionPeriod'] ?? null) === true && (int)$metadata['retentionPeriod'] > 0) {
+			return (int)$metadata['retentionPeriod'];
+		}
+
+		return null;
+	}//end recordedDays()
 
 	/**
 	 * The refusal body a reader gets from the normal object path, naming where

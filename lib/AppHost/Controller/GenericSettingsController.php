@@ -101,6 +101,17 @@ class GenericSettingsController extends Controller {
 			return $refusal;
 		}
 
+		return $this->savedSettings(data: $data);
+	}//end create()
+
+	/**
+	 * Save the settings in a request and answer with the whole configuration.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse
+	 */
+	private function savedSettings(array $data): JSONResponse {
 		$config = array_merge($this->settingsService->updateSettings($data), $this->settingsService->featureSettings());
 
 		return new JSONResponse(
@@ -109,7 +120,7 @@ class GenericSettingsController extends Controller {
 				'config' => $config,
 			]
 		);
-	}//end create()
+	}//end savedSettings()
 
 	/**
 	 * Apply the feature toggles of the request, if it carries any.

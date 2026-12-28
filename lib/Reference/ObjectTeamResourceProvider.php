@@ -227,20 +227,20 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 			$offset = 0;
 		}
 
-		return $this->walk(teamId: $teamId, declared: $declared, offset: $offset, limit: $limit);
+		return $this->walk(declared: $declared, page: ['teamId' => $teamId, 'offset' => $offset, 'limit' => $limit]);
 	}//end listPage()
 
 	/**
 	 * Fill one page by walking the declared schemas in id order.
 	 *
-	 * @param string                                $teamId   The team.
-	 * @param array<int, TeamResourceDeclaration> $declared The schemas from the cursor's schema on, by id.
-	 * @param int                                   $offset   Where to start inside the first schema.
-	 * @param int                                   $limit    Objects on the page.
+	 * @param array<int, TeamResourceDeclaration>             $declared The schemas from the cursor's schema on, by id.
+	 * @param array{teamId: string, offset: int, limit: int} $page     The team, where to start inside the first schema,
+	 *                                                                 and the objects on the page.
 	 *
 	 * @return TeamResourcePage The page.
 	 */
-	private function walk(string $teamId, array $declared, int $offset, int $limit): TeamResourcePage {
+	private function walk(array $declared, array $page): TeamResourcePage {
+		['teamId' => $teamId, 'offset' => $offset, 'limit' => $limit] = $page;
 		$schemaIds = array_keys($declared);
 		$resources = [];
 		foreach ($schemaIds as $index => $schemaId) {

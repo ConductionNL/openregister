@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\File\FetchedFile;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\UrlFileIntake;
+use OCA\OpenRegister\Service\File\UrlFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -96,12 +98,13 @@ class UrlFileSourceTest extends TestCase {
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-10-05T09:30:00', new DateTimeZone('UTC')));
 
 		return new UrlFileSource(
-			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
-			$this->metadataManager,
-			$clock,
+			new UrlFileIntake(
+				new UrlFileFetcher($this->opener),
+				new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
+				$this->ceiling
+			),
+			new UrlFileProvenance($this->metadataManager, $clock),
 			$this->logger,
-			$this->ceiling,
 		);
 	}
 

@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -141,7 +140,6 @@ trait PdfAnonymiseHarness {
 						),
 						tools: new ImageRedactionTools(
 							detectors: new ImageRegionDetectorRegistry($anonymiq),
-							locator: new OcrWordLocator(),
 							burner: new ImageBurner()
 						)
 					)

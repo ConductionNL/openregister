@@ -107,7 +107,7 @@ class EmailService implements EmailServiceInterface {
 	 */
 	#[\Override]
 	public function getEmailsForObject(string $objectUuid, ListQuery $query = new ListQuery(limit: ListQuery::UNBOUNDED)): array {
-		$links = $this->emailLinkMapper->findByObjectUuid($objectUuid, $query->limitOrNull(), $query->offset);
+		$links = $this->emailLinkMapper->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: $query->limit, offset: $query->offset));
 		$total = $this->emailLinkMapper->countByObjectUuid($objectUuid);
 
 		return ['results' => array_map(static fn (EmailLink $link): array => $link->jsonSerialize(), $links), 'total' => $total];
