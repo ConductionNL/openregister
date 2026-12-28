@@ -5711,6 +5711,7 @@ Service/Rbac/BreakGlassDeclaration.php,132,Service,Access,Access/Service/Rbac/Br
 Service/Rbac/RelationshipGrantDeclaration.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPolicy.php,45,Service,Access,Access/Service/Rbac/BreakGlassPolicy.php,0,,Core
 Service/Rbac/BreakGlassHistory.php,,Service,,,,,Core
+Service/Rbac/BreakGlassMoments.php,,Service,,,,,Core
 Service/Rbac/BreakGlassService.php,190,Service,Access,Access/Service/Rbac/BreakGlassService.php,0,,Core
 Service/Rbac/BreakGlassTakeReads.php,190,Service,Access,Access/Service/Rbac/BreakGlassTakeReads.php,0,,Core
 Service/Rbac/BreakGlassTakeSteps.php,190,Service,Access,Access/Service/Rbac/BreakGlassTakeSteps.php,0,,Core
