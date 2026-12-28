@@ -149,6 +149,11 @@ final class SchemaDeclarationOrder {
 	public const WIDGETS = 200;
 
 	/**
+	 * The geo-fences of the schema's configuration.
+	 */
+	public const GEO_FENCES = 205;
+
+	/**
 	 * The archival annotation.
 	 */
 	public const ARCHIVAL = 210;
