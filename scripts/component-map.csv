@@ -4066,6 +4066,7 @@ Service/Survivorship/SourceRecordResolver.php,170,Service,Service,Service/Surviv
 Service/Survivorship/SurvivorshipAnnotationValidator.php,140,Service,Service,Service/Survivorship/SurvivorshipAnnotationValidator.php,0,,Core
 Service/Survivorship/SurvivorshipResolver.php,271,Service,Service,Service/Survivorship/SurvivorshipResolver.php,0,,Core
 Service/Survivorship/TrustTierResolver.php,104,Service,Service,Service/Survivorship/TrustTierResolver.php,0,,Core
+Service/Sync/HarvestCollision.php,8,Service,Integrations,Integrations/Service/Sync/HarvestCollision.php,0,,Integrations
 Service/Sync/HarvestPipelineService.php,236,Service,Integrations,Integrations/Service/Sync/HarvestPipelineService.php,0,90,Integrations
 Service/Sync/QueueAudience.php,,Service,,,,,Integrations
 Service/Sync/RestApiSourceFetcher.php,135,Service,Access,Access/Service/Sync/RestApiSourceFetcher.php,0,,Integrations
