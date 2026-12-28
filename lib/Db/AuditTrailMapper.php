@@ -57,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
+use OCA\OpenRegister\Service\Audit\RegisterAuditRetention;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
@@ -3372,14 +3373,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @throws \Exception Database operation exceptions
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterAuditRetention is a pure policy without state
 	 */
 	#[\Override]
 	public function purgeExpiredLogs(): int {
 		try {
+			$cutoffs = RegisterAuditRetention::purgeCutoffs(registers: $this->retainingRegisters(), now: new \DateTimeImmutable());
+
 			return $this->tombstoneWhere(
-				scope: static function (IQueryBuilder $qb): void {
+				scope: static function (IQueryBuilder $qb) use ($cutoffs): void {
 					$qb->andWhere($qb->expr()->isNotNull('expires'))
 						->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')));
+					self::keepWithinRegisterRetention(qb: $qb, cutoffs: $cutoffs);
 				},
 				reason: AuditTombstoneLedgerInterface::REASON_RETENTION
 			);
@@ -3387,6 +3394,48 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$this->rethrowLogged(failure: 'clear expired ' . self::TRAIL_NOUN . ' logs', exception: $e);
 		}//end try
 	}//end purgeExpiredLogs()
+
+	/**
+	 * Keep the rows of a register still within its audit retention, whatever their stored expiry.
+	 *
+	 * A row written before the register set its retention carries an earlier
+	 * expiry; this keeps it until its creation is older than the register's period.
+	 *
+	 * @param IQueryBuilder                     $qb      The purge's query.
+	 * @param array<int, \DateTimeImmutable> $cutoffs Register id to the creation moment a row must be older than.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-support-minimum-10-year-retention
+	 */
+	public static function keepWithinRegisterRetention(IQueryBuilder $qb, array $cutoffs): void {
+		foreach ($cutoffs as $registerId => $cutoff) {
+			$qb->andWhere(
+				$qb->expr()->orX(
+					$qb->expr()->isNull('register'),
+					$qb->expr()->neq('register', $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT)),
+					$qb->expr()->lt('created', $qb->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
+				)
+			);
+		}
+	}//end keepWithinRegisterRetention()
+
+	/**
+	 * The registers whose configuration names an audit retention, as id and stored configuration.
+	 *
+	 * @return array<int, array{id: int|string, configuration: mixed}>
+	 */
+	private function retainingRegisters(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'configuration')
+			->from('openregister_registers')
+			->where($qb->expr()->like('configuration', $qb->createNamedParameter('%' . RegisterAuditRetention::CONFIG_KEY . '%')));
+		$result = $qb->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end retainingRegisters()
 
 	/**
 	 * Count the live rows of one object's trail within an action scope.

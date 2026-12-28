@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(RegisterAuditRetention::class)]
 #[CoversClass(AuditRetentionResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
@@ -135,6 +136,50 @@ final class RegisterAuditRetentionTest extends TestCase {
 		$this->assertEquals(new DateTimeImmutable('2027-01-01T00:00:00+00:00'), $resolved['expires']);
 		$this->assertSame('schema.archive.defaultBewaartermijn', $resolved['source']);
 	}//end testWithoutARegisterRetentionTheSchemaExpiryStands()
+
+	/**
+	 * Rows written before the setting are kept too: the purge gets a cutoff per register that sets a retention.
+	 *
+	 * @return void
+	 */
+	public function testThePurgeKeepsRowsWrittenBeforeTheSetting(): void {
+		$now = new DateTimeImmutable('2026-12-28T00:00:00+00:00');
+		$cutoffs = RegisterAuditRetention::purgeCutoffs(
+			registers: [
+				['id' => '7', 'configuration' => '{"auditRetention":"P20Y"}'],
+				['id' => 8, 'configuration' => ['auditRetention' => 'P1Y']],
+				['id' => 9, 'configuration' => '{"other":"auditRetention"}'],
+				['id' => 10, 'configuration' => 'not json'],
+			],
+			now: $now
+		);
+
+		$this->assertEquals(
+			expected: [
+				7 => new DateTimeImmutable('2006-12-28T00:00:00+00:00'),
+				8 => new DateTimeImmutable('2016-12-28T00:00:00+00:00'),
+			],
+			actual: $cutoffs
+		);
+	}//end testThePurgeKeepsRowsWrittenBeforeTheSetting()
+
+	/**
+	 * The purge query gets one keep-condition per register cutoff.
+	 *
+	 * @return void
+	 */
+	public function testThePurgeQueryKeepsEachRegistersYoungRows(): void {
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$expr->expects($this->exactly(2))->method('orX')->willReturn($this->createMock(\OCP\DB\QueryBuilder\ICompositeExpression::class));
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->expects($this->exactly(2))->method('andWhere')->willReturnSelf();
+
+		\OCA\OpenRegister\Db\AuditTrailMapper::keepWithinRegisterRetention(
+			qb: $qb,
+			cutoffs: [7 => new DateTimeImmutable('2006-12-28'), 8 => new DateTimeImmutable('2016-12-28')]
+		);
+	}//end testThePurgeQueryKeepsEachRegistersYoungRows()
 
 	/**
 	 * A resolver whose schema keeps records one year and whose register has the given configuration.

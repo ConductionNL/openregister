@@ -114,6 +114,42 @@ final class RegisterAuditRetention {
 	}//end apply()
 
 	/**
+	 * Per register that sets a retention, the moment before which its rows may be purged.
+	 *
+	 * The purge reads this so a row written before the register's setting,
+	 * whose stored expiry is earlier, is still kept for the register's period.
+	 *
+	 * @param array<int, array{id: int|string, configuration: mixed}> $registers Register rows, configuration as stored (JSON or array).
+	 * @param DateTimeInterface                                      $now       The moment of the purge.
+	 *
+	 * @return array<int, DateTimeImmutable> Register id to the creation moment a row must be older than.
+	 */
+	public static function purgeCutoffs(array $registers, DateTimeInterface $now): array {
+		$cutoffs = [];
+		foreach ($registers as $register) {
+			$configuration = ($register['configuration'] ?? null);
+			if (isset($register['id']) === false) {
+				continue;
+			}
+
+			if (is_string($configuration) === true) {
+				$configuration = json_decode($configuration, true);
+			}
+
+			if (is_array($configuration) === false) {
+				continue;
+			}
+
+			$period = self::periodOf(configuration: $configuration);
+			if ($period !== null) {
+				$cutoffs[(int)$register['id']] = DateTimeImmutable::createFromInterface($now)->sub(new DateInterval($period));
+			}
+		}
+
+		return $cutoffs;
+	}//end purgeCutoffs()
+
+	/**
 	 * Whether a string is an ISO 8601 duration PHP can parse.
 	 *
 	 * @param string $period The candidate.
