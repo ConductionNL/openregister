@@ -332,13 +332,13 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$mapper = $this->mapper($sqlite, ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
-		$this->assertSame([], (new ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper));
+		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 
 		$mapper = $this->mapper($this->failingDb(new MariaDBPlatform()), ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
 		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
-		$this->assertSame([], (new ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper));
+		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 	}//end testPrimingTableExistenceSkipsSqliteAndSurvivesFailure()
 
 	/**

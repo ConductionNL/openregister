@@ -49,7 +49,7 @@ class ObjectVectorizerTest extends TestCase {
 
 		$this->assertSame(
 			['processed' => 10, 'vectorized' => 8, 'failed' => 2, 'errors' => [['entity_id' => 7]]],
-			$this->vectorizer->vectorizeObjects([2], 10, 30)
+			$this->vectorizer->vectorizeObjects([2], ['batchSize' => 10, 'offset' => 30])
 		);
 	}
 
@@ -61,7 +61,7 @@ class ObjectVectorizerTest extends TestCase {
 
 		$this->assertSame(
 			['processed' => 0, 'vectorized' => 0, 'failed' => 0, 'errors' => []],
-			$this->vectorizer->vectorizeObjects(null, 0, -4)
+			$this->vectorizer->vectorizeObjects(null, ['batchSize' => 0, 'offset' => -4])
 		);
 	}
 

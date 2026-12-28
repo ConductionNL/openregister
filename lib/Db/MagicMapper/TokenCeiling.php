@@ -45,17 +45,23 @@ final class TokenCeiling {
 	public const NONE = '1 = 0';
 
 	/**
+	 * The reader of the marker. Stateless, so this class builds it itself.
+	 *
+	 * @var TokenGrantNarrower
+	 */
+	private readonly TokenGrantNarrower $narrower;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TokenGrantNarrower $narrower The reader of the marker.
 	 * @param RbacMatchSql       $compiler The compiler of `match` blocks.
 	 * @param ConditionMatcherInterface $matcher  The evaluator of `match` blocks on one object.
 	 */
 	public function __construct(
-		private readonly TokenGrantNarrower $narrower,
 		private readonly RbacMatchSql $compiler,
 		private readonly ConditionMatcherInterface $matcher,
 	) {
+		$this->narrower = new TokenGrantNarrower();
 	}//end __construct()
 
 	/**

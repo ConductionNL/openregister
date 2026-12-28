@@ -151,6 +151,18 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 			return [$refused->getMessage()];
 		}
 
+		return $this->unrenderable(fields: $fields, schema: $schema);
+	}//end formViolations()
+
+	/**
+	 * Why each field the form asks for cannot be rendered, one translated reason per field.
+	 *
+	 * @param array<int, array{field: string, required: bool}> $fields The fields the form asks for.
+	 * @param Schema                                           $schema The schema the fields belong to.
+	 *
+	 * @return array<int, string> The reasons; empty when every field can be asked for.
+	 */
+	private function unrenderable(array $fields, Schema $schema): array {
 		$reasons = [];
 		foreach ($fields as $field) {
 			$reason = $this->forms->unrenderableReason(schema: $schema, field: $field['field']);
@@ -163,7 +175,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		}
 
 		return $reasons;
-	}//end formViolations()
+	}//end unrenderable()
 
 	/**
 	 * The fields a position form asks for that must render; none for an external form, which is

@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 
 /**
  * The reading side of SurveyInviteNode: its config values rendered against a
@@ -60,9 +61,11 @@ final class SurveyInviteRequest {
 		$config = $call->config;
 		$value  = fn (string $key): string => $this->rendered(template: ($config[$key] ?? ''), json: $json);
 		return new SurveyInvitationRequest(
-			register: $value('register'),
-			survey: $value('survey'),
-			subjectObject: $this->subjectOf(rendered: $value('subject'), json: $json),
+			subject: new SurveySubject(
+				register: $value('register'),
+				survey: $value('survey'),
+				subjectObject: $this->subjectOf(rendered: $value('subject'), json: $json)
+			),
 			respondent: $value('respondent'),
 			expiresAt: $this->expiresAt(rendered: $value('expiresIn')),
 			minter: (string)($call->context['triggeredBy'] ?? '')

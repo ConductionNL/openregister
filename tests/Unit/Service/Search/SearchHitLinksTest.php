@@ -62,7 +62,7 @@ final class SearchHitLinksTest extends TestCase {
 			fn (string $route, array $parameters): string => '/own/' . $parameters['register'] . '/' . $parameters['schema'] . '/' . $parameters['id']
 		);
 
-		return new SearchHitLinks($router, $registry, new SearchHitExcerpt());
+		return new SearchHitLinks($router, $registry);
 	}//end links()
 
 	/**

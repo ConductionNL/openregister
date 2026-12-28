@@ -25,9 +25,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -87,18 +85,16 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port (used by updateDecisionMetadata).
-	 * @param IUserSession $userSession Session user lookup for audit-trail actor.
-	 * @param RecordEventsInterface $entityEvents Announces the decision-metadata write to listeners
-	 *                                           (used by updateDecisionMetadata).
-	 * @param LoggerInterface $logger Structured log sink.
+	 * @param IDBConnection                 $db          Database connection.
+	 * @param EntityRelationDecisionNotices $notices     Core's audit-row port and the announcer of the
+	 *                                                   decision-metadata write (used by updateDecisionMetadata).
+	 * @param IUserSession                  $userSession Session user lookup for audit-trail actor.
+	 * @param LoggerInterface               $logger      Structured log sink.
 	 */
 	public function __construct(
 		IDBConnection $db,
-		RetainedAuditRowInterface $auditTrailMapper,
+		EntityRelationDecisionNotices $notices,
 		IUserSession $userSession,
-		RecordEventsInterface $entityEvents,
 		LoggerInterface $logger,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
@@ -106,7 +102,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		$this->rows           = new EntityRelationRows();
 		$this->decisionWriter = new EntityRelationDecisionWriter(
 			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
-			notices: new EntityRelationDecisionNotices(auditTrailMapper: $auditTrailMapper, entityEvents: $entityEvents),
+			notices: $notices,
 			userSession: $userSession,
 			logger: $logger,
 		);
