@@ -355,7 +355,7 @@ class ExampleSetFragmentShape {
 	 *
 	 * @throws ExampleSetException When another app declares it, or it names no group.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	private function registration(array $declared): array {
 		if ($declared === []) {
