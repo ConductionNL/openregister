@@ -211,4 +211,22 @@ final class CoreServiceBindingsTest extends TestCase {
 
 		return 'no row';
 	}//end directoryArea()
+
+	/**
+	 * The map file names each interface once: json_decode keeps only the last of a
+	 * repeated key, so a second binding of an interface would vanish without an error.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: CoreServiceBindings::MAP_FILE),
+			matches: $keys
+		);
+
+		$this->assertCount(expectedCount: count(value: CoreServiceBindings::bindings()), haystack: $keys[1]);
+		$this->assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
 }//end class
