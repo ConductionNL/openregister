@@ -711,9 +711,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	): array {
 		return $this->repoReader()->files(
 			read: GitHubRepoRead::of(repo: $repo, ref: $ref, credentialId: $credentialId, identity: $identity),
-			paths: $paths,
-			maxBytes: self::MAX_PACKAGE_BYTES,
-			maxFiles: self::MAX_PACKAGE_FILES
+			selection: new GitHubFileSelection(
+				paths: $paths,
+				budget: new GitHubFileBudget(maxBytes: self::MAX_PACKAGE_BYTES, maxFiles: self::MAX_PACKAGE_FILES)
+			)
 		);
 	}//end fetchPackage()
 
