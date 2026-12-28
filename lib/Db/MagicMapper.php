@@ -15135,41 +15135,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Ultra-fast bulk save operation with automatic routing.
 	 *
 	 * Returns complete objects with database-computed classification (created/updated/unchanged).
+	 * A caller that knows the register, the schema or that nothing downstream reads the
+	 * pre-update rows passes them in a MagicBulkSaveGroup to ultraFastBulkSaveGroup().
 	 *
 	 * @param array $insertObjects Objects to insert/upsert
-	 * @param array $updateObjects Objects to update (legacy parameter)
-	 * @param Register|null $register Optional register context
-	 * @param Schema|null $schema Optional schema context
-	 * @param bool $needsPreUpdateState Whether anything downstream will read the
-	 *                                  pre-update rows (audit changeset or update
-	 *                                  event). False narrows the fetch to the uuid.
+	 * @param array $updateObjects Objects to update (legacy parameter, not read)
 	 *
 	 * @return array Array of complete objects with object_status field
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $updateObjects is part of the AbstractObjectMapper signature.
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
-	public function ultraFastBulkSave(
-		array $insertObjects = [],
-		array $updateObjects = [],
-		?Register $register = null,
-		?Schema $schema = null,
-		bool $needsPreUpdateState = true,
-	): array {
-		$group = new MagicBulkSaveGroup(insertObjects: $insertObjects, needsPreUpdateState: $needsPreUpdateState);
-		$group->register = $register;
-		$group->schema   = $schema;
-		return $this->ultraFastBulkSaveGroup(group: $group);
+	public function ultraFastBulkSave(array $insertObjects = [], array $updateObjects = []): array {
+		return $this->ultraFastBulkSaveGroup(group: new MagicBulkSaveGroup(insertObjects: $insertObjects));
 	}//end ultraFastBulkSave()
 
 	/**
-	 * Bulk save a batch of new objects, split per register+schema when no schema is given (see ultraFastBulkSave()).
+	 * Bulk save a batch of new objects, split per register+schema when no schema is given.
 	 *
 	 * @param MagicBulkSaveGroup $group The objects, the pre-update-state flag and the register and schema, if known.
 	 *
 	 * @return array The saved rows.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function ultraFastBulkSaveGroup(MagicBulkSaveGroup $group): array {
 		$this->logBulkSaveCall(group: $group);
 
