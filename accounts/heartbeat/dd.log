@@ -2005,3 +2005,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T11:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:32:11Z dd-6 end ConductionNL/openregister#16984 three complexity slices (#20405, #20408, #20428); reviewed #20410, #20406, #20412 (approved) and #20411 (fixed)
 - 2026-12-28T11:32:11Z dd-6 run-end 44m reason:other: run time used stories:ConductionNL/openregister#16984
+2026-12-28T11:34:57Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
