@@ -184,7 +184,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 
 		$counts = self::ZERO_COUNTS;
 		$this->sanitizeContent(zip: $zip, counts: $counts);
-		$this->scrubMetadata(zip: $zip, counts: $counts, mask: $mask);
+		$counts['metadataFieldsScrubbed'] += $this->scrubMetadata(zip: $zip, mask: $mask);
 
 		$zip->close();
 
@@ -402,26 +402,26 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	/**
 	 * Scrub meta.xml fields to the sentinel.
 	 *
-	 * @param ZipArchive         $zip    The open archive.
-	 * @param array<string, int> $counts Mutable counter map.
-	 * @param MetadataMask       $mask   The run's substitution map.
+	 * @param ZipArchive   $zip  The open archive.
+	 * @param MetadataMask $mask The run's substitution map.
 	 *
-	 * @return void
+	 * @return int The number of metadata fields scrubbed, masked or removed; 0 without a meta.xml.
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	private function scrubMetadata(ZipArchive $zip, array &$counts, MetadataMask $mask): void {
+	private function scrubMetadata(ZipArchive $zip, MetadataMask $mask): int {
 		$metaXml = $zip->getFromName('meta.xml');
 		if ($metaXml === false) {
-			return;
+			return 0;
 		}
 
-		$dom = $this->loadXml(xml: $metaXml);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
-		$counts['metadataFieldsScrubbed'] += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
+		$dom       = $this->loadXml(xml: $metaXml);
+		$scrubbed  = $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
+		$scrubbed += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
+		$scrubbed += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
 
 		$zip->addFromString('meta.xml', $dom->saveXML());
+		return $scrubbed;
 	}//end scrubMetadata()
 
 
