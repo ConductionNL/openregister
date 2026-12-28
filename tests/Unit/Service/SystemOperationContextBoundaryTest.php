@@ -63,11 +63,17 @@ class SystemOperationContextBoundaryTest extends TestCase {
 		'lib/Service/ConfigurationService.php',
 		'lib/Service/Configuration/ImportHandler.php',
 		'lib/Repair/SeedVocabularyRegister.php',
-		'lib/Service/ExampleSet/ExampleSetStore.php',
+		// Hands a declared example object to the owner the example set's cast names: seeding the app's
+		// own shipped example data, split out of ExampleSetStore (which no longer elevates).
+		'lib/Service/ExampleSet/ExampleSetOwnership.php',
 		'lib/Service/ExampleSet/ExampleSetRowReads.php',
 		'lib/Service/ExampleSet/ExampleSetRowWrites.php',
 		'lib/Service/Object/ValidateObject.php',
 		'lib/BackgroundJob/RelatedRetentionRecalculationJob.php',
+		// Text extraction is indexing that acts for nobody: one chunk holds objects written under several
+		// runAs identities of one cron process, so reading as the captured actor skipped what it may not
+		// read (openregister#17389). It returns no object data to anyone; search applies RBAC on read.
+		'lib/BackgroundJob/ObjectTextExtractionChunkJob.php',
 		// Run only by occ openregister:redaction-policy:import-filinq (no user to act for): migrates
 		// filinq's always/never lists into the engine's term rules (redaction-policy-as-data).
 		'lib/Service/RedactionPolicy/FilinqPolicyImporter.php',

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+ * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
 
 declare(strict_types=1);

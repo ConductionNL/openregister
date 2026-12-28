@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-26-object-level-sharing-and-private-scope/tasks.md#8.4
  */
 
 declare(strict_types=1);
