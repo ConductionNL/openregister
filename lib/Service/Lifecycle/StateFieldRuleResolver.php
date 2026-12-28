@@ -120,12 +120,23 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		$configuration = ($schema->getConfiguration() ?? []);
 
 		$annotation = ($configuration['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false || $annotation === []) {
+		if (self::isNonEmptyArray(value: $annotation) === false) {
 			return null;
 		}
 
 		return $annotation;
 	}//end annotationOf()
+
+	/**
+	 * Whether a value is an array with at least one entry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyArray(mixed $value): bool {
+		return is_array($value) === true && $value !== [];
+	}//end isNonEmptyArray()
 
 	/**
 	 * The name of the lifecycle field, accepting the `property` alias.
@@ -158,12 +169,23 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		}
 
 		$value = ($data[$field] ?? null);
-		if (is_string($value) === false || $value === '') {
+		if (self::isNonEmptyString(value: $value) === false) {
 			return null;
 		}
 
 		return $value;
 	}//end stateOf()
+
+	/**
+	 * Whether a value is a string with at least one character.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * The rules that apply to an object as it stands.
@@ -183,7 +205,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return new StateFieldRules();
 		}
 
-		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
+		$state = $this->requestedState(annotation: $annotation, data: $data, state: $state);
 		if ($state === null) {
 			return new StateFieldRules();
 		}
@@ -198,9 +220,36 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
 		}
 
+		return $this->memoisedRules(schema: $schema, annotation: $annotation, data: $data, state: $state);
+	}//end resolve()
+
+	/**
+	 * The state asked for, else the one the object's data is in.
+	 *
+	 * @param array<string, mixed> $annotation The lifecycle annotation.
+	 * @param array<string, mixed> $data       The object's data.
+	 * @param string|null          $state      The state asked for, if any.
+	 *
+	 * @return string|null The state, or null when there is none.
+	 */
+	private function requestedState(array $annotation, array $data, ?string $state): ?string {
+		return ($state ?? $this->stateOf(annotation: $annotation, data: $data));
+	}//end requestedState()
+
+	/**
+	 * The rules of a state with no condition, memoised per schema, state and caller groups for the request.
+	 *
+	 * @param Schema               $schema     The schema.
+	 * @param array<string, mixed> $annotation The lifecycle annotation.
+	 * @param array<string, mixed> $data       The object's data.
+	 * @param string               $state      The state.
+	 *
+	 * @return StateFieldRules
+	 */
+	private function memoisedRules(Schema $schema, array $annotation, array $data, string $state): StateFieldRules {
 		$key = implode('|', [(string)$schema->getId(), $state, $this->groupsKey()]);
 		return $this->memo[$key] ??= $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
-	}//end resolve()
+	}//end memoisedRules()
 
 	/**
 	 * The schema's lifecycle annotation with the schema's named conditions in scope, so a `when` naming one resolves.
@@ -273,13 +322,24 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		}
 
 		foreach ($entries as $entry) {
-			if (is_array($entry) === true && ($entry['when'] ?? ($entry['condition'] ?? null)) !== null) {
+			if (self::isConditionalEntry(entry: $entry) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasConditionalEntry()
+
+	/**
+	 * Whether an entry carries a condition, as `when` or `condition`.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private static function isConditionalEntry(mixed $entry): bool {
+		return is_array($entry) === true && ($entry['when'] ?? ($entry['condition'] ?? null)) !== null;
+	}//end isConditionalEntry()
 
 	/**
 	 * A stable key for the current user's group membership.
@@ -319,7 +379,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 */
 	#[\Override]
 	public function resolveFromAnnotation(array $annotation, array $data, ?string $state = null): StateFieldRules {
-		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
+		$state = $this->requestedState(annotation: $annotation, data: $data, state: $state);
 		if ($state === null) {
 			return new StateFieldRules();
 		}
@@ -507,13 +567,25 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return null;
 		}
 
+		return self::enabledBlock(states: $states, state: $state);
+	}//end blockFor()
+
+	/**
+	 * A state's block when it is enabled, or null.
+	 *
+	 * @param array<string, mixed> $states The `states` block.
+	 * @param string               $state  The state.
+	 *
+	 * @return array|null The block, or null when it is missing or disabled.
+	 */
+	private static function enabledBlock(array $states, string $state): ?array {
 		$block = ($states[$state] ?? null);
 		if (self::isEnabledBlock(block: $block) === false) {
 			return null;
 		}
 
 		return $block;
-	}//end blockFor()
+	}//end enabledBlock()
 
 	/**
 	 * Whether a state block is a non-empty object that is not switched off.
@@ -685,15 +757,26 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 * @return array<int|string, mixed>|null
 	 */
 	private static function entryGroups(array $entry): ?array {
-		$groups = ($entry['groups'] ?? null);
-		if (is_string($groups) === true) {
-			$groups = [$groups];
-		}
-
-		if (is_array($groups) === false || $groups === []) {
+		$groups = self::asGroupList(groups: ($entry['groups'] ?? null));
+		if (self::isNonEmptyArray(value: $groups) === false) {
 			return null;
 		}
 
 		return $groups;
 	}//end entryGroups()
+
+	/**
+	 * A single group name as a one-entry list; anything else unchanged.
+	 *
+	 * @param mixed $groups The declared groups.
+	 *
+	 * @return mixed
+	 */
+	private static function asGroupList(mixed $groups): mixed {
+		if (is_string($groups) === true) {
+			return [$groups];
+		}
+
+		return $groups;
+	}//end asGroupList()
 }//end class
