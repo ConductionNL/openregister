@@ -1231,3 +1231,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T08:13:04Z bb-8 end ConductionNL/openregister#19853 PR #20159 open (specs say 400 for an object failing its schema)
 2026-12-28T08:13:04Z bb-8 end ConductionNL/shillinq#4882 branch pushed, claim kept (filinq lookup and info.xml left)
 - 2026-12-28T08:13:04Z bb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#19862,ConductionNL/openregister#19853,ConductionNL/shillinq#4882 reviews:dossiq#10834,#10835,#10842,#10843,#10844,#10603,openregister#20173
+2026-12-28T08:19:40Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:24:44Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

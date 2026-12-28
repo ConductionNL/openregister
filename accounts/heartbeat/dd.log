@@ -1935,3 +1935,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T08:12:53Z dd-5 run-end 46m reason:other: 45-minute run used; review queue empty, two slice PRs opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#19397
 2026-12-28T08:14:04Z dd-1 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:21:02Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
