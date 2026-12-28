@@ -2257,6 +2257,7 @@ Service/Archival/MdtoElementCatalogue.php,76,Service,Compliance,Compliance/Servi
 Service/Archival/MdtoMappingResolver.php,84,Service,Compliance,Compliance/Service/Archival/MdtoMappingResolver.php,0,,Compliance
 Service/Archival/MdtoTerms.php,9,Service,Service,Service/Archival/MdtoTerms.php,0,,Compliance
 Service/Archival/ObjectArchivalAnnotation.php,63,Service,Compliance,Compliance/Service/Archival/ObjectArchivalAnnotation.php,0,,Compliance
+Service/Archival/PendingReviewEntries.php,,Service,,,,,Compliance
 Service/Archival/RecordState.php,44,Service,Compliance,Compliance/Service/Archival/RecordState.php,0,395,Compliance
 Service/Archival/ReferencingSchema.php,13,Service,Compliance,Compliance/Service/Archival/ReferencingSchema.php,0,,Compliance
 Service/Archival/RetentionConditionEvaluator.php,63,Service,Compliance,Compliance/Service/Archival/RetentionConditionEvaluator.php,0,,Compliance

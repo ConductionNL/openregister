@@ -438,9 +438,8 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	#[\Override]
 	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
 		return $this->pendingReviews->select(
-			entries: $this->entries(listData: $listData),
-			query: $query,
-			listStatus: ($listData['status'] ?? null)
+			list: new PendingReviewEntries(entries: $this->entries(listData: $listData), status: ($listData['status'] ?? null)),
+			query: $query
 		);
 	}//end pendingEntries()
 
