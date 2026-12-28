@@ -903,3 +903,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T09:51:52Z rn-1 end filinq#3361 PR filinq#3373 opened
 2026-12-28T09:54:36Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T09:58:12Z rn-1 end filinq#3367 PR filinq#3375; opencatalogi#4074 gate-66 fix 6b98abd
+- 2026-12-28T10:03:55Z rn-1 conflict resolved decidiq#3485 (FIXED 1a8a1279)
+- 2026-12-28T10:09:41Z rn-1 run-end 36m reason:other: review queue emptied by sibling workers, no ready item left to claim in the time stories:filinq#3361,filinq#3367,opencatalogi#4074
