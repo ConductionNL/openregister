@@ -31,8 +31,6 @@ use PHPUnit\Framework\TestCase;
  * and reads back another is an import that advances the wrong counter, or no
  * counter, and the collision does not surface until the hundred-and-twentieth
  * create. So every rendering case is read straight back.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  */
 class GeneratedIdentifierDeclarationTest extends TestCase {
 

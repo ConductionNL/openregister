@@ -37,15 +37,15 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class ScopedPropertyRecordGoldenTest extends TestCase {
 
 	/**
