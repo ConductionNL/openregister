@@ -1729,3 +1729,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T16:40:04Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:36:26Z cx-5 end reviews: 13 APPROVE (openregister#19586 #20719 #20186 #20152 #20105 #19741 #19727 #20746 #20728 #20723 #20675 #20674 #20684), 1 FIXED (#20177, spec @e2e exclude and SHALL)
 - 2026-12-28T16:36:26Z cx-5 run-end 42m reason:other: review queue worked for the whole run stories:ConductionNL/openregister#20177,ConductionNL/openregister#20719
+2026-12-28T16:48:56Z cx-1 end ConductionNL/openregister#19623 merged main in (12 rename-only conflicts, main side kept), 135 main-changed tests pass on PHPUnit 13, review handed back unfinished; approved #19682 #19683 #19684 #19686; #19685 handed back unreviewed
+- 2026-12-28T16:48:56Z cx-1 run-end 38m reason:other: remaining queue PRs too large to review in full in time left stories:ConductionNL/openregister#19682,ConductionNL/openregister#19683,ConductionNL/openregister#19684,ConductionNL/openregister#19686,ConductionNL/openregister#19623
