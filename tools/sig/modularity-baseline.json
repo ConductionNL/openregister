@@ -879,7 +879,6 @@
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
-  "lib/Kernel/Contracts/Search/PortableViewsInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
   "lib/Kernel/Contracts/Search/SearchBackendSettingsInterface.php",
@@ -1330,7 +1329,7 @@
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
-  "Search": 181
+  "Search": 174
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2134,6 +2133,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17006,
- "total_loc": 603603,
+ "total_loc": 603559,
  "violation_degree": 0.0018
 }
