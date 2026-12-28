@@ -28,9 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Object\PlannedAccountsCheck;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -44,7 +43,7 @@ class ExampleSetRefusals {
 	 * Constructor.
 	 *
 	 * @param \Closure          $schemaId  Gives the id of a schema by register slug and schema slug, or null.
-	 * @param ContainerInterface $container Hands out ValidateObject.
+	 * @param ContainerInterface $container Hands out the schema validation contract.
 	 *
 	 * @return void
 	 */
@@ -101,16 +100,16 @@ class ExampleSetRefusals {
 	 */
 	private function validationRefusals(int $schemaId, ObjectCheck $check): array {
 		try {
-			$validator = $this->container->get(ValidateObject::class);
-			$result    = $validator->validateWithPlannedAccounts(
+			$refusal = $this->container->get(PlannedAccountsValidationInterface::class)->refusalWithPlannedAccounts(
 				object: $check->object,
-				check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $check->plannedUsers)
+				schemaId: $schemaId,
+				plannedUsers: $check->plannedUsers
 			);
-			if ($result->isValid() === true) {
+			if ($refusal === null) {
 				return [];
 			}
 
-			return [$validator->generateErrorMessage(result: $result)];
+			return [$refusal];
 		} catch (Throwable $e) {
 			return ['the validator could not run: '.$e->getMessage()];
 		}

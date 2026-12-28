@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDraftedCreate;
@@ -36,11 +37,9 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaQueries;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreWiring;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
-use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -144,15 +143,14 @@ class ExampleSetStorePartsTest extends TestCase {
 	 * A valid object has no refusals; an unknown schema, a validation error and a validator fault each give one.
 	 */
 	public function testRefusalsComeFromTheSchemaLookupAndTheValidator(): void {
-		$validator = $this->createMock(ValidateObject::class);
-		$validator->method('validateWithPlannedAccounts')->willReturnOnConsecutiveCalls(
-			new ValidationResult(null),
-			$this->createMock(ValidationResult::class),
+		$validator = $this->createMock(PlannedAccountsValidationInterface::class);
+		$validator->method('refusalWithPlannedAccounts')->willReturnOnConsecutiveCalls(
+			null,
+			'title is required',
 			$this->throwException(new \RuntimeException('boom'))
 		);
-		$validator->method('generateErrorMessage')->willReturn('title is required');
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($validator);
+		$container->method('get')->with(PlannedAccountsValidationInterface::class)->willReturn($validator);
 		$refusals = new ExampleSetRefusals(
 			schemaId: static fn (string $register, string $schema): ?int => $schema === 'case' ? 7 : null,
 			container: $container

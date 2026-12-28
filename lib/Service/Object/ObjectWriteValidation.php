@@ -24,14 +24,16 @@ namespace OCA\OpenRegister\Service\Object;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PlannedAccountsValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck;
 
 /**
  * Asks the object validator the save uses, and answers with its error message.
  *
  * @spec openspec/specs/flow-object-write-node/spec.md
+ * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
-final class ObjectWriteValidation implements ObjectWriteValidationInterface {
+final class ObjectWriteValidation implements ObjectWriteValidationInterface, PlannedAccountsValidationInterface {
 
 	/**
 	 * Constructor.
@@ -68,4 +70,30 @@ final class ObjectWriteValidation implements ObjectWriteValidationInterface {
 
 		return $this->validator->generateErrorMessage(result: $result);
 	}//end refusal()
+	/**
+	 * The validator's error message for this object, or null when the schema accepts it.
+	 *
+	 * An account id in $plannedUsers passes a property of format `user` although the
+	 * account does not exist yet.
+	 *
+	 * @param array<string, mixed> $object       The object's data.
+	 * @param int                  $schemaId     The id of the schema to validate against.
+	 * @param array<int, string>   $plannedUsers Account ids that will exist before the object is written.
+	 *
+	 * @return string|null The refusal, or null.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function refusalWithPlannedAccounts(array $object, int $schemaId, array $plannedUsers): ?string {
+		$result = $this->validator->validateWithPlannedAccounts(
+			object: $object,
+			check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $plannedUsers)
+		);
+		if ($result->isValid() === true) {
+			return null;
+		}
+
+		return $this->validator->generateErrorMessage(result: $result);
+	}//end refusalWithPlannedAccounts()
 }//end class
