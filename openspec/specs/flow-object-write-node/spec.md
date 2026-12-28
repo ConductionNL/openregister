@@ -419,18 +419,21 @@ message SHALL name which key is at fault.
 - **GIVEN** a configuration with a register and an operation but no schema
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the missing schema
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAStepWithNoSchemaIsRefusedNamingTheSchema
 
 #### Scenario: An upsert with no match key is refused
 
 - **GIVEN** a configuration with `operation: upsert` and no match block
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the missing match
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAnUpsertWithNoMatchIsRefusedNamingTheMatch
 
 #### Scenario: An unknown operation is refused
 
 - **GIVEN** a configuration with `operation: purge`
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the unknown operation
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAnUnknownOperationIsRefusedNamingIt
 
 ### Requirement: An unresolvable register or schema at run time is an error (REQ-OWN-010)
 
@@ -621,6 +624,7 @@ saves do.
 - **WHEN** the flow is saved
 - **THEN** saving is refused, because the acknowledgement must be boolean
   `true`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testANonBooleanAcknowledgementDoesNotCount
 
 #### Scenario: Delete honours RBAC against the run owner
 
