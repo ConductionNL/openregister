@@ -1426,6 +1426,7 @@ Files/Service/File/SanitizationResult.php,10,Files,Files,Files/Service/File/Sani
 Files/Service/File/Sanitizer/DocxSanitizer.php,468,Files,Files,Files/Service/File/Sanitizer/DocxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OdtSanitizer.php,197,Files,Files,Files/Service/File/Sanitizer/OdtSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OoxmlCommonParts.php,70,Files,Files,Files/Service/File/Sanitizer/OoxmlCommonParts.php,0,,Files
+Files/Service/File/Sanitizer/PartRelationTypes.php,,Files,,,,,Files
 Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File/Sanitizer/OoxmlPackage.php,0,,Files
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
