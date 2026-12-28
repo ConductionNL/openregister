@@ -93,6 +93,26 @@ class Version1Date20261228120000 extends TargetedMigrationStep {
 		$old = $schema->getTable(self::OLD_TABLE);
 		$new = $schema->createTable(self::NEW_TABLE);
 
+		$this->copyColumns(old: $old, new: $new);
+
+		if ($old->getPrimaryKey() !== null) {
+			$new->setPrimaryKey($old->getPrimaryKey()->getColumns());
+		}
+
+		$this->copyIndexes(old: $old, new: $new);
+
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the old table's columns, with their options and comments, to the new table.
+	 *
+	 * @param \Doctrine\DBAL\Schema\Table $old The old table.
+	 * @param \Doctrine\DBAL\Schema\Table $new The new table.
+	 *
+	 * @return void
+	 */
+	private function copyColumns(object $old, object $new): void {
 		foreach ($old->getColumns() as $column) {
 			$copy = $new->addColumn(
 				$column->getName(),
@@ -111,11 +131,17 @@ class Version1Date20261228120000 extends TargetedMigrationStep {
 				$copy->setComment($column->getComment());
 			}
 		}
+	}//end copyColumns()
 
-		if ($old->getPrimaryKey() !== null) {
-			$new->setPrimaryKey($old->getPrimaryKey()->getColumns());
-		}
-
+	/**
+	 * Recreate the old table's indexes on the new table under their English names.
+	 *
+	 * @param \Doctrine\DBAL\Schema\Table $old The old table.
+	 * @param \Doctrine\DBAL\Schema\Table $new The new table.
+	 *
+	 * @return void
+	 */
+	private function copyIndexes(object $old, object $new): void {
 		foreach (self::INDEX_NAMES as $oldName => $newName) {
 			if ($old->hasIndex($oldName) === false) {
 				continue;
@@ -129,9 +155,7 @@ class Version1Date20261228120000 extends TargetedMigrationStep {
 
 			$new->addIndex($index->getColumns(), $newName);
 		}
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end copyIndexes()
 
 	/**
 	 * Copy the rows, keep the id sequence in step on PostgreSQL, then drop the old table.
