@@ -116,39 +116,12 @@ class CacheSettingsHandler {
 	private const UNTRACKED_SERVICE = ['entries' => 0, 'hits' => 0, 'requests' => 0, 'memoryUsage' => 0];
 
 	/**
-	 * The safe defaults reported when the statistics are unavailable.
+	 * The safe defaults reported when the statistics are unavailable, read once per process from
+	 * cache-unavailable-stats.json beside this class. Every service in it is an untracked one.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<string, mixed>|null
 	 */
-	private const UNAVAILABLE_STATS = [
-		'overview' => [
-			'totalCacheSize' => 0,
-			'totalCacheEntries' => 0,
-			'overallHitRate' => 0.0,
-			'averageResponseTime' => 0.0,
-			'cacheEfficiency' => 0.0,
-		],
-		'services' => [
-			'object' => self::UNTRACKED_SERVICE,
-			'schema' => self::UNTRACKED_SERVICE,
-			'facet' => self::UNTRACKED_SERVICE,
-		],
-		'names' => [
-			'cache_size' => 0,
-			'hit_rate' => 0.0,
-			'hits' => 0,
-			'misses' => 0,
-			'warmups' => 0,
-			'enabled' => false,
-		],
-		'distributed' => ['type' => 'none', 'backend' => 'Unknown', 'available' => false],
-		'performance' => [
-			'averageHitTime' => 0,
-			'averageMissTime' => 0,
-			'performanceGain' => 0,
-			'optimalHitRate' => 85.0,
-		],
-	];
+	private static ?array $unavailableStats = null;
 
 	/**
 	 * In-process cache for object cache stats with a short TTL to avoid
@@ -210,7 +183,7 @@ class CacheSettingsHandler {
 				sources: ['distributed' => $this->getDistributedCacheStats(), 'performance' => $this->getCachePerformanceMetrics()]
 			);
 		} catch (Exception $e) {
-			return self::UNAVAILABLE_STATS + [
+			return self::unavailableStats() + [
 				'lastUpdated' => (new DateTime())->format('c'),
 				'error' => 'Cache statistics unavailable: ' . $e->getMessage(),
 			];
@@ -797,4 +770,18 @@ class CacheSettingsHandler {
 			'error' => $error->getMessage(),
 		];
 	}//end clearFailed()
+
+	/**
+	 * The safe defaults reported when the statistics are unavailable.
+	 *
+	 * @return array<string, mixed> The overview, services, names, distributed and performance blocks.
+	 */
+	private static function unavailableStats(): array {
+		if (self::$unavailableStats === null) {
+			$json = (string) file_get_contents(__DIR__.'/cache-unavailable-stats.json');
+			self::$unavailableStats = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$unavailableStats;
+	}//end unavailableStats()
 }//end class
