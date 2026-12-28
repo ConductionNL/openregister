@@ -206,6 +206,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T02:11:02Z cb-5 end ConductionNL/hermiq#2604 PR #2884 links nine scenarios, adds four tests
 - 2026-12-28T02:11:02Z cb-5 run-end 8m reason:other: context and tools healthy but sandbox clock shows little time used; stopped after one coverage slice stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
 2026-12-28T02:20:19Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:39:55Z cb-7 end ConductionNL/pipelinq#5664 7 pages converged on feature/5664/widget-dialect-convergence (35b9e152), 12 vitest files to follow; opened nextcloud-vue#3734 for sideColumn ids
 - 2026-12-28T02:39:55Z cb-7 run-end 43m reason:other: 45-minute run used, story continues next run stories:ConductionNL/pipelinq#5664,ConductionNL/openregister#16977
 2026-12-28T02:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -213,3 +214,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:45:06Z cb-2 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:49:52Z cb-2 run-end 6m reason:other: auto mode refused posting the dossiq#10727 review; dossiq#10716 approved stories:none
+2026-12-28T02:57:52Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:05:35Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:08:30Z cb-5 end ConductionNL/humaniq#1910 PR #1920 opened (Playwright spec for Modules section, not run locally)
+- 2026-12-28T03:08:30Z cb-5 run-end 2m reason:other: my PRs and the review queue were empty; the stories left (launchpad#4758 waits on the merge round, dossiq#10711 and stackiq#3158 already have PRs from other workers, openregister#19729 is claimed) were taken; stopped before 45m without an unclaimed story stories:ConductionNL/humaniq#1910
+2026-12-28T03:07:20Z cb-8 end ConductionNL/pipelinq#5945 slice UnifyClientContactIdentity coupling 20 to under 13, PR #6330 into feature/refactoring; launchpad#4755 promotion approved, waits for the merge round; pipelinq#6327 already opened for portaliq#5310
+- 2026-12-28T03:07:20Z cb-8 run-end 41m reason:other: review queue empty after five reviews and one slice, too little time left to start another refactor slice stories:ConductionNL/pipelinq#5945,ConductionNL/launchpad#4758,ConductionNL/portaliq#5310 reviews:portaliq#5702,shillinq#4838(FIXED),pipelinq#6340,openregister#19731,openregister#19732
+2026-12-28T03:13:02Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:17:27Z cb-1 end ConductionNL/pipelinq#5945 three phpmd slices (TimeBillingHandoffService, MigrateAvgVerzoekenToOrDsar, NotificationService) as PRs #6338, #6339, #6341; ConductionNL/dossiq#10353 two coverage slices (#10742, #10746); 8 reviews (7 approved, 1 fixed and handed back)
+- 2026-12-28T03:17:27Z cb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5945,ConductionNL/dossiq#10353
+2026-12-28T03:19:05Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
