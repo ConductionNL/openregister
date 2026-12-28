@@ -201,11 +201,14 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 
 		$average = $average;
 
+		$count   = '_ref_list.regels|length';
+		$average = '{{ ('.$count.') > 0 ? ('.$sum.') / ('.$count.') : 0 }}';
+
 		return [
 			'regels'  => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
 			'aantal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|length }}', 'evaluateOn' => 'save']],
 			'totaal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ '.$sum.' }}', 'evaluateOn' => 'save']],
-			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => '{{ (_ref_list.regels|length) > 0 ? ('.$sum.') / (_ref_list.regels|length) : 0 }}', 'evaluateOn' => 'save']],
+			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => $average, 'evaluateOn' => 'save']],
 		];
 	}//end projectTotals()
 
