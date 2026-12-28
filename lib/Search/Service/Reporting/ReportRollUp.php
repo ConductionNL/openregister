@@ -46,7 +46,7 @@ final class ReportRollUp {
 	private const ROOTS = "\0roots";
 
 	/**
-	 * Child keys by parent key, in node order; roots under ROOTS.
+	 * Child keys by parent key, in natural key order; roots under ROOTS.
 	 *
 	 * @var array<string, list<string>>
 	 */
@@ -145,7 +145,12 @@ final class ReportRollUp {
 				continue;
 			}
 
-			$this->labels[$key] = (string)($node['label'] ?? $key);
+			$label              = (string)($node['label'] ?? '');
+			$this->labels[$key] = $label;
+			if ($label === '') {
+				$this->labels[$key] = $key;
+			}
+
 			$parents[$key]      = (string)($node['parent'] ?? '');
 		}
 
@@ -188,6 +193,11 @@ final class ReportRollUp {
 			}
 
 			$this->children[$parent][] = $key;
+		}
+
+		foreach ($this->children as &$siblings) {
+			// Natural order: 2 before 10, so a chart of accounts reads the way its users expect.
+			usort($siblings, static fn (string $a, string $b): int => strnatcmp($a, $b));
 		}
 	}//end link()
 

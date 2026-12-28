@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCP\IL10N;
 
 /**
  * The tree side of a `rollUp` section: reads its nodes with the caller's
@@ -36,9 +37,11 @@ class ReportRollUpSection {
 	 * Wire the reader.
 	 *
 	 * @param ReportRowReader $reader Reads the tree's nodes with the caller's rights.
+	 * @param IL10N           $l10n   Translates the caption of the group without a value.
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -61,6 +64,12 @@ class ReportRollUpSection {
 
 		if (self::namesKey(rollUp: $rollUp) === false) {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
+		}
+
+		foreach (['parent', 'label'] as $option) {
+			if (isset($rollUp[$option]) === true && is_string($rollUp[$option]) === false) {
+				throw new InvalidArgumentException(sprintf('A `rollUp` option `%s` MUST be a property name (a string)', $option));
+			}
 		}
 
 		if (isset($section['columnBy']) === true || isset($section['minGroupSize']) === true) {
@@ -107,7 +116,15 @@ class ReportRollUpSection {
 			$options['signs'] = [];
 		}
 
-		return ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
+		$rows = ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
+		foreach ($rows as $at => $row) {
+			if ($row['key'] === '') {
+				// Amounts booked on objects without a value for the group-by property.
+				$rows[$at]['label'] = $this->l10n->t('(no value)');
+			}
+		}
+
+		return $rows;
 	}//end rows()
 
 	/**

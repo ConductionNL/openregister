@@ -36,7 +36,7 @@ The section first sums `amount` per `account`, as any grouped section does. `rol
 
 ## What a roll-up section returns
 
-The groups come in tree order, depth first. Each row has `key`, `label`, `level` (1 for a root) and `value`: its own signed amount plus the values of its children. The last row is the total, at level 0, the sum of every signed amount.
+The groups come in tree order, depth first. Siblings are listed in natural key order, so account 2 comes before account 10. Each row has `key`, `label`, `level` (1 for a root) and `value`: its own signed amount plus the values of its children. The last row is the total, at level 0, the sum of every signed amount.
 
 ```json
 "groups": [
@@ -58,3 +58,7 @@ The amounts and the nodes are each read with the caller's rights. A node or an a
 ## Refused templates
 
 A template is refused before anything is read when `rollUp` is not an object, names no `key`, or sits on a section that also has `columnBy` or `minGroupSize` (a subtotal would add a hidden small group back up).
+
+## Captions
+
+Every row has a caption. A node without a `label` value is captioned with its key. Amounts booked on objects without a value for the section's `groupBy` form a root captioned "(no value)", translated. A `parent` or `label` that is not a property name (a string) is refused before anything is read, and the error names the option.
