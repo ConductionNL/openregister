@@ -51,7 +51,7 @@ class ServiceRegistrarTest extends TestCase {
 	];
 
 	/**
-	 * register() registers the request-scoped services, the seams and the hand-built object services, in this order.
+	 * register() registers the request-scoped services, the seams, the hand-built object services and the schema run services, in this order.
 	 *
 	 * @return void
 	 */
@@ -73,6 +73,11 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
 				'OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices',
 				'OCA\OpenRegister\Service\Object\RenderFileSources',
+				'OCA\OpenRegister\Service\Schema\SchemaDiffService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
+				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
+				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationService',
 			],
 			$context->services
 		);

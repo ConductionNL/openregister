@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Schema\SchemaServiceFactories;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -80,6 +81,7 @@ final class ServiceRegistrar {
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
+		SchemaServiceFactories::register(context: $context);
 	}//end register()
 
 	/**
