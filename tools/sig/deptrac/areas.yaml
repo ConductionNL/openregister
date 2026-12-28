@@ -4412,8 +4412,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkMintGuard[.]php$'
         - type: directory
-          value: 'lib/Service/Sharing/AccessLinkMintGuardInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Sharing/AccessLinkNames[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkReaderInterface[.]php$'

@@ -6812,6 +6812,7 @@ Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
 Listener/Support/HeldChange.php,,Listener,,,,,Processes
 Service/TimeCapture.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/ObjectFilesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/AccessLinkMintGuardInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccessLinkSubjectInterface.php,,Kernel,,,,,Core
 Service/Object/PermissionCheckOptions.php,,Service,,,,,Kernel
 Service/Schema/IncomingDefinition.php,,Service,,,,,Kernel
