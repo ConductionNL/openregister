@@ -1511,3 +1511,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T23:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T23:37:32Z bb-3 end reviews approved: stackiq#3509, planninq#1923, pipelinq#6432, humaniq#2002, humaniq#2001, humaniq#2003, keepiq#2866
 - 2026-12-28T23:37:32Z bb-3 run-end 40m reason:other: review queue emptied by sibling workers (claims lost on the rest); no free story fit the time left stories:ConductionNL/stackiq#3509,ConductionNL/planninq#1923,ConductionNL/pipelinq#6432,ConductionNL/humaniq#2002,ConductionNL/humaniq#2001,ConductionNL/humaniq#2003,ConductionNL/keepiq#2866
+- 2026-12-28T23:44:57Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
