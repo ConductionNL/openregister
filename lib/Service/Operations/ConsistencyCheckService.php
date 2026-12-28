@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use DateTime;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -360,7 +359,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return string|null The reason, or null when the object index is complete.
 	 */
 	private function objectIndexSkip(): ?string {
-		if ($this->appConfig === null || $this->appConfig->getValueString('openregister', ObjectIndexMapper::COMPLETE_KEY, '0') === '1') {
+		if ($this->appConfig === null || $this->appConfig->getValueString('openregister', 'object_index_complete', '0') === '1') {
 			return null;
 		}
 
@@ -383,7 +382,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 		$legacy = $qb->getConnection()->getQueryBuilder();
 		$legacy->select('uuid')->from('openregister_objects');
 		$indexed = $qb->getConnection()->getQueryBuilder();
-		$indexed->select('uuid')->from(ObjectIndexMapper::TABLE);
+		$indexed->select('uuid')->from('openregister_object_index');
 
 		return $qb->where($qb->expr()->isNotNull($column))
 			->andWhere($qb->expr()->notIn($column, $qb->createFunction($legacy->getSQL())))
