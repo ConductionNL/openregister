@@ -189,7 +189,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
 	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array {
@@ -516,9 +516,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	private function afterInstall(array $run, array $install): array {
 		['plan' => $plan, 'password' => $password] = $install;

@@ -94,4 +94,28 @@ final class ReportSectionRows {
 	public function pivot(array $request): array {
 		return (new ReportPivotSection(source: $request['source'], run: $request['run']))->data(section: $request['section'], filter: $request['filter']);
 	}//end pivot()
+
+	/**
+	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
+	 *
+	 * @param array<string, mixed> $section  The section, for its unit and thresholds.
+	 * @param int|float|null       $value    The rounded value.
+	 * @param int                  $decimals The decimals it was rounded to.
+	 *
+	 * @return array<string, mixed> The block.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel is a stateless validator over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function metricBlock(array $section, int|float|null $value, int $decimals): array {
+		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+		return [
+			'value' => $value,
+			'decimals' => $decimals,
+			'unit' => (string)($section['unit'] ?? ''),
+			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
+			'thresholds' => $thresholds,
+		];
+	}//end metricBlock()
 }//end class

@@ -67,6 +67,13 @@ class FlowLocator implements FlowLocatorInterface {
 	private readonly FlowSubjectLookup $subjects;
 
 	/**
+	 * Reads a scheduled flow into the scheduler's candidate shape.
+	 *
+	 * @var FlowScheduleCandidate
+	 */
+	private readonly FlowScheduleCandidate $schedules;
+
+	/**
 	 * Constructor.
 	 *
 	 * The object service comes from the container on first use, not here:
@@ -85,7 +92,8 @@ class FlowLocator implements FlowLocatorInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->subjects = new FlowSubjectLookup(container: $this->container);
+		$this->subjects  = new FlowSubjectLookup(container: $this->container);
+		$this->schedules = new FlowScheduleCandidate();
 	}//end __construct()
 
 	/**
@@ -497,6 +505,50 @@ class FlowLocator implements FlowLocatorInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	public function scheduledFlows(): array {
-		return (new FlowScheduleCandidates(stores: $this->stores, logger: $this->logger))->list();
+		$candidates = [];
+		foreach ($this->findScheduled() as $flow) {
+			if ($flow->canDispatch() === false) {
+				$this->warnNotDispatched(flow: $flow);
+				continue;
+			}
+
+			$candidates[] = $this->schedules->of(flow: $flow);
+		}
+
+		return $candidates;
 	}//end scheduledFlows()
+
+	/**
+	 * The flows stored with a schedule trigger, or none when they cannot be listed.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function findScheduled(): array {
+		try {
+			return $this->stores->mapper->findScheduled();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowLocator] Could not list scheduled flows: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return [];
+		}
+	}//end findScheduled()
+
+	/**
+	 * Say why a scheduled flow is not dispatched.
+	 *
+	 * @param Flow $flow The flow that cannot dispatch.
+	 *
+	 * @return void
+	 */
+	private function warnNotDispatched(Flow $flow): void {
+		$this->logger->warning(
+			message: '[FlowLocator] Scheduled flow "' . $flow->getUuid()
+				. '" was not dispatched: it is disabled, or its definition has no owner and is therefore '
+				. 'an orphan that cannot be listed, found or edited either. This is not the identity '
+				. 'check — whose rights a run uses comes from the schedule trigger node\'s runAs.',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flow->getUuid()]
+		);
+	}//end warnNotDispatched()
 }//end class
