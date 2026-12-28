@@ -1426,6 +1426,7 @@ Files/Service/File/SanitizationResult.php,10,Files,Files,Files/Service/File/Sani
 Files/Service/File/Sanitizer/DocxSanitizer.php,468,Files,Files,Files/Service/File/Sanitizer/DocxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OdtSanitizer.php,197,Files,Files,Files/Service/File/Sanitizer/OdtSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/OoxmlCommonParts.php,70,Files,Files,Files/Service/File/Sanitizer/OoxmlCommonParts.php,0,,Files
+Files/Service/File/Sanitizer/PartRelationTypes.php,,Files,,,,,Files
 Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File/Sanitizer/OoxmlPackage.php,0,,Files
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
@@ -2629,6 +2630,8 @@ Service/Edepot/MdtoContainment.php,54,Service,Compliance,Compliance/Service/Edep
 Service/Edepot/MdtoDocumentWriter.php,87,Service,Compliance,Compliance/Service/Edepot/MdtoDocumentWriter.php,0,,Compliance
 Service/Edepot/MdtoEventMapper.php,134,Service,Compliance,Compliance/Service/Edepot/MdtoEventMapper.php,0,,Compliance
 Service/Edepot/MdtoPreconditions.php,103,Service,Compliance,Compliance/Service/Edepot/MdtoPreconditions.php,0,,Compliance
+Service/Edepot/MdtoSchemaCheck.php,107,Service,Compliance,Compliance/Service/Edepot/MdtoSchemaCheck.php,0,,Compliance
+Service/Edepot/MdtoSequencePlacement.php,84,Service,Compliance,Compliance/Service/Edepot/MdtoSequencePlacement.php,0,,Compliance
 Service/Edepot/MdtoSourceReader.php,148,Service,Compliance,Compliance/Service/Edepot/MdtoSourceReader.php,0,,Compliance
 Service/Edepot/MdtoValueReader.php,45,Service,Compliance,Compliance/Service/Edepot/MdtoValueReader.php,0,,Compliance
 Service/Edepot/MdtoXmlGenerator.php,218,Service,Compliance,Compliance/Service/Edepot/MdtoXmlGenerator.php,0,,Compliance
@@ -4243,6 +4246,7 @@ Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
+Middleware/MatchedErrorTemplate.php,,Middleware,,,,,Platform
 Notification/,,Notification,,,,,Notifications
 Notifications/,,Notifications,,,,,Notifications
 Push/,,Push,,,,,Notifications
@@ -5336,6 +5340,7 @@ Calendar/ObjectDateCalendar.php,54,Calendar,Platform,Platform/Calendar/ObjectDat
 Calendar/ObjectDateCalendarScope.php,14,Calendar,Platform,Platform/Calendar/ObjectDateCalendarScope.php,0,,Integrations
 Calendar/VeventSearchShape.php,202,Calendar,Platform,Platform/Calendar/VeventSearchShape.php,0,,Integrations
 Calendar/VeventComponents.php,95,Calendar,Platform,Platform/Calendar/VeventComponents.php,0,,Integrations
+Calendar/CalDavWrapperSearch.php,,Calendar,,,,,Integrations
 Controller/ScheduledMessagesController.php,113,Controller,Integrations,Integrations/Controller/ScheduledMessagesController.php,0,,Notifications
 Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Kernel
 Notifications/Controller/NotificationRecipientAnswerController.php,52,Notifications,Notifications,Notifications/Controller/NotificationRecipientAnswerController.php,0,,Notifications
@@ -5605,6 +5610,7 @@ Listener/PersonalTokenGrantRevokedListener.php,,Listener,Access,Access/Listener/
 Service/Rbac/TokenGrantRenewals.php,,Service,Access,Access/Service/Rbac/TokenGrantRenewals.php,0,,Integrations
 Service/Rbac/TokenGrantPreview.php,,Service,Access,Access/Service/Rbac/TokenGrantPreview.php,0,,Core
 Search/FileHitSearch.php,,Search,,,,,Search
+Search/FileHitQuery.php,,Search,,,,,Search
 Kernel/Contracts/FileOwnerLookupInterface.php,,Kernel,,,,,Kernel
 Service/Import/RecordImport/FailedRowExport.php,,Service,,,,,Core
 Service/Import/RecordImport/ImportProgress.php,,Service,,,,,Core
@@ -6990,6 +6996,7 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Service/Registry/RegistryInboundUpdateApplier.php,,Service,,,,,Core
 Service/DescriptorFileImport.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/ExampleOrganisationsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/LinkedObjectRowsInterface.php,,Kernel,,,,,Core
@@ -7052,6 +7059,7 @@ Service/Object/SaveObject/ObjectSlugSeedInterface.php,,Service,,,,,Kernel
 Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
+Service/Credential/CredentialRecords.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Formats/DutchStringFormats.php,,Formats,,,,,Core
 Formats/ExtendedFieldTypeValidatorInterface.php,,Formats,,,,,Core
@@ -7095,3 +7103,4 @@ Db/ApplicationMapperServices.php,,Db,,,,,Configuration
 Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
+Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core

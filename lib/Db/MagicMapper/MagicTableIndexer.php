@@ -239,7 +239,7 @@ final class MagicTableIndexer {
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
 			$run->quotedColumn = $this->plain->quotedColumn(run: $run);
 			$this->createPropertyIndexes(run: $run, propertyConfig: $propertyConfig);
-			if ($this->declarations->wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, property: [(string)$propertyName, $propertyConfig]) === true) {
 				$this->plain->createEqualityIndex(run: $run, isText: $this->declarations->isTextProperty(propertyConfig: $propertyConfig));
 			}
 		}
