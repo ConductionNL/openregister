@@ -123,7 +123,7 @@ class IntegrationWiringTest extends TestCase {
 			$this->assertArrayHasKey($service, $this->factories);
 		}
 
-		foreach (array_keys(BuiltinIntegrationServices::FACTORIES) as $provider) {
+		foreach (array_keys(BuiltinIntegrationServices::factories()) as $provider) {
 			$this->assertArrayHasKey($provider, $this->factories);
 		}
 	}//end testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered()

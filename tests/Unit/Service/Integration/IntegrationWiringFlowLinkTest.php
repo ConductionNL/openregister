@@ -68,7 +68,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 
 		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
 		$this->assertArrayNotHasKey(FlowLinkService::class, $flow->factories);
-		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
+		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::factories());
 	}//end testTheFlowLinkServiceIsWiredHereOnly()
 
 	/**
