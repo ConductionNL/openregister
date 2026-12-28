@@ -52,3 +52,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T15:13:32Z bb-2 end ConductionNL/integriq#5722 PR integriq#5723 opened (suppressEvents on reconcile and backfill flows)
 - 2026-12-28T15:13:32Z bb-2 end ConductionNL/dossiq#10872 PR dossiq#10873 opened (listeners skip quiet events); claim lock lost to a race, story assigned to rubenvdlinde meanwhile
 - 2026-12-28T15:13:32Z bb-2 run-end 50m reason:story-done-next-taken stories:ConductionNL/integriq#5722,ConductionNL/dossiq#10872
+- 2026-12-28T18:52:09Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
