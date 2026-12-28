@@ -3472,6 +3472,7 @@ components:
       - ".*/lib/Controller/Support/QualityAuditActing[.]php"
       - ".*/lib/Controller/Support/QualityAuditActions[.]php"
       - ".*/lib/Controller/Support/QualityAuditControllerServices[.]php"
+      - ".*/lib/Controller/Support/QualityAuditLookup[.]php"
       - ".*/lib/Controller/Support/QualityAuditReads[.]php"
       - ".*/lib/Controller/Support/RetentionControllerServices[.]php"
       - ".*/lib/Controller/Support/RetentionDomain[.]php"

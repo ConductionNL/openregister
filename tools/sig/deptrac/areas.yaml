@@ -6650,6 +6650,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/QualityAuditControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/QualityAuditLookup[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/QualityAuditReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RetentionControllerServices[.]php$'
