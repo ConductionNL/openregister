@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\WebhookEventDeclaration;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\WebhookService;
@@ -148,6 +149,77 @@ class AppWebhookEventsTest extends TestCase {
 			],
 			AppWebhookEvents::catalogue()
 		);
+	}
+
+	/**
+	 * The typed form records the catalogue entry it is given and subscribes the webhook listener once.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	public function testDeclareEventRecordsItsDeclaration(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())
+			->method('addServiceListener')
+			->with(ThingArchivedEvent::class, AppEventWebhookListenerInterface::class);
+
+		$declaration = new WebhookEventDeclaration(
+			event: ThingArchivedEvent::class,
+			name: 'Thing archived',
+			description: 'A thing was archived',
+			category: 'Things',
+		);
+
+		$this->assertTrue(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertTrue(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertSame(
+			[
+				[
+					'class' => ThingArchivedEvent::class,
+					'name' => 'Thing archived',
+					'description' => 'A thing was archived',
+					'category' => 'Things',
+					'type' => 'after',
+					'properties' => ['payload'],
+				],
+			],
+			AppWebhookEvents::catalogue()
+		);
+	}
+
+	/**
+	 * The typed form refuses what declare() refuses: here a payload method that needs an argument.
+	 */
+	public function testDeclareEventRefusesAnUnusablePayloadMethod(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('addServiceListener');
+
+		$declaration = new WebhookEventDeclaration(event: ThingSignedEvent::class, name: 'x', description: 'x', category: 'x', payload: 'payloadFor');
+
+		$this->assertFalse(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertSame([], AppWebhookEvents::catalogue());
+	}
+
+	/**
+	 * The deprecated declare() gives the same catalogue as the typed form.
+	 */
+	public function testTheDeprecatedDeclareMatchesTheTypedForm(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->declareSigned($dispatcher);
+		$wrapped = AppWebhookEvents::catalogue();
+
+		$_SERVER['REQUEST_TIME_FLOAT'] = 'app-webhook-events-' . (++self::$request);
+		AppWebhookEvents::declareEvent(
+			dispatcher: $dispatcher,
+			declaration: new WebhookEventDeclaration(
+				event: ThingSignedEvent::class,
+				name: 'Thing signed',
+				description: 'A thing was signed',
+				category: 'Things',
+			)
+		);
+
+		$this->assertNotSame([], $wrapped);
+		$this->assertSame($wrapped, AppWebhookEvents::catalogue());
 	}
 
 	/**
