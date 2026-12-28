@@ -1035,3 +1035,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T14:36:41Z rn-1 run-end 12m reason:other: priority PRs, own PRs and review queue need no action from rn-1 (all waiting on other accounts); remaining stories are waits or Playwright slices needing a live stack; stopped early, rule 2 not met stories:none
 2026-12-28T14:45:07Z rn-2 start
 pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-28T14:55:28Z rn-2 end ConductionNL/dossiq#10353 slices: 17 unmarked scenarios named in dossiq#10865, #10866, #10868, #10869
+- 2026-12-28T14:55:28Z rn-2 run-end 30m reason:context-full stories:ConductionNL/dossiq#10353
