@@ -618,6 +618,7 @@ stored.
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
+- @e2e exclude a governance report with no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAPropertyWithNoValuesIsReportedUnused (a scoped property whose census holds no value reads `unused`, and unscoped properties are left out) and Service\Schemas\ScopedPropertyAccessGoldenTest::testTheUnusedReportStatesEachProperty (each scoped property's row with its state, the administered period and the census moment)
 
 #### Scenario: promotion keeps what people typed
 

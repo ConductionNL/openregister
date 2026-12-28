@@ -201,6 +201,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * this branch exists.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-step-without-an-agent-performer-asks-nobody
 	 */
 	public function testAPersonsStepAsksNoAgent(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => 'alice']);
@@ -218,6 +220,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * blank instruction is the one input guaranteed to produce a useless turn.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-user-task-step-with-an-agent-performer-dispatches-a-typed-cross-app-event
 	 */
 	public function testAnAgentWithNoPromptIsAskedTheTitle(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => ['type' => 'agent', 'id' => 'scribe']]);
@@ -233,6 +237,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * is the escape hatch that makes an agent performer safe to use at all.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-the-task-exists-before-the-agent-is-asked
 	 */
 	public function testTheEventCarriesTheTaskTheAgentMustComplete(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => ['type' => 'agent', 'id' => 'scribe']]);
@@ -248,6 +254,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * a container-less path.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-missing-dispatcher-never-blocks-the-step
 	 */
 	public function testWithoutADispatcherTheStepStillRaisesItsTask(): void {
 		$this->expectNotToPerformAssertions();

@@ -76,6 +76,7 @@ modify any file under `lib/Service/Integration/`, `lib/Reference/`, `lib/AppInfo
 decision record is permitted, but no production wiring SHALL be added.
 
 #### Scenario: No production code is touched by the change
+@e2e exclude a property of the spike's own diff, checked once when it was reviewed; there is no runtime behaviour or screen to test
 - **GIVEN** the change's git diff against its base
 - **WHEN** a reviewer inspects the changed files
 - **THEN** the only changed files SHALL be under `openspec/` and `docs/`

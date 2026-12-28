@@ -210,12 +210,14 @@ class TranslationMapperGoldenTest extends TestCase {
 	}//end run()
 
 	/**
-	 * Each recorded mapper case still issues the same SQL and returns the same result.
+	 * Each mapper and back-fill case issues the recorded SQL and answers the recorded result.
 	 *
-	 * @param array<string, mixed> $case The recorded case.
+	 * @param array<string, mixed> $case The case.
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-existing-translation-rows-are-back-filled
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-mixed-source-object-exposes-the-dominant-language
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-new-translation-starts-as-draft
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
 	 */

@@ -93,6 +93,8 @@ class TmloServiceTest extends TestCase {
 	 * Test isTmloEnabled returns true when register has tmloEnabled=true.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testIsTmloEnabledTrue(): void {
 		$register = new Register();
@@ -117,6 +119,8 @@ class TmloServiceTest extends TestCase {
 	 * Test isTmloEnabled returns false when tmloEnabled is explicitly false.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testIsTmloEnabledExplicitlyFalse(): void {
 		$register = new Register();
@@ -129,6 +133,9 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults sets archiefstatus to actief by default.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-schema-level-tmlo-defaults
 	 */
 	public function testPopulateDefaultsSetsArchiefstatusActief(): void {
 		$register = new Register();
@@ -153,6 +160,8 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults merges schema defaults.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-schema-level-tmlo-defaults
 	 */
 	public function testPopulateDefaultsMergesSchemaDefaults(): void {
 		$register = new Register();
@@ -209,6 +218,8 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults does nothing when TMLO is disabled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testPopulateDefaultsSkipsWhenDisabled(): void {
 		$register = new Register();
@@ -269,6 +280,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateFieldValues rejects invalid archiefnominatie.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-invalid-archiefnominatie-value-rejected
 	 */
 	public function testValidateFieldValuesRejectsInvalidArchiefnominatie(): void {
 		$errors = $this->service->validateFieldValues([
@@ -297,6 +310,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateFieldValues accepts valid ISO-8601 duration.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-valid-iso-8601-duration-accepted
 	 */
 	public function testValidateFieldValuesAcceptsValidDuration(): void {
 		$errors = $this->service->validateFieldValues([
@@ -310,6 +325,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateStatusTransition allows actief to semi_statisch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-valid-transition-from-actief-to-semi_statisch
 	 */
 	public function testValidateTransitionActiefToSemiStatisch(): void {
 		$errors = $this->service->validateStatusTransition(
@@ -324,6 +341,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateStatusTransition rejects actief to overgebracht.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-invalid-direct-transition-from-actief-to-overgebracht
 	 */
 	public function testValidateTransitionActiefToOvergebrachtRejected(): void {
 		$errors = $this->service->validateStatusTransition(
@@ -339,6 +358,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateStatusTransition to overgebracht requires classificatie.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-transition-to-overgebracht-with-missing-fields
 	 */
 	public function testValidateTransitionToOvergebrachtRequiresFields(): void {
 		$errors = $this->service->validateStatusTransition(
@@ -359,6 +380,8 @@ class TmloServiceTest extends TestCase {
 	 * Test validateStatusTransition to vernietigd requires vernietigen nominatie.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-validation/spec.md#scenario-transition-to-vernietigd-with-wrong-archiefnominatie
 	 */
 	public function testValidateTransitionToVernietigdRequiresVernietiginNominatie(): void {
 		$errors = $this->service->validateStatusTransition(

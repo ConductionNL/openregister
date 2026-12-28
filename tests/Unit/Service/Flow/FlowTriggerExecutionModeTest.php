@@ -123,6 +123,8 @@ class FlowTriggerExecutionModeTest extends TestCase {
 	 * A sync flow is executed within the triggering call.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md#scenario-a-sync-flow-completes-before-the-trigger-returns
 	 */
 	public function testASyncFlowIsExecutedInline(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
@@ -213,6 +215,8 @@ class FlowTriggerExecutionModeTest extends TestCase {
 	 * fan-out for every later flow on the event, which is the D6 poisoning.)
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md#scenario-a-failing-sync-flow-does-not-unwind-the-caller
 	 */
 	public function testAThrowingSyncFlowDoesNotEscapeTheTrigger(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);

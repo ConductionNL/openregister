@@ -41,6 +41,7 @@ empty result).
 #### Scenario: Below-threshold pairs are excluded
 - **WHEN** two objects differ on every match field so their weighted score is below the threshold
 - **THEN** the result MUST NOT contain that pair
+- @e2e exclude a scoring rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DuplicateDetectionServiceGoldenTest::testGolden (the candidate-check cases record which pairs reach the cut-off; seen red with the cut-off ignored)
 
 #### Scenario: Fewer than two candidates returns empty
 - **WHEN** the register/schema contains zero or one object
@@ -55,6 +56,7 @@ empty result).
 #### Scenario: Blocking keys restrict comparison
 - **WHEN** the annotation declares a blocking key and two otherwise-matching objects have different blocking-key values
 - **THEN** those two objects MUST NOT be compared and MUST NOT appear as a pair
+- @e2e exclude a scoring rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DuplicateDetectionServiceGoldenTest::testGolden (the sweep cases with blocking keys record the pairs; seen red with every object put in one bucket)
 
 #### Scenario: No usable rules returns empty
 - **WHEN** neither the caller nor the schema annotation provides any well-formed match rule

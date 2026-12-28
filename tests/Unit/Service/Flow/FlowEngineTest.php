@@ -465,6 +465,13 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame('run-pin', $dispatcher->seenItems['second'][0]['json']['source']);
 	}//end testARunPinOverridesAFlowPin()
 
+	/**
+	 * A pinned step that would throw is not dispatched, so the run completes on its pinned output.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#scenario-pinning-past-a-failing-step
+	 *
+	 * @return void
+	 */
 	public function testAPinnedStepThatWouldHaveFailedStillSucceeds(): void {
 		// The whole point of a pin: skip the step that blows up (or hits a real
 		// API) and carry on with its stored output.

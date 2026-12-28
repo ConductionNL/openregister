@@ -40,3 +40,4 @@ dropped, so the stored id list never holds a hole.
   object entities
 - **WHEN** it is imported
 - **THEN** the import succeeds and the configuration lists the imported ids.
+- @e2e exclude an import-result mapping with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ConfigurationsControllerIdsOfTest::testAMixedListMapsWithoutThrowing (a list of an entity and a bare id maps to both ids; seen red with bare ids dropped)

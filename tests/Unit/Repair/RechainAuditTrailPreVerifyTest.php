@@ -60,6 +60,8 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 	 * An intact v1 chain verifies, and every row is counted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-an-intact-chain-is-re-sealed-and-recorded-as-intact
 	 */
 	public function testAnIntactChainIsRecordedValid(): void {
 		$verdict = $this->verdictOver(rows: self::chain(count: 4));
@@ -73,6 +75,8 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 	 * A row changed after it was sealed is named in the stored verdict.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-a-broken-chain-is-recorded-before-it-is-re-sealed-over
 	 */
 	public function testATamperedRowIsNamedInTheVerdict(): void {
 		$rows = self::chain(count: 5);

@@ -278,6 +278,13 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame([], $this->provisioned);
 	}
 
+	/**
+	 * The clerk who submitted a held change may not decide it; a colleague may.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#scenario-a-clerk-tries-to-approve-their-own-bank-account-change
+	 *
+	 * @return void
+	 */
 	public function testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties(): void {
 		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'financieel-beheer']]]);
 		$this->listener()->handle(new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02']), oldObject: $this->supplier(['iban' => 'NL01'])));

@@ -147,6 +147,9 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
+	/**
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
 	public function testAnOptedOutSchemaEnqueuesNothing(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: false));
