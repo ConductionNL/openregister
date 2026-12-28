@@ -261,3 +261,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T20:35:34Z cc-3 end ConductionNL/stackiq#3261 built the deelnames notice in PR #3362 (gate 122 fixed); 10 coverage slices into feature/test-coverage (stackiq#3027, versioniq#1207); 12 reviews posted (11 APPROVE, 1 FIXED on openregister#19199)
 - 2026-12-27T20:35:34Z cc-3 run-end 46m reason:other: ladder worked to the end, review queue empty, coverage slices taken stories:ConductionNL/stackiq#3261,ConductionNL/stackiq#3027,ConductionNL/versioniq#1207
 2026-12-27T23:53:13Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:10:57Z cc-3 progress ConductionNL/.github#1293 PR #1294 open; planninq coverage slice checked (nothing left), learniq has only DTO classes untested
