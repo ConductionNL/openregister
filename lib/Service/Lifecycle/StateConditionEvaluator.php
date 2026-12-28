@@ -153,7 +153,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 				return null;
 			}
 		} catch (ConditionRefusedException $refused) {
-			return $this->unresolvedRefusal(failure: $failure, annotation: $save->annotation, refused: $refused);
+			return self::unresolvedRefusal(failure: ($failure + ['field' => $this->resolver->fieldOf(annotation: $save->annotation)]), refused: $refused);
 		}
 
 		return $this->refusalFor(failure: $failure, annotation: $save->annotation);
@@ -165,18 +165,17 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 * Never a pass (REQ-RCT-001): the move is refused, and the message names
 	 * the condition and why, which is what the run log records for it.
 	 *
-	 * @param array<string, mixed>       $failure    The declaration that could not be evaluated.
-	 * @param array<string, mixed>       $annotation The lifecycle annotation.
-	 * @param ConditionRefusedException $refused    The reference that could not be resolved.
+	 * @param array<string, mixed>       $failure The declaration that could not be evaluated, with the lifecycle field it guards.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
 	 *
 	 * @return array<string, mixed> The structured refusal.
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
-	private function unresolvedRefusal(array $failure, array $annotation, ConditionRefusedException $refused): array {
+	private static function unresolvedRefusal(array $failure, ConditionRefusedException $refused): array {
 		return [
 			'code' => self::codeFor(key: (string)$failure['key']),
-			'field' => $this->resolver->fieldOf(annotation: $annotation),
+			'field' => $failure['field'],
 			'state' => $failure['state'],
 			'message' => self::unresolvedMessage(failure: $failure, refused: $refused),
 			'clause' => '$condition:'.$refused->getConditionName(),
