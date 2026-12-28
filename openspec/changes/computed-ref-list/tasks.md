@@ -2,4 +2,4 @@
 - [x] Allow `map` and `reduce` in the computed-field sandbox
 - [x] Link the SUM, AVG and empty-collection scenarios to tests
 - [ ] Mark a recomputed field's change in the audit entry with source `computed`
-- [ ] Rewrite the two nesting scenarios to the one level of `_ref` the engine resolves
+- [x] Rewrite the two nesting scenarios to the one level of `_ref` the engine resolves

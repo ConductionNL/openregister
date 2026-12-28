@@ -155,7 +155,7 @@ Computed expressions MUST be able to reference any property of the same object b
 - @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testTheDefaultFilterFillsAMissingSourceProperty (phpunit)
 
 ### Requirement: Cross-Object Reference Lookups
-Computed expressions MUST support referencing properties of related objects via the `_ref` namespace. When a schema property holds a UUID reference to another object, ComputedFieldHandler MUST resolve that reference and make the referenced object's data available under `_ref.propertyName` in the Twig context. Resolution MUST respect the MAX_REF_DEPTH constant (currently 3) to prevent unbounded lookups.
+Computed expressions MUST support referencing properties of related objects via the `_ref` namespace. When a schema property holds a UUID reference to another object, ComputedFieldHandler MUST resolve that reference and make the referenced object's data available under `_ref.propertyName` in the Twig context. Resolution is one level deep: a referenced object's own references are not followed, so a nested value is readable only when the referenced object stores it itself.
 
 #### Scenario: Lookup a property from a referenced object
 - **GIVEN** schema `orders` with property `klant` (UUID reference to schema `klanten`)
@@ -173,18 +173,19 @@ Computed expressions MUST support referencing properties of related objects via 
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testNullReferenceReturnsEmptyData
 
 #### Scenario: Nested cross-reference within depth limit
-- **GIVEN** an order references a klant, and the klant references an organisatie
+- **GIVEN** an order references a klant, and the klant stores `organisatie_naam` itself
 - **AND** a computed field uses `{{ _ref.klant.organisatie_naam }}`
-- **WHEN** the depth is within MAX_REF_DEPTH (3)
-- **THEN** the reference chain MUST resolve successfully
+- **WHEN** the order is saved
+- **THEN** the klant is looked up once and the stored `organisatie_naam` is the computed value
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testANestedValueIsReadFromTheReferencedObjectItself
 
 #### Scenario: Cross-reference exceeding MAX_REF_DEPTH
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
-- **GIVEN** a reference chain deeper than MAX_REF_DEPTH (3 levels)
-- **WHEN** ComputedFieldHandler attempts to resolve references
-- **THEN** resolution MUST stop at the depth limit
-- **AND** a warning MUST be logged: `[ComputedFieldHandler] Max reference resolution depth exceeded`
-- **AND** unreachable references MUST resolve to empty arrays
+- **GIVEN** an order references a klant, and the klant holds a reference to an organisatie
+- **AND** a computed field uses `{{ _ref.klant.organisatie.naam }}`
+- **WHEN** ComputedFieldHandler resolves the references
+- **THEN** only the klant is looked up (one level); the organisatie is not followed
+- **AND** the expression renders an empty value instead of throwing an error
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testAReferenceOfAReferencedObjectIsNotFollowed
 
 #### Scenario: Referenced object does not exist
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit

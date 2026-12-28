@@ -125,6 +125,54 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testNullReferenceReturnsEmptyData()
 
 	/**
+	 * A nested value is readable when the referenced object stores it itself.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-nested-cross-reference-within-depth-limit
+	 *
+	 * @return void
+	 */
+	public function testANestedValueIsReadFromTheReferencedObjectItself(): void {
+		$properties = [
+			'klant'           => ['type' => 'string', 'format' => 'uuid'],
+			'organisatie'     => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.klant.organisatie_naam }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['klant' => 'uuid-klant'],
+			stored: ['uuid-klant' => ['organisatie_naam' => 'Stichting Noord', 'organisatie' => 'uuid-org']],
+			looked: $looked
+		);
+
+		$this->assertSame(['uuid-klant'], $looked);
+		$this->assertSame('Stichting Noord', $stored['organisatie']);
+	}//end testANestedValueIsReadFromTheReferencedObjectItself()
+
+	/**
+	 * The reference held by a referenced object is not followed: one lookup, an empty value.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-cross-reference-exceeding-max_ref_depth
+	 *
+	 * @return void
+	 */
+	public function testAReferenceOfAReferencedObjectIsNotFollowed(): void {
+		$properties = [
+			'klant'        => ['type' => 'string', 'format' => 'uuid'],
+			'organisatie'  => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.klant.organisatie.naam }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['klant' => 'uuid-klant'],
+			stored: ['uuid-klant' => ['organisatie' => 'uuid-org'], 'uuid-org' => ['naam' => 'Stichting Noord']],
+			looked: $looked
+		);
+
+		$this->assertSame(['uuid-klant'], $looked);
+		$this->assertTrue(($stored['organisatie'] ?? '') === '' || $stored['organisatie'] === null);
+	}//end testAReferenceOfAReferencedObjectIsNotFollowed()
+
+	/**
 	 * The length filter over an array of five UUIDs gives five.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#scenario-count-of-related-objects

@@ -2,3 +2,6 @@
 
 ### Requirement: Collection aggregation over `_ref_list`
 Scenarios "SUM of a property across related objects", "AVG of a property across related objects" and "Empty collection returns zero for aggregation" are served by the engine: `_ref_list.<property>` holds the referenced objects' data, empty for an empty array.
+
+### Requirement: Cross-Object Reference Lookups
+References resolve one level deep. Scenarios "Nested cross-reference within depth limit" and "Cross-reference exceeding MAX_REF_DEPTH" now say so: a nested value is readable when the referenced object stores it itself, and a reference held by the referenced object is not followed.
