@@ -1458,6 +1458,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:21:21Z bb-4 run-end 25m reason:other: auto mode blocked a command while taking stackiq#3245 (conflict fix); stopped there stories:ConductionNL/shillinq#4840
 - 2026-12-28T21:21:17Z bb-3 end ConductionNL/filinq#3388 PR #3395 two phpmd classes under limits; reviewed integriq#5769, #5770, keepiq#2849, #2850, openregister#21016 (all approved)
 - 2026-12-28T21:21:17Z bb-3 run-end 33m reason:other: review queue empty after 5 reviews; one build slice done, claim kept stories:ConductionNL/filinq#3388
+- 2026-12-28T21:25:23Z bb-2 end ConductionNL/portaliq#5310 pushed the draft-button order (d9e0794f), progress comment posted, claim kept; keepiq#2458 slices PR 2853, 2854, 2855
+- 2026-12-28T21:25:23Z bb-2 run-end 36m reason:other: the 45 minutes were nearly used; reviews posted 10 (9 approve, 1 changes), 3 coverage slices opened, portaliq#5310 continued stories:ConductionNL/portaliq#5310,ConductionNL/keepiq#2458
 2026-12-28T21:25:46Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:21:57Z bb-1 end ConductionNL/openregister#21002,#20999,#20998,#21000,#21020,versioniq#1388,integriq#5771 approved (7 reviews)
 - 2026-12-28T21:21:57Z bb-1 run-end 38m reason:other: review queue emptied for what I could claim; remaining PRs held by siblings or too large for the time left stories:none
