@@ -209,7 +209,7 @@ final class QueryParser {
 		}
 
 		$items = [];
-		while ($this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->sees(value: '(') === true) {
+		while ($this->startsProjectionItem() === true) {
 			$items[] = $this->projectionItem();
 		}
 
@@ -219,6 +219,15 @@ final class QueryParser {
 
 		return $items;
 	}//end projection()
+
+	/**
+	 * Whether a projected variable or `(expression AS ?var)` follows.
+	 *
+	 * @return bool
+	 */
+	private function startsProjectionItem(): bool {
+		return $this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->sees(value: '(') === true;
+	}//end startsProjectionItem()
 
 	/**
 	 * A projected variable or a bound expression.
@@ -356,7 +365,13 @@ final class QueryParser {
 	 *
 	 * Reading ORDER BY first lets an aggregate used only there group the query.
 	 *
-	 * @return array{group: list<array<string,mixed>>|null, having: list<array<string,mixed>>, order: list<array<string,mixed>>, slice: array{limit: int|null, offset: int|null}, values: array<string,mixed>|null}
+	 * @return array{
+	 *     group: list<array<string,mixed>>|null,
+	 *     having: list<array<string,mixed>>,
+	 *     order: list<array<string,mixed>>,
+	 *     slice: array{limit: int|null, offset: int|null},
+	 *     values: array<string,mixed>|null
+	 * }
 	 */
 	private function clauses(): array {
 		$clauses = [
@@ -894,16 +909,27 @@ final class QueryParser {
 				continue;
 			}
 
-			$first = false;
-			$verb  = $this->verb();
-			do {
-				$object    = $this->node(triples: $triples, role: 'object');
-				$triples[] = [self::plain(term: $subject), $verb, self::plain(term: $object)];
-			} while ($this->tokens->accept(value: ',') === true);
+			$first   = false;
+			$this->objectList(edge: [self::plain(term: $subject), $this->verb()], triples: $triples);
 		} while ($this->tokens->accept(value: ';') === true);
 
 		return $triples;
 	}//end propertyList()
+
+	/**
+	 * `object (, object)*` for one subject and verb, added to the triples.
+	 *
+	 * @param array{0: array<string,mixed>, 1: array<string,mixed>} $edge    The subject and the verb.
+	 * @param list<array<int,array<string,mixed>>>                  $triples The triples so far, extended in place.
+	 *
+	 * @return void
+	 */
+	private function objectList(array $edge, array &$triples): void {
+		do {
+			$object    = $this->node(triples: $triples, role: 'object');
+			$triples[] = [$edge[0], $edge[1], self::plain(term: $object)];
+		} while ($this->tokens->accept(value: ',') === true);
+	}//end objectList()
 
 	/**
 	 * Whether the current token ends a property list (or is an empty `;` step).
@@ -972,6 +998,17 @@ final class QueryParser {
 			return $this->term();
 		}
 
+		return $this->anonymousNode(triples: $triples);
+	}//end node()
+
+	/**
+	 * A fresh blank node for `[]` or `[ p o ]`, its `[` already taken.
+	 *
+	 * @param list<array<int,array<string,mixed>>> $triples Triples of its property list, extended in place.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function anonymousNode(array &$triples): array {
 		$node = ['type' => 'bnode', 'value' => 'anon:'.(++$this->fresh)];
 		if ($this->tokens->accept(value: ']') === true) {
 			// `[]` is a plain blank node: as a subject it still needs a predicate.
@@ -983,7 +1020,7 @@ final class QueryParser {
 		$node['anonymous'] = true;
 
 		return $node;
-	}//end node()
+	}//end anonymousNode()
 
 	/**
 	 * A FILTER or HAVING constraint: a bracketted expression or a call.

@@ -125,7 +125,7 @@ final class QueryParserTest extends TestCase {
 		$parsed = (new QueryParser())->parse(text: 'SELECT (COUNT(*) AS ?n) { ?s ?p ?o }');
 		$this->assertSame(expected: [], actual: $parsed['algebra']['pattern']['expr']['args']);
 
-		$this->expectException(SparqlSyntaxException::class);
+		$this->expectException(exception: SparqlSyntaxException::class);
 		(new QueryParser())->parse(text: 'SELECT (SUM(*) AS ?n) { ?s ?p ?o }');
 	}//end testOnlyCountTakesAStar()
 
