@@ -893,3 +893,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T09:41:10Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:46:40Z rn-7 end ConductionNL/filinq#3347 PR #3362 (endpoint test for the skip-consent gate); #3084 slices PRs #3363 #3364 #3365 #3366 #3368 #3369 #3371 #3372; stories #3367 #3370 opened; pipelinq#6321 blocked-by #6320/#6322; openregister#16962 in-review; review of thematiq#3715 and one commit/PR step refused by auto mode
 - 2026-12-28T09:46:40Z rn-7 run-end 31m reason:other: auto mode refused a GitHub write twice (a review post and a commit/push/PR), so the run stopped there stories:ConductionNL/filinq#3347,ConductionNL/filinq#3084,ConductionNL/pipelinq#6321,ConductionNL/openregister#16962
+2026-12-28T09:50:02Z rn-3 start
+- pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL write=WRITE
