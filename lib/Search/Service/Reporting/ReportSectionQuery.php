@@ -153,19 +153,20 @@ class ReportSectionQuery {
 			return $this->currentValueGroups(source: $source, rule: $rule);
 		}
 
-		return $this->runnerGroups(source: $source, section: $section, filter: $filter);
+		return $this->runnerGroups(source: $source, read: ['section' => $section, 'filter' => $filter]);
 	}//end aggregateGroups()
 
 	/**
 	 * A total or grouped section from the aggregation runner: one total row, or a row per group with the listed rows kept.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{section, filter}`: the section, and the source filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
-	private function runnerGroups(ReportSectionSource $source, array $section, array $filter): array {
+	private function runnerGroups(ReportSectionSource $source, array $read): array {
+		$section = (array)($read['section'] ?? []);
+		$filter = (array)($read['filter'] ?? []);
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
