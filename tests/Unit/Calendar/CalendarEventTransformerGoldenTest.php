@@ -11,19 +11,20 @@ use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for CalendarEventTransformer::transform().
  *
  * Compared with fixtures/calendar-event-transformer-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Calendar\CalendarEventTransformer
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Calendar\CalendarDefinition
  */
+#[CoversClass(\OCA\OpenRegister\Calendar\CalendarEventTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
 class CalendarEventTransformerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-event-transformer-golden.json';
 
