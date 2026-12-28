@@ -425,6 +425,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T06:48:46Z cb-1 end ConductionNL/dossiq#10353 slice PR #10819 (document-redaction exclude)
 - 2026-12-28T06:48:46Z cb-1 run-end 11m reason:other: session handed back after one small slice; ladder not worked for the full 45 minutes stories:ConductionNL/dossiq#10353
 2026-12-28T06:52:37Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:58:32Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:29:34Z cb-4 end ConductionNL/dossiq#10354 ten slice PRs into feature/test-coverage (#10827 #10828 #10830 #10833 #10835 #10836 #10838 #10842 #10843 #10844), drift story #10839, four reviews approved (thematiq#3988 shillinq#4897 shillinq#4900 openregister#20055)
+- 2026-12-28T07:29:34Z cb-4 run-end 33m reason:other: ladder worked, reviews were taken by other workers before I could claim them and slice yield dropped; no failing tool stories:ConductionNL/dossiq#10354,ConductionNL/dossiq#10839
 - 2026-12-28T07:05:25Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:05:58Z cb-8 end ConductionNL/.github#1178 #3438 done on tables fork (a0aa49f, draft tables#141): live check, logged-out spec (6 tests), share URL, link list and delete, editor hint; reviews keepiq#2754 and humaniq#1967 approved
 - 2026-12-28T07:05:58Z cb-8 run-end 36m reason:other: 45-minute budget used up stories:ConductionNL/.github#1178,ConductionNL/keepiq#2754,ConductionNL/humaniq#1967
@@ -432,3 +435,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T07:09:18Z cb-3 run-end 17m reason:other: reviews and four coverage slices done; sandbox clock showed few minutes elapsed per step, stopped on tool-call volume stories:ConductionNL/dossiq#10353
 - 2026-12-28T07:15:25Z cb-5 end ConductionNL/dossiq#10354 party-pages slices #10832 and #10834 (29 of 43 scenarios linked); reviews approved: planninq#1870, humaniq#1971, keepiq#2762, stackiq#3455
 - 2026-12-28T07:15:25Z cb-5 run-end 30m reason:other: ended after two slices; review queue empty stories:ConductionNL/dossiq#10354
+- 2026-12-28T07:19:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:25:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:21:46Z cb-2 end ConductionNL/dossiq#10711 slice 3 prep (mock/assert API fixes) in dossiq#10829, plus cov slices #10820/#10821/#10822 for #10354; 6 reviews approved
+- 2026-12-28T07:21:46Z cb-2 run-end 38m reason:context-full stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10354
+2026-12-28T07:37:37Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:43:49Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:49:22Z cb-2 end ConductionNL/openregister#18115 slice 1 PR #20131 (_ref_list aggregation)
+- 2026-12-28T07:49:22Z cb-2 run-end 25m reason:context-limited stories:ConductionNL/openregister#18115
