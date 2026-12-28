@@ -142,7 +142,10 @@ def plain(text):
 def taken(pr, login, worker):
     """Is this PR claimed by someone else: assigned to another agent account, or locked by another worker of yours."""
     agents = {l.lower() for l in login_short()}
-    if any(x["login"].lower() in agents and x["login"].lower() != (login or "").lower() for x in pr.get("assignees") or []):
+    # The PR author's own login is assigned when a CHANGES or FIXED review hands the PR back: that is not a review claim,
+    # and counting it blocked the re-review that only the requesting account can give (28 Dec 2026, openregister#17536).
+    others = agents - {(login or "").lower(), (pr.get("user") or {}).get("login", "").lower()}
+    if any(x["login"].lower() in others for x in pr.get("assignees") or []):
         return True
     h = claimlock.holder(f"{ORG}/{pr['base']['repo']['name']}#{pr['number']}", CLAIM_HOURS)
     return bool(h and h[0] != worker)
