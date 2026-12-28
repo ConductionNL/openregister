@@ -321,21 +321,14 @@ final class ConfigurationServiceFactories {
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
 		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
-		$appConfig    = $container->get('OCP\IAppConfig');
-		$config       = $container->get('OCP\IConfig');
+		$settings     = new GitHubSettingsStores(appConfig: $container->get('OCP\IAppConfig'), config: $container->get('OCP\IConfig'));
 		$cacheFactory = $container->get('OCP\ICacheFactory');
 		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
-		$logger       = $container->get('Psr\Log\LoggerInterface');
+		$transport    = new GitHubTransport(client: $client, logger: $container->get('Psr\Log\LoggerInterface'));
 
-		$factory = new GitHubHandlerFactory(
-			transport: new GitHubTransport(client: $client, logger: $logger),
-			settings: new GitHubSettingsStores(appConfig: $appConfig, config: $config)
-		);
+		$factory      = new GitHubHandlerFactory(transport: $transport, settings: $settings);
 
-		return $factory->build(
-			cacheFactory: $cacheFactory,
-			attributionFormatter: $attribution
-		);
+		return $factory->build(cacheFactory: $cacheFactory, attributionFormatter: $attribution);
 	}//end buildGitHubHandler()
 
 	/**
