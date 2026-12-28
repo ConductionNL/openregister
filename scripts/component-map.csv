@@ -3270,6 +3270,7 @@ Service/LinkedEntityService.php,234,Service,Integrations,Integrations/Service/Li
 Service/LogService.php,238,Service,Compliance,Compliance/Service/LogService.php,0,,Compliance
 Service/MailTableQueries.php,107,Service,Integrations,Integrations/Service/MailTableQueries.php,0,,Integrations
 Service/MailboxPage.php,30,Service,Integrations,Integrations/Service/MailboxPage.php,0,,Integrations
+Service/ManifestCalculations.php,,Service,Configuration,Configuration/Service/ManifestCalculations.php,0,,Configuration
 Service/ManifestService.php,241,Service,Configuration,Configuration/Service/ManifestService.php,0,,Configuration
 Service/MapLinkService.php,198,Service,Integrations,Integrations/Service/MapLinkService.php,0,,Integrations
 Service/MappingService.php,428,Service,Integrations,Integrations/Service/MappingService.php,5,50,Integrations
