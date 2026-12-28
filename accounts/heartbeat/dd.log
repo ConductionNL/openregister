@@ -1916,3 +1916,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T02:23:35Z dd-6 run-end 36m reason:other: queue empty and the unit-size pool outside services nearly used up; ended at the end of the review round, with the next review already taken by another worker stories:ConductionNL/openregister#16954,ConductionNL/openregister#17037
 2026-12-28T02:30:37Z dd-4 end ConductionNL/openregister#19377 fifteen slice-2 directories converted, PRs 19673-19695 ready for review
 - 2026-12-28T02:30:37Z dd-4 run-end 46m reason:other: time used, story continues in slices stories:ConductionNL/openregister#19377
+2026-12-28T02:27:51Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
