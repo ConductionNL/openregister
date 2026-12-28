@@ -981,5 +981,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T12:10:16Z rn-4 run-end 16m reason:other: correction of the earlier line; no free coverage slice found (versioniq and larpinq swept, hermiq remote-agents already covered by its classes' tests), stopped at tool/context limits stories:ConductionNL/nextcloud-vue#3743
 2026-12-28T12:16:25Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:22:56Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:29:27Z rn-6 end ConductionNL/learniq#3925 closed, fix merged in #3928
+- 2026-12-28T12:29:27Z rn-6 run-end 25m reason:other: review queue held by siblings, closed learniq#3925; stopped early, did not use the full 45m stories:ConductionNL/learniq#3925
 2026-12-28T12:23:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:34:32Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
