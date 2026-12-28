@@ -1507,3 +1507,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T04:48:41Z cx-7 end ConductionNL/openregister#19399 review follow-up: closed duplicate #19830 for #19829; #19842 lookup by class hierarchy fixed (fad32219), back to dd-8
 2026-12-28T04:52:51Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:54:00Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:55:15Z cx-8 end ConductionNL/openregister#19399 three slices: PR #19833 (migration tables), PR #19849 (four name lists), branch feature/19399/name-lists-json-2 (eight more lists, PR after #19849); reviewed #19822 FIXED, #19824 #19846 #19845 #19857 APPROVE
+- 2026-12-28T04:55:15Z cx-8 run-end 40m reason:other: time used, review queue empty stories:ConductionNL/openregister#19399
