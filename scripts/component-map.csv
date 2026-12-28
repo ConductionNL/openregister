@@ -68,6 +68,7 @@ AppHost/Store/GenericStoreInstaller.php,133,AppHost,Platform,Platform/AppHost/St
 AppHost/Store/Source/GitHubStoreSource.php,143,AppHost,Platform,Platform/AppHost/Store/Source/GitHubStoreSource.php,0,,Integrations
 AppHost/Store/Source/StoreSourceInterface.php,8,AppHost,Platform,Platform/AppHost/Store/Source/StoreSourceInterface.php,0,,Integrations
 AppHost/Store/StoreActionAuthorizer.php,105,AppHost,Platform,Platform/AppHost/Store/StoreActionAuthorizer.php,24,,Integrations
+AppHost/Store/StoreInstallReport.php,60,AppHost,Platform,Platform/AppHost/Store/StoreInstallReport.php,0,,Integrations
 AppHost/Store/StoreManifest.php,141,AppHost,Platform,Platform/AppHost/Store/StoreManifest.php,0,,Integrations
 AppHost/Store/StorePublishRules.php,56,AppHost,Platform,Platform/AppHost/Store/StorePublishRules.php,0,,Integrations
 AppInfo/Application.php,140,AppInfo,AppInfo,AppInfo/Application.php,1,,Platform
