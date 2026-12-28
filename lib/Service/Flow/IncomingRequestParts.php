@@ -47,15 +47,33 @@ class IncomingRequestParts {
 				continue;
 			}
 
-			if (str_starts_with($key, 'HTTP_') === true) {
-				$headers[strtolower(str_replace('_', '-', substr($key, 5)))] = (string)$value;
-			} else if ($key === 'CONTENT_TYPE' || $key === 'CONTENT_LENGTH') {
-				$headers[strtolower(str_replace('_', '-', $key))] = (string)$value;
+			$name = self::headerName(key: $key);
+			if ($name !== null) {
+				$headers[$name] = (string)$value;
 			}
 		}
 
 		return $headers;
 	}//end headers()
+
+	/**
+	 * The header name a server variable carries, lower-cased with dashes, or null when it is no header.
+	 *
+	 * @param string $key The server variable.
+	 *
+	 * @return string|null
+	 */
+	private static function headerName(string $key): string|null {
+		if (str_starts_with($key, 'HTTP_') === true) {
+			return strtolower(str_replace('_', '-', substr($key, 5)));
+		}
+
+		if ($key === 'CONTENT_TYPE' || $key === 'CONTENT_LENGTH') {
+			return strtolower(str_replace('_', '-', $key));
+		}
+
+		return null;
+	}//end headerName()
 
 	/**
 	 * The query parameters.

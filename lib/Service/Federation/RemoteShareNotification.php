@@ -131,15 +131,28 @@ class RemoteShareNotification {
 			throw new AuthenticationFailedException();
 		}
 
-		$named = (string)$share->getRemoteProviderId();
-		if ($direction === 'outgoing') {
-			$named = (string)$share->getId();
-		}
-
+		$named = self::namedId(share: $share, direction: $direction);
 		if ($share->getDirection() !== $direction || $providerId === '' || hash_equals($named, $providerId) === false) {
 			throw new AuthenticationFailedException();
 		}
 
 		return $share;
 	}//end shareFor()
+
+	/**
+	 * The id a notification must name for this share: our own share id for an outgoing
+	 * share, the id the sender gave for an incoming one.
+	 *
+	 * @param FederatedShare $share     The share.
+	 * @param string         $direction The direction the notification concerns.
+	 *
+	 * @return string The id.
+	 */
+	private static function namedId(FederatedShare $share, string $direction): string {
+		if ($direction === 'outgoing') {
+			return (string)$share->getId();
+		}
+
+		return (string)$share->getRemoteProviderId();
+	}//end namedId()
 }//end class

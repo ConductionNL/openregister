@@ -119,6 +119,11 @@ class RecipientKindAnswerTest extends TestCase {
 		$this->assertTrue($answer['forced']);
 		$this->assertSame('statutory notice', $answer['reason']);
 		$this->assertSame(ForcedChannelPolicy::LAYER, $answer['layer']);
+		$this->assertSame(['aanvrager', 'besluit', 'decided'], [$answer['user'], $answer['schema'], $answer['notification']]);
+		$this->assertSame(
+			['user', 'schema', 'notification', 'enabled', 'channels', 'layer', 'forced', 'reason', 'internalOnly', 'refusal', 'layers'],
+			array_keys($answer)
+		);
 	}//end testAForcedChannelIsReportedForcedWithItsReasonForARecipientWhoSwitchedItOff()
 
 	public function testAnInternalKindKeepsOnlyChannelsThatStayInside(): void {
