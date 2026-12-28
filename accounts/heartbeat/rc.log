@@ -1350,3 +1350,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T05:18:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:28:15Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:30:33Z rc-1 end - nothing built: continue-stories wait on merges/review (integriq#5647, stackiq#3392), coverage saturated (planninq, larpinq, versioniq), shillinq#4224 waits on seed PR #4741
+- 2026-12-28T05:30:33Z rc-1 run-end 8m reason:other: no buildable story found for a Sonnet worker in this run; every candidate waits on a merge, review or real instance stories:none
