@@ -61,21 +61,28 @@ final class GitHubHandlerFactory
 		AttributionFormatter $attributionFormatter,
 	): GitHubHandler {
 		return new GitHubHandler(
-			reader: new GitHubRepositoryReader(
-				client: $this->client,
-				tokens: $tokens,
-				cacheFactory: $cacheFactory,
-				logger: $this->logger
-			),
+			reader: new GitHubRepositoryReader(client: $this->client, tokens: $tokens, cacheFactory: $cacheFactory, logger: $this->logger),
 			publisher: new GitHubPublisher(client: $this->client, tokens: $tokens, logger: $this->logger),
 			tokens: $tokens,
 			issueReader: new GitHubIssueReader(client: $this->client, tokens: $tokens),
-			issueCreator: new GitHubIssueCreator(
-				client: $this->client,
-				tokens: $tokens,
-				attributionFormatter: $attributionFormatter,
-				logger: $this->logger
-			)
+			issueCreator: $this->issueCreator(tokens: $tokens, attributionFormatter: $attributionFormatter)
 		);
 	}//end build()
+
+	/**
+	 * Build the part that files issues, with the server token or the user's own.
+	 *
+	 * @param GitHubTokens         $tokens               The token store.
+	 * @param AttributionFormatter $attributionFormatter Formats the attribution of an issue filed with the server token.
+	 *
+	 * @return GitHubIssueCreator
+	 */
+	private function issueCreator(GitHubTokens $tokens, AttributionFormatter $attributionFormatter): GitHubIssueCreator {
+		return new GitHubIssueCreator(
+			client: $this->client,
+			tokens: $tokens,
+			attributionFormatter: $attributionFormatter,
+			logger: $this->logger
+		);
+	}//end issueCreator()
 }//end class
