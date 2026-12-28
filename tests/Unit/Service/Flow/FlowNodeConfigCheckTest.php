@@ -195,7 +195,10 @@ class FlowNodeConfigCheckTest extends TestCase {
 		$node->method('configKeys')->willReturn(['to', 'runAs']);
 		$check = new FlowNodeConfigCheck(new NullLogger());
 
-		$stamped = $check->findings($node, self::step(['to' => 'a', 'runAs' => 'anna', FlowTriggerValidator::CONFIG_DECLARED_BY => 'anna', '$note' => 'x']));
+		$stamped = $check->findings(
+			$node,
+			self::step(['to' => 'a', 'runAs' => 'anna', FlowTriggerValidator::CONFIG_DECLARED_BY => 'anna', '$note' => 'x'])
+		);
 		$stray = $check->findings($node, self::step(['to' => 'a', 'tooo' => 'b', 'onError' => 'continue']));
 
 		$this->assertSame(['blocking' => [], 'warnings' => []], $stamped);
