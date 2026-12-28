@@ -1689,3 +1689,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T20:58:52Z rc-4 run-end 14m reason:other: sonnet worker, review queue all claimed, one story built, stopped early on tool budget stories:ConductionNL/openregister#18108
 2026-12-28T21:07:33Z rc-4 end review integriq#5768, openregister#21007, portaliq#5775 approved
 - 2026-12-28T21:07:33Z rc-4 run-end 20m reason:other: review queue held by siblings, stopped early on tool budget stories:ConductionNL/openregister#18108
+2026-12-28T21:11:05Z rc-5 end ConductionNL/versioniq#1207 slice AdvisoryMatching PR #1388
+- 2026-12-28T21:11:05Z rc-5 run-end 12m reason:other: review queue and ready stories all claimed by siblings, one coverage slice done; stopping early stories:ConductionNL/versioniq#1207
