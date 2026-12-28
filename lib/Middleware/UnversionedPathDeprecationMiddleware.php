@@ -70,29 +70,50 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
-		$path = $this->request->getPathInfo();
-		if (is_string($path) === false || $path === '') {
-			return $response;
-		}
-
-		$successor = ApiPathAliases::successorOf(path: $path);
+		$successor = $this->successor();
 		if ($successor === null) {
 			return $response;
 		}
 
+		$this->markDeprecated(response: $response, successor: $successor);
+
+		return $response;
+	}//end afterController()
+
+	/**
+	 * Add the sunset date, and the deprecation and successor link unless the controller already deprecated it.
+	 *
+	 * @param Response $response  The response to an unversioned path.
+	 * @param string   $successor The versioned path that succeeds it.
+	 *
+	 * @return void
+	 */
+	private function markDeprecated(Response $response, string $successor): void {
 		if ($this->hasHeader(response: $response, name: 'sunset') === false) {
 			$response->addHeader('Sunset', ApiPathAliases::SUNSET);
 		}
 
 		if ($this->isAlreadyDeprecated(response: $response) === true) {
-			return $response;
+			return;
 		}
 
 		$response->addHeader('Deprecation', ApiPathAliases::DEPRECATED_SINCE);
 		$response->addHeader('Link', '<' . $this->scriptPrefix() . $successor . '>; rel="successor-version"');
+	}//end markDeprecated()
 
-		return $response;
-	}//end afterController()
+	/**
+	 * The versioned successor of the requested path, or null when the path is empty or has none.
+	 *
+	 * @return string|null
+	 */
+	private function successor(): ?string {
+		$path = $this->request->getPathInfo();
+		if (is_string($path) === false || $path === '') {
+			return null;
+		}
+
+		return ApiPathAliases::successorOf(path: $path);
+	}//end successor()
 
 	/**
 	 * Whether the controller already marked the response deprecated, naming its own successor.

@@ -22,8 +22,9 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -50,7 +51,8 @@ class ConfigurationMapperListingGoldenTest extends TestCase {
 
 		return new ConfigurationMapper(
 			$this->recordingDb(),
-			new TenancyServices($this->createMock(OrganisationMapper::class), $session, $groups),
+			new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $session, $groups),
+			$session,
 			$this->createMock(EntityEventsInterface::class)
 		);
 	}//end mapper()

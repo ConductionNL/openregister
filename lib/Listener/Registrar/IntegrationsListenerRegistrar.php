@@ -20,17 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectLockedEvent;
-use OCA\OpenRegister\Event\ObjectRevertedEvent;
-use OCA\OpenRegister\Event\ObjectUnlockedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
@@ -67,17 +58,7 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function webhookDelivery(IRegistrationContext $context): void {
-		$events = [
-			ObjectCreatedEvent::class,
-			ObjectUpdatedEvent::class,
-			ObjectDeletedEvent::class,
-			RegisterCreatedEvent::class,
-			RegisterUpdatedEvent::class,
-			RegisterDeletedEvent::class,
-			SchemaCreatedEvent::class,
-			SchemaUpdatedEvent::class,
-			SchemaDeletedEvent::class,
-		];
+		$events = IntegrationWebhookEvents::entityChanges();
 		foreach ($events as $event) {
 			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
 		}
@@ -106,9 +87,9 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function objectStateWebhooks(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
+		foreach (IntegrationWebhookEvents::objectStateChanges() as $event) {
+			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
+		}
 	}//end objectStateWebhooks()
 
 	/**

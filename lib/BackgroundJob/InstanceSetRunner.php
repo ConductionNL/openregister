@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -70,29 +71,60 @@ class InstanceSetRunner extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$jobId = ($argument['job_id'] ?? null);
-		if ($jobId === null) {
-			$this->logger->error(message: '[InstanceSetRunner] Missing job_id argument');
-			return;
-		}
-
-		$job = $this->jobs->runnable(id: (int)$jobId);
+		$job = $this->runnableJob(argument: $argument);
 		if ($job === null) {
-			$this->logger->warning(message: '[InstanceSetRunner] Job '.(string)$jobId.' is gone or not running');
 			return;
 		}
 
 		$user = $this->userManager->get((string)$job['startedBy']);
 		if ($user === null) {
-			$this->jobs->fail(id: (int)$jobId, reason: 'The administrator who started this job no longer exists.');
+			$this->jobs->fail(id: (int)$argument['job_id'], reason: 'The administrator who started this job no longer exists.');
 			return;
 		}
 
+		$this->runAs(job: $job, user: $user);
+	}//end run()
+
+	/**
+	 * The job the argument names, when it is still running; null, logged, when it names none or is gone.
+	 *
+	 * @param array<string, mixed> $argument Job arguments: job_id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function runnableJob(mixed $argument): ?array {
+		$jobId = ($argument['job_id'] ?? null);
+		if ($jobId === null) {
+			$this->logger->error(message: '[InstanceSetRunner] Missing job_id argument');
+			return null;
+		}
+
+		$job = $this->jobs->runnable(id: (int)$jobId);
+		if ($job === null) {
+			$this->logger->warning(message: '[InstanceSetRunner] Job '.(string)$jobId.' is gone or not running');
+		}
+
+		return $job;
+	}//end runnableJob()
+
+	/**
+	 * Run the job as the administrator who started it, signing them out again afterwards.
+	 *
+	 * @param array<string, mixed> $job  The job.
+	 * @param IUser                $user The administrator who started it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function runAs(array $job, IUser $user): void {
 		$this->userSession->setUser($user);
 		try {
 			$this->jobs->run(job: $job);
 		} finally {
 			$this->userSession->setUser(null);
 		}
-	}//end run()
+	}//end runAs()
 }//end class

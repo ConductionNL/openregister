@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
  * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
  * @uses \OCA\OpenRegister\AppHost\Service\StoreSearchCache
- * @uses \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType
  * @uses \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent

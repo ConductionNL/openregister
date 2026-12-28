@@ -40,8 +40,8 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer

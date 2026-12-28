@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
@@ -49,7 +52,8 @@ class ExampleSetAccessLinksTailTest extends TestCase {
 		$mapper = $this->createMock(AccessLinkMapperInterface::class);
 		$mapper->method('findById')->with(12)->willReturn($link);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(AccessLinkMapperInterface::class)->willReturn($mapper);
+		$held      = new HeldAccessLinks(mapper: $mapper, links: $this->createMock(originalClassName: AccessLinkServiceInterface::class));
+		$container->method('get')->with(HeldAccessLinksInterface::class)->willReturn($held);
 
 		return new ExampleSetAccessLinks(container: $container);
 	}//end links()

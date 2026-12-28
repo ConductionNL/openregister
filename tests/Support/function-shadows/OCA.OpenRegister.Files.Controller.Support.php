@@ -36,3 +36,16 @@ if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\curl_init') 
 		return FunctionShadow::call('curl_init', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\file_get_contents') === false) {
+	/**
+	 * Shadow of \file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function file_get_contents(mixed ...$args): mixed {
+		return FunctionShadow::call('file_get_contents', $args);
+	}
+}

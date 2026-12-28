@@ -445,7 +445,7 @@ class CacheHandlerNameReadRightsTest extends TestCase {
 	public function testASingleLookupByIdFollowsTheReadRule(): void {
 		$object = $this->moduleObject(self::MODULE_UUID, 'iBurgerzaken', self::ORG_OTHER);
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $object]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $object]);
 
 		$this->readableByUser['tilburg-demo'] = [self::MODULE_UUID];
 		$this->assertSame('iBurgerzaken', $this->buildHandler()->getSingleObjectName(42));
@@ -464,7 +464,7 @@ class CacheHandlerNameReadRightsTest extends TestCase {
 		$object->setUuid(self::MODULE_UUID);
 		$object->setName('Nowhere');
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $object]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $object]);
 		$this->readableByUser['tilburg-demo'] = [self::MODULE_UUID];
 
 		$this->assertNull($this->buildHandler()->getSingleObjectName(self::MODULE_UUID));

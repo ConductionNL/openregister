@@ -23,9 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
@@ -60,7 +57,14 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	public const AUDIT_CANCELLED = 'message.cancelled';
 
 	/**
-	 * Constructor.
+	 * Accepts only a send moment in the future.
+	 *
+	 * @var ScheduledMessagePolicy
+	 */
+	private readonly ScheduledMessagePolicy $policy;
+
+	/**
+	 * Constructor. The policy holds no state, so the scheduler builds it itself.
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityServiceInterface      $visibility Answers whether the caller holds `update` on an object.
@@ -75,10 +79,14 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->policy = new ScheduledMessagePolicy();
 	}//end __construct()
 
 	/**
 	 * Store a send for later and answer the stored message.
+	 *
+	 * A sendAt that is not a date or not in the future is refused by
+	 * ScheduledMessagePolicy::futureSendAt() with an InvalidArgumentException.
 	 *
 	 * @param array<string, mixed> $message channel, source, path, body, headers, sendAt (ISO 8601).
 	 * @param ObjectEntity|null    $object  The object the message is bound to, if any.
@@ -86,15 +94,13 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 *
 	 * @return array<string, mixed> The stored message.
 	 *
-	 * @throws InvalidArgumentException When sendAt is not a date or not in the future.
-	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	#[\Override]
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
-		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
+		$sendAt = $this->policy->futureSendAt(value: (string)($message['sendAt'] ?? ''), now: $now);
 		$row = $this->rowFor(message: $message, object: $object);
-		$row['sendAt'] = $sendAt->format(DateTimeInterface::ATOM);
+		$row['sendAt'] = $sendAt->format(DATE_ATOM);
 		$id = $this->store->insert(message: $row);
 		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
 
@@ -213,14 +219,26 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 			throw new ScheduledMessageRefusal(message: 'No such scheduled message on this object', status: 404);
 		}
 
-		$caller = $this->callerUid();
-		$isAuthor = ($caller !== null && $caller === ($row['author'] ?? null));
-		if ($isAuthor === false && $this->visibility->mayManage(object: $object) === false) {
+		if ($this->isAuthorOf(row: $row) === false && $this->visibility->mayManage(object: $object) === false) {
 			throw new ScheduledMessageRefusal(message: 'Only the author or a user who may update the object can cancel this message', status: 403);
 		}
 
 		return $row;
 	}//end cancellableRow()
+
+	/**
+	 * Whether the signed-in caller wrote the stored message.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return bool False for an anonymous caller or a row without that author.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function isAuthorOf(array $row): bool {
+		$caller = $this->callerUid();
+		return $caller !== null && $caller === ($row['author'] ?? null);
+	}//end isAuthorOf()
 
 	/**
 	 * The stored state of a message, re-read after a lost compare-and-set.
@@ -233,34 +251,6 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	private function currentState(string $id, string $fallback): string {
 		return (string)($this->store->find(id: $id)['state'] ?? $fallback);
 	}//end currentState()
-
-	/**
-	 * A sendAt that parses and lies after now.
-	 *
-	 * @param string            $value The requested moment.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable The moment, in UTC.
-	 *
-	 * @throws InvalidArgumentException When it does not parse or is not in the future.
-	 */
-	private static function futureMoment(string $value, DateTimeImmutable $now): DateTimeImmutable {
-		if (trim($value) === '') {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		try {
-			$moment = new DateTimeImmutable($value);
-		} catch (Throwable) {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		if ($moment <= $now) {
-			throw new InvalidArgumentException('sendAt must be in the future');
-		}
-
-		return $moment->setTimezone(new DateTimeZone('UTC'));
-	}//end futureMoment()
 
 	/**
 	 * Write an entry on the bound object's audit trail; nothing for an unbound message.

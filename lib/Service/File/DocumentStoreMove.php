@@ -166,15 +166,27 @@ class DocumentStoreMove {
 			return $outcome;
 		}
 
-		$this->records->guard->begin(registerId: $outcome->registerId);
-		try {
-			$this->moveGuarded(register: $register, target: $target, outcome: $outcome);
-		} finally {
-			$this->records->guard->end(registerId: $outcome->registerId);
-		}
+		$this->underGuard(registerId: $outcome->registerId, move: fn () => $this->moveGuarded(register: $register, target: $target, outcome: $outcome));
 
 		return $outcome;
 	}//end moveRegister()
+
+	/**
+	 * Run a register's move while its write guard is up, and take the guard down however the move ends.
+	 *
+	 * @param int      $registerId The register's id.
+	 * @param callable $move       The move.
+	 *
+	 * @return void
+	 */
+	private function underGuard(int $registerId, callable $move): void {
+		$this->records->guard->begin(registerId: $registerId);
+		try {
+			$move();
+		} finally {
+			$this->records->guard->end(registerId: $registerId);
+		}
+	}//end underGuard()
 
 	/**
 	 * The register's folder to move; null, with the outcome saying why, when it has none or is switched.
@@ -893,13 +905,7 @@ class DocumentStoreMove {
 	private function surveyFile(File $file, array $dryRun): void {
 		['target' => $target, 'outcome' => $outcome] = $dryRun;
 		$outcome->files++;
-		$versions = $this->content->versions->versionsOf(file: $file);
-		$count = count($versions);
-		$outcome->versions += $count;
-		if ($count > 0 && $target->keepsVersions === false && $target->options->withoutVersions === false) {
-			$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $file->getPath(), $count));
-		}
-
+		$versions = $this->surveyVersions(file: $file, dryRun: $dryRun);
 		if ($target->keepsVersions === true) {
 			foreach ($this->unreadableVersions(file: $file, versions: $versions) as $reason) {
 				$outcome->refuse(reason: $reason);
@@ -908,6 +914,26 @@ class DocumentStoreMove {
 
 		$this->shareCarrier->surveyShares(node: $file, outcome: $outcome);
 	}//end surveyFile()
+
+	/**
+	 * Count a file's earlier versions in a dry run, refusing them when the target keeps none and they are not left behind.
+	 *
+	 * @param File                                                            $file   The file.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
+	 *
+	 * @return list<object> The file's earlier versions.
+	 */
+	private function surveyVersions(File $file, array $dryRun): array {
+		['target' => $target, 'outcome' => $outcome] = $dryRun;
+		$versions = $this->content->versions->versionsOf(file: $file);
+		$count    = count($versions);
+		$outcome->versions += $count;
+		if ($count > 0 && $target->keepsVersions === false && $target->options->withoutVersions === false) {
+			$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $file->getPath(), $count));
+		}
+
+		return $versions;
+	}//end surveyVersions()
 
 	/**
 	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.

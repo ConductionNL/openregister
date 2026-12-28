@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
  * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\OrderParameter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EncryptedOrderRefusalTest extends TestCase {

@@ -24,14 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
-use OCA\OpenRegister\Support\RouteUrlTemplate;
+use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @covers \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  */
 class RouteUrlTemplateTest extends TestCase {
 

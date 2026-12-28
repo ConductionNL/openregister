@@ -113,28 +113,54 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 */
 	public function close(ObjectEntity $object, string $reason): array {
 		$this->assertMayManage(object: $object);
+		$reason = $this->requiredReason(reason: $reason);
+
+		$existing = $this->closures->findForObject(objectUuid: (string)$object->getUuid());
+		if ($existing !== null) {
+			return $existing->closure();
+		}
+
+		$written = $this->closures->insert(entity: $this->newClosure(object: $object, reason: $reason));
+		$this->visibility->auditTimelineEvent(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure());
+
+		return $written->closure();
+	}//end close()
+
+	/**
+	 * The trimmed reason for a closure, which must not be empty.
+	 *
+	 * @param string $reason The reason as given.
+	 *
+	 * @return string The trimmed reason.
+	 *
+	 * @throws TimelineValidationException When no reason is given.
+	 */
+	private function requiredReason(string $reason): string {
 		$reason = trim($reason);
 		if ($reason === '') {
 			throw new TimelineValidationException(['reason' => 'Closing a record to new entries needs a reason']);
 		}
 
-		$uuid = (string)$object->getUuid();
-		$existing = $this->closures->findForObject(objectUuid: $uuid);
-		if ($existing !== null) {
-			return $existing->closure();
-		}
+		return $reason;
+	}//end requiredReason()
 
+	/**
+	 * A new, unsaved closure of an object by the caller, now.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string       $reason Why it is closed, trimmed and not empty.
+	 *
+	 * @return EntryClosure The closure to insert.
+	 */
+	private function newClosure(ObjectEntity $object, string $reason): EntryClosure {
 		$closure = new EntryClosure();
-		$closure->setObjectUuid($uuid);
+		$closure->setObjectUuid((string)$object->getUuid());
 		$closure->setClosedBy($this->callerUid());
 		$closure->setClosedAt(new DateTime());
 		$closure->setReason(mb_substr($reason, 0, 1024));
-		$written = $this->closures->insert(entity: $closure);
 
-		$this->visibility->auditTimelineEvent(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure());
-
-		return $written->closure();
-	}//end close()
+		return $closure;
+	}//end newClosure()
 
 	/**
 	 * Reopen an object to new entries; reopening an open object changes nothing and writes no audit entry.

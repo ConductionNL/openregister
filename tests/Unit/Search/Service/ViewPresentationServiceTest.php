@@ -26,6 +26,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Db\View;
@@ -34,6 +37,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Search\Service\CalendarRange;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -61,7 +65,7 @@ class ViewPresentationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ViewPresentationService(
-			schemaMapper: $this->schemaMapper,
+			catalog: $this->catalog(schemas: $this->schemaMapper),
 			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 			logger: $this->logger,
 			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $this->logger)
@@ -123,7 +127,7 @@ class ViewPresentationServiceTest extends TestCase {
 		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 		$service = new ViewPresentationService(
-			schemaMapper: $this->schemaMapper,
+			catalog: $this->catalog(schemas: $this->schemaMapper),
 			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 			logger: $this->logger,
 			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(rbac: $propertyRbac, logger: $this->logger)
@@ -456,7 +460,7 @@ class ViewPresentationServiceTest extends TestCase {
 		$container->expects($this->never())->method('get');
 
 		$service = new ViewPresentationService(
-			schemaMapper: $this->schemaMapper,
+			catalog: $this->catalog(schemas: $this->schemaMapper),
 			container: $container,
 			logger: $this->logger,
 			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $this->logger)
@@ -464,4 +468,18 @@ class ViewPresentationServiceTest extends TestCase {
 
 		$this->assertInstanceOf(expected: ViewPresentationService::class, actual: $service);
 	}//end testBuildingTheServiceDoesNotResolveTheObjectService()
+
+	/**
+	 * The catalog the service reads schemas from; no register can be read, so a schema slug resolves globally.
+	 *
+	 * @param SchemaMapper $schemas The schema mapper under test.
+	 *
+	 * @return SchemaCatalog The catalog.
+	 */
+	private function catalog(SchemaMapper $schemas): SchemaCatalog {
+		$registers = $this->createStub(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new DoesNotExistException('No register in this test.'));
+
+		return new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createStub(MagicMapperInterface::class));
+	}//end catalog()
 }//end class

@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Http;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Http\OutboundUrlGuard
  * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
  */
 class OutboundUrlGuardTest extends TestCase {
 
@@ -176,5 +178,34 @@ class OutboundUrlGuardTest extends TestCase {
 	public function testPinnedResolveOfAnUnparseableUriPinsNothing(): void {
 		$this->assertSame([], $this->guard()->pinnedResolve('http:///path', ['93.184.216.34']));
 		$this->assertSame(['feed.example:80:93.184.216.34'], $this->guard()->pinnedResolve('//feed.example/x', ['93.184.216.34']));
+	}
+	public function testWithoutAnAddressSourceTheKernelGuardResolvesAndClassifies(): void {
+		$guard = new OutboundUrlGuard();
+
+		$this->assertTrue($guard->isPrivateHost('127.0.0.1'));
+		$this->assertFalse($guard->isPrivateHost('93.184.216.34'));
+		$this->assertSame('reserved', $guard->blockedAddressReason('240.0.0.1'));
+	}
+
+	public function testAnyImplementationOfTheKernelContractIsUsed(): void {
+		$addresses = new class implements OutboundAddressesInterface {
+			public function addressesOf(string $host): array {
+				if ($host === 'intranet.example') {
+					return ['93.184.216.34'];
+				}
+
+				return [];
+			}
+
+			public function isInternal(string $ipAddress): bool {
+				return $ipAddress === '93.184.216.34';
+			}
+		};
+		$guard = new OutboundUrlGuard($addresses, 'Webhook target URL');
+
+		$this->assertTrue($guard->isPrivateHost('intranet.example'));
+		$this->assertFalse($guard->isPrivateHost('elsewhere.example'));
+		$this->assertSame('reserved', $guard->blockedAddressReason('93.184.216.34'));
+		$this->assertNull($guard->blockedAddressReason('8.8.8.8'));
 	}
 }

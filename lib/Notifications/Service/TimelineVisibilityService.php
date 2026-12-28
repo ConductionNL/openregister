@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -180,34 +181,53 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
+		$schema = $this->schemaOf(object: $object, action: $action);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $this->currentUserId(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
+		);
+	}//end holds()
+
+	/**
+	 * The object's schema, read without RBAC or multitenancy, or null when it
+	 * cannot be resolved; the refusal is logged with the action it blocks.
+	 *
+	 * @param ObjectEntity $object The object being acted on.
+	 * @param string       $action The permission asked for, named in the log line.
+	 *
+	 * @return Schema|null The schema, or null so the caller refuses.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			$schema = $this->platform->schemaMapper->find(
-				id: (string)$object->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->platform->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[TimelineVisibilityService] Schema for object ' . (string)$object->getUuid()
 					. ' could not be resolved; refusing ' . $action,
 				['exception' => $e]
 			);
-			return false;
+			return null;
 		}
+	}//end schemaOf()
 
-		$userId = null;
-		$user = $this->platform->userSession->getUser();
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $userId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
-		);
-	}//end holds()
+	/**
+	 * The signed-in user's id, or null for an anonymous caller.
+	 *
+	 * @return string|null The user id.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	private function currentUserId(): ?string {
+		return $this->platform->userSession->getUser()?->getUID();
+	}//end currentUserId()
 
 	/**
 	 * The filter a read actually gets, whatever it asked for.
@@ -334,11 +354,23 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
+		return $this->writeMoveAudit(object: $object, context: $context);
+	}//end auditNoteMove()
+
+	/**
+	 * Write a note's visibility move to the object's audit trail; a failed write is logged and answers false.
+	 *
+	 * @param ObjectEntity                                  $object  The object the note is on.
+	 * @param array{noteId: mixed, from: string, to: string} $context The note and its old and new visibility.
+	 *
+	 * @return bool True when the audit entry was written.
+	 */
+	private function writeMoveAudit(ObjectEntity $object, array $context): bool {
 		try {
 			$this->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: $context));
 		} catch (Throwable $e) {
 			$this->platform->logger->error(
-				'[TimelineVisibilityService] Visibility of note ' . $move->noteId . ' moved from ' . $context['from']
+				'[TimelineVisibilityService] Visibility of note ' . $context['noteId'] . ' moved from ' . $context['from']
 					. ' to ' . $context['to'] . ' but the audit entry could not be written',
 				['exception' => $e]
 			);
@@ -346,7 +378,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 		}
 
 		return true;
-	}//end auditNoteMove()
+	}//end writeMoveAudit()
 
 	/**
 	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.

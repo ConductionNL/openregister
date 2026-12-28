@@ -122,6 +122,20 @@ class ObjectTransferController extends Controller {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
+		return $this->transferred(root: $root, id: $id);
+	}//end run()
+
+	/**
+	 * Transfer the object's graph, answering a refusal with its own status.
+	 *
+	 * @param ObjectEntity $root The object the transfer starts from.
+	 * @param string       $id   The object id as the request named it.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 */
+	private function transferred(ObjectEntity $root, string $id): JSONResponse {
 		try {
 			return new JSONResponse(
 				$this->transfer->transfer(
@@ -132,13 +146,28 @@ class ObjectTransferController extends Controller {
 		} catch (ObjectGraphTransferRefusal $e) {
 			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectTransferController] The transfer failed and was rolled back',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $e->getMessage()]
-			);
-			return new JSONResponse(['message' => 'The transfer failed and nothing was changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failed(id: $id, failure: $e);
 		}
-	}//end run()
+	}//end transferred()
+
+	/**
+	 * Log a transfer that failed and was rolled back, and answer 500.
+	 *
+	 * @param string    $id      The object id as the request named it.
+	 * @param Throwable $failure The failure.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 */
+	private function failed(string $id, Throwable $failure): JSONResponse {
+		$this->logger->error(
+			message: '[ObjectTransferController] The transfer failed and was rolled back',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $failure->getMessage()]
+		);
+
+		return new JSONResponse(['message' => 'The transfer failed and nothing was changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 
 	/**
 	 * The root as the caller may read it, or null.

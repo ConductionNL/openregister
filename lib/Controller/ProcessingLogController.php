@@ -255,16 +255,32 @@ class ProcessingLogController extends Controller {
 			return $rangeError;
 		}
 
-		$entries = $this->services->logMapper->findForSubject(
+		$period = ['from' => $from, 'to' => $to];
+		$entries = $this->subjectEntries(subject: $subject, scope: $scope + $period);
+
+		return new JSONResponse(data: $this->extractBody(subject: $subject, read: $period + ['entries' => $entries]));
+	}//end extract()
+
+	/**
+	 * The subject's reads within the period and organisation scope.
+	 *
+	 * @param array{idType: string, idValue: string}                                                       $subject The subject identifiers.
+	 * @param array{organisationId: ?string, includeConfidential: bool, from: ?DateTime, to: ?DateTime} $scope   The organisation scope,
+	 *                                                                                                           confidentiality and period.
+	 *
+	 * @return array<int, mixed> The reads.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function subjectEntries(array $subject, array $scope): array {
+		return $this->services->logMapper->findForSubject(
 			subject: new ProcessingLogSubject(type: $subject['idType'], value: $subject['idValue']),
 			scope: new ProcessingLogReadScope(
-				from: $from, to: $to,
+				from: $scope['from'], to: $scope['to'],
 				organisationId: $scope['organisationId'], includeConfidential: $scope['includeConfidential']
 			)
 		);
-
-		return new JSONResponse(data: $this->extractBody(subject: $subject, read: ['from' => $from, 'to' => $to, 'entries' => $entries]));
-	}//end extract()
+	}//end subjectEntries()
 
 	/**
 	 * The extract envelope.

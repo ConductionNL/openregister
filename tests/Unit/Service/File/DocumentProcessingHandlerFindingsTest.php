@@ -78,6 +78,13 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 	}//end call()
 
 	/**
+	 * The burned findings of a file's regions, read through the relation mapper mock.
+	 */
+	private function burnedRows(int $fileId, array $regions): array {
+		return (new \OCA\OpenRegister\Files\Service\File\BurnedFindings(entityRelationMapper: $this->relations))->rows($fileId, $regions);
+	}//end burnedRows()
+
+	/**
 	 * A burned region of one relation.
 	 */
 	private static function region(?int $relationId): ImageRegion {
@@ -98,7 +105,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 				['entity_id' => 11, 'entity_type' => 'PERSON', 'entity_value' => 'Jan'],
 				['entity_id' => 0, 'entity_type' => '', 'entity_value' => 'Piet'],
 			],
-			$this->call('burnedRows', [7, [self::region(1), self::region(3)]])
+			$this->burnedRows(7, [self::region(1), self::region(3)])
 		);
 	}//end testOnlyTheTextFindingsOfBurnedRelationsAreReturned()
 
@@ -107,15 +114,23 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 
 		$this->assertSame(
 			[['entity_id' => 5, 'entity_type' => 'X', 'entity_value' => 'v']],
-			$this->call('burnedRows', [7, [self::region(null)]])
+			$this->burnedRows(7, [self::region(null)])
 		);
 	}//end testARegionWithoutARelationCountsAsRelationZero()
+
+	public function testTheBurnedValuesMapOntoTheEmptyString(): void {
+		$values = (new \OCA\OpenRegister\Files\Service\File\BurnedFindings(entityRelationMapper: $this->relations))->values(
+			[['entity_id' => 1, 'entity_type' => 'PERSON', 'entity_value' => 'Jan'], ['entity_id' => 2, 'entity_type' => 'EMAIL', 'entity_value' => 'a@b.nl']]
+		);
+
+		$this->assertSame(['Jan' => '', 'a@b.nl' => ''], $values);
+	}//end testTheBurnedValuesMapOntoTheEmptyString()
 
 	public function testNoFileOrNoRegionsReadsNoFindings(): void {
 		$this->relations->expects($this->never())->method('findEntitiesForFile');
 
-		$this->assertSame([], $this->call('burnedRows', [0, [self::region(1)]]));
-		$this->assertSame([], $this->call('burnedRows', [7, []]));
+		$this->assertSame([], $this->burnedRows(0, [self::region(1)]));
+		$this->assertSame([], $this->burnedRows(7, []));
 	}//end testNoFileOrNoRegionsReadsNoFindings()
 
 	public function testAFolderIdResolvesToTheFirstFolderCarryingIt(): void {

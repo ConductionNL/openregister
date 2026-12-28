@@ -373,9 +373,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"File object for property '%s' has no downloadable URL",
 		'Unable to fetch file from URL: %s',
 		"Failed to read uploaded file for field '%s'",
-		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 
@@ -509,7 +509,25 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $data;
 		}
 
-		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
+		return $this->withSummaryReplaced(
+			data: $data,
+			swap: ['original' => $original, 'summary' => $summary, 'rebuilt' => $this->summaryOf(errors: ($data['errors'] ?? null))]
+		);
+	}//end withRebuiltSummary()
+
+	/**
+	 * The body with every message member that carried the original summary set to the rebuilt one,
+	 * at the top level and inside `errors`.
+	 *
+	 * @param array<mixed>                                                      $data The translated body.
+	 * @param array{original: array<mixed>, summary: string, rebuilt: ?string} $swap The body as the controller returned it,
+	 *                                                                              the original joined summary and the summary
+	 *                                                                              rebuilt from the translated findings.
+	 *
+	 * @return array<mixed>
+	 */
+	private function withSummaryReplaced(array $data, array $swap): array {
+		['original' => $original, 'summary' => $summary, 'rebuilt' => $rebuilt] = $swap;
 		foreach (self::MESSAGE_MEMBERS as $member) {
 			if (($original[$member] ?? null) === $summary) {
 				$data[$member] = $rebuilt;
@@ -521,7 +539,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return $data;
-	}//end withRebuiltSummary()
+	}//end withSummaryReplaced()
 
 	/**
 	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
@@ -671,17 +689,28 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return null;
 		}
 
-		$findings = $errors;
-		if (array_is_list($errors) === false) {
-			$findings = ($errors['errors'] ?? null);
-		}
-
+		$findings = self::listOf(errors: $errors);
 		if (self::isFindingList(findings: $findings) === false) {
 			return null;
 		}
 
 		return $findings;
 	}//end findingsOf()
+
+	/**
+	 * The findings of an errors value: the list itself, or its `errors` key.
+	 *
+	 * @param array<mixed> $errors The errors value.
+	 *
+	 * @return mixed The candidate findings.
+	 */
+	private static function listOf(array $errors): mixed {
+		if (array_is_list($errors) === true) {
+			return $errors;
+		}
+
+		return ($errors['errors'] ?? null);
+	}//end listOf()
 
 	/**
 	 * Whether a value is a non-empty list.
@@ -742,20 +771,35 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $message;
 		}
 
-		try {
-			if (str_contains($message, '%') === false) {
-				$translated = (string)$this->l10n->t($message);
-				if ($translated !== $message) {
-					return $translated;
-				}
-			}
+		return ($this->catalogueTranslation(message: $message) ?? $this->fromTemplateSafely(message: $message));
+	}//end translated()
 
-			return $this->fromTemplate(message: $message);
+	/**
+	 * A message without placeholders as the catalogue translates it; null when it holds a placeholder
+	 * or the catalogue has no other wording for it, so the templates are tried next.
+	 *
+	 * @param string $message The message as thrown.
+	 *
+	 * @return string|null The translation, the message itself when the translator failed, or null.
+	 */
+	private function catalogueTranslation(string $message): ?string {
+		if (str_contains($message, '%') === true) {
+			return null;
+		}
+
+		try {
+			$translated = (string)$this->l10n->t($message);
 		} catch (Throwable) {
 			// A translator failure never turns a refusal into a server error.
 			return $message;
 		}
-	}//end translated()
+
+		if ($translated === $message) {
+			return null;
+		}
+
+		return $translated;
+	}//end catalogueTranslation()
 
 	/**
 	 * A message built from one of TEMPLATES, translated with the values it carries; else the message itself.
@@ -767,19 +811,30 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	private function fromTemplate(string $message): string {
 		foreach (self::TEMPLATES as $template) {
 			$values = $this->valuesOf(template: $template, message: $message);
-			if ($values === null) {
-				continue;
+			if ($values !== null) {
+				return $this->rendered(template: $template, values: $values);
 			}
-
-			if (in_array($template, self::LOCATED_TEMPLATES, true) === true) {
-				$values = $this->locatedValues(template: $template, values: $values, depth: 0);
-			}
-
-			return (string)$this->l10n->t($template, $values);
 		}
 
 		return $message;
 	}//end fromTemplate()
+
+	/**
+	 * A template translated with the values read from a message, located first
+	 * when the template names a location.
+	 *
+	 * @param string       $template The matched template.
+	 * @param array<mixed> $values   The values read from the message.
+	 *
+	 * @return string The translated message.
+	 */
+	private function rendered(string $template, array $values): string {
+		if (in_array($template, self::LOCATED_TEMPLATES, true) === true) {
+			$values = $this->locatedValues(template: $template, values: $values, depth: 0);
+		}
+
+		return (string)$this->l10n->t($template, $values);
+	}//end rendered()
 
 	/**
 	 * The values a message carries where the template has its `%s`, or null when it is not built from it.

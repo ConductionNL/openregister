@@ -204,4 +204,36 @@ class OfficeSessionAccessGoldenTest extends TestCase {
 			self::assertInstanceOf(RuntimeException::class, $e->getPrevious());
 		}
 	}//end testATokenFailureIsUnavailable()
+	/**
+	 * Office enabled but one of its services missing, or lacking the method this class calls, is a 409 with the same message.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrIncompleteOfficeServiceIsUnavailable(): void {
+		$missing    = static function (string $id): object {
+			throw new RuntimeException('no ' . $id);
+		};
+		$incomplete = static fn (string $id): object => new \stdClass();
+
+		foreach ([$missing, $incomplete] as $get) {
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturnCallback($get);
+			$apps = $this->createMock(IAppManager::class);
+			$apps->method('isEnabledForAnyone')->willReturn(true);
+			$service = new OfficeSessionService(
+				appManager: $apps,
+				container: $container,
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				settings: new OfficeSessionSettings(config: $this->createMock(IConfig::class), appConfig: $this->createMock(IAppConfig::class))
+			);
+
+			try {
+				$service->openSession(new OfficeOpenRequest($this->file(), 'u', 'U', true));
+				self::fail('Expected a refusal');
+			} catch (OfficeOpenRefusedException $e) {
+				self::assertSame(OfficeOpenRefusedException::UNAVAILABLE, $e->getCode());
+				self::assertSame('Nextcloud Office is not available on this instance.', $e->getMessage());
+			}
+		}
+	}//end testAMissingOrIncompleteOfficeServiceIsUnavailable()
 }//end class
