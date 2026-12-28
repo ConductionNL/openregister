@@ -72,13 +72,25 @@ final class RbacNestedPathSql {
 			return $this->equality(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: '$eq', operand: $value));
 		}
 
+		return $this->operatorTerms(at: new NestedColumnRef(path: $path, column: $column), value: $value);
+	}//end condition()
+
+	/**
+	 * Every operator of an operator map, each as its own predicate, joined with AND.
+	 *
+	 * @param NestedColumnRef $at    The nested path and the column it lives in.
+	 * @param mixed           $value The operator map as written in the rule.
+	 *
+	 * @return string The joined predicate.
+	 */
+	private function operatorTerms(NestedColumnRef $at, mixed $value): string {
 		$terms = [];
 		foreach ($value as $operator => $operand) {
-			$terms[] = $this->operator(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: $operator, operand: $operand));
+			$terms[] = $this->operator(at: $at, term: new RbacOperatorTerm(operator: $operator, operand: $operand));
 		}
 
 		return (string)RbacMatchSql::joined(terms: $terms, glue: ' AND ');
-	}//end condition()
+	}//end operatorTerms()
 
 	/**
 	 * One supported operator, mirroring {@see \OCA\OpenRegister\Service\OperatorEvaluator} on find.
