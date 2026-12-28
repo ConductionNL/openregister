@@ -1,0 +1,130 @@
+{
+	"info": {
+		"name": "OpenRegister audit archive read",
+		"description": "openspec/changes/audit-trail-archive task 1.5: GET /api/audit-trails/archive answers an administrator with a page (results, limit, cursor, nextCursor), keeps the limit, takes the index filters, and refuses a caller without a login. Run: newman run tests/newman/openregister-audit-archive.postman_collection.json --env-var base_url=<instance>",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "username",
+			"value": "admin"
+		},
+		{
+			"key": "password",
+			"value": "admin"
+		}
+	],
+	"item": [
+		{
+			"name": "An administrator reads an archive page",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the archive answers 200', () => pm.expect(pm.response.code).to.equal(200));",
+							"const page = pm.response.json();",
+							"pm.test('the page has its four keys', () => { pm.expect(page).to.have.all.keys('results', 'limit', 'cursor', 'nextCursor'); });",
+							"pm.test('the limit is kept', () => { pm.expect(page.limit).to.equal(2); pm.expect(page.results.length).to.be.at.most(2); });",
+							"pm.test('rows come newest first', () => { const ids = page.results.map(r => Number(r.id)); pm.expect(ids).to.eql([...ids].sort((a, b) => b - a)); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/audit-trails/archive?limit=2"
+			}
+		},
+		{
+			"name": "A filter that matches nothing returns an empty page",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the archive answers 200', () => pm.expect(pm.response.code).to.equal(200));",
+							"pm.test('no rows and no next cursor', () => { const page = pm.response.json(); pm.expect(page.results).to.eql([]); pm.expect(page.nextCursor).to.equal(null); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/audit-trails/archive?action=no-such-action"
+			}
+		},
+		{
+			"name": "A caller without a login is refused",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the archive is not open to the public', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/audit-trails/archive",
+				"auth": {
+					"type": "noauth"
+				}
+			}
+		}
+	]
+}
