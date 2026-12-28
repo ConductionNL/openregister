@@ -2179,3 +2179,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T16:33:10Z dd-7 run-end 37m reason:other: reviews until the run time was used stories:ConductionNL/openregister#20247,ConductionNL/openregister#19871,ConductionNL/openregister#19571,ConductionNL/openregister#19488
 2026-12-28T16:32:32Z dd-6 end - reviews: openregister#20159,#20163,#20724,#20729,#20738,#20742,#20741 approved; opened ConductionNL/.github#1309 (claimlock depth-50 sync makes claims read as lost; cost ~15m this run)
 - 2026-12-28T16:32:32Z dd-6 run-end 45m reason:other: time used, review queue worked stories:ConductionNL/.github#1309
+2026-12-28T16:35:02Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
