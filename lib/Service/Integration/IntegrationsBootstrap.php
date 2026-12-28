@@ -33,6 +33,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * steps at the same points as before, because their order relative to the
  * other components' boot steps matters.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) IntegrationRegistrar is a stateless boot-time registration step, like the others Application calls.
+ *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
  */
 final class IntegrationsBootstrap {
