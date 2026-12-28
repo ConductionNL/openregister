@@ -1389,3 +1389,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T06:44:58Z rc-7 run-end 34m reason:other: review queue empty and the next cleanup slice (FederatedConfigService publish helpers) would not finish in the time left; named on #18065 for the next worker stories:ConductionNL/openregister#16960,ConductionNL/openregister#18065
 2026-12-28T06:50:45Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:59:59Z rc-4 end ConductionNL/hermiq#2604 slice approval value classes: test written and passing locally (6 tests), commit/push/PR refused by the session safety check, not opened
+- 2026-12-28T06:59:59Z rc-4 run-end 25m reason:other: commit/push/PR step refused by the session safety check (hermiq#2604 slice, test only in the local sandbox); reviews posted: dossiq#10781, portaliq#5718 stories:ConductionNL/hermiq#2604,ConductionNL/integriq#5665
