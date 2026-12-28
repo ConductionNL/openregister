@@ -1493,3 +1493,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T19:08:39Z rc-3 run-end 33m reason:other: review queue and stories all claimed by siblings or blocked; state-branch lock pushes lost races repeatedly; slices of stackiq#3028 held by siblings stories:none
 2026-12-28T19:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:17:58Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:32:07Z rc-4 end ConductionNL/filinq#3325 PR #3390 opened (PDF/A-3b identifier fixed, verified with veraPDF); humaniq#1876 closed as already built; 3 versioniq coverage slices (#1377, #1379, #1380); 10 reviews approved
+- 2026-12-28T19:32:07Z rc-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/filinq#3325,ConductionNL/humaniq#1876,ConductionNL/versioniq#1207
