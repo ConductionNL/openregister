@@ -265,9 +265,11 @@ class IndexReconciliationProbes {
 	}//end orphanedChunksQuery()
 
 	/**
-	 * Object chunks whose object is no longer in the object table.
+	 * Object chunks whose object is no longer in the object index.
 	 *
-	 * Matched by the object's uuid, the key the chunks are written under.
+	 * Matched by the object's uuid, the key the chunks are written under. Objects live in per-register
+	 * magic tables, and the object index is the one table that lists every one of them, a soft-deleted
+	 * object included (its chunks are kept until it is deleted for good).
 	 *
 	 * @param IQueryBuilder $qb The query builder.
 	 *
@@ -277,7 +279,7 @@ class IndexReconciliationProbes {
 	 */
 	public static function orphanedObjectChunksQuery(IQueryBuilder $qb): IQueryBuilder {
 		$sub = $qb->getConnection()->getQueryBuilder();
-		$sub->select('uuid')->from('openregister_objects');
+		$sub->select('uuid')->from('openregister_object_index');
 
 		return $qb->select('ch.id', 'ch.source_uuid', 'ch.chunk_index')
 			->from(self::CHUNKS, 'ch')

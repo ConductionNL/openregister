@@ -271,7 +271,7 @@ final class IndexReconciliationTest extends TestCase {
 		$this->assertContains('where eq(ch.source_type,:p0)', $this->calls[0]);
 		$this->assertSame('object', $this->params[0], 'file chunks are not looked up in the object table');
 		$this->assertContains('andWhere isNotNull(ch.source_uuid)', $this->calls[0]);
-		$this->assertContains('andWhere notIn(ch.source_uuid,SELECT * FROM openregister_objects)', $this->calls[0]);
+		$this->assertContains('andWhere notIn(ch.source_uuid,SELECT * FROM openregister_object_index)', $this->calls[0]);
 	}
 
 	public function testAStaleChunkIsReported(): void {
