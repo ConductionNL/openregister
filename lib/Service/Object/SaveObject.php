@@ -4305,6 +4305,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
+		$cleared = $this->propertyDefaults()->clearedRequired(schema: $preparation->schema, data: $preparation->payload->data);
+		if ($cleared !== []) {
+			throw new ValidationException(message: 'A required property cannot be cleared: '.implode(separator: ', ', array: $cleared));
+		}
+
 		$existingObject = $preparation->existingObject;
 		$preparedData   = $this->preparedUpdateData(preparation: $preparation);
 		$existingObject->setObject($preparedData);

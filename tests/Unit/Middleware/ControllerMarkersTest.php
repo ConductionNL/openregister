@@ -44,6 +44,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ControllerMarkersTest extends TestCase {
 

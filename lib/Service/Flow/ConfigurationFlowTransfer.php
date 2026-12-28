@@ -85,11 +85,14 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
 	 * @param LoggerInterface         $logger             Logs skipped and failed flows.
 	 * @param FlowVersionService|null $flowVersionService Publishes an imported flow; null leaves it a draft.
+	 * @param ImportedTriggerGuard    $triggerGuard       Checks an imported flow's triggers against the importer's grants,
+	 *                                                    and holds unvouched ones as drafts.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flowMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowVersionService $flowVersionService = null,
+		private readonly ImportedTriggerGuard $triggerGuard = new ImportedTriggerGuard(),
 	) {
 	}//end __construct()
 
@@ -209,6 +212,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		$flow = $this->flowToMutate(existingFlow: $existingFlow, uuid: $uuid, owner: $owner, organisation: $organisation);
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
+		$this->triggerGuard->validate(flow: $flow);
 		$flow->setUpdated(new DateTime());
 
 		return $this->publishImportedFlow(flow: $this->persistFlow(flow: $flow, isNew: ($existingFlow === null)));
@@ -471,7 +475,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function publishImportedFlow(Flow $flow): Flow {
-		if ($this->flowVersionService === null) {
+		if ($this->flowVersionService === null || $this->heldAsDraft(flow: $flow) === true) {
 			return $flow;
 		}
 
@@ -485,6 +489,34 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		return $flow;
 	}//end publishImportedFlow()
+
+	/**
+	 * Whether an imported flow stays a draft because a trigger names a user nobody vouched for.
+	 *
+	 * An import without a session (an app's install, the remote configuration
+	 * sync job) cannot check a grant, so a trigger naming another user is kept,
+	 * `runAs` included, on an unpublished draft. An administrator publishes it
+	 * through the normal save path, which checks the grant. The log names each
+	 * held trigger.
+	 *
+	 * @param Flow $flow The imported flow, as written.
+	 *
+	 * @return bool True when the flow must not be published.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private function heldAsDraft(Flow $flow): bool {
+		$held = $this->triggerGuard->heldTriggers(flow: $flow);
+		if ($held === []) {
+			return false;
+		}
+
+		$this->warn(
+			message: 'Imported flow "' . $flow->getUuid() . '" stays a draft: a trigger names a user no grant was checked for',
+			context: ['triggers' => $held]
+		);
+		return true;
+	}//end heldAsDraft()
 
 	/**
 	 * Log that the publish guard refused an imported flow, which stays a draft.

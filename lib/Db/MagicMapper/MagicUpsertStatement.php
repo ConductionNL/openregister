@@ -37,7 +37,7 @@ final class MagicUpsertStatement {
 	 *
 	 * @var array<int, string>
 	 */
-	private const COLUMNS_KEPT_ON_UPDATE = ['_uuid', '_created', '_version', '_owner', '_organisation'];
+	public const COLUMNS_KEPT_ON_UPDATE = ['_uuid', '_created', '_version', '_owner', '_organisation'];
 
 	/**
 	 * The upsert statement of the chunk, in the dialect of its database.
@@ -57,6 +57,10 @@ final class MagicUpsertStatement {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
 	 */
 	public function sql(MagicUpsertChunkRun $run, string $valuesClause, bool $freezeSlug): string {
+		if ($run->isSqlite === true) {
+			return (new MagicSqliteUpsertStatement(run: $run, freezeSlug: $freezeSlug))->sql(valuesClause: $valuesClause);
+		}
+
 		$sql = $this->upsertHead(run: $run, valuesClause: $valuesClause);
 		$changed = $this->changedPredicate(run: $run, freezeSlug: $freezeSlug);
 		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run, freezeSlug: $freezeSlug, changed: $changed));
