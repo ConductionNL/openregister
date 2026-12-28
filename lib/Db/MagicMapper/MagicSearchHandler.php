@@ -491,7 +491,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$objects = $this->executeSearchQuery(qb: $queryBuilder, search: $tableSearch);
 		$this->annotatePage(objects: $objects, read: $read);
-		$this->markHiddenParents(objects: $objects, hiddenParents: $hiddenParents, tableSearch: $tableSearch);
+		$this->markHiddenParents(objects: $objects, hidden: $hiddenParents);
 
 		return $objects;
 	}//end searchTable()
@@ -533,7 +533,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function annotatePage(array $objects, TableQuery $read): void {
 		$this->applyViewedAt(objects: $objects, recentViews: ($read->query['_recentViews'] ?? null));
-		$this->applyChildCounts(objects: $objects, query: $read->query, tableSearch: $read->tableSearch);
+		$this->applyChildCounts(objects: $objects, read: $read);
 	}//end annotatePage()
 
 	/**
@@ -720,19 +720,19 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param IQueryBuilder $qb   The page query.
 	 * @param TableQuery    $read The page's query and the table read.
 	 *
-	 * @return array<int, string>|null The hidden parent uuids, or null when this is no root read.
+	 * @return HiddenParents|null The hidden parents, or null when this is no root read.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?array {
+	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?HiddenParents {
 		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $read->tableSearch->table->schema);
 		if ($this->isExplicitlyTrue(value: ($read->query['_roots'] ?? null)) === false || $parent === null) {
 			return null;
 		}
 
-		$column = $this->hierarchyParentColumn(parent: $parent);
-		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $read->tableSearch), query: $read->query);
-		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+		$scope  = new HierarchyParentScope(column: $this->hierarchyParentColumn(parent: $parent), tableSearch: $read->tableSearch);
+		$hidden = new HiddenParents(parent: $parent, uuids: $this->rootScopeHiddenParents(scope: $scope, query: $read->query));
+		$this->addRootScope(qb: $qb, hidden: $hidden);
 
 		return $hidden;
 	}//end applyRootScope()
@@ -830,18 +830,18 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * Narrow a query to the records without a parent and those under a hidden parent.
 	 *
-	 * @param IQueryBuilder      $qb     The query.
-	 * @param string             $column The quoted parent column, `t.`-prefixed.
-	 * @param array<int, string> $hidden The hidden parent uuids.
+	 * @param IQueryBuilder $qb     The query.
+	 * @param HiddenParents $hidden The hierarchy's parent property and the hidden parent uuids.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function addRootScope(IQueryBuilder $qb, string $column, array $hidden): void {
-		$top = [$qb->expr()->isNull($qb->createFunction($column))];
-		if ($hidden !== []) {
-			$top[] = $qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($hidden, IQueryBuilder::PARAM_STR_ARRAY));
+	private function addRootScope(IQueryBuilder $qb, HiddenParents $hidden): void {
+		$column = $qb->createFunction($this->hierarchyParentColumn(parent: $hidden->parent));
+		$top    = [$qb->expr()->isNull($column)];
+		if ($hidden->uuids !== []) {
+			$top[] = $qb->expr()->in($column, $qb->createNamedParameter($hidden->uuids, IQueryBuilder::PARAM_STR_ARRAY));
 		}
 
 		$qb->andWhere($qb->expr()->orX(...$top));
@@ -934,24 +934,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * Mark the objects of a root page whose parent is hidden from the caller.
 	 *
-	 * @param array<int, ObjectEntity>  $objects       The page.
-	 * @param array<int, string>|null   $hiddenParents The hidden parents, null when this was no root read.
-	 * @param TableSearch               $tableSearch   The table read.
+	 * @param array<int, ObjectEntity> $objects The page.
+	 * @param HiddenParents|null       $hidden  The hidden parents, null when this was no root read.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function markHiddenParents(array $objects, ?array $hiddenParents, TableSearch $tableSearch): void {
-		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $tableSearch->table->schema);
-		if ($parent === null) {
+	private function markHiddenParents(array $objects, ?HiddenParents $hidden): void {
+		// Null when this was no root read (or the schema declares no hierarchy): nothing is marked.
+		if ($hidden === null) {
 			return;
 		}
 
-		// Null when this was no root read: nothing is marked.
-		$hidden = ($hiddenParents ?? []);
 		foreach ($objects as $object) {
-			if (in_array($this->parentIdOf(object: $object, parent: $parent), $hidden, true) === true) {
+			if ($hidden->covers(parentId: $this->parentIdOf(object: $object, parent: $hidden->parent)) === true) {
 				$object->setParentHidden(true);
 			}
 		}
@@ -1017,20 +1014,19 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * children the caller could list under it. A failed count is logged and
 	 * leaves the counts out rather than failing the page.
 	 *
-	 * @param array<int, ObjectEntity> $objects     The page.
-	 * @param array<string, mixed>     $query       The page's query.
-	 * @param TableSearch              $tableSearch The table read.
+	 * @param array<int, ObjectEntity> $objects The page.
+	 * @param TableQuery               $read    The page's query and the table read.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
-	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
+	private function applyChildCounts(array $objects, TableQuery $read): void {
 		if ($objects === []) {
 			return;
 		}
 
-		$parent = $this->childCountParentOf(query: $query, schema: $tableSearch->table->schema);
+		$parent = $this->childCountParentOf(query: $read->query, schema: $read->tableSearch->table->schema);
 		if ($parent === null) {
 			return;
 		}
@@ -1038,9 +1034,9 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$column = $this->sanitizeColumnName(name: $parent);
 		$count  = fn (): array => $this->childCountsOf(
 			uuids: self::pageUuids(objects: $objects),
-			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $query, tableSearch: $tableSearch), parentColumn: $column)
+			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $read->query, tableSearch: $read->tableSearch), parentColumn: $column)
 		);
-		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $tableSearch->tableName));
+		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $read->tableSearch->tableName));
 	}//end applyChildCounts()
 
 	/**

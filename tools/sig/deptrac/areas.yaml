@@ -1020,6 +1020,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/FolderRecord[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/HiddenParents[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/HierarchyParentScope[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/IdentifierFilterLift[.]php$'

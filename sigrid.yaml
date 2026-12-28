@@ -526,6 +526,7 @@ components:
       - ".*/lib/Db/MagicMapper/FieldComparison[.]php"
       - ".*/lib/Db/MagicMapper/FieldOrder[.]php"
       - ".*/lib/Db/MagicMapper/FolderRecord[.]php"
+      - ".*/lib/Db/MagicMapper/HiddenParents[.]php"
       - ".*/lib/Db/MagicMapper/HierarchyParentScope[.]php"
       - ".*/lib/Db/MagicMapper/IdentifierFilterLift[.]php"
       - ".*/lib/Db/MagicMapper/JsonArrayContainment[.]php"
