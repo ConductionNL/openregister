@@ -2205,3 +2205,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T20:38:44Z dd-8 end ConductionNL/openregister#17037 coverage slice PRs #20972 (agent-tool-governance) #20978 (besluiten-management) #20981 (archival-annotation-vocabulary); reviews: approved openregister#20270 (priority) #20958 #20959 #20961 #20976 #20973
 - 2026-12-28T20:38:44Z dd-8 run-end 37m reason:other: review queue empty (remaining PRs held by siblings), three coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#17167
 - 2026-12-28T20:44:52Z dd-3 note: after the run, review and ratchet fixes pushed to #20931, #20938, #20947 (value constructors down to two parameters) and #20952 (validRestriction back within 15 lines)
+2026-12-28T20:49:14Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
