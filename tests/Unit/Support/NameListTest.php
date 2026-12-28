@@ -37,8 +37,10 @@ class NameListTest extends TestCase {
 	}
 
 	private function writeFile(string $contents): string {
-		$file = tempnam(sys_get_temp_dir(), 'name-list-') . '.json';
+		$base = tempnam(sys_get_temp_dir(), 'name-list-');
+		$file = $base . '.json';
 		file_put_contents($file, $contents);
+		$this->files[] = $base;
 		$this->files[] = $file;
 
 		return $file;
