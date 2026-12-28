@@ -112,7 +112,7 @@ class ClientCredentialsExchange {
 	 */
 	public function accessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
-		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
+		$key      = $this->cacheKey(credentialId: $credentialId, client: [$clientId, $clientSecret], endpoint: $endpoint);
 
 		$cached = $this->cache?->get($key);
 		if (is_string($cached) === true && $cached !== '') {
@@ -142,7 +142,7 @@ class ClientCredentialsExchange {
 	 */
 	public function freshAccessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
-		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
+		$key      = $this->cacheKey(credentialId: $credentialId, client: [$clientId, $clientSecret], endpoint: $endpoint);
 
 		$request = $this->grantRequest(exchange: $exchange, client: [$clientId, $clientSecret]);
 		$token   = $this->exchanged(target: ['endpoint' => $endpoint, 'key' => $key], request: $request);
@@ -367,14 +367,15 @@ class ClientCredentialsExchange {
 	/**
 	 * The cache key: one per credential, client, secret and endpoint, never the secret itself.
 	 *
-	 * @param string $credentialId The credential UUID.
-	 * @param string $clientId     The client id.
-	 * @param string $clientSecret The client secret (hashed, so a rotation starts a new token).
-	 * @param string $endpoint     The token endpoint.
+	 * @param string                      $credentialId The credential UUID.
+	 * @param array{0: string, 1: string} $client       The client id and the client secret (hashed, so a rotation starts a new token).
+	 * @param string                      $endpoint     The token endpoint.
 	 *
 	 * @return string The key.
 	 */
-	private function cacheKey(string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret, string $endpoint): string {
+	private function cacheKey(string $credentialId, #[\SensitiveParameter] array $client, string $endpoint): string {
+		[$clientId, $clientSecret] = $client;
+
 		return hash('sha256', $credentialId . "\n" . $clientId . "\n" . hash('sha256', $clientSecret) . "\n" . $endpoint);
 	}//end cacheKey()
 }//end class

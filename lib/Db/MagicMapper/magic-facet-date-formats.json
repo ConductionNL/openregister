@@ -1,0 +1,19 @@
+{
+    "keySuffixes": {
+        "year": ["-01-01", "-12-31"],
+        "day": ["", ""]
+    },
+    "postgres": {
+        "day": "YYYY-MM-DD",
+        "week": "IYYY-IW",
+        "month": "YYYY-MM",
+        "year": "YYYY",
+        "quarter": "YYYY-\"Q\"Q"
+    },
+    "mysql": {
+        "day": "%Y-%m-%d",
+        "week": "%x-%v",
+        "year": "%Y",
+        "month": "%Y-%m"
+    }
+}

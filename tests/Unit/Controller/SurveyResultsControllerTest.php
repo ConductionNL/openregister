@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SurveyResultsController;
+use OCA\OpenRegister\Controller\Support\SurveyCaller;
+use OCA\OpenRegister\Controller\Support\SurveyReadGate;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
@@ -35,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\SurveyResultsController
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerCsv
  * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -81,8 +84,7 @@ class SurveyResultsControllerTest extends TestCase {
 		$this->controller = new SurveyResultsController(
 			$this->createMock(IRequest::class),
 			$this->results,
-			$this->session,
-			$this->groups
+			new SurveyReadGate(results: $this->results, caller: new SurveyCaller(userSession: $this->session, groupManager: $this->groups))
 		);
 	}//end setUp()
 

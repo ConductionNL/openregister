@@ -51,12 +51,7 @@ final class SourceMapperArrayWritesTest extends TestCase {
 	 */
 	private function mapper(?Source $stored=null): SourceMapper&MockObject {
 		$mapper = $this->getMockBuilder(SourceMapper::class)
-			->setConstructorArgs([
-				$db = $this->createMock(IDBConnection::class),
-				new MapperTenancy($db, $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-				$this->createMock(EntityEventsInterface::class),
-				$this->createMock(IAppConfig::class),
-			])
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($db = $this->createMock(IDBConnection::class), new MapperTenancy($db, $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))), new \OCA\OpenRegister\Db\SourceMapperServices($this->createMock(EntityEventsInterface::class), $this->createMock(IAppConfig::class))])
 			->onlyMethods(['find', 'insert', 'update'])
 			->getMock();
 		$mapper->method('find')->willReturn($stored ?? new Source());

@@ -226,13 +226,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function isDue(DateTime $now): bool {
-		$period = match ($this->schedule) {
-			self::SCHEDULE_DAILY => '-1 day',
-			self::SCHEDULE_WEEKLY => '-7 days',
-			self::SCHEDULE_MONTHLY => '-1 month',
-			default => null,
-		};
-
+		$period = $this->schedulePeriod();
 		if ($period === null) {
 			return false;
 		}
@@ -243,6 +237,20 @@ class QualityAudit extends Entity implements JsonSerializable {
 
 		return $this->lastRunAt <= (clone $now)->modify($period);
 	}//end isDue()
+
+	/**
+	 * How far back the last run may lie for the schedule, as a DateTime modifier, or null when it does not run on a schedule.
+	 *
+	 * @return string|null
+	 */
+	private function schedulePeriod(): ?string {
+		return match ($this->schedule) {
+			self::SCHEDULE_DAILY => '-1 day',
+			self::SCHEDULE_WEEKLY => '-7 days',
+			self::SCHEDULE_MONTHLY => '-1 month',
+			default => null,
+		};
+	}//end schedulePeriod()
 
 	/**
 	 * JSON serialisation.
