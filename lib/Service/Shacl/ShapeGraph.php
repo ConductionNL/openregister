@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use Throwable;
 
 /**
@@ -75,7 +76,7 @@ final class ShapeGraph {
 			}
 
 			try {
-				$graph->parse($body, $format);
+				self::parseInto(graph: $graph, body: $body, format: $format);
 			} catch (Throwable $failure) {
 				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' does not parse: '.$failure->getMessage(), previous: $failure);
 			}
@@ -84,6 +85,33 @@ final class ShapeGraph {
 
 		return new self(graph: $graph, fingerprint: self::fingerprintOf(slices: $slices));
 	}//end fromSlices()
+
+	/**
+	 * Parse one slice into the union graph.
+	 *
+	 * A JSON-LD slice goes through the schema import's RdfDocumentParser, whose
+	 * document loader refuses every remote `@context`: EasyRdf's own JSON-LD
+	 * parser would fetch it, so a slice body could make the server request a
+	 * URL. The triples are added as N-Triples, whose blank nodes EasyRdf renames
+	 * per parse, so two slices never share a blank node.
+	 *
+	 * @param Graph  $graph  The union graph.
+	 * @param string $body   The slice body.
+	 * @param string $format turtle or jsonld.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the slice does not parse or names a remote context.
+	 */
+	private static function parseInto(Graph $graph, string $body, string $format): void {
+		if ($format !== 'jsonld') {
+			$graph->parse($body, $format);
+			return;
+		}
+
+		$parsed = (new RdfDocumentParser())->parse(body: $body, options: ['format' => 'jsonld']);
+		$graph->parse($parsed->serialise('ntriples'), 'ntriples');
+	}//end parseInto()
 
 	/**
 	 * The sha256 over the slice bodies, in order, without parsing them.
