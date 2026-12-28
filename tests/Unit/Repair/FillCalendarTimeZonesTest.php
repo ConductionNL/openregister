@@ -46,6 +46,7 @@ use RuntimeException;
 #[UsesClass(RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
