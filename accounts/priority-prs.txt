@@ -1,5 +1,6 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/openregister#19646  # duplicate x-openregister-demo-data key on main reds `validate` on every PR that merges main; #19703, #19715, #19890 fix the same and close once this merges
 ConductionNL/openregister#17786  # 17163 report engine: object expressions (approved; Hydra Gates red)
 ConductionNL/openregister#17537  # 17532 RDF terms and IRIs (approved; Hydra Gates red)
 ConductionNL/openregister#17866  # 17542 magic engine query plan (approved; checks queued)
