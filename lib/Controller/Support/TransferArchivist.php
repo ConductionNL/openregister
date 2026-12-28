@@ -53,6 +53,8 @@ final class TransferArchivist {
 	 * The signed-in user's id, or null when nobody is signed in.
 	 *
 	 * @return string|null The uid.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
 	public function uid(): ?string {
 		return $this->userSession->getUser()?->getUID();

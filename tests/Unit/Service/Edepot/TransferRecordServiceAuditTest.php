@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for TransferRecordService::recordTransferListEvent().
+ * Unit tests for TransferRecordService::recordApproval().
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\Edepot
@@ -65,7 +65,7 @@ class TransferRecordServiceAuditTest extends TestCase {
 		);
 
 		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class), auditRecorder: $this->recorder);
-		$written = $service->recordTransferListEvent(uuid: 'tl-8', action: 'archival.transfer_approved', context: ['approvedBy' => 'archivist-1']);
+		$written = $service->recordApproval(uuid: 'tl-8', context: ['approvedBy' => 'archivist-1']);
 
 		$this->assertTrue($written);
 		$this->assertSame($list, $recorded->object);
@@ -84,7 +84,7 @@ class TransferRecordServiceAuditTest extends TestCase {
 
 		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class), auditRecorder: $this->recorder);
 
-		$this->assertFalse($service->recordTransferListEvent(uuid: 'missing', action: 'archival.transfer_approved'));
+		$this->assertFalse($service->recordApproval(uuid: 'missing', context: []));
 	}//end testUnknownListWritesNoEntry()
 
 	/**
@@ -99,6 +99,6 @@ class TransferRecordServiceAuditTest extends TestCase {
 
 		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertFalse($service->recordTransferListEvent(uuid: 'tl-8', action: 'archival.transfer_approved'));
+		$this->assertFalse($service->recordApproval(uuid: 'tl-8', context: []));
 	}//end testMissingRecorderWritesNoEntry()
 }//end class

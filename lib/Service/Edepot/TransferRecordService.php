@@ -150,7 +150,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	}//end loadTransferList()
 
 	/**
-	 * Write a named audit entry on a stored transfer list.
+	 * Write the `archival.transfer_approved` audit entry on a stored transfer list.
 	 *
 	 * The entry is an extra line next to the ordinary update the save recorded,
 	 * so the act (for example `archival.transfer_approved`) can be found in the
@@ -158,28 +158,27 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 * recorder, is logged and leaves no entry; the act itself has happened.
 	 *
 	 * @param string               $uuid    The transfer list uuid.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context What to record with it.
+	 * @param array<string, mixed> $context What to record with it: the approver and the object count.
 	 *
 	 * @return bool Whether the entry was written.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
 	 */
 	#[\Override]
-	public function recordTransferListEvent(string $uuid, string $action, array $context=[]): bool {
+	public function recordApproval(string $uuid, array $context): bool {
 		$object = $this->lookup(uuid: $uuid);
 		if ($object === null || $this->auditRecorder === null) {
 			$this->logger->warning(
 				message: '[TransferRecordService] No audit entry written for transfer list',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => $action]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => self::AUDIT_APPROVED]
 			);
 			return false;
 		}
 
-		$this->auditRecorder->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
+		$this->auditRecorder->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::AUDIT_APPROVED, context: $context));
 
 		return true;
-	}//end recordTransferListEvent()
+	}//end recordApproval()
 
 	/**
 	 * List all durable transfer-list records (newest first), RBAC/tenant scoped.

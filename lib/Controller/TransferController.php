@@ -62,11 +62,6 @@ class TransferController extends Controller {
 	public const ARCHIVIST_GROUP = TransferArchivist::GROUP;
 
 	/**
-	 * The audit action of an approved transfer list.
-	 */
-	public const AUDIT_APPROVED = 'archival.transfer_approved';
-
-	/**
 	 * The services bundle, for the reads only some actions need.
 	 *
 	 * @var TransferControllerServices
@@ -192,8 +187,9 @@ class TransferController extends Controller {
 		}
 
 		$response = $this->decide(id: $id, decision: ['approve' => true, 'reason' => '']);
-		if ($response->getStatus() === Http::STATUS_OK) {
-			$this->startApprovedTransfer(list: $response->getData());
+		$list     = $response->getData();
+		if ($response->getStatus() === Http::STATUS_OK && is_array($list) === true) {
+			$this->startApprovedTransfer(list: $list);
 		}
 
 		return $response;
@@ -205,6 +201,8 @@ class TransferController extends Controller {
 	 * Fails closed: without a group manager nobody passes.
 	 *
 	 * @return JSONResponse|null The 401 or 403, or null when the caller may approve.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
 	private function refuseNonArchivist(): ?JSONResponse {
 		$uid = $this->archivist->uid();
@@ -225,32 +223,41 @@ class TransferController extends Controller {
 	/**
 	 * Queue the execution of a list that was just approved, and audit the approval.
 	 *
-	 * @param mixed $list The approved list as the service returned it.
+	 * @param array<string, mixed> $list The approved list as the service returned it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
-	private function startApprovedTransfer(mixed $list): void {
-		if (is_array($list) === false || ($list['status'] ?? '') !== TransferListServiceInterface::STATUS_APPROVED) {
-			return;
-		}
-
-		$uuid = (string)($list['uuid'] ?? '');
+	private function startApprovedTransfer(array $list): void {
+		$uuid = self::approvedUuid(list: $list);
 		if ($uuid === '') {
 			return;
 		}
 
 		$this->queueExecution(transferListUuid: $uuid);
-		$this->services->transferRecords->recordTransferListEvent(
+		$this->services->transferRecords->recordApproval(
 			uuid: $uuid,
-			action: self::AUDIT_APPROVED,
-			context: [
-				'approvedBy' => ($list['approvalMetadata']['approvedBy'] ?? null),
-				'objectCount' => ($list['objectCount'] ?? null),
-			]
+			context: ['approvedBy' => ($list['approvalMetadata']['approvedBy'] ?? null), 'objectCount' => ($list['objectCount'] ?? null)]
 		);
 	}//end startApprovedTransfer()
+
+	/**
+	 * The uuid of a list that is approved, or an empty string for any other list.
+	 *
+	 * @param array<string, mixed> $list The list as the service returned it.
+	 *
+	 * @return string The uuid, or ''.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
+	 */
+	private static function approvedUuid(array $list): string {
+		if (($list['status'] ?? '') !== TransferListServiceInterface::STATUS_APPROVED) {
+			return '';
+		}
+
+		return (string)($list['uuid'] ?? '');
+	}//end approvedUuid()
 
 	/**
 	 * Reject a transfer list, with the reason the archivist gave.
@@ -436,34 +443,46 @@ class TransferController extends Controller {
 	}//end refuseUnapproved()
 
 	/**
-	 * Queue the execution job for an approved list.
+	 * Queue the execution job for an approved list, unless it is queued already.
+	 *
+	 * Approving a list queues its execution, and the row action that hands an
+	 * approved list over still calls create(), so an execution already in the
+	 * job list is not added again.
 	 *
 	 * @param string $transferListUuid The approved list.
 	 *
-	 * An execution that is already queued for the list is not queued again: approving
-	 * queues it, and the row action that hands an approved list over still calls create().
-	 *
 	 * @return JSONResponse The 202 response.
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
 		$argument = ['transferListId' => $transferListUuid, 'attempt' => 1];
-		if ($this->services->jobList->has(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument) === true) {
-			return new JSONResponse(
-				data: ['message' => 'Transfer already queued for execution', 'transferListUuid' => $transferListUuid, 'status' => 'queued'],
-				statusCode: Http::STATUS_ACCEPTED
-			);
+		$message  = 'Transfer already queued for execution';
+		if ($this->services->jobList->has(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument) === false) {
+			$this->addExecution(argument: $argument);
+			$message = 'Transfer queued for execution';
 		}
 
-		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument);
-
-		$this->services->logger->info(
-			message: '[TransferController] Dispatched transfer execution',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListUuid' => $transferListUuid]
-		);
-
 		return new JSONResponse(
-			data: ['message' => 'Transfer queued for execution', 'transferListUuid' => $transferListUuid, 'status' => 'queued'],
+			data: ['message' => $message, 'transferListUuid' => $transferListUuid, 'status' => 'queued'],
 			statusCode: Http::STATUS_ACCEPTED
 		);
 	}//end queueExecution()
+
+	/**
+	 * Add the execution job, and log it.
+	 *
+	 * @param array{transferListId: string, attempt: int} $argument The job argument.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 */
+	private function addExecution(array $argument): void {
+		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument);
+		$this->services->logger->info(
+			message: '[TransferController] Dispatched transfer execution',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListUuid' => $argument['transferListId']]
+		);
+	}//end addExecution()
 }//end class

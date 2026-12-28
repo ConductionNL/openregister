@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Service\Edepot;
 interface TransferRecordServiceInterface {
 
 	/**
+	 * The audit action of an approved transfer list.
+	 */
+	public const AUDIT_APPROVED = 'archival.transfer_approved';
+
+	/**
 	 * List all durable transfer-list records (newest first), RBAC/tenant scoped.
 	 *
 	 * @return array<int, array<string, mixed>> The transfer-list records.
@@ -55,15 +60,14 @@ interface TransferRecordServiceInterface {
 	public function loadTransferList(string $uuid): ?array;
 
 	/**
-	 * Write a named audit entry on a stored transfer list.
+	 * Write the `archival.transfer_approved` audit entry on a stored transfer list.
 	 *
 	 * @param string               $uuid    The transfer list uuid.
-	 * @param string               $action  The audit action, e.g. `archival.transfer_approved`.
-	 * @param array<string, mixed> $context What to record with it.
+	 * @param array<string, mixed> $context What to record with it: the approver and the object count.
 	 *
 	 * @return bool Whether the entry was written.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
 	 */
-	public function recordTransferListEvent(string $uuid, string $action, array $context=[]): bool;
+	public function recordApproval(string $uuid, array $context): bool;
 }//end interface

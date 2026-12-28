@@ -137,8 +137,8 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$this->jobList->expects($this->once())->method('add')
 			->with(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => 'tl-8', 'attempt' => 1]);
-		$this->records->expects($this->once())->method('recordTransferListEvent')
-			->with('tl-8', 'archival.transfer_approved', ['approvedBy' => 'archivist-1', 'objectCount' => 8])
+		$this->records->expects($this->once())->method('recordApproval')
+			->with('tl-8', ['approvedBy' => 'archivist-1', 'objectCount' => 8])
 			->willReturn(true);
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'tl-8');
@@ -171,7 +171,7 @@ class TransferControllerApprovalTest extends TestCase {
 	public function testOtherUserIsRefused(): void {
 		$this->listService->expects($this->never())->method('approveTransferList');
 		$this->jobList->expects($this->never())->method('add');
-		$this->records->expects($this->never())->method('recordTransferListEvent');
+		$this->records->expects($this->never())->method('recordApproval');
 
 		$response = $this->controllerFor(uid: 'clerk', groups: $this->groupsWith(archivist: false, admin: false))->approve(id: 'tl-8');
 
@@ -213,7 +213,7 @@ class TransferControllerApprovalTest extends TestCase {
 		$this->records->method('loadTransferList')->willReturn(['uuid' => 'tl-8', 'status' => 'approved']);
 		$this->listService->method('approveTransferList')->willThrowException(new InvalidArgumentException('not in review'));
 		$this->jobList->expects($this->never())->method('add');
-		$this->records->expects($this->never())->method('recordTransferListEvent');
+		$this->records->expects($this->never())->method('recordApproval');
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'tl-8');
 
@@ -228,7 +228,7 @@ class TransferControllerApprovalTest extends TestCase {
 	public function testUnknownListStartsNothing(): void {
 		$this->records->method('loadTransferList')->willReturn(null);
 		$this->jobList->expects($this->never())->method('add');
-		$this->records->expects($this->never())->method('recordTransferListEvent');
+		$this->records->expects($this->never())->method('recordApproval');
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'missing');
 
