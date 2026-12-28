@@ -3518,6 +3518,7 @@ components:
       - ".*/lib/BackgroundJob/(BackfillCalendarLinksJob|BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|VaultBacklogMigrationJob|WebhookDeliveryJob|WebhookRetryJob)[.]php"
       - ".*/lib/BackgroundJob/Support/BackfillCalendarLinksPlatform[.]php"
       - ".*/lib/BackgroundJob/Support/BackfillCalendarLinksSources[.]php"
+      - ".*/lib/BackgroundJob/Support/ContextChatEntrySync[.]php"
       - ".*/lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php"
       - ".*/lib/BackgroundJob/Support/SyncDataServices[.]php"
       - ".*/lib/BackgroundJob/Support/SyncDataSources[.]php"

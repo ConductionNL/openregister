@@ -39,10 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -61,11 +59,10 @@ class ContextChatSubmissionJob extends QueuedJob {
 	/**
 	 * Wire the collaborators.
 	 *
-	 * @param ITimeFactory                           $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface             $forwarded  Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface                        $logger     Logs an entry whose update failed.
-	 * @param DeferredEntryObjectResolverInterface   $resolver   Re-reads the entry's object; null when gone or soft-deleted.
-	 * @param ContextChatSubmissionListenerInterface $submission The submit and remove logic the listener runs inline.
+	 * @param ITimeFactory               $time      Time factory for the parent job class.
+	 * @param ActorForwardedRunInterface $forwarded Runs the work as the actor captured with the entries.
+	 * @param LoggerInterface            $logger    Logs an entry whose update failed.
+	 * @param ContextChatEntrySync       $sync      Submits an entry's object as it is now, or removes a gone one.
 	 *
 	 * @return void
 	 */
@@ -73,8 +70,7 @@ class ContextChatSubmissionJob extends QueuedJob {
 		ITimeFactory $time,
 		private readonly ActorForwardedRunInterface $forwarded,
 		private readonly LoggerInterface $logger,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
-		private readonly ContextChatSubmissionListenerInterface $submission,
+		private readonly ContextChatEntrySync $sync,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -114,7 +110,7 @@ class ContextChatSubmissionJob extends QueuedJob {
 			}
 
 			try {
-				$this->handleEntry(entry: $entry, uuid: $uuid);
+				$this->sync->sync(entry: $entry, uuid: $uuid);
 			} catch (Throwable $e) {
 				$this->logFailure(uuid: $uuid, error: $e);
 			}
@@ -140,26 +136,4 @@ class ContextChatSubmissionJob extends QueuedJob {
 			]
 		);
 	}//end logFailure()
-
-	/**
-	 * Submit the live object, or remove the content of a gone one.
-	 *
-	 * @param array<string, mixed> $entry The deferred entry.
-	 * @param string               $uuid  The entry's object uuid.
-	 *
-	 * @return void
-	 */
-	private function handleEntry(array $entry, string $uuid): void {
-		$object = $this->resolver->resolve(entry: ['uuid' => $uuid]);
-		if ($object !== null) {
-			$this->submission->submitIfEligible(object: $object);
-			return;
-		}
-
-		// Gone: the uuid and the schema it was on are all the removal needs.
-		$gone = new ObjectEntity();
-		$gone->setUuid($uuid);
-		$gone->setSchema((string)($entry['schemaId'] ?? ''));
-		$this->submission->remove(object: $gone);
-	}//end handleEntry()
 }//end class
