@@ -81,12 +81,14 @@ class ReportTemplateGenerator {
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateServices $services  The audience check and the export package renderer, each optional.
 	 * @param ReportSectionEnrichers $enrichers The vocabulary rows and the multi-value note, each optional.
+	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportSectionEnrichers $enrichers = new ReportSectionEnrichers(),
+		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -110,7 +112,7 @@ class ReportTemplateGenerator {
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertRenderable(template: $template);
 		if ($format === ReportExportPackageRender::FORMAT_JSON) {
-			return $this->packageRender()->render(template: $template, period: $period);
+			return $this->services->packageRender()->render(template: $template, period: $period);
 		}
 
 		$sections = $this->sections(template: $template);
@@ -144,50 +146,11 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function assertRenderable(array $template): void {
-		$this->assertAudience(template: $template);
+		$this->services->assertAudience(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 	}//end assertRenderable()
-
-	/**
-	 * The export package renderer.
-	 *
-	 * @return ReportExportPackageRender
-	 *
-	 * @throws InvalidArgumentException When none is wired.
-	 *
-	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
-	 */
-	private function packageRender(): ReportExportPackageRender {
-		if ($this->services->package === null) {
-			throw new InvalidArgumentException('An export package is not available here');
-		}
-
-		return $this->services->package;
-	}//end packageRender()
-
-	/**
-	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the user may not render the template.
-	 */
-	private function assertAudience(array $template): void {
-		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
-		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
-			return;
-		}
-
-		if ($this->services->audience === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		$this->services->audience->assertAllowed(template: $template);
-	}//end assertAudience()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.
@@ -224,6 +187,8 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			// A malformed forecast is refused before anything is read.
+			new ReportSeriesForecast(section: $section);
 		}
 
 		return array_values($sections);
@@ -253,8 +218,8 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		if ($type === 'grouped') {
+			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
 		if ($type === 'metric') {
@@ -263,6 +228,28 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
+	 *
+	 * Checked before anything is read, so a malformed metric list is a 400 rather than half a report.
+	 *
+	 * @param array<string, mixed> $section The grouped section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 */
+	private function assertGroupedSection(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		$this->sectionQuery->assertGrouped(section: $section);
+	}//end assertGroupedSection()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
@@ -331,15 +318,10 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->enrichers->vocabulary !== null) {
-			$data = $this->enrichers->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
-
+		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 		$subtitle = $period->label();
-		if ($this->enrichers->multiValue !== null && $this->enrichers->multiValue->applies(source: $source, section: $section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
-			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
+			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
 		return [
@@ -349,7 +331,7 @@ class ReportTemplateGenerator {
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
-			'data' => $data,
+			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
 		];
 	}//end resolvedSection()
 
@@ -357,6 +339,47 @@ class ReportTemplateGenerator {
 
 
 
+
+	/**
+	 * A section's data: counted over the audit trail or over stored objects, as its source says.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type !== 'auditTrail') {
+			return $this->objectData(run: $run, sets: $sets);
+		}
+
+		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+	}//end sectionData()
+
+	/**
+	 * A section counted over stored objects, its vocabulary rows labelled and a note when it counts an object under several values.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectData(ReportSectionRun $run, array $sets): array {
+		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		if ($this->enrichers->vocabulary !== null) {
+			$data = $this->enrichers->vocabulary->apply(source: $run->source, section: $run->section, data: $data);
+		}
+
+		if ($this->enrichers->multiValue !== null && $this->enrichers->multiValue->applies(source: $run->source, section: $run->section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+		}
+
+		return $data;
+	}//end objectData()
 
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
