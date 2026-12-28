@@ -59,50 +59,16 @@ namespace OCA\OpenRegister\Service\Schemas;
 final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface {
 
 	/**
-	 * The refusals a declaration can earn, by template name.
+	 * The refusals a declaration can earn, by template name, read once per process from
+	 * extending-form-refusals.json beside this class.
 	 *
 	 * `{path}` is where the declaration sits; `{key}` is the key the refusal
-	 * names, which is the template's own `key` unless the caller names one.
+	 * names, which is the template's own `key` unless the caller names one;
+	 * `{annotation}` is the annotation's own name.
 	 *
-	 * @var array<string, array{code: string, key: string, message: string}>
+	 * @var array<string, array{code: string, key: string, message: string}>|null
 	 */
-	private const REFUSALS = [
-		'not-an-object' => [
-			'code' => 'extends-form-not-an-object',
-			'key' => self::ANNOTATION,
-			'message' => "'" . self::ANNOTATION . "' at '{path}' must be an object.",
-		],
-		'two-spellings' => [
-			'code' => 'extends-form-two-spellings',
-			'key' => 'map',
-			'message' => "'map' and 'forwards' at '{path}' both say what the form forwards. Keep one.",
-		],
-		'forwards-nothing' => [
-			'code' => 'extends-form-forwards-nothing',
-			'key' => 'map',
-			'message' => "'" . self::ANNOTATION . "' at '{path}' must carry a 'map' object or a 'forwards' list.",
-		],
-		'no-definitions' => [
-			'code' => 'extends-form-no-definitions',
-			'key' => 'definitions',
-			'message' => "'" . self::ANNOTATION . "' at '{path}' must name its 'definitions', or the form renders no fields.",
-		],
-		'not-a-string' => [
-			'code' => 'extends-form-field-not-a-string',
-			'key' => '',
-			'message' => "'{key}' at '{path}' must be a string.",
-		],
-		'field-not-a-string' => [
-			'code' => 'extends-form-field-not-a-string',
-			'key' => '',
-			'message' => "The field '{key}' reads at '{path}' must be a non-empty string.",
-		],
-		'unknown-key' => [
-			'code' => 'extends-form-unknown-key',
-			'key' => '',
-			'message' => "'{key}' at '{path}' is not in the property vocabulary, so no form can forward it.",
-		],
-	];
+	private static ?array $refusals = null;
 
 	/**
 	 * Wire the vocabulary the declaration is checked against.
@@ -436,13 +402,16 @@ final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface 
 	/**
 	 * One refusal, built from its template.
 	 *
-	 * @param string                $template The template name in REFUSALS.
+	 * @param string                $template The template name in extending-form-refusals.json.
 	 * @param array<string, string> $where    The `path`, and the `key` when the template leaves it open.
 	 *
 	 * @return array{code: string, key: string, path: string, message: string} The refusal.
 	 */
 	private function refusal(string $template, array $where): array {
-		$refusal = self::REFUSALS[$template];
+		$refusal = array_map(
+			static fn (string $text): string => str_replace('{annotation}', self::ANNOTATION, $text),
+			self::refusals()[$template]
+		);
 		$key = ($where['key'] ?? $refusal['key']);
 
 		return [
@@ -452,6 +421,19 @@ final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface 
 			'message' => strtr($refusal['message'], ['{key}' => $key, '{path}' => $where['path']]),
 		];
 	}//end refusal()
+
+	/**
+	 * The refusal templates, by template name.
+	 *
+	 * @return array<string, array{code: string, key: string, message: string}> The templates.
+	 */
+	private static function refusals(): array {
+		if (self::$refusals === null) {
+			self::$refusals = json_decode((string) file_get_contents(__DIR__.'/extending-form-refusals.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$refusals;
+	}//end refusals()
 
 	/**
 	 * Read a stored annotation as an array.

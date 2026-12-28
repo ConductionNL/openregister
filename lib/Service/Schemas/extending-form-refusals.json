@@ -1,0 +1,37 @@
+{
+    "not-an-object": {
+        "code": "extends-form-not-an-object",
+        "key": "{annotation}",
+        "message": "'{annotation}' at '{path}' must be an object."
+    },
+    "two-spellings": {
+        "code": "extends-form-two-spellings",
+        "key": "map",
+        "message": "'map' and 'forwards' at '{path}' both say what the form forwards. Keep one."
+    },
+    "forwards-nothing": {
+        "code": "extends-form-forwards-nothing",
+        "key": "map",
+        "message": "'{annotation}' at '{path}' must carry a 'map' object or a 'forwards' list."
+    },
+    "no-definitions": {
+        "code": "extends-form-no-definitions",
+        "key": "definitions",
+        "message": "'{annotation}' at '{path}' must name its 'definitions', or the form renders no fields."
+    },
+    "not-a-string": {
+        "code": "extends-form-field-not-a-string",
+        "key": "",
+        "message": "'{key}' at '{path}' must be a string."
+    },
+    "field-not-a-string": {
+        "code": "extends-form-field-not-a-string",
+        "key": "",
+        "message": "The field '{key}' reads at '{path}' must be a non-empty string."
+    },
+    "unknown-key": {
+        "code": "extends-form-unknown-key",
+        "key": "",
+        "message": "'{key}' at '{path}' is not in the property vocabulary, so no form can forward it."
+    }
+}
