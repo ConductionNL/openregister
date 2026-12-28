@@ -88,8 +88,8 @@ class ReportTemplateGenerator {
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
-	 * @param ReportReadLog|null $readLog Logs the counted objects of a template with `logReads: true`.
+	 * @param ReportAuditTrailUse $trail Counts an audit-trail data source and logs the reads of a template with `logReads: true`;
+	 *                                   without them such a template is refused or logs nothing.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -97,8 +97,7 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
-		private readonly ?ReportReadLog $readLog = null,
+		private readonly ReportAuditTrailUse $trail = new ReportAuditTrailUse(),
 	) {
 	}//end __construct()
 
@@ -126,9 +125,9 @@ class ReportTemplateGenerator {
 		}
 
 		// Checked before anything is read, like the sections.
-		$this->readLog?->wanted(template: $template);
+		$this->trail->reads?->wanted(template: $template);
 		$resolved = $this->resolvedSections(template: $template, period: $period);
-		$this->readLog?->recordRender(template: $template, sections: $this->sections(template: $template), period: $period);
+		$this->trail->reads?->recordRender(template: $template, period: $period);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -418,7 +417,8 @@ class ReportTemplateGenerator {
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		return ($this->trail->counts?->data(run: $run)
+			?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
 	}//end sectionData()
 
 	/**

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailUse;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadLog;
@@ -131,7 +132,7 @@ class ReportReadLogTest extends TestCase {
 		$query->method('data')->willReturn(['groups' => []]);
 		$render = $this->createMock(ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
-		return new ReportTemplateGenerator($query, $render, readLog: $log);
+		return new ReportTemplateGenerator($query, $render, trail: new ReportAuditTrailUse(reads: $log));
 	}//end generator()
 
 	public function testReadsAreLoggedPerCountedObjectNamingTheTemplate(): void {
@@ -214,7 +215,7 @@ class ReportReadLogTest extends TestCase {
 		$query->expects($this->never())->method('data');
 		$rows  = $this->createMock(ReportRowReader::class);
 		$rows->expects($this->never())->method('entities');
-		$generator = new ReportTemplateGenerator($query, $this->createMock(ReportRenderService::class), readLog: new ReportReadLog($rows, $this->recorder()));
+		$generator = new ReportTemplateGenerator($query, $this->createMock(ReportRenderService::class), trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder())));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('`logReads` MUST be true or false');
@@ -238,8 +239,7 @@ class ReportReadLogTest extends TestCase {
 		$generator = new ReportTemplateGenerator(
 			$this->createMock(ReportSectionQuery::class),
 			$render,
-			auditTrail: $trail,
-			readLog: new ReportReadLog($rows, $this->recorder())
+			trail: new ReportAuditTrailUse(counts: $trail, reads: new ReportReadLog($rows, $this->recorder()))
 		);
 
 		$template = ['id' => 'tpl-trail', 'logReads' => true, 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];

@@ -92,9 +92,8 @@ final class ReportReadLog {
 	/**
 	 * Log the objects one render of a template counted, when the template asks for it.
 	 *
-	 * @param array<string, mixed>             $template The template.
-	 * @param array<int, array<string, mixed>> $sections The template's checked sections.
-	 * @param ReportPeriod                     $period   The requested period.
+	 * @param array<string, mixed> $template The template, its sections already checked by the generator.
+	 * @param ReportPeriod         $period   The requested period.
 	 *
 	 * @return int The number of objects logged; 0 when the template does not ask for it.
 	 *
@@ -102,12 +101,12 @@ final class ReportReadLog {
 	 *
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function recordRender(array $template, array $sections, ReportPeriod $period): int {
+	public function recordRender(array $template, ReportPeriod $period): int {
 		if ($this->wanted(template: $template) === false) {
 			return 0;
 		}
 
-		return $this->logged(template: $template, counted: $this->passes(template: $template, sections: $sections, period: $period));
+		return $this->logged(template: $template, counted: $this->passes(template: $template, period: $period));
 	}//end recordRender()
 
 	/**
@@ -115,17 +114,16 @@ final class ReportReadLog {
 	 * its earlier years, the requested period and its compared periods. An audit-trail section counts
 	 * trail entries, not objects, so it has no object reads to log and is left out.
 	 *
-	 * @param array<string, mixed>      $template The template.
-	 * @param array<int, array<string, mixed>> $sections The template's checked sections.
-	 * @param ReportPeriod              $period   The requested period.
+	 * @param array<string, mixed> $template The template, its sections already checked by the generator.
+	 * @param ReportPeriod         $period   The requested period.
 	 *
 	 * @return list<array{0: ReportSectionSource, 1: ReportPeriod}>
 	 *
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function passes(array $template, array $sections, ReportPeriod $period): array {
+	private function passes(array $template, ReportPeriod $period): array {
 		$counted = [];
-		foreach ($sections as $section) {
+		foreach (array_values((array) ($template['sections'] ?? [])) as $section) {
 			$source = new ReportSectionSource(template: $template, section: $section);
 			if ($source->type !== 'objects') {
 				continue;
