@@ -7766,6 +7766,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/HybridSearchDiagnostics[.]php$'
         - type: directory
+          value: 'lib/Event/(ObjectCreatedInGeoFenceEvent)[.]php$'
+        - type: directory
           value: 'lib/Listener/(UniqueHintDeclarationCheckListener)[.]php$'
         - type: directory
           value: 'lib/Search/FileHitSearch[.]php$'
@@ -7809,8 +7811,6 @@ deptrac:
           value: 'lib/Search/Controller/Support/[^/]*$'
         - type: directory
           value: 'lib/Search/Db/[^/]*$'
-        - type: directory
-          value: 'lib/Event/(ObjectCreatedInGeoFenceEvent)[.]php$'
         - type: directory
           value: 'lib/Search/Listener/[^/]*$'
         - type: directory

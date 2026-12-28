@@ -3905,6 +3905,7 @@ components:
       - ".*/lib/Controller/(SettingsController)[.]php"
       - ".*/lib/Controller/Support/DatabaseServerProfile[.]php"
       - ".*/lib/Controller/Support/HybridSearchDiagnostics[.]php"
+      - ".*/lib/Event/(ObjectCreatedInGeoFenceEvent)[.]php"
       - ".*/lib/Listener/(UniqueHintDeclarationCheckListener)[.]php"
       - ".*/lib/Search/FileHitSearch[.]php"
       - ".*/lib/Search/ObjectsChunkSearch[.]php"
