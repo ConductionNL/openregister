@@ -149,13 +149,8 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 			return $this->everyComponent(pattern: $pattern, searchProperties: $searchProperties);
 		}
 
-		return $this->source->searchResults(
-			scope: $this->scope,
-			query: new CalendarSearchQuery(
-				criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options),
-				page: new CalendarSearchPage(limit: $limit, offset: $offset)
-			)
-		);
+		$query = new CalendarSearchQuery(criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options), page: new CalendarSearchPage(limit: $limit, offset: $offset));
+		return $this->source->searchResults(scope: $this->scope, query: $query);
 	}//end search()
 
 	/**
