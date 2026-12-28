@@ -1473,3 +1473,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T04:09:22Z cx-2 end ConductionNL/openregister#16965 six interfacing slices as PRs #19776 #19783 #19786 #19794 #19799 #19803; ConductionNL/openregister#19399 processes-bindings-json reads its own file (4d6bbf76), PR waits on #19711
 - 2026-12-28T04:09:22Z cx-2 run-end 38m reason:other: time used; queue empty at last check, slices open for review stories:ConductionNL/openregister#16965,ConductionNL/openregister#19399
 2026-12-28T04:11:02Z cx-2 note: after the end line, one more slice: ConductionNL/openregister#19813 (DecisionTableInterchangeController 4->3); run ended at 39m
+2026-12-28T04:10:15Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
