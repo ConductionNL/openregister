@@ -385,3 +385,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T11:12:53Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:15:03Z cb-1 end ConductionNL/portaliq#5746 PR #5753 into feature/refactoring (nine gate-122 units split, checks green); reviewed planninq#1803, pipelinq#5942, shillinq#4485 (all approved)
 - 2026-12-28T11:15:03Z cb-1 run-end 38m reason:other: ladder worked down to the cleanup streams; remaining ready stories were claimed by sibling workers or already built stories:ConductionNL/portaliq#5746
+2026-12-28T11:20:07Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
