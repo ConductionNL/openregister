@@ -156,7 +156,12 @@ class NlGovRuleCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRuleHasAKnownKindAndIsFoundById(): void {
-		$kinds = [NlGovRuleCatalogue::KIND_DOCUMENT, NlGovRuleCatalogue::KIND_RESPONSE, NlGovRuleCatalogue::KIND_FUNCTIONAL, NlGovRuleCatalogue::KIND_MODULE];
+		$kinds = [
+			NlGovRuleCatalogue::KIND_DOCUMENT,
+			NlGovRuleCatalogue::KIND_RESPONSE,
+			NlGovRuleCatalogue::KIND_FUNCTIONAL,
+			NlGovRuleCatalogue::KIND_MODULE,
+		];
 		$ids   = array_column(NlGovRuleCatalogue::rules(), 'id');
 
 		$this->assertSame($ids, array_values(array_unique($ids)));
