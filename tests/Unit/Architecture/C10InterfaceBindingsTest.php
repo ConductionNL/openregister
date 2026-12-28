@@ -150,11 +150,11 @@ final class C10InterfaceBindingsTest extends TestCase {
 		$this->assertStringContainsString("'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface'", $source);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class,
-			ContractBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
+			ContractBindings::bindings()[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
 		);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ConfigurationService::class,
-			ContractBindings::BINDINGS[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
+			ContractBindings::bindings()[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
 		);
 	}//end testAppHostResolvesConfigurationServiceByItsContract()
 

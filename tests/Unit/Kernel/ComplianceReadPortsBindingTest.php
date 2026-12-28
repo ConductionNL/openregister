@@ -44,8 +44,8 @@ use ReflectionNamedType;
 final class ComplianceReadPortsBindingTest extends TestCase {
 
 	public function testConfigurationBindsTheSettingsPortsToTheHandlersThatAlreadyAnswerThem(): void {
-		$this->assertSame(ObjectRetentionHandler::class, ContractBindings::BINDINGS[ArchivalSettingsInterface::class]);
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[FileSettingsReaderInterface::class]);
+		$this->assertSame(ObjectRetentionHandler::class, ContractBindings::bindings()[ArchivalSettingsInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[FileSettingsReaderInterface::class]);
 	}
 
 	public function testIntegrationsBindsTheConnectionReportPortToTheReporter(): void {
