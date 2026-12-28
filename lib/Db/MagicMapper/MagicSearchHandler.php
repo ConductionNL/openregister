@@ -1244,7 +1244,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Mirror the list path: public schemas bypass multitenancy by default.
 		// No explicit multitenancy request exists on the single-object read path,
 		// so multitenancyExplicit is always false here.
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $posture->multitenancy,
 			multitenancyExplicit: false,
 			schema: $run->table->schema
@@ -1360,7 +1360,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
 		return new ReadPosture(
 			rbac: ($query['_rbac'] ?? true),
-			multitenancy: $this->resolveMultitenancyFlag(
+			multitenancy: $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 				_multitenancy: ($query['_multitenancy'] ?? true),
 				multitenancyExplicit: $multitenancyExplicit,
 				schema: $schema
@@ -1755,7 +1755,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function relatedReadPosture(array $query, Schema $schema): ReadPosture {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: ($query['_multitenancy_explicit'] ?? false));
-		$resolved             = $this->resolveMultitenancyFlag(
+		$resolved             = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $schema
@@ -2370,7 +2370,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function boundaryPosture(ConditionSqlRun $run): ReadPosture {
 		$query                = $run->query;
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $run->schema()
@@ -2790,7 +2790,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function propertyLeafConditions(SearchLeaf $leaf): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $leaf->scope) as $propName => $propDef) {
-			$conditions[] = $this->propertyLeafCondition(leaf: $leaf, propName: $propName, propDef: $propDef);
+			$conditions[] = $this->propertyLeafCondition(leaf: $leaf, property: new SearchedProperty(field: (string)$propName, config: $propDef));
 		}
 
 		return $conditions;
@@ -2799,15 +2799,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The search condition of one searchable property.
 	 *
-	 * @param SearchLeaf $leaf     The search leaf.
-	 * @param int|string $propName The property name.
-	 * @param array      $propDef  The property definition.
+	 * @param SearchLeaf       $leaf     The search leaf.
+	 * @param SearchedProperty $property The property name and its (array) definition.
 	 *
 	 * @return string The condition.
 	 */
-	private function propertyLeafCondition(SearchLeaf $leaf, int|string $propName, array $propDef): string {
-		$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-		$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
+	private function propertyLeafCondition(SearchLeaf $leaf, SearchedProperty $property): string {
+		$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $property->field);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property->config);
 		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 		// It takes text, and an object or array property is a jsonb column, so the column is cast on both
 		// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
@@ -2815,7 +2814,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 		}
 
-		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
+		$pattern = $this->patternForMatchType(leaf: $leaf, property: $property->config);
 
 		return $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
 	}//end propertyLeafCondition()
@@ -2879,9 +2878,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * identifier column that declares `exact` should not answer to half an
 	 * identifier, whatever the caller typed around it.
 	 *
-	 * @param string     $matchType The resolved match type.
-	 * @param SearchLeaf $leaf      The term.
-	 * @param array      $property  The property definition; a list matches per element.
+	 * @param SearchLeaf $leaf     The term.
+	 * @param array      $property The property definition: its match type, and a list matches per element.
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
@@ -2891,7 +2889,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *                                      string, shared so a declared match type escapes a
 	 *                                      user's `%` exactly as a parsed term does.
 	 */
-	private function patternForMatchType(string $matchType, SearchLeaf $leaf, array $property = []): string {
+	private function patternForMatchType(SearchLeaf $leaf, array $property): string {
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property);
 		if (self::isListProperty(property: $property) === true) {
 			return (self::listElementPattern(matchType: $matchType, literal: $leaf->literal) ?? $leaf->pattern);
 		}
@@ -3610,11 +3609,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return JsonArrayContainment::condition(column: $field->quotedCol, json: $field->quote(value: $json), isPostgres: $field->isPostgres);
 		}
 
-		return $this->buildArrayPropertyConditionSql(
-			column: new QuotedSqlColumn(name: $field->quotedCol, connection: $field->connection),
-			value: $value,
-			isPostgres: $field->isPostgres
-		);
+		return $this->buildArrayPropertyConditionSql(field: $field, value: $value);
 	}//end rawArrayPropertyConditionSql()
 
 	/**
@@ -3792,20 +3787,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * Checks that a JSON array column contains the given value(s): PostgreSQL's
 	 * JSONB containment operator (@>), JSON_CONTAINS on MySQL and MariaDB.
 	 *
-	 * @param QuotedSqlColumn $column     The JSON column and the connection that quotes values.
-	 * @param mixed           $value      The filter value (single value or array of values).
-	 * @param bool            $isPostgres Whether the active platform is PostgreSQL.
+	 * @param RawObjectFieldFilter $field The JSON column, the connection that quotes values, and the platform.
+	 * @param mixed                $value The filter value (single value or array of values).
 	 *
 	 * @return string SQL condition for the array property filter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonArrayContainment::condition() is the one pure writer of the containment SQL.
 	 */
-	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
+	private function buildArrayPropertyConditionSql(RawObjectFieldFilter $field, mixed $value): string {
 		// One containment check per value; several values match ANY of them (OR logic).
 		$orParts = [];
 		foreach ($this->arrayFilterValues(value: $value) as $v) {
-			$jsonValue = $column->connection->quote(json_encode([$v]));
-			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
+			$jsonValue = $field->quote(value: json_encode([$v]));
+			$orParts[] = JsonArrayContainment::condition(column: $field->quotedCol, json: $jsonValue, isPostgres: $field->isPostgres);
 		}
 
 		if (count($orParts) === 1) {
@@ -4351,23 +4347,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			|| $value === '1'
 			|| $value === 1;
 	}//end isExplicitlyTrue()
-
-	/**
-	 * Resolve the multitenancy flag for a schema; OrganisationBoundaryRules decides.
-	 *
-	 * @param bool   $_multitenancy        Current multitenancy flag
-	 * @param bool   $multitenancyExplicit Whether multitenancy was explicitly requested
-	 * @param Schema $schema               Schema to check for public access
-	 *
-	 * @return bool Resolved multitenancy flag
-	 */
-	private function resolveMultitenancyFlag(bool $_multitenancy, bool $multitenancyExplicit, Schema $schema): bool {
-		return $this->getOrganisationBoundary()->resolveMultitenancyFlag(
-			_multitenancy: $_multitenancy,
-			multitenancyExplicit: $multitenancyExplicit,
-			schema: $schema
-		);
-	}//end resolveMultitenancyFlag()
 
 	/**
 	 * Read the register id out of a search query's reserved `register` key.
@@ -5462,27 +5441,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return "COALESCE(t.{$field->columnName}, '[]')::jsonb @> " . $param;
 		}
 
-		return $this->arrayContainsSql(column: "t.{$field->columnName}", json: $param, isPostgres: false);
+		return JsonArrayContainment::condition(column: "t.{$field->columnName}", json: $param, isPostgres: false);
 	}//end jsonArrayContains()
-
-	/**
-	 * The containment condition of a JSON array column, in the platform's dialect.
-	 *
-	 * @param string $column     The column reference.
-	 * @param string $json       The JSON, as a parameter placeholder or a quoted literal.
-	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
-	 *
-	 * @return string The condition
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function arrayContainsSql(string $column, string $json, bool $isPostgres): string {
-		if ($isPostgres === true) {
-			return "COALESCE({$column}, '[]')::jsonb @> {$json}::jsonb";
-		}
-
-		return "JSON_CONTAINS(COALESCE({$column}, '[]'), {$json})";
-	}//end arrayContainsSql()
 
 	/**
 	 * Filter on fields inside object properties (`dunning.currentStage=2`), on the QueryBuilder path.
@@ -6243,9 +6203,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 
+		$search          = new PatternedTermRun(run: $run, pattern: $searchPattern);
+
 		return array_merge(
-			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
-			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
+			$this->propertySearchPredicates(search: $search),
+			$this->metadataSearchPredicates(search: $search),
 			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
 			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
 		);
@@ -6293,7 +6255,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function propertySearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
 		$run    = $search->run;
 		$field  = $property->field;
-		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
+		$config = self::withPartyAddressMatch(schema: $run->scope->schema, property: $property);
 		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
 			return $run->qb()->createFunction($this->listSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config)));
 		}
@@ -6317,7 +6279,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		$run           = $search->run;
-		$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $property->config, pattern: $search->pattern);
+		$columnPattern = $this->substringColumnPattern(search: $search, propertyConfig: $property->config);
 
 		// Quote the column to handle reserved words (e.g., 'case', 'status').
 		// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
@@ -6351,24 +6313,24 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * match type itself: inbound mail resolves a party by searching its addresses, so the
 	 * party declaration already says that list is searched. Every other property as given.
 	 *
-	 * @param Schema $schema   The schema searched.
-	 * @param string $field    The property name.
-	 * @param mixed  $property The property definition.
+	 * @param Schema           $schema   The schema searched.
+	 * @param SearchedProperty $property The property name and its definition.
 	 *
 	 * @return mixed The definition the free-text scan reads.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
-	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
-		if (is_array($property) === false
-			|| self::isListProperty(property: $property) === false
-			|| array_key_exists('matchType', $property) === true
+	private static function withPartyAddressMatch(Schema $schema, SearchedProperty $property): mixed {
+		[$field, $config] = [$property->field, $property->config];
+		if (is_array($config) === false
+			|| self::isListProperty(property: $config) === false
+			|| array_key_exists('matchType', $config) === true
 			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
 		) {
-			return $property;
+			return $config;
 		}
 
-		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+		return $config + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
 	}//end withPartyAddressMatch()
 
 	/**
@@ -6468,27 +6430,28 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * A handler built without a search profile keeps the shared pattern, as
 	 * this path did before it read match types.
 	 *
-	 * @param SearchTermRun     $run            The search: filter pass and leaf scope.
-	 * @param array             $propertyConfig The property definition.
-	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 * @param PatternedTermRun $search         The search (filter pass and leaf scope) and its bound `%term%` parameter.
+	 * @param array            $propertyConfig The property definition.
 	 *
 	 * @return IParameter|string The bound pattern for this column.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
+	private function substringColumnPattern(PatternedTermRun $search, array $propertyConfig): IParameter|string {
 		if ($this->columns->searchProfile === null) {
-			return $pattern;
+			return $search->pattern;
 		}
 
 		$matchType = $this->columns->searchProfile->matchTypeFor(property: $propertyConfig);
 		if (in_array($matchType, [PropertySearchProfileInterface::MATCH_EXACT, PropertySearchProfileInterface::MATCH_PREFIX], true) === false) {
-			return $pattern;
+			return $search->pattern;
 		}
 
-		$leaf = $run->scope->term(pattern: (string)$pattern, literal: $run->term());
+		$run  = $search->run;
+		$leaf = $run->scope->term(pattern: (string)$search->pattern, literal: $run->term());
 
-		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf));
+		// Only a string property reaches here (isSubstringSearchable()), so its pattern is never a list element's.
+		return $run->qb()->createNamedParameter($this->patternForMatchType(leaf: $leaf, property: $propertyConfig));
 	}//end substringColumnPattern()
 
 	/**
@@ -6519,16 +6482,16 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The substring predicates on the name, description and summary columns
 	 *
-	 * @param IQueryBuilder     $qb      The query builder.
-	 * @param IParameter|string $pattern The bound `%term%` parameter.
-	 * @param SearchFolding|null $folding The accent folding, or null for the historical comparison.
+	 * @param PatternedTermRun $search The search (its query builder and accent folding, null for the
+	 *                                 historical comparison) and its bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
 	 */
-	private function metadataSearchPredicates(IQueryBuilder $qb, IParameter|string $pattern, ?SearchFolding $folding = null): array {
+	private function metadataSearchPredicates(PatternedTermRun $search): array {
+		[$qb, $pattern, $folding] = [$search->run->qb(), $search->pattern, $search->run->scope->folding];
 		$predicates = [];
 		foreach (['_name', '_description', '_summary'] as $metadataColumn) {
 			if ($folding !== null) {
@@ -6657,7 +6620,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function leafPropertyConditionsQbSql(SearchLeafRun $run): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $run->leaf->scope) as $field => $propertyConfig) {
-			$conditions[] = $this->leafPropertyConditionQbSql(run: $run, field: $field, propertyConfig: $propertyConfig);
+			$conditions[] = $this->leafPropertyConditionQbSql(run: $run, property: new SearchedProperty(field: (string)$field, config: $propertyConfig));
 		}
 
 		return $conditions;
@@ -6666,27 +6629,26 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The condition of one literal term on one searchable property.
 	 *
-	 * @param SearchLeafRun $run            The leaf: query builder, term and its bound pattern.
-	 * @param int|string    $field          The property name.
-	 * @param mixed         $propertyConfig The property's schema definition.
+	 * @param SearchLeafRun    $run      The leaf: query builder, term and its bound pattern.
+	 * @param SearchedProperty $property The property name and its (array) definition.
 	 *
 	 * @return string The condition.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @SuppressWarnings(PHPMD.StaticAccess) Same pure reader as buildSearchLeafSql().
 	 */
-	private function leafPropertyConditionQbSql(SearchLeafRun $run, int|string $field, mixed $propertyConfig): string {
-		$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
-		$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
+	private function leafPropertyConditionQbSql(SearchLeafRun $run, SearchedProperty $property): string {
+		$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $property->field);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property->config);
 		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 		if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $this->canMatchFuzzily(isPostgres: $run->leaf->scope->isPostgres) === true) {
 			return $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
 		}
 
-		$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
+		$columnPattern = $this->leafColumnPatternQbSql(run: $run, property: $property->config);
 		$column        = "t.{$quotedCol}";
 		// A json column has no '' value for COALESCE, so PostgreSQL compares its text.
-		if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $propertyConfig) === true) {
+		if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $property->config) === true) {
 			$column .= '::text';
 		}
 
@@ -6747,20 +6709,20 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The bound pattern a property compares with: the term's own for a
 	 * full-text property, else one shaped for its match type
 	 *
-	 * @param SearchLeafRun $run       The leaf: query builder, term and its bound pattern.
-	 * @param string        $matchType The property's match type.
-	 * @param array         $property  The property definition; a list matches per element.
+	 * @param SearchLeafRun $run      The leaf: query builder, term and its bound pattern.
+	 * @param array         $property The property definition: its match type, and a list matches per element.
 	 *
 	 * @return string The bound parameter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType, array $property = []): string {
+	private function leafColumnPatternQbSql(SearchLeafRun $run, array $property): string {
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property);
 		if ($matchType === PropertySearchProfileInterface::MATCH_FULLTEXT) {
 			return $run->patternParam;
 		}
 
-		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
+		$pattern = $this->patternForMatchType(leaf: $run->leaf, property: $property);
 		if (self::isListProperty(property: $property) === true) {
 			$pattern = mb_strtolower($pattern);
 		}

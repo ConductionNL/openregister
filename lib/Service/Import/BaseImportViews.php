@@ -111,7 +111,10 @@ class BaseImportViews {
 		$outcomes = [];
 		foreach ($table->views as $name) {
 			try {
-				$outcomes[] = $this->views->createPrivateView(name: $name, description: $table->name, query: $query, owner: $owner);
+				$outcomes[] = $this->views->createPrivateView(
+					view: ['name' => $name, 'description' => $table->name, 'query' => $query],
+					owner: $owner
+				);
 			} catch (Throwable $error) {
 				$this->logger->warning(
 					message: '[BaseImportViews] View "'.$name.'" of table "'.$table->name.'" was not saved: '.$error->getMessage()

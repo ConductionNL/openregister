@@ -83,7 +83,7 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 		$schema = $schemaClosure();
 
 		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['columns_by_table']) as $tableName) {
-			$this->addMissingColumns(schema: $schema, tableName: $tableName, output: $output);
+			$this->addMissingColumns(output: $output, target: ['schema' => $schema, 'table' => $tableName]);
 		}
 
 		return $schema;
@@ -92,13 +92,16 @@ class Version1Date20260918223000 extends TargetedMigrationStep {
 	/**
 	 * Add each of these columns the table lacks, when the table exists, writing the column's line when it has one.
 	 *
-	 * @param ISchemaWrapper $schema    The schema being changed.
-	 * @param string         $tableName The table, a key of the `columns_by_table` in DATA_FILE that holds its columns: name => [type, options, line].
-	 * @param IOutput        $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The schema being changed (`schema`) and the table (`table`), a key of the
+	 *                                     `columns_by_table` in DATA_FILE that holds its columns: name => [type, options, line].
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return void
 	 */
-	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
+	private function addMissingColumns(IOutput $output, array $target): void {
+		[$schema, $tableName] = [$target['schema'], $target['table']];
 		if ($schema->hasTable(tableName: $tableName) === false) {
 			return;
 		}
