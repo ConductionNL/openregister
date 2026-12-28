@@ -137,7 +137,7 @@ final class ObjectNotePosting {
 	 */
 	private function known(array $note, Closure $author): ?array {
 		if (($note['deleted'] ?? false) === true) {
-			return $this->retirement->retire(note: $note, ids: $this->presentOn(uuid: $note['uuid'])['ids']);
+			return $this->retirement->retire(note: $note, ids: $this->idsOf(note: $note));
 		}
 
 		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
@@ -157,9 +157,9 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
 	 */
 	private function presentOrSynced(array $note): array {
-		$noteId = ($this->present[$note['uuid']]['ids'][$note['externalId'] ?? ''] ?? null);
+		$noteId = ($this->idsOf(note: $note)[$note['externalId'] ?? ''] ?? null);
 		if (($note['sync'] ?? false) !== true || is_int($noteId) === false || $noteId <= 0) {
-			return ['outcome' => 'present', 'noteId' => null];
+			return ['outcome' => 'present', 'noteId' => $this->namedNote(note: $note)];
 		}
 
 		$synced = $this->synced(noteId: $noteId, note: $note);
@@ -191,7 +191,8 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	private function adopted(array $note, Closure $author): ?array {
-		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $note['externalId'] === null) {
+		$linkable = ($note['externalId'] !== null || ($note['dedupe'] ?? 'none') === 'noteId');
+		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $linkable === false) {
 			return null;
 		}
 
@@ -240,10 +241,12 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-adopts-a-cut-off-note-as-the-first-part-of-a-long-comment-req-syn-015
 	 */
 	private function adopt(array $note, int $noteId): array {
-		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
-		$this->linked(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
-		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		if ($note['externalId'] !== null) {
+			$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
+			$this->linked(noteId: $noteId, source: $source);
+			$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		}
 		if ((new ObjectNoteAdoption())->sameReading(one: ($this->present[$note['uuid']]['texts'][$noteId] ?? ''), other: $note['message']) === false) {
 			$this->synced(noteId: $noteId, note: $note);
 		}
@@ -337,6 +340,10 @@ final class ObjectNotePosting {
 			return $note['externalId'] !== null && isset($present['ids'][$note['externalId']]) === true;
 		}
 
+		if ($dedupe === 'noteId') {
+			return $this->namedNote(note: $note) !== null;
+		}
+
 		if (($present['messages'][$note['message']] ?? 0) > 0) {
 			$this->present[$note['uuid']]['messages'][$note['message']]--;
 			return true;
@@ -344,6 +351,50 @@ final class ObjectNotePosting {
 
 		return false;
 	}//end consume()
+
+	/**
+	 * The source ids of the notes on the object; for `dedupe: noteId` only the note the step names, under its source id.
+	 *
+	 * @param array $note The note.
+	 *
+	 * @return array<string, int> Note ids by source id.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function idsOf(array $note): array {
+		if (($note['dedupe'] ?? 'none') !== 'noteId') {
+			return $this->presentOn(uuid: $note['uuid'])['ids'];
+		}
+
+		$named = $this->namedNote(note: $note);
+		if ($named === null) {
+			return [];
+		}
+
+		return [($note['externalId'] ?? '') => $named];
+	}//end idsOf()
+
+	/**
+	 * The note a `dedupe: noteId` step names, when that note is on the object; null otherwise.
+	 *
+	 * @param array $note The note.
+	 *
+	 * @return int|null The note id.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function namedNote(array $note): ?int {
+		$noteId = ($note['noteId'] ?? null);
+		if (($note['dedupe'] ?? 'none') !== 'noteId' || is_int($noteId) === false) {
+			return null;
+		}
+
+		if (isset($this->presentOn(uuid: $note['uuid'])['texts'][$noteId]) === false) {
+			return null;
+		}
+
+		return $noteId;
+	}//end namedNote()
 
 	/**
 	 * Post a note; in a dry run nothing is posted and the note has no id.

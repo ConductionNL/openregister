@@ -62,7 +62,8 @@ final class ObjectNoteRequest {
 	 *
 	 * @return array<string, mixed> `uuid`, `message`, `externalId`, `visibility`, `audienceGroups`, `source`
 	 *                              (a NoteSource or null), `deleted`, `createdAt` (a DateTimeImmutable or null), `authorName`
-	 *                              and `adoptText` (the text adoption matches against, null for the note text).
+	 *                              `adoptText` (the text adoption matches against, null for the note text) and `noteId`
+	 *                              (the note the step names by its own id, or null).
 	 *
 	 * @throws RuntimeException When the item names no object, the text renders empty or the time does not parse.
 	 *
@@ -81,9 +82,27 @@ final class ObjectNoteRequest {
 		return [
 			'uuid' => $uuid, 'message' => $message, 'externalId' => $source?->externalId(), 'source' => $source, 'deleted' => $deleted,
 			'createdAt' => $this->createdAt(json: $json), 'authorName' => $this->text(key: 'authorName', json: $json),
-			'adoptText' => $this->text(key: 'adoptText', json: $json),
+			'adoptText' => $this->text(key: 'adoptText', json: $json), 'noteId' => $this->noteIdOf(json: $json),
 		] + $this->visibilityOf(json: $json);
 	}//end noteOf()
+
+	/**
+	 * The note the step names by its own id: a positive number, or null when `noteId` renders empty or is not one.
+	 *
+	 * @param array $json The item's JSON.
+	 *
+	 * @return int|null The note id.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function noteIdOf(array $json): ?int {
+		$text = $this->text(key: 'noteId', json: $json);
+		if ($text === null || ctype_digit(trim($text)) === false || (int) trim($text) <= 0) {
+			return null;
+		}
+
+		return (int) trim($text);
+	}//end noteIdOf()
 
 	/**
 	 * The note text; a comment the source deleted may come without one.

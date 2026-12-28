@@ -310,6 +310,69 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame([], $this->linked);
 	}
 
+	private const BY_NOTE_ID = ['uuid' => '{{case}}', 'message' => '{{comment.body}}', 'noteId' => '{{comment.note}}', 'dedupe' => 'noteId'];
+
+	public function testAStepThatNamesANoteOnTheObjectSkipsIt(): void {
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '5', 'body' => 'First']]], self::BY_NOTE_ID);
+
+		$this->assertSame(['outcome' => 'present', 'noteId' => 5], $out[0]['_note']);
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testANamedNoteIsSyncedWhenItsTextChanged(): void {
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '5', 'body' => 'First, edited']]], ['sync' => true] + self::BY_NOTE_ID);
+
+		$this->assertSame(['outcome' => 'updated', 'noteId' => 5], $out[0]['_note']);
+		$this->assertSame([5 => 'First, edited'], $this->synced);
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testANamedNoteIsRetiredWhenItsCommentWasDeleted(): void {
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+		$gone = [['case' => 'case-1', 'comment' => ['note' => '5', 'body' => '', 'deleted' => true]]];
+
+		$withSync = $this->note($gone, ['sync' => true, 'deleted' => '{{comment.deleted}}'] + self::BY_NOTE_ID);
+		$without  = $this->note($gone, ['deleted' => '{{comment.deleted}}'] + self::BY_NOTE_ID);
+
+		$this->assertSame(['outcome' => 'deleted', 'noteId' => 5], $withSync[0]['_note']);
+		$this->assertSame(['outcome' => 'present', 'noteId' => 5], $without[0]['_note']);
+		$this->assertSame([], $this->posted, 'a deleted comment never writes a note');
+	}
+
+	public function testAnEmptyOrUnknownNoteIdCreatesTheNote(): void {
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'Other']];
+		$items = [
+			['case' => 'case-1', 'comment' => ['note' => '', 'body' => 'New']],
+			['case' => 'case-1', 'comment' => ['note' => '99', 'body' => 'Also new']],
+		];
+
+		$out = $this->note($items, self::BY_NOTE_ID);
+
+		$this->assertSame(['created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame(['New', 'Also new'], array_map(static fn (array $p): string => $p['draft']->message, $this->posted));
+		$this->assertNull($this->posted[0]['draft']->externalId(), 'the note carries no outside id');
+	}
+
+	public function testAdoptionWithoutAnOutsideIdStampsNothing(): void {
+		$this->stored['case-1'] = [['id' => 40, 'message' => 'Two words']];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '', 'body' => 'Two words']]], ['adopt' => true] + self::BY_NOTE_ID);
+
+		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
+		$this->assertSame([], $this->linked, 'no outside id is written onto the note');
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testNoteIdDedupeAcceptsSyncAndAdopt(): void {
+		$this->expectNotToPerformAssertions();
+
+		$this->node()->validateConfig(['sync' => true, 'adopt' => 'only'] + self::BY_NOTE_ID);
+	}
+
 	public function testWithoutSyncADeletedCommentChangesNothing(): void {
 		$this->note(self::comments(), self::BY_SOURCE_ID);
 
@@ -774,6 +837,7 @@ final class ObjectNoteNodeTest extends TestCase {
 			'adopt without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'adopt' => true]],
 			'sync that is no boolean' => [['message' => 'm', 'externalId' => 'x', 'dedupe' => 'externalId', 'sync' => 'yes']],
 			'sync without dedupe by source id' => [['message' => 'm', 'externalId' => 'x', 'sync' => true]],
+			'note id dedupe without a note id' => [['message' => 'm', 'dedupe' => 'noteId']],
 		];
 	}
 

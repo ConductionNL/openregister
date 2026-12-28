@@ -83,7 +83,7 @@ class ObjectNoteNode implements
 	 *
 	 * @var array<int, string>
 	 */
-	public const DEDUPE = ['none', 'externalId', 'message'];
+	public const DEDUPE = ['none', 'externalId', 'message', 'noteId'];
 
 	/**
 	 * The note visibilities a step may ask for.
@@ -205,7 +205,7 @@ class ObjectNoteNode implements
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'adoptText', 'sync', 'deleted',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'adoptText', 'sync', 'deleted', 'noteId',
 		];
 	}//end configKeys()
 
@@ -431,6 +431,10 @@ class ObjectNoteNode implements
 
 		if ($dedupe === 'externalId' && trim((string)($config['externalId'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A note step that skips by source id needs "externalId".'));
+		}
+
+		if ($dedupe === 'noteId' && array_key_exists('noteId', $config) === false) {
+			throw new UnexpectedValueException($this->l10n->t('A note step that skips by note id needs "noteId" (it may render empty).'));
 		}
 	}//end validateDedupe()
 

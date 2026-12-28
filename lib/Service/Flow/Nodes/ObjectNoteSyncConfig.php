@@ -108,8 +108,10 @@ final class ObjectNoteSyncConfig {
 			throw new UnexpectedValueException($this->l10n->t('"adopt" is true, false or "only".'));
 		}
 
-		if ($adopt !== false && ($config['dedupe'] ?? 'none') !== 'externalId') {
-			throw new UnexpectedValueException($this->l10n->t('A note step that adopts existing notes skips by source id: set "dedupe" to "externalId".'));
+		if ($adopt !== false && $this->dedupesBySource(config: $config) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A note step that adopts existing notes skips by source id: set "dedupe" to "externalId" or "noteId".')
+			);
 		}
 	}//end validateAdopt()
 
@@ -128,10 +130,21 @@ final class ObjectNoteSyncConfig {
 			throw new UnexpectedValueException($this->l10n->t('"sync" is true or false.'));
 		}
 
-		if ($sync === true && ($config['dedupe'] ?? 'none') !== 'externalId') {
-			throw new UnexpectedValueException($this->l10n->t('A note step that syncs notes skips by source id: set "dedupe" to "externalId".'));
+		if ($sync === true && $this->dedupesBySource(config: $config) === false) {
+			throw new UnexpectedValueException($this->l10n->t('A note step that syncs notes skips by source id: set "dedupe" to "externalId" or "noteId".'));
 		}
 	}//end validateSync()
+
+	/**
+	 * Whether the step finds its note again: by its source id, or by the note id it names.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return bool True for `dedupe` externalId or noteId.
+	 */
+	private function dedupesBySource(array $config): bool {
+		return in_array(($config['dedupe'] ?? 'none'), ['externalId', 'noteId'], true);
+	}//end dedupesBySource()
 
 	/**
 	 * The adoption mode a configuration asks for: true, `only`, false, or null for none of these.
