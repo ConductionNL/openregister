@@ -302,7 +302,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * Sets up field types for all properties
 	 */
 	public function __construct() {
-		foreach (RegisterFieldTypes::TYPES as $fieldName => $type) {
+		foreach (RegisterFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

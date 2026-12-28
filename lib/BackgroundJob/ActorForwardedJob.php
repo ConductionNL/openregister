@@ -43,11 +43,11 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use Generator;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -77,11 +77,11 @@ abstract class ActorForwardedJob extends QueuedJob {
 	private readonly IUserManager $userManager;
 
 	/**
-	 * Active-organisation resolver (drift detection).
+	 * Logs when the active organisation drifted since capture.
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var OrganisationDriftLog
 	 */
-	private readonly OrganisationServiceInterface $organisation;
+	private readonly OrganisationDriftLog $drift;
 
 	/**
 	 * PSR logger (shared with subclasses).
@@ -110,7 +110,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		parent::__construct(time: $time);
 		$this->userSession  = $actor->userSession;
 		$this->userManager  = $actor->userManager;
-		$this->organisation = $actor->organisation;
+		$this->drift        = new OrganisationDriftLog(organisation: $actor->organisation, logger: $actor->logger);
 		$this->logger       = $actor->logger;
 		$this->entryStore   = $actor->entryStore;
 	}//end __construct()
@@ -309,7 +309,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		}
 
 		try {
-			$this->logOrganisationDrift(context: $context);
+			$this->drift->check(context: $context, job: $this->jobName());
 			$this->runUnderCause(context: $context);
 		} finally {
 			// ALWAYS restore — also on exceptions — so the cron process
@@ -354,53 +354,4 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @return void
 	 */
 	abstract protected function runDeferred(DeferredListenerContext $context): void;
-
-	/**
-	 * Log when the user's active organisation changed since capture.
-	 *
-	 * The job proceeds under the user's CURRENT authority — captured
-	 * organisation context is observability metadata, never a privilege
-	 * source.
-	 *
-	 * @param DeferredListenerContext $context The captured context.
-	 *
-	 * @return void
-	 */
-	private function logOrganisationDrift(DeferredListenerContext $context): void {
-		$captured = $context->getOrganisationUuid();
-		if ($captured === null || $context->getUserId() === null) {
-			return;
-		}
-
-		try {
-			$current = $this->organisation->getActiveOrganisation()?->getUuid();
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		if ($current !== $captured) {
-			$this->logDrift(captured: $captured, current: $current);
-		}
-	}//end logOrganisationDrift()
-
-	/**
-	 * Log that the active organisation is not the one captured.
-	 *
-	 * @param string      $captured The organisation captured at dispatch.
-	 * @param string|null $current  The user's active organisation now.
-	 *
-	 * @return void
-	 */
-	private function logDrift(string $captured, ?string $current): void {
-		$this->logger->info(
-			message: '[ActorForwardedJob] Active organisation drifted since capture — running under current authority',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'job' => $this->jobName(),
-				'captured' => $captured,
-				'current' => $current,
-			]
-		);
-	}//end logDrift()
 }//end class

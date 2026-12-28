@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups;
 use OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch;
 use OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IGroupManager;
 
 /**
@@ -54,7 +54,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
  */
-class TaskAuthorizationService {
+class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 
 	/**
 	 * Which relationship each verb requires of the caller.
@@ -126,7 +126,7 @@ class TaskAuthorizationService {
 	 *                                         DENIES — the fail-closed
 	 *                                         direction, same as
 	 *                                         {@see \OCA\OpenRegister\Service\Flow\FlowRunAssignee}.
-	 * @param PrincipalResolverRegistry|null $principals Resolves a TYPED candidate
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves a TYPED candidate
 	 *                             reference to whoever it means right now, so this
 	 *                             guard and the run guard cannot disagree. Absent,
 	 *                             a typed candidate is not affirmed.
@@ -135,7 +135,7 @@ class TaskAuthorizationService {
 	 */
 	public function __construct(
 		?IGroupManager $groupManager = null,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 		$this->groups = new FailClosedGroups(groupManager: $groupManager);
 		$this->assignee = new TaskAssigneeMatch(groups: $this->groups, principals: $principals);

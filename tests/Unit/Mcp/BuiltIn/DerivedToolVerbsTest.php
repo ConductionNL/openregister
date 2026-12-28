@@ -19,9 +19,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall;
-use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolResults;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
@@ -57,11 +55,7 @@ class DerivedToolVerbsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->objectService = $this->createMock(ObjectService::class);
-		$this->verbs = new DerivedToolVerbs(
-			objectService: $this->objectService,
-			arguments: new DerivedToolArguments(),
-			results: new DerivedToolResults()
-		);
+		$this->verbs = new DerivedToolVerbs(objectService: $this->objectService);
 	}//end setUp()
 
 	/**

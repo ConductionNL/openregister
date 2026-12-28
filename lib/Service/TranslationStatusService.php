@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCP\IUserSession;
 
 class TranslationStatusService implements
@@ -50,12 +50,12 @@ class TranslationStatusService implements
 	 * Constructor.
 	 *
 	 * @param TranslationMapperInterface $translationMapper The translation mapper.
-	 * @param TranslationHandler $translationHandler The translation handler.
+	 * @param TranslationHandlerInterface $translationHandler The translation handler.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
 		private readonly TranslationMapperInterface $translationMapper,
-		private readonly TranslationHandler $translationHandler,
+		private readonly TranslationHandlerInterface $translationHandler,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()

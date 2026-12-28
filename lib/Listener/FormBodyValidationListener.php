@@ -129,7 +129,7 @@ class FormBodyValidationListener implements IEventListener {
 		}
 
 		if ($isForm === null) {
-			$this->refuse(event: $event, message: self::UNREADABLE_MESSAGE, findings: []);
+			$this->refuse(event: $event, refusal: ['message' => self::UNREADABLE_MESSAGE, 'findings' => []]);
 			return;
 		}
 
@@ -220,8 +220,7 @@ class FormBodyValidationListener implements IEventListener {
 
 		$this->refuse(
 			event: $event,
-			message: 'The form cannot be saved: ' . implode('; ', array_column($findings, 'message')),
-			findings: $findings
+			refusal: ['message' => 'The form cannot be saved: ' . implode('; ', array_column($findings, 'message')), 'findings' => $findings]
 		);
 	}//end refuseInvalidConfig()
 
@@ -277,14 +276,13 @@ class FormBodyValidationListener implements IEventListener {
 	/**
 	 * Stop the save with the reason and the findings.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                       $event    The event.
-	 * @param string                                                        $message  The reason.
-	 * @param list<array{path: string, keyword: string, message: string}> $findings The findings.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                                                          $event   The event.
+	 * @param array{message: string, findings: list<array{path: string, keyword: string, message: string}>} $refusal The reason and its findings.
 	 *
 	 * @return void
 	 */
-	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $message, array $findings): void {
-		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $message, 'findings' => $findings]);
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $refusal): void {
+		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal['message'], 'findings' => $refusal['findings']]);
 		$event->stopPropagation();
 	}//end refuse()
 

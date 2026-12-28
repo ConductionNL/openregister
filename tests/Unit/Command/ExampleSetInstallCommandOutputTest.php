@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetReportPrinter;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
@@ -44,8 +45,10 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	 */
 	private function command(): ExampleSetInstallCommand {
 		return new ExampleSetInstallCommand(
-			catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
-			installer: $this->createMock(ExampleSetInstallerInterface::class)
+			services: new ExampleSetInstallServices(
+				catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
+				installer: $this->createMock(ExampleSetInstallerInterface::class)
+			)
 		);
 	}//end command()
 

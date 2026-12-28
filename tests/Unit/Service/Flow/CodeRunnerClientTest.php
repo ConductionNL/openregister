@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClient;
@@ -86,6 +87,7 @@ class FakeCodeRunnerPublicFunctions {
  * @covers \OCA\OpenRegister\Service\Flow\CodeRunnerClient
  * @covers \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
  */
 final class CodeRunnerClientTest extends TestCase {
@@ -166,7 +168,7 @@ final class CodeRunnerClientTest extends TestCase {
 	 * @return CodeRun
 	 */
 	private static function call(): CodeRun {
-		return new CodeRun(source: 'return item;', mode: 'perItem', items: [['json' => ['naam' => 'a']]], timeoutMs: 1000, memoryMb: 32, egress: ['api.example.org']);
+		return new CodeRun(source: 'return item;', mode: 'perItem', items: [['json' => ['naam' => 'a']]], limits: new CodeRunLimits(timeoutMs: 1000, memoryMb: 32, egress: ['api.example.org']));
 	}
 
 	public function testAHealthyRunnerIsAvailableAndTheAnswerIsCached(): void {
@@ -241,7 +243,7 @@ final class CodeRunnerClientTest extends TestCase {
 	public function testARunWaitsForTheCodesTimeLimitNotAppApisDefault(): void {
 		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, ['items' => []]));
 
-		$this->client($appApi)->run(new CodeRun(source: 'return items;', mode: 'allItems', items: [], timeoutMs: 20500, memoryMb: 64));
+		$this->client($appApi)->run(new CodeRun(source: 'return items;', mode: 'allItems', items: [], limits: new CodeRunLimits(timeoutMs: 20500, memoryMb: 64)));
 
 		self::assertSame(['timeout' => 26], $appApi->calls[0][4]);
 	}

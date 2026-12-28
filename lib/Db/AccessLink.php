@@ -238,7 +238,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 * Constructor: declare the field types Nextcloud's Entity hydrates.
 	 */
 	public function __construct() {
-		foreach (AccessLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (AccessLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

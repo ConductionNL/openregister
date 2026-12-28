@@ -612,7 +612,8 @@ class MagicBulkHandler {
 	 */
 	private function executeUpsertStatement(MagicUpsertChunkRun $run): void {
 		[$valuesClause, $parameters] = $run->valuesAndParameters();
-		$sql = $this->statement->sql(run: $run, valuesClause: $valuesClause, freezeSlug: ($this->managedSlugTables[$run->tableName] ?? false));
+		$run->freezeSlug = ($this->managedSlugTables[$run->tableName] ?? false);
+		$sql = $this->statement->sql(run: $run, valuesClause: $valuesClause);
 
 		try {
 			$stmt = $this->sql->db->prepare($sql);

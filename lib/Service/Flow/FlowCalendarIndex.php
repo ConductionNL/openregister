@@ -125,19 +125,42 @@ class FlowCalendarIndex {
 			return;
 		}
 
-		$register = $this->identifiersOf(identifier: (string)$object->getRegister(), kind: 'register');
-		$schema = $this->identifiersOf(identifier: (string)$object->getSchema(), kind: 'schema');
+		$scope = $this->scopeOf(object: $object);
 		foreach ($this->triggers() as $trigger) {
-			$config = (array)($trigger['node']['config'] ?? []);
-			if (in_array(trim((string)($config['register'] ?? '')), $register, true) === false
-				|| in_array(trim((string)($config['schema'] ?? '')), $schema, true) === false
-			) {
+			if (self::watches(config: (array)($trigger['node']['config'] ?? []), scope: $scope) === false) {
 				continue;
 			}
 
 			$this->place(placement: new FlowCalendarPlacement(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $object->getObject()));
 		}
 	}//end index()
+
+	/**
+	 * Every identifier of the object's register and schema.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{register: array<int, string>, schema: array<int, string>} The identifiers.
+	 */
+	private function scopeOf(ObjectEntity $object): array {
+		return [
+			'register' => $this->identifiersOf(identifier: (string)$object->getRegister(), kind: 'register'),
+			'schema'   => $this->identifiersOf(identifier: (string)$object->getSchema(), kind: 'schema'),
+		];
+	}//end scopeOf()
+
+	/**
+	 * Whether a calendar trigger watches the object's register and schema.
+	 *
+	 * @param array                                                          $config The trigger node's config.
+	 * @param array{register: array<int, string>, schema: array<int, string>} $scope  Every identifier of the object's register and schema.
+	 *
+	 * @return bool True when both match.
+	 */
+	private static function watches(array $config, array $scope): bool {
+		return in_array(trim((string)($config['register'] ?? '')), $scope['register'], true) === true
+			&& in_array(trim((string)($config['schema'] ?? '')), $scope['schema'], true) === true;
+	}//end watches()
 
 	/**
 	 * Remove a deleted record's moments.
@@ -166,7 +189,7 @@ class FlowCalendarIndex {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function place(FlowCalendarPlacement $placement): void {
-		$existing = $this->moments->findMoment(flowUuid: $placement->flowUuid(), nodeId: $placement->nodeId(), objectUuid: $placement->objectUuid);
+		$existing = $this->moments->findMoment(trigger: $placement->momentKey(), objectUuid: $placement->objectUuid);
 		$due = $this->due->dueAt(placement: $placement);
 		if ($due === null) {
 			$this->forget(moment: $existing);
@@ -213,14 +236,26 @@ class FlowCalendarIndex {
 
 		$moment->setDueAt($due);
 		if ($sameDate === false) {
-			$moment->setDateValue($dateValue);
-			$moment->setFiredAt(null);
-			$moment->setRunUuid(null);
-			$moment->setSkipped(false);
+			self::rearm(moment: $moment, dateValue: $dateValue);
 		}
 
 		$this->moments->update($moment);
 	}//end move()
+
+	/**
+	 * Give a moment a new date and make it fire again.
+	 *
+	 * @param FlowMoment  $moment    The moment.
+	 * @param string|null $dateValue The new date value.
+	 *
+	 * @return void
+	 */
+	private static function rearm(FlowMoment $moment, ?string $dateValue): void {
+		$moment->setDateValue($dateValue);
+		$moment->setFiredAt(null);
+		$moment->setRunUuid(null);
+		$moment->setSkipped(false);
+	}//end rearm()
 
 	/**
 	 * The id and the slug a trigger may name a register or schema by.
