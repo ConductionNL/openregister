@@ -45,6 +45,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** anonymiq answering `detector.classes: [SIGNATURE]` (FACE has no model past its recall floor)
 - **WHEN** detection runs on a scanned PDF and finds nothing
 - **THEN** the run records `checkedClasses: [SIGNATURE]`, so the absence of faces is not read as a page without faces
+- @e2e exclude a detection record with no screen of its own; asserted by phpunit:Service\File\ImageRedactionServiceTest::testARunRecordsOnlyTheClassesTheDetectorChecked
 
 #### Scenario: no detector installed
 
