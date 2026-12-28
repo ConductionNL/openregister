@@ -127,8 +127,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	private const CALLERS = [
 		'Command/MagicTableSelection.php' => MagicTableLocatorInterface::class,
 		'Controller/Support/CalculationsControllerServices.php' => MagicTableRowReaderInterface::class,
+		'Controller/Support/RelationSubjectWriteGuard.php' => MagicObjectFinderInterface::class,
 		'Controller/ContentReportController.php' => MagicObjectFinderInterface::class,
-		'Controller/EntityRelationsController.php' => MagicObjectFinderInterface::class,
 		'Controller/TranslationController.php' => MagicObjectFinderInterface::class,
 		'Files/Service/TextExtraction/ObjectHandler.php' => MagicObjectFinderInterface::class,
 		'Listener/UniqueConstraintListener.php' => MagicObjectSearchInterface::class,

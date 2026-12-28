@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Controller\Support\FlowRunAccess;
+use OCA\OpenRegister\Controller\Support\RelationSubjectWriteGuard;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\LazySchemaCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
@@ -51,7 +51,7 @@ final class ProcessesCoreKernelPortsY32Test extends TestCase {
 	public static function callers(): array {
 		return [
 			'flow run access, tenancy' => [FlowRunAccess::class, 'organisationService', TenancyInterface::class],
-			'entity relations controller, catalogue' => [EntityRelationsController::class, 'catalog', RegisterSchemaCatalogInterface::class],
+			'entity relations write guard, catalogue' => [RelationSubjectWriteGuard::class, 'catalog', RegisterSchemaCatalogInterface::class],
 			'referenced calculation refresher, catalogue' => [ReferencedCalculationRefresher::class, 'catalog', RegisterSchemaCatalogInterface::class],
 		];
 	}//end callers()
