@@ -2158,3 +2158,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T15:33:05Z dd-7 end ConductionNL/openregister#20722 PR #20725 fixes 12 erroring MapsOverviewServiceTest tests; reviews posted: #20687 #20673 #20676 #20678 #20682 #20689 #20693 #20694 (all APPROVE)
 - 2026-12-28T15:33:05Z dd-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#20722
 - 2026-12-28T15:35:00Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:40:20Z dd-8 end ConductionNL/openregister#16984 ECC slice ReferencedCalculationRefresher up as #20727; reviewed and approved #20694, #20695, #20697, #20702, #20705, #20706
+- 2026-12-28T15:40:20Z dd-8 run-end 40m reason:other: 45-minute budget nearly used (reviews, then one cleanup slice) stories:ConductionNL/openregister#16984
