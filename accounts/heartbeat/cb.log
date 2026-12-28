@@ -628,3 +628,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T20:20:48Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:20:48Z cb-1 end ConductionNL/integriq#5743 built, PR integriq#5767; thematiq#4037 QUESTION; launchpad#5078 closed (premise wrong); reviewed versioniq#1384 shillinq#4958 pipelinq#6299 learniq#3996 pipelinq#6417 filinq#3390 (all APPROVE)
 - 2026-12-28T20:20:48Z cb-1 run-end 41m reason:other: story-done-next-taken ladder run, review queue otherwise claimed by siblings stories:ConductionNL/integriq#5743,ConductionNL/thematiq#4037,ConductionNL/launchpad#5078
+2026-12-28T20:26:31Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
