@@ -1534,3 +1534,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T08:19:43Z cx-4 run-end 35m reason:other: slices done, the next free units need more than the time left stories:ConductionNL/openregister#19398
 2026-12-28T08:19:14Z cx-3 end ConductionNL/openregister#19398 ten slice PRs into feature/refactoring (#20132 #20138 #20146 #20148 #20155 #20160 #20170 #20179 #20182 #20190); reviews: approved #20178 #20176 #20188; priority PRs of cx checked (CI queued, #17866 Hydra Gates cancelled inside a still-queued run, #17536 re-review held by a sibling)
 - 2026-12-28T08:19:14Z cx-3 run-end 40m reason:other: run window nearly used, review queue worked empty stories:ConductionNL/openregister#19398
+2026-12-28T08:26:02Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
