@@ -29,3 +29,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:06:41Z dd-3 end ConductionNL/openregister#16983 MdtoSupplements coupling slice in PR #20028; ConductionNL/openregister#17037 eight unit-test slices (#20035 #20039 #20042 #20047 #20048 #20049 #20054 #20057, into feature/refactoring); reviews: approved #20002 #20025 #20058
 - 2026-12-28T07:06:41Z dd-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
+2026-12-28T07:28:01Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
