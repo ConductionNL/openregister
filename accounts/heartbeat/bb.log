@@ -1322,3 +1322,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T05:00:38Z bb-7 end ConductionNL/portaliq#5354 PR #5720 (Playwright flows + spec scenarios, main merged); portaliq#5083 slices #5722 #5723 #5724; keepiq#2447 QUESTION + needs-ruben; reviews: learniq#3861 #3862 #3863 #3864 #3865 approved; memory hydra#969
 - 2026-12-28T05:00:38Z bb-7 run-end 34m reason:other: about 37 of 45 minutes used; the next example-site scenarios need opencatalogi, pipelinq or a KVK account on the stack, more than the time left allowed stories:ConductionNL/portaliq#5354,ConductionNL/portaliq#5083,ConductionNL/keepiq#2447
 2026-12-28T04:50:03Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:59:38Z bb-3 start
+- pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
