@@ -1706,3 +1706,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T15:25:57Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:33:13Z cx-6 end ConductionNL/openregister#19396 nine interfacing slices (#20701 #20702 #20705 #20707 #20712 #20714 #20716 #20720 #20724); reviews APPROVE #20708, #20717; priority PRs had nothing for cx (claimed by siblings or waiting on CI)
 - 2026-12-28T15:33:13Z cx-6 run-end 42m reason:other: run window used on interfacing slices and reviews stories:ConductionNL/openregister#19396,ConductionNL/openregister#20360
+2026-12-28T15:32:57Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
