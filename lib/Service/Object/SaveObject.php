@@ -55,9 +55,8 @@ use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\DuplicateBlockedException;
@@ -260,12 +259,6 @@ class SaveObject implements SaveObjectInterface {
 	private ?SaveLookups $lookups = null;
 
 
-	/**
-	 * What the cascades of the running save collect (created sub-objects, permission modes, pending orphans). Read it through cascade().
-	 *
-	 * @var SaveCascadeState|null
-	 */
-	private ?SaveCascadeState $cascade = null;
 
 	/**
 	 * How the most recently completed `saveObject()` actually resolved.
@@ -342,18 +335,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly SaveObjectRecords $records;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * The register and schema mappers, taken from the services bundle.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var SchemaCatalogInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private readonly SchemaCatalogInterface $catalog;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -412,15 +398,14 @@ class SaveObject implements SaveObjectInterface {
 		$this->tenancy = $services->tenancy;
 		$this->objectEntityMapper = $mappers->catalog->tables();
 		$this->unifiedObjectMapper = $mappers->unifiedObjectMapper;
-		$this->schemaMapper = $mappers->catalog->schemas();
-		$this->registerMapper = $mappers->catalog->registers();
+		$this->catalog = $mappers->catalog;
 		$this->userSession = $platform->userSession;
 		$this->urlGenerator = $platform->urlGenerator;
 		$this->logger = $platform->logger;
 
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
 		$this->slugHandler = new ObjectSlugHandler(
-			store: new ObjectSlugStore(magicMapper: $this->objectEntityMapper, registerMapper: $this->registerMapper, log: $slugLog),
+			store: new ObjectSlugStore(magicMapper: $this->objectEntityMapper, registerMapper: $this->catalog->registers(), log: $slugLog),
 			source: new ObjectSlugSource(hydrator: $this->handlers->properties->metaHydrationHandler),
 			log: $slugLog
 		);
@@ -749,7 +734,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return SaveCascadeState The cascade state.
 	 */
 	private function cascade(): SaveCascadeState {
-		return $this->cascade ??= new SaveCascadeState();
+		return $this->memo()->cascade ??= new SaveCascadeState();
 	}//end cascade()
 
 	/**
@@ -776,7 +761,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return SaveLookups
 	 */
 	private function lookups(): SaveLookups {
-		return $this->lookups ??= new SaveLookups(schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper);
+		return $this->lookups ??= new SaveLookups(schemaMapper: $this->catalog->schemas(), registerMapper: $this->catalog->registers());
 	}//end lookups()
 
 	/**
@@ -785,7 +770,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return InverseRelations
 	 */
 	private function inverseRelations(): InverseRelations {
-		return new InverseRelations(objects: $this->objectEntityMapper, schemas: $this->schemaMapper, logger: $this->logger);
+		return new InverseRelations(objects: $this->objectEntityMapper, schemas: $this->catalog->schemas(), logger: $this->logger);
 	}//end inverseRelations()
 
 	/**
@@ -5748,7 +5733,7 @@ class SaveObject implements SaveObjectInterface {
 			return $register;
 		}
 
-		return $this->registerMapper->find(id: (int)$register, _multitenancy: false);
+		return $this->catalog->registers()->find(id: (int)$register, _multitenancy: false);
 	}//end updateRegister()
 
 	/**
@@ -5765,7 +5750,7 @@ class SaveObject implements SaveObjectInterface {
 			return $schema;
 		}
 
-		return $this->schemaMapper->find(id: (int)$schema, _multitenancy: false);
+		return $this->catalog->schemas()->find(id: (int)$schema, _multitenancy: false);
 	}//end updateSchema()
 
 	/**
