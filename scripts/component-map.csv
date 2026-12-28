@@ -4891,7 +4891,7 @@ Service/EndpointServiceInterface.php,,Service,,,,,Integrations
 Service/EntityLink.php,,Service,,,,,Integrations
 Service/EntryScripts.php,,Service,,,,,Kernel
 Service/ExecutedDestruction.php,,Service,,,,,Compliance
-Service/FailedAttempt.php,,Service,,,,,Core
+Kernel/Contracts/Core/FailedAttempt.php,,Kernel,,,,,Core
 Service/FederationShareServiceInterface.php,,Service,,,,,Integrations
 Service/FieldDecryptionScope.php,,Service,,,,,Core
 Service/FieldEncryptionHandlerInterface.php,,Service,,,,,Core
@@ -4969,7 +4969,7 @@ Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
-Service/ProcessingRead.php,,Service,,,,,Compliance
+Kernel/Contracts/Compliance/ProcessingRead.php,,Kernel,,,,,Compliance
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core
