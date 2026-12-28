@@ -64,12 +64,7 @@ final class SourceMapperFindForSystemTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method($this->anything());
 
-		return new SourceMapper(
-			$db,
-			new MapperTenancy($db, $organisations, $session, $groups),
-			$this->createMock(EntityEventsInterface::class),
-			$appConfig
-		);
+		return new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy($db, $organisations, $session, $groups)), new \OCA\OpenRegister\Db\SourceMapperServices($this->createMock(EntityEventsInterface::class), $appConfig));
 	}
 
 	/**

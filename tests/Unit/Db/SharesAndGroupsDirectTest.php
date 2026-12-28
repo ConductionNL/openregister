@@ -62,11 +62,7 @@ class SharesAndGroupsDirectTest extends TestCase
         $session = $this->createStub(IUserSession::class);
         $session->method('getUser')->willReturn(null);
 
-        return new FederatedShareMapper(
-            $db,
-            new MapperTenancy($db, $organisations, $session, $this->createStub(IGroupManager::class)),
-            $this->createStub(IAppConfig::class)
-        );
+        return new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy($db, $organisations, $session, $this->createStub(IGroupManager::class))), $this->createStub(IAppConfig::class));
     }
 
     public function testInsertStampsUuidTimesAndDefaultOrganisation(): void

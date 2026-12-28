@@ -85,11 +85,11 @@ class TaskSubstitution {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
-		private readonly ?IAvailabilityCoordinator $availability = null,
-		private readonly ?IUserManager $users = null,
-		private readonly ?TaskMandateGuard $mandates = null,
-		private readonly ?IConfig $config = null,
-		private readonly ?LoggerInterface $logger = null,
+		private readonly IAvailabilityCoordinator|null $availability = null,
+		private readonly IUserManager|null $users = null,
+		private readonly TaskMandateGuard|null $mandates = null,
+		private readonly IConfig|null $config = null,
+		private readonly LoggerInterface|null $logger = null,
 	) {
 	}//end __construct()
 

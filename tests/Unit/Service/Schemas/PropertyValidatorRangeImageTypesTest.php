@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use Exception;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,12 +22,12 @@ use PHPUnit\Framework\TestCase;
 class PropertyValidatorRangeImageTypesTest extends TestCase {
 
 	public function testBothTypesAreListedWithTheirCategoryAndConversion(): void {
-		$this->assertSame('temporal', PropertyValidatorHandler::TYPES['calendar-range']['category']);
-		$this->assertSame('unsupported', PropertyValidatorHandler::TYPES['calendar-range']['conversion']);
-		$this->assertSame('presentation', PropertyValidatorHandler::TYPES['image-url']['category']);
-		$this->assertSame('conditional', PropertyValidatorHandler::TYPES['image-url']['conversion']);
-		$this->assertNotSame('', PropertyValidatorHandler::TYPES['calendar-range']['description']);
-		$this->assertNotSame('', PropertyValidatorHandler::TYPES['image-url']['description']);
+		$this->assertSame('temporal', PropertyVocabularyTables::types()['calendar-range']['category']);
+		$this->assertSame('unsupported', PropertyVocabularyTables::types()['calendar-range']['conversion']);
+		$this->assertSame('presentation', PropertyVocabularyTables::types()['image-url']['category']);
+		$this->assertSame('conditional', PropertyVocabularyTables::types()['image-url']['conversion']);
+		$this->assertNotSame('', PropertyVocabularyTables::types()['calendar-range']['description']);
+		$this->assertNotSame('', PropertyVocabularyTables::types()['image-url']['description']);
 	}//end testBothTypesAreListedWithTheirCategoryAndConversion()
 
 	public function testASchemaDeclaringThemImports(): void {

@@ -271,13 +271,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function bucketOf(int $durationMs): string {
-		foreach (self::DURATION_BUCKETS_MS as $bound) {
-			if ($durationMs <= $bound) {
-				return (string) $bound;
-			}
-		}
-
-		return self::BUCKET_INF;
+		return (new RequestMetricKeyPart())->bucket(durationMs: $durationMs);
 	}//end bucketOf()
 
 	/**
@@ -294,7 +288,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		$rows = [];
 		foreach ($taken as $key => $value) {
 			$counter = new MetricCounter(key: $key, value: $value);
-			if (($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3) {
+			if (self::isRequestCounter(counter: $counter) === true) {
 				self::addRequestRow(rows: $rows, counter: $counter);
 				continue;
 			}
@@ -309,6 +303,17 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	}//end rowsOf()
 
 	/**
+	 * Whether a counter is a per-request count or time: kind `r` or `t`, with three key parts.
+	 *
+	 * @param MetricCounter $counter The counter.
+	 *
+	 * @return bool
+	 */
+	private static function isRequestCounter(MetricCounter $counter): bool {
+		return ($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3;
+	}//end isRequestCounter()
+
+	/**
 	 * The store row of a plain count counter.
 	 *
 	 * @param MetricCounter                                     $counter The counter.
@@ -318,7 +323,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 */
 	private static function countRow(MetricCounter $counter, array $shape): array {
 		return array_merge(
-			self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
+			self::row(shape: $shape),
 			[
 				'count' => $counter->value,
 				'keys'  => [$counter->key => $counter->value],
@@ -337,7 +342,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	private static function addRequestRow(array &$rows, MetricCounter $counter): void {
 		$parts = $counter->parts;
 		$id    = 'r|'.implode('|', $parts);
-		$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_REQUEST, entityType: $parts[0], entityId: $parts[1], status: $parts[2]);
+		$rows[$id] ??= self::row(shape: [RequestMetricsStore::METRIC_REQUEST, $parts[0], $parts[1], $parts[2]]);
 		$field = 'sumMs';
 		if ($counter->kind === 'r') {
 			$field = 'count';
@@ -427,7 +432,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		}
 
 		$id = 'q|'.$parts[0];
-		$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
+		$rows[$id] ??= self::row(shape: [RequestMetricsStore::METRIC_DB_QUERY, $parts[0], '', '']);
 		$rows[$id][$field] += $counter->value;
 		$rows[$id]['keys'][$counter->key] = $counter->value;
 		return true;
@@ -436,19 +441,16 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	/**
 	 * An empty store row.
 	 *
-	 * @param string $metricType The metric type.
-	 * @param string $entityType The method or error type.
-	 * @param string $entityId   The route.
-	 * @param string $status     The status or bucket.
+	 * @param array{0: string, 1: string, 2: string, 3: string} $shape The metric type, the method or error type, the route, and the status or bucket.
 	 *
 	 * @return array{metricType: string, entityType: string, entityId: string, status: string, count: int, sumMs: int, keys: array<string, int>}
 	 */
-	private static function row(string $metricType, string $entityType, string $entityId, string $status): array {
+	private static function row(array $shape): array {
 		return [
-			'metricType' => $metricType,
-			'entityType' => $entityType,
-			'entityId' => $entityId,
-			'status' => $status,
+			'metricType' => $shape[0],
+			'entityType' => $shape[1],
+			'entityId' => $shape[2],
+			'status' => $shape[3],
 			'count' => 0,
 			'sumMs' => 0,
 			'keys' => [],
@@ -463,11 +465,6 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return string
 	 */
 	private static function clean(string $value): string {
-		$value = (string) preg_replace('/[|\s]+/', '_', $value);
-		if ($value === '') {
-			return 'unknown';
-		}
-
-		return substr($value, 0, 64);
+		return (new RequestMetricKeyPart())->clean(value: $value);
 	}//end clean()
 }//end class

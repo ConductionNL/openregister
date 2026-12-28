@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
 
 /**
  * Attaches one scope per provisionable group, plus `admin` and, when named, `public`.
@@ -31,6 +31,16 @@ use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class ExportDeclaredScopes {
+	/**
+	 * Constructor.
+	 *
+	 * @param DeclaredGroupCollectorInterface $collector Reads the group ids the export declares.
+	 */
+	public function __construct(
+		private readonly DeclaredGroupCollectorInterface $collector,
+	) {
+	}//end __construct()
+
 	/**
 	 * Attach the declared-group scope map to an exported configuration document.
 	 *
@@ -47,7 +57,7 @@ final class ExportDeclaredScopes {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function attach(array $openApiSpec): array {
-		$collector = new RbacGroupCollector();
+		$collector = $this->collector;
 
 		$raw = array_merge(
 			$collector->fromAuthorizationOwners(owners: ($openApiSpec['components']['registers'] ?? [])),

@@ -29,6 +29,7 @@ use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -79,21 +80,51 @@ class ExportHandler {
 	];
 
 	/**
+	 * The mappings, through the Integrations port.
+	 *
+	 * @var MappingLookupInterface
+	 */
+	private readonly MappingLookupInterface $mappingMapper;
+
+	/**
+	 * Exports a configuration's flows.
+	 *
+	 * @var ConfigurationFlowTransferInterface
+	 */
+	private readonly ConfigurationFlowTransferInterface $flowTransfer;
+
+	/**
+	 * Projects exported objects to what the caller may read; null exports them as read.
+	 *
+	 * @var ReadableExportObjects|null
+	 */
+	private readonly ?ReadableExportObjects $readableObjects;
+
+	/**
+	 * Reads the group ids the export declares; null exports no scope map.
+	 *
+	 * @var DeclaredGroupCollectorInterface|null
+	 */
+	private readonly ?DeclaredGroupCollectorInterface $groupCollector;
+
+	/**
 	 * Constructor for ExportHandler.
 	 *
-	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
-	 * @param MappingLookupInterface     $mappingMapper   The mappings, through the Integrations port.
-	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
-	 * @param LoggerInterface            $logger          The logger interface.
-	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
+	 * @param ExportHandlerMappers $mappers The schema, register, object and configuration stores.
+	 * @param ExportHandlerLinked  $linked  The mappings and flows the export carries.
+	 * @param LoggerInterface      $logger  The logger interface.
+	 * @param ExportHandlerScoping $scoping The readable projection and the declared groups; none by default.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
-		private readonly MappingLookupInterface $mappingMapper,
-		private readonly ConfigurationFlowTransferInterface $flowTransfer,
+		ExportHandlerLinked $linked,
 		private readonly LoggerInterface $logger,
-		private readonly ?ReadableExportObjects $readableObjects = null,
+		ExportHandlerScoping $scoping=new ExportHandlerScoping(),
 	) {
+		$this->mappingMapper   = $linked->mappings;
+		$this->flowTransfer    = $linked->flows;
+		$this->readableObjects = $scoping->readableObjects;
+		$this->groupCollector  = $scoping->groupCollector;
 	}//end __construct()
 
 
@@ -138,7 +169,11 @@ class ExportHandler {
 		// map for API consumers, but the configuration document never carried it,
 		// so exporting a register and re-importing it silently dropped every group
 		// declaration and left the importer nothing to provision.
-		return (new ExportDeclaredScopes())->attach(openApiSpec: $run->openApiSpec);
+		if ($this->groupCollector === null) {
+			return $run->openApiSpec;
+		}
+
+		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $run->openApiSpec);
 	}//end exportConfig()
 
 	/**

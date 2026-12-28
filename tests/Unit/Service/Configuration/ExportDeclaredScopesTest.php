@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ExportDeclaredScopes;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +44,7 @@ class ExportDeclaredScopesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoGroupsDeclaresOnlyAdmin(): void {
-		$document = (new ExportDeclaredScopes())->attach(openApiSpec: ['openapi' => '3.0.0']);
+		$document = (new ExportDeclaredScopes(collector: new RbacGroupCollector()))->attach(openApiSpec: ['openapi' => '3.0.0']);
 
 		$this->assertSame(expected: ['admin' => 'Full administrative access'], actual: self::scopes(document: $document));
 		$this->assertSame(expected: '3.0.0', actual: $document['openapi']);
@@ -55,7 +56,7 @@ class ExportDeclaredScopesTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterAndSchemaGroupsBecomeScopes(): void {
-		$document = (new ExportDeclaredScopes())->attach(
+		$document = (new ExportDeclaredScopes(collector: new RbacGroupCollector()))->attach(
 			openApiSpec: [
 				'components' => [
 					'registers' => ['zaken' => ['authorization' => ['read' => ['kcc', 'admin']]]],
@@ -80,7 +81,7 @@ class ExportDeclaredScopesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublicScopeOnlyWhenNamed(): void {
-		$document = (new ExportDeclaredScopes())->attach(
+		$document = (new ExportDeclaredScopes(collector: new RbacGroupCollector()))->attach(
 			openApiSpec: ['components' => ['schemas' => ['page' => ['authorization' => ['read' => ['public']]]]]]
 		);
 

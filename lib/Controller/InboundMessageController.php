@@ -20,15 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\InboundMessageServices;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
-use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -50,25 +49,42 @@ class InboundMessageController extends Controller {
 	private readonly CallerFileAccess $fileAccess;
 
 	/**
+	 * The message as the viewer shows it.
+	 *
+	 * @var InboundMessageView
+	 */
+	private readonly InboundMessageView $view;
+
+	/**
+	 * The reader.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest           $request       HTTP request.
-	 * @param InboundMessageView $view          The message as the viewer shows it.
-	 * @param IUserSession       $userSession   The reader.
-	 * @param IRootFolder        $rootFolder    Root folder for the per-user file access check.
-	 * @param LoggerInterface    $logger        Logger.
-	 * @param FileReadScope|null $fileReadScope The object read rule for an object's file.
+	 * @param IRequest               $request  The HTTP request.
+	 * @param InboundMessageServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly InboundMessageView $view,
-		private readonly IUserSession $userSession,
-		IRootFolder $rootFolder,
-		private readonly LoggerInterface $logger,
-		?FileReadScope $fileReadScope = null,
-	) {
+	public function __construct(IRequest $request, InboundMessageServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->fileAccess = new CallerFileAccess(fileReadScope: $fileReadScope, userSession: $userSession, rootFolder: $rootFolder);
+		$this->view        = $services->view;
+		$this->userSession = $services->userSession;
+		$this->logger      = $services->logger;
+		$this->fileAccess = new CallerFileAccess(
+			fileReadScope: $services->fileReadScope,
+			userSession: $services->userSession,
+			rootFolder: $services->rootFolder
+		);
 	}//end __construct()
 
 	/**
@@ -156,15 +172,27 @@ class InboundMessageController extends Controller {
 			$policy->addAllowedStyleDomain('http:');
 		}
 
+		self::allowSources(policy: $policy, sources: $sources);
+
+		return $policy;
+	}//end framePolicy()
+
+	/**
+	 * Allow images from every source, and fonts from every source but `cid:`.
+	 *
+	 * @param EmptyContentSecurityPolicy $policy  The frame's policy.
+	 * @param list<string>               $sources The allowed sources.
+	 *
+	 * @return void
+	 */
+	private static function allowSources(EmptyContentSecurityPolicy $policy, array $sources): void {
 		foreach ($sources as $source) {
 			$policy->addAllowedImageDomain($source);
 			if ($source !== 'cid:') {
 				$policy->addAllowedFontDomain($source);
 			}
 		}
-
-		return $policy;
-	}//end framePolicy()
+	}//end allowSources()
 
 	/**
 	 * The frame's document around the cleaned body.
@@ -200,14 +228,37 @@ class InboundMessageController extends Controller {
 				false => $this->view->show(fileId: $fileId, uid: $user->getUID()),
 			};
 		} catch (Throwable $failure) {
-			$this->logger->error('[InboundMessageController] The message of file ' . $fileId . ' could not be read: ' . get_class($failure));
-			return new JSONResponse(data: ['error' => 'The message could not be read.'], statusCode: 500);
+			return $this->unreadable(fileId: $fileId, failure: $failure);
 		}
 
+		return self::messageResponse(message: $message);
+	}//end answer()
+
+	/**
+	 * Log a message that could not be read, by its failure's class only, and answer 500.
+	 *
+	 * @param int       $fileId  The file.
+	 * @param Throwable $failure Why it could not be read.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unreadable(int $fileId, Throwable $failure): JSONResponse {
+		$this->logger->error('[InboundMessageController] The message of file ' . $fileId . ' could not be read: ' . get_class($failure));
+		return new JSONResponse(data: ['error' => 'The message could not be read.'], statusCode: 500);
+	}//end unreadable()
+
+	/**
+	 * The message, or a 404 when the file is not a message.
+	 *
+	 * @param array<string, mixed>|null $message The message as the viewer shows it.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function messageResponse(?array $message): JSONResponse {
 		if ($message === null) {
 			return new JSONResponse(data: ['error' => 'This file is not a message'], statusCode: 404);
 		}
 
 		return new JSONResponse(data: $message);
-	}//end answer()
+	}//end messageResponse()
 }//end class
