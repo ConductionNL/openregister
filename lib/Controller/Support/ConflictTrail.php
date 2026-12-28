@@ -28,7 +28,10 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * What a version conflict reads from an object's trail and writes to it.
@@ -41,6 +44,7 @@ final class ConflictTrail {
 	 *
 	 * @param AuditTrailMapperInterface $auditTrail The trail.
 	 * @param LoggerInterface           $logger     The logger.
+	 * @param DateTimeNormalizerInterface $dates    Reads the version the caller read.
 	 *
 	 * @return void
 	 *
@@ -49,6 +53,7 @@ final class ConflictTrail {
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrail,
 		private readonly LoggerInterface $logger,
+		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -62,11 +67,12 @@ final class ConflictTrail {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function interveningChanges(VersionMismatch $mismatch): array {
-		try {
-			$read = new DateTime($mismatch->expected);
-		} catch (\Throwable $e) {
+		$moment = $this->dates->normalize(value: $mismatch->expected);
+		if ($moment === null) {
 			return [];
 		}
+
+		$read = DateTime::createFromImmutable($moment);
 
 		$entries = $this->auditTrail->findTrail(
 			query: new ListQuery(limit: 25, filters: ['object_uuid' => $mismatch->stored->getUuid()], sort: ['created' => 'DESC'])

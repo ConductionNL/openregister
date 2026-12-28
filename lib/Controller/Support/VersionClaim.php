@@ -23,9 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
-use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCP\IRequest;
+use Psr\Log\NullLogger;
 
 /**
  * The version of an object a request says it read.
@@ -36,7 +38,8 @@ final class VersionClaim {
 	/**
 	 * Hold the request.
 	 *
-	 * @param IRequest $request The request carrying the claim.
+	 * @param IRequest                    $request The request carrying the claim.
+	 * @param DateTimeNormalizerInterface $dates   Reads an instant from the header.
 	 *
 	 * @return void
 	 *
@@ -44,6 +47,7 @@ final class VersionClaim {
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -85,10 +89,6 @@ final class VersionClaim {
 			return null;
 		}
 
-		try {
-			return (new DateTimeImmutable($value))->format(DateTimeInterface::ATOM);
-		} catch (\Throwable $e) {
-			return null;
-		}
+		return $this->dates->normalize(value: $value)?->format(DateTimeInterface::ATOM);
 	}//end asExpectedVersion()
 }//end class
