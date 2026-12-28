@@ -41,7 +41,7 @@ final class ImageBurnerPortBindingTest extends TestCase {
 	}//end testTheBurnerImplementsTheContract()
 
 	public function testTheContractIsBoundInTheFilesMap(): void {
-		$this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
+		$this->assertSame(ImageBurner::class, FilesRegistrar::bindings()[ImageBurnerInterface::class]);
 	}//end testTheContractIsBoundInTheFilesMap()
 
 	public function testThePdfTypeIsUnchanged(): void {

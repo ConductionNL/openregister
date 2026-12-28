@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -81,40 +82,9 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * The search trail columns a filter may name.
 	 *
-	 * @var array<int, string>
+	 * The names are in search-trail-filter-columns.json, beside this class, read through NameList.
 	 */
-	private const FILTER_COLUMNS = [
-		'id',
-		'uuid',
-		'created',
-		'expires',
-		'search_term',
-		'page',
-		'limit',
-		'offset',
-		'facets_requested',
-		'facetable_requested',
-		'register',
-		'register_uuid',
-		'schema',
-		'schema_uuid',
-		'sort_parameters',
-		'published_only',
-		'filters',
-		'query_parameters',
-		'result_count',
-		'total_results',
-		'response_time',
-		'execution_type',
-		'ip_address',
-		'user_agent',
-		'request_uri',
-		'http_method',
-		'user',
-		'user_name',
-		'session',
-		'size',
-	];
+	private const FILTER_COLUMNS_FILE = __DIR__ . '/search-trail-filter-columns.json';
 
 	/**
 	 * Constructor for SearchTrailMapper
@@ -550,7 +520,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	private function applyFilters(IQueryBuilder $qb, array $filters): void {
 		foreach ($filters as $field => $value) {
-			if (str_starts_with($field, '_') === true || in_array($field, self::FILTER_COLUMNS) === false) {
+			if (str_starts_with($field, '_') === true || in_array($field, NameList::read(file: self::FILTER_COLUMNS_FILE)) === false) {
 				continue;
 			}
 
