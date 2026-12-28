@@ -1845,6 +1845,7 @@ Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifica
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/Configuration/ExportHandlerMappers.php,15,Service,Configuration,Configuration/Service/Configuration/ExportHandlerMappers.php,0,,Configuration
+Service/ExampleSet/ExampleSetLinkMint.php,35,Service,Access,Access/Service/ExampleSet/ExampleSetLinkMint.php,0,0,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
@@ -6726,6 +6727,8 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
