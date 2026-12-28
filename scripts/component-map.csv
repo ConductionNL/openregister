@@ -5176,6 +5176,8 @@ Service/Form/JourneyAuthoringValidator.php,275,Service,Work,Work/Service/Form/Jo
 Service/Form/JourneyNextRuleCheck.php,60,Service,Work,Work/Service/Form/JourneyNextRuleCheck.php,0,,Processes
 Service/Form/JourneyWriteDestinationCheck.php,55,Service,Work,Work/Service/Form/JourneyWriteDestinationCheck.php,0,,Processes
 Service/Form/JourneyRepeatingWriteCheck.php,360,Service,Work,Work/Service/Form/JourneyRepeatingWriteCheck.php,0,,Processes
+Service/Form/JourneyRepeatItemTarget.php,,Service,,,,,Processes
+Service/Form/JourneyItemStamps.php,,Service,,,,,Processes
 Service/Form/JourneyPaymentStepCheck.php,165,Service,Work,Work/Service/Form/JourneyPaymentStepCheck.php,0,,Processes
 Service/Form/JourneyListField.php,116,Service,Work,Work/Service/Form/JourneyListField.php,0,,Processes
 Listener/JourneyValidationListener.php,166,Listener,Work,Work/Listener/JourneyValidationListener.php,0,,Processes
