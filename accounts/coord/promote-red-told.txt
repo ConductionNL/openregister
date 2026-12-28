@@ -492,3 +492,8 @@ filinq#3342@86f37470
 keepiq#2742@bba22c3c
 hermiq#2911@1487a828
 versioniq#1338@49c4c66d
+learniq#3559@5a1a25b9
+humaniq#1944@54f3c868
+stackiq#3094@9347eb19
+larpinq#1598@2e07165b
+planninq#1864@50c85e56
