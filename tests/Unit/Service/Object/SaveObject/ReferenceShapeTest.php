@@ -56,19 +56,30 @@ class ReferenceShapeTest extends TestCase {
 	}//end testPlainPropertiesAreNotReferences()
 
 	/**
-	 * Only array properties of references are listed; unreadable items drop out and a missing array is empty.
+	 * Only array properties of references are named, in schema order.
 	 *
 	 * @return void
 	 */
-	public function testReferenceListsResolveOnlyArraysOfReferences(): void {
+	public function testOnlyArraysOfReferencesAreNamed(): void {
 		$properties = [
 			'regels' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
 			'leeg'   => ['type' => 'array', 'items' => ['$ref' => '#/x']],
 			'tags'   => ['type' => 'array', 'items' => ['type' => 'string']],
 			'klant'  => ['type' => 'string', 'format' => 'uuid'],
+			'kapot'  => 'no definition',
 		];
-		$data       = ['regels' => ['a', 'weg', 'b'], 'tags' => ['x'], 'klant' => 'k'];
-		$lookup     = static function (int|string $name, mixed $value): array {
+
+		$this->assertSame(['regels', 'leeg'], (new ReferenceShape())->referenceListNames(properties: $properties));
+		$this->assertFalse((new ReferenceShape())->isReferenceList(property: ['type' => 'array']));
+	}//end testOnlyArraysOfReferencesAreNamed()
+
+	/**
+	 * Unreadable items drop out, order is kept, and a missing or non-array value is an empty list.
+	 *
+	 * @return void
+	 */
+	public function testAResolvedListLeavesOutUnreadableItems(): void {
+		$lookup = static function (mixed $value): array {
 			if ($value === 'weg') {
 				return [];
 			}
@@ -76,9 +87,8 @@ class ReferenceShapeTest extends TestCase {
 			return ['id' => $value];
 		};
 
-		$lists = (new ReferenceShape())->referenceLists(data: $data, properties: $properties, lookup: $lookup);
-
-		$this->assertSame(['regels' => [['id' => 'a'], ['id' => 'b']], 'leeg' => []], $lists);
-	}//end testReferenceListsResolveOnlyArraysOfReferences()
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], ReferenceShape::resolvedList(values: ['a', 'weg', 'b'], lookup: $lookup));
+		$this->assertSame([], ReferenceShape::resolvedList(values: null, lookup: $lookup));
+		$this->assertSame([], ReferenceShape::resolvedList(values: 'a', lookup: $lookup));
+	}//end testAResolvedListLeavesOutUnreadableItems()
 }//end class
-
