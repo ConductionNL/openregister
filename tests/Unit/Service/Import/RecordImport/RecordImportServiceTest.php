@@ -283,9 +283,14 @@ A-3,Ede,z
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
 		$reports  = [];
-		$progress->expects($this->exactly(3))->method('report')->willReturnCallback(
-			static function (string $key, int $rows, bool $done = false) use (&$reports): void {
-				$reports[] = [$key, $rows, $done];
+		$progress->expects($this->exactly(2))->method('reading')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, false];
+			}
+		);
+		$progress->expects($this->once())->method('finished')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, true];
 			}
 		);
 		$plain   = $this->request(self::rowsCsv(120), null);
@@ -301,7 +306,8 @@ A-3,Ede,z
 		$this->streamingSave();
 		$this->objects->method('searchObjects')->willReturn([new ObjectEntity(), new ObjectEntity()]);
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->once())->method('report')->with('key-2', 2, true);
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->once())->method('finished')->with('key-2', 2);
 		$plain   = $this->request("ref,Plaats,note\nA-1,Utrecht,x\nA-2,Zeist,y\n", 'reference');
 		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-2');
 
@@ -313,7 +319,8 @@ A-3,Ede,z
 	public function testAnImportWithoutAProgressKeyReportsNothing(): void {
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->never())->method('report');
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->never())->method('finished');
 
 		(new RecordImportService($this->objects, new RecordFileReader(), $progress))->import($this->request(self::rowsCsv(60), null));
 	}
