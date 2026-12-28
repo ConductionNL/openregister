@@ -3666,6 +3666,7 @@ Service/ProcessingConfigResolver.php,40,Service,Compliance,Compliance/Service/Pr
 Service/ProcessingLogService.php,264,Service,Compliance,Compliance/Service/ProcessingLogService.php,0,,Compliance
 Service/PropertyAccessRequest.php,30,Service,Flows,Flows/Service/PropertyAccessRequest.php,0,,Kernel
 Service/PropertyRbacHandler.php,375,Service,Flows,Flows/Service/PropertyRbacHandler.php,6,53,Core
+Service/PropertyWriteRefusals.php,70,Service,Flows,Flows/Service/PropertyWriteRefusals.php,0,,Core
 Service/Quality/DedupAnnotationValidator.php,87,Service,Service,Service/Quality/DedupAnnotationValidator.php,0,,Core
 Service/Quality/QualityAnnotationValidator.php,80,Service,Service,Service/Quality/QualityAnnotationValidator.php,0,,Core
 Service/Quality/QualityAuditDefinitionCheck.php,165,Service,Compliance,Compliance/Service/Quality/QualityAuditDefinitionCheck.php,0,,Compliance
