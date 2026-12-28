@@ -7082,3 +7082,5 @@ Db/SourceMapperServices.php,,Db,,,,,Integrations
 Db/MappingMapperServices.php,,Db,,,,,Integrations
 Db/ObjectIndexMapperServices.php,,Db,,,,,Core
 Db/ApplicationMapperServices.php,,Db,,,,,Configuration
+Search/Service/ViewEditApplier.php,,Search,,,,,Search
+Search/Service/ViewPresentationRules.php,,Search,,,,,Search
