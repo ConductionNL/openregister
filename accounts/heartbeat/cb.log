@@ -546,3 +546,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T16:05:42Z cb-2 run-end 21m reason:other: auto mode refused two review posts (launchpad#5049, dossiq#10862) stories:none-built
 - 2026-12-28T16:09:34Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:27:56Z cb-5 run-end 20m reason:other: every review in the queue and every priority PR was already claimed by sibling workers (claim exit 3), cb's continuing stories (portaliq#5746, stackiq#3462) wait on reviews from other accounts, versioniq coverage is already complete; no PR built stories:none-built
+2026-12-28T16:15:38Z cb-1 end ConductionNL/openregister#20345 PR #20739 fixes the app link golden test; ConductionNL/openregister#19377 slices Calendar (#20746) and Dto (#20747); ConductionNL/.github#1211 closed
+- 2026-12-28T16:15:38Z cb-1 run-end 38m reason:other: slice locks held by siblings, run time used stories:ConductionNL/openregister#20345,ConductionNL/openregister#19377,ConductionNL/.github#1211
+2026-12-28T16:13:44Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:27:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
