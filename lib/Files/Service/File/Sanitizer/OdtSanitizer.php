@@ -66,55 +66,6 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	private const MIME = 'application/vnd.oasis.opendocument.text';
 
 	/**
-	 * ODF namespace URIs used by the surgery passes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const NS = [
-		'office' => 'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
-		'text' => 'urn:oasis:names:tc:opendocument:xmlns:text:1.0',
-		'meta' => 'urn:oasis:names:tc:opendocument:xmlns:meta:1.0',
-		'dc' => 'http://purl.org/dc/elements/1.1/',
-		'xlink' => 'http://www.w3.org/1999/xlink',
-	];
-
-	/**
-	 * The report counters a run starts from.
-	 *
-	 * @var array<string, int>
-	 */
-	private const ZERO_COUNTS = [
-		'commentsRemoved' => 0,
-		'trackedChangesAccepted' => 0,
-		'trackedChangesDropped' => 0,
-		'hyperlinksFlattened' => 0,
-		'metadataFieldsScrubbed' => 0,
-		'fieldCodesStripped' => 0,
-	];
-
-	/**
-	 * The meta.xml person-identity fields, scrubbed to the sentinel.
-	 *
-	 * @var list<array{0: string, 1: string}>
-	 */
-	private const IDENTITY_FIELDS = [
-		[self::NS['dc'], 'creator'],
-		[self::NS['meta'], 'initial-creator'],
-	];
-
-	/**
-	 * The meta.xml descriptive fields, masked by a masking run.
-	 *
-	 * @var list<array{0: string, 1: string}>
-	 */
-	private const DESCRIPTIVE_FIELDS = [
-		[self::NS['dc'], 'title'],
-		[self::NS['dc'], 'subject'],
-		[self::NS['meta'], 'keyword'],
-		[self::NS['dc'], 'description'],
-	];
-
-	/**
 	 * The shared package-part steps, built with this sanitiser's sentinel.
 	 *
 	 * @var OfficePartSurgery
@@ -182,7 +133,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
 
-		$counts = self::ZERO_COUNTS;
+		$counts = self::tables()['zeroCounts'];
 		$this->sanitizeContent(zip: $zip, counts: $counts);
 		$this->scrubMetadata(zip: $zip, counts: $counts, mask: $mask);
 
@@ -417,8 +368,8 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 		}
 
 		$dom = $this->loadXml(xml: $metaXml);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
+		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: self::fields(group: 'identityFields'));
+		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: self::fields(group: 'descriptiveFields'), mask: $mask);
 		$counts['metadataFieldsScrubbed'] += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
 
 		$zip->addFromString('meta.xml', $dom->saveXML());
@@ -438,7 +389,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function scrubUserDefinedFields(DOMDocument $dom, MetadataMask $mask): int {
-		$userDefined = iterator_to_array($dom->getElementsByTagNameNS(self::NS['meta'], 'user-defined'));
+		$userDefined = iterator_to_array($dom->getElementsByTagNameNS(self::tables()['namespaces']['meta'], 'user-defined'));
 		$stringTyped = array_filter($userDefined, self::isTextField(...));
 
 		$count = $this->surgery->maskNodes(nodes: $stringTyped, mask: $mask);
@@ -458,7 +409,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @return bool
 	 */
 	private static function isTextField(DOMElement $node): bool {
-		return in_array($node->getAttributeNS(self::NS['meta'], 'value-type'), ['', 'string'], true);
+		return in_array($node->getAttributeNS(self::tables()['namespaces']['meta'], 'value-type'), ['', 'string'], true);
 	}//end isTextField()
 
 	/**
@@ -472,8 +423,8 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	private static function removeUnmaskable(array $nodes, MetadataMask $mask): int {
 		foreach ($nodes as $node) {
 			$mask->noteUnmaskable(
-				field: $node->getAttributeNS(self::NS['meta'], 'name'),
-				reason: 'not a text value (' . $node->getAttributeNS(self::NS['meta'], 'value-type') . ')'
+				field: $node->getAttributeNS(self::tables()['namespaces']['meta'], 'name'),
+				reason: 'not a text value (' . $node->getAttributeNS(self::tables()['namespaces']['meta'], 'value-type') . ')'
 			);
 			$node->parentNode?->removeChild($node);
 		}
@@ -508,10 +459,41 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	private function xpath(DOMDocument $dom): DOMXPath {
 		$xpath = new DOMXPath($dom);
-		foreach (self::NS as $prefix => $uri) {
+		foreach (self::tables()['namespaces'] as $prefix => $uri) {
 			$xpath->registerNamespace($prefix, $uri);
 		}
 
 		return $xpath;
 	}//end xpath()
+
+	/**
+	 * The surgery tables, read once per process from odt-sanitizer-tables.json beside this class.
+	 *
+	 * `namespaces` maps the ODF prefixes the surgery passes use to their URIs; `zeroCounts` holds the
+	 * report counters a run starts from; `identityFields` lists the meta.xml person-identity fields,
+	 * scrubbed to the sentinel, and `descriptiveFields` the descriptive fields a masking run masks,
+	 * each as a namespace prefix and a local name.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `namespaces`, `zeroCounts`, `identityFields` and `descriptiveFields`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/odt-sanitizer-tables.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
+
+	/**
+	 * One meta.xml field group as namespace URI and local name pairs.
+	 *
+	 * @param string $group The group: `identityFields` or `descriptiveFields`.
+	 *
+	 * @return list<array{0: string, 1: string}> The fields.
+	 */
+	private static function fields(string $group): array {
+		$namespaces = self::tables()['namespaces'];
+		return array_map(static fn (array $field): array => [$namespaces[$field[0]], $field[1]], self::tables()[$group]);
+	}//end fields()
 }//end class
