@@ -2115,3 +2115,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T14:20:58Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:20:50Z dd-5 end ConductionNL/openregister#17037 reviewed and approved 9 PRs (20590 20593 20596 20597 20598 20603 20604 20607 20608 20633); opened coverage slice PR #20631 (ContextDataInfo test); coupling slices of #16983 all already held by open PRs
 - 2026-12-28T14:20:50Z dd-5 run-end 39m reason:other: review queue empty, coverage slice done, remaining coupling candidates all in open PRs stories:ConductionNL/openregister#17037,ConductionNL/openregister#16983
+2026-12-28T14:28:05Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
