@@ -217,10 +217,16 @@ class ArchiveTextExtractor {
 	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
 		$extraction = new ArchiveExtraction(archiveType: $archiveType);
 		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		if ($this->readListing(path: $path, listing: $listing, extraction: $extraction) === false) {
+		$zip        = self::openZip(path: $path);
+		if ($zip === null) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;
 		}
+
+		$this->readListing(
+			listing: $listing,
+			reading: new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction)
+		);
 
 		if ($listing->stoppedAt() !== null) {
 			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
@@ -230,21 +236,30 @@ class ArchiveTextExtractor {
 	}//end extractPath()
 
 	/**
-	 * Open the archive and read every listed member into the extraction.
+	 * The zip archive at a path, opened read-only, or null when it cannot be opened.
 	 *
-	 * @param string            $path       The archive path.
-	 * @param ArchiveListing    $listing    The members under the bounds.
-	 * @param ArchiveExtraction $extraction The extraction.
+	 * @param string $path The archive path.
 	 *
-	 * @return bool False when the archive itself could not be opened.
+	 * @return ZipArchive|null The open archive.
 	 */
-	private function readListing(string $path, ArchiveListing $listing, ArchiveExtraction $extraction): bool {
+	private static function openZip(string $path): ?ZipArchive {
 		$zip = new ZipArchive();
 		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-			return false;
+			return null;
 		}
 
-		$reading = new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction);
+		return $zip;
+	}//end openZip()
+
+	/**
+	 * Read every listed member into the reading's extraction, then close its containers.
+	 *
+	 * @param ArchiveListing $listing The members under the bounds.
+	 * @param ArchiveReading $reading The open archive and the extraction.
+	 *
+	 * @return void
+	 */
+	private function readListing(ArchiveListing $listing, ArchiveReading $reading): void {
 		try {
 			foreach ($listing->members() as $member) {
 				$this->readMember(member: $member, reading: $reading);
@@ -252,8 +267,6 @@ class ArchiveTextExtractor {
 		} finally {
 			$reading->containers->close();
 		}
-
-		return true;
 	}//end readListing()
 
 	/**
