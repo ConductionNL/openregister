@@ -20,6 +20,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
+use OCA\OpenRegister\Service\Audit\ReadRuleRequests;
+use OCA\OpenRegister\Service\Audit\ReadRuleBlock;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
@@ -48,6 +51,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleBlock
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ReadRuleResolverTailTest extends TestCase {
@@ -63,15 +68,14 @@ final class ReadRuleResolverTailTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$resolver = new ReadRuleResolver(
-			schemas: $this->createMock(SchemaMapperInterface::class),
+			blocks: new ReadRuleSchemaBlocks(schemas: $this->createMock(SchemaMapperInterface::class), logger: new NullLogger()),
 			callers: new ReadRuleCallers(userSession: $session, groupManager: $this->createMock(IGroupManager::class)),
 			conditionMatcher: new ConditionMatcher(
 				new ConditionUserResolvers($session),
 				$this->createMock(ContainerInterface::class),
 				new OperatorEvaluator(logger: new NullLogger()),
 				new NullLogger()
-			),
-			logger: new NullLogger()
+			)
 		);
 		$rule = ['group' => 'behandelaars', 'match' => ['behandelaar' => '$userId']];
 		$object = $this->createMock(ObjectEntityInterface::class);
@@ -79,7 +83,10 @@ final class ReadRuleResolverTailTest extends TestCase {
 		$object->method('getOwner')->willReturn('creator');
 		$object->method('getOrganisation')->willReturn(null);
 
-		$match = $resolver->matchFor(['read' => [$rule]], '1.0.0', $object, new ReadRuleCaller(userId: 'jan', groups: ['behandelaars'], administrator: false));
+		$match = $resolver->matchFor(
+			new ReadRuleBlock(authorization: ['read' => [$rule]], version: '1.0.0'),
+			new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'jan', groups: ['behandelaars'], administrator: false), object: $object)
+		);
 
 		$this->assertNotNull($match);
 		$this->assertSame($rule, $match->rule);

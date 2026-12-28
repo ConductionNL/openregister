@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
@@ -65,6 +66,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
+ * @covers \OCA\OpenRegister\Service\Audit\ReadRuleBlock
+ * @covers \OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks
  */
 class ReadRuleResolverTest extends TestCase {
 
@@ -115,10 +118,9 @@ class ReadRuleResolverTest extends TestCase {
 		);
 
 		return new ReadRuleResolver(
-			schemas: $this->schemas,
+			blocks: new ReadRuleSchemaBlocks(schemas: $this->schemas, logger: $this->logger),
 			callers: new ReadRuleCallers(userSession: $session, groupManager: $groupManager),
-			conditionMatcher: $conditions,
-			logger: $this->logger
+			conditionMatcher: $conditions
 		);
 	}
 
