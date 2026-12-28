@@ -4054,6 +4054,7 @@ Service/Task/ChangeGateDeclaration.php,70,Service,Work,Work/Service/Task/ChangeG
 Service/Task/TaskAuthorizationService.php,247,Service,Work,Work/Service/Task/TaskAuthorizationService.php,0,,Processes
 Service/Task/TaskBlockerGuard.php,71,Service,Work,Work/Service/Task/TaskBlockerGuard.php,0,,Processes
 Service/Task/TaskBuilder.php,205,Service,Work,Work/Service/Task/TaskBuilder.php,0,,Processes
+Service/Task/TaskFieldReader.php,141,Service,Work,Work/Service/Task/TaskFieldReader.php,0,,Processes
 Service/Task/TaskCalendarProjector.php,268,Service,Work,Work/Service/Task/TaskCalendarProjector.php,0,,Processes
 Service/Task/TaskVtodoFields.php,90,Service,Work,Work/Service/Task/TaskVtodoFields.php,0,,Processes
 Service/Task/TaskEdit.php,97,Service,Work,Work/Service/Task/TaskEdit.php,0,,Processes
