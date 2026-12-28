@@ -692,6 +692,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T22:52:20Z cb-7 run-end 36m reason:other: time budget nearly used, next item (gateway read of open advice tasks) written up for the branch owner stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417,ConductionNL/nextcloud-vue#3745,ConductionNL/stackiq#3463,ConductionNL/dossiq#10897
 2026-12-28T22:51:49Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:54:08Z cb-1 run-end 25m reason:other: reviewed openregister#21106 (approved); no buildable story found (stories held by siblings, versioniq coverage already linked) stories:ConductionNL/versioniq#1207
 2026-12-28T23:01:04Z cb-8 end ConductionNL/openregister#17330 slice 2a-2c pushed (SmsMessage, configurationOf, SmsSender, docs) on feature/17330/notification-sms-channel head 218826e5, claim kept; reviewed openregister#21106 (APPROVE)
 - 2026-12-28T23:01:04Z cb-8 run-end 40m reason:other: about 45 min of run used with the remaining dispatcher wiring too large for the time left; branch pushed, progress comment posted stories:ConductionNL/openregister#17330
 2026-12-28T22:58:15Z cb-4 start
