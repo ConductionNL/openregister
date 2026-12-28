@@ -24,7 +24,6 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
-use OCA\OpenRegister\Repair\Support\RegisterFlowStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -62,7 +61,7 @@ class MigrateRegisterFlowsToTableShapesTest extends TestCase {
 		$output->method('info')->willReturnCallback(function (string $m): void {
 			$this->info[] = $m;
 		});
-		(new MigrateRegisterFlowsToTable(new RegisterFlowStores($this->flows, $this->objects), $this->logger))->run($output);
+		(new MigrateRegisterFlowsToTable($this->flows, $this->objects, $this->logger))->run($output);
 	}
 
 	private function summary(int $moved, int $already, int $notFlows, int $failed): string {
@@ -78,7 +77,7 @@ class MigrateRegisterFlowsToTableShapesTest extends TestCase {
 	public function testTheStepNameIsWhatOccPrints(): void {
 		$this->assertSame(
 			'Migrate register-authored flows into the flow table (one store per flow)',
-			(new MigrateRegisterFlowsToTable(new RegisterFlowStores($this->flows, $this->objects), $this->logger))->getName()
+			(new MigrateRegisterFlowsToTable($this->flows, $this->objects, $this->logger))->getName()
 		);
 	}
 

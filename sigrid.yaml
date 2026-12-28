@@ -4792,7 +4792,6 @@ components:
       - ".*/lib/Repair/Support/DeclaredJobSources[.]php"
       - ".*/lib/Repair/Support/DutchColumnCatalogue[.]php"
       - ".*/lib/Repair/Support/FederationShareLifetimeStore[.]php"
-      - ".*/lib/Repair/Support/RegisterFlowStores[.]php"
       - ".*/lib/Repair/Support/RepairStore[.]php"
       - ".*/lib/Repair/Support/SubscriptionMigrationRun[.]php"
       - ".*/lib/Sections/[^/]*"

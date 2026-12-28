@@ -66,7 +66,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Repair\Support\RegisterFlowStores;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
@@ -136,33 +135,19 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	];
 
 	/**
-	 * Writes into the canonical flow store.
-	 *
-	 * @var FlowMapperInterface
-	 */
-	private readonly FlowMapperInterface $flowMapper;
-
-	/**
-	 * Reads the register-authored flows.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param RegisterFlowStores $pair The canonical flow store and the object operations that read the register-authored flows.
+	 * @param FlowMapperInterface      $flowMapper    Writes into the canonical flow store.
+	 * @param ObjectOperationsInterface   $objectService Reads the register-authored flows.
 	 * @param LoggerInterface $logger        Records what moved and what did not.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		RegisterFlowStores $pair,
+		private readonly FlowMapperInterface $flowMapper,
+		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->flowMapper = $pair->flowMapper;
-		$this->objectService = $pair->objectService;
 	}//end __construct()
 
 	/**

@@ -13,7 +13,6 @@ namespace OCA\OpenRegister\Tests\Unit\Repair\Support;
 
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\Command\MagicTableSelection;
-use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
@@ -25,7 +24,6 @@ use OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore;
 use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets;
-use OCA\OpenRegister\Repair\Support\RegisterFlowStores;
 use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
@@ -51,7 +49,6 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore
  * @covers \OCA\OpenRegister\Repair\Support\SpecialRightsStore
  * @covers \OCA\OpenRegister\Repair\Support\ScheduleSources
- * @covers \OCA\OpenRegister\Repair\Support\RegisterFlowStores
  */
 final class RepairStepPairsTest extends TestCase {
 
@@ -72,7 +69,6 @@ final class RepairStepPairsTest extends TestCase {
 			'FederationShareLifetimeStore' => [FederationShareLifetimeStore::class, ['db' => IDBConnection::class, 'lifetime' => FederationShareLifetimeInterface::class]],
 			'SpecialRightsStore' => [SpecialRightsStore::class, ['specialRights' => OrganisationSpecialRightsInterface::class, 'appConfig' => IAppConfig::class]],
 			'ScheduleSources' => [ScheduleSources::class, ['manifests' => OnDiskSchedulesInterface::class, 'flows' => ScheduleFlowStoreInterface::class]],
-			'RegisterFlowStores' => [RegisterFlowStores::class, ['flowMapper' => FlowMapperInterface::class, 'objectService' => ObjectOperationsInterface::class]],
 		];
 	}//end pairs()
 

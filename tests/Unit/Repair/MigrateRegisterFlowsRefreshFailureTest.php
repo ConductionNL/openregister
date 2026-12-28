@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsRun;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
-use OCA\OpenRegister\Repair\Support\RegisterFlowStores;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -53,7 +52,7 @@ class MigrateRegisterFlowsRefreshFailureTest extends TestCase {
 		$tally = new MigrateRegisterFlowsRun();
 
 		(new ReflectionMethod(MigrateRegisterFlowsToTable::class, 'refreshFlow'))->invoke(
-			new MigrateRegisterFlowsToTable(new RegisterFlowStores($flows, $this->createMock(ObjectOperationsInterface::class)), $logger),
+			new MigrateRegisterFlowsToTable($flows, $this->createMock(ObjectOperationsInterface::class), $logger),
 			new Flow(),
 			['uuid' => 'flow-1', 'data' => ['name' => 'Intake']],
 			$tally

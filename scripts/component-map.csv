@@ -5898,7 +5898,6 @@ Repair/Support/FederationShareLifetimeStore.php,,Repair,,,,,Platform
 Repair/Support/FlowTimerTables.php,,Repair,,,,,Processes
 Repair/Support/OrganisationAdoptionStore.php,,Repair,,,,,Core
 Repair/Support/OrganisationlessRowTargets.php,,Repair,,,,,Core
-Repair/Support/RegisterFlowStores.php,,Repair,,,,,Platform
 Repair/Support/RepairStore.php,,Repair,,,,,Platform
 Repair/Support/ScheduleSources.php,,Repair,,,,,Processes
 Repair/Support/SpecialRightsStore.php,,Repair,,,,,Core
