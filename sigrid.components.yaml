@@ -1650,6 +1650,7 @@ components:
       - ".*/lib/Service/ObjectSource/ObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceRegistrar[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceRegistry[.]php"
+      - ".*/lib/Service/ObjectSource/ObjectSourceRegistryInterface[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceWiring[.]php"
       - ".*/lib/Service/ObjectSource/OptionalAppBridge[.]php"
       - ".*/lib/Service/ObjectSource/OrganisationActingUser[.]php"
