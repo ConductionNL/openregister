@@ -212,11 +212,11 @@ class PlaceholderRun {
 		$grounds = $lookup->groundsFor(text: $text);
 		$row = $lookup->rowFor(text: $text);
 		if ($row === null) {
-			return PlaceholderText::placeholder(label: $localizedType, number: $this->unnumberedKey(entity: $entity), grounds: $grounds);
+			return PlaceholderText::placeholder(entity: $localizedType.': '.$this->unnumberedKey(entity: $entity), grounds: $grounds);
 		}
 
 		$number      = (string) $lookup->translator->translate(entityId: $row['id']);
-		$placeholder = PlaceholderText::placeholder(label: $localizedType, number: $number, grounds: $grounds);
+		$placeholder = PlaceholderText::placeholder(entity: $localizedType.': '.$number, grounds: $grounds);
 		$this->map[(string)$row['id']] = $placeholder;
 
 		return $placeholder;
