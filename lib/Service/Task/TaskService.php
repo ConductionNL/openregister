@@ -350,7 +350,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	#[\Override]
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, completion: $data));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, carryOver: new TaskCarryOver(completion: $data)));
 	}//end import()
 
 	/**
