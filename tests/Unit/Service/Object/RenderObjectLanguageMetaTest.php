@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-renderobject-must-attach-metalanguagemeta-when-translationmetatrue-is-passed
+ * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-renderobject-must-attach-_metalanguagemeta-when-_translationmetatrue-is-passed
  */
 
 declare(strict_types=1);
