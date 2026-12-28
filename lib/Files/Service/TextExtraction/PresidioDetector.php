@@ -45,21 +45,27 @@ use Psr\Log\LoggerInterface;
 class PresidioDetector implements EntityVocabulary {
 
 	/**
+	 * The fallback when Presidio gives no answer; it holds no state, so the detector builds it.
+	 *
+	 * @var RegexEntityDetector
+	 */
+	private readonly RegexEntityDetector $regex;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param EntityRecognitionBackends $backends Settings and the anonymisation backend.
 	 * @param LoggerInterface           $logger   Logger.
 	 * @param AnalyzeServiceClient      $client   Posts analyze calls to the service.
 	 * @param AnalyzeEntityMapping      $mapping  Builds the request body and reads the results.
-	 * @param RegexEntityDetector       $regex    The fallback when Presidio gives no answer.
 	 */
 	public function __construct(
 		private readonly EntityRecognitionBackends $backends,
 		private readonly LoggerInterface $logger,
 		private readonly AnalyzeServiceClient $client,
 		private readonly AnalyzeEntityMapping $mapping,
-		private readonly RegexEntityDetector $regex,
 	) {
+		$this->regex = new RegexEntityDetector();
 	}//end __construct()
 
 	/**

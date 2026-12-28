@@ -183,6 +183,20 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 			return;
 		}
 
+		$this->dispatchFollowUp(trigger: $trigger, entry: $entry, object: $object);
+	}//end dispatchEntry()
+
+	/**
+	 * Dispatch an entry whose trigger follows a create: a transition, an
+	 * update or an added note. Any other trigger dispatches nothing.
+	 *
+	 * @param string               $trigger The entry's trigger.
+	 * @param array<string, mixed> $entry   The job entry.
+	 * @param ObjectEntity         $object  The re-fetched current object.
+	 *
+	 * @return void
+	 */
+	private function dispatchFollowUp(string $trigger, array $entry, ObjectEntity $object): void {
 		if ($trigger === 'transition') {
 			$this->dispatchTransition(entry: $entry, object: $object);
 			return;
@@ -196,7 +210,7 @@ class AnnotationNotificationDispatchJob extends QueuedJob {
 		if ($trigger === 'noteAdded') {
 			$this->dispatchNoteAdded(entry: $entry, object: $object);
 		}
-	}//end dispatchEntry()
+	}//end dispatchFollowUp()
 
 	/**
 	 * The object as its create left it: a copy of the live row carrying the entry's data.

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\TablesSyncCommand;
+use OCA\OpenRegister\Command\TablesSyncServices;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCP\IGroup;
@@ -77,7 +78,7 @@ class TablesSyncCommandTest extends TestCase {
 	 * @return array{0: int, 1: string} The exit code and the display.
 	 */
 	private function sync(array $input): array {
-		$tester = new CommandTester(new TablesSyncCommand($this->reader, $this->reconciler, $this->groups));
+		$tester = new CommandTester(new TablesSyncCommand(new TablesSyncServices($this->reader, $this->reconciler), $this->groups));
 		$code = $tester->execute($input);
 
 		return [$code, $tester->getDisplay()];

@@ -204,6 +204,15 @@ class SendEmailNode extends MessagingNodeBase implements
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [...$this->recipientFields(), $this->messageCategoryField(), ...$this->messageFields()];
+	}//end configForm()
+
+	/**
+	 * The fields that say who gets the mail.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function recipientFields(): array {
 		return [
 			$this->requiredField(field: new NodeFormField(key: 'recipients', label: $this->l10n->t('Who to mail'), type: 'text', help: $this->l10n->t(
 				'User or group ids, email addresses, or a field such as {{ assignee }}. Groups are expanded; addresses need external recipients.'
@@ -212,7 +221,16 @@ class SendEmailNode extends MessagingNodeBase implements
 				key: 'externalRecipients', label: $this->l10n->t('External recipients'), type: 'text', help: $this->l10n->t(
 				'Set to none to refuse email addresses, object to mail only addresses on the item, or any to mail every valid address.'
 			))),
-			$this->messageCategoryField(),
+		];
+	}//end recipientFields()
+
+	/**
+	 * The fields that say what the mail says.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function messageFields(): array {
+		return [
 			$this->formField(field: new NodeFormField(key: 'subject', label: $this->l10n->t('Subject'), type: 'text', help: $this->l10n->t(
 				'Placeholders such as {{ name }} read fields from the item, the same syntax a schema notification uses.'
 			))),
@@ -220,7 +238,7 @@ class SendEmailNode extends MessagingNodeBase implements
 				'What the email says. Placeholders read fields from the item.'
 			))),
 		];
-	}//end configForm()
+	}//end messageFields()
 
 	/**
 	 * The message-category field: a select over the fleet categories, listed

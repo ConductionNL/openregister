@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * OpenRegister federation share store
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use OCA\OpenRegister\Db\FederatedShareMapperInterface;
+use OCA\OpenRegister\Service\FederationShareServiceInterface;
+
+/**
+ * The federated-share persistence and the share management of the federation API.
+ *
+ * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
+ */
+final class FederationShareStore {
+	/**
+	 * Bundle the services.
+	 *
+	 * @param FederatedShareMapperInterface   $shareMapper  Federated-share persistence.
+	 * @param FederationShareServiceInterface $shareService Share management (list/create/revoke).
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
+	 */
+	public function __construct(
+		public readonly FederatedShareMapperInterface $shareMapper,
+		public readonly FederationShareServiceInterface $shareService,
+	) {
+	}//end __construct()
+}//end class

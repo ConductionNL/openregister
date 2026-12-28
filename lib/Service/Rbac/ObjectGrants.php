@@ -146,7 +146,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 */
 	#[\Override]
 	public function mayManageDefinition(?array $authorization): bool {
-		return $this->services->definitionRights->mayManage(authorization: $authorization);
+		return $this->services->rights->definitionRights->mayManage(authorization: $authorization);
 	}//end mayManageDefinition()
 
 	/**
@@ -158,7 +158,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 */
 	#[\Override]
 	public function verbs(): array {
-		return $this->services->catalogue->verbs();
+		return $this->services->rights->catalogue->verbs();
 	}//end verbs()
 
 	/**
