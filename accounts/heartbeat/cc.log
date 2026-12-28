@@ -924,3 +924,4 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 2026-12-28T18:23:20Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:28:45Z cc-4 end ConductionNL/openregister#20777,ConductionNL/pipelinq#6407 reviewed and approved; own PRs stackiq#3360 and openregister#19192 wait on a fresh review
 - 2026-12-28T18:28:45Z cc-4 run-end 37m reason:other: every review, priority PR and cleanup slice was claimed by siblings stories:ConductionNL/openregister#17011,ConductionNL/pipelinq#6260
+2026-12-28T18:32:09Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
