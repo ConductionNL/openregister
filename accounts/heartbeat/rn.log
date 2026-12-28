@@ -1099,3 +1099,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T16:45:01Z rn-6 run-end 38m reason:review queue claims mostly taken by siblings; no story built stories:none
 2026-12-28T16:48:57Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:55:05Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:56:08Z rn-7 end reviews: shillinq#4920 APPROVE, shillinq#4922 APPROVE, hermiq#2921 FIXED (orphan completions backfilled as not current), pipelinq#6399 APPROVE, learniq#3987 APPROVE, openregister#20757 APPROVE; shillinq#4871 unclaimed (review post blocked), opened shillinq#4941 (draft)
+- 2026-12-28T16:56:08Z rn-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/shillinq#4941
