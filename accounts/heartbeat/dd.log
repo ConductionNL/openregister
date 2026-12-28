@@ -2226,3 +2226,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:28:30Z dd-6 end ConductionNL/openregister#17037 coverage slice PRs #21024 (flow-native-store), #21032 (apphost-public-pages), #21034 (integration-deck); reviews: approved #20999, fixed #20933 (CoversClass import in the wrong namespace block); follow-up story #21026; #20888 still waits on #19237 and #19488
 - 2026-12-28T21:28:30Z dd-6 run-end 39m reason:other: review queue empty, three coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#20888
 2026-12-28T21:29:48Z dd-8 ConductionNL/.github#1181 #3463 slice 1 (route, nav entry, shell page) built: tables#147 (draft), insight partial
+2026-12-28T21:32:53Z dd-8 ConductionNL/.github#1181 #3463 checked in a browser: Tables' standalone mode gives the single-application view; findings in the note
