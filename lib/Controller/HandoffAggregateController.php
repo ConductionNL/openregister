@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Runs a declared aggregate handoff.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 class HandoffAggregateController extends Controller {
 
@@ -76,7 +76,7 @@ class HandoffAggregateController extends Controller {
 	 *
 	 * @return JSONResponse The results or a typed error.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	#[NoAdminRequired]
 	public function execute(string $register, string $schema, string $handoffId): JSONResponse {

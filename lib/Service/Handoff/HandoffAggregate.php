@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * An aggregate handoff source.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffAggregate {
 
@@ -42,7 +42,7 @@ final class HandoffAggregate {
 	 * @param list<string>         $groupBy     Properties whose values split the members into groups.
 	 * @param string|null          $statusField Property that receives each member's delivery status.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly array $select,
@@ -59,7 +59,7 @@ final class HandoffAggregate {
 	 *
 	 * @return self|null The aggregate, or null for a single-object handoff or a malformed block.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public static function fromEntry(array $entry): ?self {
 		$block = ($entry['aggregate'] ?? null);

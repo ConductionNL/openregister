@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Delivers the groups of an aggregate handoff, one payload per group.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffAggregateRun {
 
@@ -64,7 +64,7 @@ final class HandoffAggregateRun {
 	 *
 	 * @return list<array{idempotencyKey: string, memberIds: list<string>, status: string}> One result per group.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function run(
 		string $handoffId,

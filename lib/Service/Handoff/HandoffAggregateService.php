@@ -40,7 +40,7 @@ use OCA\OpenRegister\Exception\HandoffException;
 /**
  * Executes an aggregate handoff against the provider of its target kind.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 class HandoffAggregateService {
 
@@ -72,7 +72,7 @@ class HandoffAggregateService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffAggregate::fromEntry is a pure parser of the block.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function execute(string $register, string $schema, string $handoffId): array {
 		$sourceSchema = $this->objects->schemaMapper->find(id: $schema);

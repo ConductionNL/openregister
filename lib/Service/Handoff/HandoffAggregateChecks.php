@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Checks an entry's `aggregate` block at schema save.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffAggregateChecks {
 
@@ -46,7 +46,7 @@ final class HandoffAggregateChecks {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffAggregate::fromEntry is a pure parser of the block.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function errors(HandoffAnnotationEntry $entry): array {
 		$block = $entry->field(key: 'aggregate');

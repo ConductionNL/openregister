@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Plans the per-member status write-back of an aggregate handoff.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffAggregateStatus {
 
@@ -45,7 +45,7 @@ final class HandoffAggregateStatus {
 	 *
 	 * @return string One of the three status values.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function statusFor(?bool $accepted): string {
 		if ($accepted === null) {
@@ -69,7 +69,7 @@ final class HandoffAggregateStatus {
 	 *
 	 * @return array<string, array<string, string>> Empty when the block declares no status field.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function updates(HandoffAggregate $aggregate, array $memberIds, ?bool $accepted): array {
 		if ($aggregate->statusField === null) {

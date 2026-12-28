@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Groups the member objects of an aggregate handoff.
  *
- * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffAggregateGrouper {
 
@@ -44,7 +44,7 @@ final class HandoffAggregateGrouper {
 	 * @return list<array{group: array<string, mixed>, members: list<array<string, mixed>>, memberIds: list<string>, idempotencyKey: string}>
 	 *     One entry per group, in the order its first member was seen.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function group(string $handoffId, HandoffAggregate $aggregate, array $objects): array {
 		$groups = [];
@@ -87,7 +87,7 @@ final class HandoffAggregateGrouper {
 	 *
 	 * @return string A sha256 hex digest; the same members give the same key.
 	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-a-handoff-can-deliver-an-aggregate-of-objects-as-one-payload
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function idempotencyKey(string $handoffId, array $memberIds): string {
 		sort($memberIds, SORT_STRING);
