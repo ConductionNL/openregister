@@ -42,7 +42,7 @@ interface DetectionPolicyInterface {
 	 * @param array<int, array<string, mixed>> $detected   The method's detections (type, value, position_start, position_end, confidence).
 	 * @param string                           $text       The text that was scanned.
 	 * @param string|null                      $requestRef The request of the call (`policyContext.requestRef`), null for none.
-	 * @param array<string, mixed>             $policyContext The call's `policyContext`; its profile's grounds fill a detection no rule or pattern grounded.
+	 * @param array<string, mixed>             $policyContext The call's `policyContext`; its profile's grounds fill an ungrounded detection.
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last.
 	 *
