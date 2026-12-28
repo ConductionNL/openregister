@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ApiCaller;
 
 use DateTime;
+use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
@@ -166,7 +167,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 			$key   = $this->callKey(call: $call);
 			$calls = $this->callsToWrite(key: $key);
 			if ($calls > 0) {
-				$this->mapper->count(key: $key, moment: ($call->moment ?? new DateTime()), calls: $calls);
+				$this->mapper->count(key: $key, tally: new ApiCallTally(moment: ($call->moment ?? new DateTime()), calls: $calls));
 			}
 		} catch (Throwable $e) {
 			$this->logger->debug('OpenRegister: could not record an API call.', ['exception' => $e]);

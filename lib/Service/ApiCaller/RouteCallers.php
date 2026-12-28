@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiCaller;
 
+use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
@@ -66,7 +67,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 */
 	#[\Override]
 	public function callersOf(RouteCallWindow $window, int $limit): array {
-		return $this->records->findCallersOfRoutes(prefixes: $window->prefixes, from: $window->from, limit: $limit);
+		return $this->records->findCallersOfRoutes(routes: new ApiCallRoutes(prefixes: $window->prefixes, from: $window->from), limit: $limit);
 	}//end callersOf()
 
 	/**
@@ -80,6 +81,6 @@ final class RouteCallers implements RouteCallersInterface {
 	 */
 	#[\Override]
 	public function countCallersOf(RouteCallWindow $window): int {
-		return $this->records->countCallersOfRoutes(prefixes: $window->prefixes, from: $window->from);
+		return $this->records->countCallersOfRoutes(routes: new ApiCallRoutes(prefixes: $window->prefixes, from: $window->from));
 	}//end countCallersOf()
 }//end class

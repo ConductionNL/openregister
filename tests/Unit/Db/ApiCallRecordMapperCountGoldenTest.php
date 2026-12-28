@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
@@ -38,6 +39,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * Driven through ApiCallRecorder::recordCall, the mapper's one caller.
  *
  * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
+ * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
@@ -116,8 +118,8 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 		$key    = new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1');
 		$moment = new DateTime('2026-03-04 05:06:07');
 
-		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 5));
-		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 3));
+		$this->assertTrue($mapper->count(key: $key, tally: new ApiCallTally(moment: $moment, calls: 5)));
+		$this->assertTrue($mapper->count(key: $key, tally: new ApiCallTally(moment: $moment, calls: 3)));
 
 		$this->assertSame(
 			array_merge($this->incrementCalls(calls: 5), $this->incrementCalls(calls: 3), $this->insertCalls(calls: 3)),
@@ -136,8 +138,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 		$this->assertTrue(
 			$this->mapper()->count(
 				key: new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1'),
-				moment: new DateTime('2026-03-04 05:06:07'),
-				calls: 0
+				tally: new ApiCallTally(moment: new DateTime('2026-03-04 05:06:07'), calls: 0)
 			)
 		);
 
