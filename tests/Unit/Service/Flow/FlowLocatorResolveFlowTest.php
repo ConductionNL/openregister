@@ -72,6 +72,7 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 		$flow->setName('Welcome');
 		$flow->setNodes([['id' => 'a']]);
 		$flow->setEdges([['from' => 'a', 'to' => 'b']]);
+		$flow->setLimits(['maxNodes' => 50]);
 
 		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('findByUuid')->with('flow-1')->willReturn($flow);
@@ -82,6 +83,7 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 		$this->assertSame('Welcome', $document['name']);
 		$this->assertSame([['id' => 'a']], $document['nodes']);
 		$this->assertSame([['from' => 'a', 'to' => 'b']], $document['edges']);
+		$this->assertSame(['maxNodes' => 50], $document['limits']);
 	}//end testAStoredFlowResolvesToItsDocument()
 
 	/**
