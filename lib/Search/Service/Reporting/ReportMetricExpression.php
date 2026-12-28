@@ -13,6 +13,7 @@
  *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
+ *             | SUMEXPR "(" object-expression ")"
  *             | ANNUALISE "(" expr ["," period] ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
@@ -33,6 +34,11 @@
  * of the first field times the second. Divided by `SUM(impressions)` it is the
  * impressions-weighted mean position. An object missing either number adds
  * nothing.
+ *
+ * `SUMEXPR(distanceKmOneWay * daysPerWeek * MONTHS_IN_PERIOD(startDate, endDate))`
+ * is the sum, over the source's objects, of an arithmetic expression over each
+ * object's own fields (see ReportObjectExpression). An object whose value is
+ * empty adds nothing.
  *
  * `ANNUALISE(SUM(monthlyAmount))` is a recurring amount per year: the inner
  * value times 12 for a `'month'` (the default), 4 for a `'quarter'` and 52
@@ -89,6 +95,11 @@ final class ReportMetricExpression {
 	 * The metric name of a SUMPRODUCT call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const SUMPRODUCT = 'sumproduct';
+
+	/**
+	 * The metric name of a SUMEXPR call, as `evaluate()` hands it to the aggregator.
+	 */
+	public const SUMEXPR = 'sumexpr';
 
 	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
@@ -164,7 +175,8 @@ final class ReportMetricExpression {
 	 *
 	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT and empty otherwise.
+	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT,
+	 *                            `{expression: ReportObjectExpression}` for SUMEXPR and empty otherwise.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -350,7 +362,7 @@ final class ReportMetricExpression {
 	}//end parseCall()
 
 	/**
-	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, ANNUALISE, WITHIN or GROUPS.
+	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, WITHIN or GROUPS.
 	 *
 	 * @param string $name The function name.
 	 *
@@ -362,6 +374,7 @@ final class ReportMetricExpression {
 		return match (strtoupper($name)) {
 			'DATEDIFF' => $this->parseDateDiff(),
 			'SUMPRODUCT' => $this->parseSumProduct(),
+			'SUMEXPR' => $this->parseSumExpression(),
 			'ANNUALISE' => $this->parseAnnualise(),
 			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
 			default => null,
@@ -402,7 +415,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, WITHIN, GROUPS, ANNUALISE',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN, GROUPS, ANNUALISE',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -489,6 +502,28 @@ final class ReportMetricExpression {
 
 		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
 	}//end parseSumProduct()
+
+	/**
+	 * The argument of SUMEXPR: a per-object expression up to its matching bracket.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{expression: ReportObjectExpression}}
+	 *
+	 * @throws InvalidArgumentException When the bracket is not closed or the expression does not parse.
+	 */
+	private function parseSumExpression(): array {
+		$this->expect(operator: '(');
+		$start = $this->position;
+		$depth = 0;
+		while (($next = $this->peek()) !== null && ($next !== ['op', ')'] || $depth > 0)) {
+			$depth += (int) ($next === ['op', '(']) - (int) ($next === ['op', ')']);
+			$this->position++;
+		}
+
+		$inner = array_slice($this->tokens, $start, ($this->position - $start));
+		$this->expect(operator: ')');
+
+		return ['metric' => self::SUMEXPR, 'field' => null, 'filter' => [], 'dates' => ['expression' => new ReportObjectExpression(tokens: $inner)]];
+	}//end parseSumExpression()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.
