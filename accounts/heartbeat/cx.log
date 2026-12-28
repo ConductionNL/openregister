@@ -1438,3 +1438,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T03:10:16Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:11:53Z cx-2 end ConductionNL/openregister#19399 property-vocabulary slice up for review as #19718; Processes binding map to JSON pushed on feature/19399/processes-bindings-json (PR follows cx-7's ContractBindings)
 - 2026-12-28T03:11:53Z cx-2 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#19399
+2026-12-28T03:14:59Z cx-8 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
