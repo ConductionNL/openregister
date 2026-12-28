@@ -290,7 +290,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 		$this->validateConfig(config: $config);
 
 		[$left, $rightKeys, $rightCount] = $this->sides(items: $call->items, config: $config);
-		$this->refuseEmptyRight(config: $config, rightCount: $rightCount, leftCount: count($left));
+		$this->refuseEmptyRight(config: $config, counts: ['left' => count($left), 'right' => $rightCount]);
 		return $this->emitted(left: $left, plan: self::emitPlan(config: $config, rightKeys: $rightKeys));
 	}//end execute()
 
@@ -301,9 +301,8 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * what a source still has, that reads as "the source lost everything", which
 	 * is far more often a read that returned nothing than the truth.
 	 *
-	 * @param array $config     The validated configuration.
-	 * @param int   $rightCount The number of right items.
-	 * @param int   $leftCount  The number of left items.
+	 * @param array                        $config The validated configuration.
+	 * @param array{left: int, right: int} $counts The number of left items and of right items.
 	 *
 	 * @return void
 	 *
@@ -311,8 +310,8 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 *
 	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
-	private function refuseEmptyRight(array $config, int $rightCount, int $leftCount): void {
-		if ($rightCount > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
+	private function refuseEmptyRight(array $config, array $counts): void {
+		if ($counts['right'] > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
 			return;
 		}
 
@@ -320,7 +319,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			$this->l10n->t(
 				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, '
 					. 'so all %3$d left items would count as missing. Check the step that reads the right side.',
-				[self::orDefault(value: ($config['sideField'] ?? ''), default: 'branch'), (string)$config['rightValue'], $leftCount]
+				[self::orDefault(value: ($config['sideField'] ?? ''), default: 'branch'), (string)$config['rightValue'], $counts['left']]
 			)
 		);
 	}//end refuseEmptyRight()
