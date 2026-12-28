@@ -2097,3 +2097,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T13:28:07Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:41:40Z dd-6 end ConductionNL/openregister#16984 JourneyRunService complexity slice ready for review in #20595
 - 2026-12-28T13:41:40Z dd-6 run-end 53m reason:other: time used; priority PRs and review queue all held by siblings, coupling slices of #16983 all taken, did one complexity slice of #16984 stories:ConductionNL/openregister#16984
+- 2026-12-28T13:43:19Z dd-8 end - reviews: approved openregister#20535 #20540 #20561 #20564 #20547 #20556 #20565 #20570; #20571 merged before review, unclaimed; priority PRs needed nothing from dd
+- 2026-12-28T13:43:19Z dd-8 run-end 40m reason:other: 45-minute budget used (review queue work) stories:
