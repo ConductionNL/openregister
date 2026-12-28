@@ -86,6 +86,7 @@ attributed to the acting user.
 - **WHEN** a user creates an object in that schema
 - **THEN** one run is queued carrying the object's uuid, register and schema
 - **AND** the run is attributed to that user
+- @e2e exclude {the run is queued by a listener and has no screen of its own; asserted by phpunit:Service\Flow\FlowTriggerIdSlugMatchTest::testCreatingAnObjectQueuesOneRunCarryingItAndItsCreator (one created object queues one run for the wired flow, with trigger object.created, the object's uuid, register and schema as its subject, and the signed-in user who created it)}
 
 queue-to-execute check
 
