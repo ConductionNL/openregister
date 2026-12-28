@@ -404,9 +404,12 @@ export default {
 		 */
 		identifierItems() {
 			return ['id', 'uuid', 'slug']
-				.filter((key) => this.register?.[key] !== undefined
-					&& this.register?.[key] !== null
-					&& this.register[key] !== '')
+				.filter(
+					(key) =>
+						this.register?.[key] !== undefined
+						&& this.register?.[key] !== null
+						&& this.register[key] !== '',
+				)
 				.map((key) => ({ key, value: String(this.register[key]) }))
 		},
 
