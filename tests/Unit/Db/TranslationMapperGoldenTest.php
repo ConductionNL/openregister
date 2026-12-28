@@ -218,6 +218,8 @@ class TranslationMapperGoldenTest extends TestCase {
 	 *
 	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-existing-translation-rows-are-back-filled
 	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-mixed-source-object-exposes-the-dominant-language
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-new-translation-starts-as-draft
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
 	 */
 	#[DataProvider('cases')]
 	public function testMatchesGolden(array $case): void {

@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Save-time check of objectNameField and objectDescriptionField paths.
+ *
+ * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
  */
 class SchemaMapperConfigurationPathTest extends TestCase {
 
@@ -134,6 +136,8 @@ class SchemaMapperConfigurationPathTest extends TestCase {
 	 * Control: a plain name that is no property is still refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-configuration-paths/spec.md#requirement-a-name-or-description-field-may-be-a-dot-notation-path-req-scp-001
 	 */
 	public function testAPlainNameTheSchemaDoesNotHaveIsRefused(): void {
 		$this->expectException(Exception::class);

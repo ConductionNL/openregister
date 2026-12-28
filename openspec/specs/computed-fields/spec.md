@@ -177,6 +177,7 @@ Computed expressions MUST support referencing properties of related objects via 
 - **AND** a computed field uses `{{ _ref.klant.organisatie_naam }}`
 - **WHEN** the depth is within MAX_REF_DEPTH (3)
 - **THEN** the reference chain MUST resolve successfully
+- @e2e exclude a PHP service rule (ComputedFieldHandler resolves a reference one level deep, so a chain through a second object is not yet implemented) with no screen of its own
 
 #### Scenario: Cross-reference exceeding MAX_REF_DEPTH
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -208,11 +209,13 @@ Computed expressions MUST support aggregation over collections of related object
 - **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
 - **WHEN** the referenced taken have uren values `[8, 4, 6, 2]`
 - **THEN** `totaal_uren` MUST be computed as `20`
+- @e2e exclude a Twig expression over a `_ref_list` context key that ComputedFieldHandler does not build yet (only `_ref` and the length of a UUID array exist), with no screen of its own
 
 #### Scenario: AVG of a property across related objects
 - **GIVEN** a computed field `gemiddelde_score` with expression `{{ _ref_list.beoordelingen|map(b => b.score)|reduce((c, v) => c + v, 0) / (_ref_list.beoordelingen|length) }}`
 - **WHEN** scores are `[8, 7, 9]`
 - **THEN** `gemiddelde_score` MUST be computed as `8`
+- @e2e exclude a Twig expression over a `_ref_list` context key that ComputedFieldHandler does not build yet (only `_ref` and the length of a UUID array exist), with no screen of its own
 
 #### Scenario: Empty collection returns zero for aggregation
 - **GIVEN** a computed field aggregating over `_ref_list.taken`
@@ -220,6 +223,7 @@ Computed expressions MUST support aggregation over collections of related object
 - **THEN** COUNT MUST return `0`
 - **AND** SUM MUST return `0`
 - **AND** AVG MUST return `0` (not division by zero)
+- @e2e exclude a PHP service rule over a `_ref_list` context key that ComputedFieldHandler does not build yet, with no screen of its own
 
 ### Requirement: String, Date, and Math Operations
 The Twig sandbox security policy MUST allow a curated set of filters and functions for common string, date, and mathematical operations. The allowed operations MUST cover the most common use cases identified in competitive analysis (NocoDB provides 65 functions; OpenRegister targets the 80/20 set via Twig's built-in capabilities).

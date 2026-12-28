@@ -107,7 +107,9 @@ class NativeFlowTriggerListenerTest extends TestCase {
 	}
 
 	/**
-	 * A created share queues a run carrying its node, type, recipient and path.
+	 * A share creation fires `share.created` once with the share's node, type, recipient and path.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#scenario-a-share-event-fires-with-its-payload
 	 */
