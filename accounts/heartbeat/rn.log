@@ -1105,3 +1105,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T19:24:33Z rn-4 end ConductionNL/keepiq#2456 five test/docs PRs (2839-2843), 5 reviews posted; pipelinq#6251 finding (draft contract does not bind) recorded, shillinq push refused
 - 2026-12-28T19:24:33Z rn-4 run-end 30m reason:other: shillinq git commands were refused mid-run, stopped after recording the finding stories:ConductionNL/keepiq#2456,ConductionNL/pipelinq#6251
 2026-12-28T19:40:52Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:48:15Z rn-2 end ConductionNL/pipelinq#6251 shillinq#4956 opened (contract link)
+- 2026-12-28T19:48:15Z rn-2 run-end 25m reason:other: sibling-held stories and own-account review queue only; one story slice done stories:ConductionNL/pipelinq#6251
+2026-12-28T19:55:27Z rn-7 end ConductionNL/openregister#16979 two hub slices up for review (#20925 GraphMoveCatalogue 11->8, #20934 BulkSaveResponses 12->8); reviewed openregister#20903 #20913 #20937 #20935, larpinq#1634, versioniq#1382, pipelinq#6423 #6424, buildiq#2822 #2824 #2825 (all approved)
+- 2026-12-28T19:55:27Z rn-7 run-end 40m reason:other: 45-minute budget nearly used, next queued review (openregister#17546, 5.5k lines) too large for the minutes left, returned to the queue stories:ConductionNL/openregister#16979
