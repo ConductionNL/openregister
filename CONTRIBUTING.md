@@ -131,6 +131,7 @@ Every pull request triggers our automated quality pipeline. **All checks must pa
 | **License (npm + composer)**  | Ensures all dependencies use approved open-source licenses |
 | **Security (npm + composer)** | Checks for known vulnerabilities in dependencies           |
 | **REUSE compliance**          | Every file has copyright + licence info, and every licence it names has a text under `LICENSES/`. **Blocking** — a red REUSE check fails the build |
+| **SBOM**                      | The committed `sbom.cdx.json` lists exactly what `composer.lock` and `package-lock.json` hold. After any lock-file change run `bash scripts/regen-sbom.sh` and commit the result; CI runs it with `--check` |
 
 ### Running Quality Checks Locally
 

@@ -1,0 +1,14 @@
+{
+  "change": "mcp-provider-per-class",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17384,
+  "feature_branch": "feature/17384/mcp-provider-per-class",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 addProvider() skips only the same class and app id", "status": "done"},
+    {"id": 2, "title": "1.2 Unit tests for both scenarios", "status": "done"},
+    {"id": 3, "title": "1.3 OpenSpec change", "status": "done"}
+  ]
+}
