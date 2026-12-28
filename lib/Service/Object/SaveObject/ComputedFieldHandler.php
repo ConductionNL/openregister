@@ -543,9 +543,8 @@ class ComputedFieldHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function buildTwigContext(array $data, ComputedExpression $computed): array {
-		$schema  = $computed->schema;
 		$context = $data;
-		$refs    = $this->resolveReferences(data: $data, schema: $schema);
+		$refs    = $this->resolveReferences(data: $data, schema: $computed->schema);
 		if (empty($refs) === false) {
 			$context['_ref'] = $refs;
 		}
@@ -554,17 +553,35 @@ class ComputedFieldHandler {
 			return $context;
 		}
 
-		$lists = $this->shape->referenceLists(
-			data: $data,
-			properties: $schema->getProperties(),
-			lookup: fn (int|string $name, mixed $value): array => $this->referencedData(propertyName: $name, refValue: $value)
-		);
+		$lists = $this->referenceLists(data: $data, schema: $computed->schema);
 		if (empty($lists) === false) {
 			$context['_ref_list'] = $lists;
 		}
 
 		return $context;
 	}//end buildTwigContext()
+
+	/**
+	 * The arrays of references of the object, each resolved to the referenced objects' data.
+	 *
+	 * @param array  $data   The object data containing reference UUIDs.
+	 * @param Schema $schema The schema for identifying the arrays of references.
+	 *
+	 * @return array<int|string, list<array>> Referenced data lists indexed by property name.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function referenceLists(array $data, Schema $schema): array {
+		$lists = [];
+		foreach ($this->shape->referenceListNames(properties: $schema->getProperties()) as $name) {
+			$lists[$name] = ReferenceShape::resolvedList(
+				values: ($data[$name] ?? null),
+				lookup: fn (mixed $value): array => $this->referencedData(propertyName: $name, refValue: $value)
+			);
+		}
+
+		return $lists;
+	}//end referenceLists()
 
 	/**
 	 * Resolve cross-references for properties that contain object UUIDs.

@@ -199,8 +199,6 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	private static function projectTotals(): array {
 		$sum = '_ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0)';
 
-		$average = $average;
-
 		$count   = '_ref_list.regels|length';
 		$average = '{{ ('.$count.') > 0 ? ('.$sum.') / ('.$count.') : 0 }}';
 

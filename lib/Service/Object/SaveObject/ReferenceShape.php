@@ -35,6 +35,8 @@ final class ReferenceShape {
 	 * @param mixed $property The property definition.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function isReference(mixed $property): bool {
 		return isset($property['$ref']) === true
@@ -42,42 +44,62 @@ final class ReferenceShape {
 	}//end isReference()
 
 	/**
-	 * Resolve array properties whose items are references into lists of the referenced objects' data.
+	 * Whether a property is an array whose items are references.
 	 *
-	 * The result is available as `_ref_list.<property>`; an empty or missing array gives an empty list,
-	 * so COUNT is 0 and a SUM over it is 0 as well. Unreadable references are left out of the list.
+	 * @param mixed $property The property definition.
 	 *
-	 * @param array    $data       The object data containing reference UUIDs.
-	 * @param array    $properties The schema's property definitions.
-	 * @param callable $lookup     Reads one reference: (property name, value) to the referenced data, [] when unreadable.
+	 * @return bool
 	 *
-	 * @return array<int|string, list<array>> Referenced data lists indexed by property name.
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public function referenceLists(array $data, array $properties, callable $lookup): array {
-		$lists = [];
-		foreach ($properties as $propertyName => $property) {
-			if (is_array($property) === false || ($property['type'] ?? '') !== 'array'
-				|| $this->isReference(property: ($property['items'] ?? [])) === false
-			) {
-				continue;
-			}
+	public function isReferenceList(mixed $property): bool {
+		return is_array($property) === true && ($property['type'] ?? '') === 'array'
+			&& $this->isReference(property: ($property['items'] ?? [])) === true;
+	}//end isReferenceList()
 
-			$list   = [];
-			$values = [];
-			if (is_array($data[$propertyName] ?? null) === true) {
-				$values = $data[$propertyName];
-			}
+	/**
+	 * The names of the array properties whose items are references, in schema order.
+	 *
+	 * These are available as `_ref_list.<property>` to a computed expression.
+	 *
+	 * @param array $properties The schema's property definitions.
+	 *
+	 * @return list<int|string> The property names.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function referenceListNames(array $properties): array {
+		return array_keys(array_filter($properties, fn (mixed $property): bool => $this->isReferenceList(property: $property)));
+	}//end referenceListNames()
 
-			foreach ($values as $value) {
-				$found = $lookup($propertyName, $value);
-				if ($found !== []) {
-					$list[] = $found;
-				}
-			}
-
-			$lists[$propertyName] = $list;
+	/**
+	 * The referenced objects' data of one array of references; unreadable references are left out.
+	 *
+	 * A missing or non-array value gives an empty list, so COUNT is 0 and a SUM over it is 0 as well.
+	 *
+	 * @param mixed    $values The property's value: the list of references.
+	 * @param callable $lookup Reads one reference to the referenced data, [] when unreadable.
+	 *
+	 * @psalm-param   callable(mixed): array $lookup
+	 * @phpstan-param callable(mixed): array $lookup
+	 *
+	 * @return list<array> The referenced data, in the order of the references.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public static function resolvedList(mixed $values, callable $lookup): array {
+		if (is_array($values) === false) {
+			return [];
 		}
 
-		return $lists;
-	}//end referenceLists()
+		$list = [];
+		foreach ($values as $value) {
+			$found = $lookup($value);
+			if ($found !== []) {
+				$list[] = $found;
+			}
+		}
+
+		return $list;
+	}//end resolvedList()
 }//end class
