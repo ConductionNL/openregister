@@ -23,3 +23,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T00:51:22Z bb-4 run-end 37m reason:other: review queue empty and no buildable slice fit the last minutes (a third slice was discarded after a bad cut) stories:ConductionNL/openregister#16982,ConductionNL/portaliq#5269
 2026-12-28T13:04:40Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:40:00Z bb-4 end ConductionNL/keepiq#2458 slice vault-duplicates PR keepiq#2817; shillinq#4224 QUESTION posted and released
+- 2026-12-28T13:40:00Z bb-4 run-end 36m reason:other: review and slice locks held by siblings, one slice PR opened, one question posted stories:ConductionNL/keepiq#2458,ConductionNL/shillinq#4224
