@@ -207,6 +207,7 @@ Command/DraftsExpiredCommand.php,58,Command,Service,Service/Command/DraftsExpire
 Command/EncryptFieldCommand.php,210,Command,Service,Service/Command/EncryptFieldCommand.php,0,,Core
 Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
 Command/ExampleSetInstallCommand.php,215,Command,Configuration,Configuration/Command/ExampleSetInstallCommand.php,0,,Configuration
+Command/ExampleSetReportPrinter.php,,Command,,,,,Configuration
 Command/ExampleSetListCommand.php,35,Command,Configuration,Configuration/Command/ExampleSetListCommand.php,0,,Configuration
 Command/ExampleSetRemoveCommand.php,55,Command,Configuration,Configuration/Command/ExampleSetRemoveCommand.php,0,,Configuration
 Command/FederationShareRightsCommand.php,70,Command,Integrations,Integrations/Command/FederationShareRightsCommand.php,0,,Integrations
@@ -642,7 +643,9 @@ Controller/Support/SettingsControllerServices.php,10,Controller,Search,Search/Co
 Controller/Support/SettingsRuntime.php,12,Controller,Search,Search/Controller/Support/SettingsRuntime.php,0,,Core
 Controller/Support/SettingsStore.php,16,Controller,Search,Search/Controller/Support/SettingsStore.php,0,,Core
 Controller/Support/SourcesControllerServices.php,12,Controller,Service,Service/Controller/Support/SourcesControllerServices.php,0,,Integrations
+Controller/Support/SourcesDatabase.php,30,Controller,Service,Service/Controller/Support/SourcesDatabase.php,0,,Integrations
 Controller/Support/SourcesDomain.php,16,Controller,Service,Service/Controller/Support/SourcesDomain.php,0,,Integrations
+Controller/Support/SourcesHarvest.php,30,Controller,Service,Service/Controller/Support/SourcesHarvest.php,0,,Integrations
 Controller/Support/SourcesMappers.php,10,Controller,Service,Service/Controller/Support/SourcesMappers.php,0,,Integrations
 Controller/Support/SourcesPlatform.php,14,Controller,Service,Service/Controller/Support/SourcesPlatform.php,0,,Integrations
 Controller/Support/TablesControllerServices.php,14,Controller,Controller,Controller/Support/TablesControllerServices.php,0,,Core
