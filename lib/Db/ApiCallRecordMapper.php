@@ -34,8 +34,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
-use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
 use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -82,15 +82,17 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 * is retried as an increment, which is why the insert failure is not simply
 	 * swallowed.
 	 *
-	 * @param ApiCallKey   $key   The caller, route, method and version.
-	 * @param ApiCallTally $tally How many calls to add, and when the last of them happened.
+	 * @param ApiCallKey $key    The caller, route, method and version.
+	 * @param DateTime   $moment When the last of the calls happened.
+	 * @param int        $calls  How many calls to add, at least one.
 	 *
 	 * @return bool True when the calls were counted.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
 	#[\Override]
-	public function count(ApiCallKey $key, ApiCallTally $tally): bool {
+	public function count(ApiCallKey $key, DateTime $moment, int $calls=1): bool {
+		$tally = new ApiCallTally(moment: $moment, calls: $calls);
 		if ($this->increment(key: $key, tally: $tally) > 0) {
 			return true;
 		}
@@ -174,20 +176,20 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 * principal over routes, methods and versions; the anonymous principal is an
 	 * empty string and is returned like any other.
 	 *
-	 * @param ApiCallRoutes $routes The route prefixes and the earliest last call.
-	 * @param int           $limit  The most principals to return.
+	 * @param RouteCallWindow $window The route prefixes and the earliest last call.
+	 * @param int             $limit  The most principals to return.
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
-	public function findCallersOfRoutes(ApiCallRoutes $routes, int $limit = 500): array {
-		if ($routes->prefixes === []) {
+	public function findCallersOfRoutes(RouteCallWindow $window, int $limit = 500): array {
+		if ($window->prefixes === []) {
 			return [];
 		}
 
-		$qb = $this->callersQuery(routes: $routes);
+		$qb = $this->callersQuery(window: $window);
 		$qb->setMaxResults(max(1, $limit));
 
 		$result = $qb->executeQuery();
@@ -200,18 +202,18 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	/**
 	 * The query summing each principal's calls to the prefixes since a moment, most calls first.
 	 *
-	 * @param ApiCallRoutes $routes The route prefixes (at least one) and the earliest last call.
+	 * @param RouteCallWindow $window The route prefixes (at least one) and the earliest last call.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function callersQuery(ApiCallRoutes $routes): IQueryBuilder {
+	private function callersQuery(RouteCallWindow $window): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('principal')
 			->selectAlias($qb->func()->sum('call_count'), 'calls')
 			->selectAlias($qb->func()->max('last_seen'), 'last_call')
 			->from(self::TABLE)
-			->where($qb->expr()->gte('last_seen', $qb->createNamedParameter($routes->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($this->routeMatches(qb: $qb, prefixes: $routes->prefixes))
+			->where($qb->expr()->gte('last_seen', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($this->routeMatches(qb: $qb, prefixes: $window->prefixes))
 			->groupBy('principal')
 			->orderBy('calls', 'DESC')
 			->addOrderBy('principal', 'ASC');
@@ -237,23 +239,23 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	/**
 	 * How many principals called any of the given route prefixes since a moment.
 	 *
-	 * @param ApiCallRoutes $routes The route prefixes and the earliest last call.
+	 * @param RouteCallWindow $window The route prefixes and the earliest last call.
 	 *
 	 * @return int The number of distinct principals.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
-	public function countCallersOfRoutes(ApiCallRoutes $routes): int {
-		if ($routes->prefixes === []) {
+	public function countCallersOfRoutes(RouteCallWindow $window): int {
+		if ($window->prefixes === []) {
 			return 0;
 		}
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(DISTINCT principal)'))
 			->from(self::TABLE)
-			->where($qb->expr()->gte('last_seen', $qb->createNamedParameter($routes->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($this->routeMatches(qb: $qb, prefixes: $routes->prefixes));
+			->where($qb->expr()->gte('last_seen', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($this->routeMatches(qb: $qb, prefixes: $window->prefixes));
 
 		return $this->fetchCount(qb: $qb);
 	}//end countCallersOfRoutes()

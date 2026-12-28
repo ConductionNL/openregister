@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
-use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
-use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
+use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 
 /**
  * The methods of ApiCallRecordMapper that callers outside the Db component use.
@@ -43,14 +43,15 @@ interface ApiCallRecordMapperInterface {
 	 * is retried as an increment, which is why the insert failure is not simply
 	 * swallowed.
 	 *
-	 * @param ApiCallKey   $key   The caller, route, method and version.
-	 * @param ApiCallTally $tally How many calls to add, and when the last of them happened.
+	 * @param ApiCallKey $key    The caller, route, method and version.
+	 * @param DateTime   $moment When the last of the calls happened.
+	 * @param int        $calls  How many calls to add, at least one.
 	 *
 	 * @return bool True when the calls were counted.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
-	public function count(ApiCallKey $key, ApiCallTally $tally): bool;
+	public function count(ApiCallKey $key, DateTime $moment, int $calls=1): bool;
 
 	/**
 	 * The records whose last call falls in a period.
@@ -66,23 +67,23 @@ interface ApiCallRecordMapperInterface {
 	/**
 	 * The principals that called any of the given route prefixes since a moment, busiest first.
 	 *
-	 * @param ApiCallRoutes $routes The route prefixes and the earliest last call.
-	 * @param int           $limit  The most principals to return.
+	 * @param RouteCallWindow $window The route prefixes and the earliest last call.
+	 * @param int             $limit  The most principals to return.
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
-	public function findCallersOfRoutes(ApiCallRoutes $routes, int $limit = 500): array;
+	public function findCallersOfRoutes(RouteCallWindow $window, int $limit = 500): array;
 
 	/**
 	 * How many principals called any of the given route prefixes since a moment.
 	 *
-	 * @param ApiCallRoutes $routes The route prefixes and the earliest last call.
+	 * @param RouteCallWindow $window The route prefixes and the earliest last call.
 	 *
 	 * @return int The number of distinct principals.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
-	public function countCallersOfRoutes(ApiCallRoutes $routes): int;
+	public function countCallersOfRoutes(RouteCallWindow $window): int;
 }//end interface

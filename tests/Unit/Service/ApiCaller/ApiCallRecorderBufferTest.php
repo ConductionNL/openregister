@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
+use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
@@ -96,8 +96,8 @@ class ApiCallRecorderBufferTest extends TestCase {
 	private function recorder(?ICacheFactory $factory, string $uid = 'leverancier'): ApiCallRecorder {
 		$mapper = $this->createMock(ApiCallRecordMapperInterface::class);
 		$mapper->method('count')->willReturnCallback(
-			function (ApiCallKey $key, ApiCallTally $tally): bool {
-				$this->written[] = $tally->calls;
+			function (ApiCallKey $key, DateTime $moment, int $calls = 1): bool {
+				$this->written[] = $calls;
 				return true;
 			}
 		);

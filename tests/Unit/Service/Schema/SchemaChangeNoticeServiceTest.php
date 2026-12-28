@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
@@ -165,10 +165,10 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
 		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
-			->with($this->callback(static fn (ApiCallRoutes $routes): bool => $routes->prefixes === $prefixes && abs($routes->from->getTimestamp() - strtotime('-90 days')) < 60))
+			->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes && abs($window->from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);
 		$top = [['principal' => 'leverancier-a', 'calls' => 40, 'lastSeen' => '2026-10-01T08:00:00+00:00'], ['principal' => 'leverancier-b', 'calls' => 3, 'lastSeen' => null]];
-		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($this->callback(static fn (ApiCallRoutes $routes): bool => $routes->prefixes === $prefixes), 10)->willReturn($top);
+		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes), 10)->willReturn($top);
 
 		$reach = $this->service()->reach(self::melding());
 

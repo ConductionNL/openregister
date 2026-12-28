@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,14 +27,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ApiCallRecordMapper::class)]
-#[UsesClass(ApiCallRoutes::class)]
+#[UsesClass(RouteCallWindow::class)]
 final class ApiCallRecordMapperMomentTailTest extends TestCase {
 	use RecordsQueries;
 
 	public function testAnUnreadableLastCallIsReportedAsUnknown(): void {
 		$this->results[] = [['principal' => 'leverancier-b', 'calls' => '3', 'last_call' => 'not a moment']];
 
-		$callers = (new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes(new ApiCallRoutes(['/apps/openregister/api/objects/zaken/melding'], new DateTime('2026-08-15T00:00:00+00:00')));
+		$callers = (new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes(new RouteCallWindow(['/apps/openregister/api/objects/zaken/melding'], new DateTime('2026-08-15T00:00:00+00:00')));
 
 		$this->assertSame([['principal' => 'leverancier-b', 'calls' => 3, 'lastSeen' => null]], $callers);
 	}

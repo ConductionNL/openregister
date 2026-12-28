@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
 use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
@@ -136,7 +135,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 		$moment         = new DateTime('2026-03-04T05:06:07+00:00');
 		$this->outcomes = [1];
 
-		$this->assertTrue($this->mapper->count($this->key(), new ApiCallTally($moment)));
+		$this->assertTrue($this->mapper->count($this->key(), $moment));
 		$this->assertCount(1, $this->queries);
 		$this->assertSame(
 			'update(openregister_api_calls) set(call_count, call_count + :p0) set(last_seen, :p1) where(eq(principal, :p2)) andWhere(eq(route, :p3)) andWhere(eq(method, :p4)) andWhere(eq(api_version, :p5)) andWhere(eq(client, :p6)) executeStatement()',
@@ -154,7 +153,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 		$moment         = new DateTime('2026-03-04T05:06:07+00:00');
 		$this->outcomes = [0, 1];
 
-		$this->assertTrue($this->mapper->count($this->key(), new ApiCallTally($moment)));
+		$this->assertTrue($this->mapper->count($this->key(), $moment));
 		$this->assertCount(2, $this->queries);
 		$insert = $this->sql(1);
 		$this->assertStringStartsWith('insert(openregister_api_calls)', $insert);
@@ -175,7 +174,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 		$moment         = new DateTime('2026-03-04T05:06:07+00:00');
 		$this->outcomes = [0, new RuntimeException('duplicate key'), 1];
 
-		$this->assertTrue($this->mapper->count($this->key(), new ApiCallTally($moment)));
+		$this->assertTrue($this->mapper->count($this->key(), $moment));
 		$this->assertCount(3, $this->queries);
 		$this->assertStringStartsWith('update(openregister_api_calls)', $this->sql(2));
 	}//end testCountRetriesALostInsertRace()
@@ -188,6 +187,6 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 	public function testCountReportsFailureWhenTheRetryFindsNothing(): void {
 		$this->outcomes = [0, new RuntimeException('table locked'), 0];
 
-		$this->assertFalse($this->mapper->count($this->key(), new ApiCallTally(new DateTime('2026-03-04T05:06:07+00:00'))));
+		$this->assertFalse($this->mapper->count($this->key(), new DateTime('2026-03-04T05:06:07+00:00')));
 	}//end testCountReportsFailureWhenTheRetryFindsNothing()
 }//end class

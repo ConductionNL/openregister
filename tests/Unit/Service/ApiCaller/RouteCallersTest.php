@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallRoutes;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
@@ -34,7 +33,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\ApiCaller\RouteCallers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses   \OCA\OpenRegister\Db\ApiCall\ApiCallRoutes
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RouteCallersTest extends TestCase {
@@ -64,8 +62,8 @@ final class RouteCallersTest extends TestCase {
 		$window  = new RouteCallWindow(prefixes: ['/apps/openregister/api/objects/3/melding'], from: $from);
 		$top     = [['principal' => 'leverancier-a', 'calls' => 40, 'lastSeen' => null]];
 		$records = $this->createMock(ApiCallRecordMapperInterface::class);
-		$records->expects($this->once())->method('countCallersOfRoutes')->with($this->equalTo(new ApiCallRoutes(prefixes: $window->prefixes, from: $from)))->willReturn(2);
-		$records->expects($this->once())->method('findCallersOfRoutes')->with($this->equalTo(new ApiCallRoutes(prefixes: $window->prefixes, from: $from)), 10)->willReturn($top);
+		$records->expects($this->once())->method('countCallersOfRoutes')->with($this->identicalTo($window))->willReturn(2);
+		$records->expects($this->once())->method('findCallersOfRoutes')->with($this->identicalTo($window), 10)->willReturn($top);
 
 		$callers = new RouteCallers(recorder: $this->createMock(ApiCallRecorder::class), records: $records);
 

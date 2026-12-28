@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecord;
@@ -52,9 +51,9 @@ final class ApiCallRecordMapperTest extends TestCase {
 		$mapper = $this->mapper();
 		$moment = new DateTime('2026-11-13 12:00:00');
 
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), tally: new ApiCallTally(moment: $moment));
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.2.0'), tally: new ApiCallTally(moment: $moment));
-		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), tally: new ApiCallTally(moment: $moment));
+		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.2.0'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('leverancier', '/api/objects/{id}', 'GET', '1', 'openregister-client-ts/1.4.0'), moment: $moment);
 
 		$this->assertSame(
 			[
@@ -69,8 +68,8 @@ final class ApiCallRecordMapperTest extends TestCase {
 		$mapper = $this->mapper();
 		$moment = new DateTime('2026-11-13 12:00:00');
 
-		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1'), tally: new ApiCallTally(moment: $moment));
-		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1', 'openregister-client-python/2.0.0'), tally: new ApiCallTally(moment: $moment));
+		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1'), moment: $moment);
+		$mapper->count(key: ApiCallKeys::of('medewerker', '/api/objects', 'GET', '1', 'openregister-client-python/2.0.0'), moment: $moment);
 
 		$this->assertSame(
 			[

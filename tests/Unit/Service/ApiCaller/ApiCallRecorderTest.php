@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
-use OCA\OpenRegister\Db\ApiCall\ApiCallTally;
+use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
@@ -41,7 +41,6 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
  * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext
  * @covers \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
@@ -140,7 +139,7 @@ class ApiCallRecorderTest extends TestCase {
 			->method('count')
 			->with(
 				$this->equalTo(new ApiCallKey('leverancier', '/apps/openregister/api/objects/zaken/melding/{id}', 'GET', '1')),
-				$this->isInstanceOf(ApiCallTally::class),
+				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
 
@@ -156,7 +155,7 @@ class ApiCallRecorderTest extends TestCase {
 			->method('count')
 			->with(
 				$this->equalTo(new ApiCallKey('', '/apps/openregister/api/capabilities', 'POST', '2')),
-				$this->isInstanceOf(ApiCallTally::class),
+				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
 
