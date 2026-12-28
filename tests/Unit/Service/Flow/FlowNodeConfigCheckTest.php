@@ -75,7 +75,9 @@ class FlowNodeConfigCheckTest extends TestCase {
 		$node = $this->createMock(IFlowNode::class);
 		$node->expects($this->once())->method('validateConfig')->with(['to' => 'a@example.nl']);
 
-		$this->assertSame(['blocking' => [], 'warnings' => []], (new FlowNodeConfigCheck(new NullLogger()))->findings($node, self::step(['to' => 'a@example.nl'])));
+		$findings = (new FlowNodeConfigCheck(new NullLogger()))->findings($node, self::step(['to' => 'a@example.nl']));
+
+		$this->assertSame(['blocking' => [], 'warnings' => []], $findings);
 	}//end testANodeThatAcceptsItsConfigHasNoFindings()
 
 	/**
@@ -99,7 +101,13 @@ class FlowNodeConfigCheckTest extends TestCase {
 		$wrong = $check->findings($node, self::step(['to' => 'nobody']));
 
 		$this->assertSame(
-			['type' => 'mail.send', 'app' => 'mail', 'step' => 'notify', 'reason' => FlowNodePreflight::REASON_CONFIG_REJECTED, 'detail' => 'Step config must be an object.'],
+			[
+				'type' => 'mail.send',
+				'app' => 'mail',
+				'step' => 'notify',
+				'reason' => FlowNodePreflight::REASON_CONFIG_REJECTED,
+				'detail' => 'Step config must be an object.',
+			],
 			$notAnObject['blocking'][0]
 		);
 		$this->assertSame('`to` is required.', $missing['blocking'][0]['detail']);
@@ -212,7 +220,9 @@ class FlowNodeConfigCheckTest extends TestCase {
 		$check = new FlowNodeConfigCheck(new NullLogger());
 		$config = ['to' => 'a', FlowTriggerValidator::CONFIG_DECLARED_BY => 'anna'];
 
-		$this->assertSame([FlowTriggerValidator::CONFIG_DECLARED_BY], array_column($check->findings($plain, self::step($config))['blocking'], 'detail'));
+		$unstamped = $check->findings($plain, self::step($config));
+
+		$this->assertSame([FlowTriggerValidator::CONFIG_DECLARED_BY], array_column($unstamped['blocking'], 'detail'));
 		$this->assertSame(['blocking' => [], 'warnings' => []], $check->findings($broken, self::step($config)));
 		$this->assertSame(['blocking' => [], 'warnings' => []], $check->findings($plain, self::step([])));
 	}//end testTheStampNeedsRunAsAndUnreadableKeysSkipTheDialectCheck()

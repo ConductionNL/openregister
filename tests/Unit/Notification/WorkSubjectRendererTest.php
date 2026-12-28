@@ -67,7 +67,10 @@ final class WorkSubjectRendererTest extends TestCase {
 		$this->render($this->notification('configuration_update_available', []));
 
 		$this->assertSame('Configuration update available: Configuration', $this->parsed['setParsedSubject']);
-		$this->assertSame('A new version (unknown) of configuration "Configuration" is available. Current version: unknown', $this->parsed['setParsedMessage']);
+		$this->assertSame(
+			'A new version (unknown) of configuration "Configuration" is available. Current version: unknown',
+			$this->parsed['setParsedMessage']
+		);
 		$this->assertSame([], $this->actions);
 	}//end testAConfigurationUpdateWithoutDetailsFallsBackAndHasNoAction()
 
@@ -75,7 +78,11 @@ final class WorkSubjectRendererTest extends TestCase {
 		$this->render($this->notification('handoff_drain_failed', ['handoffId' => 'h-9', 'targetKind' => 'zaak', 'status' => 'failed-permission']));
 
 		$this->assertSame('Queued handoff "h-9" could not be executed', $this->parsed['setParsedSubject']);
-		$this->assertStringEndsWith('to "zaak" was attempted when a provider became available, but failed: You no longer have permission to create objects in the providing schema.', $this->parsed['setParsedMessage']);
+		$this->assertStringEndsWith(
+			'to "zaak" was attempted when a provider became available, but failed: '
+			.'You no longer have permission to create objects in the providing schema.',
+			$this->parsed['setParsedMessage']
+		);
 
 		$this->render($this->notification('handoff_drain_failed', []));
 		$this->assertSame('Queued handoff "handoff" could not be executed', $this->parsed['setParsedSubject']);
@@ -85,7 +92,10 @@ final class WorkSubjectRendererTest extends TestCase {
 	public function testAMentionNamesTheAuthorOrLeavesThemOut(): void {
 		$this->render($this->notification('timeline_mention', ['objectTitle' => 'Zaak 12', 'author' => 'Anna']));
 		$this->assertSame('You were named in a note', $this->parsed['setParsedSubject']);
-		$this->assertSame('Anna named you in a note on "Zaak 12". You now follow it, so you will hear about what happens next.', $this->parsed['setParsedMessage']);
+		$this->assertSame(
+			'Anna named you in a note on "Zaak 12". You now follow it, so you will hear about what happens next.',
+			$this->parsed['setParsedMessage']
+		);
 
 		$this->render($this->notification('timeline_mention', ['objectTitle' => 'Zaak 12']));
 		$this->assertSame('A note on "Zaak 12" names you. You now follow it, so you will hear about what happens next.', $this->parsed['setParsedMessage']);
