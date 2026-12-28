@@ -4307,6 +4307,7 @@ Service/Aggregation/,,Service,,,,,Core
 Service/Anonymisation/,,Service,,,,,Compliance
 Service/Anonymisation/CapacitySuggester.php,,Service,,,,,Files
 Service/Anonymisation/OfficialsDirectory.php,,Service,,,,,Files
+Service/Anonymisation/OfficialsReader.php,,Service,,,,,Files
 Service/Anonymisation/OfficialsSource.php,,Service,,,,,Kernel
 Service/ApiCaller/,,Service,,,,,Platform
 Service/ApiVersion/,,Service,,,,,Core
