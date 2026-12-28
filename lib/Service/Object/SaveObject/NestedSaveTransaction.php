@@ -133,13 +133,7 @@ final class NestedSaveTransaction {
 
 		$db->beginTransaction();
 		if ($outermost === true) {
-			try {
-				$this->reserveWriteLock();
-			} catch (Throwable $e) {
-				// The lock wait timed out: close the transaction just opened, so no caller inherits it.
-				$db->rollBack();
-				throw $e;
-			}
+			self::reserveWriteLock(db: $db);
 		}
 
 		(new AfterCommitQueue())->open();
@@ -154,17 +148,28 @@ final class NestedSaveTransaction {
 	 * other needs) and the write fails at once with "database is locked". A
 	 * write that touches no row takes the write lock up front, before the save
 	 * reads anything, so a second save waits its turn at this point instead.
-	 * Other databases lock per row and need nothing here.
+	 * Other databases lock per row and need nothing here. When the lock cannot be
+	 * taken (the wait timed out), the transaction just opened is rolled back
+	 * before the error is rethrown, so no later save inherits it.
+	 *
+	 * @param IDBConnection $db The connection whose transaction just opened.
 	 *
 	 * @return void
 	 *
+	 * @throws Throwable When the write lock cannot be taken; the transaction is rolled back first.
+	 *
 	 * @spec exclude Private lock helper of a defect fix (#18966); behaviour covered through run().
 	 */
-	private function reserveWriteLock(): void {
-		if ($this->db === null || $this->db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+	private static function reserveWriteLock(IDBConnection $db): void {
+		if ($db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
 			return;
 		}
 
-		$this->db->executeStatement('DELETE FROM *PREFIX*appconfig WHERE 1 = 0');
+		try {
+			$db->executeStatement('DELETE FROM *PREFIX*appconfig WHERE 1 = 0');
+		} catch (Throwable $e) {
+			$db->rollBack();
+			throw $e;
+		}
 	}//end reserveWriteLock()
 }//end class
