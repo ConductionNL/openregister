@@ -417,3 +417,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T12:12:42Z cb-4 run-end 35m reason:other: sandbox lacks OpenRegister for the e2e/screenshot step; progress pushed and commented stories:ConductionNL/shillinq#4609,ConductionNL/decidiq#3492
 2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
 - 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1989 PR #1990 (gate 122: TimeEntryPlacement slot value object)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/planninq#1885 PR #1887 (phpstan ignore for trait-read logger in diff scope)
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/dossiq#10467 QUESTION posted (task-only write path missing), claim released, status:needs-ruben
+- 2026-12-28T12:16:00Z cb-1 end ConductionNL/humaniq#1748 slices UnitTrends #1991, ProcessFieldRepairScope #1992, HrDocumentSubject #1993
+- 2026-12-28T12:16:00Z cb-1 reviews approved: launchpad#5055, decidiq#3499, learniq#3936, pipelinq#5815, pipelinq#5589 (promotion; conflicts with main)
+- 2026-12-28T12:16:00Z cb-1 run-end 40m reason:other: no more reviewable PRs or free slices within the time left, claimed priority reviews were held by siblings stories:ConductionNL/humaniq#1989,ConductionNL/planninq#1885,ConductionNL/humaniq#1748,ConductionNL/dossiq#10467
