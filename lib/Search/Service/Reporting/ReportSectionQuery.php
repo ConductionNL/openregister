@@ -144,8 +144,7 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type === 'histogram') {
+		if ((string)($section['type'] ?? 'grouped') === 'histogram') {
 			return $this->rowReader()->histogram(source: $source, read: ['filter' => $filter, 'value' => $section]);
 		}
 
@@ -154,9 +153,22 @@ class ReportSectionQuery {
 			return $this->currentValueGroups(source: $source, rule: $rule);
 		}
 
+		return $this->runnerGroups(source: $source, section: $section, filter: $filter);
+	}//end aggregateGroups()
+
+	/**
+	 * A total or grouped section from the aggregation runner: one total row, or a row per group with the listed rows kept.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 */
+	private function runnerGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
-		if ($type === 'total') {
+		if ((string)($section['type'] ?? 'grouped') === 'total') {
 			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
@@ -165,7 +177,7 @@ class ReportSectionQuery {
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
-	}//end aggregateGroups()
+	}//end runnerGroups()
 
 	/**
 	 * A total or grouped count over the rows that meet a related object's current value.
