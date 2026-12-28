@@ -1368,5 +1368,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T05:35:37Z bb-4 run-end 40m reason:other: budget of the run used, story 6322 continues next run stories:ConductionNL/pipelinq#6322,ConductionNL/portaliq#5269
 2026-12-28T05:33:07Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:44:21Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:56:40Z bb-7 end ConductionNL/openregister#17011 slice PR #19959 opened (ObjectSourceRegistry behind a Core port); reviews approved humaniq#1952 opencatalogi#4071 pipelinq#6365 versioniq#1323 versioniq#1317
+- 2026-12-28T05:56:40Z bb-7 run-end 41m reason:other: time used, review queue claimed by others stories:ConductionNL/openregister#17011,ConductionNL/humaniq#1952,ConductionNL/opencatalogi#4071,ConductionNL/pipelinq#6365,ConductionNL/versioniq#1323,ConductionNL/versioniq#1317
 - 2026-12-28T05:49:51Z bb-2 start
   pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
