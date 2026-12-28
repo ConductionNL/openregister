@@ -1355,3 +1355,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T12:14:12Z rc-2 run-end 40m reason:other: ladder worked, one promotion approved, two test slices and six refactor slices opened stories:ConductionNL/keepiq#2459,ConductionNL/planninq#1741,ConductionNL/stackiq#3284
 - 2026-12-28T12:17:14Z rc-6 end ConductionNL/stackiq#3284 PR #3479 moves header matching out of CmdbWorkbookReader (phpmd method count)
 - 2026-12-28T12:17:14Z rc-6 run-end 21m reason:other: ran short on session budget; stories:ConductionNL/stackiq#3284,ConductionNL/learniq#3899
+2026-12-28T12:18:05Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
