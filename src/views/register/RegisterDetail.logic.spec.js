@@ -38,7 +38,7 @@ jest.mock('../../store/store.js', () => ({
 		fetchRegisters: jest.fn(),
 		fetchAllChartData: jest.fn(),
 	},
-	navigationStore: { setModal: jest.fn() },
+	navigationStore: { setModal: jest.fn(), setTransferData: jest.fn() },
 	registerStore: {
 		getRegisterItem: null,
 		setRegisterItem: jest.fn(),
@@ -295,6 +295,15 @@ describe('RegisterDetail schemas', () => {
 		page().editSchema({ id: 2 })
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 2 })
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchema')
+	})
+
+	it('opens the import wizard with the register locked', () => {
+		findActiveRegister.mockReturnValue({ id: 3 })
+		page().importFromProvider()
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith({
+			lockedRegister: 3,
+		})
+		expect(navigationStore.setModal).toHaveBeenCalledWith('importSchemaWizard')
 	})
 
 	it('opens the objects of a schema in the table view', () => {
