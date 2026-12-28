@@ -631,7 +631,7 @@ A grouped section of a report template MAY name a second field, `columnBy`, next
 - **GIVEN** objects with `type` and `month`
 - **WHEN** a grouped section sets `groupBy` to `type` and `columnBy` to `month`
 - **THEN** the section returns one cell per (type, month) pair with the section's metric, plus a row total per type and a column total per month
-- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn, and the validation by ReportSectionQueryDirectTest::testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused}
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn, and the validation by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest::testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused}
 
 #### Scenario: One grouping field behaves as before
 - **GIVEN** a grouped section without `columnBy`
