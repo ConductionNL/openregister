@@ -22,11 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Event\ObjectWriteRequestEvent
  */
+#[CoversClass(\OCA\OpenRegister\Event\ObjectWriteRequestEvent::class)]
 class ObjectWriteRequestEventTest extends TestCase {
 
 	/**

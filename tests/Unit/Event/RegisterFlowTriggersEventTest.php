@@ -27,11 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\RegisterFlowTriggersEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Event\RegisterFlowTriggersEvent
  */
+#[CoversClass(\OCA\OpenRegister\Event\RegisterFlowTriggersEvent::class)]
 class RegisterFlowTriggersEventTest extends TestCase {
 
 	public function testAddedTriggersComeBackInOrder(): void {
