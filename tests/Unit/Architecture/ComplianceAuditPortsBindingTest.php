@@ -47,16 +47,16 @@ final class ComplianceAuditPortsBindingTest extends TestCase {
 	}//end testTheAuditEventsPortIsTheSameMapperInstanceAsTheMapperInterface()
 
 	public function testTheTokenPortIsTheSameContextAsTheCallingTokenContract(): void {
-		$this->assertSame(TokenContext::class, ComplianceServiceBindings::BINDINGS[TokenAttributionContextInterface::class] ?? null);
+		$this->assertSame(TokenContext::class, ComplianceServiceBindings::bindings()[TokenAttributionContextInterface::class] ?? null);
 		$this->assertSame(
-			ComplianceServiceBindings::BINDINGS[CallingTokenInterface::class] ?? null,
-			ComplianceServiceBindings::BINDINGS[TokenAttributionContextInterface::class] ?? null
+			ComplianceServiceBindings::bindings()[CallingTokenInterface::class] ?? null,
+			ComplianceServiceBindings::bindings()[TokenAttributionContextInterface::class] ?? null
 		);
 	}//end testTheTokenPortIsTheSameContextAsTheCallingTokenContract()
 
 	public function testTheProcessingAndSettingsPortsAreBoundInComplianceServiceMap(): void {
-		$this->assertSame(ProcessingLogService::class, ComplianceServiceBindings::BINDINGS[ProcessingReadLogInterface::class] ?? null);
-		$this->assertSame(AuditSettings::class, ComplianceServiceBindings::BINDINGS[AuditSettingsInterface::class] ?? null);
+		$this->assertSame(ProcessingLogService::class, ComplianceServiceBindings::bindings()[ProcessingReadLogInterface::class] ?? null);
+		$this->assertSame(AuditSettings::class, ComplianceServiceBindings::bindings()[AuditSettingsInterface::class] ?? null);
 	}//end testTheProcessingAndSettingsPortsAreBoundInComplianceServiceMap()
 
 	/**

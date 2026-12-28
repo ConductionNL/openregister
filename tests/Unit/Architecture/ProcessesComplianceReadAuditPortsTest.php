@@ -59,7 +59,7 @@ final class ProcessesComplianceReadAuditPortsTest extends TestCase {
 	 */
 	#[DataProvider('ports')]
 	public function testThePortIsBoundInCompliancesMapToItsImplementation(string $port, string $class): void {
-		$this->assertSame($class, ComplianceServiceBindings::BINDINGS[$port] ?? null);
+		$this->assertSame($class, ComplianceServiceBindings::bindings()[$port] ?? null);
 		$this->assertTrue(is_subclass_of($class, $port), $class . ' must implement ' . $port);
 	}//end testThePortIsBoundInCompliancesMapToItsImplementation()
 }//end class

@@ -38,7 +38,7 @@ final class SchemaAccessChangeLogBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBoundToTheAuthorizationAudit(): void {
-		$this->assertSame(AuthorizationAuditService::class, ComplianceServiceBindings::BINDINGS[SchemaAccessChangeLogInterface::class] ?? null);
+		$this->assertSame(AuthorizationAuditService::class, ComplianceServiceBindings::bindings()[SchemaAccessChangeLogInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(AuthorizationAuditService::class, SchemaAccessChangeLogInterface::class));
 	}//end testThePortIsBoundToTheAuthorizationAudit()
 

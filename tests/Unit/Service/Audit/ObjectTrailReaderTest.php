@@ -91,7 +91,7 @@ class ObjectTrailReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBoundToTheReader(): void {
-		$this->assertSame(ObjectTrailReader::class, ComplianceServiceBindings::BINDINGS[ObjectTrailReaderInterface::class]);
+		$this->assertSame(ObjectTrailReader::class, ComplianceServiceBindings::bindings()[ObjectTrailReaderInterface::class]);
 		$this->assertInstanceOf(ObjectTrailReaderInterface::class, new ObjectTrailReader(mapper: $this->createMock(ObjectActionsInterface::class)));
 	}//end testThePortIsBoundToTheReader()
 

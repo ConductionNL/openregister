@@ -37,8 +37,8 @@ use PHPUnit\Framework\TestCase;
 final class ReadPurposeGuardBindingTest extends TestCase {
 
 	public function testTheReadPortAndTheGuardInterfaceResolveToTheSameGuard(): void {
-		$this->assertSame(PurposeGuard::class, ComplianceServiceBindings::BINDINGS[ReadPurposeGuardInterface::class] ?? null);
-		$this->assertSame(PurposeGuard::class, ComplianceServiceBindings::BINDINGS[PurposeGuardInterface::class] ?? null);
+		$this->assertSame(PurposeGuard::class, ComplianceServiceBindings::bindings()[ReadPurposeGuardInterface::class] ?? null);
+		$this->assertSame(PurposeGuard::class, ComplianceServiceBindings::bindings()[PurposeGuardInterface::class] ?? null);
 	}
 
 	public function testTheGuardInterfaceIsThePort(): void {

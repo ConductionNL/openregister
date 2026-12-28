@@ -54,8 +54,8 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ComplianceServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame([], ComplianceServiceBindings::BINDINGS);
-		$this->assertSame(ComplianceServiceBindings::BINDINGS, array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertNotSame([], ComplianceServiceBindings::bindings());
+		$this->assertSame(ComplianceServiceBindings::bindings(), array_intersect_key($aliases, ComplianceServiceBindings::bindings()));
 	}//end testComplianceServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -64,7 +64,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
-		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ComplianceServiceBindings::bindings() as $interface => $class) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
@@ -78,7 +78,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ComplianceServiceBindings::bindings() as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
 			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
 			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
@@ -95,7 +95,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame([], array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, ComplianceServiceBindings::bindings()));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
 
 	/**
@@ -106,7 +106,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	public function testEveryClassCountsToCompliance(): void {
 		[$files, $dirs] = $this->csvRows();
 		$elsewhere      = [];
-		foreach (ComplianceServiceBindings::BINDINGS as $class) {
+		foreach (ComplianceServiceBindings::bindings() as $class) {
 			$path = 'lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))) . '.php';
 			$area = $files[$path] ?? $this->directoryArea(path: $path, dirs: $dirs);
 			if ($area !== 'Compliance') {
@@ -125,7 +125,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	public function testNoOtherServiceMapListsAComplianceId(): void {
 		$others = (ContractBindings::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::BINDINGS);
 
-		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
+		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::bindings(), $others));
 	}//end testNoOtherServiceMapListsAComplianceId()
 
 	/**
@@ -178,4 +178,22 @@ final class ComplianceServiceBindingsTest extends TestCase {
 
 		return 'no row';
 	}//end directoryArea()
+
+	/**
+	 * The map file names each interface once: json_decode keeps only the last of a
+	 * repeated key, so a second binding of an interface would vanish without an error.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: ComplianceServiceBindings::MAP_FILE),
+			matches: $keys
+		);
+
+		$this->assertCount(expectedCount: count(value: ComplianceServiceBindings::bindings()), haystack: $keys[1]);
+		$this->assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
 }//end class

@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Command\RotateTenantKeyCommand;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\TenantKeyService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -51,10 +52,9 @@ final class Y17ConfigurationCorePortsTest extends TestCase {
 		$this->assertTrue(condition: (new ReflectionClass(objectOrClass: TenantKeyService::class))->implementsInterface(interface: TenantKeyRotationInterface::class));
 		$this->assertFileDoesNotExist(filename: self::LIB . 'Service/TenantKeyRotationInterface.php');
 
-		$bindings = (string) file_get_contents(filename: self::LIB . 'Service/ComplianceServiceBindings.php');
-		$this->assertStringContainsString(
-			needle: '\\OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantKeyRotationInterface::class => \\OCA\\OpenRegister\\Service\\TenantKeyService::class',
-			haystack: $bindings
+		$this->assertSame(
+			expected: TenantKeyService::class,
+			actual: (ComplianceServiceBindings::bindings()[TenantKeyRotationInterface::class] ?? null)
 		);
 	}//end testCoreBindsThePortToTenantKeyService()
 }//end class

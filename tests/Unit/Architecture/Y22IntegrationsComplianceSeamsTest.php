@@ -56,7 +56,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachContractIsBoundToTheClassThatAnsweredBefore(): void {
-		$bindings = ComplianceServiceBindings::BINDINGS;
+		$bindings = ComplianceServiceBindings::bindings();
 
 		$this->assertSame(TokenContext::class, $bindings[TokenAttributionContextInterface::class] ?? null);
 		$this->assertSame(IdentityVerifyRegistry::class, $bindings[IdentityVerifyProviderIdsInterface::class] ?? null);

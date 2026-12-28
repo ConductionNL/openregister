@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Edepot\TransferConnections;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * The seeder is the port, and Compliance binds its three new ports to their implementations.
@@ -52,13 +51,7 @@ class SelectionListSeedingPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceBindsItsPorts(): void {
-		$map = (new ReflectionClass(ComplianceServiceBindings::class))->getConstants();
-		$bindings = [];
-		foreach ($map as $value) {
-			if (is_array($value) === true) {
-				$bindings += $value;
-			}
-		}
+		$bindings = ComplianceServiceBindings::bindings();
 
 		$this->assertSame(SelectionListSeeder::class, $bindings[SelectionListSeedingInterface::class] ?? null);
 		$this->assertSame(TransferConnections::class, $bindings[ArchiveTransferConnectionsInterface::class] ?? null);
