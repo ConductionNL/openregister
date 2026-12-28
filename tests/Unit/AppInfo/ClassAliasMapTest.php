@@ -21,6 +21,7 @@ use UnexpectedValueException;
  * @covers \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMapFile::class)]
 class ClassAliasMapTest extends TestCase {
 
 	private const OLD_EAGER = 'OCA\\OpenRegister\\Tests\\Unit\\AppInfo\\OldEagerName';
