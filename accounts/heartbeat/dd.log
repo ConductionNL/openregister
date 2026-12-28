@@ -1974,3 +1974,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T10:03:26Z dd-3 run-end 39m reason:other: under 6 minutes left after starting DashboardService, plan noted on the story stories:ConductionNL/openregister#16983,ConductionNL/openregister#16984
 2026-12-28T10:12:33Z dd-4 end ConductionNL/openregister#16984 slice RegisterDescriptorService under complexity limit, PR #20324
 - 2026-12-28T10:12:33Z dd-4 run-end 38m reason:other: priority reviews all claimed by others; one refactoring slice done stories:ConductionNL/openregister#16984
+2026-12-28T10:20:56Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
