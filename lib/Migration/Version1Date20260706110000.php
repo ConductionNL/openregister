@@ -60,6 +60,14 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/changes/archive/2026-12-05-searchable-property-index/tasks.md#1.1
  */
 class Version1Date20260706110000 extends SimpleMigrationStep {
+
+	/**
+	 * The warning when pg_trgm is missing and cannot be created; %s is the database's error.
+	 */
+	private const EXTENSION_MISSING_WARNING = 'pg_trgm extension is not installed and could not be created ('
+		. '%s). Fuzzy/substring search over magic-table _name and searchable properties '
+		. 'stays on the unindexed ILIKE/similarity() path. '
+		. 'Run CREATE EXTENSION pg_trgm; as a superuser and re-run this migration to enable it.';
 	/**
 	 * Constructor.
 	 *
@@ -114,25 +122,26 @@ class Version1Date20260706110000 extends SimpleMigrationStep {
 			return;
 		} catch (Exception $e) {
 			// Creation failed (usually privileges); check whether it already exists.
-			try {
-				$result = $this->connection->executeQuery(
-					"SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'"
-				);
-				if ($result->fetchOne() !== false) {
-					$output->info('pg_trgm extension already installed');
-					return;
-				}
-			} catch (Exception $inner) {
-				// Fall through to the warning below.
+			if ($this->pgTrgmInstalled() === true) {
+				$output->info('pg_trgm extension already installed');
+				return;
 			}
 
-			$output->warning(
-				'pg_trgm extension is not installed and could not be created ('
-				. $e->getMessage()
-				. '). Fuzzy/substring search over magic-table _name and searchable properties '
-				. 'stays on the unindexed ILIKE/similarity() path. '
-				. 'Run CREATE EXTENSION pg_trgm; as a superuser and re-run this migration to enable it.'
-			);
-		}//end try
+			$output->warning(sprintf(self::EXTENSION_MISSING_WARNING, $e->getMessage()));
+		}
 	}//end ensurePgTrgmExtension()
+
+	/**
+	 * Whether pg_trgm is installed already; a failed check counts as no.
+	 *
+	 * @return bool True when pg_extension lists `pg_trgm`.
+	 */
+	private function pgTrgmInstalled(): bool {
+		try {
+			$result = $this->connection->executeQuery("SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'");
+			return $result->fetchOne() !== false;
+		} catch (Exception $inner) {
+			return false;
+		}
+	}//end pgTrgmInstalled()
 }//end class
