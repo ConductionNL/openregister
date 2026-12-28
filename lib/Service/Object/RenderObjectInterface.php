@@ -119,6 +119,8 @@ interface RenderObjectInterface {
 	 *
 	 * @return ObjectEntity The rendered entity.
 	 *
+	 * @deprecated Since this release; removed in the next major. Call render() with a RenderRequest instead.
+	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Mirrors RenderObject::renderEntity(), kept for its callers.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.

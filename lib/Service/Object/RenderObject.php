@@ -2313,6 +2313,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return ObjectEntity The rendered entity with applied extensions and filters
 	 *
+	 * @deprecated Since this release; removed in the next major. Call render() with a RenderRequest instead.
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Required for flexible rendering options
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    RBAC and multitenancy flags control security behavior
