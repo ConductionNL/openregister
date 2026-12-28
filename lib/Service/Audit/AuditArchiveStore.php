@@ -66,6 +66,33 @@ class AuditArchiveStore {
 	}//end newestLiveId()
 
 	/**
+	 * The id of the oldest unsealed live row, or null when every live row is sealed.
+	 *
+	 * The seal sweep rewrites every live row from this id on, so no row at or
+	 * above it may move: the sweep would chain the live rows past the archived
+	 * ones and break the chain at the boundary.
+	 *
+	 * @return int|null
+	 */
+	public function earliestUnsealedLiveId(): ?int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from(self::LIVE)
+			->where($qb->expr()->isNull('hash'))
+			->orderBy('id', 'ASC')
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$earliest = $result->fetchOne();
+		$result->closeCursor();
+
+		if ($earliest === false || $earliest === null) {
+			return null;
+		}
+
+		return (int)$earliest;
+	}//end earliestUnsealedLiveId()
+
+	/**
 	 * Sealed live rows created before a moment and below an id, oldest first.
 	 *
 	 * Only sealed rows move: the seal sweep reads the live table alone, so a row

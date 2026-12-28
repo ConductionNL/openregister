@@ -93,10 +93,18 @@ class AuditArchiveMover {
 			return 0;
 		}
 
+		// The seal sweep rewrites every live row from the oldest unsealed one on,
+		// so nothing at or above that row may move to the archive.
+		$belowId = $newestId;
+		$unsealed = $this->store->earliestUnsealedLiveId();
+		if ($unsealed !== null && $unsealed < $belowId) {
+			$belowId = $unsealed;
+		}
+
 		$cutoff = $now->sub($age);
 		$moved = 0;
 		for ($batch = 0; $batch < $maxBatches; $batch++) {
-			$rows = $this->store->rowsCreatedBefore(cutoff: $cutoff, belowId: $newestId, limit: self::BATCH_SIZE);
+			$rows = $this->store->rowsCreatedBefore(cutoff: $cutoff, belowId: $belowId, limit: self::BATCH_SIZE);
 			if ($rows === []) {
 				break;
 			}

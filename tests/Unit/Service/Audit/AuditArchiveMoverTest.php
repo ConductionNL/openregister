@@ -101,6 +101,39 @@ final class AuditArchiveMoverTest extends TestCase {
 	}//end testArchiveOldEntriesForPerformance()
 
 	/**
+	 * Rows at or above the oldest unsealed row stay live: the seal sweep rewrites from there.
+	 *
+	 * @return void
+	 */
+	public function testNothingFromTheOldestUnsealedRowOnMoves(): void {
+		$store = $this->createMock(AuditArchiveStore::class);
+		$store->method('newestLiveId')->willReturn(900);
+		$store->method('earliestUnsealedLiveId')->willReturn(40);
+		$store->expects($this->once())->method('rowsCreatedBefore')
+			->with($this->anything(), 40, AuditArchiveMover::BATCH_SIZE)
+			->willReturn([]);
+		$store->expects($this->never())->method('move');
+
+		$this->assertSame(expected: 0, actual: $this->mover(store: $store, setting: 'P2Y')->run(now: new DateTimeImmutable()));
+	}//end testNothingFromTheOldestUnsealedRowOnMoves()
+
+	/**
+	 * An unsealed row above the newest id cannot exist, but the lower bound still wins.
+	 *
+	 * @return void
+	 */
+	public function testTheNewestIdBoundsTheMoveWhenItIsLower(): void {
+		$store = $this->createMock(AuditArchiveStore::class);
+		$store->method('newestLiveId')->willReturn(30);
+		$store->method('earliestUnsealedLiveId')->willReturn(900);
+		$store->expects($this->once())->method('rowsCreatedBefore')
+			->with($this->anything(), 30, AuditArchiveMover::BATCH_SIZE)
+			->willReturn([]);
+
+		$this->assertSame(expected: 0, actual: $this->mover(store: $store, setting: 'P2Y')->run(now: new DateTimeImmutable()));
+	}//end testTheNewestIdBoundsTheMoveWhenItIsLower()
+
+	/**
 	 * A run stops after its batch limit, leaving the rest for the next run.
 	 *
 	 * @return void

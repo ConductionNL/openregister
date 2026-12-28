@@ -171,4 +171,30 @@ final class AuditArchiveStoreTest extends TestCase {
 		$this->assertSame(expected: 25, actual: $maxResults);
 		$this->assertSame(expected: ['lt:created', 'lt:id', 'isNotNull:hash', 'neq:hash'], actual: $conditions);
 	}//end testOnlySealedRowsAreOfferedForTheMove()
+
+	/**
+	 * The oldest unsealed live row bounds the move; none unsealed reads as null.
+	 *
+	 * @return void
+	 */
+	public function testTheOldestUnsealedLiveRowIsFound(): void {
+		foreach ([[false, null], ['40', 40]] as [$fetched, $expected]) {
+			$result = $this->createMock(IResult::class);
+			$result->method('fetchOne')->willReturn($fetched);
+			$expr = $this->createMock(IExpressionBuilder::class);
+			$expr->expects($this->once())->method('isNull')->with('hash')->willReturn('x');
+			$qb = $this->createMock(IQueryBuilder::class);
+			$qb->method('select')->willReturnSelf();
+			$qb->method('from')->willReturnSelf();
+			$qb->method('where')->willReturnSelf();
+			$qb->method('setMaxResults')->willReturnSelf();
+			$qb->expects($this->once())->method('orderBy')->with('id', 'ASC')->willReturnSelf();
+			$qb->method('expr')->willReturn($expr);
+			$qb->method('executeQuery')->willReturn($result);
+			$db = $this->createMock(IDBConnection::class);
+			$db->method('getQueryBuilder')->willReturn($qb);
+
+			$this->assertSame(expected: $expected, actual: (new AuditArchiveStore(db: $db))->earliestUnsealedLiveId());
+		}
+	}//end testTheOldestUnsealedLiveRowIsFound()
 }//end class
