@@ -858,3 +858,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T14:07:56Z cc-8 run-end 39m reason:other: review queue empty, coverage slices locked by siblings, stackiq#3432 waits on nextcloud-vue#3744 stories:ConductionNL/learniq#3964,ConductionNL/shillinq#4839,ConductionNL/portaliq#5339,ConductionNL/launchpad#5054
 - 2026-12-28T14:11:25Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:16:23Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
