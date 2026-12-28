@@ -426,7 +426,8 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	}//end intervalOf()
 
 	/**
-	 * Apply {@see self::MINIMUM_LIFETIME} as a floor to a resolved expiry.
+	 * Apply the domain floor (`audit.domainRetentionFloor`, never under
+	 * {@see self::MINIMUM_LIFETIME}) to a resolved expiry.
 	 *
 	 * @param array{expires: DateTimeImmutable, source: string} $resolved  The candidate expiry and its source token.
 	 * @param DateTimeInterface                                 $createdAt The audit row's creation instant.
