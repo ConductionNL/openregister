@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
@@ -150,6 +151,24 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 			);
 		}
 	}//end testAtMostTenFilesNameTheClassItself()
+
+	/**
+	 * OrganisationService is named only where it is bound and built.
+	 *
+	 * Callers resolve OrganisationServiceInterface, and the system identifier and its config key
+	 * live on Kernel\Contracts\SystemUserId, so nobody reaches into the service for a constant.
+	 *
+	 * @return void
+	 */
+	public function testOrganisationServiceIsNamedOnlyWhereItIsWired(): void {
+		$this->assertSame(
+			expected: ['Service/CoreServiceBindings.php', 'Service/ServiceRegistrar.php'],
+			actual: $this->filesNaming(class: OrganisationService::class),
+			message: 'type the caller against OrganisationServiceInterface, or read the constant from SystemUserId'
+		);
+		$this->assertSame(expected: SystemUserId::CONFIG_KEY, actual: OrganisationService::CONFIG_SYSTEM_USER_ID);
+		$this->assertSame(expected: SystemUserId::DEFAULT_ID, actual: OrganisationService::SYSTEM_USER_ID_DEFAULT);
+	}//end testOrganisationServiceIsNamedOnlyWhereItIsWired()
 
 	/**
 	 * The lib/ files, other than the class and its interface, whose code names the class.

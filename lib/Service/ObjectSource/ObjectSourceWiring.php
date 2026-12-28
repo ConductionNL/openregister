@@ -132,7 +132,7 @@ final class ObjectSourceWiring {
 			'organisationMapper'  => 'OCA\OpenRegister\Db\OrganisationMapperInterface',
 			'actingUser'          => OrganisationActingUser::class,
 			'logger'              => 'Psr\Log\LoggerInterface',
-			'organisationService' => 'OCA\OpenRegister\Service\OrganisationService',
+			'organisationService' => 'OCA\OpenRegister\Service\OrganisationServiceInterface',
 			'publication'         => OrganisationPublication::class,
 		],
 		ContactsObjectSourceProvider::class => [
