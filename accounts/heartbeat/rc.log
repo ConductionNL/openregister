@@ -1449,3 +1449,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T16:20:45Z rc-4 end ConductionNL/integriq#5733 PR #5739 built (CRM Jira ids on contracts + migration); ConductionNL/integriq#5594 PR #5740 (job replay spec); dossiq#10855 checked and released
 - 2026-12-28T16:20:45Z rc-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/integriq#5733,ConductionNL/integriq#5594
 2026-12-28T16:18:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:35:41Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
