@@ -1435,3 +1435,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T15:11:20Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:11:38Z rc-2 end ConductionNL/shillinq#4222 slice PR #4937 (LedgerIntegrityAccessRules tests); stackiq#3284 PR #3491
 - 2026-12-28T15:11:38Z rc-2 run-end 38m reason:other: review queue empty after 5 reviews, then every free coverage slice was locked by siblings stories:ConductionNL/stackiq#3284,ConductionNL/shillinq#4222,ConductionNL/learniq#3899
+- 2026-12-28T15:23:42Z rc-6 end ConductionNL/thematiq#3757 PRs #4027 #4028 #4029 #4030 (coverage slices), approved integriq#5571, learniq#3974, planninq#1907, planninq#1908
+- 2026-12-28T15:23:42Z rc-6 run-end 25m reason:other: Bash approvals failed repeatedly mid-run, queue empty, slices done stories:ConductionNL/thematiq#3757
+2026-12-28T15:28:26Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
