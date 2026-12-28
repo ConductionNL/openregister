@@ -1120,6 +1120,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **AND** C's permission on that schema is removed while the run is suspended
 - **WHEN** the run resumes and reaches a write to that schema
 - **THEN** the write is refused
+- @e2e exclude no screen: the refusal happens when a background resume walks a write step after the acting user's right was removed; asserted by phpunit:Unit\Service\Flow\FlowRunAsResumeRightsTest::testAWriteAfterResumeIsRefusedOnceTheRightIsRevoked and FlowRunAsResumeRightsTest::testTheResumedStepResolvesTheIdentityAgain
 
 #### Scenario: A run whose identity has gone fails closed on resume
 - **GIVEN** a suspended run whose `runAs` names a user since removed
