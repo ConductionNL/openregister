@@ -2226,6 +2226,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:28:30Z dd-6 end ConductionNL/openregister#17037 coverage slice PRs #21024 (flow-native-store), #21032 (apphost-public-pages), #21034 (integration-deck); reviews: approved #20999, fixed #20933 (CoversClass import in the wrong namespace block); follow-up story #21026; #20888 still waits on #19237 and #19488
 - 2026-12-28T21:28:30Z dd-6 run-end 39m reason:other: review queue empty, three coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#20888
 2026-12-28T21:29:48Z dd-8 ConductionNL/.github#1181 #3463 slice 1 (route, nav entry, shell page) built: tables#147 (draft), insight partial
+2026-12-28T21:35:45Z dd-7 end ConductionNL/openregister#16986 slice DelegationVerdict as PR #21025 (exposed -39 lines); reviewed #21007 #20933 #21013 (approved)
+2026-12-28T21:35:45Z dd-7 end ConductionNL/openregister#17037 coverage slices PR #21033 WebhookLogFieldTypes and PR #21035 AccessLinkFieldTypes
+- 2026-12-28T21:35:45Z dd-7 run-end 39m reason:other: run time used; review queue empty stories:ConductionNL/openregister#16986,ConductionNL/openregister#17037
 2026-12-28T21:32:53Z dd-8 ConductionNL/.github#1181 #3463 checked in a browser: Tables' standalone mode gives the single-application view; findings in the note
 2026-12-28T21:34:38Z dd-8 ConductionNL/.github#1181 #3463 page title without Tables (740247dc), checked live
 2026-12-28T21:35:05Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
