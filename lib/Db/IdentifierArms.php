@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 
 /**
@@ -61,11 +62,6 @@ final class IdentifierArms {
 	public const SLUG = 'slug';
 
 	/**
-	 * The shape of a UUID, any letter case.
-	 */
-	private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
-	/**
 	 * The arms to try for an identifier, most likely first.
 	 *
 	 * @param int|string $id The identifier.
@@ -79,7 +75,7 @@ final class IdentifierArms {
 			return [self::ID, self::SLUG, self::UUID];
 		}
 
-		if (preg_match(self::UUID_PATTERN, (string)$id) === 1) {
+		if (UuidFormat::isCanonical(value: (string)$id) === true) {
 			return [self::UUID, self::SLUG];
 		}
 

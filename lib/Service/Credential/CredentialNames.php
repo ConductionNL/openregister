@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Throwable;
@@ -39,10 +40,6 @@ use Throwable;
  * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
  */
 final class CredentialNames {
-	/**
-	 * A credential uuid, which is never looked up as a name.
-	 */
-	private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * Constructor.
@@ -69,7 +66,7 @@ final class CredentialNames {
 	 */
 	public function uuidOf(string $ref, bool $multitenancy, callable $admits): string {
 		$name = trim($ref);
-		if ($name === '' || preg_match(self::UUID_PATTERN, $name) === 1) {
+		if ($name === '' || UuidFormat::isCanonical(value: $name) === true) {
 			return $ref;
 		}
 

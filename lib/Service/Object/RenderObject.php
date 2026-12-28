@@ -2559,7 +2559,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return null;
 		}
 
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $uuid) === 1) {
+		if (UuidFormat::isCanonical(value: $uuid) === true) {
 			return $uuid;
 		}
 
@@ -5558,7 +5558,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function schemaIdByUuid(string $reference): ?string {
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $reference) !== 1) {
+		if (UuidFormat::isCanonical(value: $reference) === false) {
 			return null;
 		}
 

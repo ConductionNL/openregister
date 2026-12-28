@@ -42,6 +42,7 @@ namespace OCA\OpenRegister\Service\Vocabulary;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use Throwable;
 
@@ -49,13 +50,6 @@ use Throwable;
  * Request-scoped reader for concept schemes.
  */
 class ConceptRepository implements ConceptRepositoryInterface {
-
-	/**
-	 * A uuid, any version, any case.
-	 *
-	 * @var string
-	 */
-	private const UUID_SHAPE = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * Upper bound on concepts read for one scheme.
@@ -276,7 +270,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 		}
 
 		$data = $this->firstScheme(filters: [], metadata: ['slug' => $reference]);
-		if ($data !== null || preg_match(self::UUID_SHAPE, $reference) !== 1) {
+		if ($data !== null || UuidFormat::isCanonical(value: $reference) === false) {
 			return $data;
 		}
 
