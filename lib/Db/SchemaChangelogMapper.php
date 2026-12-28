@@ -193,7 +193,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null The entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	#[\Override]
 	public function findLatestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
@@ -234,7 +234,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null|false The entry, null when there is none, false without a cache.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	private function newestBreaking(int $schemaId): SchemaChangelog|null|false {
 		if ($this->newestBreaking === null) {
@@ -325,7 +325,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null The entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	private function readLatestBreakingSince(int $schemaId, ?DateTime $since): ?SchemaChangelog {
 		$qb = $this->newestBreakingQuery(schemaId: $schemaId);
@@ -368,7 +368,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The updated entry.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	#[\Override]
 	public function recordNotice(SchemaChangelog $entry, int $count): SchemaChangelog {
