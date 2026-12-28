@@ -993,3 +993,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T12:23:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:34:32Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:47:40Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:55:44Z rn-1 end ConductionNL/openregister#16962 PR 20533 (OrganisationController complexity 6 to 3); reviewed openregister#20509 approve
+- 2026-12-28T12:55:44Z rn-1 run-end 33m reason:queue empty, own PRs 19168/4075/3742/3744 waiting on review, complexity and coverage slices exhausted stories:openregister#16962,nextcloud-vue#3743
