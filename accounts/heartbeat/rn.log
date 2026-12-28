@@ -1027,3 +1027,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T14:01:39Z rn-8 run-end 39m reason:other: review queue empty and every flagged complexity unit locked; four slices and eight reviews done stories:ConductionNL/openregister#16962,ConductionNL/openregister#17037,ConductionNL/portaliq#5762
 - 2026-12-28T14:17:50Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:22:34Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:24:17Z rn-1 end openregister#16962 eight unit-complexity PRs into feature/refactoring (#20592 #20604 #20608 #20617 #20619 #20625 #20628 #20640)
+- 2026-12-28T14:24:17Z rn-1 run-end 42m reason:other: time used, slice PRs up, no ready story taken stories:ConductionNL/openregister#16962
