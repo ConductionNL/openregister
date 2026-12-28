@@ -1328,4 +1328,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T11:02:54Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:50:30Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:08:38Z rc-6 end ConductionNL/larpinq#1618 released: waits on larpinq#1513 (Depends on note posted); no PR built
+- 2026-12-28T11:08:38Z rc-6 run-end 25m reason:other: review queue empty, none of the priority PRs is this account's, coverage slices checked in versioniq, planninq and hermiq had no untested classes; larpinq#1618 fixed up (blocked on #1513) stories:ConductionNL/larpinq#1618
 2026-12-28T11:10:12Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
