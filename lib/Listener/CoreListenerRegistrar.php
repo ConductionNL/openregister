@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
@@ -61,6 +62,15 @@ use InvalidArgumentException;
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class CoreListenerRegistrar {
+
+	/**
+	 * The interfaces callers outside the component type against, bound to their class.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
 
 	/**
 	 * Slot => the (event, listener) lines it registers, in their order.
@@ -146,6 +156,19 @@ final class CoreListenerRegistrar {
 		// The notes and tasks of a deleted object are cleaned up.
 		'objectCleanup' => [[ObjectDeletedEvent::class, ObjectCleanupListener::class]],
 	];
+
+	/**
+	 * Bind the interfaces of Core's listeners to their class.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
+	 */
+	public static function bindings(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+	}//end bindings()
 
 	/**
 	 * Register the lines of one slot, in their order.

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -127,6 +128,19 @@ final class CoreListenerRegistrarTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		CoreListenerRegistrar::slot(context: new RecordingRegistrationContext(), slot: 'noSuchSlot');
 	}//end testAnUndeclaredSlotIsRefused()
+
+	/**
+	 * The bindings alias the unique-constraint listener's interface to its class.
+	 *
+	 * @return void
+	 */
+	public function testTheBindingsAliasTheUniqueConstraintListener(): void {
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->expects($this->once())->method('registerServiceAlias')
+			->with(UniqueConstraintListenerInterface::class, UniqueConstraintListener::class);
+
+		CoreListenerRegistrar::bindings(context: $context);
+	}//end testTheBindingsAliasTheUniqueConstraintListener()
 
 	/**
 	 * The team-resources slot also registers the provider that lists a team's objects.
