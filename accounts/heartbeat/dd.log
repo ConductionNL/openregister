@@ -2151,3 +2151,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T18:10:22Z dd-4 run-end 38m reason:other: PR for #17186 refused by safety check stories:ConductionNL/openregister#20721,ConductionNL/openregister#17186
 - 2026-12-28T18:14:05Z dd-1 start
   pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

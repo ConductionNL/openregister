@@ -33,3 +33,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T17:19:15Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T17:25:18Z bb-6 end ConductionNL/filinq#3341,ConductionNL/thematiq#3982 approved as promotions; integriq#5612 review blocked by auto mode, unclaimed
 - 2026-12-28T17:25:18Z bb-6 run-end 10m reason:other: auto mode blocked posting a review (integriq#5612 dependabot approve); no story built stories:none
+2026-12-28T18:20:50Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
