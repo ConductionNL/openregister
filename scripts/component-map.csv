@@ -6251,6 +6251,8 @@ Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersio
 Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
+Service/Audit/AuditTrailIdRange.php,,Service,,,,,Compliance
+Service/Audit/ObjectAuditChain.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance

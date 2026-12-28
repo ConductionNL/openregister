@@ -10,12 +10,13 @@
  *     "title": "...", "description": "...", "organisation": "...", "generated": "<ISO 8601>",
  *     "sections": [
  *       {
- *         "title": "...", "period": "<period label>", "type": "total|grouped|series|metric",
+ *         "title": "...", "period": "<period label>", "type": "total|grouped|series|metric|audit-chain",
  *         "groups": [{"key": "...", "value": 12}],
  *         "table": {"columns": [...], "rows": [[...]]},   // only for a pivot or several metrics
- *         "metric": {"value": 1.5, "decimals": 1, "unit": "%", "level": "...", "thresholds": [...]}   // only for a metric
- *         "forecast": {"method": "linear", "periods": 3, "note": "..."}   // only for a series with a forecast;
- *                                                                          // its projected groups carry "forecast": true
+ *         "metric": {"value": 1.5, "decimals": 1, "unit": "%", "level": "...", "thresholds": [...]},  // only for a metric
+ *         "forecast": {"method": "linear", "periods": 3, "note": "..."},  // only for a series with a forecast;
+ *                                                                         // its projected groups carry "forecast": true
+ *         "auditChain": {"valid": true, "entriesVerified": 12, "brokenAt": null, "range": {"from": 1, "to": 40}}  // only for an audit-chain section
  *       }
  *     ]
  *   }
@@ -55,7 +56,7 @@ final class JsonReportWriter {
 	/**
 	 * Write the report.
 	 *
-	 * @param array<string, mixed>                               $dashboard       The report payload: title, description, category, generated.
+	 * @param array<string, mixed> $dashboard The report payload: title, description, category, generated.
 	 * @param array<int, array{widget: array, data: array|null}> $resolvedWidgets The sections with their data.
 	 *
 	 * @return string The JSON document.
@@ -79,19 +80,19 @@ final class JsonReportWriter {
 	/**
 	 * The document around the sections.
 	 *
-	 * @param array<string, mixed>             $dashboard The report payload.
-	 * @param array<int, array<string, mixed>> $sections  The built sections.
+	 * @param array<string, mixed> $dashboard The report payload.
+	 * @param array<int, array<string, mixed>> $sections The built sections.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function document(array $dashboard, array $sections): array {
 		return [
-			'version'      => self::VERSION,
-			'title'        => (string)($dashboard['titel'] ?? $dashboard['title'] ?? ''),
-			'description'  => (string)($dashboard['beschrijving'] ?? ''),
+			'version' => self::VERSION,
+			'title' => (string)($dashboard['titel'] ?? $dashboard['title'] ?? ''),
+			'description' => (string)($dashboard['beschrijving'] ?? ''),
 			'organisation' => (string)($dashboard['category'] ?? ''),
-			'generated'    => (string)($dashboard['generated'] ?? ''),
-			'sections'     => $sections,
+			'generated' => (string)($dashboard['generated'] ?? ''),
+			'sections' => $sections,
 		];
 	}//end document()
 
@@ -112,7 +113,7 @@ final class JsonReportWriter {
 			'groups' => array_values((array)($data['groups'] ?? [])),
 		];
 
-		foreach (['table', 'metric', 'forecast'] as $extra) {
+		foreach (['table', 'metric', 'forecast', 'auditChain'] as $extra) {
 			if (is_array($data[$extra] ?? null) === true) {
 				$section[$extra] = $data[$extra];
 			}
