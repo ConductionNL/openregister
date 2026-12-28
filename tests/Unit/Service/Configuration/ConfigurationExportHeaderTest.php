@@ -23,12 +23,15 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\Configuration\ConfigurationExportHeader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The info and x-openregister header for each kind of export input.
  */
 #[CoversClass(ConfigurationExportHeader::class)]
+#[UsesClass(Configuration::class)]
+#[UsesClass(Register::class)]
 final class ConfigurationExportHeaderTest extends TestCase {
 
 	/**
