@@ -7082,3 +7082,5 @@ Db/SourceMapperServices.php,,Db,,,,,Integrations
 Db/MappingMapperServices.php,,Db,,,,,Integrations
 Db/ObjectIndexMapperServices.php,,Db,,,,,Core
 Db/ApplicationMapperServices.php,,Db,,,,,Configuration
+Service/Flow/FlowDocumentSteps.php,,Service,,,,,Processes
+Service/Flow/FlowRightsMapEntries.php,,Service,,,,,Processes
