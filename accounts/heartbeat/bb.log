@@ -1344,3 +1344,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T05:21:05Z bb-5 run-end 25m reason:other: review claims all lost to other workers; one coverage slice PR opened, other ladder items need long builds stories:ConductionNL/planninq#1741
 2026-12-28T05:20:11Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:33:43Z bb-6 end ConductionNL/portaliq#5269 checked Back-ups card, check:specs green, signed-in render blocked on example data (claim kept)
+- 2026-12-28T05:33:43Z bb-6 run-end 21m reason:other: review queue empty, only story continued is blocked on example data; stopped for context stays short stories:ConductionNL/portaliq#5269,ConductionNL/humaniq#1954,ConductionNL/humaniq#1959
