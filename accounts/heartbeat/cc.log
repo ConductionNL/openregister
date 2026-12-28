@@ -887,3 +887,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T15:16:10Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:35:33Z cc-6 end ConductionNL/thematiq#4026 PR thematiq#4032 open; integriq#5608 slice DirectorySnapshot built locally, push blocked by auto mode
 - 2026-12-28T15:35:33Z cc-6 run-end 30m reason:other: auto mode blocked the push of the integriq slice stories:ConductionNL/thematiq#4026,ConductionNL/integriq#5608
+- 2026-12-28T15:23:08Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:29:08Z cc-2 end ConductionNL/learniq#3614 slices report-card and timetable-online-lesson-link as PRs #3974 and #3975; reviewed and approved dossiq#10868 and filinq#3381
+- 2026-12-28T15:29:08Z cc-2 run-end 37m reason:other: priority PRs and open reviews all claimed by siblings, spec slices held by siblings stories:ConductionNL/learniq#3614
+- 2026-12-28T15:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:32:37Z cc-3 end ConductionNL/learniq#3614 reviewed 10 PRs (all approved); slice PRs learniq#3976 and #3977 into feature/test-coverage
+- 2026-12-28T15:32:37Z cc-3 run-end 40m reason:other: ended at about 40 minutes, review queue empty or claimed by siblings stories:ConductionNL/learniq#3614,ConductionNL/integriq#5610,ConductionNL/planninq#1909
