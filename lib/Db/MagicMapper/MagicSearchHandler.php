@@ -112,58 +112,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private const FUZZY_ON = [true, 'true', '1', 1];
 
 	/**
-	 * The reserved underscore query parameters: pagination, sorting, lenses and internal flags, never property filters.
-	 *
-	 * @var array<int, string>
-	 */
-	private const RESERVED_PARAMS = [
-		'_limit',
-		'_offset',
-		'_page',
-		'_order',
-		'_sort',
-		'_search',
-		'_snippet',
-		'_extend',
-		'_fields',
-		'_filter',
-		'_unset',
-		'_facets',
-		'_facetable',
-		'_aggregations',
-		'_debug',
-		'_rbac',
-		'_multitenancy',
-		'_validation',
-		'_events',
-		'_register',
-		'_schema',
-		'_schemas',
-		'_ids',
-		'_unread',
-		'_unreadFor',
-		'_favourite',
-		'_watching',
-		'_watchingFor',
-		'_recent',
-		'_recentFor',
-		'_recentViews',
-		'_recentLens',
-		'_count',
-		'_childCount',
-		'_roots',
-		'_includeDeleted',
-		'_deleted',
-		'_archived',
-		DraftListLens::PARAMETER,
-		PreservedListLens::PARAMETER,
-		'_relations_contains',
-		'_multitenancy_explicit',
-		'_fuzzy',
-		'_empty',
-	];
-
-	/**
 	 * Comparison operators accepted inside a filter's value bag.
 	 *
 	 * Declared once and shared by the schema-property path and the `@self`
@@ -196,88 +144,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	];
 
 	/**
-	 * Metadata columns a search may order by under their own name.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SORTABLE_METADATA_COLUMNS = [
-		'_created',
-		'_updated',
-		'_name',
-		'_description',
-		'_summary',
-		'_uuid',
-		'_register',
-		'_schema',
-		'_owner',
-		'_organisation',
-	];
-
-	/**
 	 * The metadata columns a person reads as text, ordered case-insensitively.
 	 *
 	 * @var array<int, string>
 	 */
 	private const STRING_METADATA_SORT_COLUMNS = MagicUnionOrder::TEXT_METADATA_COLUMNS;
-
-	/**
-	 * The metadata columns a row sets on its entity, in the order they are set, with how
-	 * each is stored: a scalar, a datetime, the deleted marker, a float, or JSON whose
-	 * fallback is an empty array (`json`) or null (`json-or-null`).
-	 *
-	 * @var array<string, string>
-	 *
-	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
-	 */
-	private const ROW_METADATA_KINDS = [
-		'uuid'               => 'scalar',
-		'name'               => 'scalar',
-		'description'        => 'scalar',
-		'summary'            => 'scalar',
-		'image'              => 'scalar',
-		'slug'               => 'scalar',
-		'uri'                => 'scalar',
-		'owner'              => 'scalar',
-		'organisation'       => 'scalar',
-		'created'            => 'datetime',
-		'updated'            => 'datetime',
-		'last_user_activity' => 'datetime',
-		'deleted'            => 'deleted',
-		'relevance'          => 'float',
-		'relations'          => 'json',
-		'files'              => 'json',
-		'locked'             => 'json-or-null',
-		'groups'             => 'json',
-		'authorization'      => 'json',
-		'validation'         => 'json',
-		// The data-quality assessment the on-save listener writes; without it a
-		// list read drops `@self.quality` and the data quality page counts nothing.
-		'quality'            => 'json',
-		'geo'                => 'json',
-		'retention'          => 'json',
-		'version'            => 'scalar',
-		'folder'             => 'scalar',
-		'application'        => 'scalar',
-		'size'               => 'scalar',
-		// The lifecycle status: without it every listed draft reads as an
-		// ordinary object, and the draft sweep can never find one.
-		'status'             => 'scalar',
-	];
-
-	/**
-	 * The metadata blocks a `@self` filter may read inside, as NestedPathFilter reads a property.
-	 *
-	 * Only the archival blocks: `retention` and `tmlo` hold plain values (dates,
-	 * nominations, categories) a list asks about. A path into the access columns
-	 * (authorization, groups) would be an oracle on who may read what, so those
-	 * stay addressable as a whole only.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
-	 */
-	private const METADATA_PATH_ROOTS = [
-		'retention' => ['type' => 'object'],
-		'tmlo'      => ['type' => 'object'],
-	];
 
 	/**
 	 * The working set: archived rows are left out. The default.
@@ -308,52 +179,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @var string
 	 */
 	public const DELETED_ONLY = DeletedLens::ONLY;
-
-	/**
-	 * Metadata columns every magic table carries.
-	 *
-	 * Mirrors MagicMapper::getMetadataColumns(); kept as a literal here so a
-	 * `@self` filter can be rejected by name before it ever reaches SQL, rather
-	 * than being interpolated into a query that fails as an opaque HTTP 500.
-	 *
-	 * @var string[]
-	 */
-	private const METADATA_COLUMNS = [
-		'_id',
-		'_uuid',
-		'_slug',
-		'_uri',
-		'_version',
-		'_register',
-		'_schema',
-		'_schema_version',
-		'_owner',
-		'_organisation',
-		'_application',
-		'_name',
-		'_description',
-		'_summary',
-		'_image',
-		'_folder',
-		'_size',
-		'_created',
-		'_updated',
-		'_last_user_activity',
-		'_expires',
-		'_deleted',
-		'_archived',
-		'_frozen',
-		'_status',
-		'_locked',
-		'_files',
-		'_relations',
-		'_geo',
-		'_groups',
-		'_retention',
-		'_tmlo',
-		'_validation',
-		'_authorization',
-	];
 
 	/**
 	 * Tracks filter properties that don't exist in the schema during search.
@@ -650,15 +475,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Reset ignored filters tracking for this search.
 		$this->ignoredFilters = [];
 
-		// Extract options from query (prefixed with _).
-		// `_limit` is normalised to a positive row count or null (= unlimited).
-		// Doctrine reads null on setMaxResults() as "retrieve all results", so
-		// this is the one place that decides whether the SQL carries a LIMIT.
-		// Before normalisation `_limit=0` reached setMaxResults(0) and produced
-		// `LIMIT 0` — an empty page, HTTP 200, no explanation.
-		$limit = QueryLimit::normalise($query['_limit'] ?? null);
-		$offset = $this->pageOffset(query: $query, limit: $limit);
-
 		// Build filtered query (applies all WHERE conditions).
 		$queryBuilder = $this->buildFilteredQuery(query: $query, table: self::readTableOf(search: $tableSearch));
 
@@ -671,19 +487,54 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Relevance column and sorting, BEFORE pagination so the query optimizer
 		// can use indexes for ORDER BY … LIMIT instead of sorting the full result set.
 		$this->selectAndOrderPage(qb: $queryBuilder, read: $read);
-
-		$queryBuilder->setMaxResults($limit)
-			->setFirstResult($offset);
+		$this->limitToPage(qb: $queryBuilder, query: $query);
 
 		$objects = $this->executeSearchQuery(qb: $queryBuilder, search: $tableSearch);
-		// `@self.viewedAt` on a `_recent` page (read-history-on-audit-trail).
-		$this->applyViewedAt(objects: $objects, recentViews: ($query['_recentViews'] ?? null));
-		// `@self.childCount` on a `_childCount=true` page of a hierarchy (records-tree-view).
-		$this->applyChildCounts(objects: $objects, query: $query, tableSearch: $tableSearch);
+		$this->annotatePage(objects: $objects, read: $read);
 		$this->markHiddenParents(objects: $objects, hiddenParents: $hiddenParents, tableSearch: $tableSearch);
 
 		return $objects;
 	}//end searchTable()
+
+	/**
+	 * Limit the query to the requested page (`_limit` with `_offset` or `_page`).
+	 *
+	 * `_limit` is normalised to a positive row count or null (= unlimited).
+	 * Doctrine reads null on setMaxResults() as "retrieve all results", so
+	 * this is the one place that decides whether the SQL carries a LIMIT.
+	 * Before normalisation `_limit=0` reached setMaxResults(0) and produced
+	 * `LIMIT 0` — an empty page, HTTP 200, no explanation.
+	 *
+	 * @param IQueryBuilder $qb    The filtered, ordered query.
+	 * @param array         $query The search parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function limitToPage(IQueryBuilder $qb, array $query): void {
+		$limit = QueryLimit::normalise($query['_limit'] ?? null);
+		$qb->setMaxResults($limit)
+			->setFirstResult($this->pageOffset(query: $query, limit: $limit));
+	}//end limitToPage()
+
+	/**
+	 * Add the page-level annotations a search asked for to its objects.
+	 *
+	 * `@self.viewedAt` on a `_recent` page (read-history-on-audit-trail), and
+	 * `@self.childCount` on a `_childCount=true` page of a hierarchy (records-tree-view).
+	 *
+	 * @param ObjectEntity[] $objects The page's objects.
+	 * @param TableQuery     $read    The search query and the table searched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function annotatePage(array $objects, TableQuery $read): void {
+		$this->applyViewedAt(objects: $objects, recentViews: ($read->query['_recentViews'] ?? null));
+		$this->applyChildCounts(objects: $objects, query: $read->query, tableSearch: $read->tableSearch);
+	}//end annotatePage()
 
 	/**
 	 * Select the page's columns, with a relevance score when fuzzy search asks for one, and apply its order.
@@ -3950,52 +3801,43 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$values = self::filterValues(value: $value);
-
-		// Single value (or empty): the JSON array contains this value.
-		if (count($values) <= 1) {
-			$json = self::quotedJsonArray(column: $column, value: ($values[0] ?? ''));
-			return $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
+		// One containment check per value; several values match ANY of them (OR logic).
+		$orParts = [];
+		foreach ($this->arrayFilterValues(value: $value) as $v) {
+			$jsonValue = $column->connection->quote(json_encode([$v]));
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
 		}
 
-		// Multiple values: the JSON array contains ANY of them (OR logic).
-		$orParts = [];
-		foreach ($values as $one) {
-			$json      = self::quotedJsonArray(column: $column, value: $one);
-			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
+		if (count($orParts) === 1) {
+			return $orParts[0];
 		}
 
 		return '(' . implode(' OR ', $orParts) . ')';
 	}//end buildArrayPropertyConditionSql()
 
 	/**
-	 * A filter value as a list of values: an array as it is, anything else as its only value.
+	 * The values an array-property filter checks for, one containment check each.
 	 *
-	 * @param mixed $value The filter value.
+	 * A single value, or a list of at most one, is one check; a missing or null
+	 * value then checks for the empty string. A longer list is checked as given.
 	 *
-	 * @return array The values.
-	 */
-	private static function filterValues(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [$value];
-	}//end filterValues()
-
-	/**
-	 * One value as a quoted JSON array, the operand of a containment check.
+	 * @param mixed $value The filter value (single value or array of values).
 	 *
-	 * @param QuotedSqlColumn $column The JSON column and the connection that quotes values.
-	 * @param mixed           $value  The value the array must contain.
-	 *
-	 * @return string The quoted JSON literal.
+	 * @return array The values to check for.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private static function quotedJsonArray(QuotedSqlColumn $column, mixed $value): string {
-		return $column->connection->quote(json_encode([$value]));
-	}//end quotedJsonArray()
+	private function arrayFilterValues(mixed $value): array {
+		if (is_array($value) === false) {
+			return [$value ?? ''];
+		}
+
+		if (count($value) <= 1) {
+			return [$value[0] ?? ''];
+		}
+
+		return $value;
+	}//end arrayFilterValues()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path
@@ -4024,7 +3866,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return [];
 		}
 
-		[$metadataFilters, $paths] = $this->nestedPaths->split(filters: $metadataFilters, properties: self::METADATA_PATH_ROOTS);
+		[$metadataFilters, $paths] = $this->nestedPaths->split(filters: $metadataFilters, properties: MagicSearchTables::get(name: 'metadataPathRoots'));
 
 		return array_merge(
 			$this->metadataPathsConditionsSql(run: $run, paths: $paths),
@@ -4332,7 +4174,9 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function getReservedParams(): array {
 		return [
-			...self::RESERVED_PARAMS,
+			...MagicSearchTables::get(name: 'reservedParams'),
+			DraftListLens::PARAMETER,
+			PreservedListLens::PARAMETER,
 			// The non-underscore tail lives in FilterParams, because the
 			// filter-spelling normalisation has to exclude exactly the same
 			// names (openregister#3611). Two hand-kept copies of this list
@@ -4763,7 +4607,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
 	private function applyMetadataFilters(IQueryBuilder $qb, array $filters): void {
-		[$filters, $paths] = $this->nestedPaths->split(filters: $filters, properties: self::METADATA_PATH_ROOTS);
+		[$filters, $paths] = $this->nestedPaths->split(filters: $filters, properties: MagicSearchTables::get(name: 'metadataPathRoots'));
 		$bind = static fn (string $text): string => (string)$qb->createNamedParameter($text);
 		// The platform is read only when a path filter needs it: a plain `@self` filter never asks.
 		$isPostgres = $paths !== [] && $this->isPostgresPlatform();
@@ -5068,10 +4912,10 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function resolveMetadataColumn(string $field): string {
 		$columnName = '_' . $this->sanitizeColumnName(name: $field);
 
-		if (in_array($columnName, self::METADATA_COLUMNS, true) === false) {
+		if (in_array($columnName, MagicSearchTables::get(name: 'metadataColumns'), true) === false) {
 			throw new UnknownMetadataFieldException(
 				field: $field,
-				known: self::METADATA_COLUMNS
+				known: MagicSearchTables::get(name: 'metadataColumns')
 			);
 		}
 
@@ -7041,7 +6885,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return '_' . $this->sanitizeColumnName(name: str_replace('@self.', '', $field));
 		}
 
-		if (in_array($field, self::SORTABLE_METADATA_COLUMNS, true) === true) {
+		if (in_array($field, MagicSearchTables::get(name: 'sortableMetadataColumns'), true) === true) {
 			return $field;
 		}
 
@@ -7995,7 +7839,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end dateRowValue()
 
 	/**
-	 * Set every metadata column the row holds a value for, in the order of {@see self::ROW_METADATA_KINDS}.
+	 * Set every metadata column the row holds a value for, in the order of `rowMetadataKinds` of {@see MagicSearchTables}.
 	 *
 	 * @param ObjectEntity         $entity   The entity being hydrated
 	 * @param array<string, mixed> $metadata The row's metadata columns, keyed without their prefix
@@ -8003,7 +7847,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 */
 	private function applyRowMetadata(ObjectEntity $entity, array $metadata): void {
-		foreach (self::ROW_METADATA_KINDS as $field => $kind) {
+		foreach (MagicSearchTables::get(name: 'rowMetadataKinds') as $field => $kind) {
 			if (($metadata[$field] ?? null) === null) {
 				continue;
 			}
@@ -8020,7 +7864,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * A JSON column sets its fallback first, then the decoded array when it is one.
 	 *
-	 * @param string $kind  The field's kind in {@see self::ROW_METADATA_KINDS}
+	 * @param string $kind  The field's kind in `rowMetadataKinds` of {@see MagicSearchTables}
 	 * @param mixed  $value The column value, not null
 	 *
 	 * @return list<mixed>

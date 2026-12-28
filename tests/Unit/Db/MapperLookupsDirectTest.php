@@ -119,16 +119,12 @@ class MapperLookupsDirectTest extends TestCase {
 	 */
 	private function shareMapper(): FederatedShareMapper {
 		$db = $this->database();
-		return new FederatedShareMapper(
-			$db,
-			new MapperTenancy(
+		return new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
 				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$this->createMock(IAppConfig::class)
-		);
+			)), $this->createMock(IAppConfig::class));
 	}//end shareMapper()
 
 	/**

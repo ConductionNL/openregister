@@ -37,7 +37,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IL10N;
 use RuntimeException;
 use UnexpectedValueException;
@@ -52,9 +52,9 @@ class UserTaskPerformers {
 	/**
 	 * Resolves a reference to who it currently means.
 	 *
-	 * @var PrincipalResolverRegistry|null
+	 * @var PrincipalResolverRegistryInterface|null
 	 */
-	private readonly ?PrincipalResolverRegistry $principals;
+	private readonly ?PrincipalResolverRegistryInterface $principals;
 
 	/**
 	 * Asks an agent performer for its turn.

@@ -6468,7 +6468,7 @@ class ObjectsController extends Controller implements
 		$objectService->setSchema(schema: $schema);
 
 		try {
-			$result = $objectService->getObjectUses(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
+			$result = $objectService->getObjectUses(objectId: $id, query: $this->relationQuery());
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}
@@ -6520,7 +6520,7 @@ class ObjectsController extends Controller implements
 		$objectService->setSchema(schema: $schema);
 
 		try {
-			$result = $objectService->getObjectUsedBy(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
+			$result = $objectService->getObjectUsedBy(objectId: $id, query: $this->relationQuery());
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}

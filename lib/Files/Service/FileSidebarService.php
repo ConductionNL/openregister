@@ -55,44 +55,13 @@ use Psr\Log\LoggerInterface;
 class FileSidebarService {
 
 	/**
-	 * The extraction status of a file that has no chunks, after its fileId.
+	 * The tables, read once from file-sidebar-tables.json: `notExtracted`, the extraction
+	 * status of a file that has no chunks (after its fileId), and `systemColumns`, the
+	 * columns that are not searched for file references.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<string, array<array-key, mixed>>|null
 	 */
-	private const NOT_EXTRACTED = [
-		'extractionStatus' => 'none',
-		'chunkCount' => 0,
-		'entityCount' => 0,
-		'riskLevel' => 'none',
-		'extractedAt' => null,
-		'entities' => [],
-		'anonymized' => false,
-		'anonymizedAt' => null,
-		'anonymizedFileId' => null,
-		'textSearched' => false,
-	];
-
-	/**
-	 * System columns that should not be searched for file references.
-	 *
-	 * @var list<string>
-	 */
-	private const SYSTEM_COLUMNS = [
-		'id',
-		'uuid',
-		'register',
-		'schema',
-		'object',
-		'created',
-		'updated',
-		'owner',
-		'organisation',
-		'authorization',
-		'version',
-		'status',
-		'folder',
-		'textContent',
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * Register mapper for RBAC-aware register lookups.
@@ -440,7 +409,7 @@ class FileSidebarService {
 
 		$searchColumns = [];
 		foreach (array_keys($row) as $colName) {
-			if (in_array((string) $colName, self::SYSTEM_COLUMNS, true) === false) {
+			if (in_array((string) $colName, self::table(name: 'systemColumns'), true) === false) {
 				$searchColumns[] = (string) $colName;
 			}
 		}
@@ -572,7 +541,7 @@ class FileSidebarService {
 
 		// If no chunks exist, this file has not been extracted.
 		if ($chunkCount === 0) {
-			return ['fileId' => $fileId] + self::NOT_EXTRACTED;
+			return ['fileId' => $fileId] + self::table(name: 'notExtracted');
 		}
 
 		$status = $this->completedStatus(fileId: $fileId, chunkCount: $chunkCount);
@@ -758,4 +727,22 @@ class FileSidebarService {
 
 		return false;
 	}//end anyAnonymized()
+
+	/**
+	 * One of the tables read from file-sidebar-tables.json.
+	 *
+	 * @param string $name The table: notExtracted or systemColumns.
+	 *
+	 * @return array<array-key, mixed> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function table(string $name): array {
+		if (self::$tables === null) {
+			$json = (string) file_get_contents(__DIR__.'/file-sidebar-tables.json');
+			self::$tables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables[$name];
+	}//end table()
 }//end class

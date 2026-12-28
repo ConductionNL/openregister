@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -55,87 +54,10 @@ class Version1Date20251102160000 extends SimpleMigrationStep {
 	];
 
 	/**
-	 * The columns of openregister_agents: name => [type, options].
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 * The JSON file beside this migration that holds openregister_agents: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]).
 	 */
-	private const AGENT_COLUMNS = [
-		'id'                  => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
-		'uuid'                => [Types::STRING, ['notnull' => true, 'length' => 255, 'comment' => 'Unique identifier for the agent']],
-		'name'                => [Types::STRING, ['notnull' => true, 'length' => 255, 'comment' => 'Agent name']],
-		'description'         => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'Agent description']],
-		'type' => [
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 50,
-				'default' => 'chat',
-				'comment' => 'Agent type: chat, automation, analysis, assistant',
-			],
-		],
-		'provider' => [
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 50,
-				'default' => null,
-				'comment' => 'LLM provider: openai, ollama, fireworks, azure',
-			],
-		],
-		'model' => [
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-				'comment' => 'Model identifier (e.g., gpt-4o-mini, llama3)',
-			],
-		],
-		'prompt'              => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'System prompt for the agent']],
-		'temperature'         => [Types::FLOAT, ['notnull' => false, 'default' => 0.7, 'comment' => 'Temperature setting (0.0-2.0)']],
-		'max_tokens'          => [Types::INTEGER, ['notnull' => false, 'default' => null, 'comment' => 'Maximum tokens to generate']],
-		'configuration'       => [Types::JSON, ['notnull' => false, 'default' => null, 'comment' => 'Additional configuration settings']],
-		'organisation' => [
-			Types::BIGINT,
-			[
-				'notnull' => false,
-				'default' => null,
-				'unsigned' => true,
-				'comment' => 'Organisation ID that owns this agent',
-			],
-		],
-		'owner'               => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Owner user ID']],
-		'active'              => [Types::BOOLEAN, ['notnull' => true, 'default' => true, 'comment' => 'Whether the agent is active']],
-		'enable_rag'          => [Types::BOOLEAN, ['notnull' => true, 'default' => false, 'comment' => 'Enable Retrieval-Augmented Generation']],
-		'rag_search_mode' => [
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 20,
-				'default' => 'hybrid',
-				'comment' => 'RAG search mode: hybrid, semantic, keyword',
-			],
-		],
-		'rag_num_sources'     => [Types::INTEGER, ['notnull' => false, 'default' => 5, 'comment' => 'Number of sources to retrieve for RAG']],
-		'rag_include_files'   => [Types::BOOLEAN, ['notnull' => true, 'default' => false, 'comment' => 'Include files in RAG search']],
-		'rag_include_objects' => [Types::BOOLEAN, ['notnull' => true, 'default' => false, 'comment' => 'Include objects in RAG search']],
-		'request_quota'       => [Types::INTEGER, ['notnull' => false, 'default' => null, 'comment' => 'API request quota per day (0 = unlimited)']],
-		'token_quota'         => [Types::INTEGER, ['notnull' => false, 'default' => null, 'comment' => 'Token quota per request (0 = unlimited)']],
-		'groups'              => [Types::JSON, ['notnull' => false, 'default' => null, 'comment' => 'Nextcloud group IDs with access to this agent']],
-		'created'             => [Types::DATETIME, ['notnull' => true, 'comment' => 'Creation timestamp']],
-		'updated'             => [Types::DATETIME, ['notnull' => true, 'comment' => 'Last update timestamp']],
-	];
-
-	/**
-	 * The indexes of openregister_agents: name => [columns, unique].
-	 *
-	 * @var array<string, array{0: list<string>, 1: bool}>
-	 */
-	private const AGENT_INDEXES = [
-		'agents_uuid_index'         => [['uuid'], true],
-		'agents_organisation_index' => [['organisation'], false],
-		'agents_owner_index'        => [['owner'], false],
-	];
+	private const TABLE_FILE = __DIR__ . '/agents-table.json';
 
 	/**
 	 * Create agents table for AI agent configurations.
@@ -157,7 +79,8 @@ class Version1Date20251102160000 extends SimpleMigrationStep {
 		$output->info(message: '🤖 Creating agents table...');
 
 		if ($schema->hasTable('openregister_agents') === false) {
-			(new TableBlueprint(columns: self::AGENT_COLUMNS, indexes: self::AGENT_INDEXES))
+			$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+			(new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']))
 				->createIn(schema: $schema, tableName: 'openregister_agents');
 
 			$this->reportCreated(output: $output);

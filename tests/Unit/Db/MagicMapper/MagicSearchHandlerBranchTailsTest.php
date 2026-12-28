@@ -192,6 +192,30 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->assertNull($this->call('registerIdFromQuery', ['register' => 'eight']));
 	}//end testTheRegisterIdIsReadFromAnIntOrADigitString()
 
+	public function testOneArrayFilterValueIsOneContainmentCheck(): void {
+		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
+
+		$this->assertSame("COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb", $this->call('buildArrayPropertyConditionSql', $column, 'red', true));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"red\"]')", $this->call('buildArrayPropertyConditionSql', $column, ['red'], false));
+	}//end testOneArrayFilterValueIsOneContainmentCheck()
+
+	public function testAnEmptyOrNullArrayFilterChecksForAnEmptyString(): void {
+		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
+
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [], false));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, null, false));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [null], false));
+	}//end testAnEmptyOrNullArrayFilterChecksForAnEmptyString()
+
+	public function testSeveralArrayFilterValuesMatchAnyOfThem(): void {
+		$column = new QuotedSqlColumn(name: 't.tags', connection: $this->quotingConnection());
+
+		$this->assertSame(
+			"(COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb OR COALESCE(t.tags, '[]')::jsonb @> '[null]'::jsonb)",
+			$this->call('buildArrayPropertyConditionSql', $column, ['red', null], true)
+		);
+	}//end testSeveralArrayFilterValuesMatchAnyOfThem()
+
 	public function testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns(): void {
 		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic', dateTimeColumns: ['created']);
 		$views  = ['u-1' => '2026-12-01 10:00:00'];

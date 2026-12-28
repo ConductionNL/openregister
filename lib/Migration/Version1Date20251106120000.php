@@ -51,31 +51,14 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20251106120000 extends SimpleMigrationStep {
 	/**
-	 * Tables whose integer organisation column becomes a string UUID, with the new length.
+	 * The JSON file beside this migration that holds the tables whose organisation column it widens (table => length) and the summary lines it prints.
 	 */
-	private const INTEGER_TABLES = [
-		'configurations' => 36,
-		'agents'         => 255,
-		'applications'   => 255,
-	];
+	private const DATA_FILE = __DIR__ . '/organisation-uuid-columns.json';
 
 	/**
 	 * Tables that get an organisation column when they have none.
 	 */
 	private const ADDED_TABLES = ['view', 'sources', 'registers'];
-
-	/**
-	 * The summary printed when at least one column changed.
-	 */
-	private const SUMMARY = [
-		'   • Configurations: organisation updated to string UUID',
-		'   • Agents: organisation updated to string UUID',
-		'   • Applications: organisation updated to string UUID',
-		'   • View: organisation column added (string UUID)',
-		'   • Sources: organisation column added (string UUID)',
-		'   • Registers: organisation column added (string UUID)',
-		'   • Schemas: organisation verified as string UUID',
-	];
 
 	/**
 	 * Update organisation columns for multi-tenancy
@@ -96,7 +79,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 		$output->info(message: '🏢 Updating organisation columns for multi-tenancy support...');
 
 		$changes = [];
-		foreach (self::INTEGER_TABLES as $name => $length) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['integer_tables'] as $name => $length) {
 			$changes[] = $this->integerToUuid(schema: $schema, output: $output, name: $name, length: $length);
 		}
 
@@ -246,7 +229,7 @@ class Version1Date20251106120000 extends SimpleMigrationStep {
 
 		$output->info(message: '🎉 Multi-tenancy organisation columns updated successfully!');
 		$output->info('📊 Summary:');
-		foreach (self::SUMMARY as $line) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
 			$output->info($line);
 		}
 

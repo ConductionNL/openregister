@@ -54,30 +54,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20251111000000 extends SimpleMigrationStep {
 
 	/**
-	 * The lines written after a change, in order.
-	 *
-	 * @var list<string>
+	 * The JSON file beside this migration that holds the summary lines printed once the column is in place.
 	 */
-	private const SUMMARY = [
-		'',
-		'🎉 Embedding model tracking added successfully!',
-		'',
-		'📊 Summary:',
-		'   • embedding_model column added to vectors table',
-		'   • Index created for efficient model filtering',
-		'',
-		'✨ Features enabled:',
-		'   • Track which model generated each vector',
-		'   • Detect when embedding model changes',
-		'   • Warn users to regenerate vectors after model change',
-		'   • Selectively delete vectors by model',
-		'',
-		'⚠️  IMPORTANT:',
-		'   • Existing vectors have NULL embedding_model',
-		'   • New vectors will track their model automatically',
-		'   • If you change embedding models, DELETE ALL VECTORS and re-vectorize',
-		'',
-	];
+	private const DATA_FILE = __DIR__ . '/embedding-model-summary.json';
 
 	/**
 	 * Add embedding_model column to vectors table
@@ -109,7 +88,7 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		foreach (self::SUMMARY as $line) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
 			$output->info(message: $line);
 		}
 

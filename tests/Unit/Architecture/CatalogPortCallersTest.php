@@ -95,8 +95,8 @@ final class CatalogPortCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortAndCoresInterfaceShareOneImplementation(): void {
-		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::BINDINGS[RegisterSchemaCatalogInterface::class] ?? null);
-		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::BINDINGS[SchemaCatalogInterface::class] ?? null);
+		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class] ?? null);
+		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::bindings()[SchemaCatalogInterface::class] ?? null);
 		$this->assertTrue(condition: is_subclass_of(object_or_class: LazySchemaCatalog::class, class: RegisterSchemaCatalogInterface::class));
 	}//end testThePortAndCoresInterfaceShareOneImplementation()
 }//end class
