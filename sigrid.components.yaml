@@ -1692,6 +1692,7 @@ components:
       - ".*/lib/Service/Operations/ReindexProgress[.]php"
       - ".*/lib/Service/Operations/ReindexRefusedException[.]php"
       - ".*/lib/Service/Operations/ReindexRunStore[.]php"
+      - ".*/lib/Service/Operations/ReindexScope[.]php"
       - ".*/lib/Service/Operations/ReindexSelection[.]php"
       - ".*/lib/Service/Operations/ReindexSelectionService[.]php"
       - ".*/lib/Service/Operations/ReindexSelectionServiceInterface[.]php"

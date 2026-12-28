@@ -3368,6 +3368,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/ReindexRunStore[.]php$'
         - type: directory
+          value: 'lib/Service/Operations/ReindexScope[.]php$'
+        - type: directory
           value: 'lib/Service/Operations/ReindexSelection[.]php$'
         - type: directory
           value: 'lib/Service/Operations/ReindexSelectionService[.]php$'
