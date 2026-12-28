@@ -3262,6 +3262,7 @@ components:
       - ".*/lib/Controller/Support/DsarCaseControllerServices[.]php"
       - ".*/lib/Controller/Support/DsarCaseDisclosure[.]php"
       - ".*/lib/Controller/Support/DsarCaseRegistries[.]php"
+      - ".*/lib/Controller/Support/DsarCaseOutcomeRecorder[.]php"
       - ".*/lib/Controller/Support/DsarCaseResponses[.]php"
       - ".*/lib/Controller/Support/DsarCaseSeams[.]php"
       - ".*/lib/Controller/Support/DsarControllerServices[.]php"

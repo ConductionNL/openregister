@@ -6903,6 +6903,7 @@ Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicFacetQueryInterface.php,,Db,,,,,Core
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
+Controller/Support/DsarCaseOutcomeRecorder.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
