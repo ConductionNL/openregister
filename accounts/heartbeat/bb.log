@@ -1387,7 +1387,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:10:04Z bb-7 end ConductionNL/openregister#19247 merged main in, conflicts resolved; reviews: launchpad#5066 learniq#3975 thematiq#4028 approved, pipelinq#5982 fixed; slices pipelinq#6399 #6400
 - 2026-12-28T16:10:04Z bb-7 run-end 42m reason:other: 45-minute budget nearly used stories:ConductionNL/pipelinq#5957,ConductionNL/openregister#19247
+2026-12-28T16:12:06Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:17:16Z bb-1 end ConductionNL/pipelinq#5985 approved (test-only slice)
 - 2026-12-28T16:17:16Z bb-1 run-end 33m reason:other: review queue claims all held by sibling workers; one review posted stories:ConductionNL/pipelinq#5985
 2026-12-28T16:19:38Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:27:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:33:27Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
