@@ -1244,7 +1244,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Mirror the list path: public schemas bypass multitenancy by default.
 		// No explicit multitenancy request exists on the single-object read path,
 		// so multitenancyExplicit is always false here.
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $posture->multitenancy,
 			multitenancyExplicit: false,
 			schema: $run->table->schema
@@ -1360,7 +1360,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
 		return new ReadPosture(
 			rbac: ($query['_rbac'] ?? true),
-			multitenancy: $this->resolveMultitenancyFlag(
+			multitenancy: $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 				_multitenancy: ($query['_multitenancy'] ?? true),
 				multitenancyExplicit: $multitenancyExplicit,
 				schema: $schema
@@ -1755,7 +1755,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function relatedReadPosture(array $query, Schema $schema): ReadPosture {
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: ($query['_multitenancy_explicit'] ?? false));
-		$resolved             = $this->resolveMultitenancyFlag(
+		$resolved             = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $schema
@@ -2370,7 +2370,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function boundaryPosture(ConditionSqlRun $run): ReadPosture {
 		$query                = $run->query;
 		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
-		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
+		$resolvedMultitenancy = $this->getOrganisationBoundary()->resolveMultitenancyFlag(
 			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
 			multitenancyExplicit: $multitenancyExplicit,
 			schema: $run->schema()
@@ -4353,23 +4353,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end isExplicitlyTrue()
 
 	/**
-	 * Resolve the multitenancy flag for a schema; OrganisationBoundaryRules decides.
-	 *
-	 * @param bool   $_multitenancy        Current multitenancy flag
-	 * @param bool   $multitenancyExplicit Whether multitenancy was explicitly requested
-	 * @param Schema $schema               Schema to check for public access
-	 *
-	 * @return bool Resolved multitenancy flag
-	 */
-	private function resolveMultitenancyFlag(bool $_multitenancy, bool $multitenancyExplicit, Schema $schema): bool {
-		return $this->getOrganisationBoundary()->resolveMultitenancyFlag(
-			_multitenancy: $_multitenancy,
-			multitenancyExplicit: $multitenancyExplicit,
-			schema: $schema
-		);
-	}//end resolveMultitenancyFlag()
-
-	/**
 	 * Read the register id out of a search query's reserved `register` key.
 	 *
 	 * The facet paths build their query from a base query rather than from a
@@ -6293,7 +6276,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function propertySearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
 		$run    = $search->run;
 		$field  = $property->field;
-		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
+		$config = self::withPartyAddressMatch(schema: $run->scope->schema, property: $property);
 		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
 			return $run->qb()->createFunction($this->listSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config)));
 		}
@@ -6351,24 +6334,24 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * match type itself: inbound mail resolves a party by searching its addresses, so the
 	 * party declaration already says that list is searched. Every other property as given.
 	 *
-	 * @param Schema $schema   The schema searched.
-	 * @param string $field    The property name.
-	 * @param mixed  $property The property definition.
+	 * @param Schema           $schema   The schema searched.
+	 * @param SearchedProperty $property The property name and its definition.
 	 *
 	 * @return mixed The definition the free-text scan reads.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
-	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
-		if (is_array($property) === false
-			|| self::isListProperty(property: $property) === false
-			|| array_key_exists('matchType', $property) === true
+	private static function withPartyAddressMatch(Schema $schema, SearchedProperty $property): mixed {
+		[$field, $config] = [$property->field, $property->config];
+		if (is_array($config) === false
+			|| self::isListProperty(property: $config) === false
+			|| array_key_exists('matchType', $config) === true
 			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
 		) {
-			return $property;
+			return $config;
 		}
 
-		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+		return $config + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
 	}//end withPartyAddressMatch()
 
 	/**
