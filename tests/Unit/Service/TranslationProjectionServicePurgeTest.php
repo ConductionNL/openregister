@@ -33,6 +33,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
+ * @covers \OCA\OpenRegister\Service\TranslationRowWriter
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class TranslationProjectionServicePurgeTest extends TestCase {
