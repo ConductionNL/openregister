@@ -2057,3 +2057,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T12:35:44Z dd-7 run-end 41m reason:other: 45-minute budget nearly used, ended after the ninth review stories:ConductionNL/openregister#16961,ConductionNL/openregister#16983
 2026-12-28T12:41:47Z dd-8 end ConductionNL/openregister#16983 slice ObjectTransferController in PR #20508; reviewed and approved #20470 #20475 #20477 #20478 #20479 #20480 #20483 #20507 #20499 #20501 #20504
 - 2026-12-28T12:41:47Z dd-8 run-end 40m reason:other: review queue held by siblings, time used stories:ConductionNL/openregister#16983
+- 2026-12-28T12:42:06Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
