@@ -78,6 +78,33 @@ use Psr\Container\ContainerInterface;
 class Version1Date20260706100000 extends SimpleMigrationStep {
 
 	/**
+	 * The most common non-null dimension among existing vector rows.
+	 */
+	private const MODAL_DIMENSION_SQL = 'SELECT embedding_dimensions FROM *PREFIX*openregister_vectors '
+		. 'WHERE embedding_dimensions IS NOT NULL '
+		. 'GROUP BY embedding_dimensions ORDER BY COUNT(*) DESC LIMIT 1';
+
+	/**
+	 * The sidecar table; %1$s is the sidecar, %2$s the main vectors table and %3$d the dimension.
+	 */
+	private const SIDECAR_DDL = 'CREATE TABLE IF NOT EXISTS %1$s ('
+		. 'vector_id BIGINT PRIMARY KEY REFERENCES %2$s (id) ON DELETE CASCADE, '
+		. 'embedding vector(%3$d) NOT NULL'
+		. ')';
+
+	/**
+	 * The warning when the sidecar table cannot be created; %1$s is the sidecar and %2$s the database's error.
+	 */
+	private const SIDECAR_FAILED_WARNING = 'Failed to create pgvector ANN sidecar table %1$s: %2$s. Vector search stays on the PHP fallback.';
+
+	/**
+	 * The warning when the HNSW index cannot be created; %1$s is the sidecar and %2$s the database's error.
+	 */
+	private const HNSW_FAILED_WARNING = 'Failed to create HNSW index on %1$s.embedding: %2$s'
+		. '. KNN queries fall back to a sequential scan on the sidecar '
+		. '(pgvector >= 0.5.0 is required for HNSW).';
+
+	/**
 	 * The warning when an empty dbtableprefix keeps the sidecar from being created.
 	 */
 	private const EMPTY_PREFIX_WARNING = 'Skipping pgvector ANN sidecar table: empty dbtableprefix would expose the '
@@ -286,12 +313,7 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 */
 	private function modalRowDimension(): ?int {
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT embedding_dimensions FROM *PREFIX*openregister_vectors '
-				. 'WHERE embedding_dimensions IS NOT NULL '
-				. 'GROUP BY embedding_dimensions ORDER BY COUNT(*) DESC LIMIT 1'
-			);
-			$modal = $result->fetchOne();
+			$modal = $this->connection->executeQuery(self::MODAL_DIMENSION_SQL)->fetchOne();
 		} catch (Exception $e) {
 			return null;
 		}
@@ -316,33 +338,18 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 */
 	private function createSidecarTable(IOutput $output, array $table): void {
 		$sidecar = PgVectorPlatform::SIDECAR_TABLE;
-		$mainTable = $table['prefix'] . 'openregister_vectors';
-
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM information_schema.tables WHERE table_name = :tbl',
-				['tbl' => $sidecar]
-			);
-
-			if ($result->fetchOne() !== false) {
+			if ($this->exists(sql: 'SELECT 1 FROM information_schema.tables WHERE table_name = :tbl', params: ['tbl' => $sidecar]) === true) {
 				$output->info("pgvector ANN sidecar table $sidecar already exists");
 				return;
 			}
 
-			$this->connection->executeStatement(
-				"CREATE TABLE IF NOT EXISTS $sidecar ("
-				. "vector_id BIGINT PRIMARY KEY REFERENCES $mainTable (id) ON DELETE CASCADE, "
-				. "embedding vector({$table['dimension']}) NOT NULL"
-				. ')'
-			);
-
+			$mainTable = $table['prefix'] . 'openregister_vectors';
+			$this->connection->executeStatement(sprintf(self::SIDECAR_DDL, $sidecar, $mainTable, $table['dimension']));
 			$output->info("Created pgvector ANN sidecar table $sidecar (vector({$table['dimension']}), cascade to $mainTable)");
 		} catch (Exception $e) {
-			$output->warning(
-				'Failed to create pgvector ANN sidecar table ' . $sidecar . ': ' . $e->getMessage()
-				. '. Vector search stays on the PHP fallback.'
-			);
-		}//end try
+			$output->warning(sprintf(self::SIDECAR_FAILED_WARNING, $sidecar, $e->getMessage()));
+		}
 	}//end createSidecarTable()
 
 	/**
@@ -357,31 +364,30 @@ class Version1Date20260706100000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function createHnswIndex(IOutput $output): void {
-		$sidecar = PgVectorPlatform::SIDECAR_TABLE;
+		$sidecar   = PgVectorPlatform::SIDECAR_TABLE;
 		$indexName = 'idx_or_vec_ann_hnsw';
-
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM pg_indexes WHERE indexname = :idx',
-				['idx' => $indexName]
-			);
-
-			if ($result->fetchOne() !== false) {
+			if ($this->exists(sql: 'SELECT 1 FROM pg_indexes WHERE indexname = :idx', params: ['idx' => $indexName]) === true) {
 				$output->info("HNSW index $indexName already exists");
 				return;
 			}
 
-			$this->connection->executeStatement(
-				"CREATE INDEX $indexName ON $sidecar USING hnsw (embedding vector_cosine_ops)"
-			);
-
+			$this->connection->executeStatement("CREATE INDEX $indexName ON $sidecar USING hnsw (embedding vector_cosine_ops)");
 			$output->info("Created HNSW index $indexName on $sidecar.embedding");
 		} catch (Exception $e) {
-			$output->warning(
-				'Failed to create HNSW index on ' . $sidecar . '.embedding: ' . $e->getMessage()
-				. '. KNN queries fall back to a sequential scan on the sidecar '
-				. '(pgvector >= 0.5.0 is required for HNSW).'
-			);
-		}//end try
+			$output->warning(sprintf(self::HNSW_FAILED_WARNING, $sidecar, $e->getMessage()));
+		}
 	}//end createHnswIndex()
+
+	/**
+	 * Whether a lookup query answers a row.
+	 *
+	 * @param string               $sql    The query, selecting 1 when the thing exists.
+	 * @param array<string, mixed> $params Its named parameters.
+	 *
+	 * @return bool True when the query answered a row.
+	 */
+	private function exists(string $sql, array $params): bool {
+		return $this->connection->executeQuery($sql, $params)->fetchOne() !== false;
+	}//end exists()
 }//end class
