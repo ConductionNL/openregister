@@ -104,7 +104,7 @@ class ConnectionHealthPortsTest extends TestCase {
 	public function testIntegrationsBindsTheRunPort(): void {
 		$kind = new ReflectionClass(objectOrClass: ConnectionReportKind::class);
 		$this->assertTrue(condition: $kind->implementsInterface(interface: ConnectionHealthReportInterface::class));
-		$this->assertSame(expected: ConnectionReportKind::class, actual: IntegrationWiring::BINDINGS[ConnectionHealthReportInterface::class]);
+		$this->assertSame(expected: ConnectionReportKind::class, actual: IntegrationWiring::bindings()[ConnectionHealthReportInterface::class]);
 	}//end testIntegrationsBindsTheRunPort()
 
 	/**

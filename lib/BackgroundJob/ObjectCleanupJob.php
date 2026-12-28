@@ -70,14 +70,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly ObjectRelationCleanupServiceInterface $cleanup,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time, actor: $actor);
 	}//end __construct()
 
 	/**

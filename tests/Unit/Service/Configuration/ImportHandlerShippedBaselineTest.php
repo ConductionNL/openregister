@@ -152,7 +152,6 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 		$guard = new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
 			trail: new ShippedAuditTrail(audit: $this->createMock(AuditTrailMapper::class), session: $session, logger: $this->createMock(LoggerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);

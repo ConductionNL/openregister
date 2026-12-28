@@ -81,7 +81,6 @@ class BagExtractSource {
 	 * @throws InvalidArgumentException When there is no source, the file is missing or the download fails.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function localPath(string $source): string {
 		$source = trim($source);
@@ -90,13 +89,44 @@ class BagExtractSource {
 		}
 
 		if (self::isUrl(source: $source) === false) {
-			if (is_file($source) === false || is_readable($source) === false) {
-				throw new InvalidArgumentException('The BAG extract file does not exist or cannot be read: ' . basename($source));
-			}
-
-			return $source;
+			return self::readableFile(source: $source);
 		}
 
+		return $this->download(source: $source);
+	}//end localPath()
+
+	/**
+	 * A local extract file, checked to exist and be readable.
+	 *
+	 * @param string $source The file path.
+	 *
+	 * @return string The same path.
+	 *
+	 * @throws InvalidArgumentException When the file is missing or cannot be read.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	private static function readableFile(string $source): string {
+		if (is_file($source) === false || is_readable($source) === false) {
+			throw new InvalidArgumentException('The BAG extract file does not exist or cannot be read: ' . basename($source));
+		}
+
+		return $source;
+	}//end readableFile()
+
+	/**
+	 * Download the extract into a temporary file.
+	 *
+	 * @param string $source The http(s) URL.
+	 *
+	 * @return string The path of the downloaded file.
+	 *
+	 * @throws InvalidArgumentException When no temporary file can be made or the download fails.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
+	 */
+	private function download(string $source): string {
 		$path = $this->temp->getTemporaryFile('.bag');
 		if ($path === false) {
 			throw new InvalidArgumentException('No temporary file could be made for the BAG extract download.');
@@ -110,7 +140,7 @@ class BagExtractSource {
 		}
 
 		return $path;
-	}//end localPath()
+	}//end download()
 
 	/**
 	 * Remove a downloaded file; a file path given as the source is left alone.
