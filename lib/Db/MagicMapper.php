@@ -10460,17 +10460,40 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function updateTakenIdentifier(ObjectEntity $entity, array $target): string {
 		$stored = $this->storedRowOf(entity: $entity, target: $target);
 
-		// A refused create may only update a row that is still live when it is written.
-		$refusal = ($target['refusal'] ?? null);
-		if ($refusal !== null && ($stored === null || empty($stored->getDeleted()) === false)) {
-			throw $refusal;
-		}
+		$this->refuseUnlessStoredRowIsLive(refusal: ($target['refusal'] ?? null), stored: $stored);
 
 		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: ($target + ['stored' => $stored]));
 
 		$this->writeState()->replacedByLastInsert = ($stored ?? clone $entity);
 		return (string)$updated->getUuid();
 	}//end updateTakenIdentifier()
+
+	/**
+	 * A refused create may only update a row that is still live when it is written; otherwise its refusal is thrown.
+	 *
+	 * @param \Throwable|null  $refusal The create's refusal, if it was refused.
+	 * @param ObjectEntity|null $stored  The stored row, if there is one.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable The refusal, when the stored row is missing or deleted.
+	 */
+	private function refuseUnlessStoredRowIsLive(?\Throwable $refusal, ?ObjectEntity $stored): void {
+		if ($refusal !== null && $this->isMissingOrDeleted(stored: $stored) === true) {
+			throw $refusal;
+		}
+	}//end refuseUnlessStoredRowIsLive()
+
+	/**
+	 * Whether a stored row is absent or carries a deletion marker.
+	 *
+	 * @param ObjectEntity|null $stored The stored row, if there is one.
+	 *
+	 * @return bool
+	 */
+	private function isMissingOrDeleted(?ObjectEntity $stored): bool {
+		return $stored === null || empty($stored->getDeleted()) === false;
+	}//end isMissingOrDeleted()
 
 	/**
 	 * Update the row that took the identifier, with the live-row-only guard around the write.
@@ -12860,14 +12883,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-many-magic-tables-reads-their-catalogue-in-one-query
 	 */
 	private function primeTableCatalogueForPairs(array $registerSchemaPairs): void {
-		$tableNames = [];
-		foreach ($registerSchemaPairs as $pair) {
-			$register = ($pair['register'] ?? null);
-			$schema   = ($pair['schema'] ?? null);
-			if ($register instanceof Register && $schema instanceof Schema) {
-				$tableNames[] = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-			}
-		}
+		$named      = array_map($this->tableNameOfPair(...), $registerSchemaPairs);
+		$tableNames = array_values(array_filter($named, static fn (?string $name): bool => $name !== null));
 
 		$this->primeTableCatalogue(tableNames: $tableNames);
 	}//end primeTableCatalogueForPairs()
@@ -12961,8 +12978,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return string|null The unprefixed table name.
 	 */
 	private function tableNameOfPair(array $pair): ?string {
-		$register = ($pair['register'] ?? null);
-		$schema   = ($pair['schema'] ?? null);
+		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
+
 		if ($register instanceof Register && $schema instanceof Schema) {
 			return $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		}
@@ -15250,16 +15267,44 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function groupBulkInsertsBySchema(array $insertObjects, ?Register $register): array {
 		$schemaGroups = [];
 		foreach ($insertObjects as $obj) {
-			$objSchemaId = $obj['@self']['schema'] ?? null;
-			$objRegisterId = $obj['@self']['register'] ?? ($register?->getId());
-			if ($objSchemaId !== null) {
-				$groupKey = "{$objRegisterId}_{$objSchemaId}";
+			$groupKey = $this->bulkGroupKey(obj: $obj, register: $register);
+			if ($groupKey !== null) {
 				$schemaGroups[$groupKey][] = $obj;
 			}
 		}
 
 		return $schemaGroups;
 	}//end groupBulkInsertsBySchema()
+
+	/**
+	 * The register and schema key a bulk-saved object is grouped under, or null when it names no schema.
+	 *
+	 * @param array         $obj      The object data.
+	 * @param Register|null $register The register the save defaults to.
+	 *
+	 * @return string|null The group key, or null.
+	 */
+	private function bulkGroupKey(array $obj, ?Register $register): ?string {
+		$objSchemaId = $obj['@self']['schema'] ?? null;
+		if ($objSchemaId === null) {
+			return null;
+		}
+
+		$objRegisterId = $this->bulkGroupRegisterId(obj: $obj, register: $register);
+		return "{$objRegisterId}_{$objSchemaId}";
+	}//end bulkGroupKey()
+
+	/**
+	 * The register id a bulk-saved object names, else the one the save defaults to.
+	 *
+	 * @param array         $obj      The object data.
+	 * @param Register|null $register The register the save defaults to.
+	 *
+	 * @return mixed The register id, or null.
+	 */
+	private function bulkGroupRegisterId(array $obj, ?Register $register): mixed {
+		return ($obj['@self']['register'] ?? ($register?->getId()));
+	}//end bulkGroupRegisterId()
 
 	/**
 	 * The register one schema group of a bulk save writes to.
@@ -16230,14 +16275,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $query;
 		}
 
-		$relations = array_unique([...(array)($query['_relations_contains'] ?? []), $uses]);
-		$query['_relations_contains'] = $uses;
-		if (count($relations) > 1) {
-			$query['_relations_contains'] = array_values($relations);
-		}
+		$query['_relations_contains'] = $this->relationsContainingUses(existing: ($query['_relations_contains'] ?? []), uses: $uses);
 
 		return $query;
 	}//end narrowedToUses()
+
+	/**
+	 * The `_relations_contains` value once a `uses` uuid is added to the ones already asked for.
+	 *
+	 * @param mixed  $existing The relation uuids already in the query.
+	 * @param string $uses     The `uses` uuid.
+	 *
+	 * @return array|string The uuid alone, or the list of every distinct uuid.
+	 */
+	private function relationsContainingUses(mixed $existing, string $uses): array|string {
+		$relations = array_unique([...(array)$existing, $uses]);
+
+		if (count($relations) > 1) {
+			return array_values($relations);
+		}
+
+		return $uses;
+	}//end relationsContainingUses()
 
 	/**
 	 * Count search objects.
@@ -16971,17 +17030,41 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function searchUnscoped(array $request): ?array {
 		$relationsContains = ($request['search']['_relations_contains'] ?? null);
 		if ($this->isNonEmptyKey(value: $relationsContains) === true) {
-			$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $relationsContains, includeDeleted: false);
-			return $this->searchTables(pairs: $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults)), request: $request);
+			return $this->searchRelatedTables(request: $request, uuid: $relationsContains);
 		}
 
-		$searchTerm = ($request['search']['_search'] ?? null);
-		if ($this->isNonBlankTerm(value: $searchTerm) === true) {
+		return $this->searchUnscopedByTerm(request: $request);
+	}//end searchUnscoped()
+
+	/**
+	 * Search the tables that hold a row relating to a uuid, as far as the caller may read them.
+	 *
+	 * @param array  $request The search request.
+	 * @param string $uuid    The related uuid.
+	 *
+	 * @return array|null The search answer.
+	 */
+	private function searchRelatedTables(array $request, string $uuid): ?array {
+		$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $uuid, includeDeleted: false);
+		$readable   = $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults));
+
+		return $this->searchTables(pairs: $readable, request: $request);
+	}//end searchRelatedTables()
+
+	/**
+	 * Search every table for a text term, or null when the request has no usable term.
+	 *
+	 * @param array $request The search request.
+	 *
+	 * @return array|null The search answer, or null.
+	 */
+	private function searchUnscopedByTerm(array $request): ?array {
+		if ($this->isNonBlankTerm(value: ($request['search']['_search'] ?? null)) === true) {
 			return $this->searchObjectsGloballyBySearch(request: $request);
 		}
 
 		return null;
-	}//end searchUnscoped()
+	}//end searchUnscopedByTerm()
 
 	/**
 	 * Whether a search value is a usable relation uuid: a non-empty string.
@@ -17444,12 +17527,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		if (isset($search->registers[$registerId]) === false) {
-			$this->loadOwningRegister(search: $search, registerId: $registerId);
-		}
+		$this->ensureOwningRegisterLoaded(search: $search, registerId: $registerId);
 
 		return ($search->registers[$registerId] ?? null);
 	}//end owningRegisterForSchema()
+
+	/**
+	 * Load the owning register into the search's cache unless it is already there.
+	 *
+	 * @param MultiSchemaSearch $search     The search.
+	 * @param mixed             $registerId The owning register id.
+	 *
+	 * @return void
+	 */
+	private function ensureOwningRegisterLoaded(MultiSchemaSearch $search, mixed $registerId): void {
+		if (isset($search->registers[$registerId]) === false) {
+			$this->loadOwningRegister(search: $search, registerId: $registerId);
+		}
+	}//end ensureOwningRegisterLoaded()
 
 	/**
 	 * Load the owning register of a multi-schema search into its caches; warn when it cannot be loaded.
