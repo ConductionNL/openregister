@@ -61,7 +61,7 @@ final class ReportGroupedTable {
 	 *
 	 * @return array<int, array{metric: string, field: string|null, as: string, label: string}>
 	 *
-	 * @throws InvalidArgumentException When the list is empty, a metric is unknown or lacks its field.
+	 * @throws InvalidArgumentException When the list is empty, a metric is unknown or lacks its field, or two share a key.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -76,8 +76,27 @@ final class ReportGroupedTable {
 			$metrics[] = self::metric(entry: $entry);
 		}
 
+		self::assertDistinct(metrics: $metrics);
+
 		return $metrics;
 	}//end metrics()
+
+	/**
+	 * Refuse two metrics with the same response key, which would show one figure in both columns.
+	 *
+	 * @param array<int, array{metric: string, field: string|null, as: string, label: string}> $metrics The metrics.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When two metrics share an `as`.
+	 */
+	private static function assertDistinct(array $metrics): void {
+		$keys     = array_column($metrics, 'as');
+		$repeated = array_diff_key($keys, array_unique($keys));
+		if ($repeated !== []) {
+			throw new InvalidArgumentException(sprintf('Two metrics share the key `%s`; give each its own `as`.', reset($repeated)));
+		}
+	}//end assertDistinct()
 
 	/**
 	 * One metric entry, checked and given its response key and label.
@@ -140,7 +159,7 @@ final class ReportGroupedTable {
 		}
 
 		return $field;
-	}//end metric()
+	}//end metricField()
 
 	/**
 	 * The table of several metrics per group: a row per group, a column per metric.

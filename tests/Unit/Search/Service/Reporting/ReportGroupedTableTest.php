@@ -39,6 +39,8 @@ final class ReportGroupedTableTest extends TestCase {
 			'empty metric list'     => [['groupBy' => 'a', 'metrics' => []], 'non-empty list'],
 			'entry is not a map'    => [['groupBy' => 'a', 'metrics' => ['count']], 'MUST be one of'],
 			'avg with empty field'  => [['groupBy' => 'a', 'metrics' => [['metric' => 'avg', 'field' => '']]], 'MUST name its `field`'],
+			'repeated key'          => [['groupBy' => 'a', 'metrics' => [['metric' => 'count'], ['metric' => 'count']]], 'share the key `count`'],
+			'repeated alias'        => [['groupBy' => 'a', 'metrics' => [['metric' => 'sum', 'field' => 'x', 'as' => 'n'], ['metric' => 'avg', 'field' => 'y', 'as' => 'n']]], 'share the key `n`'],
 		];
 	}
 
