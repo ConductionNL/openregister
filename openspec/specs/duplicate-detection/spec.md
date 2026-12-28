@@ -250,3 +250,4 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a schema whose dedup annotation holds `{method: text}` and two objects whose attached PDFs are near-identical
 - **WHEN** an officer opens the duplicates review for that schema
 - **THEN** the pair is listed with `matchedOn` `["text"]`
+- @e2e exclude the pair needs extracted text signatures of near-identical PDFs, which the e2e stack does not seed; asserted through the review's own endpoint by phpunit:OCA\OpenRegister\Tests\Unit\Service\Quality\DuplicateTextRuleTest::testTwoObjectsWithNearIdenticalFilesArePaired (DuplicateController::index lists the pair with matchedOn ["text"])
