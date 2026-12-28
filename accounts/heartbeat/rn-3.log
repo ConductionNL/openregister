@@ -160,3 +160,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T17:48:53Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:52:24Z rn-3 end ConductionNL/shillinq#4625 reviewed, approved
 - 2026-12-28T17:52:24Z rn-3 run-end 8m reason:other: context pressure, one review done stories:ConductionNL/shillinq#4625
+2026-12-28T20:48:31Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T20:55:17Z rn-3 run-end 8m reason:other: all three queued reviews held by siblings, portaliq#5746 waits on merge of #5766/#5759 stories:ConductionNL/portaliq#5746

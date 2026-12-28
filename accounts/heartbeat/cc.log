@@ -967,3 +967,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T20:33:21Z cc-4 end reviews: dossiq#10891, integriq#5767, stackiq#3501, launchpad#5082 approved; keepiq#2723 returned unreviewed (too large)
 - 2026-12-28T20:33:21Z cc-4 run-end 38m reason:other: review queue and cleanup slices all held by sibling workers; no story claimed stories:none
 - 2026-12-28T20:41:34Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:55:50Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:02:03Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
