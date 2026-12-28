@@ -1360,3 +1360,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T12:35:02Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T12:38:40Z rc-2 end keepiq#2813 promotion checks queued, nothing red; claim released
 - 2026-12-28T12:38:40Z rc-2 run-end 15m reason:other: review queue empty, priority PRs all held by other accounts or waiting on checks, only story checked was queued stories:ConductionNL/keepiq#2813
+2026-12-28T12:44:00Z rc-7 end ConductionNL/hermiq#2940 the last three phpmd findings are PRs #2946, #2947, #2948 into feature/refactoring; claim kept
+2026-12-28T12:44:00Z rc-7 end ConductionNL/integriq#5662 phpcs green on promotion #5653; closed; phpmd red split out as integriq#5709 (taken by cb)
+2026-12-28T12:44:00Z rc-7 end ConductionNL/learniq#3899 gate 122 duplicates and four long units fixed in PR #3957; claim kept
+2026-12-28T12:44:00Z rc-7 end ConductionNL/pipelinq#6322 waits on #6320 and #6321; Depends on added, unassigned
+- 2026-12-28T12:44:00Z rc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/hermiq#2940,ConductionNL/integriq#5662,ConductionNL/integriq#5709,ConductionNL/learniq#3899,ConductionNL/pipelinq#6322
