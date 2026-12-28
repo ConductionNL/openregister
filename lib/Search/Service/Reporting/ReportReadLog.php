@@ -90,6 +90,58 @@ final class ReportReadLog {
 	}//end record()
 
 	/**
+	 * Log the objects one render of a template counted, when the template asks for it.
+	 *
+	 * @param array<string, mixed>             $template The template.
+	 * @param array<int, array<string, mixed>> $sections The template's checked sections.
+	 * @param ReportPeriod                     $period   The requested period.
+	 *
+	 * @return int The number of objects logged; 0 when the template does not ask for it.
+	 *
+	 * @throws InvalidArgumentException When `logReads` is not a boolean.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function recordRender(array $template, array $sections, ReportPeriod $period): int {
+		if ($this->wanted(template: $template) === false) {
+			return 0;
+		}
+
+		return $this->logged(template: $template, counted: $this->passes(template: $template, sections: $sections, period: $period));
+	}//end recordRender()
+
+	/**
+	 * The source and period of every count a render makes over stored objects: each section over
+	 * its earlier years, the requested period and its compared periods. An audit-trail section counts
+	 * trail entries, not objects, so it has no object reads to log and is left out.
+	 *
+	 * @param array<string, mixed>      $template The template.
+	 * @param array<int, array<string, mixed>> $sections The template's checked sections.
+	 * @param ReportPeriod              $period   The requested period.
+	 *
+	 * @return list<array{0: ReportSectionSource, 1: ReportPeriod}>
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function passes(array $template, array $sections, ReportPeriod $period): array {
+		$counted = [];
+		foreach ($sections as $section) {
+			$source = new ReportSectionSource(template: $template, section: $section);
+			if ($source->type !== 'objects') {
+				continue;
+			}
+
+			$besides = $period->besides(section: $section);
+			$periods = array_merge($besides['earlier'], [$period], $besides['compared']);
+			foreach ($periods as $counts) {
+				$counted[] = [$source, $counts];
+			}
+		}
+
+		return $counted;
+	}//end passes()
+
+	/**
 	 * Defer a read entry for every object the counted sections read, once per object.
 	 *
 	 * @param array<string, mixed>                                $template The template.

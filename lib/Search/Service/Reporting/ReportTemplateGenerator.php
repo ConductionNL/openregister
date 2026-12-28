@@ -128,7 +128,7 @@ class ReportTemplateGenerator {
 		// Checked before anything is read, like the sections.
 		$this->readLog?->wanted(template: $template);
 		$resolved = $this->resolvedSections(template: $template, period: $period);
-		$this->readLog?->record(template: $template, counted: $this->countedSources(template: $template, period: $period));
+		$this->readLog?->recordRender(template: $template, sections: $this->sections(template: $template), period: $period);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -161,34 +161,6 @@ class ReportTemplateGenerator {
 		ksort($byPosition);
 		return array_merge(...array_values($byPosition));
 	}//end resolvedSections()
-
-	/**
-	 * The source and period of every count a render makes, a section's earlier years and compared
-	 * periods included, for the read log.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param ReportPeriod         $period   The period.
-	 *
-	 * @return list<array{0: ReportSectionSource, 1: ReportPeriod}>
-	 *
-	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	private function countedSources(array $template, ReportPeriod $period): array {
-		$counted = [];
-		foreach ($this->sections(template: $template) as $section) {
-			$source = new ReportSectionSource(template: $template, section: $section);
-			if ($source->type !== 'objects') {
-				// An audit-trail section counts trail entries, not objects: there is no object read to log.
-				continue;
-			}
-
-			foreach ($this->sectionPeriods(section: $section, period: $period) as $counts) {
-				$counted[] = [$source, $counts];
-			}
-		}
-
-		return $counted;
-	}//end countedSources()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -471,23 +443,6 @@ class ReportTemplateGenerator {
 	}//end objectData()
 
 	/**
-	 * Every period a section is counted over, in block order: the earlier years, the requested period,
-	 * then the compared periods.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function sectionPeriods(array $section, ReportPeriod $period): array {
-		return array_merge(
-			$this->earlierPeriods(section: $section, period: $period),
-			[$period],
-			$this->comparedPeriods(section: $section, period: $period)
-		);
-	}//end sectionPeriods()
-
-	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -499,54 +454,17 @@ class ReportTemplateGenerator {
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
 		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
+		foreach ($period->besides(section: $section)['earlier'] as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
+		foreach ($period->besides(section: $section)['compared'] as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
-
-	/**
-	 * The years before the period a `years` section shows ahead of it, oldest first.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function earlierPeriods(array $section, ReportPeriod $period): array {
-		if (is_int($section['years'] ?? null) === false) {
-			return [];
-		}
-
-		return array_slice($period->years(years: $section['years']), 0, -1);
-	}//end earlierPeriods()
-
-	/**
-	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function comparedPeriods(array $section, ReportPeriod $period): array {
-		$compared = [];
-		if (($section['compareWithPreviousPeriod'] ?? false) === true) {
-			$compared[] = $period->previousPeriod();
-		}
-
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			$compared[] = $period->previousYear();
-		}
-
-		return $compared;
-	}//end comparedPeriods()
 
 	/**
 	 * The report's own payload as the writers read it.
