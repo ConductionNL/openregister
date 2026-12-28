@@ -270,4 +270,18 @@ class ToolGrantCodecTest extends TestCase {
 		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles']));
 		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles', 'args' => []]));
 	}//end testAnEntryWithoutArgumentsRendersAsItsBareId()
+
+	/**
+	 * A derived id yields its action; any other shape yields none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public function testTheDerivedActionIsReadFromAThreeSegmentIdOnly(): void {
+		$this->assertSame(expected: 'delete', actual: ToolGrantCodec::derivedActionOf(id: 'openregister.case.delete'));
+		$this->assertNull(ToolGrantCodec::derivedActionOf(id: 'hermiq.sendMail'));
+		$this->assertNull(ToolGrantCodec::derivedActionOf(id: 'my.app.case.delete'));
+		$this->assertSame(expected: ['my', 'app', 'case', 'delete'], actual: ToolGrantCodec::segmentsOf(id: 'my.app.case.delete'));
+	}//end testTheDerivedActionIsReadFromAThreeSegmentIdOnly()
 }//end class
