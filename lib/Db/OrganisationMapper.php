@@ -133,7 +133,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		$this->activeSelection = new OrganisationActiveSelection($logger, $this->config, $this->getDefaultOrganisationFromConfig(...));
 		$this->saveChecks = new OrganisationSaveChecks($this->findBySlug(...), $this->uuidExists(...));
 		$this->mergeChain = new OrganisationMergeChain($logger, $this->findByUuid(...));
-		$this->hierarchy = new OrganisationHierarchy($this->db, $logger, $this->config, $this->reads, $this->tableName, $this);
+		$this->hierarchy = new OrganisationHierarchy($logger, $this->reads, new OrganisationChainQuery($this->db, $this->config, $this->tableName), $this);
 	}//end __construct()
 
 	/**

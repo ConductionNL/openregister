@@ -24,8 +24,6 @@
 namespace OCA\OpenRegister\Db;
 
 use Exception;
-use OCP\IConfig;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -107,19 +105,15 @@ class OrganisationHierarchy {
 	/**
 	 * OrganisationHierarchy constructor
 	 *
-	 * @param IDBConnection              $db         Database connection
-	 * @param LoggerInterface            $logger     Logger interface
-	 * @param IConfig                    $config     System configuration (DB table prefix)
-	 * @param OrganisationReadCache|null $reads      Chains shared across requests, or null to read every time
-	 * @param string                     $table      The unprefixed organisations table
-	 * @param OrganisationMapperInterface $mapper    The mapper this hierarchy belongs to
+	 * @param LoggerInterface             $logger Logger interface
+	 * @param OrganisationReadCache|null  $reads  Chains shared across requests, or null to read every time
+	 * @param OrganisationChainQuery      $chains Runs a hierarchy query against the organisations table
+	 * @param OrganisationMapperInterface $mapper The mapper this hierarchy belongs to
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly IConfig $config,
 		private readonly ?OrganisationReadCache $reads,
-		private readonly string $table,
+		private readonly OrganisationChainQuery $chains,
 		private readonly OrganisationMapperInterface $mapper,
 	) {
 	}//end __construct()
@@ -248,7 +242,7 @@ class OrganisationHierarchy {
 	 */
 	private function tryReadHierarchyUuids(array $query, string $organisationUuid): ?array {
 		try {
-			return $this->readHierarchyUuids(sqlTemplate: $query['sql'], organisationUuid: $organisationUuid);
+			return $this->chains->uuids(sqlTemplate: $query['sql'], organisationUuid: $organisationUuid);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[OrganisationMapper] Error finding ' . $query['noun'],
@@ -257,29 +251,6 @@ class OrganisationHierarchy {
 			return null;
 		}
 	}//end tryReadHierarchyUuids()
-
-	/**
-	 * Execute a hierarchy query template against the prefixed table and read its uuid column.
-	 *
-	 * @param string $sqlTemplate      The SQL, with `{table}` for the organisations table.
-	 * @param string $organisationUuid The organisation UUID bound as :org_uuid.
-	 *
-	 * @return list<string> The UUIDs in result order.
-	 */
-	private function readHierarchyUuids(string $sqlTemplate, string $organisationUuid): array {
-		$stmt = $this->db->prepare(str_replace('{table}', $this->getTablePrefix() . $this->table, $sqlTemplate));
-		$stmt->bindValue(':org_uuid', $organisationUuid);
-		$result = $stmt->execute();
-
-		$uuids = [];
-		$row = $result->fetch();
-		while ($row !== false) {
-			$uuids[] = $row['uuid'];
-			$row = $result->fetch();
-		}
-
-		return $uuids;
-	}//end readHierarchyUuids()
 
 	/**
 	 * Run the parent checks and describe the accepted assignment for the log.
@@ -455,16 +426,4 @@ class OrganisationHierarchy {
 
 		return $depth;
 	}//end calculateDepthFromRoot()
-
-	/**
-	 * Get table prefix for raw SQL queries
-	 *
-	 * Nextcloud uses 'oc_' prefix by default but can be customized.
-	 * This method ensures we use the correct prefix for raw SQL.
-	 *
-	 * @return string Table prefix (e.g., 'oc_')
-	 */
-	private function getTablePrefix(): string {
-		return $this->config->getSystemValue('dbtableprefix', 'oc_');
-	}//end getTablePrefix()
 }//end class
