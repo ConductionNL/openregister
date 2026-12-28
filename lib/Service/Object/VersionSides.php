@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use Throwable;
 
 /**
@@ -46,11 +46,11 @@ class VersionSides {
 	 * Constructor.
 	 *
 	 * @param DraftService     $drafts  The named drafts and who may see them.
-	 * @param AuditTrailMapper $history Rebuilds an object at a point in its audit trail.
+	 * @param AuditReaderInterface $history Rebuilds an object at a point in its audit trail.
 	 */
 	public function __construct(
 		private readonly DraftService $drafts,
-		private readonly AuditTrailMapper $history,
+		private readonly AuditReaderInterface $history,
 	) {
 	}//end __construct()
 

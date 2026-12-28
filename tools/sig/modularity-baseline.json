@@ -1077,6 +1077,7 @@
   "lib/Service/CalendarLinkServiceInterface.php",
   "lib/Service/CalendarPickerWindow.php",
   "lib/Service/CauseFrame.php",
+  "lib/Service/ChangeReason.php",
   "lib/Service/ComplianceServiceRegistrar.php",
   "lib/Service/ConfigLookup.php",
   "lib/Service/Configuration/AppSettingsAccess.php",
@@ -1320,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16903,
+  "Core": 16931,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14163,
@@ -2131,6 +2132,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17008,
- "total_loc": 604331,
+ "total_loc": 604963,
  "violation_degree": 0.0018
 }

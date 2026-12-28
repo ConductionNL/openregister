@@ -15,10 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\VersionSides;
@@ -40,9 +40,9 @@ class VersionSidesTest extends TestCase {
 	/**
 	 * The audit trail double.
 	 *
-	 * @var AuditTrailMapper&MockObject
+	 * @var AuditReaderInterface&MockObject
 	 */
-	private AuditTrailMapper&MockObject $history;
+	private AuditReaderInterface&MockObject $history;
 
 	/**
 	 * Fresh doubles.
@@ -51,7 +51,7 @@ class VersionSidesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->drafts  = $this->createMock(originalClassName: DraftService::class);
-		$this->history = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$this->history = $this->createMock(originalClassName: AuditReaderInterface::class);
 	}//end setUp()
 
 	/**
