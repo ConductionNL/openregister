@@ -843,6 +843,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -1320,10 +1321,10 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16903,
+  "Core": 16904,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14163,
+  "Kernel": 14169,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
@@ -1852,6 +1853,7 @@
   "lib/Kernel/Contracts/ReadPurposeRefusalReaderInterface.php",
   "lib/Kernel/Contracts/ReadRuleMatch.php",
   "lib/Kernel/Contracts/ReadRuleResolverInterface.php",
+  "lib/Kernel/Contracts/ReadableAuditTrailInterface.php",
   "lib/Kernel/Contracts/RecentLensInterface.php",
   "lib/Kernel/Contracts/RedactionProfileApplierInterface.php",
   "lib/Kernel/Contracts/RedactionVerdictReaderInterface.php",
@@ -2130,7 +2132,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17008,
- "total_loc": 604331,
+ "kernel_loc": 17014,
+ "total_loc": 604781,
  "violation_degree": 0.0018
 }
