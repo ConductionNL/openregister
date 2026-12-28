@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Db\TranslationSlot;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\TranslationSearch;
 use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;

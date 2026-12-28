@@ -115,23 +115,18 @@ final class ObjectShareLookup {
 	 */
 	public function objectFolder(string $objectUuid): ?Folder {
 		try {
-			$handler = $this->lookup(
-				serviceName: 'OCA\\OpenRegister\\Service\\FileService'
-			);
-			if ($handler === null) {
-				return null;
-			}
-
-			$entity = $this->objectEntity(objectUuid: $objectUuid);
-			$folder = $handler->getObjectFolder($entity ?? $objectUuid);
-			if (($folder instanceof Folder) === true) {
-				return $folder;
-			}
-
-			return null;
+			$handler = $this->lookup(serviceName: 'OCA\\OpenRegister\\Service\\FileService');
+			// Without a handler the nullsafe call skips its argument too, so the entity is not looked up.
+			$folder = $handler?->getObjectFolder($this->objectEntity(objectUuid: $objectUuid) ?? $objectUuid);
 		} catch (Throwable $e) {
 			return null;
 		}
+
+		if (($folder instanceof Folder) === true) {
+			return $folder;
+		}
+
+		return null;
 	}//end objectFolder()
 
 	/**
@@ -145,22 +140,16 @@ final class ObjectShareLookup {
 	 */
 	public function objectEntity(string $objectUuid): ?object {
 		try {
-			$mapper = $this->lookup(
-				serviceName: 'OCA\\OpenRegister\\Db\\MagicMapper'
-			);
-			if ($mapper === null) {
-				return null;
-			}
-
-			$entity = $mapper->find($objectUuid);
-			if (is_object($entity) === true) {
-				return $entity;
-			}
-
-			return null;
+			$entity = $this->lookup(serviceName: 'OCA\\OpenRegister\\Db\\MagicMapper')?->find($objectUuid);
 		} catch (Throwable $e) {
 			return null;
 		}
+
+		if (is_object($entity) === true) {
+			return $entity;
+		}
+
+		return null;
 	}//end objectEntity()
 
 	/**

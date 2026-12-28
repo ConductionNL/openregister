@@ -34,7 +34,7 @@ use Throwable;
  * Writes seeded runs, parks a run on a step, and fills the slot a parked run holds for its task.
  *
  * Keeps the run's resume state (FlowResumeState::CONTEXT_KEY) and the task slot
- * (FlowTaskBridge::SLOT_*) inside Processes.
+ * (FlowTaskNodeBridgeInterface::SLOT_*) inside Processes.
  *
  * @spec openspec/specs/example-sets/spec.md
  */
@@ -158,8 +158,8 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 		$slots   = (array) ($context[FlowResumeState::CONTEXT_KEY] ?? []);
 
 		$slots[$slot['node']] = [
-			FlowTaskBridge::SLOT_TASK_UUID => $slot['task'],
-			FlowTaskBridge::SLOT_ASKED_AT  => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $slot['task'],
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT  => (new DateTime())->format('c'),
 		] + (array) ($slots[$slot['node']] ?? []);
 		$context[FlowResumeState::CONTEXT_KEY] = $slots;
 

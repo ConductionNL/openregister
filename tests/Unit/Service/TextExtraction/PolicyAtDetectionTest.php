@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
+use OCA\OpenRegister\Files\Service\TextExtraction\DetectionMarker;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
@@ -54,6 +55,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
 
@@ -254,7 +256,7 @@ class PolicyAtDetectionTest extends TestCase {
 		$detected = $policy->apply(detected: [], text: self::LETTER)[0];
 		$reviewed = new EntityRelation();
 		$reviewed->setBases(['5.1.1d']);
-		(new ReflectionMethod(EntityRecognitionHandler::class, 'presetFromPolicy'))->invoke($handler, $reviewed, $detected);
+		(new ReflectionMethod(DetectionMarker::class, 'presetFromPolicy'))->invoke(new DetectionMarker(logger: new NullLogger()), $reviewed, $detected);
 		$this->assertSame(['5.1.1d'], $reviewed->getBases());
 		$this->assertSame('rule-witness', $reviewed->getPolicyMatch());
 	}

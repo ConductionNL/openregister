@@ -78,31 +78,55 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 	 */
 	#[\Override]
 	public function apply(array $entities, array $policyContext, ?string $documentType=null): array {
-		$chosen  = $this->resolver->resolve(
+		$chosen = $this->resolver->resolve(
 			profiles: $this->profiles->redactionProfileObjects(),
 			policyContext: $policyContext,
 			fileDocumentType: $documentType
 		);
-		$profile = $chosen['profile'];
-		$kept    = $entities;
-		if ($chosen['chosenBy'] !== ProfileResolver::BY_FALLBACK) {
-			$kept = array_filter(
-				$entities,
-				static fn (array $entity): bool => self::replaces(profile: $profile, entity: $entity)
-			);
-		}
 
 		return [
-			'entities' => array_values($kept),
-			'profile'  => [
-				'slug'      => self::slugOf(profile: $profile),
-				'name'      => (string) ($profile['name'] ?? ''),
-				'chosenBy'  => (string) $chosen['chosenBy'],
-				'method'    => (string) ($profile['method'] ?? 'placeholder'),
-				'maskForms' => self::maskFormsOf(profile: $profile),
-			],
+			'entities' => array_values(self::kept(entities: $entities, chosen: $chosen)),
+			'profile'  => self::summary(profile: $chosen['profile'], chosenBy: $chosen['chosenBy']),
 		];
 	}//end apply()
+
+	/**
+	 * The entities the chosen profile replaces: all of them under the fallback, else those it names.
+	 *
+	 * @param array<int, array<string, mixed>>                   $entities The entities up for replacement.
+	 * @param array{profile: array<string, mixed>, chosenBy: string} $chosen   The resolver's choice.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function kept(array $entities, array $chosen): array {
+		if ($chosen['chosenBy'] === ProfileResolver::BY_FALLBACK) {
+			return $entities;
+		}
+
+		$profile = $chosen['profile'];
+		return array_filter(
+			$entities,
+			static fn (array $entity): bool => self::replaces(profile: $profile, entity: $entity)
+		);
+	}//end kept()
+
+	/**
+	 * What apply() reports about the chosen profile.
+	 *
+	 * @param array<string, mixed> $profile  The chosen profile.
+	 * @param string               $chosenBy How it was chosen.
+	 *
+	 * @return array{slug: string, name: string, chosenBy: string, method: string, maskForms: array<string, string>}
+	 */
+	private static function summary(array $profile, string $chosenBy): array {
+		return [
+			'slug'      => self::slugOf(profile: $profile),
+			'name'      => (string) ($profile['name'] ?? ''),
+			'chosenBy'  => $chosenBy,
+			'method'    => (string) ($profile['method'] ?? 'placeholder'),
+			'maskForms' => self::maskFormsOf(profile: $profile),
+		];
+	}//end summary()
 
 	/**
 	 * Whether the profile replaces this entity.

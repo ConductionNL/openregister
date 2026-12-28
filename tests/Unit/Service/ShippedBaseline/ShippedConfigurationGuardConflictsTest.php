@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\PartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUser;
@@ -69,6 +70,25 @@ final class ShippedConfigurationGuardConflictsTest extends TestCase {
 	 *
 	 * @return ShippedConfigurationGuard
 	 */
+	/**
+	 * The audit trail built alongside the last guard.
+	 *
+	 * @var ShippedAuditTrail|null
+	 */
+	private ?ShippedAuditTrail $lastTrail = null;
+
+	/**
+	 * The audit trail over the same seams as guard().
+	 *
+	 * @param bool $hasRecord Whether a conflicts record exists.
+	 *
+	 * @return ShippedAuditTrail
+	 */
+	private function trailOf(bool $hasRecord): ShippedAuditTrail {
+		$this->guard(hasRecord: $hasRecord);
+		return $this->lastTrail;
+	}//end trailOf()
+
 	private function guard(bool $hasRecord): ShippedConfigurationGuard {
 		$store = $this->createMock(ShippedBaselineStore::class);
 		$store->method('readConflicts')->willReturn(($hasRecord === true ? ['definition' => ['conflicts' => []], 'app' => 'a', 'appVersion' => '1', 'recordedAt' => ''] : null));
@@ -96,12 +116,12 @@ final class ShippedConfigurationGuardConflictsTest extends TestCase {
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
 
+		$this->lastTrail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
+
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
+			trail: $this->lastTrail,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()
@@ -128,7 +148,7 @@ final class ShippedConfigurationGuardConflictsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptanceIsADecisionNamingTheActorAndBothDefinitions(): void {
-		$this->guard(hasRecord: false)->recordAcceptedConflict(slug: 'zaak', accepted: new PartReset(path: 'required', from: ['a'], to: []));
+		$this->trailOf(hasRecord: false)->recordAcceptedConflict(slug: 'zaak', accepted: new PartReset(path: 'required', from: ['a'], to: []));
 
 		$this->assertCount(1, $this->rows);
 		$this->assertSame(ShippedConfigurationGuard::ACTION_DECIDED, $this->rows[0]->getAction());

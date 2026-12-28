@@ -1,0 +1,19 @@
+{
+    "uuid": "string",
+    "objectUuid": "string",
+    "register": "string",
+    "schema": "string",
+    "reason": "string",
+    "reportedBy": "string",
+    "status": "string",
+    "copy": "json",
+    "copyHash": "string",
+    "reviewerGroup": "string",
+    "retentionPeriod": "string",
+    "expires": "datetime",
+    "removedAt": "datetime",
+    "removalAudit": "string",
+    "organisationId": "string",
+    "created": "datetime",
+    "updated": "datetime"
+}
