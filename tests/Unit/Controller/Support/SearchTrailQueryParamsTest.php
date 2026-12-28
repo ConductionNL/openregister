@@ -133,4 +133,16 @@ class SearchTrailQueryParamsTest extends TestCase {
 		$this->assertNull(actual: $reader->optionalDate(value: null));
 		$this->assertEquals(expected: new DateTime('2026-01-02'), actual: $reader->optionalDate(value: '2026-01-02'));
 	}//end testABlankOptionalDateIsNoDate()
+
+	/**
+	 * A value the DateTimeNormalizer cannot read is an error, so the cleanup answers 400.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOptionalDateThrows(): void {
+		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class));
+
+		$this->expectException(exception: \InvalidArgumentException::class);
+		$reader->optionalDate(value: 'not a date at all');
+	}//end testAnUnreadableOptionalDateThrows()
 }//end class

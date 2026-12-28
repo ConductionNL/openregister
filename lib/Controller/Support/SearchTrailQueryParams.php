@@ -23,8 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use InvalidArgumentException;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCP\IRequest;
+use Psr\Log\NullLogger;
 
 /**
  * Reads the pagination, filter, sort, search and date parameters the search
@@ -46,10 +50,12 @@ final class SearchTrailQueryParams {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request the parameters come from.
+	 * @param IRequest                    $request The request the parameters come from.
+	 * @param DateTimeNormalizerInterface $dates   Reads the date parameters.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateTimeNormalizerInterface $dates = new DateTimeNormalizer(logger: new NullLogger()),
 	) {
 	}//end __construct()
 
@@ -202,7 +208,7 @@ final class SearchTrailQueryParams {
 	 *
 	 * @return DateTime|null The date, or null when the value is null or blank.
 	 *
-	 * @throws \Exception When the value is not a valid date.
+	 * @throws InvalidArgumentException When the value is not a valid date.
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
@@ -211,6 +217,11 @@ final class SearchTrailQueryParams {
 			return null;
 		}
 
-		return new DateTime($value);
+		$date = $this->dates->normalize(value: $value);
+		if ($date === null) {
+			throw new InvalidArgumentException('The value is not a valid date.');
+		}
+
+		return DateTime::createFromImmutable($date);
 	}//end optionalDate()
 }//end class
