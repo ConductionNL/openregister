@@ -930,3 +930,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T10:40:01Z rn-5 note openregister#20338 closed as duplicate of TaskFieldReader work; #20295 closed
 2026-12-28T10:54:25Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:55:20Z rn-7 end ConductionNL/openregister#16962 last U10 unit (OrganisationController::applyNestedQuotaUpdates 6 to 3) in #20344, Closes the story; slice of #16985 (TextExtractionServiceInterface force flag) in #20370; reviewed integriq#5700, integriq#5704, launchpad#5052, launchpad#5053, openregister#20369 (all approved); answered re-review on openregister#19168; closed duplicate openregister#20328
+- 2026-12-28T10:55:20Z rn-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16962,ConductionNL/openregister#16985,ConductionNL/openregister#20297
