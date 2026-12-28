@@ -1327,5 +1327,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T13:17:07Z bb-5 priority: reran cancelled CI on openregister#20082 (approved by Danny, run 52252154902)
 - 2026-12-28T13:27:58Z bb-5 end ConductionNL/openregister#20082 reran its cancelled CI (approved, priority PR); review queue held by siblings then empty; no story built
 - 2026-12-28T13:27:58Z bb-5 run-end 22m reason:other: review queue empty, ready cleanup slices already covered by siblings (hermiq has only an interface untested), remaining stories need a Newman stack stories:ConductionNL/openregister#20082
+2026-12-28T13:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T13:25:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T13:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:06:32Z bb-8 end ConductionNL/openregister#17548 PR #20609 opened (unpivot scan); #17544 C.3 tests in #20611, C.4 left; #17552 grouping #20618 and EXISTS #20623, E.3 left
+- 2026-12-28T14:06:32Z bb-8 run-end 33m reason:story-done-next-taken stories:ConductionNL/openregister#17548,ConductionNL/openregister#17544,ConductionNL/openregister#17552
+2026-12-28T13:43:26Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:02:31Z bb-1 end ConductionNL/workspace-demo#403 PR #429 open (docs: OpenProject keeps its own sign-in)
+- 2026-12-28T14:02:31Z bb-1 run-end 20m reason:no-more-free-work (review claimed by sibling; all remaining keepiq slices held) stories:ConductionNL/workspace-demo#403,ConductionNL/keepiq#2458
+2026-12-28T13:56:40Z bb-3 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
+2026-12-28T14:02:31Z bb-3 end ConductionNL/pipelinq#5945 measured phpmd on feature/refactoring, no PR; stackiq#3463 waits on approved #3478/#3480
+- 2026-12-28T14:02:31Z bb-3 run-end 25m reason:other: reviews queue empty, no priority PR of this account, stackiq#3463 PRs approved and awaiting the merge round, coverage classes all tested, one refactor slice measured stories:ConductionNL/stackiq#3463,ConductionNL/pipelinq#5945
