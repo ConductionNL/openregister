@@ -307,7 +307,7 @@ class ReportTemplateGenerator {
 		}
 
 		$years = $section['years'];
-		if (is_int($years) === false || $years < 1 || $years > self::MAX_YEARS) {
+		if (in_array(needle: $years, haystack: range(1, self::MAX_YEARS), strict: true) === false) {
 			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
 		}
 	}//end assertYears()
@@ -342,8 +342,9 @@ class ReportTemplateGenerator {
 	private function isSecondField(array $section): bool {
 		$columnBy = $section['columnBy'];
 		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+		$taken = ['', ($section['groupBy'] ?? null)];
 
-		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+		return ($grouped === true && is_string($columnBy) === true && in_array(needle: $columnBy, haystack: $taken, strict: true) === false);
 	}//end isSecondField()
 
 	/**
