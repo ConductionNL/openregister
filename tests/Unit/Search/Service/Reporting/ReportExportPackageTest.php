@@ -33,7 +33,7 @@ final class ReportExportPackageTest extends TestCase {
 	public function testRowsMapToOneElementEachInTheirOrder(): void {
 		$rows = [
 			['title' => 'Besluit A', 'publishedAt' => '2026-12-01', 'office' => 'Noord'],
-			['title' => 'Besluit B', 'publishedAt' => '2026-12-02'],
+			['title' => 'Besluit B', 'publishedAt' => '2026-12-02', 'office' => ''],
 		];
 
 		$this->assertSame(

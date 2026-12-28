@@ -108,11 +108,7 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$this->assertAudience(template: $template);
-		if (array_key_exists('fiscalYearStart', $template) === true) {
-			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
-		}
-
+		$this->assertRenderable(template: $template);
 		if ($format === ReportExportPackageRender::FORMAT_JSON) {
 			return $this->packageRender()->render(template: $template, period: $period);
 		}
@@ -134,6 +130,25 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Refuse a template the signed-in user may not render, or whose `fiscalYearStart` is not a month.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the audience or the fiscal year start is malformed.
+	 * @throws NotAuthorizedException When the signed-in user is outside the template's audience.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function assertRenderable(array $template): void {
+		$this->assertAudience(template: $template);
+		if (array_key_exists('fiscalYearStart', $template) === true) {
+			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
+		}
+	}//end assertRenderable()
 
 	/**
 	 * The export package renderer.
