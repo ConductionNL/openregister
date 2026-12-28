@@ -7035,3 +7035,5 @@ Command/TablesSyncServices.php,,Command,,,,,Integrations
 Command/Support/OccActor.php,,Command,,,,,Configuration
 Command/Support/OccAdministrators.php,,Command,,,,,Configuration
 Command/ExampleSetListSources.php,,Command,,,,,Configuration
+Command/ExampleSetInstallServices.php,,Command,,,,,Configuration
+Command/ExampleSetInstallExtras.php,,Command,,,,,Configuration

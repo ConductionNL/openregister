@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
 use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
@@ -158,7 +159,7 @@ class ExampleSetCommandsTest extends ExampleSetTestCase {
 	}
 
 	private function install(): CommandTester {
-		return new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer));
+		return new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer)));
 	}
 
 	public function testACompleteInstallExitsZeroAndShowsEachPasswordOnce(): void {
