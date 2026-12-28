@@ -2549,6 +2549,7 @@ Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Servi
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core
+Service/Dbal/DbalSourceKeys.php,,Service,,,,,Core
 Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Kernel
 Service/Dbal/DbalConnectionFactory.php,116,Service,Service,Service/Dbal/DbalConnectionFactory.php,0,,Core
 Service/Dbal/QueryPreviewException.php,50,Service,Service,Service/Dbal/QueryPreviewException.php,0,,Kernel

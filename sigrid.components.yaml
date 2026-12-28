@@ -910,6 +910,7 @@ components:
       - ".*/lib/Service/Dbal/DatabaseIntrospectionServiceInterface[.]php"
       - ".*/lib/Service/Dbal/DbalConnectionFactory[.]php"
       - ".*/lib/Service/Dbal/DbalConnectionFactoryInterface[.]php"
+      - ".*/lib/Service/Dbal/DbalSourceKeys[.]php"
       - ".*/lib/Service/Dbal/ForeignKeyRelations[.]php"
       - ".*/lib/Service/Dbal/IntrospectionTools[.]php"
       - ".*/lib/Service/Dbal/QueryPreviewService[.]php"
