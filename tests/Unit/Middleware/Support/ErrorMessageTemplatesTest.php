@@ -17,8 +17,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates
@@ -26,21 +28,27 @@ use PHPUnit\Framework\TestCase;
 class ErrorMessageTemplatesTest extends TestCase {
 
 	/**
-	 * The plain templates come first, then the three object-state ones, then the located ones.
+	 * The plain templates come first, then the five exception constants, then the located ones.
 	 *
 	 * @return void
 	 */
 	public function testMatchingOrder(): void {
 		$all     = ErrorMessageTemplates::all();
 		$located = ErrorMessageTemplates::located();
-		$plain   = count($all) - count($located) - 3;
+		$plain   = count($all) - count($located) - 5;
 
 		self::assertSame('Schema "%s" does not offer emergency access', $all[0]);
 		self::assertSame(
-			[ObjectStateWriteException::ARCHIVED_TEMPLATE, ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE, ObjectStateWriteException::FROZEN_TEMPLATE],
-			array_slice($all, $plain, 3)
+			[
+				SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE,
+				SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE,
+				ObjectStateWriteException::ARCHIVED_TEMPLATE,
+				ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE,
+				ObjectStateWriteException::FROZEN_TEMPLATE,
+			],
+			array_slice($all, $plain, 5)
 		);
-		self::assertSame($located, array_slice($all, $plain + 3));
+		self::assertSame($located, array_slice($all, $plain + 5));
 		self::assertSame("Invalid authorization action '%s' in %s. Must be one of: %s", $located[0]);
 	}//end testMatchingOrder()
 
@@ -57,4 +65,36 @@ class ErrorMessageTemplatesTest extends TestCase {
 			self::assertStringContainsString('%s', $template, $template);
 		}
 	}//end testEveryTemplateCarriesAValue()
+
+	/**
+	 * Every `*_TEMPLATE` constant an exception under lib/Exception declares is matched, exactly once.
+	 *
+	 * An exception that builds its message from a template the middleware does not list would answer
+	 * untranslated; a copy of the sentence in the JSON file beside the constant would drift from it.
+	 *
+	 * @return void
+	 */
+	public function testEveryExceptionTemplateConstantIsMatchedOnce(): void {
+		$all   = ErrorMessageTemplates::all();
+		$found = 0;
+		foreach (glob(__DIR__.'/../../../../lib/Exception/*.php') as $file) {
+			$class = 'OCA\\OpenRegister\\Exception\\'.basename($file, '.php');
+			if (class_exists($class) === false && interface_exists($class) === false) {
+				continue;
+			}
+
+			foreach ((new ReflectionClass($class))->getReflectionConstants() as $constant) {
+				if (str_ends_with($constant->getName(), '_TEMPLATE') === false || $constant->getDeclaringClass()->getName() !== $class) {
+					continue;
+				}
+
+				$found++;
+				$template = (string) $constant->getValue();
+				self::assertContains($template, $all, $class.'::'.$constant->getName());
+				self::assertCount(1, array_keys($all, $template, true), $class.'::'.$constant->getName().' is listed twice');
+			}
+		}
+
+		self::assertGreaterThanOrEqual(5, $found);
+	}//end testEveryExceptionTemplateConstantIsMatchedOnce()
 }//end class

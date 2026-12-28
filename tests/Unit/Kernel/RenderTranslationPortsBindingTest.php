@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\RenderTranslations;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -62,7 +63,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 	public function testTheRenderPathTypesAgainstThePorts(): void {
 		self::assertSame(
 			[
-				'translationHandler'       => TranslationHandler::class,
+				'translationHandler'       => TranslationHandlerInterface::class,
 				'translationStatus' => TranslationCompletenessInterface::class,
 				'translationMapper'        => TranslationRowStatusInterface::class,
 				'languageService'          => RequestLanguagesInterface::class,
@@ -70,6 +71,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 			$this->constructorTypes(RenderTranslations::class)
 		);
 		self::assertSame(RequestLanguagesInterface::class, $this->constructorTypes(TranslationHandler::class)['languageService'] ?? null);
+		self::assertSame(TranslationHandler::class, CoreServiceBindings::BINDINGS[TranslationHandlerInterface::class] ?? null);
 	}
 
 	public function testRowStatusIsNullWithoutARow(): void {

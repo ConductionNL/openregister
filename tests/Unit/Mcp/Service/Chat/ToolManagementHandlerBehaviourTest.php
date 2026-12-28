@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema
  * @uses   \OCA\OpenRegister\Mcp\Db\Agent
  */
 class ToolManagementHandlerBehaviourTest extends TestCase {
