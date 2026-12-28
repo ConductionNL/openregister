@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -116,9 +117,8 @@ class PolicyOverrideTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->createMock(IDBConnection::class),
-					$auditTrailMapper,
+					new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 					$userSession,
-					new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 					$logger,
 				]
 			)
