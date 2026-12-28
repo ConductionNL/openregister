@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCP\IUser;
 
@@ -40,16 +40,16 @@ interface RelationDecisionServiceInterface {
 	 *
 	 * The subject write check runs before this (the caller's job).
 	 *
-	 * @param EntityRelation       $relation The relation.
+	 * @param EntityRelationInterface       $relation The relation.
 	 * @param array<string, mixed> $body     bases, skipAnonymization and decisionNote.
 	 * @param IUser                $actor    The reviewer.
 	 *
-	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
+	 * @return array{relation: EntityRelationInterface, decision: Decision|null} The relation and its current decision.
 	 *
 	 * @throws DecisionOwnedException When the decision belongs to someone else, its record is missing, or another reviewer decided first.
 	 * @throws CustomValidationException When the body is malformed.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function decide(EntityRelation $relation, array $body, IUser $actor): array;
+	public function decide(EntityRelationInterface $relation, array $body, IUser $actor): array;
 }//end interface

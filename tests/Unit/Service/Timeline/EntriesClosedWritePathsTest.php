@@ -36,6 +36,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * Every path that adds an entry asks whether the record is closed BEFORE it writes anything: a note
@@ -84,9 +86,11 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		return new TimelineEntryService(
 			records: new TimelineEntryRecords(entryMapper: $mapper, kinds: $kinds, languages: new LanguageDetector()),
 			visibility: $visibility,
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
-			closures: $closures
+			guards: new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->createMock(IUserSession::class), groups: null),
+				closures: $closures
+			),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 

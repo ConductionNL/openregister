@@ -347,15 +347,12 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		$targets  = $this->targetsOf(write: $write);
-		$findings = [];
-		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
-			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
-			}
-		}
+		// Compared as text, as the targets' keys are read: the value "1" matches the key 1.
+		$missing = array_diff($list->valuesOf(itemField: $targetBy), array_keys($this->targetsOf(write: $write)));
 
-		return $findings;
+		return array_values(
+			array_map(fn (string $value): array => $this->missingTargetFinding(value: $value, targetBy: $targetBy), $missing)
+		);
 	}//end missingTargetFindings()
 
 	/**

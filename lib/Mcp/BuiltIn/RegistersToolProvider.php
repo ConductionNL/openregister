@@ -72,33 +72,12 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'registers',
-			'description' => 'Manage registers (data containers that group schemas and objects)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'id' => [
-						'type' => 'integer',
-						'description' => 'Register ID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Register fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/registers-mcp-tools.json';
 
 	/**
 	 * Invoke the registers tool.

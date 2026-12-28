@@ -28,7 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
-use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpAgentScopeServices;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
@@ -128,7 +127,7 @@ class McpAgentScopeGoldenTest extends TestCase {
 			$this->audited[] = new ToolInvocation($toolId, $paramsDigest, $resultSummary);
 		});
 
-		$this->scope = new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $this->recordingLogger(), $audit), $specialRights);
+		$this->scope = new McpAgentScope(new McpAgentScopeServices($agentMapper, $tools, $cacheFactory, $this->recordingLogger(), $audit), $specialRights);
 	}//end setUp()
 
 	private function recordingLogger(): NullLogger {

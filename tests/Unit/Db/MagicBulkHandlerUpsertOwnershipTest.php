@@ -47,7 +47,7 @@ class MagicBulkHandlerUpsertOwnershipTest extends TestCase {
 		$run->isPostgres = $postgres;
 		$run->columns = ['_uuid', '_owner', '_organisation', '_name', 'title'];
 
-		return implode(', ', (new ReflectionMethod(MagicUpsertStatement::class, 'buildUpsertUpdateClauses'))->invoke($statement, $run, false));
+		return implode(', ', (new ReflectionMethod(MagicUpsertStatement::class, 'buildUpsertUpdateClauses'))->invoke($statement, $run));
 	}
 
 	/**

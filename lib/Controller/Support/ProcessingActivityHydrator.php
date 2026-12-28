@@ -36,40 +36,6 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 final class ProcessingActivityHydrator {
 
 	/**
-	 * Payload key to setter, for the string fields.
-	 *
-	 * @var array<string, string>
-	 */
-	private const STRING_FIELDS = [
-		'code' => 'setCode',
-		'name' => 'setName',
-		'description' => 'setDescription',
-		'purpose' => 'setPurpose',
-		'legalBasis' => 'setLegalBasis',
-		'retentionPeriod' => 'setRetentionPeriod',
-		'technicalMeasures' => 'setTechnicalMeasures',
-		'organisationalMeasures' => 'setOrganisationalMeasures',
-		'organisationId' => 'setOrganisationId',
-		'status' => 'setStatus',
-		'specialCategoriesBasis' => 'setSpecialCategoriesBasis',
-		'legitimateInterestAssessment' => 'setLegitimateInterestAssessment',
-	];
-
-	/**
-	 * Payload key to setter, for the array fields.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ARRAY_FIELDS = [
-		'dataSubjectCategories' => 'setDataSubjectCategories',
-		'personalDataCategories' => 'setPersonalDataCategories',
-		'recipients' => 'setRecipients',
-		'internationalTransfers' => 'setInternationalTransfers',
-		'controller' => 'setController',
-		'dpoContactDetails' => 'setDpoContactDetails',
-	];
-
-	/**
 	 * Write the payload onto the entity.
 	 *
 	 * @param Verwerkingsactiviteit $entity  Fresh or existing entity.
@@ -101,7 +67,7 @@ final class ProcessingActivityHydrator {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function hydrateStrings(Verwerkingsactiviteit $entity, array $payload): void {
-		foreach (self::STRING_FIELDS as $field => $setter) {
+		foreach (self::payloadFields(key: 'string') as $field => $setter) {
 			if (array_key_exists($field, $payload) === true) {
 				$entity->{$setter}($this->stringValue(value: $payload[$field]));
 			}
@@ -119,7 +85,7 @@ final class ProcessingActivityHydrator {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function hydrateArrays(Verwerkingsactiviteit $entity, array $payload): void {
-		foreach (self::ARRAY_FIELDS as $field => $setter) {
+		foreach (self::payloadFields(key: 'array') as $field => $setter) {
 			if (array_key_exists($field, $payload) === true) {
 				$entity->{$setter}($this->arrayValue(value: $payload[$field]));
 			}
@@ -172,4 +138,20 @@ final class ProcessingActivityHydrator {
 
 		return null;
 	}//end arrayValue()
+
+	/**
+	 * One table of processing-activity-fields.json beside this class, read once per process: string or array, each payload key => setter.
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, string> Payload key => setter.
+	 */
+	private static function payloadFields(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/processing-activity-fields.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end payloadFields()
 }//end class

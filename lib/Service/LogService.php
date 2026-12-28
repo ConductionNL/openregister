@@ -23,9 +23,10 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\RegisterSchema;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -59,16 +60,16 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object history resolves an object within its register and
  *   schema (#4037), so those entities and the lookup's two outcomes are part of this service's vocabulary.
  */
-class LogService {
+class LogService implements LogServiceInterface {
 
 	/**
 	 * Audit trail mapper
 	 *
 	 * Handles database operations for audit trail entries.
 	 *
-	 * @var AuditTrailMapper Audit trail mapper instance
+	 * @var AuditTrailMapperInterface Audit trail mapper instance
 	 */
-	private readonly AuditTrailMapper $auditTrailMapper;
+	private readonly AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * Unified object mapper for magic tables
@@ -124,7 +125,7 @@ class LogService {
 	 * Initializes the LogService with required mapper dependencies for handling
 	 * audit trail logs and related entities.
 	 *
-	 * @param AuditTrailMapper                   $auditTrailMapper Mapper for audit trail database operations.
+	 * @param AuditTrailMapperInterface          $auditTrailMapper Mapper for audit trail database operations.
 	 * @param RegisterSchemaCatalogInterface     $catalog          The register, schema and unified object (magic) mappers.
 	 * @param ExplicitRevealTrailMaskerInterface $revealMasker     Core's explicit-reveal masking of change sets.
 	 * @param AuditExportFormatterInterface      $exportFormatter  Core's audit export shaping and rendering.
@@ -132,7 +133,7 @@ class LogService {
 	 * @return void
 	 */
 	public function __construct(
-		AuditTrailMapper $auditTrailMapper,
+		AuditTrailMapperInterface $auditTrailMapper,
 		RegisterSchemaCatalogInterface $catalog,
 		ExplicitRevealTrailMaskerInterface $revealMasker,
 		AuditExportFormatterInterface $exportFormatter
@@ -329,11 +330,10 @@ class LogService {
 	 * @return ObjectEntity The object.
 	 */
 	private function findAcrossTables(string $id): ObjectEntity {
-		$result = $this->unifiedObjectMapper->findAcrossAllSources(
-			identifier: $id,
-			includeDeleted: true,
-			_multitenancy: false,
-			_rbac: false
+		$result = $this->unifiedObjectMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $id, includeDeleted: true),
+			_rbac: false,
+			_multitenancy: false
 		);
 		return $result['object'];
 	}//end findAcrossTables()

@@ -377,7 +377,7 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (EntityRelationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EntityRelationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

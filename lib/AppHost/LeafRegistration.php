@@ -547,26 +547,26 @@ final class LeafRegistration {
 				appId: $appId,
 				settingsService: $c->get(self::GENERIC_SETTINGS_SERVICE),
 				logger: $c->get('Psr\\Log\\LoggerInterface'),
-				onboarding: self::onboardingFrom(c: $c)
+				onboarding: self::credentialOnboarding(c: $c)
 			);
 		};
 	}//end initializeSettingsFactory()
 
 	/**
-	 * The credential onboarding the generic initialize-settings step uses.
+	 * The credential onboarding the InitializeSettings repair step of a leaf app runs.
 	 *
 	 * @param ContainerInterface $c The container.
 	 *
-	 * @return object
+	 * @return object The onboarding.
 	 */
-	private static function onboardingFrom(ContainerInterface $c): object {
+	private static function credentialOnboarding(ContainerInterface $c): object {
 		$onboarding = self::CREDENTIAL_ONBOARDING;
 		return new $onboarding(
 			appManager: $c->get('OCP\\App\\IAppManager'),
 			tokenService: $c->get('OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService'),
 			applicationRegistrar: $c->get('OCA\\OpenRegister\\Service\\Credential\\DoriathApplicationRegistrar')
 		);
-	}//end onboardingFrom()
+	}//end credentialOnboarding()
 
 	/**
 	 * Factory for the generic InitializeActions repair step of a leaf app.
@@ -604,26 +604,26 @@ final class LeafRegistration {
 			$placement = self::SETTINGS_PLACEMENT;
 			return new $class(
 				placement: new $placement(appId: $appId, sectionId: $sectionId, priority: $adminPriority),
-				services: self::adminFormServicesFrom(c: $c)
+				services: self::adminFormServices(c: $c)
 			);
 		};
 	}//end adminSettingsFactory()
 
 	/**
-	 * The services the generic admin settings form uses.
+	 * The services the generic admin settings form of a leaf app reads.
 	 *
 	 * @param ContainerInterface $c The container.
 	 *
-	 * @return object
+	 * @return object The form's services.
 	 */
-	private static function adminFormServicesFrom(ContainerInterface $c): object {
+	private static function adminFormServices(ContainerInterface $c): object {
 		$services = self::ADMIN_FORM_SERVICES;
 		return new $services(
 			appManager: $c->get('OCP\\App\\IAppManager'),
 			initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
 			appConfig: $c->get('OCP\\IAppConfig')
 		);
-	}//end adminFormServicesFrom()
+	}//end adminFormServices()
 
 	/**
 	 * Factory for the generic settings section of a leaf app.

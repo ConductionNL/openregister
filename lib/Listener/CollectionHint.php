@@ -95,7 +95,7 @@ class CollectionHint {
 		}
 
 		$body = ['action' => $payload['action'], 'register' => $payload['register'], 'schema' => $payload['schema']];
-		return $this->send(queue: $queue, users: $this->audience->userIds(), channel: $channel, body: $body);
+		return $this->send(queue: $queue, push: ['users' => $this->audience->userIds(), 'message' => $channel, 'body' => $body]);
 	}//end toOpenCollection()
 
 	/**
@@ -124,25 +124,23 @@ class CollectionHint {
 				continue;
 			}
 
-			$this->send(queue: $queue, users: $users, channel: $channel, body: $body);
+			$this->send(queue: $queue, push: ['users' => $users, 'message' => $channel, 'body' => $body]);
 		}
 	}//end flush()
 
 	/**
 	 * Push one message to each user.
 	 *
-	 * @param object               $queue   The notify_push queue.
-	 * @param array<string>        $users   The recipients.
-	 * @param string               $channel The channel.
-	 * @param array<string, mixed> $body    The body.
+	 * @param object                                                                   $queue The notify_push queue.
+	 * @param array{users: array<string>, message: string, body: array<string, mixed>} $push  The recipients, the channel and the body.
 	 *
 	 * @return bool True when at least one push was queued.
 	 */
-	private function send(object $queue, array $users, string $channel, array $body): bool {
-		foreach ($users as $userId) {
-			$queue->push('notify_custom', ['user' => $userId, 'message' => $channel, 'body' => $body]);
+	private function send(object $queue, array $push): bool {
+		foreach ($push['users'] as $userId) {
+			$queue->push('notify_custom', ['user' => $userId, 'message' => $push['message'], 'body' => $push['body']]);
 		}
 
-		return $users !== [];
+		return $push['users'] !== [];
 	}//end send()
 }//end class
