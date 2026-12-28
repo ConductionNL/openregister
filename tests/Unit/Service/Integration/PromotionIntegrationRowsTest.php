@@ -78,7 +78,7 @@ final class PromotionIntegrationRowsTest extends TestCase {
 	}
 
 	public function testTheContractIsBoundInTheIntegrationsWiring(): void {
-		$this->assertSame(PromotionIntegrationRows::class, IntegrationWiring::BINDINGS[IntegrationPromotionRowsInterface::class] ?? null);
+		$this->assertSame(PromotionIntegrationRows::class, IntegrationWiring::bindings()[IntegrationPromotionRowsInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(PromotionIntegrationRows::class, IntegrationPromotionRowsInterface::class));
 	}
 }

@@ -66,6 +66,23 @@ final class ClassificationReadGate {
 	}//end __construct()
 
 	/**
+	 * The gate with its default ranking and clearance resolution, all logging to one logger.
+	 *
+	 * @param LoggerInterface $logger Records each refusal and each unknown label.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 */
+	public static function withLogger(LoggerInterface $logger): self {
+		return new self(
+			classification: new ObjectClassification(logger: $logger),
+			clearances: new ClearanceResolver(logger: $logger),
+			logger: $logger
+		);
+	}//end withLogger()
+
+	/**
 	 * Why this caller may not have this action on this object, or null when classification does not stand in the way.
 	 *
 	 * @param Schema               $schema The object's schema.

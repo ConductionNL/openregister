@@ -97,7 +97,7 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 
 		$this->assertIsCallable($factory);
 		$this->assertSame($fileService, $factory($container));
-		$this->assertSame(FileServiceInterface::class, FilesRegistrar::BINDINGS[StoredFileWriterInterface::class] ?? null);
+		$this->assertSame(FileServiceInterface::class, FilesRegistrar::bindings()[StoredFileWriterInterface::class] ?? null);
 		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[FileServiceInterface::class] ?? null);
 		$this->assertTrue(is_a(FileService::class, ObjectFilesInterface::class, true));
 	}//end testCoreResolvesObjectFilesThroughTheKernelPort()

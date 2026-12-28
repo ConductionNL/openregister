@@ -50,7 +50,7 @@ components:
       - ".*/lib/Controller/Trait/ChecksObjectUpdateRight[.]php"
       - ".*/lib/Controller/Trait/HandlesExceptionsTrait[.]php"
       - ".*/lib/Controller/Trait/RequiresJsonBodyTrait[.]php"
-      - ".*/lib/Db/(AfterCommitQueue|ApiCallKey|AuditTrail|ColumnFiltersTrait|DeleteByObjectTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|GdprEntity|GdprEntityMapperInterface|HydrateBySettersTrait|HydrateEmptyJsonAsNullTrait|HydrationKey|IsoTimestampsTrait|JsonArrayColumn|JsonFieldsTrait|LinkColumn|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|OrganisationFieldTrait|OutcomeFilter|QueryPage|Register|RegisterListing|RegisterMapperInterface|RegisterSchema|RunObjectLock|Schema|SchemaAnnotationGuardInterface|SchemaFinderInterface|SchemaIdSetsInterface|SchemaListAnswerCacheInterface|SchemaListingInterface|SchemaMapperInterface|SchemaPreloadInterface|SchemaRelationsInterface|SchemaSlugLookupInterface|SchemaSlugMapsInterface|SchemaWriterInterface|SelectByColumnTrait|ServiceAliases|SoftDeletion|StoredEntity|TranslationSlot|TranslationSourceLanguageBackfillInterface|TypedFieldsJson|TypedFieldsJsonTrait)[.]php"
+      - ".*/lib/Db/(AfterCommitQueue|ApiCallKey|AuditTrail|ColumnFiltersTrait|DeleteByObjectTrait|DraftVersion|EmptyJsonHydration|FieldTypesFile|FreezeTerms|GdprEntity|GdprEntityMapperInterface|HydrateBySettersTrait|HydrateEmptyJsonAsNullTrait|HydrationKey|IsoTimestampsTrait|JsonArrayColumn|JsonFieldsTrait|LinkColumn|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|OrganisationFieldTrait|OutcomeFilter|QueryPage|Register|RegisterListing|RegisterMapperInterface|RegisterSchema|RunObjectLock|Schema|SchemaAnnotationGuardInterface|SchemaFinderInterface|SchemaIdSetsInterface|SchemaListAnswerCacheInterface|SchemaListingInterface|SchemaMapperInterface|SchemaPreloadInterface|SchemaRelationsInterface|SchemaSlugLookupInterface|SchemaSlugMapsInterface|SchemaWriterInterface|SelectByColumnTrait|ServiceAliases|SoftDeletion|StoredEntity|TranslationSlot|TranslationSourceLanguageBackfillInterface|TypedFieldsJson|TypedFieldsJsonTrait)[.]php"
       - ".*/lib/Db/AuditTrail/ActionLookupOptions[.]php"
       - ".*/lib/Db/AuditTrail/ActionScope[.]php"
       - ".*/lib/Db/AuditTrail/AuditStatisticsScope[.]php"
@@ -832,7 +832,7 @@ components:
       - ".*/lib/Formats/UserFormat[.]php"
       - ".*/lib/Formats/WebStringFormats[.]php"
       - ".*/lib/Formats/WebsiteFormat[.]php"
-      - ".*/lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierCounter|GeneratedIdentifierDeclarations|GeneratedIdentifierFreeze|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierIssuer|GeneratedIdentifierListener|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectEventSlugMaps|ObjectEventTrace|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php"
+      - ".*/lib/Listener/(CodedValueValidationListener|ConceptDeleteGuardListener|CoreListenerRegistrar|FacetCacheInvalidationListener|GeneratedIdentifierCounter|GeneratedIdentifierDeclarations|GeneratedIdentifierFreeze|GeneratedIdentifierFreezeRun|GeneratedIdentifierIssueRun|GeneratedIdentifierIssuer|GeneratedIdentifierListener|GeneratedIdentifierNumbers|GrantableRightsInvalidationListener|IdentityClaimsLoginListener|IdentityGuardListener|ListenerClassesInterface|ObjectCleanupListener|ObjectEventFilterRun|ObjectEventProxyListener|ObjectEventSlugMapRun|ObjectEventSlugMaps|ObjectEventTrace|ObjectFolderReshareGuard|ObjectStateDeleteGuardListener|PersonalTokenGrantRevokedListener|PlatformShareRoutingListener|PresencePushInterface|RegisterFilesShareListener|SearchIndexListener|SemanticProviderCacheListener|ServiceAccountLoginListener|SlotOccupantAuditListener|SlotOccupantChange|StateDeleteGuardListener|StateHistoryProjectionListener|SurvivorshipRecomputeListener|SurvivorshipRecomputeRun|TeamResourcesDeclarationCheckListener|UniqueConstraintListener|UniqueConstraintListenerInterface|UniqueConstraintRun|ValidatesPreWriteObject)[.]php"
       - ".*/lib/Listener/Support/ConflictVeto[.]php"
       - ".*/lib/Listener/Support/SurvivorshipResolvers[.]php"
       - ".*/lib/Reference/ObjectTeamResourceProvider[.]php"
@@ -2270,6 +2270,7 @@ components:
       - ".*/lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun|RollbackApprovalMigrationCommand)[.]php"
       - ".*/lib/Command/Support/ApprovalRollbackRun[.]php"
       - ".*/lib/Command/Support/RematerialiseEvaluation[.]php"
+      - ".*/lib/Command/Support/RematerialisePreResolvers[.]php"
       - ".*/lib/Command/Support/RematerialiseStorage[.]php"
       - ".*/lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRedeclareController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php"
       - ".*/lib/Controller/Support/ActionParameters[.]php"
@@ -2354,6 +2355,8 @@ components:
       - ".*/lib/Controller/Support/RulesMappers[.]php"
       - ".*/lib/Controller/Support/RulesReplay[.]php"
       - ".*/lib/Controller/Support/SchemaRule[.]php"
+      - ".*/lib/Controller/Support/SurveyCaller[.]php"
+      - ".*/lib/Controller/Support/SurveyReadGate[.]php"
       - ".*/lib/Controller/Support/TaskCompletion[.]php"
       - ".*/lib/Controller/Support/TaskCompletionCommand[.]php"
       - ".*/lib/Controller/Support/TaskControllerServices[.]php"
@@ -2769,7 +2772,7 @@ components:
       - ".*/lib/BackgroundJob/Support/ConfigurationCheckServices[.]php"
       - ".*/lib/BackgroundJob/Support/ImportPreviewJobServices[.]php"
       - ".*/lib/BulkAction/(ExportSelectionAction|ExportSelectionFile|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php"
-      - ".*/lib/Command/(ApplicationIdRename|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ExampleSetReportPrinter|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
+      - ".*/lib/Command/(ApplicationIdRename|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetInstallExtras|ExampleSetInstallServices|ExampleSetListCommand|ExampleSetListSources|ExampleSetRemoveCommand|ExampleSetReportPrinter|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
       - ".*/lib/Command/Support/OccActor[.]php"
       - ".*/lib/Command/Support/OccAdministrators[.]php"
       - ".*/lib/Command/Support/SchemaColumnDriftPass[.]php"
@@ -4895,6 +4898,10 @@ exclude:
   # (an OC.L10N.register() call around the same key/value pairs), and l10n/en.mjs
   # from l10n/en.js; no logic.
   - ".*/l10n/[^/]*[.]m?js"
+  # The class alias map compiled for opcache. scripts/class-alias-stubs.py writes
+  # appinfo/class-aliases.php from appinfo/class-aliases.json (one array entry per
+  # moved class, read by lib/AppInfo/ClassAliasMap.php); no logic.
+  - ".*/appinfo/class-aliases[.]php"
   # Developer tooling: translation, quality, release and test-runner scripts.
   # Not part of the shipped app.
   - ".*/scripts/.*"

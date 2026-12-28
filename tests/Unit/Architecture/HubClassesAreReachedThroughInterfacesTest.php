@@ -66,6 +66,8 @@ use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
+use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\RetentionService;
@@ -136,7 +138,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	public function testEveryInterfaceIsImplementedAndBound(): void {
 		foreach (self::HUBS as $class => $interface) {
 			$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
-			$bound = (ContractBindings::bindings() + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::BINDINGS + NotificationsWiring::BINDINGS)[$interface] ?? null;
+			$bound = (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::bindings() + NotificationsWiring::bindings())[$interface] ?? null;
 			$this->assertSame($class, $bound, $interface . ' is bound');
 		}
 	}//end testEveryInterfaceIsImplementedAndBound()
@@ -156,6 +158,22 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 			);
 		}
 	}//end testAtMostTenFilesNameTheClassItself()
+
+	/**
+	 * ObjectService reaches the renderer through RenderObjectInterface, which carries every call it makes.
+	 *
+	 * @return void
+	 */
+	public function testObjectServiceRendersThroughTheInterface(): void {
+		$type = (new \ReflectionProperty(class: ObjectReadServices::class, property: 'renderHandler'))->getType();
+		$this->assertSame(expected: RenderObjectInterface::class, actual: (string)$type);
+		foreach (['render', 'renderEntity', 'getObjectsCache', 'renderRows'] as $method) {
+			$this->assertTrue(
+				condition: method_exists(object_or_class: RenderObjectInterface::class, method: $method),
+				message: 'RenderObjectInterface declares ' . $method
+			);
+		}
+	}//end testObjectServiceRendersThroughTheInterface()
 
 	/**
 	 * AuditTrailMapper is named only by the binding that wires it to its interface.

@@ -60,53 +60,11 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 	private const TABLE = 'openregister_contact_links';
 
 	/**
-	 * The Tier-2 columns, in the order they must be appended. Driving them from
-	 * a table keeps the change at one branch per concern instead of one branch
-	 * per column (which pushed NPath complexity to 256).
-	 *
-	 * @var array<string, array{type: string, options: array<string, mixed>}>
+	 * The JSON file beside this migration that holds the Tier-2 columns, in the order they must be appended
+	 * (name => {type, options}). Driving them from a table keeps the change at one branch per concern instead of
+	 * one branch per column (which pushed NPath complexity to 256).
 	 */
-	private const TIER2_COLUMNS = [
-		'schema_id' => [
-			'type' => Types::BIGINT,
-			'options' => [
-				'notnull' => false,
-				'default' => null,
-				'unsigned' => true,
-			],
-		],
-		'phone' => [
-			'type' => Types::STRING,
-			'options' => [
-				'notnull' => false,
-				'length' => 64,
-				'default' => null,
-			],
-		],
-		'org' => [
-			'type' => Types::STRING,
-			'options' => [
-				'notnull' => false,
-				'length' => 255,
-				'default' => null,
-			],
-		],
-		'avatar_url' => [
-			'type' => Types::STRING,
-			'options' => [
-				'notnull' => false,
-				'length' => 512,
-				'default' => null,
-			],
-		],
-		'metadata' => [
-			'type' => Types::TEXT,
-			'options' => [
-				'notnull' => false,
-				'default' => null,
-			],
-		],
-	];
+	private const COLUMNS_FILE = __DIR__ . '/contact-link-columns.json';
 
 	/**
 	 * Change the database schema.
@@ -150,7 +108,7 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function addMissingColumns(mixed $table, IOutput $output): void {
-		foreach (self::TIER2_COLUMNS as $columnName => $spec) {
+		foreach ((new MigrationData())->read(file: self::COLUMNS_FILE)['columns'] as $columnName => $spec) {
 			if ($table->hasColumn(name: $columnName) === true) {
 				continue;
 			}

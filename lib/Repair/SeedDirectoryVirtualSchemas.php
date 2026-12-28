@@ -72,45 +72,31 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	];
 
 	/**
-	 * Read-only minimal property sets per virtual schema slug.
+	 * Read-only minimal property sets per virtual schema slug, read once per process from
+	 * directory-virtual-schema-properties.json beside this class.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * The nc-organisation set is the identity facet of an OpenRegister organisation and
+	 * nothing else. It MUST stay in step with
+	 * {@see \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider}'s
+	 * projection: a property declared here and not projected reads as permanently empty,
+	 * and one projected but not declared is discarded by the store without a word.
+	 * Tenancy administration (quota, users, groups, authorization) is deliberately absent:
+	 * the schema exists so another record can REFERENCE an organisation, not so anyone
+	 * can configure one through the object API.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
-	private const SCHEMA_PROPERTIES = [
-		'nc-user' => [
-			'id' => ['type' => 'string', 'title' => 'User ID', 'description' => 'The Nextcloud user id (uid).'],
-			'displayName' => ['type' => 'string', 'title' => 'Display name', 'description' => 'The user display name.'],
-			'email' => ['type' => 'string', 'title' => 'Email', 'description' => 'The user email address.'],
-		],
-		'nc-group' => [
-			'id' => ['type' => 'string', 'title' => 'Group ID', 'description' => 'The Nextcloud group id (gid).'],
-			'displayName' => ['type' => 'string', 'title' => 'Display name', 'description' => 'The group display name.'],
-		],
-		// The identity facet of an OpenRegister organisation, and nothing else.
-		// This set MUST stay in step with
-		// {@see \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider}'s
-		// projection: a property declared here and not projected reads as
-		// permanently empty, and one projected but not declared is discarded by
-		// the store without a word.
-		//
-		// Tenancy administration (quota, users, groups, authorization) is
-		// deliberately absent. This schema exists so another record can REFERENCE
-		// an organisation, not so anyone can configure one through the object API.
-		'nc-organisation' => [
-			'id' => ['type' => 'string', 'title' => 'Organisation ID', 'description' => 'The organisation uuid.'],
-			'name' => ['type' => 'string', 'title' => 'Name', 'description' => 'The organisation name.'],
-			'description' => ['type' => 'string', 'title' => 'Description', 'description' => 'A description of the organisation.'],
-			'summary' => ['type' => 'string', 'title' => 'Summary', 'description' => 'A short summary.'],
-			'oin' => ['type' => 'string', 'title' => 'OIN', 'description' => 'Organisatie-identificatienummer.'],
-			'tooi' => ['type' => 'string', 'title' => 'TOOI', 'description' => 'TOOI register identifier.'],
-			'rsin' => ['type' => 'string', 'title' => 'RSIN', 'description' => 'Rechtspersonen en Samenwerkingsverbanden Informatienummer.'],
-			'kvk' => ['type' => 'string', 'title' => 'KVK', 'description' => 'Chamber of Commerce number.'],
-			'pki' => ['type' => 'string', 'title' => 'PKI', 'description' => 'PKIoverheid certificate identifier.'],
-			'image' => ['type' => 'string', 'title' => 'Image', 'description' => 'A logo or image URL.'],
-			'type' => ['type' => 'string', 'title' => 'Type', 'description' => 'What kind of organisation this row describes.'],
-			'registrationStatus' => ['type' => 'string', 'title' => 'Registration status', 'description' => 'Registration lifecycle state.'],
-		],
-	];
+	public static function schemaProperties(): array {
+		static $properties = null;
+		if ($properties === null) {
+			$file       = __DIR__ . '/directory-virtual-schema-properties.json';
+			$properties = json_decode((string) file_get_contents($file), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return $properties;
+	}//end schemaProperties()
 
 	/**
 	 * Constructor.
@@ -227,7 +213,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 			'title' => $row['schema'],
 			'slug' => $row['schema'],
 			'description' => $this->describeSchema(row: $row, readOnly: $readOnly),
-			'properties' => (self::SCHEMA_PROPERTIES[$row['schema']] ?? []),
+			'properties' => (self::schemaProperties()[$row['schema']] ?? []),
 			'configuration' => [
 				'x-schema-org' => $row['schemaOrg'],
 				'x-openregister-object-source' => [
