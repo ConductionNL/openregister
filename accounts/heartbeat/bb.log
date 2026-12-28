@@ -1415,6 +1415,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T17:29:08Z bb-3 run-end 33m reason:other: every queued review was held by a sibling, own stories wait on the merge round; built one refactoring slice stories:ConductionNL/launchpad#4810
 2026-12-28T17:32:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T17:44:43Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:51:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:08:42Z bb-2 run-end 22m reason:other: every priority/queue review and every cleanup slice was held by a sibling worker, no phpmd/composer vendor to build a refactor; no story built stories:none
 - 2026-12-28T17:53:09Z bb-5 end reviews:shillinq#4926,launchpad#5026,dossiq#10885,dossiq#10884,keepiq#2825,filinq#3385,pipelinq#6397,thematiq#4001,portaliq#5747,versioniq#1303(fixed),shillinq#4753(fixed),shillinq#4804(fixed),openregister#20798,#20799,#20801,#20802,#20805,#20806,#20808,integriq#5746,shillinq#4837,portaliq#5771,pipelinq#6386,portaliq#5769,dossiq#10886
 - 2026-12-28T17:53:09Z bb-5 run-end 42m reason:other: used the run on the review queue (25 PRs reviewed, 3 conflict or defect fixes handed back); no story built stories:none
 2026-12-28T17:58:46Z bb-3 start
