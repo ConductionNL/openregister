@@ -44,6 +44,8 @@ interface MagicSearchCountsInterface {
 	 * @return int Object count
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call MagicMapper::countBy() with a MagicSearchRequest instead.
 	 */
 	public function countSearchObjects(
 		array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null,

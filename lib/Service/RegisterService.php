@@ -149,6 +149,8 @@ class RegisterService implements RegisterServiceInterface {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Multiple optional filter parameters for flexibility
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call RegisterService::searchRegisters() with a RegisterSearch instead.
 	 */
 	#[\Override]
 	public function findAll(

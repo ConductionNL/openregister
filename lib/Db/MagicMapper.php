@@ -16254,6 +16254,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-of-selected-ids-holds-only-those-objects
+	 *
+	 * @deprecated Since this release; removed in the next major. Call MagicMapper::countBy() with a MagicSearchRequest instead.
 	 */
 	#[\Override]
 	public function countSearchObjects(
@@ -16573,6 +16575,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call MagicMapper::searchPaginatedBy() with a MagicPaginatedSearch instead.
 	 */
 	#[\Override]
 	public function searchObjectsPaginated(

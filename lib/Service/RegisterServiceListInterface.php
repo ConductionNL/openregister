@@ -51,6 +51,8 @@ interface RegisterServiceListInterface {
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call RegisterService::searchRegisters() with a RegisterSearch instead.
 	 */
 	public function findAll(
 		?int $limit = null,
