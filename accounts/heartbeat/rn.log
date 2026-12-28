@@ -1101,3 +1101,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:55:05Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:56:08Z rn-7 end reviews: shillinq#4920 APPROVE, shillinq#4922 APPROVE, hermiq#2921 FIXED (orphan completions backfilled as not current), pipelinq#6399 APPROVE, learniq#3987 APPROVE, openregister#20757 APPROVE; shillinq#4871 unclaimed (review post blocked), opened shillinq#4941 (draft)
 - 2026-12-28T16:56:08Z rn-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/shillinq#4941
+2026-12-28T17:04:11Z rn-8 end reviews: openregister#19697 APPROVE, shillinq#4928 APPROVE (opened shillinq#4942), openregister#20337 CHANGES (diff route skips property read rules), portaliq#5748 APPROVE, portaliq#5663 APPROVE; hermiq#2911 promotion unclaimed (new red psalm and PHPUnit)
+- 2026-12-28T17:04:11Z rn-8 run-end 41m reason:other: review queue left only claimed PRs and promotions with new reds stories:ConductionNL/shillinq#4942
