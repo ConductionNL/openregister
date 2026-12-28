@@ -13,6 +13,7 @@ A schema MAY declare `x-openregister.expiry` with an `action` of `delete`, `anon
 #### Scenario: portaliq sets an expiry on a submission
 - **WHEN** portaliq saves a completed submission with `@self.expires` 30 days ahead on the opted-in `portalIntakeSubmission` schema
 - **THEN** the object's expiry holds that date
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Retention\ExpiryDeclarationTest::testAnOptedInSchemaStoresTheExpiry (the requested `@self.expires` is stored as the object's expiry on an opted-in schema, and an empty value clears it). portaliq's own submission save is portaliq's, not driven here
 
 #### Scenario: a schema with a typo in its expiry
 - **WHEN** a schema is saved with `expiry.action` `remove`

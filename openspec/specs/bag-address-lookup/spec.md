@@ -13,6 +13,7 @@ OpenRegister MUST offer an admin command and a monthly background job that load 
 #### Scenario: a first load fills the register
 - **WHEN** an administrator runs the load against a sample extract of 10,000 addresses
 - **THEN** the `bag` register holds 10,000 `nummeraanduiding` objects and one audit line names the counts
+- @e2e exclude background load with no screen of its own; asserted by phpunit:Service\Bag\BagBulkLoaderTest::testAFirstLoadOfTheSampleCreatesEveryAddressInChunksAndAuditsOnce (10,000 addresses of the sample extract are saved to `bag`/`nummeraanduiding` and one `bag.load` audit line carries the counts)
 
 #### Scenario: a monthly refresh changes only what changed
 - **WHEN** the refresh runs with an extract where one address got a new street name and one was withdrawn
