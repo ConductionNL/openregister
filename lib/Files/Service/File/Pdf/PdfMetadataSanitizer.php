@@ -277,7 +277,7 @@ class PdfMetadataSanitizer {
 		$stripped = 0;
 		foreach (self::INFO_FIELDS_TO_STRIP as $field) {
 			if (isset($infoValue[$field]) === true) {
-				$stripped += self::stripInfoField(infoValue: $infoValue, field: $field);
+				$stripped += self::stripInfoField(field: new PdfInfoField(info: $infoValue, name: $field));
 			}
 		}
 
@@ -303,7 +303,7 @@ class PdfMetadataSanitizer {
 
 		$changed = 0;
 		foreach ($keys as $field) {
-			$changed += $this->maskInfoField(infoValue: $infoValue, field: (string) $field, mask: $mask);
+			$changed += $this->maskInfoField(field: new PdfInfoField(info: $infoValue, name: (string) $field), mask: $mask);
 		}
 
 		return $changed;
@@ -334,30 +334,28 @@ class PdfMetadataSanitizer {
 	/**
 	 * Apply an anonymisation run to one /Info field.
 	 *
-	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
-	 * @param string         $field     The /Info key.
-	 * @param MetadataMask   $mask      The run's substitution map.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
+	 * @param MetadataMask $mask  The run's substitution map.
 	 *
 	 * @return int 1 when the field was stripped, masked or removed, else 0.
 	 */
-	private function maskInfoField(PDFValue $infoValue, string $field, MetadataMask $mask): int {
-		return match (self::infoFieldAction(field: $field)) {
+	private function maskInfoField(PdfInfoField $field, MetadataMask $mask): int {
+		return match (self::infoFieldAction(field: $field->name)) {
 			self::INFO_ACTION_KEEP => 0,
-			self::INFO_ACTION_STRIP => self::stripInfoField(infoValue: $infoValue, field: $field),
-			default => self::maskInfoText(infoValue: $infoValue, field: $field, mask: $mask),
+			self::INFO_ACTION_STRIP => self::stripInfoField(field: $field),
+			default => self::maskInfoText(field: $field, mask: $mask),
 		};
 	}//end maskInfoField()
 
 	/**
 	 * Replace one /Info field with the sentinel.
 	 *
-	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
-	 * @param string   $field     The /Info key.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
 	 *
 	 * @return int Always 1: the field was stripped.
 	 */
-	private static function stripInfoField(PDFValue $infoValue, string $field): int {
-		$infoValue[$field] = new PDFValueString(self::SENTINEL);
+	private static function stripInfoField(PdfInfoField $field): int {
+		$field->replace(value: new PDFValueString(self::SENTINEL));
 		return 1;
 	}//end stripInfoField()
 
@@ -365,17 +363,16 @@ class PdfMetadataSanitizer {
 	 * Mask the text of one /Info field with the run's map; an entry that is
 	 * not text is removed and named on the mask.
 	 *
-	 * @param PDFValue     $infoValue The /Info dictionary, changed in place.
-	 * @param string       $field     The /Info key.
-	 * @param MetadataMask $mask      The run's substitution map.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
+	 * @param MetadataMask $mask  The run's substitution map.
 	 *
 	 * @return int 1 when the field was masked or removed, 0 when the mask left it as it was.
 	 */
-	private static function maskInfoText(PDFValue $infoValue, string $field, MetadataMask $mask): int {
-		$text = PdfInfoText::read(value: $infoValue[$field]);
+	private static function maskInfoText(PdfInfoField $field, MetadataMask $mask): int {
+		$text = PdfInfoText::read(value: $field->value());
 		if ($text === null) {
-			$mask->noteUnmaskable(field: $field, reason: 'not a text string');
-			unset($infoValue[$field]);
+			$mask->noteUnmaskable(field: $field->name, reason: 'not a text string');
+			$field->remove();
 			return 1;
 		}
 
@@ -384,7 +381,7 @@ class PdfMetadataSanitizer {
 			return 0;
 		}
 
-		$infoValue[$field] = PdfInfoText::write(text: $masked);
+		$field->replace(value: PdfInfoText::write(text: $masked));
 		return 1;
 	}//end maskInfoText()
 
