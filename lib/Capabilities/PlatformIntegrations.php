@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PlatformIntegrationClasses;
 use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
 
 /**
@@ -39,12 +40,12 @@ final class PlatformIntegrations {
 	/**
 	 * Integration name => the OpenRegister class implementing it, or null when not built.
 	 *
-	 * @var array<string, string|null> Class names; one is a Kernel literal, not a ::class constant.
+	 * @var array<string, string|null> Class names; three come from Kernel constant holders, so this catalogue names no Search or Integrations class.
 	 */
 	public const IMPLEMENTATIONS = [
-		'caldav-backend' => \OCA\OpenRegister\Calendar\RegisterCalendarProvider::class,
+		'caldav-backend' => PlatformIntegrationClasses::CALDAV_BACKEND,
 		'capability' => PlatformCapability::class,
-		'cloud-federation-provider' => \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider::class,
+		'cloud-federation-provider' => PlatformIntegrationClasses::CLOUD_FEDERATION_PROVIDER,
 		'collaboration-resources' => null,
 		'comments-entity' => null,
 		'reference-provider' => \OCA\OpenRegister\Reference\ObjectReferenceProvider::class,
