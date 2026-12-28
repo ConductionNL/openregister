@@ -2716,7 +2716,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
             uuid: $run->uuid,
-            failIfExists: $run->options['failIfExists']
+            failIfExists: $run->options['failIfExists'],
+            stored: $run->stored
         );
 
         // A null identifier here is what tells a create from a user-provided UUID.
@@ -2785,7 +2786,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         (new WritePhaseProbe())->mark('folder.readonly');
         $this->ensureObjectFolder(
             uuid: $run->uuid,
-            currentUser: $run->options['currentUser']
+            currentUser: $run->options['currentUser'],
+            stored: $run->stored
         );
         (new WritePhaseProbe())->mark('folder.ensure');
 
@@ -2890,6 +2892,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string|null $uuid         The uuid being written, or null for a create.
      * @param bool        $failIfExists Whether the caller asked for an insert-only write.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return bool Whether the write must insert only.
      *
@@ -2897,7 +2900,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function guardWriteTarget(?string $uuid, bool $failIfExists): bool
+    private function guardWriteTarget(?string $uuid, bool $failIfExists, ?ObjectEntity $stored=null): bool
     {
         if ($uuid === null) {
             $this->rejectIfViewBacked(operation: 'create');
@@ -2905,13 +2908,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true));
+        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $stored);
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
         }
 
-        if ($this->appendOnlyTargetExists(uuid: $uuid) === true) {
+        if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
@@ -3332,6 +3335,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // A create rule may carry a `match` on the object being created, so the
         // create question is asked about the incoming data (openregister#4094).
         return $this->authoriseSave(
+            run: $run,
             request: new SaveAccessRequest(
                 uuid: $run->uuid,
                 rbac: $run->options['_rbac'],
@@ -3345,6 +3349,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Ask the permission a save needs: create without a uuid, otherwise by what the uuid resolves to.
      *
      * @param SaveAccessRequest $request What the save asks for.
+     * @param ObjectSaveRun $run The save; keeps the stored row the check judged.
      *
      * @return string|null The uuid of the stored row the write lands on, null for a create.
      *
@@ -3352,7 +3357,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function authoriseSave(SaveAccessRequest $request): ?string
+    private function authoriseSave(SaveAccessRequest $request, ObjectSaveRun $run): ?string
     {
         // No UUID provided, this is a CREATE operation.
         if ($request->uuid === null) {
@@ -3370,7 +3375,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // check is made against. Not finding it here means the same thing it has
         // always meant — treat the write as a create with a caller-chosen UUID.
         try {
-            return $this->assertMayUpdateStored(request: $request);
+            $run->stored = $this->assertMayUpdateStored(request: $request);
+            return $run->stored->getUuid();
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
             $stored = $this->assertMayWriteUnseen(request: $request);
             if ($stored === null) {
@@ -3489,13 +3495,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param SaveAccessRequest $request What the save asks for.
      *
-     * @return string|null The stored row's uuid.
+     * @return ObjectEntity The stored row the caller may update.
      *
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the caller does not see such a row.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertMayUpdateStored(SaveAccessRequest $request): ?string
+    private function assertMayUpdateStored(SaveAccessRequest $request): ObjectEntity
     {
         $existingObject = $this->objectMapper->find(
             identifier: $request->uuid,
@@ -3506,7 +3512,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->refuseACrossingUpdate(stored: $existingObject, request: $request);
         $this->assertMayUpdate(stored: $existingObject, _rbac: $request->rbac);
 
-        return $existingObject->getUuid();
+        return $existingObject;
     }//end assertMayUpdateStored()
 
     /**
@@ -4478,6 +4484,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string|null $uuid        Object UUID
      * @param IUser|null  $currentUser Explicit acting user forwarded to the
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *                                 defense-in-depth re-validation; falls
      *                                 back to `IUserSession::getUser()`.
      *                                 Non-HTTP callers (cron, import
@@ -4485,13 +4492,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return void
      */
-    private function ensureObjectFolder(?string $uuid, ?IUser $currentUser=null): void
+    private function ensureObjectFolder(?string $uuid, ?IUser $currentUser=null, ?ObjectEntity $stored=null): void
     {
         if ($uuid === null) {
             return;
         }
 
-        $this->revalidateFolderBinding(uuid: $uuid, currentUser: $currentUser);
+        $this->revalidateFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
 
         // Lazy folder creation: do NOT create a Files folder for an
         // object that has none. Most objects never get a file attached,
@@ -4510,6 +4517,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string     $uuid        The object uuid.
      * @param IUser|null $currentUser The acting user, null to use the session.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -4517,10 +4525,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function revalidateFolderBinding(string $uuid, ?IUser $currentUser): void
+    private function revalidateFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
     {
         try {
-            $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser);
+            $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
         } catch (FolderAccessDeniedException $e) {
             // Propagate folder-access denials up to the controller.
             throw $e;
@@ -4548,6 +4556,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string     $uuid        The object uuid.
      * @param IUser|null $currentUser The acting user, null to use the session.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -4556,14 +4565,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertStoredFolderBinding(string $uuid, ?IUser $currentUser): void
+    private function assertStoredFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
     {
         // Scoped for the same reason enforceReadOnlyOnUpdate() above is:
         // we are on the save path with both register and schema already
         // resolved, so there is no reason to fall back to the
         // cross-table search (openregister#1520). Unscoped, this was the
         // third full-instance UUID resolution in a single update.
-        $existingObject = $this->objectMapper->find(
+        // The permission check of this save already found this row with the same
+        // scope and filters; reuse it instead of a second lookup (openregister#21028).
+        $existingObject = $this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->objectMapper->find(
             $uuid,
             register: $this->currentRegister,
             schema: $this->currentSchema
@@ -5472,6 +5483,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string      $uuid   The object UUID to check.
      * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -5480,8 +5492,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function rejectIfTransferred(string $uuid, AccessFlags $access): void
+    private function rejectIfTransferred(string $uuid, AccessFlags $access, ?ObjectEntity $stored=null): void
     {
+        // The row the permission check found is this row: the identifier is unique
+        // within the register and schema, deleted or not (openregister#21028).
+        $known = $this->storedRowFor(uuid: $uuid, stored: $stored);
+        if ($known !== null) {
+            if ($this->isTransferred(object: $known) === true) {
+                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
+            }
+
+            return;
+        }
+
         try {
             // Scoped to the register and schema currently in context: the only
             // object whose transfer status can block this write is the one being
@@ -5538,13 +5561,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * like the permission lookup.
      *
      * @param string $uuid The uuid the write carries.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return bool True when an object with this identifier is stored.
      *
      * @spec exclude bug fix: append-only refused every insert carrying a caller-chosen uuid
      */
-    private function appendOnlyTargetExists(string $uuid): bool
+    private function appendOnlyTargetExists(string $uuid, ?ObjectEntity $stored=null): bool
     {
+        if ($this->storedRowFor(uuid: $uuid, stored: $stored) !== null) {
+            return true;
+        }
+
         try {
             $this->objectMapper->find(
                 identifier: $uuid,
@@ -5560,6 +5588,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return true;
     }//end appendOnlyTargetExists()
+
+    /**
+     * The stored row this save already found, when it is the row the identifier names.
+     *
+     * @param string            $uuid   The identifier the check is about.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     *
+     * @return ObjectEntity|null The row, or null when the check must look the identifier up itself.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function storedRowFor(string $uuid, ?ObjectEntity $stored): ?ObjectEntity
+    {
+        if ($stored === null || $stored->getUuid() !== $uuid) {
+            return null;
+        }
+
+        return $stored;
+    }//end storedRowFor()
 
     /**
      * Build a search query from request parameters for faceting-enabled methods

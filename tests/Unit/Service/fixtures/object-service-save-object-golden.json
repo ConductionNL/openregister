@@ -52,21 +52,6 @@
                     },
                     null
                 ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
             ]
         ],
         "after": {
@@ -1536,36 +1521,6 @@
                     },
                     null
                 ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    false,
-                    false
-                ]
             ]
         ],
         "after": {
@@ -1960,21 +1915,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
                 ]
             ],
             [
@@ -4570,21 +4510,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -4699,21 +4624,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -4948,21 +4858,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     false
@@ -5070,21 +4965,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -5669,21 +5549,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -5808,21 +5673,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -6520,21 +6370,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
                 ]
             ],
             [
@@ -7826,21 +7661,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -7948,21 +7768,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -8173,19 +7978,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -8289,19 +8081,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -10385,21 +10164,6 @@
                     },
                     null
                 ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
             ]
         ],
         "after": {
@@ -10802,21 +10566,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -10924,21 +10673,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -11172,21 +10906,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -11301,21 +11020,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
