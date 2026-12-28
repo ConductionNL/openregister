@@ -2428,15 +2428,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function countSequentialTables(array $query, array $registerSchemaPairs): int {
 		$total = 0;
 		foreach ($registerSchemaPairs as $pair) {
-			$register = ($pair['register'] ?? null);
-			$schema   = ($pair['schema'] ?? null);
-			if ($register !== null && $schema !== null) {
-				$total += $this->countObjectsInRegisterSchemaTable(query: $query, register: $register, schema: $schema);
+			$parts = $this->pairParts(pair: $pair);
+			if ($parts !== null) {
+				$total += $this->countObjectsInRegisterSchemaTable(query: $query, register: $parts[0], schema: $parts[1]);
 			}
 		}
 
 		return $total;
 	}//end countSequentialTables()
+
+	/**
+	 * The register and schema of a register and schema pair, or null when either is missing.
+	 *
+	 * @param array<string,mixed> $pair The pair.
+	 *
+	 * @return array{0: mixed, 1: mixed}|null The register and the schema, or null.
+	 */
+	private function pairParts(array $pair): ?array {
+		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
+
+		return ($register !== null && $schema !== null) ? [$register, $schema] : null;
+	}//end pairParts()
 
 	/**
 	 * Count one batch of UNION arms in one statement.
@@ -2498,14 +2510,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return MagicUnionArm|null The arm, with its table's own columns.
 	 */
 	private function unionCountArm(array $query, array $pair): ?MagicUnionArm {
-		$register = ($pair['register'] ?? null);
-		$schema = ($pair['schema'] ?? null);
-		if ($register === null || $schema === null
-			|| $this->existsTableForRegisterSchema(register: $register, schema: $schema) === false
-		) {
+		$parts = $this->pairParts(pair: $pair);
+		if ($parts === null || $this->existsTableForRegisterSchema(register: $parts[0], schema: $parts[1]) === false) {
 			return null;
 		}
 
+		[$register, $schema] = $parts;
 		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $schema, register: $register);
 		$arm->existingColumns = $this->unionOwnColumns(arm: $arm);
@@ -3772,7 +3782,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionTextColumns(array $registerSchemaPairs): array {
 		$isText = [];
 		foreach ($registerSchemaPairs as $pair) {
-			foreach ($this->unionPropertyConfigs(schema: ($pair['schema'] ?? null)) as $propertyName => $propertyConfig) {
+			foreach ($this->pairPropertyConfigs(pair: $pair) as $propertyName => $propertyConfig) {
 				$column = $this->sanitizeColumnName(name: (string) $propertyName);
 				$isText[$column] = (($isText[$column] ?? true) && self::isUnionTextProperty(propertyConfig: $propertyConfig));
 			}
@@ -3780,6 +3790,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return array_keys(array_filter($isText));
 	}//end unionTextColumns()
+
+	/**
+	 * The real property definitions of a pair's schema.
+	 *
+	 * @param array<string,mixed> $pair The register and schema pair.
+	 *
+	 * @return array The property definitions keyed by property name.
+	 */
+	private function pairPropertyConfigs(array $pair): array {
+		return $this->unionPropertyConfigs(schema: ($pair['schema'] ?? null));
+	}//end pairPropertyConfigs()
 
 	/**
 	 * The real property definitions of a schema, without configuration entries.
@@ -3812,10 +3833,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private static function isUnionTextProperty(array $propertyConfig): bool {
-		return ($propertyConfig['type'] ?? 'string') === 'string'
-			&& in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === false
-			&& ($propertyConfig['translatable'] ?? false) !== true;
+		return (($propertyConfig['type'] ?? 'string') === 'string') && self::isLiteralText(propertyConfig: $propertyConfig);
 	}//end isUnionTextProperty()
+
+	/**
+	 * Whether a property is neither a date format nor translatable, so its text is stored as written.
+	 *
+	 * @param array $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 */
+	private static function isLiteralText(array $propertyConfig): bool {
+		return in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === false
+			&& ($propertyConfig['translatable'] ?? false) !== true;
+	}//end isLiteralText()
 
 	/**
 	 * Convert UNION query row to ObjectEntity.
@@ -3848,8 +3879,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity|null The converted object.
 	 */
 	private function convertUnionRowEntity(array $row): ?ObjectEntity {
-		$registerId = $row['_union_register_id'] ?? null;
-		$schemaId   = $row['_union_schema_id'] ?? null;
+		['_union_register_id' => $registerId, '_union_schema_id' => $schemaId] = ($row + ['_union_register_id' => null, '_union_schema_id' => null]);
 		if ($registerId === null || $schemaId === null) {
 			return null;
 		}
@@ -4016,10 +4046,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity[] The table's rows, tagged with their register and schema.
 	 */
 	private function searchSequentialPair(array $query, array $pair): array {
-		$register = $pair['register'] ?? null;
-		$schema = $pair['schema'] ?? null;
-
-		if ($register === null || $schema === null) {
+		if ($this->pairParts(pair: $pair) === null) {
 			$this->logInvalidPair(pair: $pair);
 			return [];
 		}
@@ -8602,7 +8629,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$map = [];
 		foreach ($tables as $tableRow) {
-			$fullTableName = ($tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null);
+			$fullTableName = $this->catalogueTableName(row: $tableRow);
 			$ids           = $this->magicTableIds(fullTableName: $fullTableName, prefix: $prefix);
 			if ($ids !== null) {
 				$map[$fullTableName] = $ids;
@@ -9330,6 +9357,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return (int)($row['cnt'] ?? 0);
 		}
 
+		$count = $this->countAdmittedMarkers(res: $res, filter: $filter);
+		$res->closeCursor();
+
+		return $count;
+	}//end countDeletedRows()
+
+	/**
+	 * How many rows of a result carry a deleted marker the filter admits.
+	 *
+	 * @param IResult       $res    The result.
+	 * @param DeletedFilter $filter The deleted filter.
+	 *
+	 * @return int The count.
+	 */
+	private function countAdmittedMarkers(IResult $res, DeletedFilter $filter): int {
 		$count = 0;
 		while (($row = $res->fetch()) !== false) {
 			if ($filter->admitsMarker(marker: ($row[self::METADATA_PREFIX . 'deleted'] ?? null)) === true) {
@@ -9337,9 +9379,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 		}
 
-		$res->closeCursor();
 		return $count;
-	}//end countDeletedRows()
+	}//end countAdmittedMarkers()
 
 	/**
 	 * Narrow one magic table's trash scan to the rows the caller may read.
@@ -9560,13 +9601,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$scan->tables = [];
 		foreach ($tables as $tableRow) {
-			$fullTableName = ($tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null);
+			$fullTableName = $this->catalogueTableName(row: $tableRow);
 			$ids           = $this->magicTableIds(fullTableName: $fullTableName, prefix: $prefix);
 			if ($ids !== null && $this->scanAdmitsTable(scan: $scan, ids: $ids) === true) {
 				$scan->tables[$fullTableName] = $ids;
 			}
 		}
 	}//end listCrossTableScanTables()
+
+	/**
+	 * The table name a catalogue row carries under either column case, or null.
+	 *
+	 * @param array<string,mixed> $row The catalogue row.
+	 *
+	 * @return string|null The table name with its prefix, or null.
+	 */
+	private function catalogueTableName(array $row): ?string {
+		return ($row['table_name'] ?? $row['TABLE_NAME'] ?? null);
+	}//end catalogueTableName()
 
 	/**
 	 * The register and schema id a magic table's name carries, or null when it is not a magic table.
