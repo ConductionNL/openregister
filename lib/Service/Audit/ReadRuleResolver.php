@@ -116,24 +116,33 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function matchFor(?array $authorization, ?string $version, ObjectEntityInterface $object, ReadRuleCaller $caller): ?ReadRuleMatch {
-		if ($this->bypassesRules(object: $object, caller: $caller) === true) {
-			return null;
-		}
-
-		$entries = self::ruleEntries(authorization: $authorization);
+		$reader  = new ReadRuleRequests(caller: $caller, object: $object);
+		$entries = self::admissibleEntries(authorization: $authorization, reader: $reader);
 		if ($entries === []) {
 			return null;
 		}
 
-		$requests = (new ReadRuleRequests(caller: $caller, object: $object))
-			->forBlock(authorization: (array)$authorization, conditionMatcher: $this->conditionMatcher);
-		$entry    = self::firstAdmitting(entries: $entries, requests: $requests);
-		if ($entry === null) {
-			return null;
+		$requests = $reader->forBlock(authorization: (array)$authorization, conditionMatcher: $this->conditionMatcher);
+		return self::matchOf(entry: self::firstAdmitting(entries: $entries, requests: $requests), version: $version);
+	}//end matchFor()
+
+	/**
+	 * The rule entries that could admit this caller's read, none when the caller bypasses the rules.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's authorization block.
+	 * @param ReadRuleRequests          $reader        The reader and the object read, not yet judged.
+	 *
+	 * @return array<int|string, array<mixed>|string> The rule entries, in order.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	private static function admissibleEntries(?array $authorization, ReadRuleRequests $reader): array {
+		if ($reader->bypassesRules() === true) {
+			return [];
 		}
 
-		return new ReadRuleMatch(rule: $entry, digest: RuleDigest::ofEntry(entry: $entry), version: $version);
-	}//end matchFor()
+		return self::ruleEntries(authorization: $authorization);
+	}//end admissibleEntries()
 
 	/**
 	 * The first entry the requests admit, in the block's order.
@@ -153,6 +162,24 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 		}
 
 		return null;
+	}//end firstAdmitting()
+
+	/**
+	 * The match naming an admitting entry under the schema version, or null without one.
+	 *
+	 * @param array<mixed>|string|null $entry   The admitting entry, or null.
+	 * @param string|null              $version The schema version.
+	 *
+	 * @return ReadRuleMatch|null The rule, or null when none admits the read.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	private static function matchOf(array|string|null $entry, ?string $version): ?ReadRuleMatch {
+		if ($entry === null) {
+			return null;
+		}
+
+		return new ReadRuleMatch(rule: $entry, digest: RuleDigest::ofEntry(entry: $entry), version: $version);
 	}//end firstAdmitting()
 
 	/**
@@ -187,20 +214,4 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		return McpScope::isScopeEntry(entry: $entry) === false;
 	}//end isRuleEntry()
-
-	/**
-	 * Whether the caller reads without a rule: an administrator, or the object's owner.
-	 *
-	 * @param ObjectEntityInterface $object The object read.
-	 * @param ReadRuleCaller $caller The reader.
-	 *
-	 * @return bool True for a bypass.
-	 */
-	private function bypassesRules(ObjectEntityInterface $object, ReadRuleCaller $caller): bool {
-		if ($caller->userId === null) {
-			return false;
-		}
-
-		return $caller->isAdministrator() === true || $object->getOwner() === $caller->userId;
-	}//end bypassesRules()
 }//end class
