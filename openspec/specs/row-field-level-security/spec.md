@@ -847,12 +847,14 @@ apply to this object as it stands, not the rules that could apply.
 - **WHEN** an object with `bedrag` of 400 is saved without `motivering`
 - **THEN** the save succeeds
 - **AND** `@self.fieldRules.required` does not contain `motivering`
+- @e2e exclude a save-time rule the server resolves, with no screen of its own; asserted by phpunit:Service\Lifecycle\StateFieldRuleResolverTest::testTheSameFieldIsNotRequiredBelowTheThreshold (with `bedrag` 400 in state `open` the resolved rules require nothing, and the published `required` list leaves out `motivering`)
 
 #### Scenario: a condition reads a property an extending form declared
 
 - **GIVEN** a rule whose condition reads a property authored through an extending form
 - **WHEN** the object is saved
 - **THEN** the condition is evaluated against that property's value
+- @e2e exclude a save-time rule the server resolves, with no screen of its own; asserted by phpunit:Service\Lifecycle\StateFieldRuleResolverTest::testAConditionReadsAPropertyTheLifecycleDoesNotDeclare (a condition on `betaalwijze`, a property the lifecycle does not declare, makes `iban` read-only for `automatischeIncasso` and not for `overboeking`)
 
 ### Requirement: A rule's `match` key reaches SQL only as a known column of the table
 On every list path, a `match` key MUST reach SQL only as a column resolved from the schema's declared properties, the fixed metadata columns or the schema's linked-type columns, quoted as the platform's identifier. Any other key MUST compile to the fail-closed predicate `1 = 0` for an allow, on the raw SQL path, the QueryBuilder path and the cross-organisation branch, and MUST empty the list for a conditional deny, whose negation would otherwise admit every row. A save that ADDS or CHANGES a condition on a malformed key, or on a key a schema does not declare, MUST be refused with a message that names the key, the rule and the schema, property or register. A register's rule can name any of its schemas' properties, so a register save judges only the key's form. A save that keeps a stored condition, edits around it, removes it, or drops a property a stored rule names MUST NOT be refused for it. `occ openregister:rbac:unknown-metadata-conditions` MUST list stored rules with such keys, without changing them.
