@@ -1419,3 +1419,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T17:53:09Z bb-5 run-end 42m reason:other: used the run on the review queue (25 PRs reviewed, 3 conflict or defect fixes handed back); no story built stories:none
 2026-12-28T17:58:46Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:05:28Z bb-4 start
+pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
