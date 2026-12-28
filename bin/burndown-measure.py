@@ -9,10 +9,11 @@ With --e2e, the e2e figures are measured: a sparse clone of each app's main
 ConductionNL/.github (hydra-gates/scripts/lib/check_e2e_coverage.py) in report mode.
 A scenario counts as covered when a running test cites it or it carries a reasoned
 `@e2e exclude`, as the lane prompt asks. An app whose clone or scan fails keeps its
-last value, and the script names it. unit_line_coverage needs a coverage run and is
-still carried forward.
+last value, and the script names it. With the same flag unit_line_coverage is read
+from each app's committed .coverage-baseline on main (the PHPUnit line coverage the
+Coverage Baseline Protection gate holds it to); an app without one reports null.
 
-Usage: python3 bin/burndown-measure.py [--dry-run] [--e2e]
+Usage: python3 bin/burndown-measure.py [--dry-run] [--e2e]   (--e2e also measures unit coverage)
 """
 import datetime as dt
 import glob
@@ -95,6 +96,19 @@ def maintainability(app):
         if isinstance(data.get(key), dict) and isinstance(data[key].get("value"), (int, float)):
             return data[key]["value"]
     return None
+
+
+def unit_coverage(app):
+    """PHPUnit line coverage % on main: the committed .coverage-baseline the coverage gate holds the app to."""
+    f = gh(f"repos/{ORG}/{app}/contents/.coverage-baseline?ref=main")
+    if not f:
+        return None
+    import base64
+    try:
+        value = float(base64.b64decode(f["content"]).decode().strip())
+    except (KeyError, ValueError, UnicodeDecodeError):
+        return None
+    return value if 0 <= value <= 100 else None
 
 
 def lane_passes(day):
@@ -180,7 +194,7 @@ def run(dry, measure_e2e=False):
             "main": state,
             "red_jobs": red,
             "maintainability": maintainability(app) or prev.get("maintainability"),
-            "unit_line_coverage": prev.get("unit_line_coverage"),
+            "unit_line_coverage": unit_coverage(app) if measure_e2e else prev.get("unit_line_coverage"),
             "e2e_scenarios_covered": e2e[0] if e2e else prev.get("e2e_scenarios_covered"),
             "e2e_scenarios_total": e2e[1] if e2e else prev.get("e2e_scenarios_total"),
         })
@@ -230,7 +244,7 @@ def run(dry, measure_e2e=False):
     if work:
         shutil.rmtree(work, ignore_errors=True)
     if checker:
-        print("unit_line_coverage carried forward; e2e measured" +
+        print("unit_line_coverage from each app's .coverage-baseline; e2e measured" +
               (f", except {', '.join(kept)} (kept the last value)" if kept else ""))
     else:
         print("coverage figures carried forward from the previous measurement")
