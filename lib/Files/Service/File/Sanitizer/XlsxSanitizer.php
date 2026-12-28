@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File\Sanitizer;
 
-use DOMDocument;
-use DOMElement;
 use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts;
@@ -83,6 +81,27 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	private readonly OoxmlPackageReader $reader;
 
 	/**
+	 * Removes the hidden sheets.
+	 *
+	 * @var XlsxHiddenSheets
+	 */
+	private readonly XlsxHiddenSheets $hiddenSheets;
+
+	/**
+	 * Clears the cells of hidden rows and columns.
+	 *
+	 * @var XlsxHiddenCells
+	 */
+	private readonly XlsxHiddenCells $hiddenCells;
+
+	/**
+	 * Empties the shared strings no cell points to.
+	 *
+	 * @var XlsxSharedStrings
+	 */
+	private readonly XlsxSharedStrings $sharedStrings;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $sentinel The sentinel applied to scrubbed metadata.
@@ -93,7 +112,10 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
 		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
-		$this->reader = new OoxmlPackageReader();
+		$this->reader        = new OoxmlPackageReader();
+		$this->hiddenSheets  = new XlsxHiddenSheets();
+		$this->hiddenCells   = new XlsxHiddenCells();
+		$this->sharedStrings = new XlsxSharedStrings();
 	}//end __construct()
 
 	/**
@@ -139,7 +161,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	#[\Override]
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = $this->reader->read(path: $sourcePath);
-		$counts  = ['sheets' => $this->removeHiddenSheets(package: $package)];
+		$counts  = ['sheets' => $this->hiddenSheets->remove(package: $package)];
 		$sheets  = $this->sheetParts(package: $package);
 		$counts += $this->cleanSheets(package: $package, sheets: $sheets);
 
@@ -150,7 +172,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		$this->removeWorkbookParts(package: $package, types: ['person', 'revisionHeaders', 'usernames', 'calcChain']);
 		$counts['customXml'] = $this->common->removeCustomXml(package: $package);
 		$counts['metadata']  = $this->common->scrubMetadata(package: $package, mask: $mask);
-		$this->emptyUnreferencedStrings(package: $package, sheets: $sheets);
+		$this->sharedStrings->emptyUnreferenced(package: $package, sheets: $sheets);
 
 		$package->write(path: $destPath);
 
@@ -169,7 +191,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		$counts = ['comments' => 0, 'rows' => 0, 'columns' => 0];
 		foreach ($sheets as $sheet) {
 			$counts['comments'] += $this->removeSheetComments(package: $package, sheet: $sheet);
-			[$rows, $columns]    = $this->clearHiddenCells(package: $package, sheet: $sheet);
+			[$rows, $columns]    = $this->hiddenCells->clear(package: $package, sheet: $sheet);
 			$counts['rows']     += $rows;
 			$counts['columns']  += $columns;
 		}
@@ -198,179 +220,6 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			unmaskableFields: $mask->reported()
 		);
 	}//end report()
-
-	/**
-	 * Remove every hidden and very hidden sheet, with the parts only it used.
-	 *
-	 * A defined name scoped to a removed sheet, or naming it in its formula,
-	 * goes with it; the local scopes of the sheets after it shift down by one.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 *
-	 * @return int The number of sheets removed.
-	 */
-	private function removeHiddenSheets(OoxmlPackage $package): int {
-		$workbook = $package->dom(name: self::WORKBOOK);
-		if ($workbook === null) {
-			return 0;
-		}
-
-		$hidden = $this->hiddenSheets(workbook: $workbook);
-		if ($hidden === []) {
-			return 0;
-		}
-
-		$removed = $this->removeSheets(package: $package, hidden: $hidden);
-		$this->dropDefinedNames(workbook: $workbook, removed: $removed);
-		$this->resetActiveTab(workbook: $workbook);
-		$package->putDom(name: self::WORKBOOK, dom: $workbook);
-
-		return count($removed);
-	}//end removeHiddenSheets()
-
-	/**
-	 * Remove the given sheet elements, their relationships and the parts only they used.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param array        $hidden  The sheet elements to remove, by their index in the workbook.
-	 *
-	 * @return array<int, string> The removed sheets' names, by index.
-	 */
-	private function removeSheets(OoxmlPackage $package, array $hidden): array {
-		$targets = $this->relationshipTargets(package: $package, part: self::WORKBOOK);
-		$removed = [];
-		foreach ($hidden as $index => $sheet) {
-			$removed[$index] = $sheet->getAttribute('name');
-			$id              = $sheet->getAttributeNS(OoxmlPackage::NS_R, 'id');
-			$sheet->parentNode?->removeChild($sheet);
-			$package->removeRelationships(part: self::WORKBOOK, ids: [$id]);
-			$this->removeTargetTree(package: $package, target: ($targets[$id] ?? null));
-		}
-
-		return $removed;
-	}//end removeSheets()
-
-	/**
-	 * The workbook's hidden and very hidden sheet elements, by their index.
-	 *
-	 * @param DOMDocument $workbook The workbook.
-	 *
-	 * @return array<int, DOMElement>
-	 */
-	private function hiddenSheets(DOMDocument $workbook): array {
-		$hidden = [];
-		foreach (iterator_to_array($workbook->getElementsByTagNameNS(self::NS_S, 'sheet')) as $index => $sheet) {
-			assert($sheet instanceof DOMElement);
-			if (in_array($sheet->getAttribute('state'), ['hidden', 'veryHidden'], true) === true) {
-				$hidden[$index] = $sheet;
-			}
-		}
-
-		return $hidden;
-	}//end hiddenSheets()
-
-	/**
-	 * Remove a related part and its own parts, when there is one.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param string|null  $target  The related part, null when the relationship had none.
-	 *
-	 * @return void
-	 */
-	private function removeTargetTree(OoxmlPackage $package, string|null $target): void {
-		if ($target !== null) {
-			$package->removeTree(name: $target);
-		}
-	}//end removeTargetTree()
-
-	/**
-	 * Drop the defined names of removed sheets and renumber the local scopes of the rest.
-	 *
-	 * @param DOMDocument           $workbook The workbook.
-	 * @param array<int, string>    $removed  The removed sheets' names, by their former index.
-	 *
-	 * @return void
-	 */
-	private function dropDefinedNames(DOMDocument $workbook, array $removed): void {
-		foreach (iterator_to_array($workbook->getElementsByTagNameNS(self::NS_S, 'definedName')) as $name) {
-			assert($name instanceof DOMElement);
-			if ($this->belongsToRemoved(name: $name, removed: $removed) === true) {
-				$name->parentNode?->removeChild($name);
-				continue;
-			}
-
-			$this->shiftLocalScope(name: $name, removed: $removed);
-		}
-	}//end dropDefinedNames()
-
-	/**
-	 * Whether a defined name is scoped to a removed sheet or names one in its formula.
-	 *
-	 * @param DOMElement         $name    The defined name.
-	 * @param array<int, string> $removed The removed sheets' names, by their former index.
-	 *
-	 * @return bool
-	 */
-	private function belongsToRemoved(DOMElement $name, array $removed): bool {
-		$scope = $name->getAttribute('localSheetId');
-		if ($scope !== '' && isset($removed[(int) $scope]) === true) {
-			return true;
-		}
-
-		return $this->namesASheet(formula: $name->textContent, sheets: $removed);
-	}//end belongsToRemoved()
-
-	/**
-	 * Lower a defined name's local scope by the number of removed sheets before it.
-	 *
-	 * @param DOMElement         $name    The defined name.
-	 * @param array<int, string> $removed The removed sheets' names, by their former index.
-	 *
-	 * @return void
-	 */
-	private function shiftLocalScope(DOMElement $name, array $removed): void {
-		$scope = $name->getAttribute('localSheetId');
-		if ($scope === '') {
-			return;
-		}
-
-		$before = count(array_filter(array_keys($removed), static fn (int $index): bool => $index < (int) $scope));
-		$name->setAttribute('localSheetId', (string) ((int) $scope - $before));
-	}//end shiftLocalScope()
-
-	/**
-	 * Whether a formula refers to one of the given sheets.
-	 *
-	 * @param string             $formula The defined name's formula.
-	 * @param array<int, string> $sheets  Sheet names.
-	 *
-	 * @return bool
-	 */
-	private function namesASheet(string $formula, array $sheets): bool {
-		foreach ($sheets as $sheet) {
-			$quoted = "'" . str_replace("'", "''", $sheet) . "'!";
-			if (str_contains($formula, $quoted) === true || str_contains($formula, $sheet . '!') === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end namesASheet()
-
-	/**
-	 * Point the workbook view at the first sheet, since the active one may be gone.
-	 *
-	 * @param DOMDocument $workbook The workbook.
-	 *
-	 * @return void
-	 */
-	private function resetActiveTab(DOMDocument $workbook): void {
-		foreach (iterator_to_array($workbook->getElementsByTagNameNS(self::NS_S, 'workbookView')) as $view) {
-			assert($view instanceof DOMElement);
-			$view->removeAttribute('activeTab');
-			$view->removeAttribute('firstSheet');
-		}
-	}//end resetActiveTab()
 
 	/**
 	 * The worksheet parts the workbook still lists.
@@ -507,121 +356,6 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	}//end commentsIn()
 
 	/**
-	 * Clear the cells of a sheet's hidden rows and hidden columns.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param string       $sheet   The worksheet part.
-	 *
-	 * @return array{0: int, 1: int} The hidden rows and the hidden columns cleared.
-	 */
-	private function clearHiddenCells(OoxmlPackage $package, string $sheet): array {
-		$dom = $package->dom(name: $sheet);
-		if ($dom === null) {
-			return [0, 0];
-		}
-
-		$ranges  = $this->hiddenColumnRanges(dom: $dom);
-		$columns = array_sum(array_map(static fn (array $range): int => max(0, ($range[1] - $range[0] + 1)), $ranges));
-		$rows    = $this->clearHiddenRows(dom: $dom, ranges: $ranges);
-
-		$package->putDom(name: $sheet, dom: $dom);
-
-		return [$rows, $columns];
-	}//end clearHiddenCells()
-
-	/**
-	 * The column ranges of a sheet's hidden `col` elements.
-	 *
-	 * @param DOMDocument $dom The worksheet.
-	 *
-	 * @return array<int, array{0: int, 1: int}> Inclusive column ranges.
-	 */
-	private function hiddenColumnRanges(DOMDocument $dom): array {
-		$ranges = [];
-		foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_S, 'col')) as $col) {
-			assert($col instanceof DOMElement);
-			if ($this->isOn(value: $col->getAttribute('hidden')) === true) {
-				$ranges[] = [(int) $col->getAttribute('min'), (int) $col->getAttribute('max')];
-			}
-		}
-
-		return $ranges;
-	}//end hiddenColumnRanges()
-
-	/**
-	 * Remove every cell of a hidden row or in a hidden column range.
-	 *
-	 * @param DOMDocument                       $dom    The worksheet.
-	 * @param array<int, array{0: int, 1: int}> $ranges The hidden column ranges.
-	 *
-	 * @return int The number of hidden rows.
-	 */
-	private function clearHiddenRows(DOMDocument $dom, array $ranges): int {
-		$rows = 0;
-		foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_S, 'row')) as $row) {
-			assert($row instanceof DOMElement);
-			$hiddenRow = $this->isOn(value: $row->getAttribute('hidden'));
-			$rows     += (int) $hiddenRow;
-			foreach (iterator_to_array($row->getElementsByTagNameNS(self::NS_S, 'c')) as $cell) {
-				assert($cell instanceof DOMElement);
-				if ($hiddenRow === true || $this->inRanges(column: $this->columnOf(reference: $cell->getAttribute('r')), ranges: $ranges) === true) {
-					$row->removeChild($cell);
-				}
-			}
-		}
-
-		return $rows;
-	}//end clearHiddenRows()
-
-	/**
-	 * Whether a boolean attribute is set.
-	 *
-	 * @param string $value The attribute value.
-	 *
-	 * @return bool
-	 */
-	private function isOn(string $value): bool {
-		return in_array(strtolower($value), ['1', 'true'], true);
-	}//end isOn()
-
-	/**
-	 * The 1-based column number of a cell reference (`C7` is 3), 0 without one.
-	 *
-	 * @param string $reference The cell reference.
-	 *
-	 * @return int
-	 */
-	private function columnOf(string $reference): int {
-		$letters = strtoupper((string) preg_replace('/[^A-Za-z]/', '', $reference));
-		$column  = 0;
-		foreach (str_split($letters) as $letter) {
-			if ($letter !== '') {
-				$column = ($column * 26 + (ord($letter) - 64));
-			}
-		}
-
-		return $column;
-	}//end columnOf()
-
-	/**
-	 * Whether a column falls in one of the ranges.
-	 *
-	 * @param int                               $column The column number.
-	 * @param array<int, array{0: int, 1: int}> $ranges Inclusive column ranges.
-	 *
-	 * @return bool
-	 */
-	private function inRanges(int $column, array $ranges): bool {
-		foreach ($ranges as [$min, $max]) {
-			if ($column >= $min && $column <= $max) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inRanges()
-
-	/**
 	 * Remove the workbook's parts of the given relationship types.
 	 *
 	 * @param OoxmlPackage       $package The package.
@@ -659,100 +393,4 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		);
 	}//end workbookRelationshipsOf()
 
-	/**
-	 * The workbook's relationship targets, by id.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param string       $part    The source part.
-	 *
-	 * @return array<string, string>
-	 */
-	private function relationshipTargets(OoxmlPackage $package, string $part): array {
-		$targets = [];
-		foreach ($package->relationships(part: $part) as $relationship) {
-			if ($relationship['target'] !== null) {
-				$targets[$relationship['id']] = $relationship['target'];
-			}
-		}
-
-		return $targets;
-	}//end relationshipTargets()
-
-	/**
-	 * Empty every shared string no remaining cell points to, keeping the indexes.
-	 *
-	 * @param OoxmlPackage       $package The package.
-	 * @param array<int, string> $sheets  The remaining worksheet parts.
-	 *
-	 * @return void
-	 */
-	private function emptyUnreferencedStrings(OoxmlPackage $package, array $sheets): void {
-		$name    = 'xl/sharedStrings.xml';
-		$strings = $package->dom(name: $name);
-		if ($strings === null) {
-			return;
-		}
-
-		$used = $this->usedStringIndexes(package: $package, sheets: $sheets);
-		foreach (iterator_to_array($strings->getElementsByTagNameNS(self::NS_S, 'si')) as $index => $item) {
-			assert($item instanceof DOMElement);
-			if (isset($used[$index]) === false) {
-				$this->emptyStringItem(strings: $strings, item: $item);
-			}
-		}
-
-		$package->putDom(name: $name, dom: $strings);
-	}//end emptyUnreferencedStrings()
-
-	/**
-	 * The shared-string indexes the cells of the given sheets point to.
-	 *
-	 * @param OoxmlPackage       $package The package.
-	 * @param array<int, string> $sheets  The worksheet parts.
-	 *
-	 * @return array<int, true>
-	 */
-	private function usedStringIndexes(OoxmlPackage $package, array $sheets): array {
-		$used = [];
-		foreach ($sheets as $sheet) {
-			foreach (iterator_to_array($package->dom(name: $sheet)?->getElementsByTagNameNS(self::NS_S, 'c') ?? []) as $cell) {
-				assert($cell instanceof DOMElement);
-				$used += $this->sharedStringIndex(cell: $cell);
-			}
-		}
-
-		return $used;
-	}//end usedStringIndexes()
-
-	/**
-	 * The shared-string index a string cell points to, as a one-entry set; empty for any other cell.
-	 *
-	 * @param DOMElement $cell The cell.
-	 *
-	 * @return array<int, true>
-	 */
-	private function sharedStringIndex(DOMElement $cell): array {
-		$value = $cell->getElementsByTagNameNS(self::NS_S, 'v')->item(0);
-		if ($cell->getAttribute('t') !== 's' || $value === null) {
-			return [];
-		}
-
-		return [(int) trim($value->textContent) => true];
-	}//end sharedStringIndex()
-
-	/**
-	 * Replace a shared string's content with one empty text element.
-	 *
-	 * @param DOMDocument $strings The shared strings part.
-	 * @param DOMElement  $item    The string item.
-	 *
-	 * @return void
-	 */
-	private function emptyStringItem(DOMDocument $strings, DOMElement $item): void {
-		while ($item->firstChild !== null) {
-			$item->removeChild($item->firstChild);
-		}
-
-		$item->appendChild($strings->createElementNS(self::NS_S, 't'));
-	}//end emptyStringItem()
 }//end class
