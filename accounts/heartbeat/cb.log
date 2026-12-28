@@ -559,3 +559,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T16:57:12Z cb-3 run-end 8m reason:other: auto mode blocked the review post on shillinq#4926 after shillinq#4927 was approved; claim released stories:ConductionNL/shillinq#4927
 2026-12-28T16:59:24Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:09:08Z cb-8 end ConductionNL/portaliq#5104 reviewed 15 PRs (14 approve, 1 changes on duplicate learniq#3947); pipelinq#6403 archives client-service-levels; 5104 task 0 pipelinq half confirmed delivered; opened integriq#5743
+- 2026-12-28T17:09:08Z cb-8 run-end 43m reason:other: run time used, reviews and story progress stories:ConductionNL/portaliq#5104,ConductionNL/pipelinq#5602,ConductionNL/integriq#5743
+- 2026-12-28T17:08:47Z cb-1 end ConductionNL/stackiq#3459 approved; opencatalogi#4094 and filinq story opened for red promotion checks (opencatalogi#4052, filinq#3341 unclaimed)
+- 2026-12-28T17:08:47Z cb-1 run-end 40m reason:other: priority PRs all held by other workers, review queue mostly claimed by siblings; 1 approval posted, 2 red promotions turned into stories stories:ConductionNL/stackiq#3459
