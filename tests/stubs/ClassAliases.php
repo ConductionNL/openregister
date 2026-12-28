@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface VerwerkingsactiviteitMapperInterface extends \OCA\OpenRegister\Db\ProcessingActivityMapperInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -199,6 +204,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntryMapper', 'OCA\\OpenRegister\\Db\\TimelineEntryMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKind', 'OCA\\OpenRegister\\Db\\TimelineKind');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKindMapper', 'OCA\\OpenRegister\\Db\\TimelineKindMapper');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivity', 'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\View', 'OCA\\OpenRegister\\Db\\View');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\ViewMapper', 'OCA\\OpenRegister\\Db\\ViewMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\Watcher', 'OCA\\OpenRegister\\Db\\Watcher');

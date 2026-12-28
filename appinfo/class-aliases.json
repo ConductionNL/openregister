@@ -1855,6 +1855,21 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\Verwerkingsactiviteit": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivity",
+			"eager": true,
+			"service": false
+		},
+		"OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapper",
+			"eager": true,
+			"service": false
+		},
+		"OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapperInterface": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapperInterface",
+			"eager": true,
+			"service": false
 		}
 	}
 }
