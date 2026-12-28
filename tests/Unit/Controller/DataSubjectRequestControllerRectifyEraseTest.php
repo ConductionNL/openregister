@@ -67,12 +67,20 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 	 */
 	private DataSubjectRequestController $controller;
 
+	/**
+	 * Event dispatcher mock.
+	 *
+	 * @var \OCP\EventDispatcher\IEventDispatcher&MockObject
+	 */
+	private \OCP\EventDispatcher\IEventDispatcher&MockObject $dispatcher;
+
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(DataSubjectRequestServiceInterface::class);
-		$this->controller = new DataSubjectRequestController($this->request, $this->service);
+		$this->dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$this->controller = new DataSubjectRequestController($this->request, $this->service, $this->dispatcher);
 	}//end setUp()
 
 	/**
@@ -89,6 +97,33 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 			}
 		);
 	}//end withParams()
+
+	public function testARealEraseDispatchesTheErasedEventWithTheSummary(): void {
+		$this->withParams(['subject' => ' bsn:123 ', 'type' => 'person', 'eraseMode' => 'whole-object']);
+		$this->service->method('erase')->willReturn(['erased' => 2]);
+		$captured = null;
+		$this->dispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$captured): void {
+				$captured = $event;
+			});
+
+		$this->controller->erase();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\DataSubjectErasedEvent::class, $captured);
+		$this->assertSame('bsn:123', $captured->getSubjectId());
+		$this->assertSame('person', $captured->getType());
+		$this->assertSame('whole-object', $captured->getEraseMode());
+		$this->assertSame(['erased' => 2], $captured->getSummary());
+	}
+
+	public function testADryRunEraseDispatchesNoEvent(): void {
+		$this->withParams(['subject' => 'bsn:123', 'dryRun' => 'true']);
+		$this->service->method('erase')->willReturn(['erased' => 0, 'dryRun' => true]);
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->controller->erase();
+	}
 
 	public function testRectifyForwardsTheObjectAndChangesAndReturnsTheResult(): void {
 		$this->withParams(['object' => 'obj-1', 'changes' => ['name' => 'Jansen']]);
