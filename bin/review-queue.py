@@ -426,6 +426,11 @@ def queue_file(repos, seed=""):
 def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
     found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
+    if fast is None and not a.live:
+        # No fresh queue file: nothing has written it since the laptop merge round stopped (28 Dec 2026), and the live
+        # scan of every repo timed out, so workers stopped on "review queue empty" with 416 PRs into main unreviewed.
+        # The priority list and the search answer within a minute.
+        fast = iter(())
     seed = f"{a.worker or a.login or ''}{time.time() // 120:.0f}"
     # Priority PRs come first, whatever their age (Ruben, 28 Dec 2026: the report engine blocks ~220 stories).
     prio = []
