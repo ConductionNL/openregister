@@ -7037,3 +7037,4 @@ Command/Support/OccAdministrators.php,,Command,,,,,Configuration
 Command/ExampleSetListSources.php,,Command,,,,,Configuration
 Command/ExampleSetInstallServices.php,,Command,,,,,Configuration
 Command/ExampleSetInstallExtras.php,,Command,,,,,Configuration
+Command/Support/RematerialisePreResolvers.php,,Command,,,,,Processes
