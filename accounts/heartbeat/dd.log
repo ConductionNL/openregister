@@ -1886,3 +1886,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T01:21:07Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:27:00Z dd-4 end ConductionNL/openregister#19377 fifteen slice-2 directories converted, PRs 19673-19695 ready for review
+- 2026-12-28T02:27:00Z dd-4 run-end 48m reason:other: time used, story continues in slices stories:ConductionNL/openregister#19377
