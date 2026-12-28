@@ -163,8 +163,7 @@ class ODataService {
 	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
 		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
 
-		$properties = array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
-		$translator = new ODataQueryTranslator(properties: $properties);
+		$translator = new ODataQueryTranslator(properties: self::propertyNames(schema: $schema));
 		$options    = self::translatedOptions(translator: $translator, params: $params);
 		$result     = $this->search(pair: [$register, $schema], requestParams: $options['params']);
 
@@ -173,18 +172,55 @@ class ODataService {
 			$rows[] = self::selected(entity: $this->entity(schema: $schema, item: $item, translator: $translator), select: $options['select']);
 		}
 
-		$context = $serviceRoot.'$metadata#'.self::entitySetName(register: $register, schema: $schema)
-			.self::selectSuffix(select: $options['select']);
+		$context = self::contextUrl(serviceRoot: $serviceRoot, register: $register, schema: $schema, select: $options['select']);
 		$total   = (int)($result['total'] ?? count($rows));
 		$page    = ['@odata.context' => $context, '@odata.count' => $total, 'value' => $rows];
+		$base    = $serviceRoot.self::ref(register: $register).'/'.self::schemaRef(schema: $schema);
 
-		$next = self::nextLink(options: $options, total: $total, params: $params);
+		return self::withNextLink(page: $page, base: $base, next: self::nextLink(options: $options, total: $total, params: $params));
+	}//end entitySet()
+
+	/**
+	 * The names of a schema's properties, as strings.
+	 *
+	 * @param Schema $schema The entity set's schema.
+	 *
+	 * @return list<string> The property names.
+	 */
+	private static function propertyNames(Schema $schema): array {
+		return array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
+	}//end propertyNames()
+
+	/**
+	 * The collection's `@odata.context` URL, with the `$select` suffix when there is one.
+	 *
+	 * @param string            $serviceRoot The service root URL, ending in `/`.
+	 * @param Register          $register    The register.
+	 * @param Schema            $schema      The schema.
+	 * @param list<string>|null $select      The selected names, or null for all.
+	 *
+	 * @return string The context URL.
+	 */
+	private static function contextUrl(string $serviceRoot, Register $register, Schema $schema, ?array $select): string {
+		return $serviceRoot.'$metadata#'.self::entitySetName(register: $register, schema: $schema).self::selectSuffix(select: $select);
+	}//end contextUrl()
+
+	/**
+	 * The page with its `@odata.nextLink` when the server cut it.
+	 *
+	 * @param array<string, mixed> $page The OData collection.
+	 * @param string               $base The entity set's URL, without query.
+	 * @param string|null          $next The next page's query, or null when this page is the last.
+	 *
+	 * @return array<string, mixed> The page, with the link when there is a next page.
+	 */
+	private static function withNextLink(array $page, string $base, ?string $next): array {
 		if ($next !== null) {
-			$page['@odata.nextLink'] = $serviceRoot.self::ref(register: $register).'/'.self::schemaRef(schema: $schema).'?'.$next;
+			$page['@odata.nextLink'] = $base.'?'.$next;
 		}
 
 		return $page;
-	}//end entitySet()
+	}//end withNextLink()
 
 	/**
 	 * The request's query options, translated; an invalid option or a `$select` of an unknown name is refused.
