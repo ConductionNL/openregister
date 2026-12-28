@@ -415,7 +415,8 @@ class JourneyAuthoringValidator {
 			}
 
 			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-			$findings    = array_merge($findings, $this->targetFindings(write: $targetWrite, value: $value, stepId: $step->stepId));
+			$ofTarget    = $this->writeDestinations->findings(write: $targetWrite, stepId: $step->stepId);
+			$findings    = array_merge($findings, $this->targetFindings(value: $value, findings: $ofTarget));
 		}
 
 		return $findings;
@@ -424,21 +425,20 @@ class JourneyAuthoringValidator {
 	/**
 	 * The findings of one target of a write that sends each item to its own target, each naming the value it is about.
 	 *
-	 * @param array<string, mixed> $write  The write, its `register` and `schema` those of the target.
-	 * @param int|string           $value  The value the target is for.
-	 * @param string               $stepId The step declaring the write.
+	 * @param int|string                 $value    The value the target is for.
+	 * @param list<array<string, mixed>> $findings The findings of the write into that target.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function targetFindings(array $write, int|string $value, string $stepId): array {
-		$findings = [];
-		foreach ($this->writeDestinations->findings(write: $write, stepId: $stepId) as $finding) {
+	private function targetFindings(int|string $value, array $findings): array {
+		$named = [];
+		foreach ($findings as $finding) {
 			$finding['product'] = $value;
 			$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
-			$findings[] = $finding;
+			$named[] = $finding;
 		}
 
-		return $findings;
+		return $named;
 	}//end targetFindings()
 
 	/**
@@ -458,7 +458,7 @@ class JourneyAuthoringValidator {
 		$findings = [];
 		foreach ($fixed as $property => $value) {
 			if ($this->isWriteReference(value: $value) === true) {
-				$findings = array_merge($findings, $this->writeReferenceFindings(name: $value['$write'], property: (string)$property, step: $step));
+				$findings = array_merge($findings, $this->writeReferenceFindings(reference: [$value['$write'], (string)$property], step: $step));
 				$fixed[$property] = self::PENDING_ID;
 			}
 		}
@@ -471,13 +471,13 @@ class JourneyAuthoringValidator {
 	/**
 	 * The finding of a `{ "$write": "<as>" }` reference to a write the step does not make before it, or none.
 	 *
-	 * @param string             $name     The referenced write's name.
-	 * @param string             $property The property the reference fills.
-	 * @param JourneyStepContext $step     The step declaring it, and the names of its earlier writes.
+	 * @param array{string, string} $reference The referenced write's name, and the property the reference fills.
+	 * @param JourneyStepContext    $step      The step declaring it, and the names of its earlier writes.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function writeReferenceFindings(string $name, string $property, JourneyStepContext $step): array {
+	private function writeReferenceFindings(array $reference, JourneyStepContext $step): array {
+		[$name, $property] = $reference;
 		if (isset($step->made[$name]) === true) {
 			return [];
 		}
