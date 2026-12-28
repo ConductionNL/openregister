@@ -41,7 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-
 /**
  * Judges Woo publication timeliness and builds the Woo reports.
  *
