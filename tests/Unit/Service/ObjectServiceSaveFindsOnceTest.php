@@ -196,6 +196,39 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	}//end testARowOfAnotherIdentifierIsNotReused()
 
 	/**
+	 * The write-rule baseline and the draft check of the same save read the row already found.
+	 *
+	 * @return void
+	 */
+	public function testTheWriteRulesReadTheRowAlreadyFound(): void {
+		$this->stored->setObject(['title' => 'Oud']);
+		$run = $this->checkedRun();
+
+		$baseline = $this->call('storedDataForWriteRules', ['title' => 'Nieuw'], $run->uuid, $run->stored);
+		$existing = $this->call('storedInContextOrNull', $run->uuid, $run->stored);
+
+		$this->assertSame('Oud', $baseline['title']);
+		$this->assertSame($this->stored, $existing);
+		$this->assertSame(1, $this->finds);
+
+	}//end testTheWriteRulesReadTheRowAlreadyFound()
+
+	/**
+	 * Without a row from the permission check, the write-rule baseline is still looked up.
+	 *
+	 * @return void
+	 */
+	public function testTheWriteRulesLookTheRowUpWithoutOne(): void {
+		$this->stored->setObject(['title' => 'Oud']);
+
+		$baseline = $this->call('storedDataForWriteRules', ['title' => 'Nieuw'], $this->stored->getUuid(), null);
+
+		$this->assertSame('Oud', $baseline['title']);
+		$this->assertSame(1, $this->finds);
+
+	}//end testTheWriteRulesLookTheRowUpWithoutOne()
+
+	/**
 	 * Run the permission check of an update, with RBAC and multitenancy off.
 	 *
 	 * @return ObjectSaveRun The save, with the row the check found.
