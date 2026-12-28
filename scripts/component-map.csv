@@ -6243,6 +6243,7 @@ Service/RedactionPolicy/PolicyLayers.php,,Service,,,,,Configuration
 Service/RedactionPolicy/ProfileApplier.php,,Service,,,,,Configuration
 Service/RedactionPolicy/RedactionProfileSourceInterface.php,,Service,,,,,Configuration
 Service/Search/SearchIndex/SearchIndexNarrowing.php,,Service,,,,,Core
+Service/Search/SearchIndex/SearchIndexObjectTables.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexState.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexStore.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexText.php,,Service,,,,,Core
