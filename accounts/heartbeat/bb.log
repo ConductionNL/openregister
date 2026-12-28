@@ -1235,7 +1235,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:24:44Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:35:35Z bb-6 run-end 30m reason:other: stackiq#3245 merged main and tested; shillinq#4835 already built by sibling PR #4922; versioniq#1207 slice needs fixture catalogue stories:ConductionNL/stackiq#3245,ConductionNL/shillinq#4835,ConductionNL/versioniq#1207
-2026-12-28T08:24:44Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:32:32Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:40:57Z bb-4 end ConductionNL/humaniq#1978,larpinq#1616,stackiq#3463,launchpad#5020 PRs humaniq#1979 larpinq#1617 stackiq#3464 launchpad#5021-5028 opened; 17 reviews approved
 - 2026-12-28T08:40:57Z bb-4 run-end 37m reason:other: review queue emptied, then promotion fixes and gate-122 slices; the next worker takes the next unnamed slice stories:ConductionNL/humaniq#1978,ConductionNL/larpinq#1616,ConductionNL/stackiq#3463,ConductionNL/launchpad#5020
@@ -1243,3 +1242,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:57:02Z bb-1 end ConductionNL/openregister#17037 4 coverage slices as PRs 20232, 20234, 20236, 20237; pipelinq#6322 progress comment, waits on #6320/#6321
 - 2026-12-28T08:57:02Z bb-1 run-end 22m reason:other: no more buildable work found at hand, context long stories:ConductionNL/openregister#17037,ConductionNL/pipelinq#6322
+2026-12-28T08:56:41Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:03:04Z bb-3 end ConductionNL/openregister#17371 resolved the conflict with main (baseline regenerated), pushed d0bd6518
+- 2026-12-28T09:03:04Z bb-3 run-end 14m reason:other: stopped early after one conflict fix, run not extended to 45m stories:ConductionNL/openregister#17371
+2026-12-28T08:57:02Z bb-1 end ConductionNL/openregister#17037 4 coverage slices as PRs 20232, 20234, 20236, 20237; pipelinq#6322 progress comment, waits on #6320/#6321
+- 2026-12-28T08:57:02Z bb-1 run-end 22m reason:other: no more buildable work found at hand, context long stories:ConductionNL/openregister#17037,ConductionNL/pipelinq#6322
+2026-12-28T09:10:33Z bb-8 end ConductionNL/shillinq#4882 lookup, binding and info.xml step pushed (24e123c4), PR waits on main's red unit tests
+2026-12-28T09:10:33Z bb-8 end ConductionNL/shillinq#4929 opened (red main, 5 unit tests); register-version lock fixed on hotfix/unit-suite-green-main, claim kept
+- 2026-12-28T09:10:33Z bb-8 run-end 39m reason:other: 45 minutes nearly used, both stories continued next run stories:ConductionNL/shillinq#4882,ConductionNL/shillinq#4929 reviews:dossiq#10770,larpinq#1592
+2026-12-28T09:05:17Z bb-7 end ConductionNL/openregister#17334 PR #20247 open for review (main merged, touched suites green); review queue and priority PRs had nothing for this account
+- 2026-12-28T09:05:17Z bb-7 run-end 45m reason:other: 45-minute budget used stories:ConductionNL/openregister#17334
