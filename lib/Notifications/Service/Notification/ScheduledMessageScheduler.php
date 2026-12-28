@@ -102,7 +102,10 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 		$row = $this->rowFor(message: $message, object: $object);
 		$row['sendAt'] = $sendAt->format(DATE_ATOM);
 		$id = $this->store->insert(message: $row);
-		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
+		$this->audit(
+			object: $object,
+			entry: ['action' => self::AUDIT_SCHEDULED, 'context' => ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]]
+		);
 
 		return ['id' => $id, 'state' => ScheduledMessagePolicy::PENDING, 'sendAt' => $row['sendAt'], 'channel' => $row['channel']];
 	}//end schedule()
@@ -196,7 +199,10 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 			throw new ScheduledMessageRefusal(message: 'This message can no longer be cancelled: it reads '.$state, status: 409);
 		}
 
-		$this->audit(object: $object, action: self::AUDIT_CANCELLED, context: ['message' => (string)$row['id'], 'channel' => ($row['channel'] ?? '')]);
+		$this->audit(
+			object: $object,
+			entry: ['action' => self::AUDIT_CANCELLED, 'context' => ['message' => (string)$row['id'], 'channel' => ($row['channel'] ?? '')]]
+		);
 
 		return ['id' => (string)$row['id'], 'state' => ScheduledMessagePolicy::CANCELLED];
 	}//end cancel()
@@ -255,21 +261,20 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	/**
 	 * Write an entry on the bound object's audit trail; nothing for an unbound message.
 	 *
-	 * @param ObjectEntity|null    $object  The object.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context What the entry says.
+	 * @param ObjectEntity|null                                    $object The object.
+	 * @param array{action: string, context: array<string, mixed>} $entry  The audit action and what the entry says.
 	 *
 	 * @return void
 	 */
-	private function audit(?ObjectEntity $object, string $action, array $context): void {
+	private function audit(?ObjectEntity $object, array $entry): void {
 		if ($object === null) {
 			return;
 		}
 
 		try {
-			$this->auditTrail->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));
+			$this->auditTrail->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $entry['action'], context: $entry['context']));
 		} catch (Throwable $e) {
-			$this->logger->warning('[ScheduledMessageScheduler] audit entry failed', ['action' => $action, 'error' => $e->getMessage()]);
+			$this->logger->warning('[ScheduledMessageScheduler] audit entry failed', ['action' => $entry['action'], 'error' => $e->getMessage()]);
 		}
 	}//end audit()
 
