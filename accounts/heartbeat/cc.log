@@ -962,3 +962,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T20:27:42Z cc-6 end ConductionNL/learniq#3614 three coverage slices (PRs 4003, 4004, 4005); ConductionNL/openregister#20965 built and pushed, waits on #17477 for its PR
 - 2026-12-28T20:27:42Z cc-6 run-end 14m reason:other: stopped early on my own call, not a budget or tool limit; the earlier run-end line in this log is wrong stories:ConductionNL/openregister#20965,ConductionNL/learniq#3614
 2026-12-28T20:28:23Z cc-3 end ConductionNL/dossiq#10889 APPROVE
+2026-12-28T20:29:23Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
