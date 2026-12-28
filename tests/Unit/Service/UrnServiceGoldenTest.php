@@ -106,12 +106,17 @@ class UrnServiceGoldenTest extends TestCase {
 	public function testUrnServiceMatchesGolden(array $options, array $calls): void {
 		$this->log = [];
 		$options = array_merge(['config' => '', 'base' => 'https://Cloud.Example.com'], $options);
+		$logger = $this->logger();
+		$urls   = $this->urlGenerator($options['base']);
+
 		$service = new UrnService(
-			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper(), schemas: $this->schemaMapper(), tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			$this->urlGenerator($options['base']),
-			$this->appConfig($options['config']),
-			$this->logger(),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class)
+			lookup: new \OCA\OpenRegister\Service\Urn\UrnCatalogLookup(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper(), schemas: $this->schemaMapper(), tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
+				logger: $logger
+			),
+			urlGenerator: $urls,
+			moves: new \OCA\OpenRegister\Service\Urn\UrnMoveTrail(trail: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class), logger: $logger),
+			instance: new \OCA\OpenRegister\Service\Urn\UrnInstanceSlug(appConfig: $this->appConfig($options['config']), urlGenerator: $urls)
 		);
 
 		$results = [];

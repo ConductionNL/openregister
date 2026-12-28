@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
@@ -50,8 +50,8 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
     /** @var AppConfigurationImporterInterface&MockObject */
     private AppConfigurationImporterInterface $importer;
 
-    /** @var RegisterDocumentLoaderInterface&MockObject */
-    private RegisterDocumentLoaderInterface $documents;
+    /** @var RegisterDocumentsInterface&MockObject */
+    private RegisterDocumentsInterface $documents;
 
     private string $appDir = '';
 
@@ -60,7 +60,7 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
         $this->apps       = $this->createMock(IAppManager::class);
         $this->containers = $this->createMock(AppContainerFinderInterface::class);
         $this->importer   = $this->createMock(AppConfigurationImporterInterface::class);
-        $this->documents  = $this->createMock(RegisterDocumentLoaderInterface::class);
+        $this->documents  = $this->createMock(RegisterDocumentsInterface::class);
         $this->appDir     = sys_get_temp_dir().'/or-runner-'.bin2hex(random_bytes(4));
         mkdir($this->appDir.'/lib/Settings/register.d', 0777, true);
     }//end setUp()

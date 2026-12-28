@@ -79,7 +79,7 @@ class ExportRunsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ExportRunsController('openregister', $request, $this->runs, $session, $this->rights);
+		return new ExportRunsController($request, $this->runs, $session, $this->rights);
 	}//end controller()
 
 	/**

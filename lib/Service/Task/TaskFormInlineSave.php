@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
@@ -40,19 +40,26 @@ use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 final class TaskFormInlineSave {
 
 	/**
+	 * Saves the subject with the accepted values merged in, translating refusals.
+	 *
+	 * @var TaskFormObjectSave
+	 */
+	private readonly TaskFormObjectSave $save;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The ordinary object write.
 	 * @param IUserSession $userSession The acting identity the object write authorizes.
-	 * @param FlowRunContext|null $runContext Names the run this write belongs to,
+	 * @param FlowRunContextInterface|null $runContext Names the run this write belongs to,
 	 *                             so the run's own lock does not refuse it.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserSession $userSession,
-		private readonly ?FlowRunContext $runContext = null,
+		IUserSession $userSession,
+		private readonly ?FlowRunContextInterface $runContext = null,
 	) {
-
+		$this->save = new TaskFormObjectSave(objects: $objects, userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -85,7 +92,7 @@ final class TaskFormInlineSave {
 		$this->runContext?->push(frame: new FlowRunFrame(runUuid: self::actingRun(task: $task), nodeId: 'task-form', sequence: 0));
 
 		try {
-			TaskSubjectMergedSave::write(objects: $this->objects, actor: $this->userSession->getUser(), object: $object, accepted: $accepted);
+			$this->save->writeMerged(object: $object, accepted: $accepted);
 		} finally {
 			// In a `finally`, so a refused write does not leave the request
 			// pretending to be a run for everything that follows it.

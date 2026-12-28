@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
+use OCA\OpenRegister\Service\Search\VectorSearchAvailability;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +23,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Search\VectorSearchFacade
+ * @covers \OCA\OpenRegister\Service\Search\VectorSearchAvailability
  */
 final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 
@@ -38,8 +40,7 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 			$this->createMock(VectorizationServiceInterface::class),
 			($filter ?? $this->createMock(VectorResultFilter::class)),
 			$this->createMock(ChunkMapperInterface::class),
-			$settings,
-			$this->createMock(LoggerInterface::class)
+			new VectorSearchAvailability($settings, $this->createMock(LoggerInterface::class))
 		);
 	}//end facade()
 

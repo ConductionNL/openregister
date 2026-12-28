@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use RuntimeException;
@@ -69,10 +70,16 @@ class SurveyAnswering {
 	private const QUESTION_FIELDS = ['slug', 'text', 'kind', 'options', 'order', 'required'];
 
 	/**
+	 * Whether the invitation may still be answered. It holds no state, so the service builds it itself.
+	 *
+	 * @var SurveyRules
+	 */
+	private readonly SurveyRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SurveyRecords              $records The survey, its questions and its tables.
-	 * @param SurveyRules                $rules   Whether the invitation may still be answered.
 	 * @param ObjectOperationsInterface  $objects Writes the answer set and the answered invitation.
 	 * @param ObjectAccessLinksInterface $links   Resolves the link and records its use.
 	 * @param AccessLinkReaderInterface  $reader  Loads the object a link opens.
@@ -80,12 +87,12 @@ class SurveyAnswering {
 	 */
 	public function __construct(
 		private readonly SurveyRecords $records,
-		private readonly SurveyRules $rules,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectAccessLinksInterface $links,
 		private readonly AccessLinkReaderInterface $reader,
 		private readonly ITimeFactory $clock,
 	) {
+		$this->rules = new SurveyRules();
 	}//end __construct()
 
 	/**
@@ -289,8 +296,7 @@ class SurveyAnswering {
 		$this->links->recordObjectUse(
 			link: $visit->link,
 			object: $visit->invitation,
-			act: $act,
-			ipAddress: $ipAddress,
+			use: new ObjectLinkUse(act: $act, ipAddress: $ipAddress),
 			context: ['survey' => (string)(((array)$visit->invitation->getObject())['survey'] ?? '')]
 		);
 	}//end recordUse()
