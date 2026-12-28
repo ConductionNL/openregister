@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\CompiledScan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Exists;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
@@ -53,7 +54,7 @@ class PlanComposerJoinTest extends TestCase {
 	 *
 	 * @return list<list<string|null>> The zaak and besluit titles, sorted.
 	 */
-	private function rows(Join|LeftJoin|Minus $join, bool $besluit = true): array {
+	private function rows(Join|LeftJoin|Minus|Exists $join, bool $besluit = true): array {
 		$composer  = new PlanComposer(
 			compileScan: static fn (Scan $scan): ?CompiledScan => new CompiledScan(
 				sql: '(SELECT * FROM "'.$scan->schema.'" WHERE "tenant" = ?) AS "'.$scan->alias.'"',
@@ -134,5 +135,28 @@ class PlanComposerJoinTest extends TestCase {
 		// The besluit of z2 belongs to tenant B, so z2 stays; z1 has a visible besluit and goes.
 		$this->assertSame([['z2']], $this->rows(new Minus(sides: $sides, pairs: $pairs), false));
 		$this->assertSame([['z1'], ['z2']], $this->rows(new Minus(sides: $sides), false));
+	}
+
+	/**
+	 * An exists keeps only the left rows with a match the right scan lets through.
+	 *
+	 * @return void
+	 */
+	public function testExistsKeepsOnlyRowsWithAVisibleMatch(): void {
+		[$sides, $pairs] = $this->sides();
+
+		// The besluit of z2 belongs to tenant B, so only z1 has a match jan may list.
+		$this->assertSame([['z1']], $this->rows(new Exists(sides: $sides, pairs: $pairs), false));
+	}
+
+	/**
+	 * An exists without pairs keeps every left row when the right side yields any row.
+	 *
+	 * @return void
+	 */
+	public function testExistsWithoutPairsKeepsEveryRowWhenTheRightYieldsAny(): void {
+		[$sides] = $this->sides();
+
+		$this->assertSame([['z1'], ['z2']], $this->rows(new Exists(sides: $sides), false));
 	}
 }
