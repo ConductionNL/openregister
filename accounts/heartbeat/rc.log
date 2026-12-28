@@ -1218,3 +1218,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10497 PR #10724 (seven drifted specs rewritten or retired)
 2026-12-28T00:53:35Z rc-8 end ConductionNL/dossiq#10453 alias routes, delegates and tests removed on branch; e2e, postman and release note next
 - 2026-12-28T00:53:35Z rc-8 run-end 38m reason:other: 45-minute budget nearly used, last story's remaining work needs a fresh run stories:ConductionNL/keepiq#2456,ConductionNL/dossiq#10684,ConductionNL/dossiq#10619,ConductionNL/dossiq#10497,ConductionNL/dossiq#10453,ConductionNL/pipelinq#6046,ConductionNL/stackiq#3132
+2026-12-28T00:50:09Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
