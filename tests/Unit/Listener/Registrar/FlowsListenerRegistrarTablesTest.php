@@ -22,12 +22,12 @@ use OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar;
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
- * @uses   \OCA\OpenRegister\ContextChat\ContextChatRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\ContextChatRegistrar::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Registrar\IntegrationsWebhookListeners::class)]
 class FlowsListenerRegistrarTablesTest extends TestCase

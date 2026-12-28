@@ -32,12 +32,11 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Listener\FilesSidebarListener;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FilesSidebarListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FilesSidebarListener::class)]
 #[RunTestsInSeparateProcesses]
 class FilesSidebarListenerTest extends TestCase {
 
