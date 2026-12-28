@@ -1252,3 +1252,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T08:05:42Z rc-4 end ConductionNL/openregister#19754 PR 20163 opened
 - 2026-12-28T08:05:42Z rc-4 run-end 40m reason:other: priority PRs held by other workers, review queue empty, built one story stories:ConductionNL/openregister#19754
 2026-12-28T08:09:45Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:25:17Z rc-7 end ConductionNL/shillinq#4906 PR #4921 opened: Zuiddrecht set seeds ledger and chart accounts, dashboard filled for Pieter; integriq#5665 labelled in-review (PR #5666)
