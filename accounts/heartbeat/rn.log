@@ -1165,3 +1165,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T22:41:45Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:49:18Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:50:49Z rn-6 end ConductionNL/keepiq#2458 six coverage slices PR'd (#2858-#2864 into feature/test-coverage); reviewed integriq#5778, openregister#21085, versioniq#1396, integriq#5785 (all approved)
+- 2026-12-28T22:50:49Z rn-6 run-end 37m reason:other: review queue and cleanup slices held by siblings, stopped before 45m stories:ConductionNL/keepiq#2458
+2026-12-28T22:53:57Z rn-2 end ConductionNL/versioniq#1207 slice PR #1402 (ServerEolWarner unit test); openregister#21109 released (depends on #21008)
+- 2026-12-28T22:53:57Z rn-2 run-end 26m reason:other: queues empty, one slice done, remaining candidates already covered stories:ConductionNL/versioniq#1207,ConductionNL/openregister#21109
+- 2026-12-28T22:54:50Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:59:46Z rn-7 end ConductionNL/stackiq#3217 PR #3504 (menu scenario), schema part asked as QUESTION (needs-ruben, claim released); reviews: approved openregister#21102 #21113, thematiq#4043, versioniq#1401 #1404; integriq#5785 fixed (phpmd) and handed back; openregister#21095 reviewed in part and released; portaliq#5746 and hydra#971 still wait on merges
+- 2026-12-28T22:59:46Z rn-7 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/stackiq#3217,ConductionNL/portaliq#5746
