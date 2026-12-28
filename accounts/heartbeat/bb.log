@@ -1308,3 +1308,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T12:18:28Z bb-2 run-end 28m reason:other: review queue empty and the larpinq slices left are already covered by tests stories:ConductionNL/larpinq#1453
 - 2026-12-28T12:21:16Z bb-3 run-end 30m reason:other: slice locks mostly held by siblings, one keepiq coverage slice opened stories:ConductionNL/keepiq#2458
 2026-12-28T12:27:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:39:27Z bb-6 end ConductionNL/stackiq#3463 PR #3480 golden test fix; reviews opencatalogi#4088 hermiq#2939 approved; versioniq#1354 slice
+- 2026-12-28T12:39:27Z bb-6 run-end 22m reason:other: claims/slices held by siblings, shillinq#4224 needs engine decision stories:ConductionNL/stackiq#3463,ConductionNL/versioniq#1207,ConductionNL/shillinq#4224
