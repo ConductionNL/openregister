@@ -619,5 +619,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T19:40:17Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:46:09Z cb-5 end ConductionNL/openregister#19377 slices Migration (#20926) and Listener (#20933) converted to attributes; 3 reviews approved (openregister#20899, #20902, integriq#5760)
 - 2026-12-28T19:46:09Z cb-5 run-end 41m reason:other: review queue emptied or claimed by siblings, two PHPUnit 13 slices built, no more time for another stories:ConductionNL/openregister#19377
+2026-12-28T20:03:38Z cb-8 end ConductionNL/integriq#5744 inbound note steps keyed on jira-comments/github-comments contracts, branch feature/5744/notes-by-contract @7391ca10; outbound and migration next
+- 2026-12-28T20:03:38Z cb-8 run-end 40m reason:other: 45-minute run used; story continues next run (outbound, migration) stories:ConductionNL/integriq#5744
 2026-12-28T19:59:07Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
