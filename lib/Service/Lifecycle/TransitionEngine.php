@@ -1180,7 +1180,9 @@ class TransitionEngine implements TransitionEngineInterface {
 		// Only callers with `read` permission on the object can enumerate
 		// available actions — the response would otherwise leak the
 		// object's current lifecycle state to anyone who could guess the id.
-		$this->assertMayReadActions(schema: $schema, object: $object, objectId: $objectId);
+		if ($this->mayReadActions(schema: $schema, object: $object) === false) {
+			throw self::readActionsRefusal(objectId: $objectId);
+		}
 
 		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
@@ -1224,31 +1226,25 @@ class TransitionEngine implements TransitionEngineInterface {
 	}//end actionsFromAnnotation()
 
 	/**
-	 * Refuse a caller without `read` permission on the object.
+	 * The refusal for a caller without `read` permission on the object.
 	 *
 	 * The actions response would otherwise leak the object's current
 	 * lifecycle state to anyone who could guess the id.
 	 *
-	 * @param Schema       $schema   The object's schema.
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $objectId The id the caller asked for, as named in the refusal.
+	 * @param string $objectId The id the caller asked for, as named in the refusal.
 	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the session user may not read the object.
+	 * @return NotAuthorizedException The refusal to throw.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function assertMayReadActions(Schema $schema, ObjectEntity $object, string $objectId): void {
-		if ($this->mayReadActions(schema: $schema, object: $object) === false) {
-			throw new NotAuthorizedException(
-				message: sprintf(
-					'You do not have permission to read object "%s".',
-					$objectId
-				)
-			);
-		}
-	}//end assertMayReadActions()
+	private static function readActionsRefusal(string $objectId): NotAuthorizedException {
+		return new NotAuthorizedException(
+			message: sprintf(
+				'You do not have permission to read object "%s".',
+				$objectId
+			)
+		);
+	}//end readActionsRefusal()
 
 	/**
 	 * The static-map actions whose `from` holds the current value, in declaration order.
@@ -2477,11 +2473,11 @@ class TransitionEngine implements TransitionEngineInterface {
 		// field may be a path (`parent.child`): its parent is then accepted,
 		// holding only its declared children.
 		$unknown = $this->inputPaths->undeclared(declared: $declared, data: $data);
-		self::refuseInputFields(action: $action, refusal: 'does not accept input field(s)', fields: $unknown);
+		self::refuseInputFields(refusal: sprintf('Transition "%s" does not accept input field(s)', $action), fields: $unknown);
 
 		// Reject when a required input is absent or empty-string.
 		$missing = $this->collectMissingRequiredInputs(declared: $declared, data: $data);
-		self::refuseInputFields(action: $action, refusal: 'is missing required input field(s)', fields: $missing);
+		self::refuseInputFields(refusal: sprintf('Transition "%s" is missing required input field(s)', $action), fields: $missing);
 
 		// Everything present is declared — merge it all.
 		return $data;
@@ -2490,8 +2486,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	/**
 	 * Refuse a transition's payload naming the fields at fault, when there are any.
 	 *
-	 * @param string       $action  The transition, named in the refusal.
-	 * @param string       $refusal What is wrong with the fields.
+	 * @param string       $refusal The transition and what is wrong with its fields.
 	 * @param list<string> $fields  The fields at fault; none means no refusal.
 	 *
 	 * @return void
@@ -2500,13 +2495,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
-	private static function refuseInputFields(string $action, string $refusal, array $fields): void {
+	private static function refuseInputFields(string $refusal, array $fields): void {
 		if ($fields === []) {
 			return;
 		}
 
 		throw new InvalidTransitionInputException(
-			message: sprintf('Transition "%s" %s: %s.', $action, $refusal, '"'.implode('", "', $fields).'"'),
+			message: sprintf('%s: %s.', $refusal, '"'.implode('", "', $fields).'"'),
 			fields: $fields
 		);
 	}//end refuseInputFields()
