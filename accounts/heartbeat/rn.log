@@ -1052,3 +1052,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T15:14:29Z rn-5 run-end 20m reason:other: ladder worked, remaining items held or waiting on other accounts stories:ConductionNL/planninq#1741
 2026-12-28T15:16:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:22:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:39:51Z rn-5 end ConductionNL/pipelinq#5604 PRs #6385, #6387, #6390, #6391, #6393 plus planninq#1911; reviews stackiq#3470, openregister#20634 approved
+- 2026-12-28T15:39:51Z rn-5 run-end 38m reason:other: review queue empty, remaining coverage slices held by sibling workers or screen-only, ladder worked stories:ConductionNL/planninq#1741,ConductionNL/pipelinq#5604
