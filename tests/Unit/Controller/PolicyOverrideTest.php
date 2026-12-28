@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
@@ -191,8 +192,10 @@ class PolicyOverrideTest extends TestCase {
 				fileOwners: new ReviewPolicyFileOwners($rootFolder, $owners),
 				logger: $logger
 			),
-			fileSettings: $fileSettings,
-			alwaysMatches: new AlwaysMatchOverride(cache: new PolicyIndexCache($source, $clock), groupManager: $groupManager)
+			guards: new RelationDecisionGuards(
+				fileSettings: $fileSettings,
+				alwaysMatches: new AlwaysMatchOverride(cache: new PolicyIndexCache($source, $clock), groupManager: $groupManager)
+			)
 		);
 
 		$visibility = $this->createMock(DecisionVisibility::class);

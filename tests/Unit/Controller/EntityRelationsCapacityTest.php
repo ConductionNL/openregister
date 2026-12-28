@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
@@ -150,7 +151,7 @@ class EntityRelationsCapacityTest extends TestCase {
 				fileOwners: new ReviewPolicyFileOwners($rootFolder, $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $logger
 			),
-			fileSettings: $fileSettings
+			guards: new RelationDecisionGuards(fileSettings: $fileSettings)
 		);
 
 		$visibility = $this->createMock(DecisionVisibility::class);
