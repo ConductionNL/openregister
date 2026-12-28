@@ -57,7 +57,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return string Either `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function normalise(?string $value): string;
 
@@ -73,7 +73,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the caller holds `update` on the object.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayManage(?ObjectEntity $object): bool;
 
@@ -90,7 +90,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string;
 
@@ -105,7 +105,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function filterRows(array $rows, ?string $filter): array;
 
@@ -121,7 +121,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the leaf's rows carry a timeline visibility.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function isTimelineIntegration(string $integrationId): bool;
 
@@ -132,7 +132,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the value is `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function isKnownValue(?string $value): bool;
 
@@ -155,7 +155,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function auditNoteMove(ObjectEntity $object, NoteVisibilityMove $move): bool;
 
