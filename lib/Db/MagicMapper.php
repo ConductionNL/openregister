@@ -13478,25 +13478,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
-		return $this->timedFind(find: $find, table: $table, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
+		$run   = fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		return $this->timedSelect(run: $run, table: $table);
 	}//end find()
 
 	/**
-	 * Run a find as a timed select, labelled with the table it reads.
+	 * Run a read as a timed select, labelled with the table it reads.
 	 *
-	 * @param MagicIdentifierFind $find   The identifier, whether deleted objects count and the register to narrow to.
-	 * @param RegisterSchema|null $table  The register and schema whose table to search, or null to scan.
-	 * @param array{rbac: bool, multitenancy: bool} $access Whether RBAC and the organisation boundary apply.
+	 * @param callable            $run   The read.
+	 * @param RegisterSchema|null $table The register and schema whose table it reads, or null for a scan.
 	 *
-	 * @return ObjectEntity The object found.
+	 * @return mixed What the read returns.
 	 */
-	private function timedFind(MagicIdentifierFind $find, ?RegisterSchema $table, array $access): ObjectEntity {
-		return $this->timedQuery(
-			operation: 'select',
-			run: fn () => $this->findObject(find: $find, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']),
-			table: fn (): string => $this->timedTableName(table: $table)
-		);
-	}//end timedFind()
+	private function timedSelect(callable $run, ?RegisterSchema $table): mixed {
+		return $this->timedQuery(operation: 'select', run: $run, table: fn (): string => $this->timedTableName(table: $table));
+	}//end timedSelect()
 
 	/**
 	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
@@ -14131,27 +14127,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
-		$this->announceKeepingWriteAction(inserted: $insertedEntity, target: $target, defer: $defer);
+		$this->writeState()->holdThisInsert = $defer;
+		$this->announceKeepingWriteAction(inserted: $insertedEntity, target: $target);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
 	}//end insertWith()
 
 	/**
-	 * Announce an insert, or hold its announcement when deferred, keeping the write action this insert set.
+	 * Announce an insert, or hold its announcement when the write state says so, keeping the write action this insert set.
 	 *
 	 * A created-event listener may write this same object (an on-create step),
 	 * which sets lastWriteAction to 'update'; the caller asks about THIS insert.
 	 *
 	 * @param ObjectEntity   $inserted The object inserted.
 	 * @param RegisterSchema $target   The register and schema it was written to.
-	 * @param bool           $defer    Whether the announcement is held for later.
 	 *
 	 * @return void
 	 */
-	private function announceKeepingWriteAction(ObjectEntity $inserted, RegisterSchema $target, bool $defer): void {
+	private function announceKeepingWriteAction(ObjectEntity $inserted, RegisterSchema $target): void {
 		$writeAction = $this->writeState()->lastWriteAction;
-		$this->writeState()->holdThisInsert = $defer;
 		$this->announceOrHold(inserted: $inserted, target: $target);
 		$this->writeState()->lastWriteAction = $writeAction;
 	}//end announceKeepingWriteAction()

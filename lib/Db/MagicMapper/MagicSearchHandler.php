@@ -3955,40 +3955,52 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function buildArrayPropertyConditionSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$values = [$value];
-		if (is_array($value) === true) {
-			$values = $value;
-		}
+		$values = self::filterValues(value: $value);
 
 		// Single value (or empty): the JSON array contains this value.
 		if (count($values) <= 1) {
-			return $this->arrayContainsValueSql(column: $column, value: ($values[0] ?? ''), isPostgres: $isPostgres);
+			$json = self::quotedJsonArray(column: $column, value: ($values[0] ?? ''));
+			return $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
 		// Multiple values: the JSON array contains ANY of them (OR logic).
 		$orParts = [];
 		foreach ($values as $one) {
-			$orParts[] = $this->arrayContainsValueSql(column: $column, value: $one, isPostgres: $isPostgres);
+			$json      = self::quotedJsonArray(column: $column, value: $one);
+			$orParts[] = $this->arrayContainsSql(column: $column->name, json: $json, isPostgres: $isPostgres);
 		}
 
 		return '(' . implode(' OR ', $orParts) . ')';
 	}//end buildArrayPropertyConditionSql()
 
 	/**
-	 * The containment check of one value against a JSON array column.
+	 * A filter value as a list of values: an array as it is, anything else as its only value.
 	 *
-	 * @param QuotedSqlColumn $column     The JSON column and the connection that quotes values.
-	 * @param mixed           $value      The value the array must contain.
-	 * @param bool            $isPostgres Whether the active platform is PostgreSQL.
+	 * @param mixed $value The filter value.
 	 *
-	 * @return string The SQL condition.
+	 * @return array The values.
+	 */
+	private static function filterValues(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end filterValues()
+
+	/**
+	 * One value as a quoted JSON array, the operand of a containment check.
+	 *
+	 * @param QuotedSqlColumn $column The JSON column and the connection that quotes values.
+	 * @param mixed           $value  The value the array must contain.
+	 *
+	 * @return string The quoted JSON literal.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function arrayContainsValueSql(QuotedSqlColumn $column, mixed $value, bool $isPostgres): string {
-		$jsonValue = $column->connection->quote(json_encode([$value]));
-		return $this->arrayContainsSql(column: $column->name, json: $jsonValue, isPostgres: $isPostgres);
-	}//end arrayContainsValueSql()
+	private static function quotedJsonArray(QuotedSqlColumn $column, mixed $value): string {
+		return $column->connection->quote(json_encode([$value]));
+	}//end quotedJsonArray()
 
 	/**
 	 * Build SQL conditions for `@self` metadata filters on the UNION path
@@ -6846,21 +6858,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$query    = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
 		$metadata = $run->qb()->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query);
-		return [$metadata, ...$this->stemmedPropertyPredicates(run: $run, config: $config, query: $query)];
+		return [$metadata, ...$this->stemmedPropertyPredicates(run: $run, query: $query)];
 	}//end stemmedSearchPredicates()
 
 	/**
 	 * The stemmed match of each substring-searchable property of the run's schema.
 	 *
-	 * @param SearchTermRun $run    The search: filter pass and leaf scope.
-	 * @param string        $config The text search configuration that stems.
-	 * @param string        $query  The stemmed query of the term.
+	 * @param SearchTermRun $run   The search: filter pass and leaf scope, whose scope stems.
+	 * @param string        $query The stemmed query of the term.
 	 *
 	 * @return list<string|\Stringable> One predicate per searchable property.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function stemmedPropertyPredicates(SearchTermRun $run, string $config, string $query): array {
+	private function stemmedPropertyPredicates(SearchTermRun $run, string $query): array {
+		$config     = (string)$run->scope->stemming;
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
