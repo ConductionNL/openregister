@@ -39,13 +39,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use OCA\OpenRegister\Command\Support\PurgeSwitches;
 
@@ -60,24 +60,6 @@ class PurgeObjectCommand extends Command {
 	 * Why an archival record is not purged without --force; %s is the schema's label.
 	 */
 	private const ARCHIVAL_REFUSAL = 'schema "%s" declares x-openregister-archival. Pass --force to purge a legally retained record.';
-
-	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'import-job' => [
-			InputOption::VALUE_REQUIRED,
-			'Also purge every object this import job created, such as an app\'s example set',
-		],
-		'force' => [
-			InputOption::VALUE_NONE,
-			'Also purge records on archival schemas, and records that are still live',
-		],
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Actually destroy the rows. Without it the command reports what it would do',
-		],
-	];
 
 	/**
 	 * Magic-table object lookup and delete.
@@ -128,9 +110,7 @@ class PurgeObjectCommand extends Command {
 				mode: InputArgument::IS_ARRAY,
 				description: 'One or more object UUIDs to purge (optional with --import-job)'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/purge-object-options.json');
 	}//end configure()
 
 	/**
