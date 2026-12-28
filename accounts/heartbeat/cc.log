@@ -772,3 +772,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T10:03:33Z cc-7 run-end 42m reason:other: 45-minute budget reached after PR and two reviews stories:ConductionNL/openregister#17111
 - 2026-12-28T10:10:46Z cc-3 end ConductionNL/launchpad#5020 looked at the duplicate-fragment slice, released it, needs a gate-side decision
 - 2026-12-28T10:10:46Z cc-3 run-end 28m reason:other: review queue fully claimed by siblings; priority PRs already approved or owned by other accounts; shillinq#4304 claim lock lost the race 4 times; no unclaimed class or slice left in learniq coverage stories:ConductionNL/filinq#3359,ConductionNL/launchpad#5020
+2026-12-28T10:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:29:43Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
