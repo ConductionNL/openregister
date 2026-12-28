@@ -149,3 +149,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T09:08:52Z rn-6 start pat-check rn verdict=NO-GRAPHQL
 2026-12-28T09:29:44Z rn-6 end ConductionNL/launchpad#4810 slice PR #5040 (3 stale phpmd entries); review of stackiq#3465 FIXED
 - 2026-12-28T09:29:44Z rn-6 run-end 40m reason:other: reviews all claimed by siblings, one conflict fix reviewed, one slice PR stories:ConductionNL/launchpad#4810,ConductionNL/stackiq#3465
+2026-12-28T10:08:47Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
