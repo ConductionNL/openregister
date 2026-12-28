@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\OperatorEvaluator;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
@@ -165,7 +166,7 @@ final class PermissionHandlerSecondFactorTest extends TestCase {
 
 				if ($class === SecondFactorReadGate::class) {
 					// A fresh gate per lookup, so a changed factor is read again.
-					return new SecondFactorReadGate($registry, $userManager, $this->createMock(ISession::class), $registerMapper, new NullLogger());
+					return new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $userManager), $this->createMock(ISession::class), $registerMapper, new NullLogger());
 				}
 
 				throw new \RuntimeException('Not available: ' . $class);
