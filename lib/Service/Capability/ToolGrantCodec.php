@@ -182,14 +182,48 @@ final class ToolGrantCodec {
 		// that used to open this loop ran for arrays too, raising an
 		// "Array to string conversion" warning on a value the next line then
 		// overwrote — the output was right, the warning was noise.
+		$encodedKey = self::encodeConstraintPart(part: (string) $key, isKey: true);
 		if (is_array($value) === true) {
 			// A closed value set, spelled the way the resolver's constraint
 			// grammar reads it back.
-			return $key . '=in:' . implode(',', $value);
+			$members = [];
+			foreach ($value as $member) {
+				$members[] = self::encodeConstraintPart(part: (string) $member);
+			}
+
+			return $encodedKey . '=' . self::CONSTRAINT_SET_PREFIX . implode(',', $members);
 		}
 
-		return $key . '=' . (string)$value;
+		$encoded = self::encodeConstraintPart(part: (string) $value);
+		if (str_starts_with($encoded, self::CONSTRAINT_SET_PREFIX) === true) {
+			// A pinned literal that happens to start with `in:` must not read back as a set.
+			$encoded = 'in%3A' . substr($encoded, strlen(self::CONSTRAINT_SET_PREFIX));
+		}
+
+		return $encodedKey . '=' . $encoded;
 	}//end constraintPair()
+
+	/**
+	 * Percent-encode the characters the grant grammar reads as structure.
+	 *
+	 * `parseConstraintSet()` URL-decodes keys and values, so a stored `a&b` must be
+	 * written back as `a%26b`: otherwise the next read splits it into two pairs and
+	 * the grant silently changes. Only the grammar's own characters are encoded, so
+	 * a plain value renders exactly as it was written.
+	 *
+	 * @param string $part  The decoded key or value.
+	 * @param bool   $isKey Whether the part is a key, which may not contain `=`.
+	 *
+	 * @return string The encoded part.
+	 */
+	private static function encodeConstraintPart(string $part, bool $isKey=false): string {
+		$map = ['%' => '%25', '&' => '%26', ',' => '%2C', '#' => '%23'];
+		if ($isKey === true) {
+			$map['='] = '%3D';
+		}
+
+		return strtr($part, $map);
+	}//end encodeConstraintPart()
 
 	/**
 	 * Where one legacy grant string belongs in the structure.

@@ -321,4 +321,36 @@ class ToolGrantCodecTest extends TestCase {
 		$this->assertTrue(condition: $entry['waived']);
 		$this->assertSame(expected: $grant, actual: ToolGrantCodec::grantStringFor(entry: $entry));
 	}//end testAWaivedGrantsClosedSetReadsWithoutTheFragment()
+
+	/**
+	 * A decoded value that holds the grammar's own characters is encoded again when rendered.
+	 *
+	 * The parser URL-decodes keys and values; rendering them back raw would let
+	 * `a%26b` re-read as two pairs, `x%2Cy` as two set members and a pinned
+	 * `in%3Ax` as a closed set, so the grant would change on every save.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-grant-round-trips-without-losing-its-identity
+	 *
+	 * @return void
+	 */
+	public function testEncodedValuesSurviveTheRoundTrip(): void {
+		$grants = [
+			'hermiq.sendMail?subject=a%26b',
+			'pipelinq.lead.search?status=in:x%2Cy,z',
+			'hermiq.runFlow?flowId=in%3Ax',
+			'hermiq.runFlow?flowId=100%25#noapproval',
+		];
+
+		foreach ($grants as $grant) {
+			[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: $grant);
+			$rendered      = ToolGrantCodec::grantStringFor(entry: $entry);
+			[, , , $again] = ToolGrantCodec::coordinatesFor(grant: $rendered);
+
+			$this->assertSame(expected: $grant, actual: $rendered, message: "$grant must render back unchanged");
+			$this->assertSame(expected: $entry, actual: $again, message: "$grant must read back to the same entry");
+		}
+
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: 'hermiq.sendMail?subject=a%26b');
+		$this->assertSame(expected: ['subject' => 'a&b'], actual: $entry['args']);
+	}//end testEncodedValuesSurviveTheRoundTrip()
 }//end class
