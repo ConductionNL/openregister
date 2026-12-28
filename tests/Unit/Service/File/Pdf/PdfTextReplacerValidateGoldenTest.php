@@ -27,6 +27,8 @@ use Psr\Log\LoggerInterface;
  * numeric keys, invalid UTF-8) and the diagnostic the residual warning carries.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
