@@ -9199,18 +9199,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// A table without any row holds no deleted row for anyone: it is not counted.
 		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
 		foreach ($this->tablesWithRows(tables: $tables) as $info) {
-			try {
-				$total += $this->countDeletedInTable(
-					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
-					filter: $filter
-				);
-			} catch (\Exception $e) {
-				continue;
-			}
-		}//end foreach
+			$scan   = new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
+			$total += $this->countDeletedOrNone(scan: $scan, filter: $filter);
+		}
 
 		return $total;
 	}//end countDeletedAcrossAllMagicTables()
+
+	/**
+	 * The soft-deleted rows of one table, or 0 when that table cannot be counted.
+	 *
+	 * @param DeletedScanTable $scan   The table and the caller's access.
+	 * @param DeletedFilter    $filter The filter the listing applies.
+	 *
+	 * @return int The count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	private function countDeletedOrNone(DeletedScanTable $scan, DeletedFilter $filter): int {
+		try {
+			return $this->countDeletedInTable(scan: $scan, filter: $filter);
+		} catch (\Exception) {
+			return 0;
+		}
+	}//end countDeletedOrNone()
 
 	/**
 	 * How many soft-deleted objects the caller may read, in all and since each given moment, from one walk.
@@ -13466,12 +13478,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		return $this->timedFind(find: $find, table: $table, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
+	}//end find()
+
+	/**
+	 * Run a find as a timed select, labelled with the table it reads.
+	 *
+	 * @param MagicIdentifierFind $find   The identifier, whether deleted objects count and the register to narrow to.
+	 * @param RegisterSchema|null $table  The register and schema whose table to search, or null to scan.
+	 * @param array{rbac: bool, multitenancy: bool} $access Whether RBAC and the organisation boundary apply.
+	 *
+	 * @return ObjectEntity The object found.
+	 */
+	private function timedFind(MagicIdentifierFind $find, ?RegisterSchema $table, array $access): ObjectEntity {
 		return $this->timedQuery(
 			operation: 'select',
-			run: fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy),
+			run: fn () => $this->findObject(find: $find, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
-	}//end find()
+	}//end timedFind()
 
 	/**
 	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
@@ -14106,17 +14131,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
-
-		// A created-event listener may write this same object (an on-create step),
-		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->writeState()->lastWriteAction;
-		$this->writeState()->holdThisInsert = $defer;
-		$this->announceOrHold(inserted: $insertedEntity, target: $target);
-		$this->writeState()->lastWriteAction = $writeAction;
+		$this->announceKeepingWriteAction(inserted: $insertedEntity, target: $target, defer: $defer);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
 	}//end insertWith()
+
+	/**
+	 * Announce an insert, or hold its announcement when deferred, keeping the write action this insert set.
+	 *
+	 * A created-event listener may write this same object (an on-create step),
+	 * which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+	 *
+	 * @param ObjectEntity   $inserted The object inserted.
+	 * @param RegisterSchema $target   The register and schema it was written to.
+	 * @param bool           $defer    Whether the announcement is held for later.
+	 *
+	 * @return void
+	 */
+	private function announceKeepingWriteAction(ObjectEntity $inserted, RegisterSchema $target, bool $defer): void {
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->writeState()->holdThisInsert = $defer;
+		$this->announceOrHold(inserted: $inserted, target: $target);
+		$this->writeState()->lastWriteAction = $writeAction;
+	}//end announceKeepingWriteAction()
 
 	/**
 	 * The register and schema an insert writes to: the given table, else the entity's own.
@@ -14541,13 +14579,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$change = new MagicObjectChange(entity: $entity, oldEntity: $oldEntity);
-		$table  = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		return $this->timedUpdate(change: $change, table: $this->registerSchemaOrNull(register: $register, schema: $schema));
+	}//end update()
+
+	/**
+	 * Run an update as a timed query, labelled with the table it writes.
+	 *
+	 * @param MagicObjectChange   $change The object to write and, when known, the object as stored.
+	 * @param RegisterSchema|null $table  The register and schema to route to, or null to resolve them from the object.
+	 *
+	 * @return ObjectEntity The updated object.
+	 */
+	private function timedUpdate(MagicObjectChange $change, ?RegisterSchema $table): ObjectEntity {
 		return $this->timedQuery(
 			operation: 'update',
 			run: fn () => $this->updateChange(change: $change, table: $table),
-			table: fn (): string => $this->timedTableName(table: $table, entity: $entity)
+			table: fn (): string => $this->timedTableName(table: $table, entity: $change->entity)
 		);
-	}//end update()
+	}//end timedUpdate()
 
 	/**
 	 * Update an existing object with event dispatching (see update()).
