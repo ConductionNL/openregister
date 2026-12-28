@@ -207,11 +207,7 @@ class FlowWebhookSecrets {
 				continue;
 			}
 
-			$config = $this->stampedConfig(node: $node, flowId: $flowId);
-			if (isset($seen[$config['token']]) === true) {
-				$config['token'] = $this->newToken();
-			}
-
+			$config = $this->unseenToken(config: $this->stampedConfig(node: $node, flowId: $flowId), seen: $seen);
 			$seen[$config['token']] = true;
 			if ($config !== ($node['config'] ?? null)) {
 				$nodes[$index]['config'] = $config;
@@ -220,6 +216,22 @@ class FlowWebhookSecrets {
 
 		return $nodes;
 	}//end stampedNodes()
+
+	/**
+	 * Give a stamped config a fresh token when another node of the flow already carries its token.
+	 *
+	 * @param array               $config The stamped config.
+	 * @param array<string, true> $seen   The tokens the flow's earlier webhook nodes carry.
+	 *
+	 * @return array The config, with a token no earlier node carries.
+	 */
+	private function unseenToken(array $config, array $seen): array {
+		if (isset($seen[$config['token']]) === true) {
+			$config['token'] = $this->newToken();
+		}
+
+		return $config;
+	}//end unseenToken()
 
 	/**
 	 * A webhook node's config without anything secret-shaped or a rotation ask,

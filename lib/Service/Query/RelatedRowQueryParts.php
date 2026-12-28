@@ -89,9 +89,8 @@ final class RelatedRowQueryParts {
 		$this->sql     = new RelatedRowSql(db: $db, logger: $logger, access: $access);
 		$this->writer  = new RelatedRowClauseWriter(lookups: $lookups, access: $access, targets: $targets, sql: $this->sql);
 		$this->joiner  = new ReferencedRowJoiner(
-			lookups: $lookups,
+			joinSql: new ReferencedRowJoinSql(lookups: $lookups, sql: $this->sql),
 			targets: $targets,
-			sql: $this->sql,
 			writer: $this->writer,
 			follow: new ReferencedRowFollow(access: $access, targets: $targets, filters: $this->filters)
 		);

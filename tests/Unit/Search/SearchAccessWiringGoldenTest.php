@@ -248,7 +248,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 		return new ObjectsProvider(
 			new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registers, $schemas, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			new ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urls, $deepLinks, $preview), $logger)
+			new ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview), $logger)
 		);
 	}//end provider()
 

@@ -54,6 +54,13 @@ final class ReminderPlan {
 	private const STOP_REASON_LENGTH = 255;
 
 	/**
+	 * The sweep's moment and calendar the plan decides against; null until {@see self::at()} binds one.
+	 *
+	 * @var ReminderClock|null
+	 */
+	private ?ReminderClock $clock = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>   $reminder   The validated `reminder` block.
@@ -64,6 +71,32 @@ final class ReminderPlan {
 		private readonly BusinessTimeInterface $time,
 	) {
 	}//end __construct()
+
+	/**
+	 * This plan, deciding against a sweep's moment and the calendar business units are counted on.
+	 *
+	 * @param DateTimeImmutable              $now      The sweep's moment.
+	 * @param BusinessCalendarInterface|null $calendar The calendar business units are counted on.
+	 *
+	 * @return self A copy bound to that moment and calendar.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function at(DateTimeImmutable $now, ?BusinessCalendarInterface $calendar=null): self {
+		$bound        = clone $this;
+		$bound->clock = new ReminderClock(now: $now, calendar: $calendar);
+
+		return $bound;
+	}//end at()
+
+	/**
+	 * The bound clock; unbound, the current moment without a calendar.
+	 *
+	 * @return ReminderClock
+	 */
+	private function clock(): ReminderClock {
+		return ($this->clock ?? new ReminderClock(now: new DateTimeImmutable()));
+	}//end clock()
 
 	/**
 	 * The anchor property.
@@ -137,9 +170,10 @@ final class ReminderPlan {
 	/**
 	 * When a reminder is due.
 	 *
-	 * @param DateTimeImmutable    $anchor   The anchor date.
-	 * @param integer              $sequence 0 for the first reminder, 1 for the first repeat, and so on.
-	 * @param BusinessCalendarInterface|null $calendar The calendar business units are counted on.
+	 * Business units are counted on the calendar of the clock bound with {@see self::at()}.
+	 *
+	 * @param DateTimeImmutable $anchor   The anchor date.
+	 * @param integer           $sequence 0 for the first reminder, 1 for the first repeat, and so on.
 	 *
 	 * @return DateTimeImmutable The moment.
 	 *
@@ -147,22 +181,20 @@ final class ReminderPlan {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function moment(DateTimeImmutable $anchor, int $sequence, ?BusinessCalendarInterface $calendar): DateTimeImmutable {
-		$moment = $this->add(start: $anchor, amount: (array)($this->reminder['offset'] ?? []), calendar: $calendar);
+	public function moment(DateTimeImmutable $anchor, int $sequence): DateTimeImmutable {
+		$moment = $this->add(start: $anchor, amount: (array)($this->reminder['offset'] ?? []));
 		for ($repeat = 0; $repeat < $sequence; $repeat++) {
-			$moment = $this->add(start: $moment, amount: (array)($this->reminder['repeat']['interval'] ?? []), calendar: $calendar);
+			$moment = $this->add(start: $moment, amount: (array)($this->reminder['repeat']['interval'] ?? []));
 		}
 
 		return $moment;
 	}//end moment()
 
 	/**
-	 * What the reminder does for one object now.
+	 * What the reminder does for one object at the moment of the clock bound with {@see self::at()}.
 	 *
 	 * @param mixed                 $anchorValue The object's anchor property value.
 	 * @param ReminderProgress|null $stored      The progress on the rule's dedupe row, if any.
-	 * @param DateTimeImmutable     $now         The sweep's moment.
-	 * @param BusinessCalendarInterface|null  $calendar    The calendar business units are counted on.
 	 *
 	 * @return ReminderDecision The decision.
 	 *
@@ -170,13 +202,8 @@ final class ReminderPlan {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function decide(
-		mixed $anchorValue,
-		?ReminderProgress $stored,
-		DateTimeImmutable $now,
-		?BusinessCalendarInterface $calendar
-	): ReminderDecision {
-		$anchor = self::date(value: $anchorValue, calendar: $calendar);
+	public function decide(mixed $anchorValue, ?ReminderProgress $stored): ReminderDecision {
+		$anchor = self::date(value: $anchorValue, calendar: $this->clock()->calendar);
 		if ($anchor === null) {
 			return new ReminderDecision(kind: ReminderDecision::NO_ANCHOR, progress: $stored);
 		}
@@ -184,32 +211,15 @@ final class ReminderPlan {
 		$progress = self::progressFor(stored: $stored, fingerprint: sha1(trim((string)$anchorValue)));
 		$rearmed  = self::rearmed(stored: $stored, progress: $progress);
 
-		return $this->settled(progress: $progress, rearmed: $rearmed)
-			?? $this->dueDecision(progress: $progress, rearmed: $rearmed, anchor: $anchor, clock: new ReminderClock(now: $now, calendar: $calendar));
+		$settled  = $this->settled(progress: $progress, rearmed: $rearmed);
+		if ($settled !== null) {
+			return $settled;
+		}
+
+		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent);
+
+		return new ReminderDecision(kind: self::kindAt(now: $this->clock()->now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
 	}//end decide()
-
-	/**
-	 * The decision for a reminder that is neither stopped nor finished: due now or still waiting.
-	 *
-	 * @param ReminderProgress  $progress The progress the decision starts from.
-	 * @param bool              $rearmed  Whether a changed anchor value re-armed it.
-	 * @param DateTimeImmutable $anchor   The anchor moment.
-	 * @param ReminderClock     $clock    The sweep's moment and calendar.
-	 *
-	 * @return ReminderDecision The decision.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The re-arm flag is carried into the decision, not branched on.
-	 */
-	private function dueDecision(
-		ReminderProgress $progress,
-		bool $rearmed,
-		DateTimeImmutable $anchor,
-		ReminderClock $clock
-	): ReminderDecision {
-		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $clock->calendar);
-
-		return new ReminderDecision(kind: self::kindAt(now: $clock->now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
-	}//end dueDecision()
 
 	/**
 	 * The progress a decision starts from: the stored one, or a fresh one armed from this anchor value.
@@ -280,13 +290,14 @@ final class ReminderPlan {
 	/**
 	 * Add one `{value, unit}` amount through the timers' calculator.
 	 *
-	 * @param DateTimeImmutable    $start    The start.
-	 * @param array<string, mixed> $amount   The amount.
-	 * @param BusinessCalendarInterface|null $calendar The calendar.
+	 * Business units are counted on the bound clock's calendar.
+	 *
+	 * @param DateTimeImmutable    $start  The start.
+	 * @param array<string, mixed> $amount The amount.
 	 *
 	 * @return DateTimeImmutable The result.
 	 */
-	private function add(DateTimeImmutable $start, array $amount, ?BusinessCalendarInterface $calendar): DateTimeImmutable {
+	private function add(DateTimeImmutable $start, array $amount): DateTimeImmutable {
 		$value = (float)($amount['value'] ?? 0);
 		if ($value === 0.0) {
 			return $start;
@@ -294,7 +305,7 @@ final class ReminderPlan {
 
 		$unit = (string)($amount['unit'] ?? TimerUnits::UNIT_CALENDAR_DAYS);
 
-		return $this->time->add(start: $start, value: $value, unit: $unit, calendar: $calendar);
+		return $this->time->add(start: $start, value: $value, unit: $unit, calendar: $this->clock()->calendar);
 	}//end add()
 
 	/**

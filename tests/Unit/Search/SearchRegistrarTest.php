@@ -20,7 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -86,20 +86,21 @@ final class SearchRegistrarTest extends TestCase {
 		SearchRegistrar::register(context: $context);
 
 		$expected = [];
-		foreach (SearchRegistrar::BINDINGS as $contract => $service) {
+		foreach (SearchRegistrar::bindings() as $contract => $service) {
 			$this->assertTrue(is_subclass_of($service, $contract), $service . ' implements ' . $contract);
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(33, $expected);
-		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
-		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
-		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
-		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
-		$this->assertSame(ViewMapper::class, SearchRegistrar::BINDINGS[ViewFinderInterface::class]);
-		$this->assertSame(\OCA\OpenRegister\Search\Service\ObjectVectorizer::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface::class]);
-		$this->assertSame(ViewNamingDocuments::class, SearchRegistrar::BINDINGS[ViewNamingDocumentsInterface::class]);
-		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewPersonalState::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface::class]);
+		$this->assertCount(34, $expected);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\PersonalViews::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
+		$this->assertSame(ViewMapper::class, SearchRegistrar::bindings()[ViewFinderInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ObjectVectorizer::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface::class]);
+		$this->assertSame(ViewNamingDocuments::class, SearchRegistrar::bindings()[ViewNamingDocumentsInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewPersonalState::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
 
@@ -114,8 +115,8 @@ final class SearchRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => AggregationDeclarationCheckListener::class],
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => UniqueHintDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => AggregationDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => UniqueHintDeclarationCheckListener::class],
 			],
 			array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
 		);
@@ -128,9 +129,9 @@ final class SearchRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile(): void {
-		$this->assertArrayNotHasKey(FilterPlaceholdersInterface::class, SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(PlaceholderResolverInterface::class, SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(PropertySearchProfileInterface::class, SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(FilterPlaceholdersInterface::class, SearchRegistrar::bindings());
+		$this->assertArrayNotHasKey(PlaceholderResolverInterface::class, SearchRegistrar::bindings());
+		$this->assertArrayNotHasKey(PropertySearchProfileInterface::class, SearchRegistrar::bindings());
 	}//end testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile()
 
 	/**

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Exception\DriverException;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
+use OCA\OpenRegister\Service\Dbal\DbalSourceKeys;
 
 /**
  * The write checks of the database object source, kept apart from the
@@ -118,7 +118,7 @@ final class DbalWritePayload {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function writeIdPairs(array $idColumns, string $id): array {
-		$parts = explode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $id);
+		$parts = explode(DbalSourceKeys::COMPOSITE_ID_SEPARATOR, $id);
 		if (count($idColumns) !== 1 && count($parts) !== count($idColumns)) {
 			throw new DbalWriteException('The object id does not match the table\'s composite key shape.', 400);
 		}
