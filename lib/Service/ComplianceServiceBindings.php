@@ -113,6 +113,8 @@ use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
+use OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries;
+use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttributionInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
@@ -255,6 +257,7 @@ final class ComplianceServiceBindings {
 		ReviewOutcomeServiceInterface::class           => ReviewOutcomeService::class,
 		ObjectHistoryForReadersInterface::class        => ObjectHistoryForReaders::class,
 		ReadableAuditTrailListerInterface::class       => ReadableAuditTrailLister::class,
+		ReadableAuditTrailInterface::class             => ReadableAuditTrailEntries::class,
 		PurposeGuardInterface::class                   => PurposeGuard::class,
 		PurposeRegistryInterface::class                => PurposeRegistry::class,
 		OpenConnectorTransportInterface::class         => OpenConnectorTransport::class,
