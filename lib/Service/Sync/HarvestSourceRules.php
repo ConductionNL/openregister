@@ -65,32 +65,33 @@ final class HarvestSourceRules {
 			unset($payload[$field]);
 		}
 
-		return self::withProvenance(source: $source, payload: $payload, externalId: $externalId);
+		$stamps = self::provenanceStamps(source: $source, values: ['externalIdProperty' => $externalId, 'sourceProperty' => (string)$source->getUuid()]);
+
+		return array_replace($payload, $stamps);
 	}//end guarded()
 
 	/**
-	 * Stamp the external id and the source's uuid on the properties its provenance names.
+	 * The values the source's provenance settings stamp, keyed by the property each setting names.
 	 *
-	 * @param Source               $source     The source harvested from.
-	 * @param array<string, mixed> $payload    The payload, protected fields already removed.
-	 * @param string               $externalId The record's id at the source.
+	 * A setting that names no property stamps nothing; when both name one property, the source uuid wins.
 	 *
-	 * @return array<string, mixed> The stamped payload.
+	 * @param Source                $source The source harvested from.
+	 * @param array<string, string> $values The value per provenance setting: the external id, then the source uuid.
+	 *
+	 * @return array<string, string> The stamps.
 	 */
-	private static function withProvenance(Source $source, array $payload, string $externalId): array {
+	private static function provenanceStamps(Source $source, array $values): array {
 		$provenance = ($source->getProvenance() ?? []);
-		$idProperty = ($provenance['externalIdProperty'] ?? null);
-		if (self::isPropertyName(name: $idProperty) === true) {
-			$payload[$idProperty] = $externalId;
+		$stamps     = [];
+		foreach ($values as $setting => $value) {
+			$property = ($provenance[$setting] ?? null);
+			if (self::isPropertyName(name: $property) === true) {
+				$stamps[$property] = $value;
+			}
 		}
 
-		$sourceProperty = ($provenance['sourceProperty'] ?? null);
-		if (self::isPropertyName(name: $sourceProperty) === true) {
-			$payload[$sourceProperty] = (string)$source->getUuid();
-		}
-
-		return $payload;
-	}//end withProvenance()
+		return $stamps;
+	}//end provenanceStamps()
 
 	/**
 	 * Whether a provenance setting names a property: a non-empty string.
