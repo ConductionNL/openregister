@@ -2361,18 +2361,31 @@ class MagicFacetHandler {
 			return isset($columns[strtolower($columnName)]);
 		}
 
+		$columns = $this->columnsOrNull(tableName: $tableName, columnName: $columnName);
+		return $columns !== null && isset($columns[strtolower($columnName)]);
+	}//end columnExists()
+
+	/**
+	 * The cached column set of a table, or null (after a warning) when it cannot be read.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column that was being checked, for the warning.
+	 *
+	 * @return array<string, bool>|null The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function columnsOrNull(string $tableName, string $columnName): ?array {
 		try {
-			$columns = $this->cachedColumns(tableName: $tableName);
+			return $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
 			);
-			return false;
+			return null;
 		}
-
-		return isset($columns[strtolower($columnName)]);
-	}//end columnExists()
+	}//end columnsOrNull()
 
 	/**
 	 * The column set of a table (lowercased name => true), read once and then served from memory.
