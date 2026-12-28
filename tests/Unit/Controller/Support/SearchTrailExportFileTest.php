@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The search-trail export: rows from trails, CSV with formula-safe cells, and the JSON or CSV file.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+ * @spec openspec/specs/search-trail-recording/spec.md
  */
 final class SearchTrailExportFileTest extends TestCase {
 
