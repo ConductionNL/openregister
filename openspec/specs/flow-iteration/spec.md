@@ -204,3 +204,15 @@ A repeat step that runs in slices MAY declare `replaySafe: true`. When the claim
 - **WHEN** slice 13 dies a third time and the reaper finds the claim
 - **THEN** the stream and the run are failed with a reason naming slice 13 and three crashes
 - **AND** the run is not re-armed
+
+### Requirement: A paged read ends its loop on the last page
+
+An `openregister.object-read` with `paged: true` inside a repeat step SHALL return no item for a page that holds no objects, so the loop's one termination rule (its source returns nothing) ends the loop on the page past the end. A read that is not paged, or that runs outside a repeat step, SHALL keep returning its item with an empty list.
+
+#### Scenario: A paged read past the last page ends the loop
+@e2e exclude a flow step with no screen of its own; asserted by PHPUnit (ObjectReadNodeTest::testAPagedReadPastTheEndReturnsNoItem, ::testAnEmptyReadOutsideARepeatKeepsItsItem)
+
+- **GIVEN** a repeat step whose source is a paged `openregister.object-read` over a register holding 250 objects, 100 to a page
+- **WHEN** the loop reads the fourth page, which holds no objects
+- **THEN** the read returns no item and the loop ends after three pages with every object read once
+- **AND** an unpaged read, or a paged read outside a repeat step, still returns its item with an empty list

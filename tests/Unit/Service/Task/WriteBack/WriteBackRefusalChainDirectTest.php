@@ -91,7 +91,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
         );
     }
 
-    private function attempt(?int $taskId, ?string $actor): WriteBackAttempt
+    private function attemptCall(?int $taskId, ?string $actor): WriteBackAttempt
     {
         $task = new Task();
         $task->setUuid('task-1');
@@ -103,7 +103,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
 
     public function testRefuseAuditsReconcilesAndTellsTheActor(): void
     {
-        $this->refusal(1)->refuse($this->attempt(12, 'anna'), 'not assigned');
+        $this->refusal(1)->refuse($this->attemptCall(12, 'anna'), 'not assigned');
 
         $this->assertCount(1, $this->audits);
         $audit = $this->audits[0];
@@ -119,8 +119,8 @@ class WriteBackRefusalChainDirectTest extends TestCase
     public function testAnUnsavedTaskOrAnonymousActorSkipsAuditAndNotice(): void
     {
         $refusal = $this->refusal(2);
-        $refusal->refuse($this->attempt(null, ' '), 'x');
-        $refusal->refuseRecorded($this->attempt(12, null), 'y');
+        $refusal->refuse($this->attemptCall(null, ' '), 'x');
+        $refusal->refuseRecorded($this->attemptCall(12, null), 'y');
 
         $this->assertSame([], $this->audits);
         $this->assertSame([], $this->notices);
@@ -129,7 +129,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
     public function testFailingAuditAndNoticeDoNotBreakTheRefusal(): void
     {
         $this->failing = true;
-        $this->refusal(1)->refuse($this->attempt(12, 'anna'), 'x');
+        $this->refusal(1)->refuse($this->attemptCall(12, 'anna'), 'x');
 
         $this->assertSame([], $this->audits);
         $this->assertSame([], $this->notices);
