@@ -40,12 +40,33 @@ use OCP\IRequest;
 class RdfFormatNegotiator {
 
 	/**
+	 * The format lookups.
+	 *
+	 * @var RdfFormatRegistry
+	 */
+	private readonly RdfFormatRegistry $registry;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RdfFormatRegistry $registry The format lookups.
+	 * @param RdfFormatRegistry|null $registry The format lookups; a fresh registry when null.
 	 */
-	public function __construct(private readonly RdfFormatRegistry $registry) {
+	public function __construct(?RdfFormatRegistry $registry = null) {
+		$this->registry = $registry ?? new RdfFormatRegistry();
 	}//end __construct()
+
+	/**
+	 * Whether an `Accept` header asks for JSON-LD: the body of JsonLdSerializer::wantsJsonLd().
+	 *
+	 * @param string $accept The raw header.
+	 *
+	 * @return bool True when JSON-LD wins.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
+	 */
+	public function prefersJsonLd(string $accept): bool {
+		return $this->fromAccept(accept: $accept) === RdfFormat::JsonLd;
+	}//end prefersJsonLd()
 
 	/**
 	 * The RDF format the request asks for, or null for plain JSON.

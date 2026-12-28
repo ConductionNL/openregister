@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\Rdf\RdfFormatNegotiator;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 
@@ -104,123 +105,21 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	/**
 	 * Decide whether the client wants JSON-LD, based on the `Accept` header.
 	 *
-	 * True only when `application/ld+json` is the highest-weighted matching
-	 * media type. Absent headers, `application/json`, and wildcard-only matches
-	 * (`*` / `application/*`) resolve to plain JSON (default unchanged).
+	 * Delegates to RdfFormatNegotiator::fromAccept(): true only when the best media range is
+	 * `application/ld+json`, or ties with it among RDF types (table order puts JSON-LD first). Absent
+	 * headers, `application/json` and wildcard-only matches resolve to plain JSON (default unchanged).
+	 * `_format` is not read here; the RDF read path (rdf-serialisation lane L2) asks the negotiator itself.
 	 *
 	 * @param IRequest $request The current request.
 	 *
 	 * @return bool True when JSON-LD output is requested.
 	 *
-	 * @spec openspec/specs/json-ld-output/spec.md
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	#[\Override]
 	public function wantsJsonLd(IRequest $request): bool {
-		$accept = $request->getHeader('Accept');
-		if ($accept === '') {
-			return false;
-		}
-
-		$best = ['type' => null, 'q' => -1.0, 'rank' => -1];
-		foreach ($this->acceptCandidates(accept: $accept) as $candidate) {
-			if ($this->outranks(candidate: $candidate, best: $best) === true) {
-				$best = $candidate;
-			}
-		}
-
-		return $best['type'] === self::MEDIA_TYPE && $best['q'] > 0.0;
+		return (new RdfFormatNegotiator())->prefersJsonLd(accept: $request->getHeader('Accept'));
 	}//end wantsJsonLd()
-
-	/**
-	 * Parse the non-empty media ranges of an `Accept` header, in header order.
-	 *
-	 * @param string $accept The raw `Accept` header.
-	 *
-	 * @return array<int, array{type: string, q: float, rank: int}> The parsed media ranges.
-	 */
-	private function acceptCandidates(string $accept): array {
-		$candidates = [];
-		foreach (explode(',', $accept) as $part) {
-			$candidate = $this->parseAcceptPart(part: $part);
-			if ($candidate !== null) {
-				$candidates[] = $candidate;
-			}
-		}
-
-		return $candidates;
-	}//end acceptCandidates()
-
-	/**
-	 * Parse one media range of an `Accept` header.
-	 *
-	 * @param string $part One comma-separated part of the header.
-	 *
-	 * @return array{type: string, q: float, rank: int}|null The media range, or null when it names no type.
-	 */
-	private function parseAcceptPart(string $part): ?array {
-		$segments = explode(';', trim($part));
-		$type = strtolower(trim($segments[0]));
-		if ($type === '') {
-			return null;
-		}
-
-		return [
-			'type' => $type,
-			'q' => $this->qualityOf(segments: $segments),
-			'rank' => $this->specificityOf(type: $type),
-		];
-	}//end parseAcceptPart()
-
-	/**
-	 * The `q` weight of a media range; the last `q=` parameter wins, default 1.
-	 *
-	 * @param array<int, string> $segments The `;`-separated segments of the range.
-	 *
-	 * @return float The weight.
-	 */
-	private function qualityOf(array $segments): float {
-		$quality = 1.0;
-		foreach (array_slice($segments, 1) as $paramSegment) {
-			$paramSegment = trim($paramSegment);
-			if (stripos($paramSegment, 'q=') === 0) {
-				$quality = (float)substr($paramSegment, 2);
-			}
-		}
-
-		return $quality;
-	}//end qualityOf()
-
-	/**
-	 * Specificity rank: explicit type beats subtype-wildcard beats `*`/`*`.
-	 *
-	 * @param string $type The lower-cased media type.
-	 *
-	 * @return int The rank (2 explicit, 1 subtype wildcard, 0 full wildcard).
-	 */
-	private function specificityOf(string $type): int {
-		if ($type === '*/*') {
-			return 0;
-		}
-
-		if (str_ends_with($type, '/*') === true) {
-			return 1;
-		}
-
-		return 2;
-	}//end specificityOf()
-
-	/**
-	 * Whether a media range beats the best so far: highest q wins, ties broken
-	 * by specificity, and the earlier range wins a full tie.
-	 *
-	 * @param array{type: string, q: float, rank: int}      $candidate The media range.
-	 * @param array{type: string|null, q: float, rank: int} $best      The best range so far.
-	 *
-	 * @return bool True when the candidate replaces the best.
-	 */
-	private function outranks(array $candidate, array $best): bool {
-		return $candidate['q'] > $best['q'] || ($candidate['q'] === $best['q'] && $candidate['rank'] > $best['rank']);
-	}//end outranks()
 
 	/**
 	 * Serialize a single rendered object of one register and schema as a JSON-LD node document.

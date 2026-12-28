@@ -139,6 +139,15 @@ class RdfFormatNegotiatorTest extends TestCase {
 		$this->assertSame([RdfFormat::NQuads, RdfFormat::TriG], $graphs);
 	}
 
+	public function testPrefersJsonLdOnlyWhenJsonLdWins(): void {
+		$negotiator = new RdfFormatNegotiator();
+		$this->assertTrue($negotiator->prefersJsonLd('application/ld+json'));
+		$this->assertTrue($negotiator->prefersJsonLd('text/turtle, application/ld+json'));
+		$this->assertFalse($negotiator->prefersJsonLd('text/turtle'));
+		$this->assertFalse($negotiator->prefersJsonLd('application/json, application/ld+json'));
+		$this->assertFalse($negotiator->prefersJsonLd(''));
+	}
+
 	public function testRegistryLooksUpByKeyAndMediaType(): void {
 		$registry = new RdfFormatRegistry();
 		$this->assertSame(RdfFormat::cases(), $registry->all());
