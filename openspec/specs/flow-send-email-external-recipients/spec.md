@@ -90,6 +90,7 @@ The run context SHALL carry the run's flow id under `flowId`.
 - **AND** both MUST carry register `5`, schema `9`, object uuid `obj-1`, the
   rendered subject and body, the flow id, the run id, the step name and the
   acting user
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testEachSentEmailIsAnnouncedWithTheWholeContract (phpunit)
 
 #### Scenario: A failed send is not announced
 

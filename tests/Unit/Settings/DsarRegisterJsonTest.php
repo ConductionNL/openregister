@@ -331,4 +331,32 @@ class DsarRegisterJsonTest extends TestCase {
 			$this->assertArrayHasKey($original, $schema['properties'], $original.' must not be removed or renamed');
 		}
 	}//end testAddedCasePropertiesAreOptional()
+
+	/**
+	 * The case schema stores the handler and the case timestamps, and leaves the case to ObjectService's own scoping.
+	 *
+	 * The case is a plain object of the register: no authorization block or configuration may switch RBAC or
+	 * multitenancy off for it, and no custom Entity or Mapper may stand in for ObjectService (ADR-001).
+	 *
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-case-carries-handler-assignment-and-case-timestamps
+	 *
+	 * @return void
+	 */
+	public function testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping(): void {
+		$schema = $this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest');
+
+		$this->assertSame('string', $schema['properties']['handler']['type'] ?? null, 'the handler is stored as an identifier');
+		foreach (['receivedAt', 'dueAt', 'closedAt'] as $timestamp) {
+			$this->assertSame('string', $schema['properties'][$timestamp]['type'] ?? null, $timestamp.' must be a string');
+			$this->assertSame('date-time', $schema['properties'][$timestamp]['format'] ?? null, $timestamp.' must be a date-time');
+		}
+
+		$this->assertArrayNotHasKey('authorization', $schema, 'the case keeps the default authenticated RBAC');
+		$this->assertArrayNotHasKey('configuration', $schema, 'no schema configuration may switch multitenancy off');
+		$this->assertSame(
+			[],
+			glob(__DIR__.'/../../../lib/Db/*DataSubjectRequest*.php'),
+			'the case is read and written through ObjectService, never a custom Entity or Mapper'
+		);
+	}//end testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping()
 }//end class
