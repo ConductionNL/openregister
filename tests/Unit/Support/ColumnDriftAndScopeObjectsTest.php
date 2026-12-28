@@ -145,9 +145,9 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 	public function testReadableFileIdsPerScope(): void {
 		$scope = new NearDuplicateScope($this->files());
 
-		$this->assertSame([3, 5], $scope->readableFileIds(['u-1', 'u-2'], null, []));
-		$this->assertSame([2, 8], $scope->readableFileIds([], 4, []));
-		$this->assertSame([1, 4], $scope->readableFileIds([], null, [4, 1, 9, 4]));
+		$this->assertSame([3, 5], $scope->readableFileIds(['objectIds' => ['u-1', 'u-2'], 'folderId' => null, 'fileIds' => []]));
+		$this->assertSame([2, 8], $scope->readableFileIds(['objectIds' => [], 'folderId' => 4, 'fileIds' => []]));
+		$this->assertSame([1, 4], $scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => [4, 1, 9, 4]]));
 	}//end testReadableFileIdsPerScope()
 
 	public function testReadableFileIdsWantsExactlyOneScope(): void {
@@ -155,7 +155,7 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 
 		foreach ([[[], null, []], [['u-1'], 4, []], [[], 4, [1]]] as [$objects, $folder, $fileIds]) {
 			try {
-				$scope->readableFileIds($objects, $folder, $fileIds);
+				$scope->readableFileIds(['objectIds' => $objects, 'folderId' => $folder, 'fileIds' => $fileIds]);
 				$this->fail('Expected a refusal.');
 			} catch (InvalidArgumentException $e) {
 				$this->assertSame('Give exactly one scope: objectIds, folderId or fileIds', $e->getMessage());
@@ -167,10 +167,10 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 		$scope = new NearDuplicateScope($this->files());
 
 		// File 9 is the one the stub refuses.
-		$this->assertCount(NearDuplicateScope::MAX_FILES - 1, $scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES)));
+		$this->assertCount(NearDuplicateScope::MAX_FILES - 1, $scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => range(1, NearDuplicateScope::MAX_FILES)]));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A near-duplicate scope may hold at most 5000 files');
-		$scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES + 1));
+		$scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => range(1, NearDuplicateScope::MAX_FILES + 1)]);
 	}//end testReadableFileIdsCap()
 }//end class
