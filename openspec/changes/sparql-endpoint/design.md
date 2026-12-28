@@ -198,6 +198,20 @@ One request is one database transaction. Every operation is applied in order; th
 
 Refused queries are logged with principal, duration, dataset and reason; the query text only at debug level.
 
+The pattern cap and the timeout were measured before they were frozen (task C.4, 28 Dec 2026). `tests/perf/plan-join-timing.php` seeds 1,000,000 objects, half of them in another tenant. It then times chains of 1 to 32 scans joined on an indexed relation column, as one user, through `PlanExecutor`, with the first 100 rows asked for. Ten runs each:
+
+| Scans in the chain | MariaDB 10.11 p95 | PostgreSQL 16 p95 |
+|---|---|---|
+| 2 | 4 ms | 2 ms |
+| 6 | 7 ms | 25 ms |
+| 8 | 7 ms | 46 ms |
+| 12 | 17 ms | 417 ms |
+| 16 | 15 ms | 499 ms |
+| 32 | 20 ms | 620 ms |
+| 3-scan lookup of one object | 1 ms | 1 ms |
+
+MariaDB does not degrade past six patterns. PostgreSQL takes longer from about ten scans on, which is query planning: past its join collapse limits the planner falls back to its genetic search. Even at 32 scans the chain stays under one second, a tenth of the timeout. So the defaults stay as written: 32 triple patterns and a 10 s timeout. The `?s ?p ?o` unpivot is not in this measurement yet, because the unpivot scan (task X4) had not merged.
+
 ## 8. What `shacl-validation` gets from this engine (decision 12)
 
 `SparqlQueryServiceInterface` in `lib/Service/Sparql/`:
@@ -331,7 +345,7 @@ Two build-time verifications, not decisions:
 |---|---|
 | The plan compiler (X3) grows into a second query engine next to `searchObjects` | X3 is implemented as the engine's internal representation; `searchObjects` compiles its flat query into a one-`Scan` plan in the same PR, so there is one executor. GraphQL adopts the plan in a follow-up |
 | Unpivot (X4) over many schemas produces huge `UNION ALL` statements | Column cap of 2,000, dataset restriction by `FROM`, type-bound patterns planned first so `?p` scans are rare |
-| Join planning degrades past six patterns on MariaDB | Pattern cap, timeout, measured on a 1M-object fixture in lane C before the cap defaults are frozen |
+| Join planning degrades past six patterns on MariaDB | Pattern cap, timeout, measured on a 1M-object fixture in lane C before the cap defaults are frozen. Measured in C.4: MariaDB does not degrade, and PostgreSQL stays under 1 s at 32 scans (section 7) |
 | Update maps a triple set onto an object the user did not mean | Writes only through `ObjectService`, one transaction per request, the refusal list of 5.3, the 500-object cap, and the outcome body naming every IRI touched |
 | SERVICE as SSRF | Allowlist, `SafeFetchUrl` at call time, no credentials outbound, caps, `SILENT` never hides a refused IRI |
 | Value-dependent property RBAC rule | Predicate hidden for the whole schema for that caller, fail closed |
