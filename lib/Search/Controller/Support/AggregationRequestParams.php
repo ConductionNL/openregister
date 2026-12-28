@@ -92,18 +92,27 @@ final class AggregationRequestParams {
 		}
 
 		$field = $this->request->getParam('field');
-		$metrics = [];
-		foreach ($names as $name) {
-			$entryField = $field;
-			if ($name === AggregationQuery::METRIC_COUNT) {
-				$entryField = null;
-			}
 
-			$metrics[] = $this->metricEntry(entry: ['metric' => $name, 'field' => $entryField]);
+		return array_map(fn (string $name): array => $this->commaEntry(name: $name, field: $field), $names);
+	}//end parseMetricCommaList()
+
+	/**
+	 * One entry of the short multi-metric spelling: count takes no field, every other metric the shared one.
+	 *
+	 * @param string $name  The metric name.
+	 * @param mixed  $field The shared `field` param.
+	 *
+	 * @return array{metric: string, field: mixed}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private function commaEntry(string $name, mixed $field): array {
+		if ($name === AggregationQuery::METRIC_COUNT) {
+			$field = null;
 		}
 
-		return $metrics;
-	}//end parseMetricCommaList()
+		return $this->metricEntry(entry: ['metric' => $name, 'field' => $field]);
+	}//end commaEntry()
 
 	/**
 	 * The metric names of `metric=count,sum,avg`, or null unless at least two are listed.
