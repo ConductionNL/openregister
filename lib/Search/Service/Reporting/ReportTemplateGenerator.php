@@ -83,6 +83,7 @@ class ReportTemplateGenerator {
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
+	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -90,6 +91,7 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
+		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -334,14 +336,9 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->grouped->vocabulary !== null) {
-			$data = $this->grouped->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
-
+		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 		$subtitle = $period->label();
-		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $source, section: $section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
+		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
 			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
@@ -355,6 +352,47 @@ class ReportTemplateGenerator {
 			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
 		];
 	}//end resolvedSection()
+
+	/**
+	 * A section's data: counted over the audit trail or over stored objects, as its source says.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type !== 'auditTrail') {
+			return $this->objectData(run: $run, sets: $sets);
+		}
+
+		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+	}//end sectionData()
+
+	/**
+	 * A section counted over stored objects, its vocabulary rows labelled and a note when it counts an object under several values.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectData(ReportSectionRun $run, array $sets): array {
+		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		if ($this->grouped->vocabulary !== null) {
+			$data = $this->grouped->vocabulary->apply(source: $run->source, section: $run->section, data: $data);
+		}
+
+		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $run->source, section: $run->section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+		}
+
+		return $data;
+	}//end objectData()
 
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.

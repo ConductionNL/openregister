@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
@@ -117,6 +118,7 @@ use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
+use OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\SchemaEditHistory;
@@ -256,6 +258,7 @@ final class ComplianceServiceBindings {
 		ReviewOutcomeServiceInterface::class => ReviewOutcomeService::class,
 		ObjectHistoryForReadersInterface::class => ObjectHistoryForReaders::class,
 		ReadableAuditTrailListerInterface::class => ReadableAuditTrailLister::class,
+		ReadableAuditTrailInterface::class => ReadableAuditTrailEntries::class,
 		PurposeGuardInterface::class => PurposeGuard::class,
 		PurposeRegistryInterface::class => PurposeRegistry::class,
 		OpenConnectorTransportInterface::class => OpenConnectorTransport::class,
