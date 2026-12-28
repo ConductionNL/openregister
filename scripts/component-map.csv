@@ -6738,6 +6738,8 @@ Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/ReportGroupedSection.php,,Search,,,,,Search
+Search/Service/Reporting/ReportGroupedTable.php,,Search,,,,,Search
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
