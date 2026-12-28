@@ -651,3 +651,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T21:14:07Z cb-5 run-end 22m reason:other: one coverage slice done; PR queue empty and priority PRs held by other accounts; session pace stories:ConductionNL/versioniq#1207
 2026-12-28T21:19:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:26:27Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:38:41Z cb-7 end ConductionNL/integriq#5744 adopt-note-ids migration on feature/5744/adopt-note-ids (4a7a283, no PR yet); reviewed keepiq#2855, openregister#21032 (approve)
+- 2026-12-28T21:38:41Z cb-7 run-end 18m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/keepiq#2855,ConductionNL/openregister#21032
+2026-12-28T21:43:31Z cb-4 end ConductionNL/versioniq#1207 slices ArchiveCheck, InstallFailure, PinDrift (PRs 1390-1392); reviews posted: openregister#20189, integriq#5770, versioniq#1388, shillinq#4954 (all APPROVE)
+- 2026-12-28T21:43:31Z cb-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/versioniq#1207
