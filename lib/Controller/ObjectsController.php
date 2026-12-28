@@ -2733,7 +2733,7 @@ class ObjectsController extends Controller implements
 	 * @return \Closure(string): mixed The loader.
 	 */
 	private static function lookupLoader(ObjectOperationsInterface $objectService, ObjectFindOptions $options): \Closure {
-		return fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $options);
+		return fn (string $uuid): mixed => (new WriteCause())->asLookup(fn () => $objectService->find(id: $uuid, options: $options));
 	}//end lookupLoader()
 
 	/**
