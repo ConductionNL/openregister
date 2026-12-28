@@ -1204,6 +1204,7 @@ components:
       - ".*/lib/Service/Object/FacetCalculation[.]php"
       - ".*/lib/Service/Object/FacetEntry[.]php"
       - ".*/lib/Service/Object/FacetHandler[.]php"
+      - ".*/lib/Service/Object/FacetPolicies[.]php"
       - ".*/lib/Service/Object/FacetListing[.]php"
       - ".*/lib/Service/Object/FacetLookups[.]php"
       - ".*/lib/Service/Object/FacetResponseCache[.]php"

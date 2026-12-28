@@ -3335,6 +3335,7 @@ Service/Object/FacetCacheVersion.php,128,Service,Service,Service/Object/FacetCac
 Service/Object/FacetCalculation.php,145,Service,Service,Service/Object/FacetCalculation.php,0,,Core
 Service/Object/FacetEntry.php,58,Service,Service,Service/Object/FacetEntry.php,0,,Core
 Service/Object/FacetHandler.php,105,Service,Service,Service/Object/FacetHandler.php,0,,Core
+Service/Object/FacetPolicies.php,,Service,Service,Service/Object/FacetPolicies.php,0,,Core
 Service/Object/FacetListing.php,160,Service,Service,Service/Object/FacetListing.php,0,,Core
 Service/Object/FacetResponseCache.php,132,Service,Service,Service/Object/FacetResponseCache.php,0,,Core
 Service/Object/FacetRun.php,13,Service,Service,Service/Object/FacetRun.php,0,,Core
