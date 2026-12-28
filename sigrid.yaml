@@ -3264,6 +3264,7 @@ components:
       - ".*/lib/Controller/Support/AuditTrailReaders[.]php"
       - ".*/lib/Controller/Support/AuditTrailReads[.]php"
       - ".*/lib/Controller/Support/AuditorOrAdminGate[.]php"
+      - ".*/lib/Controller/Support/BarAccounts[.]php"
       - ".*/lib/Controller/Support/ContentReportControllerServices[.]php"
       - ".*/lib/Controller/Support/CorrectionsControllerServices[.]php"
       - ".*/lib/Controller/Support/DestructionListApproval[.]php"

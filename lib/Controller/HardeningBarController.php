@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\BarAccounts;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
@@ -33,8 +34,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserManager;
-use OCP\IUserSession;
 
 /**
  * Lists, makes and lifts bars. Administrator-only; making and lifting need an elevated session.
@@ -49,8 +48,7 @@ class HardeningBarController extends Controller {
 	 * @param IRequest                  $request     The incoming request.
 	 * @param PrincipalBars             $bars        The bars.
 	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
-	 * @param IUserSession              $userSession The administrator.
-	 * @param IUserManager              $users       Checks the account exists.
+	 * @param BarAccounts               $accounts    Checks the account exists and names the administrator.
 	 *
 	 * @return void
 	 */
@@ -58,8 +56,7 @@ class HardeningBarController extends Controller {
 		IRequest $request,
 		private readonly PrincipalBars $bars,
 		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $users,
+		private readonly BarAccounts $accounts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -93,7 +90,7 @@ class HardeningBarController extends Controller {
 	public function bar(string $userId): JSONResponse {
 		try {
 			$this->elevation->requireElevated();
-			if ($this->users->userExists($userId) === false) {
+			if ($this->accounts->exists(userId: $userId) === false) {
 				return new JSONResponse(data: ['error' => 'No such account.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
@@ -118,7 +115,7 @@ class HardeningBarController extends Controller {
 		return $this->bars->bar(
 			userId: $userId,
 			reason: (string) ($this->request->getParam('reason') ?? ''),
-			barredBy: ($this->userSession->getUser()?->getUID() ?? '')
+			barredBy: $this->accounts->callerId()
 		);
 	}//end barAccount()
 
@@ -141,7 +138,7 @@ class HardeningBarController extends Controller {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->bars->lift(userId: $userId, liftedBy: ($this->userSession->getUser()?->getUID() ?? '')) === false) {
+		if ($this->bars->lift(userId: $userId, liftedBy: $this->accounts->callerId()) === false) {
 			return new JSONResponse(data: ['error' => 'This account is not barred.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
