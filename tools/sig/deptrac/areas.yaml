@@ -3496,6 +3496,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ClassificationReadGate[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClassificationClearanceRules[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ClassificationScale[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ClearanceResolver[.]php$'

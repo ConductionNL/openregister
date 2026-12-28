@@ -1768,6 +1768,7 @@ components:
       - ".*/lib/Service/Rbac/ClassificationLimits[.]php"
       - ".*/lib/Service/Rbac/ClassificationListTerm[.]php"
       - ".*/lib/Service/Rbac/ClassificationReadGate[.]php"
+      - ".*/lib/Service/Rbac/ClassificationClearanceRules[.]php"
       - ".*/lib/Service/Rbac/ClassificationScale[.]php"
       - ".*/lib/Service/Rbac/ClearanceResolver[.]php"
       - ".*/lib/Service/Rbac/ConstraintPoint[.]php"
