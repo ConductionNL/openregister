@@ -1363,6 +1363,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end buildAddColumnSql()
 
 	/**
+	 * Whether a table exists, answered from SQLite's own catalogue; null elsewhere.
+	 *
+	 * @param string $fullTableName The table name with its prefix.
+	 *
+	 * @return bool|null The answer on SQLite, null on other databases.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	#[\Override]
+	public function sqliteTableExists(string $fullTableName): ?bool {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === false) {
+			return null;
+		}
+
+		return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
+	}//end sqliteTableExists()
+
+	/**
 	 * Every physical magic table, as bare names, whether or not a register still lists its schema.
 	 *
 	 * The reconcile command and the repair step walk this rather than the

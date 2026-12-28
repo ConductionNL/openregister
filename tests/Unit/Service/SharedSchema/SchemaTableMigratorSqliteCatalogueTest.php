@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\TableCatalogueInterface;
 use OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator;
 use OCP\DB\IPreparedStatement;
 use OCP\IConfig;
@@ -28,37 +27,49 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 	/**
 	 * Whether the migrator finds a table.
 	 *
-	 * @param IDBConnection           $db        The connection
-	 * @param TableCatalogueInterface $catalogue The SQLite catalogue
+	 * @param IDBConnection        $db     The connection
+	 * @param ObjectTablesInterface $tables The object tables, which answer first on SQLite
 	 *
 	 * @return bool
 	 */
-	private function exists(IDBConnection $db, TableCatalogueInterface $catalogue): bool {
+	private function exists(IDBConnection $db, ObjectTablesInterface $tables): bool {
 		$migrator = new SchemaTableMigrator(
 			db: $db,
 			config: $this->createMock(IConfig::class),
-			tables: $this->createMock(ObjectTablesInterface::class),
-			logger: $this->createMock(LoggerInterface::class),
-			sqliteCatalogue: $catalogue
+			tables: $tables,
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return (new \ReflectionMethod(SchemaTableMigrator::class, 'tableExists'))->invoke($migrator, 'oc_openregister_table_1_5');
 	}//end exists()
 
 	/**
-	 * On SQLite the answer comes from the catalogue and information_schema is never queried.
+	 * On SQLite the answer comes from SQLite's catalogue and information_schema is never queried.
 	 *
 	 * @return void
 	 */
 	public function testOnSqliteTheCatalogueAnswers(): void {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
-		$catalogue = $this->createMock(TableCatalogueInterface::class);
-		$catalogue->method('applies')->willReturn(true);
-		$catalogue->method('tableExists')->willReturnCallback(static fn (string $name): bool => $name === 'oc_openregister_table_1_5');
+		$tables = $this->createMock(ObjectTablesInterface::class);
+		$tables->method('sqliteTableExists')->with('oc_openregister_table_1_5')->willReturn(true);
 
-		$this->assertTrue($this->exists(db: $db, catalogue: $catalogue));
+		$this->assertTrue($this->exists(db: $db, tables: $tables));
 	}//end testOnSqliteTheCatalogueAnswers()
+
+	/**
+	 * A SQLite answer of false is final: the table is absent and information_schema is not tried.
+	 *
+	 * @return void
+	 */
+	public function testOnSqliteAMissingTableIsAbsent(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->never())->method('prepare');
+		$tables = $this->createMock(ObjectTablesInterface::class);
+		$tables->method('sqliteTableExists')->willReturn(false);
+
+		$this->assertFalse($this->exists(db: $db, tables: $tables));
+	}//end testOnSqliteAMissingTableIsAbsent()
 
 	/**
 	 * Elsewhere the information_schema query decides, as before.
@@ -70,10 +81,9 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 		$statement->method('fetchOne')->willReturn(false);
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->once())->method('prepare')->with($this->stringContains('information_schema.tables'))->willReturn($statement);
-		$catalogue = $this->createMock(TableCatalogueInterface::class);
-		$catalogue->method('applies')->willReturn(false);
-		$catalogue->expects($this->never())->method('tableExists');
+		$tables = $this->createMock(ObjectTablesInterface::class);
+		$tables->method('sqliteTableExists')->willReturn(null);
 
-		$this->assertFalse($this->exists(db: $db, catalogue: $catalogue));
+		$this->assertFalse($this->exists(db: $db, tables: $tables));
 	}//end testElsewhereInformationSchemaDecides()
 }//end class
