@@ -897,3 +897,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T02:12:47Z rc-3 run-end 31m reason:other: safety check refused the keepiq push and a story comment stories:ConductionNL/portaliq#5233
 2026-12-28T03:42:32Z rc-3 start as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T03:47:47Z rc-3 run-end 30m reason:other: reviewed portaliq#5712 (approved); own PRs await merge, #5233 waits on #5688 merge; versioniq coverage slice already tagged stories:ConductionNL/portaliq#5712,ConductionNL/versioniq#1207
+2026-12-28T04:42:06Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:45:33Z rc-3 run-end 8m reason:other: one stackiq coverage slice PR #3434, sandbox ends the run stories:ConductionNL/stackiq#3027
