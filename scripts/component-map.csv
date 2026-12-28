@@ -7037,6 +7037,12 @@ Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
 Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
 Service/Organisation/PromotionTransport.php,,Service,,,,,Core
+Command/EncryptedColumns.php,,Command,,,,,Core
+Command/FieldKeyRewrap.php,,Command,,,,,Core
+Command/LeafOrganisationStores.php,,Command,,,,,Core
+Command/TablesSyncServices.php,,Command,,,,,Integrations
+Command/Support/OccActor.php,,Command,,,,,Configuration
+Command/Support/OccAdministrators.php,,Command,,,,,Configuration
 Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
