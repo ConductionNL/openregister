@@ -91,7 +91,7 @@ class PartyRoleSlotResolver {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public function rolesHeldBy(?string $userId, ?string $objectUuid): array {
-		if (in_array($userId, [null, ''], true) === true || in_array($objectUuid, [null, ''], true) === true) {
+		if (self::eitherBlank(userId: $userId, objectUuid: $objectUuid) === true) {
 			return [];
 		}
 
@@ -107,4 +107,18 @@ class PartyRoleSlotResolver {
 			return [];
 		}
 	}//end rolesHeldBy()
+
+	/**
+	 * Whether the caller or the object is missing, so no slot can be held.
+	 *
+	 * @param string|null $userId     The caller.
+	 * @param string|null $objectUuid The object.
+	 *
+	 * @return bool True when either is null or empty.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 */
+	private static function eitherBlank(?string $userId, ?string $objectUuid): bool {
+		return in_array($userId, [null, ''], true) === true || in_array($objectUuid, [null, ''], true) === true;
+	}//end eitherBlank()
 }//end class

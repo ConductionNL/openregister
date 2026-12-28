@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Webhook\OwnedWebhookValidator;
@@ -104,8 +105,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		);
 
 		$this->validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $this->schemas,
+			catalog: $this->catalog(schemas: $this->schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $this->appConfig,
@@ -222,8 +222,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $schemas,
+			catalog: $this->catalog(schemas: $schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $this->appConfig,
@@ -270,8 +269,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$this->webhooks->method('findOwnedBy')->willReturn([new Webhook()]);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $this->schemas,
+			catalog: $this->catalog(schemas: $this->schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $appConfig,
@@ -288,4 +286,18 @@ class OwnedWebhookValidatorTest extends TestCase {
 
 		$this->assertSame('owner', $checked['refusal']['field']);
 	}//end testACountThatFailsRefuses()
+
+	/**
+	 * A catalog handing out this test's register mapper and the given schema mapper.
+	 *
+	 * @param SchemaMapperInterface $schemas The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

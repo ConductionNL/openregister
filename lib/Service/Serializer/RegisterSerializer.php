@@ -261,13 +261,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 			return;
 		}
 
-		// Schemas the caller already read with the same batched lookup (the
-		// statistics of `_extend[]=@self.stats`): read once per request, not twice.
-		foreach ($extension->schemasById as $id => $schema) {
-			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
-				$this->schemaCache[(string)$id] = $schema;
-			}
-		}
+		$this->adoptReadSchemas(extension: $extension);
 
 		$ids = $this->uncachedSchemaIds(registers: $registers);
 		if (empty($ids) === true) {
@@ -278,6 +272,24 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 			$this->schemaCache[(string)$id] = $schema;
 		}
 	}//end warmSchemaCache()
+
+	/**
+	 * Take the schemas the caller already read into the cache, unless it holds them.
+	 *
+	 * They came from the same batched lookup (the statistics of
+	 * `_extend[]=@self.stats`): read once per request, not twice.
+	 *
+	 * @param RegisterListExtension $extension The extension with the schemas read, by id.
+	 *
+	 * @return void
+	 */
+	private function adoptReadSchemas(RegisterListExtension $extension): void {
+		foreach ($extension->schemasById as $id => $schema) {
+			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
+				$this->schemaCache[(string)$id] = $schema;
+			}
+		}
+	}//end adoptReadSchemas()
 
 	/**
 	 * The numeric schema ids of a page that are not cached yet, each once, in first-seen order.

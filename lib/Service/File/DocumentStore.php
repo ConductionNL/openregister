@@ -147,12 +147,11 @@ class DocumentStore implements DocumentStoreInterface {
 		$storage = $folder->getStorage();
 		$mount = $folder->getMountPoint();
 		$storageId = (string)$storage->getId();
-		$onObjectStore = str_starts_with($storageId, self::OBJECT_STORE_PREFIX);
 
 		return [
 			'root' => $this->root(),
 			'storageId' => $storageId,
-			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: $onObjectStore),
+			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: str_starts_with($storageId, self::OBJECT_STORE_PREFIX)),
 			'backendName' => self::shortName(class: get_class($storage)),
 			'mountPoint' => (string)$mount->getMountPoint(),
 			'separate' => ($storageId !== (string)$this->home()->getStorage()->getId()),

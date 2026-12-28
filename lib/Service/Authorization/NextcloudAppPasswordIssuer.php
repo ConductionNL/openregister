@@ -85,10 +85,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 */
 	#[\Override]
 	public function issue(string $uid, string $name): array {
-		$password = $this->random->generate(
-			self::TOKEN_LENGTH,
-			ISecureRandom::CHAR_UPPER.ISecureRandom::CHAR_LOWER.ISecureRandom::CHAR_DIGITS
-		);
+		$password = $this->newPassword();
 		$token    = $this->provider()->generateToken(
 			$password,
 			$uid,
@@ -101,6 +98,18 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 
 		return ['token' => $password, 'tokenId' => (string)$token->getId()];
 	}//end issue()
+
+	/**
+	 * A fresh random app password of TOKEN_LENGTH letters and digits.
+	 *
+	 * @return string The password.
+	 */
+	private function newPassword(): string {
+		return $this->random->generate(
+			self::TOKEN_LENGTH,
+			ISecureRandom::CHAR_UPPER.ISecureRandom::CHAR_LOWER.ISecureRandom::CHAR_DIGITS
+		);
+	}//end newPassword()
 
 	/**
 	 * When a token was last used.

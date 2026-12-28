@@ -94,12 +94,27 @@ class OpenAnonymiserExApp {
 			return $this->notEnabledError();
 		}
 
+		$this->noteBothEnabled(fullEnabled: $fullEnabled, lightEnabled: $lightEnabled);
+		return null;
+	}//end absenceError()
+
+	/**
+	 * Log, for debugging, that both variants are enabled and the full one is used.
+	 *
+	 * @param bool $fullEnabled  Whether the full variant is enabled.
+	 * @param bool $lightEnabled Whether the light variant is enabled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-exapp-availability-must-be-derived-from-appapi--iappmanager-with-a-documented-fallback-when-appapi-is-not-detectable
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Both flags are the facts the log line reports on.
+	 */
+	private function noteBothEnabled(bool $fullEnabled, bool $lightEnabled): void {
 		if ($fullEnabled === true && $lightEnabled === true) {
 			$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
 		}
-
-		return null;
-	}//end absenceError()
+	}//end noteBothEnabled()
 
 	/**
 	 * Why no OpenAnonymiser variant is enabled: installed-but-disabled, or not installed.

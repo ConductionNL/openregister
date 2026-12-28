@@ -261,6 +261,8 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaRollInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaUnitsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarInterface;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCA\OpenRegister\Service\Form\FormDefinitionResolver;
@@ -549,12 +551,14 @@ final class ProcessesServiceBindings {
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
+		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,
 		ObjectQuotaServiceInterface::class               => ObjectQuotaService::class,
 		OrganisationHaltCheckInterface::class            => OrganisationHaltCheck::class,
 		UserPrincipalResolverInterface::class            => UserPrincipalResolver::class,
+		WorkingCalendarServiceInterface::class           => WorkingCalendarService::class,
 		WorkingCalendarWriteGuardInterface::class        => WorkingCalendarWriteGuard::class,
 		ActionInputsNodeInterface::class                 => ActionInputsNode::class,
 		FlowAccessInterface::class                       => FlowAccess::class,

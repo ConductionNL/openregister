@@ -126,6 +126,20 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 			return;
 		}
 
+		[$moved, $kept] = $this->moveFavourites();
+
+		$output->info(
+			sprintf('merge-follow-and-favourites: %d favourites became quiet follows, %d were already follows', $moved, $kept)
+		);
+
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Turn every favourite into a quiet follow, page by page, unless it already is one.
+	 *
+	 * @return array{0: int, 1: int} The favourites moved and the ones that were already follows.
+	 */
+	private function moveFavourites(): array {
 		$moved = 0;
 		$kept = 0;
 		$lastId = 0;
@@ -145,11 +159,8 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 			$full = (count($page) === self::PAGE);
 		} while ($full === true);
 
-		$output->info(
-			sprintf('merge-follow-and-favourites: %d favourites became quiet follows, %d were already follows', $moved, $kept)
-		);
-
-	}//end afterTargetedSchemaChange()
+		return [$moved, $kept];
+	}//end moveFavourites()
 
 	/**
 	 * One page of favourites, by id.

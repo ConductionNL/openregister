@@ -480,13 +480,9 @@ class CalendarEventsController extends Controller {
 	 */
 	public function listCalendarEvents(string $calendarUri): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$limit = (int)($params['limit'] ?? 100);
-			$after = $this->pickerWindowStart(after: ($params['after'] ?? null));
-
 			$events = $this->calendarLinkService->getEventsForCalendar(
 				calendarUri: $calendarUri,
-				window: new CalendarPickerWindow(after: $after, limit: $limit)
+				window: $this->requestedWindow()
 			);
 
 			return new JSONResponse(['results' => $events, 'total' => count($events)]);
@@ -498,6 +494,20 @@ class CalendarEventsController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Failed to list the events of a calendar');
 		}//end try
 	}//end listCalendarEvents()
+
+	/**
+	 * The picker window the request asks for: from `after` (one week ago by default), at most `limit` events (100 by default).
+	 *
+	 * @return CalendarPickerWindow The window.
+	 */
+	private function requestedWindow(): CalendarPickerWindow {
+		$params = $this->request->getParams();
+
+		return new CalendarPickerWindow(
+			after: $this->pickerWindowStart(after: ($params['after'] ?? null)),
+			limit: (int)($params['limit'] ?? 100)
+		);
+	}//end requestedWindow()
 
 	/**
 	 * Where the event picker's window starts: the requested date, else one week ago.

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,10 +42,10 @@ final class ShippedBaselineResetServiceSluglessTest extends TestCase {
 		$schema->setId(12);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$guard = $this->createMock(ShippedConfigurationGuard::class);
+		$guard = $this->createMock(ShippedPartReset::class);
 		$guard->expects($this->never())->method($this->anything());
 
-		$outcome = (new ShippedBaselineResetService(schemas: $schemas, guard: $guard))->reset(schema: 12, path: 'authorization.read');
+		$outcome = (new ShippedBaselineResetService(schemas: $schemas, resets: $guard))->reset(schema: 12, path: 'authorization.read');
 
 		$this->assertFalse($outcome['applied']);
 		$this->assertSame('the schema has no slug, so no shipped baseline can be recorded for it', $outcome['reason']);

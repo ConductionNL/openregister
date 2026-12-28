@@ -116,25 +116,37 @@ final class InboundMessageView {
 	 * @return array<string, mixed> The message: subject, from, to, date, html, plainText, remoteHeld, remoteAllowed.
 	 */
 	private function render(EmlStructure $structure, bool $allowed): array {
-		$html = null;
-		$held = 0;
-		if ($structure->body->html !== null) {
-			$clean = $this->hold->apply(html: $structure->body->html, allowRemote: $allowed);
-			$html  = $clean['html'];
-			$held  = $clean['held'];
-		}
+		$clean = $this->cleanHtml(structure: $structure, allowed: $allowed);
 
 		return [
 			'subject' => $this->header(structure: $structure, name: 'subject'),
 			'from' => $this->header(structure: $structure, name: 'from'),
 			'to' => $this->header(structure: $structure, name: 'to'),
 			'date' => $this->header(structure: $structure, name: 'date'),
-			'html' => $html,
+			'html' => $clean['html'],
 			'plainText' => $structure->body->plainText,
-			'remoteHeld' => $held,
+			'remoteHeld' => $clean['held'],
 			'remoteAllowed' => $allowed,
 		];
 	}//end render()
+
+	/**
+	 * The message's HTML with remote references held back, and how many were held.
+	 *
+	 * @param EmlStructure $structure The parsed message.
+	 * @param bool         $allowed   Whether remote references stay.
+	 *
+	 * @return array{html: string|null, held: int} The HTML, null for a message without one, and the count held.
+	 */
+	private function cleanHtml(EmlStructure $structure, bool $allowed): array {
+		if ($structure->body->html === null) {
+			return ['html' => null, 'held' => 0];
+		}
+
+		$clean = $this->hold->apply(html: $structure->body->html, allowRemote: $allowed);
+
+		return ['html' => $clean['html'], 'held' => $clean['held']];
+	}//end cleanHtml()
 
 	/**
 	 * One header as a line of text.

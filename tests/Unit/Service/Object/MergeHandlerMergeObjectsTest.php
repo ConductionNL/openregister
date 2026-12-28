@@ -20,6 +20,7 @@ use Exception;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -244,8 +245,10 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 		$fails   = ($case['updateFails'] ?? []);
 
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use ($objects, $referencing, $missing, $register, $schema): array {
+		$mapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $rbac, bool $multitenancy) use ($objects, $referencing, $missing, $register, $schema): array {
+				// Recorded in the shape of the old five-argument call, so the fixture keeps its recording.
+				$args = [$find->identifier, $find->includeDeleted, $rbac, $multitenancy, $find->registerIdScope];
 				$this->calls[] = 'findAcrossAllSources '.json_encode($args);
 				$id = $args[0];
 				if (in_array($id, $missing, true) === true) {
