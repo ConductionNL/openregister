@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -110,9 +111,8 @@ class ReportAuditTrailEntriesTest extends TestCase {
 	 * @param string               $named   What the message names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedColumns
 	 */
+	#[DataProvider('refusedColumns')]
 	public function testAColumnTheReadableTrailDoesNotCarryIsRefused(array $section, string $named): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($named);
