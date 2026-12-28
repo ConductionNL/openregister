@@ -2508,6 +2508,7 @@ Service/Connection/ConnectionReporter.php,162,Service,Integrations,Integrations/
 Service/Consent/ConsentAnnotationValidator.php,60,Service,Service,Service/Consent/ConsentAnnotationValidator.php,0,,Core
 Service/Consent/ConsentDeclarationException.php,16,Service,Compliance,Compliance/Service/Consent/ConsentDeclarationException.php,0,479,Core
 Service/Consent/ConsentEnvelopeEvaluator.php,101,Service,Flows,Flows/Service/Consent/ConsentEnvelopeEvaluator.php,0,,Core
+Service/Consumer/BearerHeader.php,,Service,Integrations,Integrations/Service/Consumer/BearerHeader.php,0,,Integrations
 Service/Consumer/ConsumerMapperSource.php,45,Service,Integrations,Integrations/Service/Consumer/ConsumerMapperSource.php,2,,Integrations
 Service/Consumer/ConsumerSource.php,7,Service,Integrations,Integrations/Service/Consumer/ConsumerSource.php,16,,Integrations
 Service/Consumer/CorsOriginReflection.php,,Service,Integrations,Integrations/Service/Consumer/CorsOriginReflection.php,0,,Integrations
