@@ -68,7 +68,7 @@ class ViewScopeApplier {
 	];
 
 	/**
-	 * Collects the property filters of stored views.
+	 * Collects the property filters of stored views and bounds a query by them. It holds no state, so the applier builds it itself.
 	 *
 	 * @var ViewFilterCollector
 	 */
@@ -80,15 +80,13 @@ class ViewScopeApplier {
 	 * @param StoredViewQueriesInterface $viewQueries The stored query of a view.
 	 * @param LoggerInterface            $logger      Logger for debug and failure reporting.
 	 * @param ViewBoundIds|null         $boundIds    Reads the slugs a view names its registers and schemas by as ids.
-	 * @param ViewFilterCollector|null  $filters     Collects the property filters of stored views and bounds a query by them.
 	 */
 	public function __construct(
 		private readonly StoredViewQueriesInterface $viewQueries,
 		private readonly LoggerInterface $logger,
 		private readonly ?ViewBoundIds $boundIds = null,
-		?ViewFilterCollector $filters = null,
 	) {
-		$this->filters = ($filters ?? new ViewFilterCollector());
+		$this->filters = new ViewFilterCollector();
 	}//end __construct()
 
 	/**
