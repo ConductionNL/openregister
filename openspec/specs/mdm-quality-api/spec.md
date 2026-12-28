@@ -92,6 +92,7 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 - **WHEN** a steward requests duplicate candidates for a register/schema declaring `x-openregister-dedup` match rules
 - **THEN** the response MUST list candidate pairs ordered by descending similarity score
 - **AND** each pair MUST include both object identifiers, the score, and the matched fields
+- @e2e exclude a JSON listing endpoint with no screen of its own; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testCandidatePairsHighestScoreFirst (pairs come back by descending score, the identical pair first, each with both objects, the score and non-empty matched fields) and Search\Controller\DuplicateControllerTest::testIndexDelegatesToFindDuplicatesDescendingByScore
 
 #### Scenario: Threshold filters weak pairs
 - **WHEN** the request supplies a `threshold` higher than the annotation default
@@ -106,6 +107,7 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 #### Scenario: Pagination over candidate pairs
 - **WHEN** the number of candidate pairs exceeds one page
 - **THEN** the response MUST return one page of pairs plus metadata sufficient to retrieve the remaining pairs
+- @e2e exclude a JSON listing endpoint with no screen of its own; asserted by phpunit:Search\Controller\DuplicateControllerTest::testIndexPaginatesCandidatePairs (one page of pairs with total, limit and offset) and Search\Controller\DuplicateControllerTest::testANonPositiveLimitAndANegativeOffsetFallBackToTheFirstPageOfTwenty
 
 ### Requirement: Authenticated steward endpoints
 The MDM read/aggregation endpoints SHALL be authenticated steward endpoints, not public. Every
@@ -123,6 +125,7 @@ bypass or disable that scoping. Every controller method exposed SHALL be registe
 #### Scenario: Authenticated caller sees only authorised data
 - **WHEN** an authenticated steward calls any MDM read endpoint
 - **THEN** the response MUST include only objects the caller is authorised to read under `ObjectService` RBAC and multitenancy scoping
+- @e2e exclude the scoping is ObjectService's, which every MDM read calls with RBAC and multitenancy on; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testCandidatesAreLoadedWithTheCallersRbacAndTenantScope and Service\Quality\QualityStatisticsServiceTest::testObjectsAreLoadedWithTheCallersRbacAndTenantScope (the duplicate, statistics and lowest-quality reads go through findAll with both flags left true; turning either off fails them)
 
 #### Scenario: Every endpoint is routed and annotated
 - **WHEN** the change is applied
