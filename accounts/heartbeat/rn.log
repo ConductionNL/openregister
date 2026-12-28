@@ -997,3 +997,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T12:55:44Z rn-1 run-end 33m reason:queue empty, own PRs 19168/4075/3742/3744 waiting on review, complexity and coverage slices exhausted stories:openregister#16962,nextcloud-vue#3743
 - 2026-12-28T12:53:18Z rn-7 end ConductionNL/planninq#1742 seven slices into feature/refactoring (PRs #1890 to #1896); reviewed integriq#5707, stackiq#3480, learniq#3952 (approved); #20270 approved, waits on a queued CI run
 - 2026-12-28T12:53:18Z rn-7 run-end 41m reason:other: run time used; remaining reviews held by siblings stories:ConductionNL/planninq#1742
+2026-12-28T13:04:28Z rn-8 end ConductionNL/hydra#970 thematiq#4022 officeeu share fields as search fields (FilesSharing 10/27 -> 3/14); keepiq#2814 Fatima sees what waits linked; thematiq coverage PRs #4013 #4015 #4016 #4020, stories #4017 #4019; reviews approved stackiq#3479 keepiq#2689 openregister#20532 #20534
+- 2026-12-28T13:04:28Z rn-8 run-end 44m reason:story-done-next-taken stories:ConductionNL/hydra#970,ConductionNL/keepiq#2456,ConductionNL/thematiq#3757
+2026-12-28T12:55:24Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:00:41Z rn-4 end ConductionNL/filinq#3361 resolved promotion #3342 conflict (78afe5e4)
+2026-12-28T13:00:41Z rn-4 run-end 25m reason:tool-session-limit stories:ConductionNL/filinq#3361
