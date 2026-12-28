@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
@@ -419,17 +420,33 @@ class NoteService implements NoteServiceInterface {
 		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
-				noteId: (string) $comment->getId(),
+				note: $this->addedNote(comment: $comment, draft: $draft),
 				actorType: trim($author->type),
-				actorId: trim($author->id),
-				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment),
-				message: $draft->message
+				actorId: trim($author->id)
 			)
 		);
 
 		return $this->commentToArray(comment: $comment);
 	}//end postNote()
+
+	/**
+	 * The stored note as the added-note event carries it: its id, visibility, audience and text.
+	 *
+	 * @param IComment  $comment The stored comment.
+	 * @param NoteDraft $draft   The draft it was stored from, for the text as written.
+	 *
+	 * @return AddedNote The note for the event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	private function addedNote(IComment $comment, NoteDraft $draft): AddedNote {
+		return new AddedNote(
+			noteId: (string) $comment->getId(),
+			visibility: $this->readVisibility(comment: $comment),
+			audienceGroups: $this->readAudience(comment: $comment),
+			message: $draft->message
+		);
+	}//end addedNote()
 
 	/**
 	 * Refuse a note without an author, and one on a record closed to new entries.
@@ -549,15 +566,7 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function editNote(int $noteId, NoteEdit $edit): array {
-		$userId = $this->sessionAuthor()->id;
-		$comment = $this->readableComment(noteId: $noteId);
-		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
-			comment: $comment,
-			edit: $edit,
-			userId: $userId,
-			noteId: $noteId,
-			audience: $this->readAudience(comment: $comment)
-		);
+		[$comment, $userId] = $this->admittedEdit(noteId: $noteId, edit: $edit);
 
 		if ($edit->message !== null) {
 			$this->versions->record(previous: $comment, editedBy: $userId);
@@ -574,6 +583,32 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
 	}//end editNote()
+
+	/**
+	 * The note an edit applies to, once the session user may make that edit.
+	 *
+	 * The session user is read first, so a request without a user fails as
+	 * such before the note is looked up.
+	 *
+	 * @param int      $noteId The note to edit.
+	 * @param NoteEdit $edit   The new text, the new visibility and the manage right.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the editor may not rewrite the text.
+	 *
+	 * @return array{0: IComment, 1: string} The note and the editing user's id.
+	 */
+	private function admittedEdit(int $noteId, NoteEdit $edit): array {
+		$userId = $this->sessionAuthor()->id;
+		$comment = $this->readableComment(noteId: $noteId);
+		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
+			note: ['comment' => $comment, 'audience' => $this->readAudience(comment: $comment)],
+			editing: ['edit' => $edit, 'userId' => $userId]
+		);
+
+		return [$comment, $userId];
+	}//end admittedEdit()
 
 	/**
 	 * A note the caller may read; one for groups the caller is not in reads as missing.

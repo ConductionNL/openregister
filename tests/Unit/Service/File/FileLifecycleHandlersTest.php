@@ -70,7 +70,7 @@ final class FileLifecycleHandlersTest extends TestCase {
 	 * @return void
 	 */
 	public function testInterfaceIsBoundToTheBundle(): void {
-		$this->assertSame(FileLifecycleHandlers::class, FilesRegistrar::BINDINGS[FileActionHandlersInterface::class]);
+		$this->assertSame(FileLifecycleHandlers::class, FilesRegistrar::bindings()[FileActionHandlersInterface::class]);
 	}//end testInterfaceIsBoundToTheBundle()
 
 	/**

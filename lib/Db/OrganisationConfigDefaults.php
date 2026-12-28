@@ -67,7 +67,15 @@ final class OrganisationConfigDefaults {
 			return $defaultOrg;
 		}
 
-		// Try nested organisation config (legacy format).
+		return $this->legacyDefaultOrganisation();
+	}//end defaultOrganisation()
+
+	/**
+	 * The default organisation from the nested `organisation` config (legacy format), or null.
+	 *
+	 * @return string|null
+	 */
+	private function legacyDefaultOrganisation(): ?string {
 		$organisationConfig = $this->appConfig->getValueString('openregister', 'organisation', '');
 		if (empty($organisationConfig) === false) {
 			$storedData = json_decode($organisationConfig, true);
@@ -77,5 +85,5 @@ final class OrganisationConfigDefaults {
 		}
 
 		return null;
-	}//end defaultOrganisation()
+	}//end legacyDefaultOrganisation()
 }//end class

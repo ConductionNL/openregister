@@ -291,8 +291,8 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 				$objectData = $write->objectData;
 				$failIfExists = $write->failIfExists;
 				$liveOnly = null;
-				if (property_exists(MagicMapper::class, 'liveRowOnlyWrites') === true) {
-					$liveOnly = ((new \ReflectionProperty(MagicMapper::class, 'liveRowOnlyWrites'))->getValue($this->liveMapper)[self::UUID] ?? null);
+				if (method_exists(MagicMapper::class, 'writeState') === true) {
+					$liveOnly = ((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($this->liveMapper)->liveRowOnlyWrites[self::UUID] ?? null);
 				}
 
 				if ($liveOnly !== null && ($this->taken === false || $this->deletedNow === true)) {

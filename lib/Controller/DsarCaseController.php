@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
+use OCA\OpenRegister\Controller\Support\DsarCaseOutcomeRecorder;
 use OCA\OpenRegister\Controller\Support\DsarCaseResponses;
 use OCA\OpenRegister\Controller\Support\DsarCaseSeams;
 use OCA\OpenRegister\Controller\Support\DsarNewCasePayload;
@@ -133,6 +134,13 @@ class DsarCaseController extends Controller {
 	private readonly DsarCaseResponses $responses;
 
 	/**
+	 * Saves a decided outcome on a case and answers with it.
+	 *
+	 * @var DsarCaseOutcomeRecorder
+	 */
+	private readonly DsarCaseOutcomeRecorder $outcomes;
+
+	/**
 	 * Current caller (anonymous rejection).
 	 *
 	 * @var IUserSession
@@ -150,15 +158,10 @@ class DsarCaseController extends Controller {
 		DsarCaseControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService = $services->cases->objectService;
-		$this->accessor = $services->cases->accessor;
-		$this->accessControl = $services->cases->accessControl;
-		$this->transitionEngine = $services->cases->transitionEngine;
-		$this->userSession = $services->userSession;
-		$this->harvestService = $services->disclosure->harvestService;
-		$this->redactionService = $services->disclosure->redactionService;
-		$this->bundleService = $services->disclosure->bundleService;
+		$this->assignCaseServices(services: $services);
+		$this->assignDisclosureServices(services: $services);
 		$this->responses = new DsarCaseResponses();
+		$this->outcomes = new DsarCaseOutcomeRecorder(accessor: $services->cases->accessor, responses: $this->responses);
 		$this->seams = new DsarCaseSeams(
 			packResolver: $services->disclosure->packResolver,
 			identityRegistry: $services->registries->identityRegistry,
@@ -166,6 +169,36 @@ class DsarCaseController extends Controller {
 		);
 
 	}//end __construct()
+
+	/**
+	 * Take the case services and the user session from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignCaseServices(DsarCaseControllerServices $services): void {
+		$this->objectService = $services->cases->objectService;
+		$this->accessor = $services->cases->accessor;
+		$this->accessControl = $services->cases->accessControl;
+		$this->transitionEngine = $services->cases->transitionEngine;
+		$this->userSession = $services->userSession;
+
+	}//end assignCaseServices()
+
+	/**
+	 * Take the harvest, redaction and bundle services from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDisclosureServices(DsarCaseControllerServices $services): void {
+		$this->harvestService = $services->disclosure->harvestService;
+		$this->redactionService = $services->disclosure->redactionService;
+		$this->bundleService = $services->disclosure->bundleService;
+
+	}//end assignDisclosureServices()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.
@@ -482,12 +515,7 @@ class DsarCaseController extends Controller {
 		// A failed save does not undo the verification DECISION: it is answered
 		// as a 400 rather than pretending the case verified.
 		$data['identityVerification'] = $result->toArray();
-		$failure = $this->saveFailure(case: $case, data: $data);
-		if ($failure !== null) {
-			return $this->responses->unsavedOutcome(message: $failure, status: $result->getStatus());
-		}
-
-		return new JSONResponse(data: $result->toArray());
+		return $this->outcomes->record(case: $case, data: $data, status: $result->getStatus(), payload: $result->toArray());
 	}//end identityVerify()
 
 	/**
@@ -519,12 +547,12 @@ class DsarCaseController extends Controller {
 		$data = $case->getObject();
 
 		$result = $this->seams->escalation(caseUuid: $id, data: $data);
-		$failure = $this->saveFailure(case: $case, data: $this->seams->withEscalation(data: $data, result: $result));
-		if ($failure !== null) {
-			return $this->responses->unsavedOutcome(message: $failure, status: $result->getStatus());
-		}
-
-		return new JSONResponse(data: $result->toArray());
+		return $this->outcomes->record(
+			case: $case,
+			data: $this->seams->withEscalation(data: $data, result: $result),
+			status: $result->getStatus(),
+			payload: $result->toArray()
+		);
 	}//end escalate()
 
 	/**
@@ -547,24 +575,6 @@ class DsarCaseController extends Controller {
 
 		return $case;
 	}//end actionableCase()
-
-	/**
-	 * Save an outcome on the case.
-	 *
-	 * @param ObjectEntity         $case The case
-	 * @param array<string, mixed> $data The case data with the outcome recorded
-	 *
-	 * @return string|null Why the save failed, or null when it was saved
-	 */
-	private function saveFailure(ObjectEntity $case, array $data): ?string {
-		try {
-			$this->accessor->save(case: $case, data: $data);
-		} catch (Throwable $e) {
-			return $e->getMessage();
-		}
-
-		return null;
-	}//end saveFailure()
 
 	/**
 	 * Reject anonymous callers before any case is read or written.

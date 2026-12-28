@@ -199,12 +199,8 @@ class MessageDispatchController extends Controller {
 	private function scheduleEmail(array $built): JSONResponse {
 		$message  = $built['message'];
 		$composed = ['body' => $message->body, 'headers' => $message->headers];
-		$response = $this->scheduleSend(
-			channel: 'email',
-			source: MessageDispatcherInterface::EMAIL_SOURCE,
-			path: $message->path,
-			composed: $composed
-		);
+		$route    = ['channel' => 'email', 'source' => MessageDispatcherInterface::EMAIL_SOURCE, 'path' => $message->path];
+		$response = $this->scheduleSend(route: $route, composed: $composed);
 		if ($response->getStatus() === 202) {
 			$response->setData(((array)$response->getData()) + ['messageId' => $built['messageId']]);
 		}
@@ -240,7 +236,7 @@ class MessageDispatchController extends Controller {
 		}
 
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			return $this->scheduleSend(channel: $channel, source: $source, path: $path);
+			return $this->scheduleSend(route: ['channel' => $channel, 'source' => $source, 'path' => $path]);
 		}
 
 		$result = $this->sendThroughProvider(source: $source, path: $path);
@@ -255,16 +251,14 @@ class MessageDispatchController extends Controller {
 	 * is a 404, and without the scheduler the send is refused with 503 rather
 	 * than sent now.
 	 *
-	 * @param string                    $channel The channel.
-	 * @param string                    $source  The messaging source.
-	 * @param string                    $path    The provider path.
-	 * @param array<string,array<mixed>>|null $composed The composed `body` and `headers`; null reads them from the request.
+	 * @param array{channel: string, source: string, path: string} $route    The channel, messaging source and provider path.
+	 * @param array<string,array<mixed>>|null                      $composed The composed `body` and `headers`; null reads them from the request.
 	 *
 	 * @return JSONResponse The scheduled message, or the refusal.
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
-	private function scheduleSend(string $channel, string $source, string $path, ?array $composed = null): JSONResponse {
+	private function scheduleSend(array $route, ?array $composed = null): JSONResponse {
 		if ($this->scheduler === null) {
 			return new JSONResponse(['error' => 'scheduled sending is not available'], 503);
 		}
@@ -274,7 +268,7 @@ class MessageDispatchController extends Controller {
 			return $object;
 		}
 
-		$message = ['channel' => $channel, 'source' => $source, 'path' => $path] + $this->scheduledParts(composed: $composed);
+		$message = $route + $this->scheduledParts(composed: $composed);
 
 		return $this->storeScheduled(message: $message, object: $object);
 	}//end scheduleSend()

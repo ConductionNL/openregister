@@ -38,8 +38,8 @@ use PHPUnit\Framework\TestCase;
 final class ObjectPreviewBindingTest extends TestCase {
 
 	public function testThePortAndTheFormatterInterfaceResolveToTheSameFormatter(): void {
-		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[ObjectPreviewInterface::class] ?? null);
-		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[ObjectPreviewFormatterInterface::class] ?? null);
+		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::bindings()[ObjectPreviewInterface::class] ?? null);
+		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::bindings()[ObjectPreviewFormatterInterface::class] ?? null);
 	}
 
 	public function testTheFormatterInterfaceIsThePort(): void {

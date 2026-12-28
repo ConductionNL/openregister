@@ -195,7 +195,7 @@ class FlowBpmnImporter {
 		}
 
 		if ($processes->length > 1) {
-			throw new BpmnImportRefused(message: BpmnVocabulary::REFUSED['process:multiple']);
+			throw new BpmnImportRefused(message: BpmnVocabulary::refusal(construct: 'process:multiple'));
 		}
 
 		return $processes->item(0);

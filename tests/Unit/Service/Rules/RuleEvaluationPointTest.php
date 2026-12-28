@@ -296,8 +296,16 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testBothListenersRecordTheirVerdict(): void {
-		foreach (['CalculationOnSaveListener', 'LifecycleValidationListener'] as $listener) {
-			$source = (string)file_get_contents($this->lib() . '/Listener/' . $listener . '.php');
+		// The lifecycle listener records through LifecycleConditionCheck, which it builds itself.
+		$files = [
+			'CalculationOnSaveListener'   => ['CalculationOnSaveListener'],
+			'LifecycleValidationListener' => ['LifecycleValidationListener', 'LifecycleConditionCheck'],
+		];
+		foreach ($files as $listener => $classes) {
+			$source = '';
+			foreach ($classes as $class) {
+				$source .= (string)file_get_contents($this->lib() . '/Listener/' . $class . '.php');
+			}
 
 			$this->assertStringContainsString(
 				'RuleRunRecorder',

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
@@ -37,7 +38,7 @@ class FilePropertyMoveGuardTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($moving === true && $key === 'document_store_moving_5') ? '1' : $default
 		);
-		return new FilePropertyHandler(new NullLogger(), $files, new DocumentStoreMoveGuard($config), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
+		return new FilePropertyHandler(new FilePropertyParts(new NullLogger(), $files), new DocumentStoreMoveGuard($config), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 	}
 
 	private function request(): FileStoreRequest {
@@ -75,7 +76,7 @@ class FilePropertyMoveGuardTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnArgument(2);
 		$check = \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::refusing('*');
-		$handler = new FilePropertyHandler(new NullLogger(), $files, new DocumentStoreMoveGuard($config), malwareCheck: $check);
+		$handler = new FilePropertyHandler(new FilePropertyParts(new NullLogger(), $files), new DocumentStoreMoveGuard($config), malwareCheck: $check);
 
 		try {
 			$handler->processSingleFileProperty($this->request(), 'data:text/plain;base64,aGVsbG8=');
@@ -96,7 +97,7 @@ class FilePropertyMoveGuardTest extends TestCase {
 		$config->method('getValueString')->willReturnArgument(2);
 		$check = new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck();
 
-		(new FilePropertyHandler(new NullLogger(), $files, new DocumentStoreMoveGuard($config), malwareCheck: $check))->processSingleFileProperty($this->request(), 'data:text/plain;base64,aGVsbG8=');
+		(new FilePropertyHandler(new FilePropertyParts(new NullLogger(), $files), new DocumentStoreMoveGuard($config), malwareCheck: $check))->processSingleFileProperty($this->request(), 'data:text/plain;base64,aGVsbG8=');
 
 		$this->assertSame([78], $check->recorded);
 	}

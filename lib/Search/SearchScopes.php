@@ -87,20 +87,34 @@ final class SearchScopes {
 	public readonly array $schemas;
 
 	/**
+	 * Whether only file hits were asked for.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $filesOnly;
+
+	/**
+	 * Scopes that named nothing this search understands.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $unparsed;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SearchScopeTargets $targets   The apps, registers and schemas to keep.
-	 * @param boolean            $filesOnly Whether only file hits were asked for.
-	 * @param array<int, string> $unparsed  Scopes that named nothing this search understands.
+	 * @param SearchScopeTargets   $targets The apps, registers and schemas to keep.
+	 * @param array<string, mixed> $rest    Whether only file hits were asked for (`filesOnly`), and the
+	 *                                      scopes that named nothing this search understands (`unparsed`).
+	 *
+	 * @psalm-param array{filesOnly: bool, unparsed: array<int, string>} $rest
 	 */
-	private function __construct(
-		SearchScopeTargets $targets,
-		public readonly bool $filesOnly,
-		public readonly array $unparsed,
-	) {
+	private function __construct(SearchScopeTargets $targets, array $rest) {
 		$this->apps      = $targets->apps;
 		$this->registers = $targets->registers;
 		$this->schemas   = $targets->schemas;
+		$this->filesOnly = $rest['filesOnly'];
+		$this->unparsed  = $rest['unparsed'];
 	}//end __construct()
 
 	/**
@@ -121,8 +135,7 @@ final class SearchScopes {
 
 		return new self(
 			targets: self::targetsOf(found: $found),
-			filesOnly: $found[self::FILES] !== [],
-			unparsed: self::distinct(values: $found['unparsed']),
+			rest: ['filesOnly' => ($found[self::FILES] !== []), 'unparsed' => self::distinct(values: $found['unparsed'])],
 		);
 	}//end parse()
 

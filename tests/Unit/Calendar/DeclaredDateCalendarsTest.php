@@ -29,11 +29,15 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
-use OCA\OpenRegister\Calendar\VeventSearchShape;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -186,7 +190,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -334,7 +338,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$calendarView = new SavedView(id: 5, uuid: null, name: 'Termijnen', presentation: ['viewType' => 'calendar']);
 		$this->views->method('ownedBy')->willReturn([$calendarView]);
 
-		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
 		$schema    = $this->deadlineSchema();
 		$config    = (array)$schema->getCalendarProviderConfig();
 
@@ -362,7 +366,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
 
 		$schema = $this->deadlineSchema();
 		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
@@ -481,20 +485,18 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->userScope(),
 			$this->views,
 			$this->userManager,
-			new VeventSearchShape(),
 			$this->logger
 		);
 
 		$scope = new ObjectDateCalendarScope(
-			key: 'openregister-view-12',
-			displayName: 'View',
-			color: '#000000',
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
-		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery()));
 	}
 
 	/**
@@ -519,28 +521,28 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->userScope(),
 			$this->views,
 			$this->userManager,
-			new VeventSearchShape(),
 			$this->logger
 		);
 		$scope = new ObjectDateCalendarScope(
-			key: 'openregister-view-12',
-			displayName: 'View',
-			color: '#000000',
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
 		$this->assertSame(
 			['no-start', 'dated'],
-			array_column($calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)), 'id')
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery()), 'id')
 		);
 		$this->assertSame(
 			['dated'],
 			array_column(
 				$calendars->searchResults(
 					$scope,
-					new CalendarSearchQuery('', ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']], null, null)
+					new CalendarSearchQuery(
+						criteria: new CalendarSearchCriteria(options: ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']])
+					)
 				),
 				'id'
 			)
@@ -596,7 +598,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	public function testAViewListingThatIsNotAListGivesNoCalendars(): void {
 		$scope = $this->createMock(NamedUserScopeInterface::class);
 		$scope->method('run')->willReturn(null);
-		$calendars = new DeclaredDateCalendars($this->feed, $scope, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($this->feed, $scope, $this->views, $this->userManager, $this->logger);
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertSame([], $calendars->viewCalendars('principals/users/alice'));

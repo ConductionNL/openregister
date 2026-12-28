@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunWindow
  */
 class FlowProgressAggregatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
@@ -62,13 +64,14 @@ class FlowProgressAggregatesTest extends TestCase {
 	/**
 	 * The organisation and window every read below counts over.
 	 *
-	 * @return array{organisation: string, from: DateTime, to: DateTime}
+	 * @return array{window: FlowRunWindow}
 	 */
 	private static function window(): array {
 		return [
-			'organisation' => 'org-a',
-			'from' => new DateTime('2026-08-01T00:00:00+00:00'),
-			'to' => new DateTime('2026-10-30T00:00:00+00:00'),
+			'window' => new FlowRunWindow(
+				organisation: 'org-a',
+				span: [new DateTime('2026-08-01T00:00:00+00:00'), new DateTime('2026-10-30T00:00:00+00:00')]
+			),
 		];
 	}
 

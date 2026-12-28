@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
@@ -91,7 +92,7 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		$appConfig->method('getValueString')->with('openregister', 'github_api_token', '')->willReturn($token);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = new GitHubHandler(
+		$handler = (new GitHubHandlerFactory())->build(
 			client: $client,
 			appConfig: $appConfig,
 			config: $this->createMock(IConfig::class),
@@ -151,7 +152,7 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = new GitHubHandler(
+		$handler = (new GitHubHandlerFactory())->build(
 			client: $client,
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $this->createMock(IConfig::class),

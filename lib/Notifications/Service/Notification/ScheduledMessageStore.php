@@ -41,21 +41,6 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	public const TABLE = 'openregister_scheduled_messages';
 
 	/**
-	 * Row field => column, for every field the sweep writes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const COLUMNS = [
-		'state' => 'state',
-		'attempts' => 'attempts',
-		'claimedBy' => 'claimed_by',
-		'claimedAt' => 'claimed_at',
-		'lastError' => 'last_error',
-		'messageId' => 'message_id',
-		'response' => 'response',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database.
@@ -281,7 +266,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	private function setFields(IQueryBuilder $qb, array $fields): void {
 		foreach ($fields as $field => $value) {
-			$column = (self::COLUMNS[$field] ?? null);
+			$column = (self::columnMap(key: 'written')[$field] ?? null);
 			if ($column === null) {
 				continue;
 			}
@@ -304,18 +289,20 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function rowOf(array $row): array {
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'state' => (string)($row['state'] ?? ScheduledMessagePolicy::PENDING),
-			'attempts' => (int)($row['attempts'] ?? 0),
-			'sendAt' => (string)($row['send_at'] ?? ''),
-			'claimedAt' => (string)($row['claimed_at'] ?? ''),
-			'source' => (string)($row['source'] ?? ''),
-			'path' => (string)($row['path'] ?? ''),
-			'body' => self::decoded(json: $row['body'] ?? null),
-			'headers' => self::decoded(json: $row['headers'] ?? null),
-			'messageId' => (string)($row['message_id'] ?? ''),
-		];
+		// A null column reads as missing; a missing state is pending, missing attempts are none.
+		$row = array_filter($row, static fn (mixed $value): bool => $value !== null) + ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0];
+
+		$shaped = [];
+		foreach (self::columnMap(key: 'row') as $field => $column) {
+			$shaped[$field] = (string)($row[$column] ?? '');
+		}
+
+		$shaped['attempts'] = (int)$row['attempts'];
+		foreach (['body', 'headers'] as $json) {
+			$shaped[$json] = self::decoded(json: $shaped[$json]);
+		}
+
+		return $shaped;
 	}//end rowOf()
 
 	/**
@@ -337,4 +324,22 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return $value;
 	}//end decoded()
+
+	/**
+	 * One map of scheduled-message-columns.json beside this class, read once per
+	 * process: written (row field => column, for every field the sweep writes) or
+	 * row (policy field => column, in the order rowOf() returns them).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, string> Field => column.
+	 */
+	private static function columnMap(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-message-columns.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end columnMap()
 }//end class
