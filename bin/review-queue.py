@@ -140,10 +140,21 @@ def plain(text):
 
 
 def taken(pr, login, worker):
-    """Is this PR claimed by someone else: assigned to another agent account, or locked by another worker of yours."""
+    """Is this PR claimed by someone else: assigned to another agent account than its author's, or locked by another
+    worker of yours."""
     agents = {l.lower() for l in login_short()}
-    if any(x["login"].lower() in agents and x["login"].lower() != (login or "").lower() for x in pr.get("assignees") or []):
-        return True
+    others = {x["login"].lower() for x in pr.get("assignees") or []
+              if x["login"].lower() in agents and x["login"].lower() != (login or "").lower()}
+    if others:
+        # The author's own login is assigned when a PR is handed back to it (hand_back, red) and stays assigned after
+        # the fix. The author never reviews its own PR, so that assignment is no review claim (.github#1310: every
+        # fixed priority PR read as lost).
+        author = pr["user"]["login"].lower()
+        if author == SHARED:
+            base = pr["base"]["repo"]
+            author = (author_login(base.get("owner", {}).get("login", ORG), base["name"], pr) or author).lower()
+        if others - {author}:
+            return True
     h = claimlock.holder(f"{ORG}/{pr['base']['repo']['name']}#{pr['number']}", CLAIM_HOURS)
     return bool(h and h[0] != worker)
 
