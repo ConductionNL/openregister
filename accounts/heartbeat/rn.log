@@ -765,3 +765,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:16:16Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:23:39Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:24:44Z rn-3 end ConductionNL/stackiq#3389 PHPUnit 13 slices 1-2 in #3390, slice 3 in #3391
+2026-12-28T00:24:44Z rn-3 end ConductionNL/buildiq#2740 PHPUnit 13 slices 1-2 in #2744, slice 3 in #2745
+2026-12-28T00:24:44Z rn-3 end ConductionNL/stackiq#3395 spec trim in #3401
+2026-12-28T00:24:44Z rn-3 end review integriq#5593, integriq#5597, openregister#19517, #19521, #19529 approved
+- 2026-12-28T00:24:44Z rn-3 run-end 38m reason:story-done-next-taken stories:ConductionNL/stackiq#3389,ConductionNL/buildiq#2740,ConductionNL/stackiq#3395
