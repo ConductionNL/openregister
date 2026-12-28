@@ -7177,3 +7177,4 @@ Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
+Notifications/Service/Timeline/TimelineHitObjects.php,,Notifications,,,,,Notifications
