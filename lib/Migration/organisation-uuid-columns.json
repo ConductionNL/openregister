@@ -1,0 +1,16 @@
+{
+    "integer_tables": {
+        "configurations": 36,
+        "agents": 255,
+        "applications": 255
+    },
+    "summary": [
+        "   • Configurations: organisation updated to string UUID",
+        "   • Agents: organisation updated to string UUID",
+        "   • Applications: organisation updated to string UUID",
+        "   • View: organisation column added (string UUID)",
+        "   • Sources: organisation column added (string UUID)",
+        "   • Registers: organisation column added (string UUID)",
+        "   • Schemas: organisation verified as string UUID"
+    ]
+}

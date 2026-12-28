@@ -59,7 +59,7 @@ use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\PreservedListing;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
@@ -246,9 +246,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Resolves translatable group keys to the negotiated language.
 	 *
-	 * @var TranslationHandler
+	 * @var TranslationHandlerInterface
 	 */
-	private readonly TranslationHandler $translationHandler;
+	private readonly TranslationHandlerInterface $translationHandler;
 
 	/**
 	 * Request-scoped language negotiation (Accept-Language / _lang).
@@ -1303,7 +1303,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * read returns.
 	 *
 	 * This projects each such key to the caller's negotiated language,
-	 * reusing {@see TranslationHandler::resolveTranslationsForRender()} for
+	 * reusing {@see TranslationHandlerInterface::resolveTranslationsForRender()} for
 	 * the language chain / fallback logic rather than reimplementing it.
 	 *
 	 * Both group-row shapes are handled, and BOTH must be — a composite
