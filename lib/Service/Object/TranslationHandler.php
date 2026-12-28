@@ -302,13 +302,9 @@ class TranslationHandler implements TranslationHandlerInterface {
 			$chain = $this->languageChain(register: $scope->register);
 		}
 
+		$writer = $this->fieldWriter->forSave(target: $target, stored: $stored)->withReadChain(readChain: $chain);
 		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
-			$objectData[$propName] = $this->fieldWriter->write(
-				value: $objectData[$propName],
-				target: $target->forProperty(property: (string)$propName),
-				stored: ($stored[$propName] ?? null),
-				readChain: $chain
-			);
+			$objectData[$propName] = $writer->write(property: (string)$propName, value: $objectData[$propName]);
 		}
 
 		return $objectData;

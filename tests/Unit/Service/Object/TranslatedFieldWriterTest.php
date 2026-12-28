@@ -66,34 +66,47 @@ class TranslatedFieldWriterTest extends TestCase {
 	}//end testTargetForFallsBackToDutchWithoutARegister()
 
 	public function testASimpleValueIsWrappedUnderTheTargetLanguageAndKeepsTheStoredLanguages(): void {
-		$target = (new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en'))->forProperty(property: 'title');
+		$target = new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en');
 
-		$saved = $this->writer()->write('Received', $target, ['nl' => 'Ontvangen'], []);
+		$saved = $this->writer()->forSave($target, ['title' => ['nl' => 'Ontvangen']])->write('title', 'Received');
 
 		$this->assertSame(['nl' => 'Ontvangen', 'en' => 'Received'], $saved);
 	}//end testASimpleValueIsWrappedUnderTheTargetLanguageAndKeepsTheStoredLanguages()
 
 	public function testAChangedLanguageMapWithATargetLanguageIsAConflict(): void {
-		$target = (new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en'))->forProperty(property: 'title');
+		$target = new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en');
 
 		$this->expectException(TranslationTargetConflictException::class);
-		$this->writer()->write(['nl' => 'Nieuw', 'en' => 'New'], $target, ['nl' => 'Oud'], []);
+		$this->writer()->forSave($target, ['title' => ['nl' => 'Oud']])->write('title', ['nl' => 'Nieuw', 'en' => 'New']);
 	}//end testAChangedLanguageMapWithATargetLanguageIsAConflict()
 
 	public function testTheUnchangedStoredMapPassesEvenWithATargetLanguage(): void {
-		$target = (new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en'))->forProperty(property: 'title');
+		$target = new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: 'en');
 		$stored = ['nl' => 'Oud', 'en' => 'Old'];
 
-		$this->assertSame(['en' => 'Old', 'nl' => 'Oud'], $this->writer()->write(['en' => 'Old', 'nl' => 'Oud'], $target, $stored, []));
+		$this->assertSame(['en' => 'Old', 'nl' => 'Oud'], $this->writer()->forSave($target, ['title' => $stored])->write('title', ['en' => 'Old', 'nl' => 'Oud']));
 	}//end testTheUnchangedStoredMapPassesEvenWithATargetLanguage()
 
 	public function testALanguageMapWithoutTheDefaultLanguageIsSavedWithAWarning(): void {
-		$target = (new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: null))->forProperty(property: 'title');
+		$target = new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: null);
 		$this->logger->expects($this->once())->method('warning')
 			->with('[TranslationHandler] Translatable property missing default language value', $this->callback(
 				static fn (array $context): bool => $context['property'] === 'title' && $context['defaultLanguage'] === 'nl'
 			));
 
-		$this->assertSame(['en' => 'Only English'], $this->writer()->write(['en' => 'Only English'], $target, null, []));
+		$this->assertSame(['en' => 'Only English'], $this->writer()->forSave($target, [])->write('title', ['en' => 'Only English']));
 	}//end testALanguageMapWithoutTheDefaultLanguageIsSavedWithAWarning()
+	public function testAnUnchangedSimpleValueShownToTheReaderKeepsTheStoredLanguages(): void {
+		$target = new TranslationSaveTarget(defaultLanguage: 'nl', targetLanguage: null);
+		$stored = ['nl' => 'Ontvangen', 'en' => 'Received'];
+
+		$saved = $this->writer()->forSave($target, ['status' => $stored])->withReadChain(['en', 'nl'])->write('status', 'Received');
+
+		$this->assertSame($stored, $saved);
+	}//end testAnUnchangedSimpleValueShownToTheReaderKeepsTheStoredLanguages()
+
+	public function testWriteWithoutForSaveIsRefused(): void {
+		$this->expectException(\LogicException::class);
+		$this->writer()->write('title', 'x');
+	}//end testWriteWithoutForSaveIsRefused()
 }//end class

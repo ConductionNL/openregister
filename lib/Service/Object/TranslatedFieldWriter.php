@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Exception\TranslationTargetConflictException;
+use LogicException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -52,6 +53,27 @@ final class TranslatedFieldWriter {
 	}//end __construct()
 
 	/**
+	 * The languages of the save this copy writes for; null until forSave().
+	 *
+	 * @var TranslationSaveTarget|null
+	 */
+	private ?TranslationSaveTarget $target = null;
+
+	/**
+	 * The object's stored values, keyed by property.
+	 *
+	 * @var array
+	 */
+	private array $stored = [];
+
+	/**
+	 * The reader's language chain.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $readChain = [];
+
+	/**
 	 * The languages a save writes in: the register's default language, and the request's target language if any.
 	 *
 	 * @param TranslationScope $scope          The schema and register the object is saved in.
@@ -69,24 +91,58 @@ final class TranslatedFieldWriter {
 	}//end targetFor()
 
 	/**
-	 * The value to save for one translatable property.
+	 * A copy of this writer for one save: the languages it writes in and the object's stored values.
 	 *
-	 * @param mixed                 $value     The incoming, non-null value.
-	 * @param TranslationSaveTarget $target    The languages, narrowed to this property.
-	 * @param mixed                 $stored    The property's stored value, if any.
-	 * @param array<int, string>    $readChain The reader's language chain, empty when a target language is set.
+	 * @param TranslationSaveTarget $target The languages of this save, not yet narrowed to a property.
+	 * @param array                 $stored The object's stored values, keyed by property; empty for a new object.
+	 *
+	 * @return self The writer for this save.
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function forSave(TranslationSaveTarget $target, array $stored): self {
+		$copy         = clone $this;
+		$copy->target = $target;
+		$copy->stored = $stored;
+
+		return $copy;
+	}//end forSave()
+
+	/**
+	 * A copy of this writer that compares a simple value with what this reader was shown.
+	 *
+	 * @param array<int, string> $readChain The reader's language chain; empty when a target language is set.
+	 *
+	 * @return self The writer with the chain.
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function withReadChain(array $readChain): self {
+		$copy            = clone $this;
+		$copy->readChain = $readChain;
+
+		return $copy;
+	}//end withReadChain()
+
+	/**
+	 * The value to save for one translatable property of this save.
+	 *
+	 * @param string $property The property name.
+	 * @param mixed  $value    The incoming, non-null value.
 	 *
 	 * @return mixed The value to save.
 	 *
 	 * @throws TranslationTargetConflictException When a changed language-keyed value meets a target language.
+	 * @throws LogicException When the writer was not prepared with forSave().
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
-	public function write(mixed $value, TranslationSaveTarget $target, mixed $stored, array $readChain): mixed {
-		$field = new TranslationSaveField(
-			target: $target,
-			storedMap: $this->storedLanguageMap(stored: $stored),
-			readChain: $readChain
+	public function write(string $property, mixed $value): mixed {
+		$target = ($this->target ?? throw new LogicException('TranslatedFieldWriter::write() needs forSave() first.'));
+		$field  = new TranslationSaveField(
+			target: $target->forProperty(property: $property),
+			storedMap: $this->storedLanguageMap(stored: ($this->stored[$property] ?? null)),
+			readChain: $this->readChain
 		);
 
 		return $this->valueForSave(value: $value, field: $field);
