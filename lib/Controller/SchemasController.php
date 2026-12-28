@@ -2254,9 +2254,11 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function lastAdministratorRefusal(Schema $existing, array $document): ?JSONResponse {
 		$refusal = LastAdministratorGuard::refusal(
-			kind: 'schema',
-			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
-			stored: $existing->getAuthorization(),
+			definition: [
+				'kind'   => 'schema',
+				'name'   => (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+				'stored' => $existing->getAuthorization(),
+			],
 			document: $document
 		);
 		if ($refusal === null) {

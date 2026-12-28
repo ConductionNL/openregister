@@ -1023,9 +1023,11 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function lastAdministratorRefusal(Register $existing, array $document): ?JSONResponse {
 		$lastAdministrator = LastAdministratorGuard::refusal(
-			kind: 'register',
-			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
-			stored: $existing->getAuthorization(),
+			definition: [
+				'kind'   => 'register',
+				'name'   => (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+				'stored' => $existing->getAuthorization(),
+			],
 			document: $document
 		);
 		if ($lastAdministrator === null) {
