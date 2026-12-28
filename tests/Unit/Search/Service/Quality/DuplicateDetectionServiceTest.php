@@ -169,6 +169,26 @@ class DuplicateDetectionServiceTest extends TestCase {
 	}
 
 	/**
+	 * The candidate set is the caller's own: one read of the register and schema, with RBAC and multitenancy left on.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-authenticated-caller-sees-only-authorised-data
+	 */
+	public function testCandidatesAreLoadedWithTheCallersRbacAndTenantScope(): void {
+		$calls = [];
+		$this->objectService->method('findAll')->willReturnCallback(
+			static function (array $config, bool $rbac = true, bool $multitenancy = true) use (&$calls): array {
+				$calls[] = [$config['filters'], $rbac, $multitenancy];
+				return [];
+			}
+		);
+
+		$rules = [['field' => 'name', 'method' => 'exact']];
+		$this->service->findDuplicates(request: new DedupRun(register: 3, schema: 4, matchRules: $rules, threshold: 0.85));
+
+		$this->assertSame([[['register' => 3, 'schema' => 4], true, true]], $calls);
+	}
+
+	/**
 	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-fewer-than-two-candidates-returns-empty
 	 */
 	public function testEmptyWhenTheSchemaHoldsNoObjects(): void {
