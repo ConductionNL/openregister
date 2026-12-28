@@ -313,3 +313,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:30:36Z cb-4 end ConductionNL/openregister#18835 PR #20167; reviews 20161/20165/20170 approved; thematiq#3998 PR #3999; portaliq#5746 nine-unit fix written locally, push refused by the session safety check
 - 2026-12-28T08:30:36Z cb-4 run-end 31m reason:error: push of the portaliq#5746 fix was refused twice by the session safety check, not retried stories:ConductionNL/openregister#18835,ConductionNL/thematiq#3998,ConductionNL/portaliq#5746,ConductionNL/openregister#17330
 - 2026-12-28T08:26:49Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:38:50Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
