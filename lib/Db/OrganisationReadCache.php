@@ -117,13 +117,25 @@ class OrganisationReadCache {
 			return $held;
 		}
 
+		return $this->readAndHold(key: $key, read: $read);
+	}//end remember()
+
+	/**
+	 * Read the answer and hold it under its key, unless a transaction began during the read.
+	 *
+	 * @param string   $key  The cache key of the question.
+	 * @param callable $read Reads the answer from the database.
+	 *
+	 * @return array The answer.
+	 */
+	private function readAndHold(string $key, callable $read): array {
 		$answer = $read();
 		if ($this->inTransaction() === false) {
 			$this->hold(key: $key, answer: $answer);
 		}
 
 		return $answer;
-	}//end remember()
+	}//end readAndHold()
 
 	/**
 	 * Start a new generation now and again when this request ends.

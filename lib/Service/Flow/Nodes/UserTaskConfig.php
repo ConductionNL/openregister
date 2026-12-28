@@ -35,7 +35,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
 use UnexpectedValueException;
@@ -309,9 +309,9 @@ final class UserTaskConfig {
 		$config = $step->config;
 
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
 			'assignee' => $this->assigneeValue(config: $config),
 			'title' => $this->renderedTitle(config: $config, items: $step->items),
 		];

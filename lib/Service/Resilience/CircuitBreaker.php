@@ -64,25 +64,53 @@ class CircuitBreaker {
 	private const INDEX_TTL = 86400;
 
 	/**
+	 * The state store; null lets every call through.
+	 *
+	 * @var IMemcache|null
+	 */
+	private readonly ?IMemcache $cache;
+
+	/**
+	 * Whether the store is shared by every worker.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $shared;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Told of each opening and closing: (string $key, bool $open, int $coolDown): void.
+	 *
+	 * @var Closure|null
+	 */
+	private readonly ?Closure $onChange;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IMemcache|null    $cache      The state store; null lets every call through.
+	 * @param BreakerStore      $store      The state store and whether every worker shares it.
 	 * @param BreakerThresholds $thresholds When to open and how long to wait.
 	 * @param ITimeFactory      $clock      The clock.
-	 * @param LoggerInterface   $logger     The logger.
-	 * @param bool              $shared     Whether the store is shared by every worker.
-	 * @param Closure|null      $onChange   Told of each opening and closing: (string $key, bool $open, int $coolDown): void.
+	 * @param BreakerReporting  $reporting  The logger and the transition listener.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ?IMemcache $cache,
+		BreakerStore $store,
 		private readonly BreakerThresholds $thresholds,
 		private readonly ITimeFactory $clock,
-		private readonly LoggerInterface $logger,
-		public readonly bool $shared,
-		private readonly ?Closure $onChange = null,
+		BreakerReporting $reporting,
 	) {
+		$this->cache    = $store->cache;
+		$this->shared   = $store->shared;
+		$this->logger   = $reporting->logger;
+		$this->onChange = $reporting->onChange;
 	}//end __construct()
 
 	/**

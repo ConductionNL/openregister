@@ -51,8 +51,8 @@ final readonly class CredentialShareAdmission {
 	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grant resolver for Guard 1d; null admits no grant.
 	 */
 	public function __construct(
-		private CredentialPrincipals $principals,
-		private ?IUser $sessionUser,
+		public CredentialPrincipals $principals,
+		public ?IUser $sessionUser,
 		private ?SharePrincipalsInterface $sharePrincipals = null,
 		private ?ObjectGrantResolverInterface $objectGrants = null,
 	) {
