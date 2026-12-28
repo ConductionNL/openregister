@@ -2513,6 +2513,7 @@ Service/Credential/GitHubAppInstallationTokens.php,367,Service,Integrations,Inte
 Service/Credential/HmacSecretMatch.php,,Service,,,,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
+Service/Credential/VaultBacklogStores.php,,Service,Integrations,Integrations/Service/Credential/VaultBacklogStores.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
 Service/Credential/OAuth2ClientNotConfiguredException.php,5,Service,Integrations,Integrations/Service/Credential/OAuth2ClientNotConfiguredException.php,0,,Integrations
 Service/Credential/OAuth2ClientResolver.php,49,Service,Integrations,Integrations/Service/Credential/OAuth2ClientResolver.php,0,,Integrations

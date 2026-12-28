@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Credential\VaultBacklogMigrator;
+use OCA\OpenRegister\Service\Credential\VaultBacklogStores;
 use OCP\IDBConnection;
 use OCP\Security\ICredentialsManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -203,20 +204,18 @@ class VaultBacklogMigratorTest extends TestCase {
 	 * @return VaultBacklogMigrator The migrator under test.
 	 */
 	private function migrator(array $rows): VaultBacklogMigrator {
-		return new class($this->resolver, $this->doriath, $this->vault, $this->createMock(IDBConnection::class), new OAuth2CredentialObjects($this->objects), $this->createMock(LoggerInterface::class), $rows) extends VaultBacklogMigrator {
+		$stores = new VaultBacklogStores($this->resolver, $this->doriath, $this->vault, $this->createMock(IDBConnection::class));
+		return new class($stores, new OAuth2CredentialObjects($this->objects), $this->createMock(LoggerInterface::class), $rows) extends VaultBacklogMigrator {
 			/**
 			 * @param list<array{owner: string, identifier: string}> $rows
 			 */
 			public function __construct(
-				CredentialStoreResolver $resolver,
-				DoriathCredentialStore $doriath,
-				ICredentialsManager $vault,
-				IDBConnection $db,
+				VaultBacklogStores $stores,
 				OAuth2CredentialObjects $credentials,
 				LoggerInterface $logger,
 				private readonly array $rows,
 			) {
-				parent::__construct($resolver, $doriath, $vault, $db, $credentials, $logger);
+				parent::__construct($stores, $credentials, $logger);
 			}
 
 			protected function vaultRows(int $limit): array {
