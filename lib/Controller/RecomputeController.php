@@ -133,14 +133,22 @@ class RecomputeController extends Controller {
 	 * @return JSONResponse The run's result, or the queued job.
 	 */
 	private function runOrQueue(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
-		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
 		if ($this->rematerialiser->countUpTo(table: $table, selection: $selection) > CalculationRematerialiser::SYNC_LIMIT) {
-			return $this->queue(table: $table, selection: $selection, dryRun: $dryRun);
+			return $this->queue(table: $table, selection: $selection);
 		}
 
-		$result = $this->rematerialiser->run(table: $table, selection: $selection, dryRun: $dryRun);
+		$result = $this->rematerialiser->run(table: $table, selection: $selection, dryRun: $this->dryRun());
 		return new JSONResponse($result->toArray());
 	}//end runOrQueue()
+
+	/**
+	 * Whether the request asks to count only.
+	 *
+	 * @return bool
+	 */
+	private function dryRun(): bool {
+		return filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
+	}//end dryRun()
 
 	/**
 	 * The request's selection: `ids`, or `filters` (none: the whole schema); null when both are sent.
@@ -177,21 +185,18 @@ class RecomputeController extends Controller {
 	 *
 	 * @param RegisterSchema     $table     The register and schema.
 	 * @param RecomputeSelection $selection The rows and the user asking.
-	 * @param bool               $dryRun    Count only.
 	 *
-	 * @return JSONResponse `{run}` with status 202.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The request's own dry-run flag, carried into the job.
+	 * @return JSONResponse `{run}` with status 202; the request's dry-run flag is carried into the job.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	private function queue(RegisterSchema $table, RecomputeSelection $selection, bool $dryRun): JSONResponse {
+	private function queue(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
 		$argument = array_merge(
 			$selection->toArgument(),
 			[
 				'register' => $table->register->getId(),
 				'schema'   => $table->schema->getId(),
-				'dryRun'   => $dryRun,
+				'dryRun'   => $this->dryRun(),
 			]
 		);
 		$this->recomputeQueue->queue(argument: $argument);

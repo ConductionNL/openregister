@@ -140,7 +140,8 @@ final class ConfigurationValidator {
 		try {
 			$accepted = $this->entries->validateConfigurationEntry(key: $key, value: $value);
 		} catch (InvalidArgumentException $e) {
-			return $this->afterRefusal(key: $key, value: $value, refusal: $e);
+			$this->failWholeSaveOn(key: $key, refusal: $e);
+			return $this->afterRefusal(key: $key, value: $value);
 		}
 
 		$this->noteUnknownAnnotation(key: (string)$key, accepted: $accepted);
@@ -245,7 +246,7 @@ final class ConfigurationValidator {
 	}//end nonEmptyQuery()
 
 	/**
-	 * Drop a refused key, or fail the whole save when the key must not degrade.
+	 * Fail the whole save on a refusal that must not degrade to a dropped key.
 	 *
 	 * The write-only path annotation is exempt from per-key
 	 * isolation and MUST fail the whole save.
@@ -275,18 +276,27 @@ final class ConfigurationValidator {
 	 * wrong. So this one fails loudly, naming the property.
 	 *
 	 * @param int|string               $key     The refused key.
-	 * @param mixed                    $value   The refused value.
 	 * @param InvalidArgumentException $refusal Why it was refused.
 	 *
 	 * @throws \InvalidArgumentException The refusal, for a key that must fail the whole save.
 	 *
-	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
+	 * @return void
 	 */
-	private function afterRefusal(int|string $key, mixed $value, InvalidArgumentException $refusal): array {
+	private function failWholeSaveOn(int|string $key, InvalidArgumentException $refusal): void {
 		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION || $refusal instanceof CalendarDateKindException) {
 			throw $refusal;
 		}
+	}//end failWholeSaveOn()
 
+	/**
+	 * Drop a refused key that may degrade, and say what it still keeps.
+	 *
+	 * @param int|string $key   The refused key.
+	 * @param mixed      $value The refused value.
+	 *
+	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
+	 */
+	private function afterRefusal(int|string $key, mixed $value): array {
 		$kept = $this->keptOnRefusal(key: $key, value: $value);
 
 		$this->dropped[] = (string)$key;

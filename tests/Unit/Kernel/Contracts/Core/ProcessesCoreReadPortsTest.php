@@ -68,7 +68,7 @@ final class ProcessesCoreReadPortsTest extends TestCase {
 
 	public function testTheRematerialiseStorageReadsRowsThroughTheObjectReaderPort(): void {
 		self::assertSame(ObjectReaderInterface::class, self::parameterType(RematerialiseStorage::class, 'magicMapper'));
-		self::assertSame(MagicMapper::class, DbRegistrar::BINDINGS[ObjectReaderInterface::class]);
+		self::assertSame(MagicMapper::class, DbRegistrar::bindings()[ObjectReaderInterface::class]);
 		self::assertTrue(is_a(MagicMapper::class, ObjectReaderInterface::class, true));
 	}//end testTheRematerialiseStorageReadsRowsThroughTheObjectReaderPort()
 

@@ -54,7 +54,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
  */
-class TaskAuthorizationService {
+class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 
 	/**
 	 * Which relationship each verb requires of the caller.

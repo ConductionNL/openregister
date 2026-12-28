@@ -139,7 +139,7 @@ final class H18InterfaceBindingsTest extends TestCase {
 		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
-		$this->assertSame($class, FlowRegistrar::BINDINGS[$contract] ?? null, 'Registered by FlowRegistrar');
+		$this->assertSame($class, FlowRegistrar::bindings()[$contract] ?? null, 'Registered by FlowRegistrar');
 	}//end testTheInterfaceIsBound()
 
 	/**
