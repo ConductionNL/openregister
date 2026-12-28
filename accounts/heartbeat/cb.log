@@ -306,3 +306,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:04:40Z cb-8 run-end 41m reason:other: run time used stories:ConductionNL/.github#1178
 - 2026-12-28T08:07:09Z cb-4 end ConductionNL/openregister#18835 PR #20167 (transfer job status guard)
 - 2026-12-28T08:07:09Z cb-4 run-end 25m reason:tool-limit stories:ConductionNL/openregister#18835
+- 2026-12-28T08:09:02Z cb-4 end ConductionNL/openregister#17330 slice 1 pushed on branch, delivery next
