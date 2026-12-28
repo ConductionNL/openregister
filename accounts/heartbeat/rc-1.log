@@ -249,3 +249,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T00:02:25Z rc-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4384,ConductionNL/openregister#19441
 - 2026-12-28T00:27:43Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:06:25Z rc-1 end ConductionNL/stackiq#3371 PR 3404 rewords four adopt-or-abstractions scenarios to the code as built
+- 2026-12-28T01:06:25Z rc-1 end ConductionNL/shillinq#4768 PR 4870 recurring revenue recognition spec uses the register's English field names
+- 2026-12-28T01:06:25Z rc-1 end ConductionNL/stackiq#3132 PR 3405 orchestration spec describes the account handling the code has
+- 2026-12-28T01:06:25Z rc-1 end ConductionNL/stackiq#3027 slices PRs 3407, 3408, 3409, 3410, 3411 (spec markers and one manifest test); reviewed stackiq#3383, openregister#19538, #19539, #19541, #19546, #19547, #19550, #19581, #19582, #19585 (fixed, handed back), dossiq#10718, #10722, pipelinq#6300, learniq#3831, larpinq#1577
+- 2026-12-28T01:06:25Z rc-1 run-end 39m reason:other: review queue emptied repeatedly and cleanup slices done; the remaining coverage scenarios need a Playwright run against a built stack stories:ConductionNL/stackiq#3371,ConductionNL/shillinq#4768,ConductionNL/stackiq#3132,ConductionNL/stackiq#3027
