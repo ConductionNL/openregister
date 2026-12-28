@@ -314,6 +314,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:30:36Z cb-4 run-end 31m reason:error: push of the portaliq#5746 fix was refused twice by the session safety check, not retried stories:ConductionNL/openregister#18835,ConductionNL/thematiq#3998,ConductionNL/portaliq#5746,ConductionNL/openregister#17330
 - 2026-12-28T08:26:49Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:38:50Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:45:12Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:46:49Z cb-7 end reviews: approved openregister#20194, #20195
 - 2026-12-28T08:46:49Z cb-7 end ConductionNL/portaliq#5104 PR portaliq#5748 places the papers to sign in the contract block (node and Playwright test, passes on NC 35); progress comment posted; claim kept
 - 2026-12-28T08:46:49Z cb-7 end ConductionNL/.github#1173 cov/measure-2026-12-28.json and cov/DELTA-2026-12-28.md: Playwright covered 13139 (22.5%, was 12974), uncovered 8773 (was 9248)
@@ -322,8 +324,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T08:51:50Z cb-2 end ConductionNL/dossiq#10711 resolved main conflicts on #10751 #10800 #10799 #10715
 - 2026-12-28T08:51:50Z cb-2 run-end 35m reason:other: context spent on four conflicting PRs of dossiq#10711; priority PRs needed nothing I could do (#20082 approved, #17866 check rerunning) stories:ConductionNL/dossiq#10711
 - 2026-12-28T08:49:49Z cb-1 reviewed launchpad#5024,5025,5021,5022,5028 and buildiq#2812 (APPROVE)
+2026-12-28T08:51:11Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:54:39Z cb-7 end reviews: FIXED humaniq#1938 (conflict resolution 4d8db31, same tree as mine; psalm clean, 13 tests pass)
 - 2026-12-28T08:54:39Z cb-7 end ConductionNL/.github#1181 not buildable for cb (ConductionNL/tables not among the routine's sources); commented and unassigned
 - 2026-12-28T08:54:39Z cb-7 end ConductionNL/humaniq#1748 slice audit-trail-payroll withdrawn: both scenarios already excluded with a reason on feature/test-coverage
 - 2026-12-28T08:54:39Z cb-7 run-end 36m reason:other: queue empty and the next item (mijn-conduction papers to sign) needs a wording decision on the quotes card lede, too large for the minutes left stories:ConductionNL/portaliq#5104,ConductionNL/.github#1173,ConductionNL/.github#1181,ConductionNL/humaniq#1748
 2026-12-28T08:51:11Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T08:59:15Z cb-8 end ConductionNL/.github#1178 #3474 reader notice checked live + spec (tables f92ad1f, draft tables#142); DB tests run, round-trip finds form pages dropped on import (next: remap node_rel_id for form pages); reviews: keepiq#2765 integriq#5681 larpinq#1617 stackiq#3466 openregister#20233 approved, humaniq#1954 conflict fixed
+- 2026-12-28T08:59:15Z cb-8 run-end 35m reason:other: review queue empty, story continued to the next blocker with claim kept stories:ConductionNL/.github#1178
+- 2026-12-28T09:06:20Z cb-1 end ConductionNL/stackiq#3462 slice PR #3469 (CmdbWorkbookReader gate-122, 0 findings); also approved launchpad#5021,5022,5024,5025,5028,5033 and buildiq#2812; fixed the conflict of humaniq#1938; closed launchpad#4999 as superseded
+- 2026-12-28T09:06:20Z cb-1 run-end 42m reason:other: ladder worked down to a cleanup slice, time used stories:ConductionNL/stackiq#3462
+- 2026-12-28T08:59:15Z cb-8 end ConductionNL/.github#1178 #3474 reader notice checked live + spec (tables f92ad1f, draft tables#142); DB tests run, round-trip finds form pages dropped on import (next: remap node_rel_id for form pages); reviews: keepiq#2765 integriq#5681 larpinq#1617 stackiq#3466 openregister#20233 approved, humaniq#1954 conflict fixed
+- 2026-12-28T08:59:15Z cb-8 run-end 35m reason:other: review queue empty, story continued to the next blocker with claim kept stories:ConductionNL/.github#1178
+2026-12-28T09:05:35Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
