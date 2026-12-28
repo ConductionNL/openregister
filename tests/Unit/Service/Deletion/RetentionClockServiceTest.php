@@ -182,6 +182,8 @@ final class RetentionClockServiceTest extends TestCase {
 	 * A caller outside Core reads the refusal through the Core port, which is
 	 * bound to this service and answers what the service answers.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function testThePortIsBoundToTheServiceAndGivesItsRefusal(): void {
