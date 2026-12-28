@@ -2221,3 +2221,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:20:34Z dd-8 ConductionNL/.github#1181 #3461 slice 1 (template + generator) built: tables#145 (draft), insight partial
 2026-12-28T21:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:23:12Z dd-8 ConductionNL/.github#1181 #3461 done: tables#145 (draft), install and update checked live
+2026-12-28T21:27:47Z dd-8 ConductionNL/.github#1181 #3462 CI install job built: tables#146 (draft); #3461 fixed (occ import with tables)
