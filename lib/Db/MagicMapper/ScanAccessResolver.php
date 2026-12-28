@@ -91,23 +91,18 @@ final class ScanAccessResolver {
 	 * @return ScanAccess
 	 */
 	private function underRowRule(ScanSource $source, array $scope): ScanAccess {
-		$rule = $this->tables->rbacRowPredicateSql(schema: $source->schema, register: $source->register);
+		$rule   = $this->tables->rbacRowPredicateSql(schema: $source->schema, register: $source->register);
+		$access = new ScanAccess(organisationScope: $this->plainScope(source: $source, scope: $scope), rowPredicate: $rule);
 		if ($this->tables->organisationBoundaryHasCrossOrganisationBranch(schema: $source->schema) === false) {
-			return new ScanAccess(organisationScope: $this->plainScope(source: $source, scope: $scope), rowPredicate: $rule);
+			return $access;
 		}
 
 		$branch = $this->tables->organisationBoundaryCrossOrganisationBranchSql(schema: $source->schema);
 		if ($branch === null) {
-			$refused = ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
-
-			return new ScanAccess(organisationScope: $refused, rowPredicate: $rule);
+			return new ScanAccess(organisationScope: ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []], rowPredicate: $rule);
 		}
 
-		return new ScanAccess(
-			organisationScope: $this->plainScope(source: $source, scope: $scope),
-			rowPredicate: $rule,
-			organisationBranch: $branch
-		);
+		return $access->withBranch(branch: $branch);
 	}//end underRowRule()
 
 	/**

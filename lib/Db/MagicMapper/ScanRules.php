@@ -67,7 +67,7 @@ final class ScanRules {
 		$predicates = [
 			...ScanLifecyclePredicate::all(postgres: $subject->table->isPostgres()),
 			...$this->lenses->predicates(schema: $subject->schema, table: $subject->table),
-			self::withBranch(organisation: $organisation, branch: $access->organisationBranch),
+			self::withBranch(organisation: $organisation, branch: $access->organisationBranch()),
 			new ScanPredicate(sql: ($access->rowPredicate ?? '')),
 		];
 

@@ -77,7 +77,11 @@ final class ScanCompilerTest extends TestCase {
 		);
 		$subject  = new ScanSubject(schema: ReadableScanColumns::schema('id'), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
 
-		$access   = new ScanAccess(organisationScope: $scope, rowPredicate: $rule, organisationBranch: $branch);
+		$access   = new ScanAccess(organisationScope: $scope, rowPredicate: $rule);
+		if ($branch !== null) {
+			$access = $access->withBranch(branch: $branch);
+		}
+
 
 		return $compiler->compile(scan: self::scan(), resolved: new ResolvedScan(subject: $subject, access: $access));
 	}

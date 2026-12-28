@@ -96,7 +96,7 @@ final class ScanAccessResolverTest extends TestCase {
 		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true], branch: "(\"tenant\" = 'B')");
 
 		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']], $access->organisationScope);
-		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch());
 		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
 	}
 
@@ -107,11 +107,11 @@ final class ScanAccessResolverTest extends TestCase {
 		);
 
 		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL, 'uuids' => ['org-a']], $access->organisationScope);
-		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch());
 	}
 
 	public function testWithoutACrossOrganisationBranchNoBranchIsCarried(): void {
-		$this->assertNull($this->access(boundary: [], branch: "(\"tenant\" = 'B')")->organisationBranch);
+		$this->assertNull($this->access(boundary: [], branch: "(\"tenant\" = 'B')")->organisationBranch());
 	}
 
 	public function testARuleThatWaivesTheBoundaryOpensEveryOrganisation(): void {

@@ -119,11 +119,10 @@ final class ScanRulesTest extends TestCase {
 
 	public function testACrossOrganisationBranchIsOredIntoTheBoundaryAsTheListDoes(): void {
 		$predicates = $this->predicates(
-			access: new ScanAccess(
+			access: (new ScanAccess(
 				organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_IN, uuids: ['org-a']),
-				rowPredicate: "_owner = 'jan'",
-				organisationBranch: "(\"tenant\" = 'B')"
-			),
+				rowPredicate: "_owner = 'jan'"
+			))->withBranch(branch: "(\"tenant\" = 'B')"),
 		);
 
 		$this->assertSame(['("_organisation" IN (?) OR ("tenant" = \'B\'))', "_owner = 'jan'"], array_slice(self::sql($predicates), -2));
@@ -132,10 +131,8 @@ final class ScanRulesTest extends TestCase {
 
 	public function testACrossOrganisationBranchWidensNothingWhereNoBoundaryApplies(): void {
 		$predicates = $this->predicates(
-			access: new ScanAccess(
-				organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_ALL),
-				organisationBranch: "(\"tenant\" = 'B')"
-			),
+			access: (new ScanAccess(organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_ALL)))
+				->withBranch(branch: "(\"tenant\" = 'B')"),
 		);
 
 		$this->assertCount(3, $predicates);
