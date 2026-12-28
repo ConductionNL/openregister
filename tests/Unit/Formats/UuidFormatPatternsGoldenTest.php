@@ -193,6 +193,9 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 			'ApiCallRecorder takes digits and long hex' => ['/^(?:[0-9]+|' . $uuid . '|[0-9a-f]{24,})$/i', '42', true],
 			'ValidateObject::UUID_REFERENCE_PATTERN takes digits' => ['/^([a-z]+-)?(' . $uuid . '|[0-9a-f]{32}|[0-9]+)$/', '42', true],
 			'FormUploadStore token is lowercase only' => ['/^[a-f0-9]{32}$/', strtoupper(self::HEX), false],
+			'UrnService finds the UUID inside an object URL' => ['/^https:\/\/nc\.example\.org\/([\w-]+)\/([\w-]+)\/(' . $uuid . ')$/i', 'https://nc.example.org/zaken/zaak/' . self::UUID, true],
+			'ObjectPreviewFormatter finds the UUID inside a preview path' => ['/^https:\/\/nc\.example\.org\/apps\/openregister\/objects\/(' . $uuid . ')$/i', 'https://nc.example.org/apps/openregister/objects/' . self::UUID, true],
+			'ObjecttypeReference takes a version after the UUID' => ['/^(' . $uuid . ')(?:@([0-9]+))?$/i', self::UUID . '@3', true],
 		];
 	}//end keptPatterns()
 
@@ -210,4 +213,56 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 		$this->assertSame($accepts, preg_match($pattern, $value) === 1);
 		$this->assertNotSame($accepts, UuidFormat::isAny(value: $value));
 	}//end testAKeptPatternAnswersDifferentlyFromUuidFormat()
+	/**
+	 * The files under lib/ that may still spell the canonical UUID pattern out, each with the
+	 * keptPatterns() row that proves why its pattern differs from UuidFormat.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function keptSites(): array {
+		return [
+			'Formats/UuidFormat.php' => '',
+			'Service/Object/UuidPattern.php' => 'UuidPattern::ANY takes a prefix on 32 hex',
+			'Service/Object/SaveObject.php' => 'SaveObject::referenceKey is lowercase only',
+			'Service/Object/ValidateObject.php' => 'ValidateObject::UUID_REFERENCE_PATTERN takes digits',
+			'Service/ApiCaller/ApiCallRecorder.php' => 'ApiCallRecorder takes digits and long hex',
+			'Service/UrnService.php' => 'UrnService finds the UUID inside an object URL',
+			'Service/Reference/ObjectPreviewFormatter.php' => 'ObjectPreviewFormatter finds the UUID inside a preview path',
+			'Service/SchemaImport/Objecttypen/ObjecttypeReference.php' => 'ObjecttypeReference takes a version after the UUID',
+		];
+	}//end keptSites()
+
+	/**
+	 * Scenario "All call sites use the shared validator" of the format-validators spec:
+	 * the inline UUID pattern appears only in UuidFormat or at a kept site.
+	 *
+	 * @return void
+	 */
+	public function testOnlyUuidFormatAndKeptSitesSpellTheUuidPatternOut(): void {
+		$lib   = dirname(__DIR__, 3) . '/lib/';
+		$found = [];
+		$files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($lib, \FilesystemIterator::SKIP_DOTS));
+		foreach ($files as $file) {
+			if ($file->getExtension() !== 'php') {
+				continue;
+			}
+
+			$code = (string) file_get_contents($file->getPathname());
+			if (preg_match('/\[(?:0-9a-f|a-f0-9|0-9a-fA-F)\]\{4\}-\[(?:0-9a-f|a-f0-9|0-9a-fA-F)\]\{12\}/', $code) === 1) {
+				$found[] = substr($file->getPathname(), strlen($lib));
+			}
+		}
+
+		sort($found);
+		$kept = array_keys(self::keptSites());
+		sort($kept);
+		$this->assertSame($kept, $found, 'A UUID check outside UuidFormat: use UuidFormat, or list the site here with a keptPatterns() row');
+
+		$rows = array_keys(self::keptPatterns());
+		foreach (self::keptSites() as $site => $row) {
+			if ($row !== '') {
+				$this->assertContains($row, $rows, $site);
+			}
+		}
+	}//end testOnlyUuidFormatAndKeptSitesSpellTheUuidPatternOut()
 }//end class
