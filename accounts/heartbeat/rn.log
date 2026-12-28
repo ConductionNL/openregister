@@ -939,5 +939,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T06:46:55Z rn-2 end ConductionNL/keepiq#2458 PR #2761 four secrets-write-ui scenarios linked
 - 2026-12-28T06:46:55Z rn-2 run-end 15m reason:other: review queue held by others, one slice done; run stopped by the session stories:ConductionNL/keepiq#2458
 2026-12-28T06:43:30Z rn-8 end ConductionNL/.github#1176 tables#3427 done: psalm clean (01600ad), link widgets Playwright spec 4 green (bdb320c), insight STATE: done
+2026-12-28T06:47:42Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:53:53Z rn-8 end ConductionNL/launchpad#5007 branch at 7acab60: demo accounts own files dated back, Maps label; calendar seed, KPI tiles and table width next (claim kept)
 - 2026-12-28T06:53:53Z rn-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1176,ConductionNL/launchpad#5007
