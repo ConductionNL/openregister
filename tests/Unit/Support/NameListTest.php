@@ -101,6 +101,12 @@ class NameListTest extends TestCase {
 			'search trail filter columns' => ['Db/search-trail-filter-columns.json', 'search_term'],
 			'OAS property keywords'       => ['Service/Oas/oas-property-keywords.json', 'type'],
 			'twig reserved words'         => ['Service/Object/SaveObject/twig-reserved-words.json', 'true'],
+			'schema validation fields'    => ['Db/schema-property-validation-fields.json', 'minLength'],
+			'schema metadata fields'      => ['Db/schema-property-metadata-fields.json', 'title'],
+			'export admin metadata'       => ['Service/export-admin-metadata-fields.json', 'owner'],
+			'filecache columns'           => ['Files/Db/filecache-columns.json', 'fc.fileid'],
+			'common facet fields'         => ['Db/SchemaMapper/common-facet-fields.json', 'status'],
+			'JSON Schema keywords'        => ['Mcp/BuiltIn/json-schema-keywords.json', 'type'],
 		];
 	}
 
