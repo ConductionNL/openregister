@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
@@ -61,7 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequest
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequests
  * @uses \OCA\OpenRegister\Service\WriteCause

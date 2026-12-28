@@ -1141,7 +1141,6 @@
   "lib/Service/ExampleSet/ExampleSetRegisters.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/ExampleSet/ExampleSetRegisters.php -> lib/Service/ShippedRegister.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/ObjectService.php",
-  "lib/Service/Exchange/BrokeredKeys.php -> lib/Service/Credential/CredentialMintOptions.php",
   "lib/Service/Exchange/ExportKeyService.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Export/ExportAuditRecorder.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Export/ExportProfileStores.php -> lib/Db/SchemaCatalogInterface.php",

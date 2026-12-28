@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
@@ -57,7 +57,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Exchange\EncryptedSetException
  * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialMintOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome
