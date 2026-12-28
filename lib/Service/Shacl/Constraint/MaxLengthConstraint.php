@@ -40,6 +40,7 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#MaxLengthConstraintComponent';
 	}//end iri()
@@ -49,6 +50,7 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#maxLength'];
 	}//end parameters()
@@ -63,6 +65,7 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
 
@@ -70,7 +73,7 @@ final class MaxLengthConstraint implements ConstraintComponent {
 			array_filter(
 				$values,
 				static function (Resource|Literal $value) use ($bound): bool {
-					$text = TermText::of(node: $value);
+					$text = (new TermText())->of(node: $value);
 					return $text === null || mb_strlen($text) > $bound;
 				}
 			)

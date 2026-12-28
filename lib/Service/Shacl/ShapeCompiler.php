@@ -74,7 +74,7 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			$properties = $shapes->all($shape, '<'.self::SH.'property>');
+			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
 			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
 			$pending = array_merge($pending, array_filter($properties, static fn ($node): bool => $node instanceof Resource));
 		}
@@ -92,7 +92,7 @@ final class ShapeCompiler {
 	 * @return array<string, mixed>
 	 */
 	private function shape(Graph $shapes, Resource $shape, array $properties): array {
-		$path     = $shapes->get($shape, '<'.self::SH.'path>');
+		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
 		$compiled = null;
 		if ($path instanceof Resource) {
 			$compiled = $this->paths->compile(shapes: $shapes, node: $path);

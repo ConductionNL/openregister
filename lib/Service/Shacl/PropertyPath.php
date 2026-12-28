@@ -106,18 +106,18 @@ final class PropertyPath {
 
 		// A node that is a list is a sequence, even when it also carries a
 		// path predicate, as the W3C suite's path-strange tests expect.
-		if ($shapes->get($node, '<'.self::RDF.'first>') !== null) {
+		if ($shapes->get($node->getUri(), '<'.self::RDF.'first>') !== null) {
 			return ['sequence' => $this->compileList(shapes: $shapes, head: $node, depth: $depth + 1)];
 		}
 
 		foreach (self::UNARY as $kind => $predicate) {
-			$inner = $shapes->get($node, '<'.self::SH.$predicate.'>');
+			$inner = $shapes->get($node->getUri(), '<'.self::SH.$predicate.'>');
 			if ($inner instanceof Resource) {
 				return [$kind => $this->compile(shapes: $shapes, node: $inner, depth: $depth + 1)];
 			}
 		}
 
-		$alternatives = $shapes->get($node, '<'.self::SH.'alternativePath>');
+		$alternatives = $shapes->get($node->getUri(), '<'.self::SH.'alternativePath>');
 		if ($alternatives instanceof Resource) {
 			return ['alternative' => $this->compileList(shapes: $shapes, head: $alternatives, depth: $depth + 1)];
 		}
@@ -139,14 +139,16 @@ final class PropertyPath {
 	private function compileList(Graph $shapes, Resource $head, int $depth): array {
 		$members = [];
 		$cell    = $head;
-		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && count($members) <= self::NESTING_CAP) {
-			$first = $shapes->get($cell, '<'.self::RDF.'first>');
+		$cells   = 0;
+		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && $cells <= self::NESTING_CAP) {
+			$cells++;
+			$first = $shapes->get($cell->getUri(), '<'.self::RDF.'first>');
 			if ($first instanceof Resource === false) {
 				throw new InvalidArgumentException(message: 'A property path is neither an IRI, a known path node nor a list of paths.');
 			}
 
 			$members[] = $this->compile(shapes: $shapes, node: $first, depth: $depth);
-			$cell      = $shapes->get($cell, '<'.self::RDF.'rest>');
+			$cell      = $shapes->get($cell->getUri(), '<'.self::RDF.'rest>');
 		}
 
 		if (count($members) < 2) {
@@ -217,7 +219,7 @@ final class PropertyPath {
 		foreach ($nodes as $node) {
 			$this->visit();
 			if ($node instanceof Resource) {
-				$reached = array_merge($reached, $data->all($node, $property));
+				$reached = array_merge($reached, $data->all($node->getUri(), $property));
 			}
 		}
 

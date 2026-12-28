@@ -6772,3 +6772,5 @@ Service/Shacl/ShapeEvaluator.php,,Service,,,,,Core
 Service/Shacl/ShapeGraph.php,,Service,,,,,Core
 Service/Shacl/TargetResolver.php,,Service,,,,,Core
 Service/Shacl/UnsupportedPatternException.php,,Service,,,,,Core
+Service/Shacl/PatternEscapes.php,,Service,,,,,Core
+Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core

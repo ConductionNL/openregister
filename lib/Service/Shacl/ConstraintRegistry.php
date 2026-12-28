@@ -27,18 +27,8 @@ use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Shacl\Constraint\ClassConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
-use OCA\OpenRegister\Service\Shacl\Constraint\DatatypeConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\LanguageInConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\MaxLengthConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\MinLengthConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\UniqueLangConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\ValueRangeConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 
 /**
  * The table of constraint components: component IRI, parameter IRIs, class.
@@ -67,34 +57,10 @@ final class ConstraintRegistry {
 	 * @param array<int, ConstraintComponent>|null $components The components; null for the shipped set.
 	 */
 	public function __construct(?array $components=null) {
-		foreach ($components ?? self::shipped() as $component) {
+		foreach ($components ?? (new ShippedConstraints())->all() as $component) {
 			$this->components[$component->iri()] = $component;
 		}
 	}//end __construct()
-
-	/**
-	 * The components the engine ships.
-	 *
-	 * @return array<int, ConstraintComponent>
-	 */
-	private static function shipped(): array {
-		return [
-			new MinCountConstraint(),
-			new MaxCountConstraint(),
-			new ClassConstraint(),
-			new DatatypeConstraint(),
-			new NodeKindConstraint(),
-			new ValueRangeConstraint(parameter: 'minExclusive'),
-			new ValueRangeConstraint(parameter: 'minInclusive'),
-			new ValueRangeConstraint(parameter: 'maxExclusive'),
-			new ValueRangeConstraint(parameter: 'maxInclusive'),
-			new MinLengthConstraint(),
-			new MaxLengthConstraint(),
-			new PatternConstraint(),
-			new LanguageInConstraint(),
-			new UniqueLangConstraint(),
-		];
-	}//end shipped()
 
 	/**
 	 * The component IRIs with their parameter IRIs.
@@ -135,7 +101,7 @@ final class ConstraintRegistry {
 		foreach ($this->components as $iri => $component) {
 			$parameters = [];
 			foreach ($component->parameters() as $parameter) {
-				$parameters[$parameter] = $this->terms(shapes: $shapes, values: $shapes->all($shape, '<'.$parameter.'>'));
+				$parameters[$parameter] = $this->terms(shapes: $shapes, values: $shapes->all($shape->getUri(), '<'.$parameter.'>'));
 			}
 
 			if ($parameters[$component->parameters()[0]] !== []) {
@@ -160,7 +126,7 @@ final class ConstraintRegistry {
 		foreach ($values as $value) {
 			$first = null;
 			if ($value instanceof Resource) {
-				$first = $shapes->get($value, '<'.self::RDF.'first>');
+				$first = $shapes->get($value->getUri(), '<'.self::RDF.'first>');
 			}
 
 			if ($first === null) {
@@ -185,13 +151,15 @@ final class ConstraintRegistry {
 	private function listMembers(Graph $shapes, Resource $head): array {
 		$members = [];
 		$cell    = $head;
-		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && count($members) < 1000) {
-			$first = $shapes->get($cell, '<'.self::RDF.'first>');
+		$cells   = 0;
+		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && $cells < 1000) {
+			$first = $shapes->get($cell->getUri(), '<'.self::RDF.'first>');
 			if ($first !== null) {
 				$members[] = $first->toRdfPhp();
 			}
 
-			$cell = $shapes->get($cell, '<'.self::RDF.'rest>');
+			$cell = $shapes->get($cell->getUri(), '<'.self::RDF.'rest>');
+			$cells++;
 		}
 
 		return $members;

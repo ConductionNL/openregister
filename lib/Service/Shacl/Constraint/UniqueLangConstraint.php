@@ -41,6 +41,7 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#UniqueLangConstraintComponent';
 	}//end iri()
@@ -50,6 +51,7 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#uniqueLang'];
 	}//end parameters()
@@ -64,6 +66,7 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		if (strtolower((string)($parameters[$this->parameters()[0]][0]['value'] ?? '')) !== 'true') {
 			return [];

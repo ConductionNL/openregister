@@ -41,6 +41,7 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#NodeKindConstraintComponent';
 	}//end iri()
@@ -50,6 +51,7 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#nodeKind'];
 	}//end parameters()
@@ -64,6 +66,7 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$kind    = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
 		$allowed = self::KINDS[str_replace('http://www.w3.org/ns/shacl#', '', $kind)] ?? [];

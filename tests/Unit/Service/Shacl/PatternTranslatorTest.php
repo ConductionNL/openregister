@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
+use OCA\OpenRegister\Service\Shacl\PatternEscapes;
 use OCA\OpenRegister\Service\Shacl\PatternTranslator;
 use OCA\OpenRegister\Service\Shacl\UnsupportedPatternException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.5
  */
 #[CoversClass(PatternTranslator::class)]
+#[CoversClass(PatternEscapes::class)]
 #[CoversClass(UnsupportedPatternException::class)]
 final class PatternTranslatorTest extends TestCase {
 

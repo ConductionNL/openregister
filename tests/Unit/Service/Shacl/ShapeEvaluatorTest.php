@@ -26,6 +26,7 @@ use EasyRdf\Graph;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 use OCA\OpenRegister\Service\Shacl\ConstraintRegistry;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use OCA\OpenRegister\Service\Shacl\ShaclReport;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeCompiler::class)]
 #[CoversClass(ShapeEvaluator::class)]
 #[CoversClass(ConstraintRegistry::class)]
+#[CoversClass(ShippedConstraints::class)]
 #[CoversClass(ShaclReport::class)]
 #[CoversClass(ShaclResult::class)]
 #[CoversClass(MinCountConstraint::class)]

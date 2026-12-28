@@ -86,6 +86,8 @@ final class CompiledShapes {
 	 * @return array{shapes: array<string, array<string, mixed>>}
 	 *
 	 * @throws \InvalidArgumentException When a slice does not parse.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShapeGraph is built through its named constructor, and its fingerprint is a pure function of the slices.
 	 */
 	public function for(int|string $schemaId, int|string $schemaVersion, array $slices): array {
 		$key = implode('-', ['shapes', $schemaId, $schemaVersion, ShapeGraph::fingerprintOf(slices: $slices), self::COMPILER_VERSION]);
@@ -93,12 +95,19 @@ final class CompiledShapes {
 			return $this->request[$key];
 		}
 
-		$compiled = $this->cache->get($key);
-		if (is_array($compiled) === false || isset($compiled['shapes']) === false) {
-			$compiled = $this->compiler->compile(shapes: ShapeGraph::fromSlices(slices: $slices)->graph);
-			$this->cache->set($key, $compiled, self::TTL);
+		$cached = $this->cache->get($key);
+		if (is_array($cached) === true && is_array($cached['shapes'] ?? null) === true) {
+			// The cache holds only what compile() wrote under this key.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
+			/** @var array{shapes: array<string, array<string, mixed>>} $compiled */
+			$compiled             = ['shapes' => $cached['shapes']];
+			$this->request[$key] = $compiled;
+
+			return $compiled;
 		}
 
+		$compiled = $this->compiler->compile(shapes: ShapeGraph::fromSlices(slices: $slices)->graph);
+		$this->cache->set($key, $compiled, self::TTL);
 		$this->request[$key] = $compiled;
 
 		return $compiled;

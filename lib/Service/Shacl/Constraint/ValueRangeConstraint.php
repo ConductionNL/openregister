@@ -28,6 +28,9 @@ namespace OCA\OpenRegister\Service\Shacl\Constraint;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 use InvalidArgumentException;
 
 /**
@@ -81,6 +84,7 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#'.ucfirst($this->parameter).'ConstraintComponent';
 	}//end iri()
@@ -90,6 +94,7 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#'.$this->parameter];
 	}//end parameters()
@@ -104,6 +109,7 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$bound   = ($parameters[$this->parameters()[0]][0] ?? []);
 		$passing = self::PASSING[$this->parameter];
@@ -185,10 +191,10 @@ final class ValueRangeConstraint implements ConstraintComponent {
 		}
 
 		try {
-			$utc   = new \DateTimeZone('UTC');
-			$left  = new \DateTimeImmutable($prefix.$value, $utc);
-			$right = new \DateTimeImmutable($prefix.$bound, $utc);
-		} catch (\Exception) {
+			$utc   = new DateTimeZone('UTC');
+			$left  = new DateTimeImmutable($prefix.$value, $utc);
+			$right = new DateTimeImmutable($prefix.$bound, $utc);
+		} catch (Exception) {
 			return null;
 		}
 

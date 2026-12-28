@@ -50,6 +50,7 @@ final class ClassConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#ClassConstraintComponent';
 	}//end iri()
@@ -59,6 +60,7 @@ final class ClassConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#class'];
 	}//end parameters()
@@ -73,6 +75,7 @@ final class ClassConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$results = [];
 		foreach ($parameters[$this->parameters()[0]] ?? [] as $class) {
@@ -101,7 +104,7 @@ final class ClassConstraint implements ConstraintComponent {
 			return false;
 		}
 
-		foreach ($data->all($node, '<'.self::RDF_TYPE.'>') as $type) {
+		foreach ($data->all($node->getUri(), '<'.self::RDF_TYPE.'>') as $type) {
 			if ($type instanceof Resource && isset($classes[$type->getUri()]) === true) {
 				return true;
 			}
@@ -124,7 +127,7 @@ final class ClassConstraint implements ConstraintComponent {
 		while ($frontier !== []) {
 			$next = [];
 			foreach ($frontier as $parent) {
-				foreach ($data->all($data->resource($parent), '^<'.self::SUBCLASS_OF.'>') as $child) {
+				foreach ($data->all($parent, '^<'.self::SUBCLASS_OF.'>') as $child) {
 					if ($child instanceof Resource && isset($found[$child->getUri()]) === false) {
 						$found[$child->getUri()] = true;
 						$next[] = $child->getUri();

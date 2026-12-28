@@ -45,6 +45,7 @@ final class PatternConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#PatternConstraintComponent';
 	}//end iri()
@@ -54,6 +55,7 @@ final class PatternConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#pattern', 'http://www.w3.org/ns/shacl#flags'];
 	}//end parameters()
@@ -68,6 +70,7 @@ final class PatternConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$pattern = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
 		$flags   = (string)($parameters[$this->parameters()[1]][0]['value'] ?? '');
@@ -81,7 +84,7 @@ final class PatternConstraint implements ConstraintComponent {
 			array_filter(
 				$values,
 				static function (Resource|Literal $value) use ($pcre): bool {
-					$text = TermText::of(node: $value);
+					$text = (new TermText())->of(node: $value);
 					return $text === null || preg_match($pcre, $text) !== 1;
 				}
 			)

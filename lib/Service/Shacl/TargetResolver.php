@@ -66,13 +66,13 @@ final class TargetResolver {
 	 * @return array<string, mixed> `class`, `node`, `subjectsOf`, `objectsOf`, `deactivated`, `severity`.
 	 */
 	public function targets(Graph $shapes, Resource $shape): array {
-		$classes = $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetClass>'));
-		if (in_array(self::RDFS.'Class', $this->uris(values: $shapes->all($shape, '<'.self::RDF_TYPE.'>')), true) === true) {
+		$classes = $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetClass>'));
+		if (in_array(self::RDFS.'Class', $this->uris(values: $shapes->all($shape->getUri(), '<'.self::RDF_TYPE.'>')), true) === true) {
 			$classes[] = $shape->getUri();
 		}
 
-		$severity = $shapes->get($shape, '<'.self::SH.'severity>');
-		$off      = $shapes->get($shape, '<'.self::SH.'deactivated>');
+		$severity = $shapes->get($shape->getUri(), '<'.self::SH.'severity>');
+		$off      = $shapes->get($shape->getUri(), '<'.self::SH.'deactivated>');
 		$level    = self::VIOLATION;
 		if ($severity instanceof Resource) {
 			$level = $severity->getUri();
@@ -80,9 +80,12 @@ final class TargetResolver {
 
 		return [
 			'class'       => $this->withSubclasses(shapes: $shapes, classes: $classes),
-			'node'        => array_map(static fn (Resource|Literal $node): array => $node->toRdfPhp(), $shapes->all($shape, '<'.self::SH.'targetNode>')),
-			'subjectsOf'  => $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetSubjectsOf>')),
-			'objectsOf'   => $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetObjectsOf>')),
+			'node'        => array_map(
+				static fn (Resource|Literal $node): array => $node->toRdfPhp(),
+				$shapes->all($shape->getUri(), '<'.self::SH.'targetNode>')
+			),
+			'subjectsOf'  => $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetSubjectsOf>')),
+			'objectsOf'   => $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetObjectsOf>')),
 			'deactivated' => ($off instanceof Literal && $off->getValue() === true),
 			'severity'    => $level,
 		];
@@ -132,7 +135,7 @@ final class TargetResolver {
 	private function objectsOf(Graph $data, string $predicate): array {
 		$objects = [];
 		foreach ($data->resourcesMatching($predicate) as $subject) {
-			$objects = array_merge($objects, $data->all($subject, '<'.$predicate.'>'));
+			$objects = array_merge($objects, $data->all($subject->getUri(), '<'.$predicate.'>'));
 		}
 
 		return $objects;
@@ -152,7 +155,7 @@ final class TargetResolver {
 		while ($frontier !== []) {
 			$next = [];
 			foreach ($frontier as $class) {
-				$subclasses = $this->uris(values: $shapes->all($shapes->resource($class), '^<'.self::RDFS.'subClassOf>'));
+				$subclasses = $this->uris(values: $shapes->all($class, '^<'.self::RDFS.'subClassOf>'));
 				$next       = array_merge($next, array_diff($subclasses, $found, $next));
 			}
 
@@ -191,7 +194,7 @@ final class TargetResolver {
 	 */
 	private function term(Graph $data, array $term): Resource|Literal {
 		if (($term['type'] ?? '') === 'literal') {
-			return Literal::create($term['value'], ($term['lang'] ?? null), ($term['datatype'] ?? null));
+			return new Literal($term['value'], ($term['lang'] ?? null), ($term['datatype'] ?? null));
 		}
 
 		return $data->resource($term['value']);

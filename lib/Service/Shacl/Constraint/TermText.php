@@ -42,7 +42,7 @@ final class TermText {
 	 *
 	 * @return string|null
 	 */
-	public static function of(Resource|Literal $node): ?string {
+	public function of(Resource|Literal $node): ?string {
 		if ($node instanceof Literal) {
 			return (string)$node->toRdfPhp()['value'];
 		}

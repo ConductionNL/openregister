@@ -40,6 +40,7 @@ final class MinCountConstraint implements ConstraintComponent {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function iri(): string {
 		return 'http://www.w3.org/ns/shacl#MinCountConstraintComponent';
 	}//end iri()
@@ -49,6 +50,7 @@ final class MinCountConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function parameters(): array {
 		return ['http://www.w3.org/ns/shacl#minCount'];
 	}//end parameters()
@@ -63,6 +65,7 @@ final class MinCountConstraint implements ConstraintComponent {
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
+	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
 		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
 		if (count($values) < $bound) {
