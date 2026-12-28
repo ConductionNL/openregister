@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DraftVersion;
@@ -116,6 +117,23 @@ class VersionSidesTest extends TestCase {
 
 		$this->assertNull(actual: $this->sides()->dataAt(access: self::access(), name: '87'));
 	}//end testAMissingHistoricalPointIsNull()
+
+	/**
+	 * The newest trail entry has nothing after it to undo: it is the object as it is now.
+	 *
+	 * @return void
+	 */
+	public function testTheNewestEntryIsTheObjectAsItIsNow(): void {
+		$newest = new AuditTrail();
+		$newest->setId(245);
+		$newest->setVersion('0.0.3');
+		$this->history->method('revertObjectWith')->willThrowException(new \Exception(message: 'No audit trail entries found'));
+		$this->history->method('findByObjectUntil')->willReturn([$newest]);
+
+		$this->assertSame(expected: 'Overlast', actual: $this->sides()->dataAt(access: self::access(), name: '245')['title']);
+		$this->assertSame(expected: 'Overlast', actual: $this->sides()->dataAt(access: self::access(), name: '0.0.3')['title']);
+		$this->assertNull(actual: $this->sides()->dataAt(access: self::access(), name: '244'));
+	}//end testTheNewestEntryIsTheObjectAsItIsNow()
 
 	/**
 	 * Any other name is a draft key: the draft applied to the object, or null when the reader may not see it.

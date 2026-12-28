@@ -35,6 +35,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
 use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
+use OCA\OpenRegister\Controller\Support\VersionsReadServices;
 use OCA\OpenRegister\Controller\VersionsController;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -133,8 +134,7 @@ class VersionsControllerRoutesTest extends TestCase {
 			services: new VersionsControllerServices(
 				drafts: $this->drafts,
 				promoter: $this->createMock(DraftPromoter::class),
-				links: $this->createMock(AccessLinkServiceInterface::class),
-				comparison: $this->createMock(VersionComparison::class)
+				reads: new VersionsReadServices(links: $this->createMock(AccessLinkServiceInterface::class), comparison: $this->createMock(VersionComparison::class))
 			)
 		);
 	}

@@ -109,7 +109,27 @@ class VersionSides {
 
 			return $this->history->revertObjectWith(identifier: clone $access->object, options: $options)->getObject();
 		} catch (Throwable) {
-			return null;
+			return $this->atNewestEntry(access: $access, name: $name);
 		}
 	}//end historical()
+
+	/**
+	 * The object as it is now when the named point is its newest audit trail entry, else null.
+	 *
+	 * The trail has nothing to undo after its newest entry, so rebuilding at it finds no
+	 * entries; the state at that point is the object as it is now.
+	 *
+	 * @param DraftAccess $access The object.
+	 * @param string      $name   A semantic version or an audit trail id.
+	 *
+	 * @return array<string, mixed>|null The object data, or null when the point is not the newest entry.
+	 */
+	private function atNewestEntry(DraftAccess $access, string $name): ?array {
+		$newest = ($this->history->findByObjectUntil(objectUuid: (string) $access->object->getUuid())[0] ?? null);
+		if ($newest === null || in_array($name, [(string) $newest->getId(), (string) $newest->getVersion()], true) === false) {
+			return null;
+		}
+
+		return $access->object->getObject();
+	}//end atNewestEntry()
 }//end class

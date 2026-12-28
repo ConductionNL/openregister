@@ -68,7 +68,7 @@ final class VersionsPreview {
 	 */
 	public function preview(DraftTarget $found): JSONResponse {
 		try {
-			$link = $this->services->links->mint($this->previewRequest(found: $found));
+			$link = $this->services->reads->links->mint($this->previewRequest(found: $found));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

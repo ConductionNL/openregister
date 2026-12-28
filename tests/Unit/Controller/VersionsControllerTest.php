@@ -26,6 +26,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
 use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
+use OCA\OpenRegister\Controller\Support\VersionsReadServices;
 use OCA\OpenRegister\Controller\VersionsController;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -96,6 +97,11 @@ class VersionsControllerTest extends TestCase {
 
 	private AccessLinkServiceInterface&MockObject $links;
 
+	/**
+	 * The version comparison double.
+	 *
+	 * @var VersionComparison&MockObject
+	 */
 	private VersionComparison&MockObject $comparison;
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -143,7 +149,7 @@ class VersionsControllerTest extends TestCase {
 		return new VersionsController(
 			$request,
 			new VersionsObjectLookup(registers: $registers, schemas: $schemas, objects: $objects, userSession: $session),
-			new VersionsControllerServices(drafts: $this->drafts, promoter: $this->promoter, links: $this->links, comparison: $this->comparison)
+			new VersionsControllerServices(drafts: $this->drafts, promoter: $this->promoter, reads: new VersionsReadServices(links: $this->links, comparison: $this->comparison))
 		);
 	}//end controller()
 
@@ -192,22 +198,22 @@ class VersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiffRouteComparesTheTwoNamedVersions(): void {
-		$controller = $this->controller(params: ['from' => 'main', 'to' => 'update-1']);
+		$controller = $this->controller(params: ['register' => 'r', 'schema' => 's', 'id' => 'melding-1', 'from' => 'main', 'to' => 'update-1']);
 		$changes    = ['title' => ['old' => 'Overlast', 'new' => 'Geluidsoverlast centrum']];
 		$this->comparison->expects($this->never())->method('allFields');
 		$this->comparison->expects($this->once())->method('changes')
 			->with($this->anything(), $this->callback(static fn (VersionPair $pair): bool => $pair->from === 'main' && $pair->to === 'update-1'))
 			->willReturn($changes);
 
-		$response = $controller->diff('r', 's', 'melding-1');
+		$response = $controller->diff();
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame($changes, $response->getData());
 
-		$all = $this->controller(params: ['from' => '1.0.1', 'to' => '1.0.4', 'includeUnchanged' => 'true']);
+		$all = $this->controller(params: ['register' => 'r', 'schema' => 's', 'id' => 'melding-1', 'from' => '1.0.1', 'to' => '1.0.4', 'includeUnchanged' => 'true']);
 		$this->comparison->expects($this->never())->method('changes');
 		$this->comparison->expects($this->once())->method('allFields')->willReturn(['x' => ['old' => 1, 'new' => 1, 'changed' => false]]);
-		$this->assertSame(['x' => ['old' => 1, 'new' => 1, 'changed' => false]], $all->diff('r', 's', 'melding-1')->getData());
+		$this->assertSame(['x' => ['old' => 1, 'new' => 1, 'changed' => false]], $all->diff()->getData());
 	}//end testTheDiffRouteComparesTheTwoNamedVersions()
 
 	/**
@@ -216,13 +222,13 @@ class VersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDiffOfAMissingVersionOrUnreadableObjectIs404(): void {
-		$controller = $this->controller(params: ['from' => 'main', 'to' => 'someone-elses']);
+		$controller = $this->controller(params: ['register' => 'r', 'schema' => 's', 'id' => 'melding-1', 'from' => 'main', 'to' => 'someone-elses']);
 		$this->comparison->method('changes')->willReturn(null);
-		$this->assertSame(404, $controller->diff('r', 's', 'melding-1')->getStatus());
+		$this->assertSame(404, $controller->diff()->getStatus());
 
-		$unreadable = $this->controller(readable: false);
+		$unreadable = $this->controller(params: ['register' => 'r', 'schema' => 's', 'id' => 'melding-1'], readable: false);
 		$this->comparison->expects($this->never())->method('changes');
-		$this->assertSame(404, $unreadable->diff('r', 's', 'melding-1')->getStatus());
+		$this->assertSame(404, $unreadable->diff()->getStatus());
 	}//end testTheDiffOfAMissingVersionOrUnreadableObjectIs404()
 
 	/**

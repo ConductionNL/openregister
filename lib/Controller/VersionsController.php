@@ -215,17 +215,17 @@ class VersionsController extends Controller {
 	 * semantic version, an audit trail id or a draft key; `includeUnchanged=true` adds
 	 * the unchanged fields marked `changed: false`.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
-	 * @param string $id       The object id.
+	 * The register, schema and object id come from the route through the request.
 	 *
 	 * @return JSONResponse 200 with the fields by name; 404 for a version the caller does not have.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-the-system-must-support-version-comparison-with-visual-diffs
 	 */
 	#[NoAdminRequired]
-	public function diff(string $register, string $schema, string $id): JSONResponse {
-		return $this->withObject(route: [$register, $schema, $id], action: $this->compared(...));
+	public function diff(): JSONResponse {
+		$route = [(string) $this->request->getParam('register'), (string) $this->request->getParam('schema'), (string) $this->request->getParam('id')];
+
+		return $this->withObject(route: $route, action: $this->compared(...));
 	}//end diff()
 
 	/**
@@ -238,10 +238,10 @@ class VersionsController extends Controller {
 	private function compared(VersionsTarget $target): JSONResponse {
 		$pair = new VersionPair(from: (string) $this->request->getParam('from', 'main'), to: (string) $this->request->getParam('to', 'main'));
 		if (filter_var($this->request->getParam('includeUnchanged', false), FILTER_VALIDATE_BOOLEAN) === true) {
-			return self::diffAnswer(diff: $this->services->comparison->allFields(access: $target->access(), pair: $pair));
+			return self::diffAnswer(diff: $this->services->reads->comparison->allFields(access: $target->access(), pair: $pair));
 		}
 
-		return self::diffAnswer(diff: $this->services->comparison->changes(access: $target->access(), pair: $pair));
+		return self::diffAnswer(diff: $this->services->reads->comparison->changes(access: $target->access(), pair: $pair));
 	}//end compared()
 
 	/**
