@@ -490,10 +490,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Constructor for the Schema class
 	 *
-	 * Sets up field types for all properties, from SchemaFieldTypes::TYPES.
+	 * Sets up field types for all properties, from SchemaFieldTypes::types().
 	 */
 	public function __construct() {
-		foreach (SchemaFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SchemaFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
