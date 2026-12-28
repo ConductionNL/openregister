@@ -274,3 +274,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T04:06:31Z cb-8 end ConductionNL/dossiq#10353 slices: dossiq#10755 #10756 #10757 #10758 into feature/test-coverage
 2026-12-28T04:06:31Z cb-8 end ConductionNL/dossiq#10354 slice: dossiq#10765 into feature/test-coverage
 - 2026-12-28T04:06:31Z cb-8 run-end 41m reason:other: reviews and slices until the time ran out (reviewed decidiq#3269 thematiq#3974 thematiq#3977 portaliq#5715 portaliq#5716 pipelinq#6347 humaniq#1929, fixed buildiq#2755) stories:ConductionNL/launchpad#4758,ConductionNL/launchpad#4794,ConductionNL/dossiq#10353,ConductionNL/dossiq#10354
+2026-12-28T04:19:24Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
