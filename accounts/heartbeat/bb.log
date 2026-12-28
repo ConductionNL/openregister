@@ -1392,3 +1392,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T06:25:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:27:12Z bb-2 end ConductionNL/portaliq#5234 progress comment (notify contacts source and signed-in render still open); 12 reviews posted (11 approve, 1 changes)
 - 2026-12-28T06:27:12Z bb-2 run-end 40m reason:other: review queue emptied, then no ladder item buildable in the time left (portaliq#5234 needs a keepiq contacts collection first) stories:ConductionNL/portaliq#5234,ConductionNL/versioniq#1207
+2026-12-28T06:32:47Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
