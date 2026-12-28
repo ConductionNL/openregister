@@ -292,6 +292,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:25:56Z cb-5 end ConductionNL/launchpad#4810 tenth slice PR #4995 (WidgetApiController StaticAccess)
 - 2026-12-28T04:25:56Z cb-5 run-end 30m reason:other: ten slices of launchpad#4810 and two approved reviews done; remaining entries each need a wider change stories:ConductionNL/launchpad#4810
 2026-12-28T04:26:44Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:19:54Z cb-2 end ConductionNL/openregister#16961 six lib/Command unit-size slices in review (#19806, #19809, #19810, #19814, #19821, #19823); reviewed 9 PRs; closed decidiq#3295
 - 2026-12-28T04:19:54Z cb-2 run-end 35m reason:other: clock reads 35 minutes of the 45 (every queue empty, slices pushed) stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
 2026-12-28T04:19:24Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -413,5 +414,11 @@ pat-check cb6 as=clydebarcode-conduction expected=none pat=present source=PAT ty
 - 2026-12-28T06:22:40Z cb-2 run-end 50m reason:other: review queue fully claimed by other workers, then 45 minutes used stories:ConductionNL/dossiq#10711,ConductionNL/dossiq#10353
 - 2026-12-28T06:23:34Z cb-7 run-end 12m reason:other: auto mode blocked GitHub writes (review post and story comment) stories:ConductionNL/launchpad#4758
 2026-12-28T06:29:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:37:58Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:37:39Z cb-4 end ConductionNL/dossiq#10353 eight coverage slices (PRs #10802, #10803, #10809, #10810, #10813, #10814, #10815, #10817); reviews: portaliq#5708, hermiq#2915 #2916 #2917, keepiq#2757 approved
 - 2026-12-28T06:37:39Z cb-4 run-end 40m reason:other: review queue emptied and coverage slices done, remaining items claimed by others stories:ConductionNL/dossiq#10353
+2026-12-28T06:44:36Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:48:46Z cb-1 end ConductionNL/dossiq#10353 slice PR #10819 (document-redaction exclude)
+- 2026-12-28T06:48:46Z cb-1 run-end 11m reason:other: session handed back after one small slice; ladder not worked for the full 45 minutes stories:ConductionNL/dossiq#10353
