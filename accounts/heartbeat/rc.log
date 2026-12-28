@@ -1332,3 +1332,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T04:38:13Z rc-2 run-end 15m reason:other: stopped after one story to report; PR #5647 open stories:ConductionNL/integriq#5633
 - 2026-12-28T04:49:57Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:18:40Z rc-4 end ConductionNL/humaniq#1913 nine phpmd slice PRs (#1941-#1943, #1946-#1951), larpinq#1453 PR #1597, opencatalogi#4037 PR #4054
+- 2026-12-28T05:18:40Z rc-4 run-end 36m reason:other: no further buildable slice found in the time left (remaining baselines need wide refactors or per-class dead-code analysis, noted on hermiq#2871) stories:ConductionNL/humaniq#1913,ConductionNL/larpinq#1453,ConductionNL/opencatalogi#4037,ConductionNL/hermiq#2871
