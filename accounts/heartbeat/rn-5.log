@@ -255,3 +255,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T16:47:41Z rn-5 run-end 40m reason:other: review queue claims lost to siblings after 2 approvals stories:ConductionNL/openregister#20007
 2026-12-28T17:03:08Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T17:06:22Z rn-5 run-end 8m reason:other: auto mode blocked the approval of openregister#20082; priority PR checks are queued, nothing else buildable done stories:none
+2026-12-28T19:02:37Z rn-5 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL

@@ -1,5 +1,6 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/openregister#20857  # CI load: live-NC workflows to the release path (Ruben 28 Dec); openregister jobs wait ~48 min for a runner
 ConductionNL/openregister#20082  # workflow sync: quality.yml@1f4a94d3 with .github#1226; without it Hydra Gates times out on EVERY openregister PR. approve-workflow-sync row
 ConductionNL/openregister#17537  # 17532 RDF terms and IRIs (approved; Hydra Gates red)
 ConductionNL/openregister#17529  # 17165 templates as widget data source (approval dismissed)

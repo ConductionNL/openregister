@@ -292,3 +292,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T08:12:41Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:51:45Z cb-6 end ConductionNL/pipelinq#6320 second slice pushed on PR 6373; larpinq#1615 and integriq#5682 coverage PRs opened; reviewed humaniq#1979, #1943, openregister#19240, launchpad#5017, integriq#5592 (approved), integriq#5647, humaniq#1953, #1936 (conflicts fixed, handed back)
 - 2026-12-28T08:51:45Z cb-6 run-end 40m reason:other: next items were claimed by sibling workers or entangled with sibling slices; budget of the run used stories:ConductionNL/pipelinq#6320,ConductionNL/larpinq#1453,ConductionNL/integriq#5159
+- 2026-12-28T18:13:28Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T18:37:34Z cb-6 end ConductionNL/openregister#17037 RowsTable coverage slice PR opened
+- 2026-12-28T18:37:34Z cb-6 run-end 30m reason:other: review queue held by siblings, stories already built (labels fixed on 3), one coverage slice PR; time left unused stories:ConductionNL/openregister#17037
