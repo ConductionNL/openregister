@@ -74,16 +74,29 @@ final class OrganisationDriftLog {
 		}
 
 		if ($current !== $captured) {
-			$this->logger->info(
-				message: '[ActorForwardedJob] Active organisation drifted since capture — running under current authority',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'job' => $job,
-					'captured' => $captured,
-					'current' => $current,
-				]
-			);
+			$this->logDrift(job: $job, captured: $captured, current: $current);
 		}
 	}//end check()
+
+	/**
+	 * Log that the active organisation is not the one captured.
+	 *
+	 * @param string      $job      The job's name.
+	 * @param string      $captured The organisation captured at dispatch.
+	 * @param string|null $current  The user's active organisation now.
+	 *
+	 * @return void
+	 */
+	private function logDrift(string $job, string $captured, ?string $current): void {
+		$this->logger->info(
+			message: '[ActorForwardedJob] Active organisation drifted since capture — running under current authority',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'job' => $job,
+				'captured' => $captured,
+				'current' => $current,
+			]
+		);
+	}//end logDrift()
 }//end class
