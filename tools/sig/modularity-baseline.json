@@ -208,7 +208,6 @@
   "lib/Db/Translation.php",
   "lib/Db/TranslationEdit.php",
   "lib/Db/TranslationFilter.php",
-  "lib/Db/TranslationMapper.php",
   "lib/Db/TranslationMapperInterface.php",
   "lib/Db/TranslationSlot.php",
   "lib/Db/TranslationSourceLanguageBackfillInterface.php",
@@ -635,7 +634,6 @@
   "lib/Kernel/Contracts/Core/ToolInvocation.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
   "lib/Kernel/Contracts/Core/TranslationProjectionInterface.php",
-  "lib/Kernel/Contracts/Core/TranslationRowStatusInterface.php",
   "lib/Kernel/Contracts/Core/TwigFunctionsInstallerInterface.php",
   "lib/Kernel/Contracts/Core/UnreadCountsInterface.php",
   "lib/Kernel/Contracts/Core/UserCalendarEventsInterface.php",
@@ -1320,10 +1318,10 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16889,
+  "Core": 16658,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14159,
+  "Kernel": 14163,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 615,
@@ -2130,7 +2128,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17004,
- "total_loc": 602080,
+ "kernel_loc": 17008,
+ "total_loc": 604353,
  "violation_degree": 0.0018
 }
