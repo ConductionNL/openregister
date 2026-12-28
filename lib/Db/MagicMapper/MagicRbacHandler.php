@@ -78,7 +78,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -892,7 +891,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorBlocksFilter()
 
 	/**
@@ -1185,16 +1184,14 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * same caller the same schema in PermissionHandler. When the gate cannot be
 	 * built nothing is declared to it and the list goes on to the grants.
 	 *
-	 * @param Schema      $schema The schema read.
-	 * @param string      $action The action.
-	 * @param string|null $userId The caller.
+	 * @param RbacAccessCall $call The schema read, the action and the caller.
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
-	private function secondFactorRefuses(Schema $schema, string $action, ?string $userId): bool {
-		if ($action !== 'read') {
+	private function secondFactorRefuses(RbacAccessCall $call): bool {
+		if ($call->action !== 'read') {
 			return false;
 		}
 
@@ -1209,7 +1206,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $gate->readRefusal(schema: $schema, userId: $userId) !== null;
+		return $gate->readRefusal(schema: $call->schema, userId: $call->userId) !== null;
 	}//end secondFactorRefuses()
 
 	/**
@@ -1222,7 +1219,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
@@ -1231,7 +1228,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorClampsSql()
 
 	/**
@@ -2574,7 +2571,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return TokenCeiling The ceiling.
 	 */
 	private function tokenCeiling(): TokenCeiling {
-		return new TokenCeiling(narrower: new TokenGrantNarrower(), compiler: $this->matchSql(), matcher: $this->conditionMatcher);
+		return new TokenCeiling(compiler: $this->matchSql(), matcher: $this->conditionMatcher);
 	}//end tokenCeiling()
 
 	/**

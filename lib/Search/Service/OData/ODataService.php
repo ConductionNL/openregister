@@ -148,10 +148,10 @@ class ODataService {
 	/**
 	 * One page of an entity set.
 	 *
-	 * @param string               $registerRef The register's slug or id.
-	 * @param string               $schemaRef   The schema's slug or id.
-	 * @param array<string, mixed> $params      The request parameters (`$filter`, `$top`, ...).
-	 * @param string               $serviceRoot The service root URL, ending in `/`.
+	 * @param array{root: string, register: string, schema: string} $address The entity set's address: the service
+	 *                                                                       root URL (ending in `/`) and the register's
+	 *                                                                       and schema's slug or id.
+	 * @param array<string, mixed>                                  $params  The request parameters (`$filter`, `$top`, ...).
 	 *
 	 * @return array<string, mixed> The OData collection: `@odata.context`, `@odata.count`, `value`, and
 	 *                              `@odata.nextLink` when the server cut the page.
@@ -160,8 +160,8 @@ class ODataService {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
-		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
+	public function entitySet(array $address, array $params): array {
+		[$register, $schema] = $this->readablePair(registerRef: $address['register'], schemaRef: $address['schema']);
 
 		$translator = new ODataQueryTranslator(properties: self::propertyNames(schema: $schema));
 		$options    = self::translatedOptions(translator: $translator, params: $params);
@@ -169,15 +169,16 @@ class ODataService {
 
 		$rows = [];
 		foreach (($result['results'] ?? []) as $item) {
-			$rows[] = self::selected(entity: $this->entity(schema: $schema, item: $item, translator: $translator), select: $options['select']);
+			$rows[] = self::selected(entity: $this->entity(set: [$schema, $translator], item: $item), select: $options['select']);
 		}
 
-		$context = self::contextUrl(serviceRoot: $serviceRoot, register: $register, schema: $schema, select: $options['select']);
+		$context = $address['root'].'$metadata#'.self::entitySetName(register: $register, schema: $schema).self::selectSuffix(select: $options['select']);
 		$total   = (int)($result['total'] ?? count($rows));
 		$page    = ['@odata.context' => $context, '@odata.count' => $total, 'value' => $rows];
-		$base    = $serviceRoot.self::ref(register: $register).'/'.self::schemaRef(schema: $schema);
+		$base    = $address['root'].self::ref(register: $register).'/'.self::schemaRef(schema: $schema);
+		$next    = self::nextLink(options: ['total' => $total] + $options, params: $params);
 
-		return self::withNextLink(page: $page, base: $base, next: self::nextLink(options: $options, total: $total, params: $params));
+		return self::withNextLink(page: $page, next: self::nextUrl(base: $base, query: $next));
 	}//end entitySet()
 
 	/**
@@ -192,31 +193,32 @@ class ODataService {
 	}//end propertyNames()
 
 	/**
-	 * The collection's `@odata.context` URL, with the `$select` suffix when there is one.
+	 * The next page's URL, or null when this page is the last.
 	 *
-	 * @param string            $serviceRoot The service root URL, ending in `/`.
-	 * @param Register          $register    The register.
-	 * @param Schema            $schema      The schema.
-	 * @param list<string>|null $select      The selected names, or null for all.
+	 * @param string      $base  The entity set's URL, without query.
+	 * @param string|null $query The next page's query, or null when this page is the last.
 	 *
-	 * @return string The context URL.
+	 * @return string|null
 	 */
-	private static function contextUrl(string $serviceRoot, Register $register, Schema $schema, ?array $select): string {
-		return $serviceRoot.'$metadata#'.self::entitySetName(register: $register, schema: $schema).self::selectSuffix(select: $select);
-	}//end contextUrl()
+	private static function nextUrl(string $base, ?string $query): ?string {
+		if ($query === null) {
+			return null;
+		}
+
+		return $base.'?'.$query;
+	}//end nextUrl()
 
 	/**
 	 * The page with its `@odata.nextLink` when the server cut it.
 	 *
 	 * @param array<string, mixed> $page The OData collection.
-	 * @param string               $base The entity set's URL, without query.
-	 * @param string|null          $next The next page's query, or null when this page is the last.
+	 * @param string|null          $next The next page's URL, or null when this page is the last.
 	 *
 	 * @return array<string, mixed> The page, with the link when there is a next page.
 	 */
-	private static function withNextLink(array $page, string $base, ?string $next): array {
+	private static function withNextLink(array $page, ?string $next): array {
 		if ($next !== null) {
-			$page['@odata.nextLink'] = $base.'?'.$next;
+			$page['@odata.nextLink'] = $next;
 		}
 
 		return $page;
@@ -296,17 +298,16 @@ class ODataService {
 	 * Without `$top` the server pages through everything; with a `$top` above
 	 * the largest page, it pages through that many.
 	 *
-	 * @param array{top: int|null, skip: int, limit: int} $options The translated options.
-	 * @param int                                         $total   The matching row count.
-	 * @param array<string, mixed>                        $params  The request parameters.
+	 * @param array{top: int|null, skip: int, limit: int, total: int} $options The translated options and the matching row count.
+	 * @param array<string, mixed>                                    $params  The request parameters.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public static function nextLink(array $options, int $total, array $params): ?string {
+	public static function nextLink(array $options, array $params): ?string {
 		$nextSkip = ($options['skip'] + $options['limit']);
-		if ($nextSkip >= $total) {
+		if ($nextSkip >= $options['total']) {
 			return null;
 		}
 
@@ -480,13 +481,13 @@ class ODataService {
 	/**
 	 * One row as an OData entity, after the read rules; the caller applies `$select`.
 	 *
-	 * @param Schema               $schema     The schema.
-	 * @param mixed                $item       The search result row.
-	 * @param ODataQueryTranslator $translator Knows which names are metadata.
+	 * @param array{0: Schema, 1: ODataQueryTranslator} $set  The schema, and the translator that knows which names are metadata.
+	 * @param mixed                                     $item The search result row.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator): array {
+	private function entity(array $set, mixed $item): array {
+		[$schema, $translator] = $set;
 		$readable = fn (array $probe): array => $this->rules->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 

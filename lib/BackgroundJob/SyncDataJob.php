@@ -121,7 +121,7 @@ class SyncDataJob extends TimedJob {
 	 *
 	 * @return Source[] Those without a flow.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	private function jobSources(array $sources): array {
 		$onJob = array_values(

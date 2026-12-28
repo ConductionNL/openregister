@@ -142,19 +142,6 @@ class MagicBulkHandler {
 	}//end getFullTableName()
 
 	/**
-	 * Prepare objects for dynamic table structure (see MagicBulkRowPreparer).
-	 *
-	 * @param array    $objects  Array of object data
-	 * @param Register $register Register context
-	 * @param Schema   $schema   Schema context
-	 *
-	 * @return array<int, array<string, mixed>> The prepared rows.
-	 */
-	private function prepareObjectsForDynamicTable(array $objects, Register $register, Schema $schema): array {
-		return $this->rows->prepareObjectsForDynamicTable(objects: $objects, register: $register, schema: $schema);
-	}//end prepareObjectsForDynamicTable()
-
-	/**
 	 * The chunk size for a batch (see MagicPacketSizing).
 	 *
 	 * @param array $objects The rows to write.
@@ -249,7 +236,7 @@ class MagicBulkHandler {
 			return [];
 		}
 
-		return $this->prepareObjectsForDynamicTable(
+		return $this->rows->prepareObjectsForDynamicTable(
 			objects: $command->objects,
 			register: $command->table->register,
 			schema: $command->table->schema

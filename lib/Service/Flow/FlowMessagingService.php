@@ -439,7 +439,10 @@ class FlowMessagingService {
 				recipients: ($send->config['recipients'] ?? []),
 				lookup: new RecipientLookup(json: $json, acceptAddresses: $send->acceptsAddresses())
 			);
-			$screened = $this->addresses->screenAddresses(addresses: $resolved['addresses'], json: $json, mode: $mode);
+			$screened = $this->addresses->screenAddresses(
+				addresses: $resolved['addresses'],
+				policy: $this->addresses->policyFor(json: $json, mode: $mode)
+			);
 			$send->perItem[$index] = new FlowSendItem(json: $json, uids: $resolved['uids'], addresses: $screened['allowed']);
 			$send->note(resolved: $resolved, screened: $screened);
 		}

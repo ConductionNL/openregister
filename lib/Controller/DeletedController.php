@@ -143,7 +143,7 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			$data = (new DeletedListing(services: $this->services, request: $this->request))->listing(params: $params, filter: $filter, scoped: $scoped);
+			$data = (new DeletedListing(services: $this->services, request: $this->request))->listing(params: $params, filter: $filter);
 
 			return $watermark->stamp(response: new JSONResponse(data: $data));
 		} catch (\Exception $e) {

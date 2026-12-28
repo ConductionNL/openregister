@@ -29,7 +29,7 @@ use OCP\IUserSession;
 /**
  * The services of the held grants API.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HardeningHeldGrantServices {
 
@@ -67,7 +67,7 @@ final class HardeningHeldGrantServices {
 	 * @param HardeningHeldGrants    $grants The held grants and their applier.
 	 * @param HardeningAdministrator $admin  The administrator and the elevation guard.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function __construct(HardeningHeldGrants $grants, HardeningAdministrator $admin) {
 		$this->holds       = $grants->holds;

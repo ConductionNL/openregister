@@ -77,20 +77,32 @@ final class ApprovalPositionForm {
 			return null;
 		}
 
-		$schema = trim((string)($declared['schema'] ?? ''));
-		if ($schema === '') {
-			$schema = (string)$schemaId;
-		}
-
 		return [
 			'kind' => self::nullIfBlank(value: ($declared['kind'] ?? null)),
-			'schema' => $schema,
+			'schema' => self::schemaOf(declared: $declared, schemaId: $schemaId),
 			'action' => self::nullIfBlank(value: ($declared['action'] ?? null)),
 			'fields' => self::fields(declared: ($declared['fields'] ?? null)),
 			'formId' => ($declared['formId'] ?? null),
 			'requireChecklist' => filter_var(($declared['requireChecklist'] ?? false), FILTER_VALIDATE_BOOLEAN),
 		];
 	}//end declaration()
+
+	/**
+	 * The declared form schema; the position's own schema when none is declared.
+	 *
+	 * @param array<string, mixed> $declared The declared form.
+	 * @param int                  $schemaId The position's own schema.
+	 *
+	 * @return string The schema id or slug.
+	 */
+	private static function schemaOf(array $declared, int $schemaId): string {
+		$schema = trim((string)($declared['schema'] ?? ''));
+		if ($schema === '') {
+			return (string)$schemaId;
+		}
+
+		return $schema;
+	}//end schemaOf()
 
 	/**
 	 * A declared string, trimmed; null when blank.

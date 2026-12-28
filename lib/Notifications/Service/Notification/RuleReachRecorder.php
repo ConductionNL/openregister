@@ -44,7 +44,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function __destruct() {
 		$this->flush();
@@ -110,7 +110,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reachedNobody(string $ruleId, string $objectUuid = ''): void {
 		$rule = self::ruleName(ruleId: $ruleId);
@@ -174,7 +174,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reachedSomebody(string $ruleId): void {
 		$rule = self::ruleName(ruleId: $ruleId);
@@ -195,7 +195,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function flush(): void {
 		if ($this->ledger === null || $this->unwritten === []) {
@@ -257,7 +257,7 @@ class RuleReachRecorder {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function report(): array {
 		$rules = [];
@@ -281,7 +281,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reset(): void {
 		$this->flush();

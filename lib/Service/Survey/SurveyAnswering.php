@@ -225,9 +225,11 @@ class SurveyAnswering {
 		$invitation['state'] = SurveyRules::ANSWERED;
 		$invitation['answeredAt'] = $now;
 		$this->write(
-			table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::INVITATION),
 			data: $invitation,
-			uuid: (string)$visit->invitation->getUuid()
+			options: self::saveOptions(
+				table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::INVITATION),
+				uuid: (string)$visit->invitation->getUuid()
+			)
 		);
 	}//end markAnswered()
 
@@ -244,9 +246,8 @@ class SurveyAnswering {
 	private function writeAnswerSet(SurveyAnswerVisit $visit, array $data): array {
 		try {
 			return $this->write(
-				table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::ANSWER_SET),
 				data: $data,
-				uuid: null
+				options: self::saveOptions(table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::ANSWER_SET), uuid: null)
 			);
 		} catch (HookStoppedException $refused) {
 			throw new SurveyAnswerRefusedException(message: $refused->getMessage(), status: SurveyAnswerRefusedException::INCOMPLETE);
@@ -380,27 +381,33 @@ class SurveyAnswering {
 	}//end tableOf()
 
 	/**
+	 * Where a survey record is written: its table, and the uuid to update or null for a new record.
+	 *
+	 * @param RegisterSchema $table The table.
+	 * @param string|null    $uuid  The uuid to update, or null for a new record.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private static function saveOptions(RegisterSchema $table, ?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: (string)$table->register->getId(),
+				schema: (string)$table->schema->getId()
+			),
+			uuid: $uuid
+		);
+	}//end saveOptions()
+
+	/**
 	 * Write a survey record; the survey register's rules decide, not the respondent's (absent) rights.
 	 *
-	 * @param RegisterSchema       $table The table.
-	 * @param array<string, mixed> $data  The record.
-	 * @param string|null          $uuid  The uuid to update, or null for a new record.
+	 * @param array<string, mixed> $data    The record.
+	 * @param ObjectSaveOptions    $options Its table, and the uuid to update or null for a new record.
 	 *
 	 * @return array<string, mixed> The written record, with its id.
 	 */
-	private function write(RegisterSchema $table, array $data, ?string $uuid): array {
-		$saved = $this->objects->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-					register: (string)$table->register->getId(),
-					schema: (string)$table->schema->getId()
-				),
-				uuid: $uuid
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
+	private function write(array $data, ObjectSaveOptions $options): array {
+		$saved = $this->objects->saveObject(object: $data, options: $options, _rbac: false, _multitenancy: false);
 
 		return array_merge((array)$saved->getObject(), ['id' => (string)$saved->getUuid()]);
 	}//end write()

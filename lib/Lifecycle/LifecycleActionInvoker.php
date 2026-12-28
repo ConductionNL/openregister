@@ -86,7 +86,7 @@ final class LifecycleActionInvoker {
 		}
 
 		$execute = [$action, 'execute'];
-		if ($this->form->takesObject(implementer: $action, method: 'execute', parameterClass: LifecycleActionContext::class) === true) {
+		if ($this->form->takesObject(target: [$action, 'execute'], parameterClass: LifecycleActionContext::class) === true) {
 			return $execute($context);
 		}
 

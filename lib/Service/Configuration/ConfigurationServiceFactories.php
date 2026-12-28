@@ -150,7 +150,7 @@ final class ConfigurationServiceFactories {
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
-			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
+			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class,
 			'ObjectSlugHandler',
 		],
 		// Imports `components.flows` through the flow engine's port; without it
@@ -320,13 +320,17 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return (new GitHubHandlerFactory())->build(
-			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
-			appConfig: $container->get('OCP\IAppConfig'),
-			config: $container->get('OCP\IConfig'),
-			cacheFactory: $container->get('OCP\ICacheFactory'),
-			attributionFormatter: $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
+		$appConfig    = $container->get('OCP\IAppConfig');
+		$config       = $container->get('OCP\IConfig');
+		$cacheFactory = $container->get('OCP\ICacheFactory');
+		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
+		$logger       = $container->get('Psr\Log\LoggerInterface');
+
+		return (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, logger: $logger),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 	}//end buildGitHubHandler()
 
@@ -739,8 +743,7 @@ final class ConfigurationServiceFactories {
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
 			drafts: $container->get(ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
-			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig')
+			session: $container->get('OCP\IUserSession')
 		);
 	}//end buildConfigurationDraftService()
 

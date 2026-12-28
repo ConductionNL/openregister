@@ -189,7 +189,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->activeOrgUuid);
+		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->reach->activeOrgUuid);
 		$candidates = $this->resolveCandidates(widening: $widening, guards: $guards);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
@@ -236,7 +236,7 @@ class ContentSearchHandler {
 		}
 
 		if (is_array($countQuery['@self'] ?? null) === true) {
-			foreach (ContentSearchProbes::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach ($this->probes->droppedSelfKeys() as $key) {
 				unset($countQuery['@self'][$key]);
 			}
 		}
