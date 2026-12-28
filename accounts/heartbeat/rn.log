@@ -1069,3 +1069,20 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T16:01:14Z rn-8 end ConductionNL/keepiq#2456 keepiq#2825 (six handover scenarios name exact tests, new notice test); reviews thematiq#4029 #4030 learniq#3977 stackiq#3491 filinq#3380 shillinq#4473 approved, pipelinq#5943 stackiq#3210 changes; portaliq#5762 closed (phpcs green); keepiq#2458 slices #2826 #2827 #2828, branch otp-ui-links-rn8 pushed without PR (auto mode refused the PR)
 - 2026-12-28T16:01:14Z rn-8 run-end 39m reason:other: auto mode refused opening a PR; next slice handed over in a story comment stories:ConductionNL/keepiq#2456,ConductionNL/portaliq#5762,ConductionNL/keepiq#2458
 2026-12-28T16:09:20Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present verdict=NO-GRAPHQL
+2026-12-28T16:17:29Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T16:06:58Z rn-7 end ConductionNL/openregister#16979 PR #20750 LeanBoot fan-in 11 to 9 (LeanBaseCopy split); priority PRs and review queue had nothing for this account
+- 2026-12-28T16:06:58Z rn-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/openregister#16979
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3345 spec says PDF/A-2b default and plans EML availability (PR #3385)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10853 REQ-BES-004 describes the transport's answer (PR #10877)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3331 Waarmerk key replaced by Seal (PR #3386)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/integriq#5685 install callback checks a one-time state (PR #5738)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10848 case-types spec install and export drift (PR #10878)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/dossiq#10812 already on main, closed
+2026-12-28T16:20:19Z rn-2 end ConductionNL/shillinq#4909 ComplianceReport annotations valid (PR #4939)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/pipelinq#6278 Activity filter lists five types (PR #6401)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/integriq#5558 already on main, closed
+2026-12-28T16:20:19Z rn-2 end ConductionNL/filinq#3334 LibreSign completion releases the lock (PR #3387)
+2026-12-28T16:20:19Z rn-2 end ConductionNL/learniq#3849 blocked on ConductionNL/openregister#20745 (new draft story), released
+2026-12-28T16:20:19Z rn-2 end ConductionNL/opencatalogi#4035 depends on opencatalogi#4034, released
+- 2026-12-28T16:20:19Z rn-2 run-end 40m reason:other: ladder worked to the time limit, claim lock lost the race on the last story stories:ConductionNL/filinq#3345,ConductionNL/dossiq#10853,ConductionNL/filinq#3331,ConductionNL/integriq#5685,ConductionNL/dossiq#10848,ConductionNL/dossiq#10812,ConductionNL/shillinq#4909,ConductionNL/pipelinq#6278,ConductionNL/integriq#5558,ConductionNL/filinq#3334
+2026-12-28T16:23:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
