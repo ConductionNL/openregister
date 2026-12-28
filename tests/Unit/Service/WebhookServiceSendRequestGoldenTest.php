@@ -28,11 +28,10 @@ use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 use Throwable;
 
 /**
- * Golden test for WebhookService::sendRequest().
+ * Golden test for a webhook delivery's request (WebhookRequestSender::send(), as WebhookService builds it).
  *
  * Records the method, URI and options handed to the HTTP client (the redirect
  * guard is exercised on a public and a private target), and the result, per case,
@@ -131,7 +130,7 @@ class WebhookServiceSendRequestGoldenTest extends TestCase {
 		}
 
 		try {
-			$result = (new ReflectionMethod(WebhookService::class, 'sendRequest'))->invoke($service, new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'Golden\\Event', payload: []), timeoutCapSeconds: $case['cap'] ?? null), ['kind' => 'thing', 'id' => 5]);
+			$result = WebhookServiceTest::sendThroughSender(service: $service, delivery: new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'Golden\\Event', payload: []), timeoutCapSeconds: $case['cap'] ?? null), payload: ['kind' => 'thing', 'id' => 5]);
 			$actual = ['result' => $result, 'sent' => $seen];
 		} catch (Throwable $e) {
 			$actual = ['error' => [get_class($e), $e->getMessage()], 'sent' => $seen];

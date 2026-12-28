@@ -307,6 +307,10 @@ class WebhookServiceTest extends TestCase {
 			'getNestedValue' => ['filter', 'nestedValue'],
 		];
 		$target = $object;
+		if ($methodName === 'sendRequest') {
+			return self::sendThroughSender(service: $object, delivery: $args['delivery'], payload: $args['payload']);
+		}
+
 		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'filter') {
 			$filter = new WebhookPayloadFilter();
 			return (new \ReflectionMethod(objectOrMethod: $filter, method: $moved[$methodName][1]))->invokeArgs($filter, $args);
@@ -333,6 +337,30 @@ class WebhookServiceTest extends TestCase {
 		$method->setAccessible(true);
 		return $method->invokeArgs($target, $args);
 	}//end invokeOn()
+
+	/**
+	 * Send a delivery the way the service does: through a WebhookRequestSender over its client and URL guard.
+	 *
+	 * @param WebhookService                           $service  The service.
+	 * @param \OCA\OpenRegister\Service\WebhookDelivery $delivery The delivery.
+	 * @param array                                    $payload  The payload.
+	 *
+	 * @return array{status_code: int, body: string}
+	 */
+	public static function sendThroughSender(
+		WebhookService $service,
+		\OCA\OpenRegister\Service\WebhookDelivery $delivery,
+		array $payload
+	): array {
+		$call = static fn (string $name, array $args = []): mixed => (new \ReflectionMethod(objectOrMethod: $service, method: $name))
+			->invokeArgs($service, $args);
+		$sender = new \OCA\OpenRegister\Service\Webhook\WebhookRequestSender(
+			client: (new \ReflectionProperty(class: $service, property: 'client'))->getValue($service),
+			guard: $call('urlGuard'),
+			capBody: static fn (string $body): string => $call('deliveryRecorder')->capResponseBody(body: $body)
+		);
+		return $sender->send(delivery: $delivery, payload: $payload, allowPrivate: $call('allowsPrivateTargets', ['webhook' => $delivery->webhook]));
+	}//end sendThroughSender()
 
 	/**
 	 * The log preview of a response body, judged with the service's own address guard.

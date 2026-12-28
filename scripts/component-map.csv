@@ -5638,6 +5638,7 @@ Service/Webhook/WebhookReceiverBreaker.php,,Service,,,,,Integrations
 Service/Webhook/WebhookDeliveryQueue.php,,Service,,,,,Integrations
 Service/Webhook/WebhookInterception.php,,Service,,,,,Integrations
 Service/Webhook/WebhookResponseBodyPreview.php,,Service,,,,,Integrations
+Service/Webhook/WebhookRequestSender.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
 Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluation.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker;
+use OCA\OpenRegister\Service\Webhook\WebhookRequestSender;
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
@@ -141,7 +142,7 @@ class WebhookService {
 			'verify' => true,
 			'http_errors' => false,
 			// Redirects are not followed by default: a redirect to a second host
-			// would be resolved again by curl, past the address pin. sendRequest()
+			// would be resolved again by curl, past the address pin. WebhookRequestSender
 			// follows them only for a hook opted into private targets.
 			'allow_redirects' => false,
 		];
@@ -628,14 +629,23 @@ class WebhookService {
 	 * @param array           $payload  The payload to send
 	 * @param WebhookLog      $log      The log entry of this attempt
 	 *
-	 * @return array Status code and body from sendRequest()
+	 * @return array Status code and body from WebhookRequestSender::send()
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	private function timedRequest(WebhookDelivery $delivery, array $payload, WebhookLog $log): array {
 		$started = hrtime(true);
 		try {
-			return $this->sendRequest(delivery: $delivery, payload: $payload);
+			$sender = new WebhookRequestSender(
+				client: $this->client,
+				guard: $this->urlGuard(),
+				capBody: fn (string $body): string => $this->deliveryRecorder()->capResponseBody(body: $body)
+			);
+			return $sender->send(
+				delivery: $delivery,
+				payload: $payload,
+				allowPrivate: $this->allowsPrivateTargets(webhook: $delivery->webhook)
+			);
 		} finally {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
 			$log->setDurationMs((int) round((hrtime(true) - $started) / 1000000));
@@ -701,133 +711,6 @@ class WebhookService {
 		return $this->payloadBuilder;
 	}//end payloadBuilder()
 
-
-	/**
-	 * Send HTTP request to webhook URL
-	 *
-	 * @param WebhookDelivery $delivery The webhook and the optional hard cap on connect + total timeout
-	 *                                  (request-blocking interception deliveries)
-	 * @param array           $payload  Payload to send
-	 *
-	 * @return (int|string)[] Response data
-	 *
-	 * @throws RequestException
-	 *
-	 * @psalm-return array{status_code: int, body: string}
-	 *
-	 * Different handling for GET vs POST/PUT/PATCH/DELETE methods
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function sendRequest(WebhookDelivery $delivery, array $payload): array {
-		$webhook = $delivery->webhook;
-		$response = $this->client->request(
-			method: $webhook->getMethod(),
-			uri: $webhook->getUrl(),
-			options: $this->requestOptions(delivery: $delivery, payload: $payload)
-		);
-
-		// Cap the response body so a misbehaving (or hostile) endpoint cannot
-		// exhaust log storage by returning multi-MB responses.
-		return [
-			'status_code' => $response->getStatusCode(),
-			'body' => $this->deliveryRecorder()->capResponseBody(body: (string)$response->getBody()),
-		];
-	}//end sendRequest()
-
-	/**
-	 * The client options of one delivery: headers, timeouts, connection policy and the payload.
-	 *
-	 * @param WebhookDelivery $delivery The webhook and the optional timeout cap.
-	 * @param array           $payload  Payload to send.
-	 *
-	 * @return array<string, mixed> The Guzzle request options.
-	 */
-	private function requestOptions(WebhookDelivery $delivery, array $payload): array {
-		$webhook = $delivery->webhook;
-		$allowPrivate = $this->allowsPrivateTargets(webhook: $webhook);
-
-		// SSRF guard: validate the webhook target before issuing the request,
-		// keeping the addresses it was checked at so the connection is pinned to them.
-		$checkedAddresses = $this->assertSafeWebhookUri(uri: $webhook->getUrl(), allowPrivate: $allowPrivate);
-
-		$request = new WebhookRequestOptions(webhook: $webhook, timeoutCapSeconds: $delivery->timeoutCapSeconds);
-		$options = ['headers' => $request->headers(payload: $payload)] + $request->timeouts();
-		$options['allow_redirects'] = $this->redirectPolicy(request: $request, allowPrivate: $allowPrivate);
-		$options += $this->addressPin(url: $webhook->getUrl(), checkedAddresses: $checkedAddresses);
-
-		// For GET requests, use query parameters; for others, send JSON body.
-		$options[self::payloadOption(method: (string)$webhook->getMethod())] = $payload;
-
-		return $options;
-	}//end requestOptions()
-
-	/**
-	 * The request option that carries the payload: query parameters for GET, a JSON body otherwise.
-	 *
-	 * @param string $method The HTTP method.
-	 *
-	 * @return string 'query' or 'json'.
-	 */
-	private static function payloadOption(string $method): string {
-		if (strtoupper($method) === 'GET') {
-			return 'query';
-		}
-
-		return 'json';
-	}//end payloadOption()
-
-	/**
-	 * The redirect policy of one delivery: `allow_redirects`.
-	 *
-	 * A redirect would reach a second host resolved again past the address pin
-	 * (addressPin()), so it is not followed: the 3xx is a failed delivery. Only a
-	 * hook an administrator opted into private targets follows redirects
-	 * (notificatie-engine spec); it is neither range-checked nor pinned anyway.
-	 *
-	 * @param WebhookRequestOptions $request      The request options of this delivery.
-	 * @param bool                  $allowPrivate The hook's effective allowPrivateTargets opt-in.
-	 *
-	 * @return array<string, mixed>|false False, or the redirect options with each hop checked.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
-	 */
-	private function redirectPolicy(WebhookRequestOptions $request, bool $allowPrivate): array|false {
-		if ($allowPrivate === false) {
-			return false;
-		}
-
-		return $request->redirects(
-			assertSafe: function (string $uri) use ($allowPrivate): void {
-				$this->assertSafeWebhookUri(uri: $uri, allowPrivate: $allowPrivate);
-			}
-		);
-	}//end redirectPolicy()
-
-	/**
-	 * The address pin of one delivery: the `curl` option, or none.
-	 *
-	 * The client resolves the host again when it connects, so the connection is
-	 * pinned to the addresses the guard checked (an IP-literal host needs no pin;
-	 * without the curl handler the option is ignored).
-	 *
-	 * @param string       $url              The delivery URL.
-	 * @param list<string> $checkedAddresses The addresses the guard checked.
-	 *
-	 * @return array<string, mixed> The `curl` option when pinned, else empty.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function addressPin(string $url, array $checkedAddresses): array {
-		$resolve = $this->urlGuard()->pinnedResolve(uri: $url, addresses: $checkedAddresses);
-		if ($resolve === [] || defined('CURLOPT_RESOLVE') === false) {
-			return [];
-		}
-
-		return ['curl' => [CURLOPT_RESOLVE => $resolve]];
-	}//end addressPin()
 
 	/**
 	 * Intercept request and send to webhooks
