@@ -2056,3 +2056,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T07:20:58Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:23:00Z dd-5 end ConductionNL/openregister#16983 MagicBulkRowPreparer coupling 13->under limit in #20068; reviewed and approved openregister#20021,#20066,#20072,#20070,#20073,#20071,#20076,#20077,#20078,#20074
 - 2026-12-28T07:23:00Z dd-5 run-end 42m reason:other: 45m budget nearly used, review queue worked down stories:ConductionNL/openregister#16983,ConductionNL/openregister#19398,ConductionNL/openregister#19399
+2026-12-28T07:29:39Z dd-6 end ConductionNL/openregister#19397 two slice PRs (#20069, #20098) into feature/refactoring; 4 reviews approved (#19887, #20030, #20038, #20041)
+- 2026-12-28T07:29:39Z dd-6 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#19397
