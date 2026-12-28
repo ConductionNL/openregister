@@ -692,3 +692,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T22:52:20Z cb-7 run-end 36m reason:other: time budget nearly used, next item (gateway read of open advice tasks) written up for the branch owner stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417,ConductionNL/nextcloud-vue#3745,ConductionNL/stackiq#3463,ConductionNL/dossiq#10897
 2026-12-28T22:51:49Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:58:15Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
