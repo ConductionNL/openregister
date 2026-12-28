@@ -51,13 +51,14 @@ class MigrateRegisterFlowsRefreshFailureTest extends TestCase {
 		$logger->expects($this->once())->method('warning')->with('[MigrateRegisterFlowsToTable] could not refresh flow-1: locked');
 		$tally = new MigrateRegisterFlowsRun();
 
-		(new ReflectionMethod(MigrateRegisterFlowsToTable::class, 'refreshFlow'))->invoke(
+		$refreshed = (new ReflectionMethod(MigrateRegisterFlowsToTable::class, 'refreshFlow'))->invoke(
 			new MigrateRegisterFlowsToTable($flows, $this->createMock(ObjectOperationsInterface::class), $logger),
 			new Flow(),
-			['uuid' => 'flow-1', 'data' => ['name' => 'Intake']],
-			$tally
+			['uuid' => 'flow-1', 'data' => ['name' => 'Intake']]
 		);
+		$tally->recordRefresh(refreshed: $refreshed);
 
+		$this->assertFalse(condition: $refreshed);
 		$this->assertSame(1, $tally->failed);
 		$this->assertSame(0, $tally->already);
 	}//end testAFailedRefreshIsCountedAsFailed()

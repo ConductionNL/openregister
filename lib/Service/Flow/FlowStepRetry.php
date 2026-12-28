@@ -133,16 +133,23 @@ final class FlowStepRetry {
 			return ['retry must be an object with attempts, delaySeconds and backoff'];
 		}
 
-		return array_values(
-			array_filter(
-				[
-					self::boundFault(retry: $retry, key: 'attempts'),
-					self::boundFault(retry: $retry, key: 'delaySeconds'),
-					self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
-				]
-			)
-		);
+		return array_values(array_filter(self::fieldFaults(retry: $retry)));
 	}//end faults()
+
+	/**
+	 * The fault of each retry field, null where the field is fine.
+	 *
+	 * @param array $retry The retry policy.
+	 *
+	 * @return array<int, string|null> The faults, in field order.
+	 */
+	private static function fieldFaults(array $retry): array {
+		return [
+			self::boundFault(retry: $retry, key: 'attempts'),
+			self::boundFault(retry: $retry, key: 'delaySeconds'),
+			self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
+		];
+	}//end fieldFaults()
 
 	/**
 	 * Whether a step that has made this many extra tries may try once more.

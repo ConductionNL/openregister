@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
@@ -61,20 +62,18 @@ class ViewMapperListsOnlyReachableViewsTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ViewMapper::class)
 			->setConstructorArgs([
 				$db,
 				new \OCA\OpenRegister\Search\Db\ViewMapperAccess(
-					new \OCA\OpenRegister\Db\Tenancy\TenancyServices(
-						$this->createMock(OrganisationMapper::class),
-						$this->createMock(IUserSession::class),
-						$this->createMock(IGroupManager::class)
-					),
+					$tenancy,
 					$this->createMock(IAppConfig::class)
 				),
 				$this->createMock(IEventDispatcher::class),
 			])
-			->onlyMethods(['findEntities', 'verifyRbacPermission', 'applyOrganisationFilter'])
+			->onlyMethods(['findEntities'])
 			->getMock();
 		$mapper->method('findEntities')->willReturn($views);
 

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface;
@@ -337,7 +338,7 @@ class ReadFileHandler {
 			return $object;
 		}
 
-		return $this->objectMapper->findAcrossAllSources(identifier: $object, _multitenancy: false, _rbac: false)['object'];
+		return $this->objectMapper->findAcross(find: new MagicIdentifierFind(identifier: $object), _rbac: false, _multitenancy: false)['object'];
 	}//end entityOf()
 
 	/**

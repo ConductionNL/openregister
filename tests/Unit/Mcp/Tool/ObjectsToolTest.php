@@ -255,6 +255,46 @@ class ObjectsToolTest extends TestCase {
 		$this->assertStringContainsString('created', $result['message']);
 	}
 
+	public function testACreateSavesUnderItsRegisterAndSchemaAndAnswersTheSavedRow(): void {
+		$saved = $this->createObjectEntity(7, 'new-uuid', '10', '20', ['name' => 'New'], 'org-1', 'someone');
+
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->with(
+				['name' => 'New', '@self' => ['register' => '10', 'schema' => '20']],
+				$this->callback(static fn ($options): bool => $options->target->register === 10 && $options->target->schema === 20)
+			)
+			->willReturn($saved);
+
+		$result = $this->tool->createObject(new CreateObjectCommand('10', '20', ['name' => 'New']));
+
+		$this->assertSame('Object created successfully', $result['message']);
+		$this->assertSame(
+			['id' => 7, 'uuid' => 'new-uuid', 'register' => '10', 'schema' => '20', 'data' => $saved->getObject()],
+			$result['data'],
+			'only identity, place and data: no owner, organisation or dates'
+		);
+	}
+
+	public function testAnUpdateAnswersTheSavedRowLikeACreate(): void {
+		$existing = $this->createObjectEntity(1, 'uuid-1', '10', '20', ['name' => 'Old', 'kept' => true]);
+		$updated  = $this->createObjectEntity(1, 'uuid-1', '10', '20', ['name' => 'Updated', 'kept' => true], 'org-1');
+
+		$this->objectService->method('find')->willReturn($existing);
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->with(array_merge($existing->getObject(), ['name' => 'Updated']), $this->anything())
+			->willReturn($updated);
+
+		$result = $this->tool->updateObject('1', ['name' => 'Updated']);
+
+		$this->assertSame('Object updated successfully', $result['message']);
+		$this->assertSame(
+			['id' => 1, 'uuid' => 'uuid-1', 'register' => '10', 'schema' => '20', 'data' => $updated->getObject()],
+			$result['data']
+		);
+	}
+
 	public function testCreateObjectException(): void {
 		$this->objectService->method('saveObject')
 			->willThrowException(new \Exception('Validation failed'));

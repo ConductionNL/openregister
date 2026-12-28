@@ -106,10 +106,10 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	/**
 	 * The import of one app's register document, as the configuration service takes it.
 	 *
-	 * @param string $appId   The app.
-	 * @param array  $data    The merged register document.
-	 * @param string $version The document's version, with the fragment signature.
-	 * @param bool   $force   Import even when this version was imported before.
+	 * @param string                                    $appId    The app.
+	 * @param array{0: array<string, mixed>, 1: string} $document The merged register document and its version
+	 *                                                            (with the fragment signature), as load() returns them.
+	 * @param bool                                      $force    Import even when this version was imported before.
 	 *
 	 * @return AppImport The import.
 	 *
@@ -117,7 +117,9 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
 	 */
-	public static function importOf(string $appId, array $data, string $version, bool $force): AppImport {
+	public static function importOf(string $appId, array $document, bool $force): AppImport {
+		[$data, $version] = $document;
+
 		return new AppImport(appId: $appId, data: $data, version: $version, force: $force);
 	}//end importOf()
 
