@@ -172,6 +172,20 @@ final class PlanGroupTest extends TestCase {
 		$this->assertSame('v3', $rows[1][1]);
 	}
 
+	/**
+	 * SQLite takes no separator with DISTINCT, so a distinct GROUP_CONCAT is refused there
+	 * rather than silently joining duplicates.
+	 *
+	 * @return void
+	 */
+	public function testADistinctGroupConcatIsRefusedOnSqlite(): void {
+		$aggregates = [Aggregate::ofDistinct('GROUP_CONCAT', 'kinds', new ColumnRef('v', 'soort'))];
+		$group      = new Group(input: self::scan('vergunningen', 'vergunning', 'v'), keys: [], aggregates: $aggregates);
+
+		$this->expectException(InvalidPlan::class);
+		$this->execute($group);
+	}
+
 	public function testAnUnknownAggregateIsRefused(): void {
 		$this->expectException(InvalidPlan::class);
 		new Aggregate('MEDIAN', 'm', new ColumnRef('v', 'soort'));
