@@ -76,7 +76,8 @@ class FlowStepFailureOfDirectTest extends TestCase {
 
 	public function testTheLastAllowedAttemptFailsAndClearsTheCount(): void {
 		$state = new FlowResumeState();
-		FlowStepAttempts::record($state, 'check', 2);
+		FlowStepAttempts::recordFailure($state, 'check');
+		FlowStepAttempts::recordFailure($state, 'check');
 
 		$failure = FlowStepFailure::of(
 			$this->hop(['type' => 'set', 'retry' => ['attempts' => 2, 'delaySeconds' => 30]]),
