@@ -1740,3 +1740,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T23:06:15Z rc-8 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398
 2026-12-28T23:08:56Z rc-6 run-end 12m reason:other: auto mode blocked a review post on dossiq#10902 (I had not read the whole diff); unclaimed it stories:openregister#21120 reviewed
 2026-12-28T23:11:53Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:17:30Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
