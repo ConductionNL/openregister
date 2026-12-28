@@ -41,7 +41,6 @@ use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -372,8 +371,7 @@ class GroupReconcilerRightsTest extends TestCase {
 		$this->schemas->expects($this->never())->method('update');
 		$sources = $this->sources($config);
 		$rights = new DeclaredGroupRights(new RbacGroupCollector());
-		$runtime = new RuntimeGroupRights($config, $rights);
-		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger(), $runtime);
+		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger());
 
 		$this->assertSame([], $reconciler->reconcile());
 	}
