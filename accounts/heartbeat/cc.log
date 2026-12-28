@@ -817,3 +817,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T12:36:48Z cc-5 note state-branch fetch depth 50 diverged from remote (remote moved >50 commits); reset to remote, re-fetched at depth 100
 2026-12-28T12:40:59Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:48:15Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:40:59Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:43:47Z cc-5 end ConductionNL/keepiq#2458 slice RotationRaise test up as keepiq#2815
+- 2026-12-28T12:43:47Z cc-5 run-end 35m reason:other: review queue empty, learniq/keepiq slice claims initially failed on a stale shallow state clone (depth 50 diverged), fixed mid-run; one slice PR opened stories:ConductionNL/keepiq#2458
