@@ -1411,6 +1411,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T02:23:06Z cx-6 end ConductionNL/openregister#19398 lib/Command slice: PR #19691 (6 commands to 2 params), follow-up branch interfacing-r2-command-2 pushed
 - 2026-12-28T02:23:06Z cx-6 run-end 33m reason:other: wrapped up with progress comment; next slice parked on branch until #19691 merges stories:ConductionNL/openregister#19398
 2026-12-28T02:26:03Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:41:00Z cx-4 end ConductionNL/openregister#19398 slice PR #19713 into feature/refactoring (20 job constructors to two parameters, merged with feature/refactoring, tests fixed); reviewed openregister#19664 APPROVE
+- 2026-12-28T02:41:00Z cx-4 run-end 60m reason:other: 45m used, slice PR opened and review posted stories:ConductionNL/openregister#19398,ConductionNL/openregister#19664
 2026-12-28T02:31:10Z cx-5 end ConductionNL/openregister#19398 lib/Repair slice in #19700 (ten repair steps to two constructor parameters); reviews approved #19661 #19657 #19662
 - 2026-12-28T02:31:10Z cx-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#19398
 2026-12-28T02:32:57Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
