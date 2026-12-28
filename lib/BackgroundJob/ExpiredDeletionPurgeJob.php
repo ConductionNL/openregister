@@ -37,6 +37,13 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
  */
 class ExpiredDeletionPurgeJob extends TimedJob {
+
+	/**
+	 * How many refused rows the log line names; `kept` carries the full count.
+	 *
+	 * @var integer
+	 */
+	public const LOGGED_REFUSALS = 10;
 	/**
 	 * Constructor.
 	 *
@@ -72,7 +79,11 @@ class ExpiredDeletionPurgeJob extends TimedJob {
 		$report = $this->purge->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));
 		$this->logger->info(
 			'[ExpiredDeletionPurgeJob] purged {purged} expired soft-deleted object(s), kept {kept} refused',
-			['purged' => $report['purged'], 'kept' => count($report['refused']), 'refused' => $report['refused']]
+			[
+				'purged' => $report['purged'],
+				'kept' => count($report['refused']),
+				'refused' => array_slice($report['refused'], 0, self::LOGGED_REFUSALS, true),
+			]
 		);
 	}//end run()
 }//end class
