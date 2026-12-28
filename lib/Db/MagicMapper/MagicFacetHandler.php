@@ -2420,6 +2420,11 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function loadColumns(string $fullTableNameLower): void {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->loadSqliteColumns(fullTableNameLower: $fullTableNameLower);
+			return;
+		}
+
 		// The table_name is compared as stored, so PostgreSQL can use the catalog index.
 		$sql = 'SELECT LOWER(column_name) as col FROM information_schema.columns
                     WHERE table_name = ? AND ' . (new CatalogueScope(db: $this->db))->condition();
@@ -2433,6 +2438,22 @@ class MagicFacetHandler {
 			$this->columnCache[$fullTableNameLower][$row['col']] = true;
 		}
 	}//end loadColumns()
+
+	/**
+	 * Cache all columns of a table from SQLite's own catalogue.
+	 *
+	 * @param string $fullTableNameLower The prefixed table name, lowercased.
+	 *
+	 * @return void
+	 */
+	private function loadSqliteColumns(string $fullTableNameLower): void {
+		$columns = (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower);
+
+		$this->columnCache[$fullTableNameLower] = array_fill_keys(
+			array_map(static fn (array $column): string => strtolower($column['column_name']), $columns),
+			true
+		);
+	}//end loadSqliteColumns()
 
 	/**
 	 * Apply base query filters to the query builder.
