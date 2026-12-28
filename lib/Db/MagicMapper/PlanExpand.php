@@ -60,17 +60,34 @@ final class PlanExpand {
 	}//end __construct()
 
 	/**
-	 * The expanded input as a derived table.
+	 * Whether the node is an Expand, which this compiler turns into a derived table.
 	 *
-	 * @param Expand $expand The expand.
+	 * @param PlanNode $node The node.
 	 *
-	 * @return CompiledScan|null The derived table, or null when the input cannot be compiled.
-	 *
-	 * @throws InvalidPlan When the input has no alias to read the column from.
+	 * @return bool
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.3
 	 */
-	public function compile(Expand $expand): ?CompiledScan {
+	public function handles(PlanNode $node): bool {
+		return $node instanceof Expand;
+	}//end handles()
+
+	/**
+	 * The expanded input as a derived table.
+	 *
+	 * @param PlanNode $expand The Expand node.
+	 *
+	 * @return CompiledScan|null The derived table, or null when the input cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the node is not an Expand, or the input has no alias to read the column from.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.3
+	 */
+	public function compile(PlanNode $expand): ?CompiledScan {
+		if (($expand instanceof Expand) === false) {
+			throw new InvalidPlan(message: 'Only an Expand node is compiled here');
+		}
+
 		$alias = $this->dialect->quoted(column: $this->unions->leftAlias(node: $expand->input));
 		$input = ($this->compose)($expand->input);
 		if ($input === null) {

@@ -23,13 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Closure;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Expand;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Extend;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
-use ReflectionClass;
 
 /**
  * Compiles the set-shaped sources of a plan: inline rows, a union of sub-plans, an
@@ -105,10 +103,10 @@ final class PlanSetSources {
 			return $this->extends->compile(extend: $node);
 		}
 
-		if ($node instanceof Expand) {
+		if ($this->expands->handles(node: $node) === true) {
 			return $this->expands->compile(expand: $node);
 		}
 
-		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new ReflectionClass($node))->getShortName().' node yet');
+		throw new InvalidPlan(message: 'The plan composer does not compose a '.substr(strrchr('\\'.$node::class, '\\'), 1).' node yet');
 	}//end compile()
 }//end class
