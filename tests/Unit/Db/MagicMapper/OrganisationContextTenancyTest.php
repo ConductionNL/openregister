@@ -461,13 +461,13 @@ class OrganisationContextTenancyTest extends TestCase {
 			read: function () use ($read, $query): array {
 				$schema = $this->schema(read: $read);
 				$handler = $this->searchHandler();
-				$resolve = new \ReflectionMethod($handler, 'resolveMultitenancyFlag');
+				$boundary = (new \ReflectionMethod($handler, 'getOrganisationBoundary'))->invoke($handler);
 				$applies = new \ReflectionMethod($handler, 'multitenancyApplies');
 				return [
 					'public lifts' => $this->rbac->publicReadLiftsOrganisationFilter(schema: $schema),
 					'rules bypass' => $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema),
 					'cross branch' => $this->rbac->hasCrossOrganisationBranch(schema: $schema),
-					'flag' => $resolve->invoke($handler, ($query['_multitenancy'] ?? true), false, $schema),
+					'flag' => $boundary->resolveMultitenancyFlag(_multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false, schema: $schema),
 					'applies' => $applies->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)),
 				];
 			}
