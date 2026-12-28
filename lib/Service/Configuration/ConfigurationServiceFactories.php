@@ -319,7 +319,7 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return new GitHubHandler(
+		return (new GitHubHandlerFactory())->build(
 			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
 			appConfig: $container->get('OCP\IAppConfig'),
 			config: $container->get('OCP\IConfig'),

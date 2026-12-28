@@ -2373,6 +2373,13 @@ Service/Configuration/ExportSlugMaps.php,29,Service,Configuration,Configuration/
 Service/Configuration/FetchHandler.php,132,Service,Configuration,Configuration/Service/Configuration/FetchHandler.php,0,,Configuration
 Service/Configuration/GitHubGuards.php,74,Service,Configuration,Configuration/Service/Configuration/GitHubGuards.php,0,,Configuration
 Service/Configuration/GitHubHandler.php,1068,Service,Configuration,Configuration/Service/Configuration/GitHubHandler.php,0,,Configuration
+Service/Configuration/GitHubConfigDetails.php,,Service,,,,,Configuration
+Service/Configuration/GitHubHandlerFactory.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueCreator.php,,Service,,,,,Configuration
+Service/Configuration/GitHubIssueReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
+Service/Configuration/GitHubRepositoryReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubTokens.php,,Service,,,,,Configuration
 Service/Configuration/GitHubIssueQuery.php,88,Service,Configuration,Configuration/Service/Configuration/GitHubIssueQuery.php,0,,Configuration
 Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Configuration/Service/Configuration/GitHubRequestValidator.php,0,,Configuration
 Service/Configuration/GitLabHandler.php,324,Service,Configuration,Configuration/Service/Configuration/GitLabHandler.php,0,,Configuration
