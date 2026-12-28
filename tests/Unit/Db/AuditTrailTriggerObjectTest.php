@@ -117,7 +117,7 @@ class AuditTrailTriggerObjectTest extends TestCase {
 	}
 
 	public function testTheColumnIsOutsideTheSealedFormSoNoHashChanges(): void {
-		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::TYPES);
+		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::types());
 		$this->assertNotContains('triggerObject', AuditTrailFieldTypes::SEALED_FIELDS);
 
 		$row = new AuditTrail();
