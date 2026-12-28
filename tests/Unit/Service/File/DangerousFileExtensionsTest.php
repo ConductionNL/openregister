@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 
 class DangerousFileExtensionsTest extends TestCase
 {
@@ -35,7 +34,7 @@ class DangerousFileExtensionsTest extends TestCase
     public static function extensions(): array
     {
         $cases = [];
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach ((new DangerousFileExtensions())->all() as $extension) {
             $cases[$extension] = [$extension];
         }
 
@@ -44,29 +43,33 @@ class DangerousFileExtensionsTest extends TestCase
 
     public function testTheListIsLowercaseBareAndUnique(): void
     {
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach ((new DangerousFileExtensions())->all() as $extension) {
             self::assertMatchesRegularExpression('/^[a-z0-9]+$/', $extension);
         }
 
-        self::assertSame(DangerousFileExtensions::ALL, array_values(array_unique(DangerousFileExtensions::ALL)));
+        self::assertSame((new DangerousFileExtensions())->all(), array_values(array_unique((new DangerousFileExtensions())->all())));
     }
 
     public function testItNamesTheServerSideExecutables(): void
     {
         foreach (['php', 'phtml', 'phar', 'exe', 'sh', 'ps1', 'dll'] as $extension) {
-            self::assertContains($extension, DangerousFileExtensions::ALL);
+            self::assertContains($extension, (new DangerousFileExtensions())->all());
         }
     }
 
     public function testBothUploadGuardsUseThisList(): void
     {
         $screen = new \OCA\OpenRegister\Service\File\ExecutableContentDetector();
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach ((new DangerousFileExtensions())->all() as $extension) {
             self::assertTrue($screen->isDangerousExtension($extension), $extension);
         }
+        $parts = new FilePropertyParts(
+            $this->createMock(LoggerInterface::class),
+            $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class)
+        );
         self::assertSame(
-            DangerousFileExtensions::ALL,
-            (new ReflectionClass(FilePropertyParts::class))->getConstant('DANGEROUS_EXECUTABLE_EXTENSIONS')
+            (new DangerousFileExtensions())->all(),
+            (new \ReflectionProperty($parts->guard, 'dangerousExtensions'))->getValue($parts->guard)
         );
     }
 

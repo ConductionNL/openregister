@@ -33,71 +33,20 @@ final class DangerousFileExtensions {
 	/**
 	 * Dangerous executable extensions to block, lower case, without the dot.
 	 *
-	 * @var list<string>
+	 * Read once per process from dangerous-file-extensions.json, where they are
+	 * grouped by platform; the groups are joined in file order.
+	 *
+	 * @return list<string> The extensions.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public const ALL = [
-		// Windows executables.
-		'exe',
-		'bat',
-		'cmd',
-		'com',
-		'msi',
-		'scr',
-		'vbs',
-		'vbe',
-		'js',
-		'jse',
-		'wsf',
-		'wsh',
-		'ps1',
-		'dll',
-		// Unix/Linux executables.
-		'sh',
-		'bash',
-		'csh',
-		'ksh',
-		'zsh',
-		'run',
-		'bin',
-		'app',
-		'deb',
-		'rpm',
-		// Scripts and code.
-		'php',
-		'phtml',
-		'php3',
-		'php4',
-		'php5',
-		'phps',
-		'phar',
-		'py',
-		'pyc',
-		'pyo',
-		'pyw',
-		'pl',
-		'pm',
-		'cgi',
-		'rb',
-		'rbw',
-		'jar',
-		'war',
-		'ear',
-		'class',
-		// Containers and packages.
-		'appimage',
-		'snap',
-		'flatpak',
-		// MacOS.
-		'dmg',
-		'pkg',
-		'command',
-		// Android.
-		'apk',
-		// Other dangerous.
-		'elf',
-		'out',
-		'o',
-		'so',
-		'dylib',
-	];
+	public function all(): array {
+		static $all = null;
+		if ($all === null) {
+			$groups = json_decode((string) file_get_contents(__DIR__.'/dangerous-file-extensions.json'), true, 4, JSON_THROW_ON_ERROR);
+			$all    = array_merge(...array_values($groups));
+		}
+
+		return $all;
+	}//end all()
 }//end class

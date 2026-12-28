@@ -22,7 +22,6 @@ use OCA\OpenRegister\Service\File\DangerousFileExtensions;
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use PHPUnit\Framework\TestCase;
-use ReflectionClassConstant;
 
 /**
  * Pins that the upload validation and the file property upload guard refuse the
@@ -48,7 +47,7 @@ class DangerousExtensionListsTest extends TestCase {
 
 	public function testUploadValidationListIsPinned(): void {
 		// The upload validation asks the executable-content screen, which reads this list.
-		$this->assertSame($this->expected(), DangerousFileExtensions::ALL);
+		$this->assertSame($this->expected(), (new DangerousFileExtensions())->all());
 
 		$screen = new ExecutableContentDetector();
 		foreach ($this->expected() as $extension) {
@@ -59,7 +58,11 @@ class DangerousExtensionListsTest extends TestCase {
 	}
 
 	public function testFilePropertyGuardListIsPinned(): void {
-		$list = (new ReflectionClassConstant(FilePropertyParts::class, 'DANGEROUS_EXECUTABLE_EXTENSIONS'))->getValue();
+		$parts = new FilePropertyParts(
+			$this->createMock(\Psr\Log\LoggerInterface::class),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class)
+		);
+		$list  = (new \ReflectionProperty($parts->guard, 'dangerousExtensions'))->getValue($parts->guard);
 
 		$this->assertSame($this->expected(), $list);
 	}

@@ -2430,11 +2430,15 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — DANGEROUS_EXECUTABLE_EXTENSIONS
+	// Extension lists — the upload guard's dangerous extensions
 	// =========================================================================
 
 	public function testGetDangerousExecutableExtensionsContainsExpected(): void {
-		$result = (new \ReflectionClassConstant(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class, 'DANGEROUS_EXECUTABLE_EXTENSIONS'))->getValue();
+		$parts  = new \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts(
+			$this->createMock(\Psr\Log\LoggerInterface::class),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class)
+		);
+		$result = (new \ReflectionProperty($parts->guard, 'dangerousExtensions'))->getValue($parts->guard);
 
 		$this->assertContains('exe', $result);
 		$this->assertContains('bat', $result);
