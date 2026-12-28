@@ -58,6 +58,7 @@ use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
+use OCA\OpenRegister\Service\ChangeReason;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
@@ -1511,6 +1512,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail = $this->newDomainEntry(objectEntity: $objectEntity, action: $action);
 		$auditTrail->setChanged($this->payloadHelper->capChangedPayload(changed: $changed));
 		$this->stampChangeContext(auditTrail: $auditTrail, change: $change);
+		$this->stampReason(auditTrail: $auditTrail, action: $action);
 
 		$this->stampActorAndObject(auditTrail: $auditTrail, objectEntity: $objectEntity);
 		$this->stampAttributions(auditTrail: $auditTrail, objectEntity: $objectEntity);
@@ -1947,6 +1949,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		$this->applyAttributions(auditTrail: $auditTrail);
 	}//end stampAttributions()
+
+	/**
+	 * Record the reason the person gave for this write as `changed._reason`.
+	 *
+	 * Only a create or an update carries one: a read, a lock or a delete is not
+	 * the write the reason was given with.
+	 *
+	 * @param AuditTrail $auditTrail The entry being built.
+	 * @param string     $action     The entry's action.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+	 */
+	private function stampReason(AuditTrail $auditTrail, string $action): void {
+		$reason = (new ChangeReason())->current();
+		if ($reason === null || in_array($action, ['create', 'update'], true) === false) {
+			return;
+		}
+
+		$auditTrail->setChanged(array_merge(($auditTrail->getChanged() ?? []), ['_reason' => $reason]));
+	}//end stampReason()
 
 	/**
 	 * The app a transition on this object currently runs as the system for, if any.

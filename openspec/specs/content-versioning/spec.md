@@ -253,6 +253,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **WHEN** the object is saved
 - **THEN** the audit trail entry's `changed` field MUST include a `_reason` key with the provided text
 - **AND** the reason MUST be displayed in the version history UI
+- @e2e exclude the reason is carried server-side and rendered by two pure helpers; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailChangeReasonTest::testAnUpdateWithAReasonRecordsItInChanged, phpunit:OCA\OpenRegister\Tests\Unit\Service\ChangeReasonTest and jest:src/modals/objectAuditTrail/auditChangeReason.spec.js
 
 #### Scenario: System-initiated changes record system context
 - **GIVEN** a referential integrity CASCADE operation updates object `order-1` because `person-1` was deleted

@@ -631,7 +631,7 @@
 									:bold="false"
 									:details="auditTrail.action"
 									:counterNumber="
-										Object.keys(auditTrail.changed).length
+										auditFieldCount(auditTrail)
 									"
 									:forceDisplayActions="true">
 									<template #icon>
@@ -641,6 +641,9 @@
 									</template>
 									<template #subname>
 										{{ auditTrail.userName }}
+										<template v-if="auditReason(auditTrail)">
+											· {{ auditReason(auditTrail) }}
+										</template>
 									</template>
 									<template #actions>
 										<NcActionButton
@@ -766,6 +769,7 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
+import { changeReasonOf, fieldChangesOf } from '../../modals/objectAuditTrail/auditChangeReason.js'
 import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
 import {
 	navigationStore,
@@ -1623,6 +1627,28 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The reason given for an audit row's change, when there is one.
+		 *
+		 * @param {object} row The audit trail row.
+		 * @return {string|null} The reason.
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+		 */
+		auditReason(row) {
+			return changeReasonOf(row)
+		},
+
+		/**
+		 * How many fields an audit row changed, not counting its reason.
+		 *
+		 * @param {object} row The audit trail row.
+		 * @return {number} The number of changed fields.
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-version-metadata-must-capture-comprehensive-context
+		 */
+		auditFieldCount(row) {
+			return Object.keys(fieldChangesOf(row)).length
+		},
+
 		/**
 		 * Whether the record shows an integration's own tab: not when the
 		 * schema declares linkedTypes without it.
