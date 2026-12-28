@@ -82,13 +82,27 @@ class EmailLinkMessageIdBackfill {
 			$page = $this->links->findWithoutRfcMessageId(afterId: $afterId, limit: self::PAGE_SIZE);
 			$tally['read'] += count($page);
 			$tally['recorded'] += $this->recordPage(page: $page);
-			if ($page !== []) {
-				$afterId = (int) end($page)->getId();
-			}
+			$afterId = self::nextAfterId(page: $page, afterId: $afterId);
 		} while (count($page) === self::PAGE_SIZE);
 
 		return $tally;
 	}//end run()
+
+	/**
+	 * Where the next page starts: after the last link of this page, or where this one started when it was empty.
+	 *
+	 * @param EmailLink[] $page    The links just read.
+	 * @param int         $afterId The id this page started after.
+	 *
+	 * @return int The id the next page starts after.
+	 */
+	private static function nextAfterId(array $page, int $afterId): int {
+		if ($page === []) {
+			return $afterId;
+		}
+
+		return (int) end($page)->getId();
+	}//end nextAfterId()
 
 	/**
 	 * Record the ids of one page of links.

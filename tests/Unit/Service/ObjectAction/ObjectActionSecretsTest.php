@@ -170,14 +170,14 @@ class ObjectActionSecretsTest extends TestCase {
 
 		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		try {
-			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'resultWriter');
+			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'kit');
 			$result = [
 				'status' => \OCA\OpenRegister\Db\FlowRun::STATUS_SUSPENDED,
 				'log' => [],
 				'items' => [],
 				'context' => [ObjectActionSecrets::CONTEXT_KEY => $ref, \OCA\OpenRegister\Service\Flow\FlowStateHandle::CONTEXT_KEY => $handle],
 			];
-			$method->invoke($service)->persist(run: $run, result: $result);
+			$method->invoke($service)->records()->resultWriter()->persist(run: $run, result: $result);
 		} finally {
 			(new ObjectActionSecrets())->release(ref: $ref);
 		}
@@ -218,8 +218,8 @@ class ObjectActionSecretsTest extends TestCase {
 					),
 				],
 			];
-			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'resultWriter');
-			$stored = $method->invoke($service)->persist(run: $run, result: $result);
+			$method = new \ReflectionMethod(objectOrMethod: \OCA\OpenRegister\Service\Flow\FlowRunService::class, method: 'kit');
+			$stored = $method->invoke($service)->records()->resultWriter()->persist(run: $run, result: $result);
 		} finally {
 			(new ObjectActionSecrets())->release(ref: $ref);
 		}

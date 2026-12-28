@@ -236,19 +236,45 @@ class DeferredEventSnapshots {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	public static function objectOf(array $payload): ObjectEntity {
-		$object = new ObjectEntity();
-		$self   = $payload['self'] ?? [];
-		if (is_array($self) === true) {
-			unset($self['id']);
-			$object->hydrate(object: $self);
-		}
+		$object = self::hydratedFrom(self: ($payload['self'] ?? []));
 
-		$data = $payload['object'] ?? [];
+		$data = ($payload['object'] ?? []);
 		if (is_array($data) === false) {
 			$data = [];
 		}
 
 		$object->setObject($data);
+		self::restoreKeys(object: $object, payload: $payload);
+
+		return $object;
+	}//end objectOf()
+
+	/**
+	 * A new object hydrated from a stored metadata block, without its row id.
+	 *
+	 * @param mixed $self The stored `self` block; anything but an array leaves the object empty.
+	 *
+	 * @return ObjectEntity
+	 */
+	private static function hydratedFrom(mixed $self): ObjectEntity {
+		$object = new ObjectEntity();
+		if (is_array($self) === true) {
+			unset($self['id']);
+			$object->hydrate(object: $self);
+		}
+
+		return $object;
+	}//end hydratedFrom()
+
+	/**
+	 * Put the stored uuid and row id back on a rebuilt object, when they have the right type.
+	 *
+	 * @param ObjectEntity         $object  The rebuilt object.
+	 * @param array<string, mixed> $payload What payloadOf() gave.
+	 *
+	 * @return void
+	 */
+	private static function restoreKeys(ObjectEntity $object, array $payload): void {
 		if (is_string($payload['uuid'] ?? null) === true) {
 			$object->setUuid($payload['uuid']);
 		}
@@ -256,7 +282,5 @@ class DeferredEventSnapshots {
 		if (is_int($payload['id'] ?? null) === true) {
 			$object->setId($payload['id']);
 		}
-
-		return $object;
-	}//end objectOf()
+	}//end restoreKeys()
 }//end class

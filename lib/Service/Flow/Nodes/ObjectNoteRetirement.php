@@ -88,8 +88,8 @@ final class ObjectNoteRetirement {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-marks-a-note-whose-source-was-deleted-req-syn-013
 	 */
 	public function retire(array $note, array $ids): array {
-		$noteId = ($ids[$note['externalId'] ?? ''] ?? null);
-		if (is_int($noteId) === false || $noteId <= 0) {
+		$noteId = $this->presentNoteId(note: $note, ids: $ids);
+		if ($noteId === null) {
 			return ['outcome' => 'absent', 'noteId' => null];
 		}
 
@@ -102,6 +102,23 @@ final class ObjectNoteRetirement {
 
 		return ['outcome' => 'deleted', 'noteId' => $noteId];
 	}//end retire()
+
+	/**
+	 * The id of the note the source note is posted as, or null when it is not there.
+	 *
+	 * @param array<string, mixed> $note The source's note.
+	 * @param array<string, mixed> $ids  The posted note ids, by external id.
+	 *
+	 * @return int|null
+	 */
+	private function presentNoteId(array $note, array $ids): ?int {
+		$noteId = ($ids[$note['externalId'] ?? ''] ?? null);
+		if (is_int($noteId) === false || $noteId <= 0) {
+			return null;
+		}
+
+		return $noteId;
+	}//end presentNoteId()
 
 	/**
 	 * Write the note's source link with `sourceDeleted`; nothing is written in a dry run.

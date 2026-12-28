@@ -146,6 +146,35 @@ class ClientCredentialsExchangeTest extends TestCase {
 		$this->assertSame([], $this->stored);
 	}
 
+	/**
+	 * A success status with an error code is still a refusal, a non-success status without one names
+	 * only the status, and the error code keeps nothing but lower-case letters and underscores.
+	 *
+	 * @return void
+	 */
+	public function testRefusalReasonsForEachStatusAndErrorShape(): void {
+		$cases = [
+			[200, ['error' => 'invalid_grant'], 'token endpoint refused the exchange (HTTP 200, invalid_grant)'],
+			[302, ['token_type' => 'Bearer'], 'token endpoint refused the exchange (HTTP 302)'],
+			[400, ['error' => 'Invalid-Scope <b>!</b>'], 'token endpoint refused the exchange (HTTP 400, invalidscopebb)'],
+			[503, ['error' => ''], 'token endpoint refused the exchange (HTTP 503)'],
+		];
+
+		foreach ($cases as [$status, $answer, $reason]) {
+			$this->status = $status;
+			$this->answer = $answer;
+
+			try {
+				$this->exchange()->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+				$this->fail('HTTP '.$status.' must be refused');
+			} catch (CredentialUpstreamException $refused) {
+				$this->assertSame($reason, $refused->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->stored);
+	}
+
 	public function testAnAnswerWithoutAnAccessTokenIsAnUpstreamFailure(): void {
 		$this->answer = ['token_type' => 'Bearer'];
 

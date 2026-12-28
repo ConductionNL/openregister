@@ -391,6 +391,18 @@ final class AggregateReportPeriods {
 			return null;
 		}
 
+		return self::startsWithin(parsed: $parsed, gap: $gap);
+	}//end bucketStarts()
+
+	/**
+	 * Every bucket start in a parsed range, or null past MAX_FILLED_BUCKETS buckets.
+	 *
+	 * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $parsed The range, `to` exclusive.
+	 * @param string                                                $gap    The bucket width.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private static function startsWithin(array $parsed, string $gap): ?array {
 		$starts = [];
 		$start = self::bucketStart(moment: $parsed['from'], gap: $gap);
 		while ($start < $parsed['to']) {
@@ -403,7 +415,7 @@ final class AggregateReportPeriods {
 		}
 
 		return $starts;
-	}//end bucketStarts()
+	}//end startsWithin()
 
 	/**
 	 * The start of the bucket holding a moment, in UTC, as the runner keys it.

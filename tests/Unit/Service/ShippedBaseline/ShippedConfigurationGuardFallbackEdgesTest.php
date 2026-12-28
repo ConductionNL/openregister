@@ -120,7 +120,6 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 		return new ShippedConfigurationGuard(
 			baselines: $this->store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
 			trail: $trail,
 			logger: $this->logger
 		);

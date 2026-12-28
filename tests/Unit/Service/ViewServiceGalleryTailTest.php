@@ -66,7 +66,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$schema->setProperties(['adres' => ['type' => 'string'], 'raw' => 'file']);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new ViewAlertDeclarations());
+		$service = new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres', 'coverField' => 'raw']];
 		$this->expectException(InvalidArgumentException::class);
@@ -88,7 +88,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$mapper = $this->createMock(ViewMapperInterface::class);
 		$mapper->method('insert')->willReturnArgument(0);
 		$mapper->method('findAll')->willReturn([]);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new ViewAlertDeclarations());
+		$service = new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres']];
 		$service->create(

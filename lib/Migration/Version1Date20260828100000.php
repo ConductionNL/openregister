@@ -297,26 +297,7 @@ class Version1Date20260828100000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE);
-		$added = [];
-
-		foreach ($this->columnSpecifications() as $column) {
-			if ($table->hasColumn($column['name']) === true) {
-				continue;
-			}
-
-			$table->addColumn($column['name'], $column['type'], $column['options']);
-			$added[] = $column['name'];
-		}
-
-		foreach ($this->indexSpecifications() as $indexName => $indexColumns) {
-			if ($table->hasIndex($indexName) === true) {
-				continue;
-			}
-
-			$table->addIndex($indexColumns, $indexName);
-			$added[] = 'index:' . implode(',', $indexColumns);
-		}
+		$added = array_merge($this->addMissingColumns(schema: $schema), $this->addMissingIndexes(schema: $schema));
 
 		if ($added === []) {
 			return $schema;
@@ -326,4 +307,48 @@ class Version1Date20260828100000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the consolidation columns the organisations table does not have yet.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return list<string> The names of the columns added, in order.
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema): array {
+		$table = $schema->getTable(self::TABLE);
+		$added = [];
+		foreach ($this->columnSpecifications() as $column) {
+			if ($table->hasColumn($column['name']) === true) {
+				continue;
+			}
+
+			$table->addColumn($column['name'], $column['type'], $column['options']);
+			$added[] = $column['name'];
+		}
+
+		return $added;
+	}//end addMissingColumns()
+
+	/**
+	 * Add the consolidation indexes the organisations table does not have yet.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return list<string> `index:<columns>` for each index added, in order.
+	 */
+	private function addMissingIndexes(ISchemaWrapper $schema): array {
+		$table = $schema->getTable(self::TABLE);
+		$added = [];
+		foreach ($this->indexSpecifications() as $indexName => $indexColumns) {
+			if ($table->hasIndex($indexName) === true) {
+				continue;
+			}
+
+			$table->addIndex($indexColumns, $indexName);
+			$added[] = 'index:' . implode(',', $indexColumns);
+		}
+
+		return $added;
+	}//end addMissingIndexes()
 }//end class

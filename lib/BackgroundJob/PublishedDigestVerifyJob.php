@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
@@ -243,11 +244,8 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 * @return mixed The object, or whatever the finder returns when there is none.
 	 */
 	private function findOwner(FileDigest $record): mixed {
-		return $this->objects->findAcrossAllSources(
-			identifier: (string)$record->getObjectUuid(),
-			includeDeleted: true,
-			_rbac: false,
-			_multitenancy: false
-		)['object'];
+		$find = new MagicIdentifierFind(identifier: (string)$record->getObjectUuid(), includeDeleted: true);
+
+		return $this->objects->findAcross(find: $find, _rbac: false, _multitenancy: false)['object'];
 	}//end findOwner()
 }//end class

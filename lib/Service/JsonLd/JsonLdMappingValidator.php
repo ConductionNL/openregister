@@ -106,15 +106,27 @@ final class JsonLdMappingValidator {
 			return ['properties must be an object mapping property names to IRIs'];
 		}
 
+		return self::entryErrors(properties: $jsonld['properties'], vocab: $vocab);
+	}//end propertiesErrors()
+
+	/**
+	 * One error per `properties` entry whose IRI is not a resolvable term, in order.
+	 *
+	 * @param array<array-key, mixed> $properties The property names mapped to their IRIs.
+	 * @param string|null             $vocab      The vocabulary base, or null.
+	 *
+	 * @return array<int, string> The errors.
+	 */
+	private static function entryErrors(array $properties, ?string $vocab): array {
 		$errors = [];
-		foreach ($jsonld['properties'] as $property => $iri) {
+		foreach ($properties as $property => $iri) {
 			if (self::isResolvableTerm(value: $iri, vocab: $vocab) === false) {
 				$errors[] = sprintf('properties.%s must be an absolute IRI or a term resolvable against @vocab', (string)$property);
 			}
 		}
 
 		return $errors;
-	}//end propertiesErrors()
+	}//end entryErrors()
 
 	/**
 	 * Whether a value is a resolvable JSON-LD term: an absolute IRI, or a
@@ -130,12 +142,19 @@ final class JsonLdMappingValidator {
 			return false;
 		}
 
-		if (AbsoluteIri::matches(value: $value) === true) {
-			return true;
-		}
-
-		// A bare term (no scheme, no whitespace) is acceptable only when a
-		// @vocab base is declared to resolve it against.
-		return $vocab !== null && $vocab !== '' && preg_match('/\s/', $value) !== 1;
+		return AbsoluteIri::matches(value: $value) === true || self::resolvesAgainstVocab(term: $value, vocab: $vocab);
 	}//end isResolvableTerm()
+
+	/**
+	 * Whether a bare term (no scheme, no whitespace) resolves: only when a `@vocab`
+	 * base is declared to resolve it against.
+	 *
+	 * @param string      $term  The candidate term, not an absolute IRI.
+	 * @param string|null $vocab The declared vocabulary base, or null.
+	 *
+	 * @return bool True when the term resolves against the vocabulary.
+	 */
+	private static function resolvesAgainstVocab(string $term, ?string $vocab): bool {
+		return $vocab !== null && $vocab !== '' && preg_match('/\s/', $term) !== 1;
+	}//end resolvesAgainstVocab()
 }//end class

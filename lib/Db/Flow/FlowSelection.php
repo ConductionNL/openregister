@@ -128,24 +128,28 @@ final class FlowSelection {
 		}
 
 		if ($this->sharedOnly === true) {
-			$this->applySharedOnly(qb: $qb, db: $db, viewer: $viewer);
+			$this->applySharedOnly(qb: $qb, db: $db);
 			return;
 		}
 
-		self::whereAny(qb: $qb, admits: $this->viewerAdmits(qb: $qb, db: $db, viewer: $viewer));
+		self::whereAny(qb: $qb, admits: $this->viewerAdmits(qb: $qb, db: $db));
 	}//end applyViewer()
 
 	/**
 	 * Restrict a query to the flows shared with the caller, leaving out the caller's own.
 	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param IDBConnection $db     The connection.
-	 * @param FlowViewer    $viewer The caller.
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
 	 *
 	 * @return void
 	 */
-	private function applySharedOnly(IQueryBuilder $qb, IDBConnection $db, FlowViewer $viewer): void {
-		$admits = $this->sharedAdmits(qb: $qb, db: $db, viewer: $viewer);
+	private function applySharedOnly(IQueryBuilder $qb, IDBConnection $db): void {
+		$viewer = $this->viewer;
+		if ($viewer === null) {
+			return;
+		}
+
+		$admits = $this->sharedAdmits(qb: $qb, db: $db);
 		self::whereAny(qb: $qb, admits: $admits);
 		if ($admits !== []) {
 			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
@@ -155,14 +159,18 @@ final class FlowSelection {
 	/**
 	 * The conditions that admit a flow the caller may see: shared with them, their own, and unowned when they may adopt.
 	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param IDBConnection $db     The connection.
-	 * @param FlowViewer    $viewer The caller.
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
 	 *
-	 * @return array<int, mixed> The conditions.
+	 * @return array<int, mixed> The conditions; none when the selection has no viewer.
 	 */
-	private function viewerAdmits(IQueryBuilder $qb, IDBConnection $db, FlowViewer $viewer): array {
-		$admits = $this->sharedAdmits(qb: $qb, db: $db, viewer: $viewer);
+	private function viewerAdmits(IQueryBuilder $qb, IDBConnection $db): array {
+		$viewer = $this->viewer;
+		if ($viewer === null) {
+			return [];
+		}
+
+		$admits = $this->sharedAdmits(qb: $qb, db: $db);
 		if ($viewer->uid !== '') {
 			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter($viewer->uid));
 		}
@@ -195,14 +203,14 @@ final class FlowSelection {
 	/**
 	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
 	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param IDBConnection $db     The connection.
-	 * @param FlowViewer    $viewer The caller.
+	 * @param IQueryBuilder $qb The query.
+	 * @param IDBConnection $db The connection.
 	 *
 	 * @return array<int, mixed> The conditions; none for a caller without a uid.
 	 */
-	private function sharedAdmits(IQueryBuilder $qb, IDBConnection $db, FlowViewer $viewer): array {
-		if ($viewer->uid === '') {
+	private function sharedAdmits(IQueryBuilder $qb, IDBConnection $db): array {
+		$viewer = $this->viewer;
+		if ($viewer === null || $viewer->uid === '') {
 			return [];
 		}
 

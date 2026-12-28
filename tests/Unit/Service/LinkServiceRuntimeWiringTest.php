@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\MapLinkService;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCA\OpenRegister\Service\PhotoLinkService;
 use OCA\OpenRegister\Service\PollLinkService;
+use OCA\OpenRegister\Service\TalkLink\TalkGateway;
 use OCA\OpenRegister\Service\TalkLinkService;
 use OCA\OpenRegister\Service\TimeTrackerLinkService;
 use OCA\OpenRegister\Service\XwikiLinkService;
@@ -90,8 +91,7 @@ class LinkServiceRuntimeWiringTest extends TestCase {
 		$service = BuiltinIntegrationServices::build(container: $container, class: $class);
 
 		$this->assertInstanceOf($class, $service);
-		$property = (new ReflectionClass($class))->getProperty('runtime');
-		$this->assertSame($runtime, $property->getValue($service));
+		$this->assertSame($runtime, self::runtimeOf(service: $service));
 		$this->assertInstanceOf(IAppManager::class, $runtime->appManager());
 		$this->assertInstanceOf(IUserSession::class, $runtime->userSession());
 		$this->assertInstanceOf(LoggerInterface::class, $runtime->logger());
@@ -111,9 +111,25 @@ class LinkServiceRuntimeWiringTest extends TestCase {
 				$types[] = (string)$parameter->getType();
 			}
 
-			$this->assertContains(LinkServiceRuntime::class, $types, $class);
+			$this->assertNotSame([], array_values(array_intersect($types, [LinkServiceRuntime::class, TalkGateway::class])), $class);
 			$this->assertSame([], array_values(array_intersect($types, [IAppManager::class, IUserSession::class, LoggerInterface::class])), $class);
 			$this->assertLessThanOrEqual(5, count($types), $class);
 		}
 	}//end testNoLinkServiceTakesTheBundledCollaboratorsSeparately()
+
+	/**
+	 * The runtime a built service holds: its own, or (Talk) the one its gateway holds.
+	 *
+	 * @param object $service The built link service.
+	 *
+	 * @return mixed The runtime.
+	 */
+	private static function runtimeOf(object $service): mixed {
+		$reflection = new ReflectionClass($service);
+		if ($reflection->hasProperty('runtime') === true) {
+			return $reflection->getProperty('runtime')->getValue($service);
+		}
+
+		return $reflection->getProperty('talk')->getValue($service)->runtime;
+	}//end runtimeOf()
 }//end class
