@@ -40,6 +40,31 @@ use OCP\Migration\IOutput;
  */
 class Version1Date20261114181600 extends TargetedMigrationStep {
 	/**
+	 * The columns of openregister_id_scheme_runs, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const COLUMNS = [
+		'id'              => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'sequence'        => [Types::STRING, ['notnull' => true, 'length' => 128]],
+		'active_sequence' => [Types::STRING, ['notnull' => false, 'length' => 128]],
+		'register_id'     => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'       => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'property'        => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'previous_format' => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'state'           => [Types::STRING, ['notnull' => true, 'length' => 16]],
+		'total'           => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'processed'       => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'rewritten'       => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'skipped'         => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'failed'          => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'started_by'      => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'started'         => [Types::DATETIME, ['notnull' => false]],
+		'finished'        => [Types::DATETIME, ['notnull' => false]],
+		'last_error'      => [Types::TEXT, ['notnull' => false]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -63,22 +88,9 @@ class Version1Date20261114181600 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->createTable('openregister_id_scheme_runs');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('sequence', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('active_sequence', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('property', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('previous_format', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16]);
-		foreach (['total', 'processed', 'rewritten', 'skipped', 'failed'] as $counter) {
-			$table->addColumn($counter, Types::INTEGER, ['notnull' => true, 'default' => 0]);
+		foreach (self::COLUMNS as $name => [$type, $columnOptions]) {
+			$table->addColumn($name, $type, $columnOptions);
 		}
-
-		$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('started', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('finished', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('last_error', Types::TEXT, ['notnull' => false]);
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['active_sequence'], 'idx_or_idsr_active');
