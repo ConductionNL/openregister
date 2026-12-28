@@ -1262,6 +1262,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T02:16:21Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:38:31Z rc-7 end ConductionNL/pipelinq#6319 inventory and retire-in-app-customer-portal change in PR pipelinq#6326; rows posted on #6320-#6322
 2026-12-28T02:38:31Z rc-7 end ConductionNL/pipelinq#6293 suite green on PHPUnit 13.5 in PRs pipelinq#6328 and #6329 (stacked on #6299)
+2026-12-28T02:48:19Z rc-7 end ConductionNL/pipelinq#6323 four psalm baseline slices in PRs pipelinq#6332 #6333 #6334 #6335; follow-up story pipelinq#6331 drafted for PHPUnit 14 deprecations
+- 2026-12-28T02:48:19Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/pipelinq#6319,ConductionNL/pipelinq#6293,ConductionNL/pipelinq#6323
 2026-12-28T02:42:01Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:47:20Z rc-8 end ConductionNL/integriq#5178 PR #5631 deletes the superseded GitHub issue sync (main merged in, suite as main); split the rest into #5633 and #5634; claim kept
 2026-12-28T02:47:20Z rc-8 end ConductionNL/integriq#5634 QUESTION: keep SessionlessCredentials (already on OR's public broker contracts) and make it provider-neutral; needs-ruben, released
