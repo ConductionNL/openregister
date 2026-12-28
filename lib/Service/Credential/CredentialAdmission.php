@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
-use Psr\Log\LoggerInterface;
 
 /**
  * Admits or denies the caller of one broker call (Guard 1), for the session user it was built with.
@@ -45,19 +44,14 @@ final class CredentialAdmission {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialLookup                  $lookup          Finds the credential objects.
-	 * @param CredentialPrincipals              $principals      The user session, user manager and organisation service.
-	 * @param LoggerInterface                   $logger          Logger for secret-free denial reasons.
-	 * @param IUser|null                        $sessionUser     The session user the guards see, or null when sessionless.
-	 * @param CredentialShareAdmission          $shares          The share and object-grant admission (Guards 1c and 1d).
+	 * @param CredentialLookup         $lookup Finds the credential objects, and logs the denials.
+	 * @param CredentialShareAdmission $shares The share and object-grant admission (Guards 1c and 1d), with the
+	 *                                         principals and the session user the guards see.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function __construct(
 		private readonly CredentialLookup $lookup,
-		private readonly CredentialPrincipals $principals,
-		private readonly LoggerInterface $logger,
-		private readonly ?IUser $sessionUser,
 		private readonly CredentialShareAdmission $shares,
 	) {
 	}//end __construct()
@@ -95,12 +89,29 @@ final class CredentialAdmission {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function loadAdmittedCredential(CredentialAdmissionRequest $ask): ObjectEntity {
-		$credential = $this->lookup->find(credentialId: $ask->credentialId);
+		$credential = $this->lookup->find(credentialId: $ask->credentialId, multitenancy: ($this->shares->sessionUser !== null));
 		if ($credential === null) {
 			$this->deny(reason: 'credential not found', credentialId: $ask->credentialId);
 		}
 
-		$data = $credential->jsonSerialize();
+		if ($this->sharedOrGranted(data: $credential->jsonSerialize(), ask: $ask) === true) {
+			return $credential;
+		}
+
+		return $this->admitByScope(credential: $credential, ask: $ask);
+	}//end loadAdmittedCredential()
+
+	/**
+	 * Guards 1c and 1d: an explicit share or an object grant admits; neither ever denies.
+	 *
+	 * @param array<string, mixed>       $data The credential's serialised data.
+	 * @param CredentialAdmissionRequest $ask  The asserted acting user and organisation.
+	 *
+	 * @return bool True when a share or an object grant admits the caller.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function sharedOrGranted(array $data, CredentialAdmissionRequest $ask): bool {
 
 		// Guard 1c — an explicit SHARE admits, subject to the tenant edge.
 		//
@@ -121,7 +132,7 @@ final class CredentialAdmission {
 			actingOrganisationId: $ask->actingOrganisationId
 		) === true
 		) {
-			return $credential;
+			return true;
 		}
 
 		// Guard 1d — an OBJECT GRANT on this credential admits (task 8.4).
@@ -140,12 +151,8 @@ final class CredentialAdmission {
 		//
 		// ADMIT-ONLY, like 1c: a credential with no grant cannot admit here, so
 		// every pre-existing verdict is unchanged.
-		if ($this->shares->objectGrantAdmits(data: $data, actingOrganisationId: $ask->actingOrganisationId) === true) {
-			return $credential;
-		}
-
-		return $this->admitByScope(credential: $credential, data: $data, ask: $ask);
-	}//end loadAdmittedCredential()
+		return $this->shares->objectGrantAdmits(data: $data, actingOrganisationId: $ask->actingOrganisationId) === true;
+	}//end sharedOrGranted()
 
 	/**
 	 * The uuid a credential reference stands for: a uuid as given, a name resolved to the one
@@ -162,7 +169,7 @@ final class CredentialAdmission {
 	public function credentialUuid(CredentialAdmissionRequest $ask): string {
 		return $this->lookup->names()->uuidOf(
 			ref: $ask->credentialId,
-			multitenancy: ($this->sessionUser !== null),
+			multitenancy: ($this->shares->sessionUser !== null),
 			admits: fn (string $uuid): bool => $this->admits(
 				ask: new CredentialAdmissionRequest(credentialId: $uuid, actingUserId: $ask->actingUserId, actingOrganisationId: $ask->actingOrganisationId)
 			)
@@ -193,14 +200,14 @@ final class CredentialAdmission {
 	 * length budget as guards are added. The order and the verdicts are unchanged:
 	 * the same code, in the same sequence, one call further down.
 	 *
-	 * @param object                     $credential The credential entity.
-	 * @param array<string, mixed>       $data       Its serialised data.
+	 * @param ObjectEntity               $credential The credential entity.
 	 * @param CredentialAdmissionRequest $ask        The credential UUID (for the denial message) and the asserted
 	 *                                               acting user and organisation.
 	 *
-	 * @return object The admitted credential.
+	 * @return ObjectEntity The admitted credential.
 	 */
-	private function admitByScope(object $credential, array $data, CredentialAdmissionRequest $ask): object {
+	private function admitByScope(ObjectEntity $credential, CredentialAdmissionRequest $ask): ObjectEntity {
+		$data = $credential->jsonSerialize();
 		if (self::scopeOf(data: $data) === self::SCOPE_ORGANISATION) {
 			$this->assertOrganisationMember(data: $data, ask: $ask);
 			return $credential;
@@ -283,7 +290,7 @@ final class CredentialAdmission {
 
 		// Session present: the session identity is authoritative and the asserted acting
 		// organisation is ignored — membership is resolved exactly as before.
-		if ($this->sessionUser !== null) {
+		if ($this->shares->sessionUser !== null) {
 			$this->assertSessionMember(organisation: $organisation, credentialId: $ask->credentialId);
 			return;
 		}
@@ -326,7 +333,7 @@ final class CredentialAdmission {
 	 * @throws CredentialAccessDeniedException When the session user is not a member.
 	 */
 	private function assertSessionMember(string $organisation, string $credentialId): void {
-		if ($this->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
+		if ($this->shares->principals->organisationService->hasAccessToOrganisation($organisation) === false) {
 			$this->deny(reason: 'caller is not a member of the credential organisation', credentialId: $credentialId);
 		}
 	}//end assertSessionMember()
@@ -369,20 +376,35 @@ final class CredentialAdmission {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function actingUserIsMember(string $organisation, ?string $actingUserId): bool {
-		if ($actingUserId === null || $actingUserId === '' || $this->principals->userManager === null) {
-			return false;
-		}
-
-		$user = $this->principals->userManager->get($actingUserId);
+		$user = $this->knownUser(actingUserId: $actingUserId);
 		if ($user === null || $user->isEnabled() === false) {
 			return false;
 		}
 
-		return $this->principals->organisationService->isMemberOfOrganisation(
+		return $this->shares->principals->organisationService->isMemberOfOrganisation(
 			organisationUuid: $organisation,
 			userId: $user->getUID()
 		) === true;
 	}//end actingUserIsMember()
+
+	/**
+	 * The user an asserted id names, or null without an id or a user manager.
+	 *
+	 * @param string|null $actingUserId The asserted user, from trusted in-process code only.
+	 *
+	 * @return IUser|null The user, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 */
+	private function knownUser(?string $actingUserId): ?IUser {
+		$uid   = (string)$actingUserId;
+		$users = $this->shares->principals->userManager;
+		if ($users === null || $uid === '') {
+			return null;
+		}
+
+		return $users->get($uid);
+	}//end knownUser()
 
 	/**
 	 * Resolve a credential's scope from its serialised data (absent ⇒ personal).
@@ -419,16 +441,15 @@ final class CredentialAdmission {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function resolveActingIdentity(?string $actingUserId): ?string {
-		$user = $this->sessionUser;
-		if ($user !== null) {
-			return $user->getUID();
+		if ($this->shares->sessionUser !== null) {
+			return $this->shares->sessionUser->getUID();
 		}
 
-		if ($actingUserId !== null && $actingUserId !== '') {
-			return $actingUserId;
+		if ($actingUserId === '') {
+			return null;
 		}
 
-		return null;
+		return $actingUserId;
 	}//end resolveActingIdentity()
 	/**
 	 * Log the real reason and refuse with the static message.
@@ -443,7 +464,7 @@ final class CredentialAdmission {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function deny(string $reason, string $credentialId): never {
-		$this->logger->warning(
+		$this->lookup->logger->warning(
 			'[CredentialBrokerService] request denied: ' . $reason,
 			['credential' => $credentialId]
 		);

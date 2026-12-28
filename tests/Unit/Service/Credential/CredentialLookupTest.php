@@ -45,9 +45,9 @@ final class CredentialLookupTest extends TestCase {
 			)
 			->willReturn($credential);
 
-		$lookup = new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class), multitenancy: true);
+		$lookup = new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class));
 
-		self::assertSame($credential, $lookup->find(credentialId: 'uuid-1'));
+		self::assertSame($credential, $lookup->find(credentialId: 'uuid-1', multitenancy: true));
 	}//end testItFindsTheCredentialInTheBrokerSchemaWithoutRbac()
 
 	public function testASessionlessLookupLeavesTheTenantFilterOff(): void {
@@ -56,9 +56,9 @@ final class CredentialLookupTest extends TestCase {
 			->with('uuid-1', self::anything(), false, false)
 			->willReturn(null);
 
-		$lookup = new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class), multitenancy: false);
+		$lookup = new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class));
 
-		self::assertNull($lookup->find(credentialId: 'uuid-1'));
+		self::assertNull($lookup->find(credentialId: 'uuid-1', multitenancy: false));
 	}//end testASessionlessLookupLeavesTheTenantFilterOff()
 
 	public function testALookupThatThrowsIsLoggedAndAnswersNull(): void {
@@ -71,16 +71,15 @@ final class CredentialLookupTest extends TestCase {
 				['credential' => 'uuid-1', 'reason' => 'store down', 'class' => RuntimeException::class]
 			);
 
-		$lookup = new CredentialLookup(objectService: $objects, logger: $logger, multitenancy: true);
+		$lookup = new CredentialLookup(objectService: $objects, logger: $logger);
 
-		self::assertNull($lookup->find(credentialId: 'uuid-1'));
+		self::assertNull($lookup->find(credentialId: 'uuid-1', multitenancy: true));
 	}//end testALookupThatThrowsIsLoggedAndAnswersNull()
 
 	public function testItGivesANameResolver(): void {
 		$lookup = new CredentialLookup(
 			objectService: $this->createMock(ObjectOperationsInterface::class),
-			logger: $this->createMock(LoggerInterface::class),
-			multitenancy: true
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertInstanceOf(CredentialNames::class, $lookup->names());

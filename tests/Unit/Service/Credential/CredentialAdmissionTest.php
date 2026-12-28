@@ -78,10 +78,7 @@ final class CredentialAdmissionTest extends TestCase {
 		$logger ??= $this->createMock(LoggerInterface::class);
 
 		return new CredentialAdmission(
-			lookup: new CredentialLookup(objectService: $objects, logger: $logger, multitenancy: ($sessionUser !== null)),
-			principals: $principals,
-			logger: $logger,
-			sessionUser: $sessionUser,
+			lookup: new CredentialLookup(objectService: $objects, logger: $logger),
 			shares: new CredentialShareAdmission(principals: $principals, sessionUser: $sessionUser)
 		);
 	}//end admission()
@@ -160,6 +157,26 @@ final class CredentialAdmissionTest extends TestCase {
 
 		self::assertSame(self::UUID, $credential->getUuid());
 	}//end testASessionlessCallerActingForAnEnabledMemberIsAdmitted()
+
+	public function testASessionlessCallerActingForAnUnknownUserIsDenied(): void {
+		$data = ['scope' => 'organisation', 'organisation' => self::ORG];
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->admission(data: $data, sessionUser: null, member: true)
+			->loadAdmittedCredential(ask: new CredentialAdmissionRequest(credentialId: self::UUID, actingUserId: 'ghost'));
+	}//end testASessionlessCallerActingForAnUnknownUserIsDenied()
+
+	public function testTheSessionUserWinsOverAnAssertedActingUser(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->admission(data: [], sessionUser: $this->user(uid: 'mallory'))
+			->loadAdmittedCredential(ask: new CredentialAdmissionRequest(credentialId: self::UUID, actingUserId: 'alice'));
+	}//end testTheSessionUserWinsOverAnAssertedActingUser()
+
+	public function testASessionlessCallerAssertingTheOwnerIsAdmittedToAPersonalCredential(): void {
+		$credential = $this->admission(data: [], sessionUser: null)
+			->loadAdmittedCredential(ask: new CredentialAdmissionRequest(credentialId: self::UUID, actingUserId: 'alice'));
+
+		self::assertSame(self::UUID, $credential->getUuid());
+	}//end testASessionlessCallerAssertingTheOwnerIsAdmittedToAPersonalCredential()
 
 	public function testAnOrganisationCredentialWithoutAnOrganisationIsDenied(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
