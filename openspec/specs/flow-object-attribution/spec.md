@@ -21,6 +21,7 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 - **WHEN** a node calls into another app, and that app writes an object during the step
 - **THEN** the resulting audit-trail row carries the same run, node and step as the node's own writes
 - **AND** the writing app is not required to know it is running inside a flow
+- @e2e exclude covered by tests/Unit/Db/AuditTrailEntryFlowAttributionTest.php::testAToolInvocationDuringARunIsAttributed and ::testARetentionEntryWrittenDuringARunIsAttributed (phpunit; an app's tool invocation and a retention entry, written by callers that pass no run, carry the step's run, node and step)
 
 #### Scenario: A write outside any run is unattributed
 - **WHEN** an object is written by a user action, an import, or a background job with no flow run executing
