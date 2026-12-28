@@ -183,3 +183,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T12:03:05Z rn-2 run-end 23m reason:other: priority-PR reviews and all coverage slices held by siblings or already built; remaining unit candidates are DTOs/interfaces; own stories wait on library release/review stories:none
 2026-12-28T12:41:11Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:10:35Z rn-2 end ConductionNL/launchpad#4810,integriq#5608,stackiq#3032 three baseline slices and one uuid refactor, PRs launchpad#5059 integriq#5711 integriq#5712 stackiq#3489
+- 2026-12-28T13:10:35Z rn-2 run-end 35m reason:other: queues empty for rn-2 (reviews, own PRs, priority PRs need other accounts); cleanup slices done stories:ConductionNL/launchpad#4810,ConductionNL/integriq#5608,ConductionNL/stackiq#3032
