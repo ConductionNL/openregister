@@ -96,6 +96,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetCatalogueTest extends ExampleSetTestCase {
 	public function testGathersEnabledAppsInOrderAndNamesTheAbsentOnes(): void {
 		$this->app(app: 'openregister', fragment: $this->castFile());

@@ -43,6 +43,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetAccessLinksGoldenTest extends TestCase {
 	/**
 	 * An access link row, the set's accounts and the run's context, and the exact refusal without and with the context

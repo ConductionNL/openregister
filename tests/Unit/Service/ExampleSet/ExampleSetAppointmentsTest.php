@@ -153,6 +153,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	/**
 	 * A case register and the cast.

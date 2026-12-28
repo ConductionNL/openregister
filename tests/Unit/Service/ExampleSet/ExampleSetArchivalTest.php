@@ -114,6 +114,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetArchivalTest extends ExampleSetTestCase {
 	/**
 	 * The destruction-list register and schema, with ids.

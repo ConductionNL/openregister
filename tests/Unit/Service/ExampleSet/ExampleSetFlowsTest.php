@@ -140,6 +140,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetFlowsTest extends ExampleSetTestCase {
 	/**
 	 * The cast, no objects.

@@ -159,6 +159,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	/**
 	 * The cast and a case schema.

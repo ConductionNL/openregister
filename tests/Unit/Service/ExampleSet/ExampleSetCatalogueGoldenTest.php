@@ -96,6 +96,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint::class)]
 class ExampleSetCatalogueGoldenTest extends ExampleSetTestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-catalogue-golden.json';
 
