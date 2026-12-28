@@ -25,6 +25,7 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Form\LinkUpdateRun;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -175,8 +176,7 @@ class LinkUpdateRunTest extends TestCase {
 		);
 
 		$outcome = $this->service()->submit(
-			link: $this->link(),
-			object: $this->object(),
+			act: new LinkAct(link: $this->link(), object: $this->object()),
 			answers: ['telefoon' => '0687654321', 'email' => 'b@example.org']
 		);
 
@@ -190,8 +190,7 @@ class LinkUpdateRunTest extends TestCase {
 
 		try {
 			$this->service()->submit(
-				link: $this->link(),
-				object: $this->object(),
+				act: new LinkAct(link: $this->link(), object: $this->object()),
 				answers: ['telefoon' => '0687654321', 'status' => 'afgehandeld']
 			);
 			$this->fail('an undeclared field was accepted');
@@ -232,7 +231,7 @@ class LinkUpdateRunTest extends TestCase {
 				if ($act === 'start') {
 					$this->service()->start(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object());
 				} else {
-					$this->service()->submit(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object(), answers: ['telefoon' => '1']);
+					$this->service()->submit(act: new LinkAct(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object()), answers: ['telefoon' => '1']);
 				}
 
 				$this->fail($act . ' was allowed');

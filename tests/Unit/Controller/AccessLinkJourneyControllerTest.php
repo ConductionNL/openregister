@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Form\LinkUpdateRun;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -151,8 +152,7 @@ class AccessLinkJourneyControllerTest extends TestCase {
 		$saved = $this->object();
 		$saved->setObject(['telefoon' => '0687654321', 'status' => 'open']);
 		$this->runs->expects($this->once())->method('submit')->with(
-			$this->isInstanceOf(AccessLink::class),
-			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === self::OBJECT),
+			$this->callback(static fn (LinkAct $act): bool => $act->link instanceof AccessLink && $act->object->getUuid() === self::OBJECT),
 			['telefoon' => '0687654321']
 		)->willReturn(['journey' => self::JOURNEY, 'object' => self::OBJECT, 'changed' => ['telefoon'], 'answers' => ['telefoon' => '0687654321'], 'saved' => $saved]);
 
