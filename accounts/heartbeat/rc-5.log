@@ -202,3 +202,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T16:01:46Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T16:41:03Z rc-5 end reviews: shillinq#4936 shillinq#4933 openregister#20380 openregister#20750 openregister#19741 shillinq#4910 dossiq#10879 approved; openregister#19651 conflict fixed and handed back
 - 2026-12-28T16:41:03Z rc-5 run-end 42m reason:other: review queue claims taken by siblings near the end stories:ConductionNL/shillinq#4936,ConductionNL/shillinq#4933,ConductionNL/openregister#20380,ConductionNL/openregister#20750,ConductionNL/openregister#19741,ConductionNL/shillinq#4910,ConductionNL/dossiq#10879,ConductionNL/openregister#19651
+2026-12-28T16:56:06Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
