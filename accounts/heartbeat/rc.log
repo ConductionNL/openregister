@@ -1473,3 +1473,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T18:19:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:22:54Z rc-5 end reviews 5: CHANGES integriq#5748 (JsonLogic static calls remain); APPROVE integriq#5747, opencatalogi#4095, opencatalogi#4096; slices PRs versioniq#1376 (NcscRead), planninq#1913 (PlacementOptions)
 - 2026-12-28T18:22:54Z rc-5 run-end 25m reason:other: review queue emptied (siblings held the rest), then two coverage slices; no priority PR needed an account action stories:ConductionNL/versioniq#1207,ConductionNL/planninq#1741
+2026-12-28T18:28:12Z rc-7 end ConductionNL/pipelinq#5824 slice PR #6408 (5 of 25 gate-122 findings after the main merge); reviewed openregister#20825
+- 2026-12-28T18:28:12Z rc-7 run-end 46m reason:other: time used stories:ConductionNL/pipelinq#5824,ConductionNL/humaniq#1994
