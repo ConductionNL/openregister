@@ -24,12 +24,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException::class)]
 final class PropertyWriteNotAuthorizedExceptionTest extends TestCase {
 
 	/**

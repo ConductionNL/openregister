@@ -24,11 +24,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\AppendOnlyException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Exception\AppendOnlyException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 final class AppendOnlyExceptionTest extends TestCase {
 
 	/**
