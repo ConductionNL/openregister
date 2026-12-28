@@ -1304,3 +1304,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T12:11:39Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:17:54Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:18:28Z bb-2 end ConductionNL/larpinq#1453 slice ObjectWrite test, PR #1630; reviewed 13 PRs (planninq#1889, keepiq#2804/2805/2806/2807, hermiq#2943, opencatalogi#4090, learniq#3943, filinq#3379, humaniq#1991/1992/1993, versioniq#1353), all approved
+- 2026-12-28T12:18:28Z bb-2 run-end 28m reason:other: review queue empty and the larpinq slices left are already covered by tests stories:ConductionNL/larpinq#1453
