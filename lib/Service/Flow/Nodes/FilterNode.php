@@ -174,15 +174,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 */
 	private function refuseConstant(mixed $condition): never {
 		if (is_string($condition) === true && str_contains($condition, '{{') === true) {
-			throw new UnexpectedValueException(
-				$this->l10n->t(
-					'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
-					[
-						'example' => '{"==": [{"var": "json.status"}, "synced"]}',
-						'given' => $condition,
-					]
-				)
-			);
+			$this->refuseTemplate(condition: $condition);
 		}
 
 		throw new UnexpectedValueException(
@@ -192,6 +184,27 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 			)
 		);
 	}//end refuseConstant()
+
+	/**
+	 * Refuse a condition written as a template instead of an expression.
+	 *
+	 * @param string $condition The configured condition.
+	 *
+	 * @return never
+	 *
+	 * @throws UnexpectedValueException Always.
+	 */
+	private function refuseTemplate(string $condition): never {
+		throw new UnexpectedValueException(
+			$this->l10n->t(
+				'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
+				[
+					'example' => '{"==": [{"var": "json.status"}, "synced"]}',
+					'given' => $condition,
+				]
+			)
+		);
+	}//end refuseTemplate()
 
 	/**
 	 * Keep the matching items.
