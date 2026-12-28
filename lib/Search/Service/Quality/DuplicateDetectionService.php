@@ -480,10 +480,10 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @return array<int, array<string, mixed>> The pairs at or above the cut-off.
 	 */
 	private function scorePartitions(DedupRun $run): array {
-		$texts = $this->textSignaturesFor(run: $run);
-		$pairs = [];
+		$scored = $run->withTextSignatures(signatures: $this->textSignaturesFor(run: $run));
+		$pairs  = [];
 		foreach ($this->partition(objects: $run->getObjects(), blockingKeys: $run->getBlockingKeys()) as $bucket) {
-			array_push($pairs, ...$this->scoreBucket(bucket: $bucket, run: $run, texts: $texts));
+			array_push($pairs, ...$this->scoreBucket(bucket: $bucket, run: $scored));
 		}
 
 		return $pairs;
@@ -516,18 +516,17 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * Score every pair within a bucket and collect those above the cut-off.
 	 *
 	 * @param array<int, ObjectEntity> $bucket Objects in one block.
-	 * @param DedupRun $run The run, with the rules and cut-off.
-	 * @param array<string, list<list<int>>>|null $texts The objects' file signatures, when a rule compares text.
+	 * @param DedupRun                 $run    The run, with the rules, the cut-off and the objects' file signatures.
 	 *
 	 * @return array<int, array<string, mixed>> The pairs at or above the cut-off.
 	 */
-	private function scoreBucket(array $bucket, DedupRun $run, ?array $texts=null): array {
+	private function scoreBucket(array $bucket, DedupRun $run): array {
 		$bucket = array_values($bucket);
 		$count = count($bucket);
 		$pairs = [];
 		for ($i = 0; $i < $count; $i++) {
 			for ($j = ($i + 1); $j < $count; $j++) {
-				$result = $this->scorePair(pair: [$bucket[$i], $bucket[$j]], rules: $run->getRules(), texts: $texts);
+				$result = $this->scorePair(pair: [$bucket[$i], $bucket[$j]], run: $run);
 				if ($result['score'] >= $run->getCutOff()) {
 					$pairs[] = $result;
 				}
@@ -541,19 +540,18 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * Score one pair of objects against the match rules.
 	 *
 	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair The two objects.
-	 * @param array<int, array<string, mixed>> $rules Match rules.
-	 * @param array<string, list<list<int>>>|null $texts The objects' file signatures, when a rule compares text.
+	 * @param DedupRun                                $run  The run, with the match rules and the objects' file signatures.
 	 *
 	 * @return array{objectA: string, objectB: string, score: float, matchedOn: array<int, string>}
 	 *
 	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-2
 	 */
-	private function scorePair(array $pair, array $rules, ?array $texts=null): array {
+	private function scorePair(array $pair, DedupRun $run): array {
 		[$a, $b] = $pair;
 		$result = $this->comparator->score(
 			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
-			rules: $rules,
-			prescored: $this->textScores(pair: $pair, rules: $rules, texts: $texts)
+			rules: $run->getRules(),
+			prescored: $this->textScores(pair: $pair, run: $run)
 		);
 
 		return [
@@ -567,15 +565,15 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	/**
 	 * The text rules scored for one pair: the highest similarity between their files, 0 when either has none.
 	 *
-	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair  The two objects.
-	 * @param array<int, array<string, mixed>>        $rules Match rules.
-	 * @param array<string, list<list<int>>>|null     $texts The objects' file signatures; null scores no text rule.
+	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair The two objects.
+	 * @param DedupRun                                $run  The run: its match rules, and its file signatures (null scores no text rule).
 	 *
 	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
-	private function textScores(array $pair, array $rules, ?array $texts): array {
+	private function textScores(array $pair, DedupRun $run): array {
+		$texts = $run->getTextSignatures();
 		if ($texts === null || $this->texts->objects === null) {
 			return [];
 		}
@@ -585,6 +583,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			second: ($texts[(string) $pair[1]->getUuid()] ?? [])
 		);
 
-		return $this->texts->objects->scoredRules(rules: $rules, similarity: $similarity);
+		return $this->texts->objects->scoredRules(rules: $run->getRules(), similarity: $similarity);
 	}//end textScores()
 }//end class
