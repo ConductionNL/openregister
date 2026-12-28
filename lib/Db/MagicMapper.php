@@ -817,8 +817,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			catalogue: $this->catalogue()
 		);
 
-<<<<<<< HEAD
-		$this->rbacHandler         = $this->buildRbacHandler();
+		$this->rbacHandler         = $this->createRbacHandler();
 		$this->organizationHandler = $this->buildOrganizationHandler();
 	}//end initializeAccessHandlers()
 
@@ -834,36 +833,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			userManager: $this->userManager
 		);
 	}//end accessIdentity()
-
-	/**
-	 * The collaborators the RBAC handler reads settings and conditions from.
-	 *
-	 * @return MagicRbacSupport
-	 */
-	private function rbacSupport(): MagicRbacSupport {
-		return new MagicRbacSupport(
-			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
-			container: $this->container,
-			logger: $this->logger
-		);
-	}//end rbacSupport()
-
-	/**
-	 * Build the RBAC handler over the metadata column healer.
-	 *
-	 * @return MagicRbacHandler
-	 */
-	private function buildRbacHandler(): MagicRbacHandler {
-		return new MagicRbacHandler(
-			identity: $this->accessIdentity(),
-			settings: new MagicRbacSettings(appConfig: $this->appConfig, metadataColumns: $this->metadataColumnHealer),
-			support: $this->rbacSupport(),
-			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
-		);
-	}//end buildRbacHandler()
-=======
-		$this->rbacHandler = $this->createRbacHandler();
->>>>>>> origin/main
 
 	/**
 	 * Build the organisation handler.
@@ -888,11 +857,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function createRbacHandler(): MagicRbacHandler {
 		return new MagicRbacHandler(
-			identity: new MagicMapperIdentity(
-				userSession: $this->userSession,
-				groupManager: $this->groupManager,
-				userManager: $this->userManager
-			),
+			identity: $this->accessIdentity(),
 			settings: $this->rbacSettings(),
 			support: $this->rbacSupport(),
 			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
@@ -14558,56 +14523,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return false;
 		}
 
-<<<<<<< HEAD
 		$this->queueCreatedAfterCommit(entity: $entity, add: $add);
-=======
-		try {
-			$jobList = $this->container->get(\OCP\BackgroundJob\IJobList::class);
-		} catch (\Throwable $e) {
-			$this->logDeferralFailure(error: $e, uuid: $uuid);
-			return false;
-		}
-
-		$argument = [
-			'uuid' => $uuid,
-			'registerId' => (int)($table->register->getId() ?? 0),
-			'schemaId' => (int)($table->schema->getId() ?? 0),
-			'action' => 'created',
-			// The acting user travels WITH the job. A background job has
-			// no session, and OpenRegister reads are organisation-filtered
-			// against the session user, so a listener that asks "are there
-			// active subscriptions?" from an unauthenticated context is
-			// told "no" and silently does nothing. Verified 2026-07-29:
-			// without this the deferred dispatch ran clean, logged nothing,
-			// and produced ZERO CloudEvents where the inline path produced
-			// one — a perfectly green no-op.
-			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-		];
-
-		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
-		$quiet = new QuietWrites();
-		if ($quiet->active() === true) {
-			$argument['quiet'] = true;
-		}
-
-		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid, $quiet): void {
-			try {
-				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
-			} catch (\Throwable $e) {
-				$this->logDeferralFailure(error: $e, uuid: $uuid);
-				$announce = function () use ($entity): void {
-					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
-				};
-				if (($argument['quiet'] ?? false) === true) {
-					$quiet->during(operation: $announce);
-					return;
-				}
-
-				$announce();
-			}
-		});
->>>>>>> origin/main
 
 		return true;
 	}//end dispatchCreatedDeferred()
@@ -14672,13 +14588,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	private function deferredCreatedArgument(string $uuid, RegisterSchema $table): array {
-		return [
+		$argument = [
 			'uuid'       => $uuid,
 			'registerId' => (int)($table->register->getId() ?? 0),
 			'schemaId'   => (int)($table->schema->getId() ?? 0),
 			'action'     => 'created',
 			'user'       => ($this->userSession->getUser()?->getUID() ?? ''),
 		];
+
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		if ((new QuietWrites())->active() === true) {
+			$argument['quiet'] = true;
+		}
+
+		return $argument;
 	}//end deferredCreatedArgument()
 
 	/**
@@ -14694,12 +14617,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares by design.
 	 */
 	private function queueCreatedAfterCommit(ObjectEntity $entity, \Closure $add): void {
-		(new AfterCommitQueue())->defer(function () use ($add, $entity): void {
+		// A quiet write that falls back to the inline event announces it quietly too.
+		$quiet    = new QuietWrites();
+		$wasQuiet = $quiet->active();
+		(new AfterCommitQueue())->defer(function () use ($add, $entity, $quiet, $wasQuiet): void {
 			try {
 				$add();
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: (string)$entity->getUuid());
-				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				$announce = function () use ($entity): void {
+					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				};
+				if ($wasQuiet === true) {
+					$quiet->during(operation: $announce);
+					return;
+				}
+
+				$announce();
 			}
 		});
 	}//end queueCreatedAfterCommit()
