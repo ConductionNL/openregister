@@ -496,6 +496,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/BulkTableIds[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CeilingGrants[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ChatStreamChat[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ChatStreamControllerServices[.]php$'
@@ -812,6 +814,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RevertControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RoleGain[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SchemaConversionPreview[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaImportControllerServices[.]php$'
@@ -1041,6 +1045,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicBulkDeletionInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkHandler[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicBulkPropertyColumns[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkRowPreparer[.]php$'
         - type: directory
@@ -1477,6 +1483,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/UnionCounts[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/UnionPageLayout[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/UpsertColumnTarget[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/UuidBatchLookup[.]php$'
         - type: directory
@@ -4528,6 +4536,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuthDenialWarning[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkJobOutcomeCsv[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkJobParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkJobsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkJobsDomain[.]php$'
@@ -4615,6 +4627,8 @@ deptrac:
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookDelivery[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
         - type: directory
@@ -5803,6 +5817,10 @@ deptrac:
           value: 'lib/Service/Configuration/DescriptorConfigIds[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/DistinctKeyBudget[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/ExportDeclaredScopes[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/ExportDocumentHeader[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ExportHandler[.]php$'
         - type: directory
@@ -8176,6 +8194,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/BlockReadRun[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/ChunkDetection[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/ChunkEntityScan[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/ChunkOwnership[.]php$'
@@ -8257,6 +8277,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/OpenAnonymiserClient[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/OpenAnonymiserTransport[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/OpenedFile[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/PdfExtractor[.]php$'
         - type: directory
