@@ -658,7 +658,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 * Sets up the entity type mappings for proper database handling.
 	 */
 	public function __construct() {
-		foreach (OrganisationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (OrganisationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

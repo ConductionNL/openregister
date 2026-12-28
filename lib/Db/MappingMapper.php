@@ -35,7 +35,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -90,35 +89,40 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	private const CACHE_PREFIX = 'openregister_mapping_';
 
 	/**
+	 * Logger for cache diagnostics, also handed to the tenancy port.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * MappingMapper constructor
 	 *
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection $db Database connection
-	 * @param MapperTenancyInterface $tenancy Multi-tenancy and RBAC checks (Core's port)
-	 * @param ICacheFactory $cacheFactory Cache factory for distributed caching
-	 * @param LoggerInterface $logger Logger for cache diagnostics
+	 * @param TenantedTable         $table    Database connection and the tenancy port (Core's port)
+	 * @param MappingMapperServices $services Cache factory for distributed caching and the logger for cache diagnostics
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		IDBConnection $db,
 		// Core's port resolves the active organisation's membership through its organisation
 		// MAPPER for the RBAC check; without it the check can only fail closed and would deny
 		// every non-admin write to mappings. openregister#2833.
-		MapperTenancyInterface $tenancy,
-		ICacheFactory $cacheFactory,
-		private readonly LoggerInterface $logger,
+		TenantedTable $table,
+		MappingMapperServices $services,
 	) {
+		$this->logger = $services->logger;
+
 		// Call parent constructor to initialize base mapper with table name and entity class.
-		parent::__construct(db: $db, tableName: 'openregister_mappings', entityClass: Mapping::class);
+		parent::__construct(db: $table->db, tableName: 'openregister_mappings', entityClass: Mapping::class);
 
 		// Bind the tenancy port to this table, with the logger the trait used to read; no app config, as before.
-		$this->tenancy = $tenancy->forTable(tableName: 'openregister_mappings', logger: $this->logger);
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_mappings', logger: $this->logger);
 
 		// Initialize distributed cache for invalidation on write operations.
-		$this->initialiseCache(cacheFactory: $cacheFactory);
+		$this->initialiseCache(cacheFactory: $services->cacheFactory);
 	}//end __construct()
 
 	/**

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\JourneyRunGuard;
 use OCA\OpenRegister\Controller\Support\JourneyRunServices;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -38,9 +39,6 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The journey run API under `/api/journeys/{journeyId}/runs`.
@@ -81,16 +79,9 @@ class JourneyRunController extends Controller {
 	/**
 	 * Counts attempts on unknown journeys.
 	 *
-	 * @var IThrottler
+	 * @var JourneyRunGuard
 	 */
-	private readonly IThrottler $throttler;
-
-	/**
-	 * Logs a throttler failure.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly JourneyRunGuard $guard;
 
 	/**
 	 * Wire the controller.
@@ -102,8 +93,7 @@ class JourneyRunController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->runs        = $services->runs;
 		$this->userSession = $services->userSession;
-		$this->throttler   = $services->throttler;
-		$this->logger      = $services->logger;
+		$this->guard       = $services->guard;
 	}//end __construct()
 
 	/**
@@ -282,14 +272,7 @@ class JourneyRunController extends Controller {
 	 * @return void
 	 */
 	private function registerAttempt(): void {
-		try {
-			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $this->request->getRemoteAddress());
-		} catch (Throwable $throttlerFailure) {
-			$this->logger->warning(
-				message: '[JourneyRunController] registerAttempt failed',
-				context: ['exception' => $throttlerFailure->getMessage()]
-			);
-		}
+		$this->guard->registerAttempt(action: self::THROTTLE_ACTION, remoteAddress: $this->request->getRemoteAddress());
 	}//end registerAttempt()
 
 	/**

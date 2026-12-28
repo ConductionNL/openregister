@@ -254,8 +254,8 @@ class NotificationsSmallCarriersDirectTest extends TestCase
         );
         $anchor = new DateTimeImmutable('2026-12-01T09:00:00Z');
 
-        self::assertSame('2026-12-04', $plan->moment($anchor, 0, $calendar)->format('Y-m-d'));
-        self::assertSame('2026-12-08', $plan->moment($anchor, 2, $calendar)->format('Y-m-d'));
+        self::assertSame('2026-12-04', $plan->at(now: $anchor, calendar: $calendar)->moment($anchor, 0)->format('Y-m-d'));
+        self::assertSame('2026-12-08', $plan->at(now: $anchor, calendar: $calendar)->moment($anchor, 2)->format('Y-m-d'));
         self::assertSame([3.0, 'businessDays', true], $time->calls[0]);
         self::assertSame([2.0, 'calendarDays', true], $time->calls[2]);
     }//end testReminderPlanMomentAddsOffsetThenIntervals()
@@ -271,8 +271,8 @@ class NotificationsSmallCarriersDirectTest extends TestCase
         $time->expects(self::never())->method('add');
         $anchor = new DateTimeImmutable('2026-12-01T09:00:00Z');
 
-        self::assertSame($anchor, (new ReminderPlan(reminder: [], time: $time))->moment($anchor, 0, null));
+        self::assertSame($anchor, (new ReminderPlan(reminder: [], time: $time))->moment($anchor, 0));
         $zero = new ReminderPlan(reminder: ['offset' => ['value' => 0, 'unit' => 'hours']], time: $time);
-        self::assertSame($anchor, $zero->moment($anchor, 1, null));
+        self::assertSame($anchor, $zero->moment($anchor, 1));
     }//end testReminderPlanMomentWithoutOffsetIsAnchor()
 }//end class

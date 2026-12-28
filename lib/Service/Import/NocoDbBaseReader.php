@@ -314,23 +314,46 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @return BaseColumn
 	 */
 	private function column(array $column, array $namesById): BaseColumn {
-		$name    = self::title(item: $column);
-		$primary = (($column['pv'] ?? false) === true);
-		$type    = (string) ($column['uidt'] ?? '');
-
+		$type = (string) ($column['uidt'] ?? '');
 		if (in_array($type, self::LINKS, true) === true) {
-			$options = (array) ($column['colOptions'] ?? []);
-			return new BaseColumn(
-				name: $name,
-				type: BaseColumn::TYPE_LINK,
-				linkTable: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
-				multiple: (($options['type'] ?? 'mm') !== 'bt'),
-				primary: $primary
-			);
+			return $this->linkColumn(column: $column, namesById: $namesById);
 		}
 
-		return new BaseColumn(name: $name, type: (self::TYPES[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
+		$kind = (self::TYPES[$type] ?? BaseColumn::TYPE_STRING);
+
+		return new BaseColumn(name: self::title(item: $column), type: $kind, primary: self::isPrimary(column: $column));
 	}//end column()
+
+	/**
+	 * One NocoDB link column as a BaseColumn: the table it links to, and whether it holds many.
+	 *
+	 * @param array<string, mixed>  $column    The column.
+	 * @param array<string, string> $namesById Table titles by NocoDB table id.
+	 *
+	 * @return BaseColumn
+	 */
+	private function linkColumn(array $column, array $namesById): BaseColumn {
+		$options = (array) ($column['colOptions'] ?? []);
+
+		return new BaseColumn(
+			name: self::title(item: $column),
+			type: BaseColumn::TYPE_LINK,
+			linkTable: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
+			multiple: (($options['type'] ?? 'mm') !== 'bt'),
+			primary: self::isPrimary(column: $column)
+		);
+	}//end linkColumn()
+
+	/**
+	 * Whether a NocoDB column is its table's primary value column.
+	 *
+	 * @param array<string, mixed> $column The column.
+	 *
+	 * @return bool
+	 */
+	private static function isPrimary(array $column): bool {
+		return (($column['pv'] ?? false) === true);
+	}//end isPrimary()
 
 	/**
 	 * One record's values by column title.

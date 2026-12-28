@@ -1,0 +1,17 @@
+{
+    "uuid": "string",
+    "anchor": "string",
+    "subjectType": "string",
+    "subjectId": "string",
+    "capabilities": "string",
+    "label": "string",
+    "passwordHash": "string",
+    "createdBy": "string",
+    "created": "datetime",
+    "expiresAt": "datetime",
+    "revokedAt": "datetime",
+    "disabled": "boolean",
+    "lastUsedAt": "datetime",
+    "useCount": "integer",
+    "journey": "string"
+}

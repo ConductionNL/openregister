@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IMetadataValueWrapper;
@@ -67,41 +66,6 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 	public const RISK_MEDIUM = 'medium';
 	public const RISK_HIGH = 'high';
 	public const RISK_VERY_HIGH = 'very_high';
-
-	/**
-	 * Mapping from entity types to their base risk tier.
-	 *
-	 * The highest-risk entity type found in a file determines its base risk level.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ENTITY_RISK_MAP = [
-		EntityVocabulary::ENTITY_TYPE_SSN => self::RISK_VERY_HIGH,
-		EntityVocabulary::ENTITY_TYPE_EMAIL => self::RISK_HIGH,
-		EntityVocabulary::ENTITY_TYPE_IBAN => self::RISK_HIGH,
-		EntityVocabulary::ENTITY_TYPE_PERSON => self::RISK_MEDIUM,
-		EntityVocabulary::ENTITY_TYPE_PHONE => self::RISK_MEDIUM,
-		// A plate identifies a person through the RDW register, like a phone number.
-		EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE => self::RISK_MEDIUM,
-		EntityVocabulary::ENTITY_TYPE_ADDRESS => self::RISK_MEDIUM,
-		EntityVocabulary::ENTITY_TYPE_LOCATION => self::RISK_LOW,
-		EntityVocabulary::ENTITY_TYPE_ORGANIZATION => self::RISK_LOW,
-		EntityVocabulary::ENTITY_TYPE_DATE => self::RISK_LOW,
-		EntityVocabulary::ENTITY_TYPE_IP_ADDRESS => self::RISK_LOW,
-	];
-
-	/**
-	 * Numeric ordering for risk level comparison and escalation.
-	 *
-	 * @var array<string, int>
-	 */
-	private const RISK_ORDER = [
-		self::RISK_NONE => 0,
-		self::RISK_LOW => 1,
-		self::RISK_MEDIUM => 2,
-		self::RISK_HIGH => 3,
-		self::RISK_VERY_HIGH => 4,
-	];
 
 	/**
 	 * Entity count threshold that triggers escalation by one risk tier.
@@ -159,8 +123,8 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 	private static function highestEntityRisk(array $entities): string {
 		$highestRisk = self::RISK_NONE;
 		foreach ($entities as $entity) {
-			$entityRisk = self::ENTITY_RISK_MAP[$entity['entity_type'] ?? ''] ?? self::RISK_LOW;
-			if (self::RISK_ORDER[$entityRisk] > self::RISK_ORDER[$highestRisk]) {
+			$entityRisk = self::levels(table: 'entityRisk')[$entity['entity_type'] ?? ''] ?? self::RISK_LOW;
+			if (self::levels(table: 'order')[$entityRisk] > self::levels(table: 'order')[$highestRisk]) {
 				$highestRisk = $entityRisk;
 			}
 		}
@@ -183,9 +147,9 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 			return $risk;
 		}
 
-		$riskLevels = array_flip(self::RISK_ORDER);
+		$riskLevels = array_flip(self::levels(table: 'order'));
 
-		return $riskLevels[self::RISK_ORDER[$risk] + 1] ?? self::RISK_VERY_HIGH;
+		return $riskLevels[self::levels(table: 'order')[$risk] + 1] ?? self::RISK_VERY_HIGH;
 	}//end escalated()
 
 	/**
@@ -259,5 +223,26 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 			IMetadataValueWrapper::EDIT_FORBIDDEN
 		);
 	}//end initMetadataKey()
+
+	/**
+	 * One of the risk tables, read once per process from risk-levels.json
+	 * beside this class.
+	 *
+	 * - `entityRisk`: each entity type (an EntityVocabulary::ENTITY_TYPE_*
+	 *   value) with its base risk tier (a RISK_* value). The highest-risk entity
+	 *   type found in a file determines its base risk level. A licence plate
+	 *   identifies a person through the RDW register, like a phone number.
+	 * - `order`: each RISK_* value with its rank, for comparison and escalation.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<string, string|int> The table
+	 */
+	private static function levels(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/risk-levels.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end levels()
 
 }//end class

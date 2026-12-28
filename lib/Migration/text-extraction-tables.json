@@ -1,0 +1,615 @@
+{
+    "tables": {
+        "openregister_object_texts": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "length": 64,
+                        "notnull": true
+                    }
+                ],
+                "object_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "register": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": true
+                    }
+                ],
+                "schema": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": true
+                    }
+                ],
+                "text_blob": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "text_length": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "property_map": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "extraction_status": [
+                    "string",
+                    {
+                        "length": 32,
+                        "default": "completed",
+                        "notnull": true
+                    }
+                ],
+                "chunked": [
+                    "boolean",
+                    {
+                        "default": false,
+                        "notnull": true
+                    }
+                ],
+                "chunk_count": [
+                    "integer",
+                    {
+                        "default": 0,
+                        "notnull": true
+                    }
+                ],
+                "owner": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "created_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "object_texts_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "object_texts_object_idx": [
+                    [
+                        "object_id"
+                    ],
+                    false
+                ],
+                "object_texts_register_idx": [
+                    [
+                        "register"
+                    ],
+                    false
+                ],
+                "object_texts_schema_idx": [
+                    [
+                        "schema"
+                    ],
+                    false
+                ],
+                "object_texts_owner_idx": [
+                    [
+                        "owner"
+                    ],
+                    false
+                ],
+                "object_texts_org_idx": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_chunks": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "length": 64,
+                        "notnull": true
+                    }
+                ],
+                "source_type": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": true
+                    }
+                ],
+                "source_id": [
+                    "bigint",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "text_content": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "start_offset": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "end_offset": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "chunk_index": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "position_reference": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "language": [
+                    "string",
+                    {
+                        "length": 10,
+                        "notnull": false
+                    }
+                ],
+                "language_level": [
+                    "string",
+                    {
+                        "length": 20,
+                        "notnull": false
+                    }
+                ],
+                "language_confidence": [
+                    "decimal",
+                    {
+                        "precision": 3,
+                        "scale": 2,
+                        "default": 0,
+                        "notnull": false
+                    }
+                ],
+                "detection_method": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": false
+                    }
+                ],
+                "indexed": [
+                    "boolean",
+                    {
+                        "default": false,
+                        "notnull": true
+                    }
+                ],
+                "embedding_provider": [
+                    "string",
+                    {
+                        "length": 100,
+                        "notnull": false
+                    }
+                ],
+                "overlap_size": [
+                    "integer",
+                    {
+                        "default": 0,
+                        "notnull": true
+                    }
+                ],
+                "vectorized": [
+                    "boolean",
+                    {
+                        "default": false,
+                        "notnull": true
+                    }
+                ],
+                "owner": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "created_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "chunks_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "chunks_source_idx": [
+                    [
+                        "source_type",
+                        "source_id"
+                    ],
+                    false
+                ],
+                "chunks_language_idx": [
+                    [
+                        "language"
+                    ],
+                    false
+                ],
+                "chunks_level_idx": [
+                    [
+                        "language_level"
+                    ],
+                    false
+                ],
+                "chunks_indexed_idx": [
+                    [
+                        "indexed"
+                    ],
+                    false
+                ],
+                "chunks_vector_idx": [
+                    [
+                        "vectorized"
+                    ],
+                    false
+                ],
+                "chunks_owner_idx": [
+                    [
+                        "owner"
+                    ],
+                    false
+                ],
+                "chunks_org_idx": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_entities": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "length": 64,
+                        "notnull": true
+                    }
+                ],
+                "type": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": true
+                    }
+                ],
+                "value": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "category": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": true
+                    }
+                ],
+                "belongs_to_entity_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "metadata": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "owner": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "detected_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "entities_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "entities_type_idx": [
+                    [
+                        "type"
+                    ],
+                    false
+                ],
+                "entities_category_idx": [
+                    [
+                        "category"
+                    ],
+                    false
+                ],
+                "entities_parent_idx": [
+                    [
+                        "belongs_to_entity_id"
+                    ],
+                    false
+                ],
+                "entities_owner_idx": [
+                    [
+                        "owner"
+                    ],
+                    false
+                ],
+                "entities_org_idx": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_entity_relations": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "entity_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "chunk_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "role": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": false
+                    }
+                ],
+                "file_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "object_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "email_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "position_start": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "position_end": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "confidence": [
+                    "decimal",
+                    {
+                        "precision": 3,
+                        "scale": 2,
+                        "default": 0,
+                        "notnull": true
+                    }
+                ],
+                "detection_method": [
+                    "string",
+                    {
+                        "length": 50,
+                        "notnull": true
+                    }
+                ],
+                "context": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "anonymized": [
+                    "boolean",
+                    {
+                        "default": false,
+                        "notnull": true
+                    }
+                ],
+                "anonymized_value": [
+                    "string",
+                    {
+                        "length": 255,
+                        "notnull": false
+                    }
+                ],
+                "created_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "entity_relations_entity_idx": [
+                    [
+                        "entity_id"
+                    ],
+                    false
+                ],
+                "entity_relations_chunk_idx": [
+                    [
+                        "chunk_id"
+                    ],
+                    false
+                ],
+                "entity_relations_role_idx": [
+                    [
+                        "role"
+                    ],
+                    false
+                ],
+                "entity_relations_file_idx": [
+                    [
+                        "file_id"
+                    ],
+                    false
+                ],
+                "entity_relations_object_idx": [
+                    [
+                        "object_id"
+                    ],
+                    false
+                ],
+                "entity_relations_email_idx": [
+                    [
+                        "email_id"
+                    ],
+                    false
+                ],
+                "entity_relations_anon_idx": [
+                    [
+                        "anonymized"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

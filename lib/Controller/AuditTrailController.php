@@ -45,7 +45,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -80,9 +80,9 @@ class AuditTrailController extends Controller {
 	/**
 	 * The log service
 	 *
-	 * @var LogService
+	 * @var LogServiceInterface
 	 */
-	private readonly LogService $logService;
+	private readonly LogServiceInterface $logService;
 
 	/**
 	 * The audit trail mapper
