@@ -1460,3 +1460,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T17:11:03Z rc-8 end reviews: approved openregister#19751, versioniq#1336, dossiq#10751, openregister#20778
 - 2026-12-28T17:11:03Z rc-8 run-end 53m reason:other: 45 minutes used on reviews; many claims lost the state-branch push race stories:ConductionNL/openregister#19751,ConductionNL/versioniq#1336,ConductionNL/dossiq#10751,ConductionNL/openregister#20778
 2026-12-28T17:11:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:18:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
