@@ -67,6 +67,7 @@ final class ObjectChunksPruneListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
 			return;
