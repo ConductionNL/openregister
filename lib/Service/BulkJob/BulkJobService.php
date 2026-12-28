@@ -35,7 +35,6 @@ use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\IdCursor;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -233,8 +232,10 @@ class BulkJobService implements BulkJobServiceInterface {
 	private function preview(BulkJobRequest $request): BulkJob {
 		$action   = $this->validatedAction(request: $request);
 		$resolved = $this->resolveWithinCeiling(selection: $request->selection);
-		$objects  = $this->rehearse(action: $action, request: $request, uuids: $resolved->uuids);
-		$row      = array_merge($this->previewRow(request: $request, resolved: $resolved), $this->reversalFields(action: $action));
+		$objects  = $this->actions->resolver->hydrate(uuids: $resolved->uuids, scope: $request->selection);
+		$this->rehearse(job: new RehearsedJob(action: $action, objects: $objects, parameters: $request->call->parameters));
+
+		$row = array_merge($this->previewRow(request: $request, resolved: $resolved), $this->reversalFields(action: $action));
 
 		$pass = new BulkJobPass(
 			job: $this->store->jobMapper->createFromArray($row),
@@ -283,22 +284,17 @@ class BulkJobService implements BulkJobServiceInterface {
 	}//end resolveWithinCeiling()
 
 	/**
-	 * Hydrate the selection and run the action's guards and the undo ceiling over it.
+	 * Run the action's guards and the undo ceiling over a hydrated selection.
 	 *
-	 * @param BulkActionInterface $action  The action.
-	 * @param BulkJobRequest      $request What the operator asked for.
-	 * @param string[]            $uuids   The resolved uuids.
+	 * @param RehearsedJob $job The action, the hydrated selection and the action's parameters.
 	 *
-	 * @return array<string, ObjectEntity> The hydrated selection, keyed by uuid.
+	 * @return void
 	 *
 	 * @throws BulkJobRefusedException When a guard or the undo ceiling refuses the selection.
 	 */
-	private function rehearse(BulkActionInterface $action, BulkJobRequest $request, array $uuids): array {
-		$objects = $this->actions->resolver->hydrate(uuids: $uuids, scope: $request->selection);
-		$this->actions->executor->assertGuards(action: $action, objects: $objects);
-		$this->guards()->assertUndoCeiling(job: new RehearsedJob(action: $action, objects: $objects, parameters: $request->call->parameters));
-
-		return $objects;
+	private function rehearse(RehearsedJob $job): void {
+		$this->actions->executor->assertGuards(action: $job->action, objects: $job->objects);
+		$this->guards()->assertUndoCeiling(job: $job);
 	}//end rehearse()
 
 	/**
