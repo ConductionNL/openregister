@@ -27,23 +27,24 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Records each template and locale against the text it renders to, with and
  * without actions. Re-record with UPDATE_GOLDEN=1.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\MessageTarget
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
 final class RuleMessageGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/rule-message-golden.json';

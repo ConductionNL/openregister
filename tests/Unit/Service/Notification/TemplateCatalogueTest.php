@@ -21,14 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
 use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A catalogue declares the inventory and texts; null for either keeps the platform's own.
- *
- * @covers \OCA\OpenRegister\Service\Notification\TemplateCatalogue
- * @covers \OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
 class TemplateCatalogueTest extends TestCase {
 
 	/**
