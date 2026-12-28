@@ -700,3 +700,4 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
 - 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
 - 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
+2026-12-28T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
