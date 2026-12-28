@@ -25,8 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use Exception;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
@@ -34,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use Throwable;
 
 /**
  * The whole-table deletions of the bulk endpoints: every object of a schema, of a
@@ -42,7 +39,7 @@ use Throwable;
  *
  * BulkController keeps the request flow: the administrator refusal, reading the
  * `hardDelete` flag, resolving slugs and mapping an unexpected failure. This class
- * checks the ids, deletes and answers. Extracted from BulkController to lower its
+ * checks the ids through BulkTableIds, deletes and answers. Extracted from BulkController to lower its
  * coupling (phpmd CouplingBetweenObjects).
  *
  * @spec openspec/specs/object-lifecycle/spec.md
@@ -51,42 +48,34 @@ final readonly class BulkTableDeletion {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects   The object service the deletions run on.
-	 * @param SchemaMapperInterface     $schemas   Finds a schema, to answer 404 for a missing one.
-	 * @param RegisterMapperInterface   $registers Finds a register, to answer 404 for a missing one.
+	 * @param ObjectOperationsInterface $objects The object service the deletions run on.
+	 * @param BulkTableIds              $ids     Refuses an id that is not numeric or names nothing.
 	 */
 	public function __construct(
 		private ObjectOperationsInterface $objects,
-		private SchemaMapperInterface $schemas,
-		private RegisterMapperInterface $registers,
+		private BulkTableIds $ids,
 	) {
 	}//end __construct()
 
 	/**
 	 * Delete every object of a schema in a register, both given as numeric ids.
 	 *
-	 * @param string $register   The register id.
-	 * @param string $schema     The schema id.
-	 * @param bool   $hardDelete Whether to delete permanently instead of soft-deleting.
+	 * @param array{register: string, schema: string} $table      The register and schema ids.
+	 * @param bool                                    $hardDelete Whether to delete permanently instead of soft-deleting.
 	 *
 	 * @return JSONResponse The deletion result, 400 for a schema id that is not numeric, or 404 for a missing schema.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function deleteSchema(string $register, string $schema, bool $hardDelete): JSONResponse {
-		if (is_numeric($schema) === false) {
-			return BulkRefusals::invalidId(what: 'schema');
+	public function deleteSchema(array $table, bool $hardDelete): JSONResponse {
+		$refused = $this->ids->schemaRefusal(schema: $table['schema']);
+		if ($refused !== null) {
+			return $refused;
 		}
 
-		$missing = $this->schemaNotFound(schemaId: (int)$schema);
-		if ($missing !== null) {
-			return $missing;
-		}
-
-		$this->objects->setRegister($register);
-		$this->objects->setSchema($schema);
+		$this->scope(table: $table);
 		$result = $this->deleteTable(
-			table: new RegisterSchemaRef(register: (int)$register, schema: (int)$schema),
+			table: new RegisterSchemaRef(register: (int)$table['register'], schema: (int)$table['schema']),
 			hardDelete: $hardDelete
 		);
 
@@ -104,13 +93,12 @@ final readonly class BulkTableDeletion {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function deleteSchemaObjects(array $resolved, bool $hardDelete): JSONResponse {
-		$missing = $this->schemaNotFound(schemaId: $resolved['schema']);
+		$missing = $this->ids->schemaNotFound(schemaId: $resolved['schema']);
 		if ($missing !== null) {
 			return $missing;
 		}
 
-		$this->objects->setRegister((string)$resolved['register']);
-		$this->objects->setSchema((string)$resolved['schema']);
+		$this->scope(table: $resolved);
 		$result = $this->deleteTable(
 			table: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
 			hardDelete: $hardDelete
@@ -133,13 +121,9 @@ final readonly class BulkTableDeletion {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function deleteRegister(string $register, bool $hardDelete): JSONResponse {
-		if (is_numeric($register) === false) {
-			return BulkRefusals::invalidId(what: 'register');
-		}
-
-		$missing = $this->registerNotFound(registerId: (int)$register);
-		if ($missing !== null) {
-			return $missing;
+		$refused = $this->ids->registerRefusal(register: $register);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$this->objects->setRegister($register);
@@ -190,36 +174,14 @@ final readonly class BulkTableDeletion {
 	}//end deleteTable()
 
 	/**
-	 * A 404 answer when the schema does not exist.
+	 * Point the object service at the table's register and schema.
 	 *
-	 * @param int|string $schemaId The schema id.
+	 * @param array{register: int|string, schema: int|string} $table The register and schema ids.
 	 *
-	 * @return JSONResponse|null The 404, or null when the schema exists.
+	 * @return void
 	 */
-	private function schemaNotFound(int|string $schemaId): ?JSONResponse {
-		try {
-			$this->schemas->find($schemaId);
-		} catch (Throwable $e) {
-			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return null;
-	}//end schemaNotFound()
-
-	/**
-	 * A 404 answer when the register does not exist.
-	 *
-	 * @param int $registerId The register id.
-	 *
-	 * @return JSONResponse|null The 404, or null when the register exists.
-	 */
-	private function registerNotFound(int $registerId): ?JSONResponse {
-		try {
-			$this->registers->find($registerId);
-		} catch (Throwable $e) {
-			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return null;
-	}//end registerNotFound()
+	private function scope(array $table): void {
+		$this->objects->setRegister((string)$table['register']);
+		$this->objects->setSchema((string)$table['schema']);
+	}//end scope()
 }//end class

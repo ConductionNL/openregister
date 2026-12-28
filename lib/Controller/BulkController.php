@@ -35,6 +35,7 @@ use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
 use OCA\OpenRegister\Controller\Support\BulkSaveReport;
 use OCA\OpenRegister\Controller\Support\BulkStore;
 use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
+use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -731,7 +732,10 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->tableDeletion()->deleteSchema(register: $register, schema: $schema, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletion()->deleteSchema(
+				table: ['register' => $register, 'schema' => $schema],
+				hardDelete: $this->hardDeleteRequested()
+			);
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Schema objects deletion failed: ');
 		}
@@ -758,7 +762,10 @@ class BulkController extends Controller {
 	 * @return BulkTableDeletion
 	 */
 	private function tableDeletion(): BulkTableDeletion {
-		return new BulkTableDeletion(objects: $this->objectService, schemas: $this->schemaMapper, registers: $this->registerMapper);
+		return new BulkTableDeletion(
+			objects: $this->objectService,
+			ids: new BulkTableIds(schemas: $this->schemaMapper, registers: $this->registerMapper)
+		);
 	}//end tableDeletion()
 
 	/**

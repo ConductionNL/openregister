@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
+use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
@@ -51,7 +52,10 @@ final class BulkTableDeletionTest extends TestCase {
 	}
 
 	private function deletion(): BulkTableDeletion {
-		return new BulkTableDeletion(objects: $this->objects, schemas: $this->schemas, registers: $this->registers);
+		return new BulkTableDeletion(
+			objects: $this->objects,
+			ids: new BulkTableIds(schemas: $this->schemas, registers: $this->registers)
+		);
 	}
 
 	/**
@@ -69,7 +73,7 @@ final class BulkTableDeletionTest extends TestCase {
 		$this->objects->expects($this->once())->method('setRegister')->with('3');
 		$this->objects->expects($this->once())->method('setSchema')->with('7');
 
-		$response = $this->deletion()->deleteSchema(register: '3', schema: '7', hardDelete: false);
+		$response = $this->deletion()->deleteSchema(table: ['register' => '3', 'schema' => '7'], hardDelete: false);
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(2, $response->getData()['deleted_count']);
@@ -81,7 +85,7 @@ final class BulkTableDeletionTest extends TestCase {
 		$this->objects->expects($this->once())->method('hardDeleteObjectsOfTable')->willReturn(self::deleted());
 		$this->objects->expects($this->never())->method('deleteObjectsOfTable');
 
-		$response = $this->deletion()->deleteSchema(register: '3', schema: '7', hardDelete: true);
+		$response = $this->deletion()->deleteSchema(table: ['register' => '3', 'schema' => '7'], hardDelete: true);
 
 		$this->assertTrue($response->getData()['hard_delete']);
 	}
@@ -90,7 +94,7 @@ final class BulkTableDeletionTest extends TestCase {
 		$this->schemas->expects($this->never())->method('find');
 		$this->objects->expects($this->never())->method('deleteObjectsOfTable');
 
-		$response = $this->deletion()->deleteSchema(register: '3', schema: 'people', hardDelete: false);
+		$response = $this->deletion()->deleteSchema(table: ['register' => '3', 'schema' => 'people'], hardDelete: false);
 
 		$this->assertSame(400, $response->getStatus());
 	}
@@ -99,7 +103,7 @@ final class BulkTableDeletionTest extends TestCase {
 		$this->schemas->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$this->objects->expects($this->never())->method('deleteObjectsOfTable');
 
-		$response = $this->deletion()->deleteSchema(register: '3', schema: '99', hardDelete: false);
+		$response = $this->deletion()->deleteSchema(table: ['register' => '3', 'schema' => '99'], hardDelete: false);
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Schema not found'], $response->getData());
