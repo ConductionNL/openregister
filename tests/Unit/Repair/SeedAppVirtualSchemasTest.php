@@ -198,7 +198,8 @@ class SeedAppVirtualSchemasTest extends TestCase {
 		$properties = SeedAppVirtualSchemas::schemaProperties();
 
 		$this->assertCount(7, $properties);
-		$this->assertSame('9292c5b06cde48d6da344ae5890b6e9f1ee0f3fa0d372c285fc3c227ec71267b', hash('sha256', json_encode($properties, JSON_THROW_ON_ERROR)));
+		$hash = hash('sha256', json_encode($properties, JSON_THROW_ON_ERROR));
+		$this->assertSame('9292c5b06cde48d6da344ae5890b6e9f1ee0f3fa0d372c285fc3c227ec71267b', $hash);
 		foreach ($properties as $slug => $set) {
 			$this->assertStringStartsWith('nc-', $slug);
 			$this->assertNotSame([], $set, $slug);
