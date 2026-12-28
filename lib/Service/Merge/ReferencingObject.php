@@ -56,9 +56,7 @@ final readonly class ReferencingObject {
 	 */
 	public function moveOf(string $path, mixed $before, mixed $after): ReferenceMove {
 		return new ReferenceMove(
-			objectUuid: $this->uuid,
-			register: $this->register,
-			schema: $this->schema,
+			object: $this,
 			path: $path,
 			before: $before,
 			after: $after

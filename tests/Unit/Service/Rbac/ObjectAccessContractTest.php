@@ -207,7 +207,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Support\NullFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NullFilter
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration

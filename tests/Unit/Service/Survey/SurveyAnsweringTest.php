@@ -162,7 +162,6 @@ class SurveyAnsweringTest extends TestCase {
 
 		$this->answering = new SurveyAnswering(
 			records: $this->records,
-			rules: new SurveyRules(),
 			objects: $this->objects,
 			links: $this->links,
 			reader: $this->reader,
@@ -383,7 +382,6 @@ class SurveyAnsweringTest extends TestCase {
 
 		return new SurveyAnswering(
 			records: $records,
-			rules: new SurveyRules(),
 			objects: $this->objects,
 			links: $this->links,
 			reader: $this->reader,
@@ -441,7 +439,6 @@ class SurveyAnsweringTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable(self::NOW));
 		$answering = new SurveyAnswering(
 			records: $this->records,
-			rules: new SurveyRules(),
 			objects: $objects,
 			links: $this->links,
 			reader: $this->reader,

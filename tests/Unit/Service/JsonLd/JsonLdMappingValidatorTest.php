@@ -88,4 +88,20 @@ final class JsonLdMappingValidatorTest extends TestCase {
 			JsonLdMappingValidator::errors(jsonld: ['properties' => 'https://schema.org/name'])
 		);
 	}//end testPropertiesMustBeAnObject()
+
+	/**
+	 * An empty @vocab is refused, and a bare term does not resolve against it.
+	 *
+	 * @return void
+	 */
+	public function testEmptyVocabResolvesNoBareTerm(): void {
+		$this->assertSame(
+			[
+				'@vocab must be an absolute IRI',
+				'type must be an absolute IRI or a term resolvable against @vocab',
+				'properties.name must be an absolute IRI or a term resolvable against @vocab',
+			],
+			JsonLdMappingValidator::errors(jsonld: ['@vocab' => '', 'type' => 'Person', 'properties' => ['name' => 'name', 'id' => 'https://schema.org/identifier']])
+		);
+	}//end testEmptyVocabResolvesNoBareTerm()
 }//end class

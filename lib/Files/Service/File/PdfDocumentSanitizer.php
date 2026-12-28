@@ -50,25 +50,44 @@ class PdfDocumentSanitizer {
 	public const MIME = 'application/pdf';
 
 	/**
-	 * Constructor.
+	 * Strips annotations, embedded files, JavaScript and actions.
 	 *
-	 * @param IRootFolder            $rootFolder  Resolves the file.
-	 * @param ITempManager           $tempManager Allocates the result file.
-	 * @param PdfMetadataSanitizer   $metadata    Strips /Info and XMP identity fields.
-	 * @param LoggerInterface        $logger      The log.
-	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
-	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
-	 * @param PdfPlainParser         $parser      Parses the bytes, refusing a non-PDF and an encrypted PDF.
+	 * @var PdfPayloadStripper
+	 */
+	private readonly PdfPayloadStripper $payload;
+
+	/**
+	 * Writes the full save.
+	 *
+	 * @var PdfReachableSerialiser
+	 */
+	private readonly PdfReachableSerialiser $serialiser;
+
+	/**
+	 * Parses the bytes, refusing a non-PDF and an encrypted PDF.
+	 *
+	 * @var PdfPlainParser
+	 */
+	private readonly PdfPlainParser $parser;
+
+	/**
+	 * Constructor. The payload stripper, the serialiser and the parser hold no state,
+	 * so the sanitiser builds them itself.
+	 *
+	 * @param IRootFolder          $rootFolder  Resolves the file.
+	 * @param ITempManager         $tempManager Allocates the result file.
+	 * @param PdfMetadataSanitizer $metadata    Strips /Info and XMP identity fields.
+	 * @param LoggerInterface      $logger      The log.
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
 		private readonly ITempManager $tempManager,
 		private readonly PdfMetadataSanitizer $metadata,
 		private readonly LoggerInterface $logger,
-		private readonly PdfPayloadStripper $payload = new PdfPayloadStripper(),
-		private readonly PdfReachableSerialiser $serialiser = new PdfReachableSerialiser(),
-		private readonly PdfPlainParser $parser = new PdfPlainParser(),
 	) {
+		$this->payload    = new PdfPayloadStripper();
+		$this->serialiser = new PdfReachableSerialiser();
+		$this->parser     = new PdfPlainParser();
 	}//end __construct()
 
 	/**

@@ -68,7 +68,7 @@ final class LogDanglingLinkedTypesWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegistryContractAliasesTheSharedRegistry(): void {
-		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::BINDINGS[$this->registryContract()]);
+		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::bindings()[$this->registryContract()]);
 		$this->assertContains($this->registryContract(), class_implements(IntegrationRegistry::class));
 	}//end testTheRegistryContractAliasesTheSharedRegistry()
 

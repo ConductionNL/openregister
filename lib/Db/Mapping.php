@@ -189,7 +189,7 @@ class Mapping extends Entity implements JsonSerializable {
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (MappingFieldTypes::TYPES as $fieldName => $type) {
+		foreach (MappingFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

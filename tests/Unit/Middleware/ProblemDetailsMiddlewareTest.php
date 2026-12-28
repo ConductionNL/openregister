@@ -30,8 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Middleware\Support\SecretBearingPaths
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses \OCA\OpenRegister\Service\Oas\ProblemDescription
- * @uses \OCA\OpenRegister\Service\Oas\ProblemStatement
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement
  */
 class ProblemDetailsMiddlewareTest extends TestCase {
 

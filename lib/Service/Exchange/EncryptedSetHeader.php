@@ -269,8 +269,18 @@ final class EncryptedSetHeader {
 	 */
 	private static function hasKnownPassphraseKdf(array $fields): bool {
 		return ($fields['kdf'] ?? null) === self::KDF
-			&& is_int($fields['opslimit'] ?? null) === true
-			&& is_int($fields['memlimit'] ?? null) === true
+			&& self::hasKdfLimits(fields: $fields) === true
 			&& is_string($fields['salt'] ?? null) === true;
 	}//end hasKnownPassphraseKdf()
+
+	/**
+	 * Whether the header's KDF ops and memory limits are both integers.
+	 *
+	 * @param array<string, mixed> $fields The header fields.
+	 *
+	 * @return bool
+	 */
+	private static function hasKdfLimits(array $fields): bool {
+		return is_int($fields['opslimit'] ?? null) === true && is_int($fields['memlimit'] ?? null) === true;
+	}//end hasKdfLimits()
 }//end class
