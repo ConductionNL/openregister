@@ -181,10 +181,7 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
-		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
-		$this->entityRelationMapper = $catalogue->entityRelationMapper;
-		$this->chunkMapper = $catalogue->chunkMapper;
-		$this->matcher = $catalogue->matcher;
+		$this->assignCatalogue(catalogue: $catalogue);
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
@@ -193,6 +190,20 @@ class ManualEntityService {
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;
 	}//end __construct()
+
+	/**
+	 * Take the entity, relation and chunk mappers and the matcher from the catalogue.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The mappers and matcher.
+	 *
+	 * @return void
+	 */
+	private function assignCatalogue(ManualEntityCatalogue $catalogue): void {
+		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
+		$this->entityRelationMapper = $catalogue->entityRelationMapper;
+		$this->chunkMapper = $catalogue->chunkMapper;
+		$this->matcher = $catalogue->matcher;
+	}//end assignCatalogue()
 
 	/**
 	 * Add an operator-supplied manual entity to a file.
@@ -506,20 +517,9 @@ class ManualEntityService {
 	private function assertFileWriteAccess(ManualEntityRequest $request): void {
 		$nodes = $this->actorNodes(request: $request);
 
-		// An object's file sits in the openregister account's home, never in
-		// the actor's tree: the object's read and update rules decide it.
-		if (empty($nodes) === true && $this->objectFileWritable(request: $request) === true) {
-			return;
-		}
-
 		if (empty($nodes) === true) {
-			// No node visible to the actor. Per the spec a write-blocked
-			// actor and a missing file are indistinguishable from the
-			// operator's perspective (no oracle); the FILE_NOT_EXTRACTED
-			// reason is the closest semantic match because either way
-			// there's nothing the operator can do without write access
-			// / re-extraction.
-			throw $this->notVisible(request: $request);
+			$this->assertObjectFileWritable(request: $request);
+			return;
 		}
 
 		$node = $nodes[0];
@@ -531,6 +531,29 @@ class ManualEntityService {
 		}
 
 	}//end assertFileWriteAccess()
+
+	/**
+	 * Refuse a write to a file no node of the actor shows, unless it is an object's file the actor may update.
+	 *
+	 * An object's file sits in the openregister account's home, never in the actor's tree: the object's
+	 * read and update rules decide it. Otherwise a write-blocked actor and a missing file are
+	 * indistinguishable from the operator's perspective (no oracle); the FILE_NOT_EXTRACTED reason is the
+	 * closest semantic match because either way there's nothing the operator can do without write access
+	 * or re-extraction.
+	 *
+	 * @param ManualEntityRequest $request The request.
+	 *
+	 * @return void
+	 *
+	 * @throws ManualEntityException The not-visible refusal.
+	 */
+	private function assertObjectFileWritable(ManualEntityRequest $request): void {
+		if ($this->objectFileWritable(request: $request) === true) {
+			return;
+		}
+
+		throw $this->notVisible(request: $request);
+	}//end assertObjectFileWritable()
 
 	/**
 	 * The nodes with the file's id in the actor's user folder.

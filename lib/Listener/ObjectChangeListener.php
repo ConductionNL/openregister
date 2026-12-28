@@ -190,12 +190,26 @@ class ObjectChangeListener implements IEventListener {
 			return;
 		}
 
-		$run = new ObjectExtractionRun();
-		$run->mode = $extractionMode;
-		$run->objectId = $objectId;
-		$run->objectUuid = $object->getUuid();
-		$this->processExtractionMode(run: $run);
+		$this->processExtractionMode(run: self::runFor(object: $object, mode: $extractionMode));
 	}//end extract()
+
+	/**
+	 * The extraction run for a saved object in the configured mode.
+	 *
+	 * @param ObjectEntity $object The saved object, with an ID.
+	 * @param string       $mode   The configured extraction mode.
+	 *
+	 * @return ObjectExtractionRun The run to process.
+	 */
+	private static function runFor(ObjectEntity $object, string $mode): ObjectExtractionRun {
+		$run = new ObjectExtractionRun();
+		$run->mode = $mode;
+		// The caller has already skipped an object without an ID.
+		$run->objectId = (int) $object->getId();
+		$run->objectUuid = $object->getUuid();
+
+		return $run;
+	}//end runFor()
 
 	/**
 	 * Process extraction based on configured mode

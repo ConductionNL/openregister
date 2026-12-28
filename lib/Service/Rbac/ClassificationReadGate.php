@@ -89,7 +89,7 @@ final class ClassificationReadGate {
 
 		$refusal = $this->ceilingRefusal(limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), label: $label, caller: $caller);
 		if ($refusal === null && $caller->action === 'read') {
-			$refusal = $this->clearanceRefusal(scale: $scale, objectId: $objectId, data: $data, caller: $caller);
+			$refusal = $this->clearanceRefusal(scale: $scale, object: $object, caller: $caller);
 		}
 
 		if ($refusal !== null) {
@@ -129,16 +129,17 @@ final class ClassificationReadGate {
 	/**
 	 * The refusal of a read above the caller's clearance.
 	 *
-	 * @param ClassificationScale  $scale    The declared levels.
-	 * @param string               $objectId The object, for the warning on an unknown label.
-	 * @param array<string, mixed> $data     The object's data.
-	 * @param ClassificationCaller $caller   Who asks.
+	 * @param ClassificationScale  $scale  The declared levels.
+	 * @param ObjectEntity         $object The object: its data, and its id for the warning on an unknown label.
+	 * @param ClassificationCaller $caller Who asks.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	private function clearanceRefusal(ClassificationScale $scale, string $objectId, array $data, ClassificationCaller $caller): ?string {
+	private function clearanceRefusal(ClassificationScale $scale, ObjectEntity $object, ClassificationCaller $caller): ?string {
+		$data      = (array) $object->getObject();
+		$objectId  = (string) $object->getUuid();
 		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
 		if ($caller->isAdministrator() === true) {
 			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);

@@ -101,11 +101,11 @@ final class A14InterfaceBindingsTest extends TestCase {
 		PageWidgetDeclarationInterface::class => ['Search/Service/MapsOverviewSources.php'],
 		PageWidgetRegistryInterface::class => ['Service/AnalyticsSeriesService.php'],
 		TablesCatalogueInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaReconcilerInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaRetirementInterface::class => ['Listener/TablesTableDeletedListener.php'],

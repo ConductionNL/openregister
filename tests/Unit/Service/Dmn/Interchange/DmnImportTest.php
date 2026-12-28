@@ -17,7 +17,7 @@ use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnImport;
-use OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns;
+use OCA\OpenRegister\Service\Dmn\Interchange\FeelLiterals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -202,13 +202,13 @@ class DmnImportTest extends TestCase {
 	}
 
 	public function testFeelLiterals(): void {
-		$this->assertSame(['ok' => true, 'value' => 'say "hi"'], DmnImportColumns::parseLiteral('"say \"hi\""'));
-		$this->assertSame(['ok' => true, 'value' => -12], DmnImportColumns::parseLiteral('-12'));
-		$this->assertSame(['ok' => true, 'value' => 2500.5], DmnImportColumns::parseLiteral('2500.5'));
-		$this->assertSame(['ok' => true, 'value' => false], DmnImportColumns::parseLiteral('false'));
-		$this->assertSame(['ok' => true, 'value' => null], DmnImportColumns::parseLiteral(''));
-		$this->assertFalse(DmnImportColumns::parseLiteral('date("2026-01-01")')['ok']);
-		$this->assertFalse(DmnImportColumns::parseLiteral('a.b')['ok']);
+		$this->assertSame(['ok' => true, 'value' => 'say "hi"'], (new FeelLiterals())->parse('"say \"hi\""'));
+		$this->assertSame(['ok' => true, 'value' => -12], (new FeelLiterals())->parse('-12'));
+		$this->assertSame(['ok' => true, 'value' => 2500.5], (new FeelLiterals())->parse('2500.5'));
+		$this->assertSame(['ok' => true, 'value' => false], (new FeelLiterals())->parse('false'));
+		$this->assertSame(['ok' => true, 'value' => null], (new FeelLiterals())->parse(''));
+		$this->assertFalse((new FeelLiterals())->parse('date("2026-01-01")')['ok']);
+		$this->assertFalse((new FeelLiterals())->parse('a.b')['ok']);
 	}
 
 	public function testATableWithoutRulesIsRefusedAsASaveWould(): void {

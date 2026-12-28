@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -56,19 +57,33 @@ class FillCalendarTimeZones implements IRepairStep {
 	public const FALLBACK = 'UTC';
 
 	/**
+	 * Reads and writes the calendars.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objects;
+
+	/**
+	 * The instance's `default_timezone`.
+	 *
+	 * @var IConfig
+	 */
+	private readonly IConfig $config;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Reads and writes the calendars.
-	 * @param IConfig                   $config  The instance's `default_timezone`.
+	 * @param CalendarTimeZoneSources $pair The object operations that read and write calendar objects, and the system config that holds the default time zone.
 	 * @param LoggerInterface           $logger  Records the fallback and any calendar not written.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IConfig $config,
+		CalendarTimeZoneSources $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->objects = $pair->objects;
+		$this->config = $pair->config;
 	}//end __construct()
 
 	/**

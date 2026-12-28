@@ -7,7 +7,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminExtras;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminParts;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminPorts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunQueue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
@@ -46,6 +50,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	private ExampleSetRegistration&MockObject $signUp;
 	private ExampleSetSeedHooks&MockObject $seeds;
 	private ExampleSetAdminService $service;
+	private ExampleSetAdminRuntime $runtime;
 
 	protected function setUp(): void {
 		$this->config    = [];
@@ -78,16 +83,18 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
 
+		$this->runtime = new ExampleSetAdminRuntime(
+			appConfig: $appConfig,
+			queue: new ExampleSetRunQueue(jobs: $this->jobs, lock: $this->lock, time: $time),
+			crypto: $crypto,
+			logger: $this->logger
+		);
 		$this->service = new ExampleSetAdminService(
-			catalogue: $this->catalogue,
-			record: $this->record,
-			installer: $this->installer,
-			remover: $this->remover,
-			runtime: new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger),
-			daily: $this->daily,
-			hardening: $this->hardening,
-			signUp: $this->signUp,
-			seeds: $this->seeds,
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(daily: $this->daily, hardening: $this->hardening, signUp: $this->signUp, seeds: $this->seeds),
+			),
+			runtime: $this->runtime,
 		);
 	}
 
@@ -291,6 +298,44 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
 		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * Without the optional extras a daily install still runs to done: each absent collaborator is skipped.
+	 */
+	public function testWithoutExtrasADailyRunStillCompletes(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->daily->expects($this->never())->method('mark');
+		$service = new ExampleSetAdminService(
+			parts: new ExampleSetAdminParts(
+				ports: new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover),
+				extras: new ExampleSetAdminExtras(),
+			),
+			runtime: $this->runtime,
+		);
+
+		$service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
+		$service->runQueued(set: 'zuiddrecht');
+
+		$this->assertSame('done', $service->status(set: 'zuiddrecht')['state']);
+	}
+
+	/**
+	 * The extras default to absent, and the ports hand on exactly what they were given.
+	 */
+	public function testTheBundlesHoldWhatTheyAreGiven(): void {
+		$extras = new ExampleSetAdminExtras();
+		$this->assertNull($extras->daily);
+		$this->assertNull($extras->hardening);
+		$this->assertNull($extras->signUp);
+		$this->assertNull($extras->seeds);
+
+		$ports = new ExampleSetAdminPorts(catalogue: $this->catalogue, record: $this->record, installer: $this->installer, remover: $this->remover);
+		$this->assertSame($this->catalogue, $ports->catalogue);
+		$this->assertSame($this->record, $ports->record);
+		$this->assertSame($this->installer, $ports->installer);
+		$this->assertSame($this->remover, $ports->remover);
 	}
 
 	public function testARefusedDailyRunMarksNothing(): void {

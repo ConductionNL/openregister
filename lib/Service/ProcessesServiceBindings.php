@@ -261,6 +261,8 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaRollInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaUnitsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarInterface;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCA\OpenRegister\Service\Form\FormDefinitionResolver;
@@ -340,6 +342,8 @@ use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface;
 use OCA\OpenRegister\Service\Rules\RuleEnablementService;
 use OCA\OpenRegister\Service\Rules\RuleEnablementServiceInterface;
 use OCA\OpenRegister\Service\Rules\RuleInventoryService;
@@ -480,6 +484,7 @@ final class ProcessesServiceBindings {
 		IdempotentAnswerStoreInterface::class            => IdempotentAnswerStore::class,
 		FormSubmitServiceInterface::class                => FormSubmitService::class,
 		FormUploadStoreInterface::class                  => FormUploadStore::class,
+		NamedConditionLibraryInterface::class           => NamedConditionLibrary::class,
 		OrganisationHaltServiceInterface::class          => OrganisationHaltService::class,
 		TaskInboxServiceInterface::class                 => TaskInboxService::class,
 		LifecycleActionExecutorInterface::class          => LifecycleActionExecutor::class,
@@ -546,12 +551,15 @@ final class ProcessesServiceBindings {
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
+		\OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface::class => \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class,
 		FlowTaskBridgeInterface::class                   => FlowTaskBridge::class,
+		\OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class => FlowTaskBridge::class,
 		GroupPrincipalResolverInterface::class           => GroupPrincipalResolver::class,
 		KillSwitchCheckInterface::class                  => KillSwitchCheck::class,
 		ObjectQuotaServiceInterface::class               => ObjectQuotaService::class,
 		OrganisationHaltCheckInterface::class            => OrganisationHaltCheck::class,
 		UserPrincipalResolverInterface::class            => UserPrincipalResolver::class,
+		WorkingCalendarServiceInterface::class           => WorkingCalendarService::class,
 		WorkingCalendarWriteGuardInterface::class        => WorkingCalendarWriteGuard::class,
 		ActionInputsNodeInterface::class                 => ActionInputsNode::class,
 		FlowAccessInterface::class                       => FlowAccess::class,

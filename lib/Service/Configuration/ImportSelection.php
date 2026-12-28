@@ -73,16 +73,27 @@ final class ImportSelection {
 	 */
 	public static function filter(array $document, array $selection): array {
 		$filtered = self::withoutSeedData(document: $document);
-		$components = $document['components'] ?? [];
-		$filtered['components'] = [
-			'registers' => self::pickBySlug(items: $components['registers'] ?? [], wanted: $selection['registers'] ?? []),
-			'schemas' => self::pickBySlug(items: $components['schemas'] ?? [], wanted: $selection['schemas'] ?? []),
-			'objects' => self::pickObjects(objects: $components['objects'] ?? [], wanted: $selection['objects'] ?? []),
-		];
+		$filtered['components'] = self::pickComponents(components: ($document['components'] ?? []), selection: $selection);
 
 		return $filtered;
 
 	}//end filter()
+
+	/**
+	 * The registers, schemas and objects of a document the selection names.
+	 *
+	 * @param array<string, mixed> $components The document's components.
+	 * @param array<string, mixed> $selection  The chosen slugs, by kind.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function pickComponents(array $components, array $selection): array {
+		return [
+			'registers' => self::pickBySlug(items: $components['registers'] ?? [], wanted: $selection['registers'] ?? []),
+			'schemas' => self::pickBySlug(items: $components['schemas'] ?? [], wanted: $selection['schemas'] ?? []),
+			'objects' => self::pickObjects(objects: $components['objects'] ?? [], wanted: $selection['objects'] ?? []),
+		];
+	}//end pickComponents()
 
 	/**
 	 * A document without its seed data: the top-level objects and `x-openregister.seedData`.

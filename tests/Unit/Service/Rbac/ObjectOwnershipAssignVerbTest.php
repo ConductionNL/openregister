@@ -566,7 +566,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$slim = new PartialObjectEntity();
 		$slim->setUuid('uuid-slim');
 		$slim->setOwner('alice');
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $slim]);
+		$this->magicMapper->method('findAcross')->willReturn(['object' => $slim]);
 		$this->family(
 			children: [
 				'uuid-1' => [$this->record(uuid: 'uuid-bob', owner: 'bob'), $this->record(uuid: 'uuid-child', owner: 'alice'), $slim],

@@ -74,7 +74,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$labels->method('resolveSchemaName')->with(5)->willReturn('Zaak');
 		$labels->method('resolveMdiIconUrl')->with(5)->willReturn($mdiIcon);
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}
 
 	public function testAResultIsBuiltFromTheAppsLinkAndLabelAndTheRegisterAndSchemaNames(): void {
@@ -121,7 +121,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$titleIn = function (string $language, mixed $title) use ($urls, $deepLinks, $labels): string {
 			$factory = $this->createMock(\OCP\L10N\IFactory::class);
 			$factory->method('findLanguage')->willReturn($language);
-			$formatter = new ObjectSearchResultFormatter($urls, $deepLinks, $labels, null, $factory);
+			$formatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels, null, $factory);
 
 			return (string)$formatter->format(['title' => $title, '@self' => ['id' => 'u-1', 'register' => 3, 'schema' => 5]], null)->jsonSerialize()['title'];
 		};

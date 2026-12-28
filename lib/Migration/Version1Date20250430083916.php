@@ -31,6 +31,23 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20250430083916 extends SimpleMigrationStep {
 	/**
+	 * The columns added where missing, per table in order: table => [column => [type, options]].
+	 */
+	private const ADDED_COLUMNS = [
+		'openregister_schemas'      => [
+			'icon' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		],
+		'openregister_objects'      => [
+			'size'        => [Types::INTEGER, ['notnull' => false]],
+			'published'   => [Types::DATETIME, ['notnull' => false]],
+			'depublished' => [Types::DATETIME, ['notnull' => false]],
+		],
+		'openregister_audit_trails' => [
+			'size' => [Types::INTEGER, ['notnull' => false]],
+		],
+	];
+
+	/**
 	 * Change the database schema
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -50,67 +67,35 @@ class Version1Date20250430083916 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Update the openregister_configurations table.
-		$table = $schema->getTable('openregister_schemas');
-
-		// Add the authorization column if it doesn't exist.
-		if ($table->hasColumn('icon') === false) {
-			$table->addColumn(
-				'icon',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
+		foreach (self::ADDED_COLUMNS as $table => $columns) {
+			$this->addMissing(schema: $schema, table: $table, columns: $columns);
 		}
 
-		// Update the openregister_configurations table.
-		$table = $schema->getTable('openregister_objects');
-
-		// Add the authorization column if it doesn't exist.
-		if ($table->hasColumn('size') === false) {
-			$table->addColumn(
-				'size',
-				Types::INTEGER,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		if ($table->hasColumn('published') === false) {
-			$table->addColumn('published', Types::DATETIME, ['notnull' => false]);
-		}
-
-		if ($table->hasColumn('depublished') === false) {
-			$table->addColumn('depublished', Types::DATETIME, ['notnull' => false]);
-		}
-
-		// Update the openregister_registers table.
-		$table = $schema->getTable('openregister_audit_trails');
-
-		// Add the authorization column if it doesn't exist.
-		if ($table->hasColumn('size') === false) {
-			$table->addColumn(
-				'size',
-				Types::INTEGER,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		// Drop the files table (deprecated).
-		if ($schema->hasTable('openregister_files') === true) {
-			$schema->dropTable('openregister_files');
-		}
-
-		// Drop the audit log table (deprecated).
-		if ($schema->hasTable('openregister_object_audit_logs') === true) {
-			$schema->dropTable('openregister_object_audit_logs');
+		// Drop the deprecated files and audit log tables.
+		foreach (['openregister_files', 'openregister_object_audit_logs'] as $table) {
+			if ($schema->hasTable($table) === true) {
+				$schema->dropTable($table);
+			}
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each column the table does not have yet, in the order given.
+	 *
+	 * @param ISchemaWrapper                                           $schema  The schema.
+	 * @param string                                                   $table   The table name.
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns The columns: name => [type, options].
+	 *
+	 * @return void
+	 */
+	private function addMissing(ISchemaWrapper $schema, string $table, array $columns): void {
+		$target = $schema->getTable($table);
+		foreach ($columns as $name => [$type, $options]) {
+			if ($target->hasColumn($name) === false) {
+				$target->addColumn($name, $type, $options);
+			}
+		}
+	}//end addMissing()
 }//end class
