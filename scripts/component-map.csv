@@ -3785,6 +3785,9 @@ Service/Relation/RelationDeclarationException.php,16,Service,Service,Service/Rel
 Service/Relation/RelationGraphService.php,304,Service,Service,Service/Relation/RelationGraphService.php,0,,Core
 Service/Relation/RelationTypeResolver.php,221,Service,Service,Service/Relation/RelationTypeResolver.php,0,103,Core
 Service/Resilience/BreakerRegistry.php,237,Service,Platform,Platform/Service/Resilience/BreakerRegistry.php,0,,Platform
+Service/Resilience/BreakerCacheResolver.php,,Service,Platform,Platform/Service/Resilience/BreakerCacheResolver.php,0,,Platform
+Service/Resilience/BreakerReporting.php,,Service,Platform,Platform/Service/Resilience/BreakerReporting.php,0,,Platform
+Service/Resilience/BreakerStore.php,,Service,Platform,Platform/Service/Resilience/BreakerStore.php,0,,Platform
 Service/Resilience/BreakerThresholds.php,55,Service,Platform,Platform/Service/Resilience/BreakerThresholds.php,0,,Platform
 Service/Resilience/CircuitBreaker.php,399,Service,Platform,Platform/Service/Resilience/CircuitBreaker.php,0,,Platform
 Service/Resilience/DatabasePressureMeter.php,330,Service,Platform,Platform/Service/Resilience/DatabasePressureMeter.php,0,,Platform
