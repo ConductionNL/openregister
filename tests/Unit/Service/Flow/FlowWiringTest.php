@@ -154,6 +154,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
@@ -524,7 +527,7 @@ final class FlowWiringTest extends TestCase {
 				ObjectQuotaInterface::class                => ObjectQuotaService::class,
 				PartyParentInterface::class                => PartyParent::class,
 				LifecycleStatesKeeperInterface::class      => LifecycleStatesKeeper::class,
-				\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
+				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
 				UnreadCountsInterface::class               => UnreadCountCalculator::class,
 				SaveBoundaryInterface::class               => AutoTransitionPass::class,
 				ElevationAttributionInterface::class       => ObjectActionElevationAttribution::class,

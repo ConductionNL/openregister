@@ -238,12 +238,25 @@ class PruneRetiredSchemasCommand extends Command {
 				$suffix
 			)
 		);
-		if ($run->notUnlinked > 0) {
+		$this->writeUnlinkWarning(pass: $pass);
+	}//end writeSummary()
+
+	/**
+	 * Warn when a register still lists a removed schema.
+	 *
+	 * @param PruneRetiredSchemasPass $pass The run's tally and the console output stream.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
+	 */
+	private function writeUnlinkWarning(PruneRetiredSchemasPass $pass): void {
+		if ($pass->run->notUnlinked > 0) {
 			$pass->output->writeln(
-				sprintf('<error>%d register(s) still list a removed schema; fix them and update each register.</error>', $run->notUnlinked)
+				sprintf('<error>%d register(s) still list a removed schema; fix them and update each register.</error>', $pass->run->notUnlinked)
 			);
 		}
-	}//end writeSummary()
+	}//end writeUnlinkWarning()
 
 	/**
 	 * The summary's dry-run marker.
@@ -725,22 +738,37 @@ class PruneRetiredSchemasCommand extends Command {
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
 	private function unlinkFromRegisters(int $schemaId, PruneRetiredSchemasPass $pass): void {
-		$output = $pass->output;
 		foreach ($this->registersReferencing(schemaId: $schemaId) as $register) {
-			$label = sprintf('register id=%d (%s)', (int)$register->getId(), (string)$register->getSlug());
-			$register->setSchemas(self::unlinkSchemaId(schemaRefs: $register->getSchemas(), schemaId: $schemaId));
-
-			try {
-				$this->catalog->registers()->update($register);
-				$output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
-			} catch (\Throwable $e) {
-				$pass->run->notUnlinked++;
-				$output->writeln(
-					sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage())
-				);
-			}
+			$this->unlinkFromRegister(register: $register, schemaId: $schemaId, pass: $pass);
 		}
 	}//end unlinkFromRegisters()
+
+	/**
+	 * Take the removed schema out of one register's list and save it; a failed update is counted and reported.
+	 *
+	 * @param Register                $register The register that lists the schema.
+	 * @param int                     $schemaId The removed schema's id.
+	 * @param PruneRetiredSchemasPass $pass     The run's tally and the console output stream.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
+	 */
+	private function unlinkFromRegister(Register $register, int $schemaId, PruneRetiredSchemasPass $pass): void {
+		$output = $pass->output;
+		$label  = sprintf('register id=%d (%s)', (int)$register->getId(), (string)$register->getSlug());
+		$register->setSchemas(self::unlinkSchemaId(schemaRefs: $register->getSchemas(), schemaId: $schemaId));
+
+		try {
+			$this->catalog->registers()->update($register);
+			$output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
+		} catch (\Throwable $e) {
+			$pass->run->notUnlinked++;
+			$output->writeln(
+				sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage())
+			);
+		}
+	}//end unlinkFromRegister()
 
 	/**
 	 * Every register whose schema list references this schema id.

@@ -54,13 +54,7 @@ class ExampleSetTaskClaimTest extends TestCase {
 	private function claim(TaskAuditMapperInterface $mapper, Task $task = new Task()): ExampleSetTaskClaim {
 		$tasks = $this->createMock(TaskMapper::class);
 		$tasks->method('findByUuid')->willReturn($task);
-		$seeds = new TaskSeeds(
-			tasks: $this->createMock(TaskServiceInterface::class),
-			mapper: $tasks,
-			audit: $mapper,
-			calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class),
-			runs: $this->createMock(FlowRunSeeds::class)
-		);
+		$seeds = new TaskSeeds(tasks: $this->createMock(TaskServiceInterface::class), rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $tasks, audit: $mapper, calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class)), runs: $this->createMock(FlowRunSeeds::class));
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(TaskSeedInterface::class)->willReturn($seeds);
 		return new ExampleSetTaskClaim($container);

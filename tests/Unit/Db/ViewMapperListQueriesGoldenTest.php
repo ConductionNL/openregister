@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Search\Db\ViewMapperAccess;
@@ -66,22 +66,20 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 	 * @return ViewMapper&MockObject
 	 */
 	private function mapper(bool $rbacAllows=true): ViewMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ViewMapper::class)
 			->setConstructorArgs([
 				$this->recordingDb(),
 				new ViewMapperAccess(
-					new TenancyServices(
-						$this->createMock(OrganisationMapper::class),
-						$this->createMock(IUserSession::class),
-						$this->createMock(IGroupManager::class)
-					),
+					$tenancy,
 					$this->createMock(IAppConfig::class)
 				),
 				$this->createMock(IEventDispatcher::class),
 			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationScope'])
+			->onlyMethods([])
 			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($rbacAllows): void {
 				$this->steps[] = 'rbac ' . $action . ' ' . $entityType . ' after ' . count($this->queries) . ' queries';
 				if ($rbacAllows === false) {
@@ -89,7 +87,7 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationScope')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb): void {
 				$this->steps[] = 'organisation filter after: ' . implode(' ', end($this->queries));
 			}

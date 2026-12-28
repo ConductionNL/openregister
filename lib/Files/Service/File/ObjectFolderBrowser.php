@@ -172,14 +172,7 @@ class ObjectFolderBrowser {
 		$name = $this->tree->validName(name: $upload->name);
 		$this->tree->assertFree(folder: $target, name: $name);
 
-		// The pipeline writes relative to the object folder, so a file in a
-		// subfolder is named by its path from there.
-		$relative = $this->tree->relativePath(root: $root, node: $target);
-		$fileName = $name;
-		if ($relative !== '') {
-			$fileName = $relative . '/' . $name;
-		}
-
+		$fileName = self::pathPrefix(relative: $this->tree->relativePath(root: $root, node: $target)) . $name;
 		$file = $this->fileWrite->store(
 			object: $object,
 			upload: new FileUpload(fileName: $fileName, content: $upload->content, share: false)
@@ -187,6 +180,24 @@ class ObjectFolderBrowser {
 
 		return $this->tree->describe(root: $root, node: $file);
 	}//end upload()
+
+	/**
+	 * What goes before a file's name in the upload pipeline for a folder of the object.
+	 *
+	 * The pipeline writes relative to the object folder, so a file in a
+	 * subfolder is named by its path from there.
+	 *
+	 * @param string $relative The target folder's path from the object folder, empty for the object folder itself.
+	 *
+	 * @return string `<path>/`, or an empty string for the object folder itself.
+	 */
+	private static function pathPrefix(string $relative): string {
+		if ($relative === '') {
+			return '';
+		}
+
+		return $relative . '/';
+	}//end pathPrefix()
 
 	/**
 	 * Rename a file or folder inside the object folder, in place.

@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller;
 use Exception;
 use OCA\OpenRegister\Files\Controller\ObjectFilesArchiveController;
 use OCA\OpenRegister\Files\Controller\Support\ObjectFilesArchiveDownload;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;

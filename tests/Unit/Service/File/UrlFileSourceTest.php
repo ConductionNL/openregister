@@ -97,7 +97,7 @@ class UrlFileSourceTest extends TestCase {
 
 		return new UrlFileSource(
 			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
+			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
 			$this->metadataManager,
 			$clock,
 			$this->logger,

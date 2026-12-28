@@ -103,6 +103,20 @@ class Version1Date20260723000000Test extends TestCase {
 
 	}//end testATableWithoutTheColumnsIsWarnedAbout()
 
+	public function testEachKeyColumnIsRequiredOnItsOwn(): void {
+		foreach (['organisation', 'application', 'slug'] as $missing) {
+			$schemas = $this->createMock(ITable::class);
+			$schemas->method('hasColumn')->willReturnCallback(static fn (string $name): bool => $name !== $missing);
+			$schemas->method('hasIndex')->willReturn(true);
+			$schemas->expects($this->never())->method('dropIndex');
+			$schemas->expects($this->never())->method('addUniqueIndex');
+			$output = $this->createMock(IOutput::class);
+			$output->expects($this->once())->method('warning')->with($this->stringContains('openregister_schemas'));
+
+			$this->migrateTables(tables: ['openregister_schemas' => $schemas], output: $output);
+		}
+	}//end testEachKeyColumnIsRequiredOnItsOwn()
+
 	/**
 	 * Run the migration over a schema that holds the given tables.
 	 *

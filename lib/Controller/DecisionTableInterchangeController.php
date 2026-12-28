@@ -232,13 +232,28 @@ class DecisionTableInterchangeController extends Controller {
 			return $xml;
 		}
 
-		$upload = $this->request->getUploadedFile('file');
-		if (is_array($upload) === true && is_string($upload['tmp_name'] ?? null) === true && is_uploaded_file($upload['tmp_name']) === true) {
-			return (string)file_get_contents($upload['tmp_name']);
+		$uploaded = self::uploadedPath(upload: $this->request->getUploadedFile('file'));
+		if ($uploaded !== null) {
+			return (string)file_get_contents($uploaded);
 		}
 
 		return (string)file_get_contents('php://input');
 	}//end requestedXml()
+
+	/**
+	 * The temporary path of an uploaded `file`, or null when the request carries no real upload.
+	 *
+	 * @param mixed $upload What the request gives for `file`.
+	 *
+	 * @return string|null The path PHP stored the upload at.
+	 */
+	private static function uploadedPath($upload): ?string {
+		if (is_array($upload) === true && is_string($upload['tmp_name'] ?? null) === true && is_uploaded_file($upload['tmp_name']) === true) {
+			return $upload['tmp_name'];
+		}
+
+		return null;
+	}//end uploadedPath()
 
 	/**
 	 * The decision asked for, null when none was named.

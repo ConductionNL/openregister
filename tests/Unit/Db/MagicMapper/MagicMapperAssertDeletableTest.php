@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -119,11 +121,6 @@ class MagicMapperAssertDeletableTest extends TestCase {
 		$this->expectException(HookStoppedException::class);
 		$this->expectExceptionMessage('refused');
 
-		$mapper->deleteObjectEntity(
-			entity: new ObjectEntity(),
-			register: new \OCA\OpenRegister\Db\Register(),
-			schema: new \OCA\OpenRegister\Db\Schema(),
-			hardDelete: true, dispatchEvents: true
-		);
+		$mapper->deleteObjectIn(table: new RegisterSchema(register: new \OCA\OpenRegister\Db\Register(), schema: new \OCA\OpenRegister\Db\Schema()), delete: new MagicObjectDelete(entity: new ObjectEntity(), hardDelete: true, dispatchEvents: true));
 	}//end testAPermanentDeleteAsksTheGuardsBeforeItWrites()
 }//end class

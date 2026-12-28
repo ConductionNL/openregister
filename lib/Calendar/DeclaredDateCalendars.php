@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
@@ -221,13 +219,11 @@ class DeclaredDateCalendars {
 	 * @return array<int, array<string, mixed>> The results.
 	 */
 	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape);
 		$results = [];
 		foreach ($events->events as $event) {
 			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null
-				|| $this->matchesPattern(vevent: $result['objects'][0], pattern: $query->pattern) === false
-				|| $this->withinTimerange(vevent: $result['objects'][0], events: $events, options: $query->options) === false
-			) {
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], events: $events, query: $query) === false) {
 				continue;
 			}
 
@@ -236,88 +232,6 @@ class DeclaredDateCalendars {
 
 		return $results;
 	}//end matchingResults()
-
-	/**
-	 * Whether an event's summary contains the pattern ('' matches every event).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param string               $pattern The pattern.
-	 *
-	 * @return bool True on a match.
-	 */
-	private function matchesPattern(array $vevent, string $pattern): bool {
-		if ($pattern === '') {
-			return true;
-		}
-
-		$summary = ($vevent['SUMMARY'][0] ?? '');
-
-		return is_string($summary) === true && stripos($summary, $pattern) !== false;
-	}//end matchesPattern()
-
-	/**
-	 * Whether an event overlaps the search timerange (every event does when none is given).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param ObjectDateEvents     $events  The generated events, for their zone.
-	 * @param array<string, mixed> $options The search options.
-	 *
-	 * @return bool True when the event is in range.
-	 */
-	private function withinTimerange(array $vevent, ObjectDateEvents $events, array $options): bool {
-		$timerange = ($options['timerange'] ?? null);
-		if (is_array($timerange) === false || $timerange === []) {
-			return true;
-		}
-
-		$span = $this->shape->span(vevent: $vevent, timeZone: $events->timeZone);
-		if ($span === null) {
-			return false;
-		}
-
-		return $this->spanOverlaps(span: $span, timerange: $timerange);
-	}//end withinTimerange()
-
-	/**
-	 * Whether an event's span overlaps the timerange; an absent or unreadable bound is open.
-	 *
-	 * @param array<string, mixed> $span      The event's start and end.
-	 * @param array<string, mixed> $timerange The search timerange.
-	 *
-	 * @return bool
-	 */
-	private function spanOverlaps(array $span, array $timerange): bool {
-		$from  = $this->bound(value: ($timerange['start'] ?? null));
-		$until = $this->bound(value: ($timerange['end'] ?? null));
-
-		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end spanOverlaps()
-
-	/**
-	 * A timerange bound as an instant, or null when absent or unreadable.
-	 *
-	 * @param mixed $value The bound.
-	 *
-	 * @return DateTimeImmutable|null The instant.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface is the PHP conversion.
-	 */
-	private function bound(mixed $value): DateTimeImmutable|null {
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $unreadable) {
-			unset($unreadable);
-			return null;
-		}
-	}//end bound()
 
 	/**
 	 * The views the principal may see, listed as the principal; none (logged) on a failure.

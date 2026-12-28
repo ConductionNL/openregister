@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
+
 /**
  * Mints an access link over one object on behalf of a declared account.
  *
@@ -47,15 +49,14 @@ interface DeclaredObjectLinkMintInterface {
 	/**
 	 * Mint a link over the object, recorded as minted by $minter.
 	 *
-	 * @param string            $minter       The declared account that mints the link.
-	 * @param string            $objectUuid   The object the link opens.
-	 * @param array<int,string> $capabilities The capabilities the link grants.
-	 * @param string            $expiresAt    The expiry, as the link service accepts it.
-	 * @param string|null       $label        The label, or null for none.
+	 * @param string          $minter     The declared account that mints the link.
+	 * @param string          $objectUuid The object the link opens.
+	 * @param AccessLinkTerms $terms      The capabilities the link grants, its expiry and its label.
+	 *                                    The terms reach the link service as given.
 	 *
 	 * @return array<string, mixed> The minted link.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function mintObjectLink(string $minter, string $objectUuid, array $capabilities, string $expiresAt, ?string $label): array;
+	public function mintObjectLink(string $minter, string $objectUuid, AccessLinkTerms $terms): array;
 }//end interface

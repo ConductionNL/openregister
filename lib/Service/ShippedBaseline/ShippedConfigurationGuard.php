@@ -97,16 +97,14 @@ class ShippedConfigurationGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param ShippedBaselineStore   $baselines  Where the shipped definitions are kept.
-	 * @param GuardedDescriptorMerge $merge      The per-part merge.
-	 * @param DivergenceComparator   $comparator The four states.
-	 * @param ShippedAuditTrail      $trail      What the guard's acts put on the audit trail, and who acts.
-	 * @param LoggerInterface        $logger     The logger.
+	 * @param ShippedBaselineStore   $baselines Where the shipped definitions are kept.
+	 * @param GuardedDescriptorMerge $merge     The per-part merge; its comparator gives the four states.
+	 * @param ShippedAuditTrail      $trail     What the guard's acts put on the audit trail, and who acts.
+	 * @param LoggerInterface        $logger    The logger.
 	 */
 	public function __construct(
 		private readonly ShippedBaselineStore $baselines,
 		private readonly GuardedDescriptorMerge $merge,
-		private readonly DivergenceComparator $comparator,
 		private readonly ShippedAuditTrail $trail,
 		private readonly LoggerInterface $logger,
 	) {
@@ -138,7 +136,7 @@ class ShippedConfigurationGuard {
 		$run = new SchemaUpgradeRun(upgrade: $upgrade, options: $options);
 		try {
 			$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $upgrade->slug));
-			if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
+			if ($this->merge->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
 				// Nothing to compare against: import as today, and record what
 				// the app shipped so the NEXT release can be guarded.
 				return $this->firstRelease(run: $run);
@@ -301,16 +299,30 @@ class ShippedConfigurationGuard {
 			return $definition;
 		}
 
-		foreach ($definition['properties'] as $name => $property) {
+		$definition['properties'] = $this->propertiesKeepingLiveAuthorization(properties: $definition['properties'], liveProperties: $liveProperties);
+
+		return $definition;
+	}//end keepingLiveAuthorization()
+
+	/**
+	 * Incoming properties with each one the instance already holds carrying the instance's authorization block.
+	 *
+	 * @param array<string, mixed> $properties     The incoming properties.
+	 * @param array<string, mixed> $liveProperties The properties the instance runs.
+	 *
+	 * @return array<string, mixed> The properties to write.
+	 */
+	private function propertiesKeepingLiveAuthorization(array $properties, array $liveProperties): array {
+		foreach ($properties as $name => $property) {
 			if (is_array($property) === false || is_array($liveProperties[$name] ?? null) === false) {
 				continue;
 			}
 
-			$definition['properties'][$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
+			$properties[$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
 		}
 
-		return $definition;
-	}//end keepingLiveAuthorization()
+		return $properties;
+	}//end propertiesKeepingLiveAuthorization()
 
 	/**
 	 * A definition part carrying the `authorization` block of the instance's own part, or none when the instance has none.
@@ -404,7 +416,7 @@ class ShippedConfigurationGuard {
 	public function divergenceFor(string $slug, array $live): array {
 		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $slug));
 
-		if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
+		if ($this->merge->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
 			return self::NO_BASELINE_DIVERGENCE;
 		}
 
@@ -426,7 +438,7 @@ class ShippedConfigurationGuard {
 	 * @return array<int|string, mixed> The divergences.
 	 */
 	private function divergencesFrom(array $shipped, array $live): array {
-		return $this->comparator->report(
+		return $this->merge->comparator->report(
 			baseline: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live),
 			live: $live
 		);

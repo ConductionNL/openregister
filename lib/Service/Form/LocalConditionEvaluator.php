@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
+
 /**
  * Evaluate the LOCAL mode of the manifest-v2 `$defs.visibleWhen` predicate on the server.
  *
@@ -33,7 +35,7 @@ namespace OCA\OpenRegister\Service\Form;
  *
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
-class LocalConditionEvaluator {
+class LocalConditionEvaluator implements ConditionHoldsInterface {
 
 	/**
 	 * The operators of `$defs.visibleWhen.op`, in the manifest schema's order.
