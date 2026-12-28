@@ -490,6 +490,7 @@ components:
       - ".*/lib/Db/MagicMapper/FacetResults[.]php"
       - ".*/lib/Db/MagicMapper/FieldComparison[.]php"
       - ".*/lib/Db/MagicMapper/FieldOrder[.]php"
+      - ".*/lib/Db/MagicMapper/FlatListPlan[.]php"
       - ".*/lib/Db/MagicMapper/FolderRecord[.]php"
       - ".*/lib/Db/MagicMapper/HierarchyParentScope[.]php"
       - ".*/lib/Db/MagicMapper/IdentifierFilterLift[.]php"

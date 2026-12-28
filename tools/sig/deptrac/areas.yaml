@@ -948,6 +948,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/FieldOrder[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/FlatListPlan[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/FolderRecord[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/HierarchyParentScope[.]php$'
