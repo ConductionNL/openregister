@@ -39,15 +39,12 @@ use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Db\GdprEntity;
-use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCP\IDBConnection;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -88,13 +85,6 @@ class ManualEntityService {
 	private const CHUNK_SOURCE_TYPE = 'file';
 
 	/**
-	 * Catalogue mapper.
-	 *
-	 * @var GdprEntityMapperInterface
-	 */
-	private readonly GdprEntityMapperInterface $gdprEntityMapper;
-
-	/**
 	 * Relation mapper.
 	 *
 	 * @var EntityRelationMapperInterface
@@ -114,6 +104,13 @@ class ManualEntityService {
 	 * @var ChunkTextMatcher
 	 */
 	private readonly ChunkTextMatcher $matcher;
+
+	/**
+	 * Finds or creates the catalogue entry a call marks.
+	 *
+	 * @var ManualEntityCatalogueEntry
+	 */
+	private readonly ManualEntityCatalogueEntry $catalogueEntry;
 
 	/**
 	 * Writes the audit-trail rows of a call.
@@ -195,7 +192,7 @@ class ManualEntityService {
 	 * @return void
 	 */
 	private function assignCatalogue(ManualEntityCatalogue $catalogue): void {
-		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
+		$this->catalogueEntry = new ManualEntityCatalogueEntry(gdprEntityMapper: $catalogue->gdprEntityMapper);
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
 		$this->chunkMapper = $catalogue->chunkMapper;
 		$this->matcher = $catalogue->matcher;
@@ -372,7 +369,7 @@ class ManualEntityService {
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 */
 	private function writeEntityAndRelations(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
-		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $found->organisation);
+		[$entity, $entityWasNew] = $this->catalogueEntry->lookupOrCreate(request: $request, organisation: $found->organisation);
 		$placement = new EntityPlacement(fileId: $request->fileId, entity: $entity);
 		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $found->matches);
 
@@ -444,66 +441,6 @@ class ManualEntityService {
 		];
 
 	}//end actorFields()
-
-	/**
-	 * Find an existing catalogue row by (value, type) or create a new one.
-	 *
-	 * Category is always derived server-side from `$type` via
-	 * `EntityRecognitionHandler::getCategoryForType()` so the catalogue
-	 * stays consistent with detector-produced rows. The
-	 * `oc_openregister_entities.category` column is NOT NULL with no
-	 * default — every insert path MUST set it. Operator override on
-	 * category is intentionally not exposed in v1 of this endpoint;
-	 * future work can add a `?string $category` parameter back if a
-	 * concrete use case emerges.
-	 *
-	 * @param ManualEntityRequest $request      The manual-entity input: the entity value and type tag.
-	 * @param string|null         $organisation The organisation the entity is looked up in and stamped with.
-	 *
-	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
-	 */
-	private function lookupOrCreateEntity(ManualEntityRequest $request, ?string $organisation=null): array {
-		$existing = $this->gdprEntityMapper->findOneInOrganisation(
-			value: $request->value,
-			type: $request->type,
-			organisation: $organisation
-		);
-		if ($existing !== null) {
-			return [$existing, false];
-		}
-
-		$entity = $this->gdprEntityMapper->insert(self::newEntity(request: $request, organisation: $organisation));
-		return [$entity, true];
-	}//end lookupOrCreateEntity()
-
-	/**
-	 * A new, not yet inserted catalogue row.
-	 *
-	 * Mirrors the detector flow's column population
-	 * (see `EntityRecognitionHandler::findOrCreateEntity`) — the
-	 * `category`, `detected_at`, and `updated_at` columns are all
-	 * NOT NULL without defaults; every insert path must set them.
-	 *
-	 * @param ManualEntityRequest $request      The manual-entity input: the entity value and type tag.
-	 * @param string|null         $organisation The organisation the entity is stamped with.
-	 *
-	 * @return GdprEntity The new row.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private static function newEntity(ManualEntityRequest $request, ?string $organisation): GdprEntity {
-		$now = new DateTime();
-		$entity = new GdprEntity();
-		$entity->setUuid(Uuid::v4()->toRfc4122());
-		$entity->setOrganisation($organisation);
-		$entity->setValue($request->value);
-		$entity->setType($request->type);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $request->type));
-		$entity->setDetectedAt($now);
-		$entity->setUpdatedAt($now);
-
-		return $entity;
-	}//end newEntity()
 
 	/**
 	 * For each match position, insert a new relation row unless one

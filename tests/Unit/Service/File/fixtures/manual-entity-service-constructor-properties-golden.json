@@ -3,7 +3,6 @@
     "db": "db",
     "entityOrganisation": "entityOrganisation",
     "entityRelationMapper": "entityRelationMapper",
-    "gdprEntityMapper": "gdprEntityMapper",
     "logger": "logger",
     "matcher": "matcher",
     "personCapacity": "personCapacity"
