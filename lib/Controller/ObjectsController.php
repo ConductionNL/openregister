@@ -2712,12 +2712,25 @@ class ObjectsController extends Controller implements
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
+			load: self::lookupLoader(objectService: $objectService, register: $registerEntity, schema: $schemaEntity)
 		);
 	}//end draftKeysAnnotation()
+
+	/**
+	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param mixed                     $register      The listing's register entity, or null.
+	 * @param Schema                    $schema        The listing's schema.
+	 *
+	 * @return \Closure(string): mixed The loader.
+	 */
+	private static function lookupLoader(ObjectOperationsInterface $objectService, mixed $register, Schema $schema): \Closure {
+		return fn (string $uuid): mixed => $objectService->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
+		);
+	}//end lookupLoader()
 
 	/**
 	 * Several object list reads in one request: `POST /api/objects/reads`.
