@@ -26,7 +26,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * The services of the record PDF API.
@@ -64,11 +63,11 @@ final class RecordPdfServices {
 	public readonly ExportService $exportService;
 
 	/**
-	 * Logs a failed export.
+	 * The refusals and the download of this export; logs a failed export.
 	 *
-	 * @var LoggerInterface
+	 * @var RecordPdfRefusals
 	 */
-	public readonly LoggerInterface $logger;
+	public readonly RecordPdfRefusals $refusals;
 
 	/**
 	 * Bundle the services.
@@ -83,6 +82,6 @@ final class RecordPdfServices {
 		$this->objectService = $reading->reader->objectService;
 		$this->exportGate    = $reading->exportGate;
 		$this->exportService = $rendering->exportService;
-		$this->logger        = $rendering->logger;
+		$this->refusals      = new RecordPdfRefusals(logger: $rendering->logger);
 	}//end __construct()
 }//end class

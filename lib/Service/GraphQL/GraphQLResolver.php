@@ -317,17 +317,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$register = $this->findRegisterForSchema(schema: $schema);
 
 		try {
-			// Check property-level write RBAC against the stored record.
-			$stored = $this->objects->getObject->find(
-				request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: false),
-				scope: new ReadScope(register: $register, schema: $schema)
-			);
-			$this->refuseForbiddenFields(
-				fields: $this->rights->propertyRbac->unauthorizedWrites(
-					$schema,
-					new PropertyWrite(stored: $stored->getMatchEnvelope(), isCreate: false, incoming: $input)
-				)
-			);
+			$this->refuseUnwritableFields(scope: new ReadScope(register: $register, schema: $schema), args: $args);
 
 			return $this->arrays->of(object: $this->objects->objectService->saveObject(
 				object: $input,
@@ -340,6 +330,32 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}//end try
 
 	}//end resolveUpdate()
+
+	/**
+	 * Refuse an update that writes a property the caller may not write, judged against the stored record.
+	 *
+	 * @param ReadScope            $scope The register and schema being written.
+	 * @param array<string, mixed> $args  The mutation arguments: the object `id` and the incoming `input`.
+	 *
+	 * @return void
+	 *
+	 * @throws Error With code FIELD_FORBIDDEN when any field is refused.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object does not exist.
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md
+	 */
+	private function refuseUnwritableFields(ReadScope $scope, array $args): void {
+		$stored = $this->objects->getObject->find(
+			request: new ObjectFindRequest(id: (string) $args['id'], extend: [], files: false, rbac: true, multitenancy: true, audit: false),
+			scope: $scope
+		);
+		$this->refuseForbiddenFields(
+			fields: $this->rights->propertyRbac->unauthorizedWrites(
+				$scope->schema,
+				new PropertyWrite(stored: $stored->getMatchEnvelope(), isCreate: false, incoming: $args['input'])
+			)
+		);
+	}//end refuseUnwritableFields()
 
 	/**
 	 * Refuse a write when the property check named fields the caller may not write.

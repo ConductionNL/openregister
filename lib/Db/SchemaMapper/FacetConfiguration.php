@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Support\NameList;
 
 /**
  * Derives the stored facet block from a schema's properties.
@@ -40,25 +41,12 @@ final class FacetConfiguration {
 		'owner' => ['type' => 'terms'],
 	];
 
-	private const COMMON_FACET_FIELDS = [
-		'type',
-		'status',
-		'category',
-		'tags',
-		'label',
-		'group',
-		'department',
-		'location',
-		'priority',
-		'state',
-		'classification',
-		'genre',
-		'brand',
-		'model',
-		'version',
-		'license',
-		'language',
-	];
+	/**
+	 * Lower-case field names that are faceted even when their property is not marked facetable.
+	 *
+	 * The names are in common-facet-fields.json, beside this class, read through NameList.
+	 */
+	private const COMMON_FACET_FIELDS_FILE = __DIR__ . '/common-facet-fields.json';
 
 	private const DATE_TYPES = ['date', 'datetime', 'date-time'];
 
@@ -123,7 +111,7 @@ final class FacetConfiguration {
 		}
 
 		$lowerFieldName = strtolower($fieldName);
-		if ($facetable === true || in_array($lowerFieldName, self::COMMON_FACET_FIELDS) === true) {
+		if ($facetable === true || in_array($lowerFieldName, NameList::read(file: self::COMMON_FACET_FIELDS_FILE)) === true) {
 			return $this->declaredType(property: $property);
 		}
 

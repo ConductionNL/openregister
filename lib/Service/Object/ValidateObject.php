@@ -91,52 +91,6 @@ class ValidateObject implements ValidateObjectInterface {
 	private const UUID_REFERENCE_PATTERN = '^([a-z]+-)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32}|[0-9]+)$';
 
 	/**
-	 * OpenRegister keywords that are not JSON Schema and are removed before validation.
-	 *
-	 * @var array<int, string>
-	 */
-	private const METADATA_KEYWORDS = [
-		'cascadeDelete',
-		'objectConfiguration',
-		'inversedBy',
-		'mappedBy',
-		'targetEntity',
-		'fetch',
-		'indexBy',
-		'orphanRemoval',
-		'joinColumns',
-		'inverseJoinColumns',
-		'joinTable',
-		'uniqueConstraints',
-		'indexes',
-		'options',
-		'computed',
-		'calculation',
-	];
-
-	/**
-	 * Custom OpenRegister types and the JSON Schema type they validate as. File references are
-	 * integer file ids, data URIs or null; a calendar range is an object, an image a URL or an
-	 * object; the others are stored as strings.
-	 *
-	 * @var array<string, string|array<int, string>>
-	 */
-	private const CUSTOM_TYPE_MAP = [
-		'file' => ['integer', 'string', 'null'],
-		'datetime' => 'string',
-		'date' => 'string',
-		'time' => 'string',
-		'uuid' => 'string',
-		'url' => 'string',
-		'email' => 'string',
-		'phone' => 'string',
-		'color' => 'string',
-		'recurrence' => 'string',
-		'calendar-range' => 'object',
-		'image-url' => ['string', 'object'],
-	];
-
-	/**
 	 * Request-scoped memoized validator instance.
 	 *
 	 * Building an Opis Validator and registering the custom formats and the
@@ -1024,7 +978,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function stripMetadataKeywords(object $schema): void {
-		foreach (self::METADATA_KEYWORDS as $keyword) {
+		foreach (self::keywords(key: 'metadataKeywords') as $keyword) {
 			if (($schema->$keyword ?? null) !== null) {
 				unset($schema->$keyword);
 			}
@@ -1128,12 +1082,13 @@ class ValidateObject implements ValidateObjectInterface {
 	 */
 	private function transformCustomTypeToJsonSchemaType(object $propertySchema): object {
 		$type = ($propertySchema->type ?? null);
-		if (is_string($type) === true && isset(self::CUSTOM_TYPE_MAP[$type]) === true) {
-			$propertySchema->type = self::CUSTOM_TYPE_MAP[$type];
+		$customTypes = self::keywords(key: 'customTypes');
+		if (is_string($type) === true && isset($customTypes[$type]) === true) {
+			$propertySchema->type = $customTypes[$type];
 		}
 
 		if (is_array($type) === true) {
-			$propertySchema->type = array_map(static fn ($t) => self::CUSTOM_TYPE_MAP[$t] ?? $t, $type);
+			$propertySchema->type = array_map(static fn ($t) => $customTypes[$t] ?? $t, $type);
 		}
 
 		return $propertySchema;
@@ -2357,4 +2312,25 @@ class ValidateObject implements ValidateObjectInterface {
 			errors: [$errorName => "The identifying fields ({$fieldNames}) are not unique. Found duplicate values: {$fieldValues}"]
 		);
 	}//end validateUniqueFields()
+
+	/**
+	 * One table of validation-keywords.json beside this class, read once per process:
+	 * metadataKeywords (OpenRegister keywords that are not JSON Schema and are removed
+	 * before validation) or customTypes (custom OpenRegister types and the JSON Schema
+	 * type they validate as: file references are integer file ids, data URIs or null;
+	 * a calendar range is an object, an image a URL or an object; the others are
+	 * stored as strings).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<int|string, string|array<int, string>> The keywords, or custom type => JSON Schema type.
+	 */
+	private static function keywords(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/validation-keywords.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end keywords()
 }//end class

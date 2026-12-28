@@ -371,7 +371,7 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	 * Constructor to set up the entity with required types
 	 */
 	public function __construct() {
-		foreach (ConfigurationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ConfigurationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
