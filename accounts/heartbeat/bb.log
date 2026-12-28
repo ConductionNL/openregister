@@ -1291,7 +1291,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T11:32:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:44:55Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:50:50Z bb-6 end ConductionNL/larpinq#1618 PR larpinq#1628 opened (duplicate fetcher tests dropped); 3 reviews approved (hermiq#2938, stackiq#3474, humaniq#1988)
+- 2026-12-28T11:50:50Z bb-6 run-end 32m reason:other: review queue empty, remaining stories claimed by siblings or not buildable here (phpmd baseline staleness check was a false positive, nothing pushed) stories:ConductionNL/larpinq#1618
 2026-12-28T11:49:48Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:53:46Z bb-8 end ConductionNL/opencatalogi#3896 slices PR #4087 (CatalogiService) and #4089 (FileFacts) into feature/refactoring; reviewed learniq#3935, hermiq#2942, learniq#3941 (APPROVE); shillinq#4224 released (waits on #4741); stackiq#3463 promotion checks queued
 - 2026-12-28T11:53:46Z bb-8 run-end 21m reason:other: time used, review queue emptied, two maintainability slices opened stories:ConductionNL/opencatalogi#3896,ConductionNL/shillinq#4224,ConductionNL/stackiq#3463
+2026-12-28T11:57:21Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:07:26Z bb-7 end ConductionNL/openregister#16971 Y28 and Y21 recorded as done on modularity/packages; reviewed shillinq#4741 (approved); integriq#5178, .github#1233, nextcloud-vue#3739 moved to in-review; Y73/Y26 not taken, slice lock push kept losing
+- 2026-12-28T12:07:26Z bb-7 run-end 42m reason:other: slice lock could not be taken on the busy state branch, tables fork blocked stories:ConductionNL/shillinq#4741,ConductionNL/openregister#16971,ConductionNL/integriq#5178,ConductionNL/.github#1233,ConductionNL/nextcloud-vue#3739
