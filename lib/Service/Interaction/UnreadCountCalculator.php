@@ -3,7 +3,7 @@
 /**
  * The tab badges: how much of each sub-resource arrived after you last looked.
  *
- * Split out of ReadStateService, which owns the permission rule and the writes.
+ * Split out of the read state service, which owns the permission rule and the writes.
  * Counting is a different job: it reads an object's body and its files and
  * answers a number per sub-resource, and it needs no session and no write path.
  * Keeping it here is what lets the service stay about who may do what.
@@ -202,7 +202,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			// A folder lookup must never take out an object read. An absent
 			// count reads as nought, which under-badges rather than failing.
 			$this->logger->debug(
-				sprintf('[ReadStateService] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
+				sprintf('[UnreadCountCalculator] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
 			);
 			return null;
 		}
