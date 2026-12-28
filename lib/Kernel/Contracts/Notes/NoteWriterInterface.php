@@ -48,7 +48,7 @@ interface NoteWriterInterface {
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function createNote(NoteDraft $draft): array;
 

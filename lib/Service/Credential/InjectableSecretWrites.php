@@ -59,11 +59,10 @@ final readonly class InjectableSecretWrites {
 	/**
 	 * Replace the stored secret of an admitted credential under the same id.
 	 *
-	 * @param array<string, mixed> $data      The admitted credential's data; scope and owner are read from it.
-	 * @param string               $uuid      The credential's uuid.
-	 * @param string               $secret    The new secret.
-	 * @param bool                 $plain     Whether the credential is a plain inject-only secret.
-	 * @param string               $appId     The calling app, for the log line.
+	 * @param CredentialSlot $slot   The admitted credential's slot ({@see self::slotOf()}).
+	 * @param string         $secret The new secret.
+	 * @param bool           $plain  Whether the credential is a plain inject-only secret.
+	 * @param string         $appId  The calling app, for the log line.
 	 *
 	 * @return void
 	 *
@@ -71,25 +70,23 @@ final readonly class InjectableSecretWrites {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
-	public function rewrite(array $data, string $uuid, #[\SensitiveParameter] string $secret, bool $plain, string $appId): void {
+	public function rewrite(CredentialSlot $slot, #[\SensitiveParameter] string $secret, bool $plain, string $appId): void {
 		$writer = $this->writer;
 		if ($plain === false || $writer === null) {
-			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $uuid);
+			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $slot->uuid);
 		}
 
-		$slot = self::slotOf(uuid: $uuid, data: $data);
 		$writer->write(uuid: $slot->uuid, secret: $secret, scope: $slot->scope, owner: $slot->owner);
-		$this->logger->info('[CredentialBroker] secret rewritten in place by ' . $appId . ': ' . $uuid);
+		$this->logger->info('[CredentialBroker] secret rewritten in place by ' . $appId . ': ' . $slot->uuid);
 	}//end rewrite()
 
 	/**
 	 * Set and unset top-level fields of an admitted credential's JSON document under its lock.
 	 *
-	 * @param array<string, mixed> $data     The admitted credential's data; scope and owner are read from it.
-	 * @param string               $uuid     The credential's uuid.
-	 * @param CredentialFieldChanges $changes The fields to set and unset.
-	 * @param bool                 $heldHere Whether the credential is inject-only and its secret is held here.
-	 * @param Closure              $read     Reads the stored document: `fn (): ?string`.
+	 * @param CredentialSlot         $slot     The admitted credential's slot ({@see self::slotOf()}).
+	 * @param CredentialFieldChanges $changes  The fields to set and unset.
+	 * @param bool                   $heldHere Whether the credential is inject-only and its secret is held here.
+	 * @param Closure                $read     Reads the stored document: `fn (): ?string`.
 	 *
 	 * @return string The version of the new document.
 	 *
@@ -98,13 +95,13 @@ final readonly class InjectableSecretWrites {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
-	public function updateFields(array $data, string $uuid, CredentialFieldChanges $changes, bool $heldHere, Closure $read): string {
+	public function updateFields(CredentialSlot $slot, CredentialFieldChanges $changes, bool $heldHere, Closure $read): string {
 		$writer = $this->writer;
 		if ($heldHere === false || $writer === null) {
-			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $uuid);
+			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $slot->uuid);
 		}
 
-		return $writer->updateFields(slot: self::slotOf(uuid: $uuid, data: $data), changes: $changes, read: $read);
+		return $writer->updateFields(slot: $slot, changes: $changes, read: $read);
 	}//end updateFields()
 
 	/**
@@ -149,8 +146,10 @@ final readonly class InjectableSecretWrites {
 	 * @param array<string, mixed> $data The admitted credential's data.
 	 *
 	 * @return CredentialSlot The slot.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
-	private static function slotOf(string $uuid, array $data): CredentialSlot {
+	public static function slotOf(string $uuid, array $data): CredentialSlot {
 		return new CredentialSlot(
 			uuid: $uuid,
 			scope: CredentialAdmission::scopeOf(data: $data),

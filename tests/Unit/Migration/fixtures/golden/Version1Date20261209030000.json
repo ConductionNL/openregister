@@ -1,0 +1,93 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_import_provenance": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "register_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "schema_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "provider",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "source_identifier",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_impprov_src_uniq": [
+                        [
+                            "register_id",
+                            "schema_id",
+                            "provider",
+                            "source_identifier"
+                        ],
+                        true
+                    ],
+                    "or_impprov_obj_idx": [
+                        [
+                            "object_uuid"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_import_provenance"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

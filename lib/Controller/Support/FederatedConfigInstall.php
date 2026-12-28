@@ -127,7 +127,9 @@ final class FederatedConfigInstall {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->runInstall(type: $type, bundle: $bundle, source: $repo);
+		return $this->runInstall(
+			install: fn (): array => $this->services->service->install(typeId: $type, bundle: $bundle, source: $repo)
+		);
 	}//end installFrom()
 
 	/**
@@ -173,17 +175,15 @@ final class FederatedConfigInstall {
 	}//end isPlainPath()
 
 	/**
-	 * Install a fetched bundle of a type and map a failure to its status.
+	 * Run the install of a fetched bundle and map a failure to its status.
 	 *
-	 * @param string $type   The shareable configuration type id.
-	 * @param array  $bundle The bundle fetched from the source.
-	 * @param string $source The repo the bundle was fetched from.
+	 * @param callable(): array $install Installs the bundle and returns the install result.
 	 *
 	 * @return JSONResponse The install result, 404 unknown type, 403 trust or manage refusal, or 500.
 	 */
-	private function runInstall(string $type, array $bundle, string $source): JSONResponse {
+	private function runInstall(callable $install): JSONResponse {
 		try {
-			$result = $this->services->service->install(typeId: $type, bundle: $bundle, source: $source);
+			$result = $install();
 		} catch (UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (NotAuthorizedException $e) {

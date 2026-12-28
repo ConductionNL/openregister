@@ -1,0 +1,198 @@
+{
+    "table absent": [
+        [
+            "openregister_webhook_logs",
+            "createTable"
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "webhook_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "event_class",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "payload",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "url",
+            "string",
+            {
+                "notnull": true,
+                "length": 1024
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "method",
+            "string",
+            {
+                "notnull": true,
+                "length": 10,
+                "default": "POST"
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "success",
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "status_code",
+            "integer",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "request_body",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "response_body",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "error_message",
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "attempt",
+            "integer",
+            {
+                "notnull": true,
+                "default": 1
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "next_retry_at",
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_webhook_logs",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_webhook_logs",
+            "addIndex",
+            [
+                "webhook_id"
+            ],
+            "openregister_webhook_logs_webhook_id"
+        ],
+        [
+            "openregister_webhook_logs",
+            "addIndex",
+            [
+                "success"
+            ],
+            "openregister_webhook_logs_success"
+        ],
+        [
+            "openregister_webhook_logs",
+            "addIndex",
+            [
+                "next_retry_at"
+            ],
+            "openregister_webhook_logs_next_retry"
+        ],
+        [
+            "openregister_webhook_logs",
+            "addIndex",
+            [
+                "created"
+            ],
+            "openregister_webhook_logs_created"
+        ],
+        [
+            "openregister_webhook_logs",
+            "addForeignKeyConstraint",
+            "openregister_webhooks",
+            [
+                "webhook_id"
+            ],
+            [
+                "id"
+            ],
+            {
+                "onDelete": "CASCADE"
+            },
+            null
+        ]
+    ],
+    "table present": []
+}

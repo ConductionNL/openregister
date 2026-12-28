@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\Authorization\DeclaredGroupRights;
 use OCA\OpenRegister\Service\Authorization\GroupDeclarationSources;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,7 +79,7 @@ class GroupRightsReconcilerSweepTest extends TestCase {
 		$rights  = new DeclaredGroupRights(new RbacGroupCollector());
 		$sources = new GroupDeclarationSources(new SchemaCatalog($this->registers, $this->schemas, $this->createMock(MagicMapperInterface::class)), $config);
 
-		return new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), $this->logger, new RuntimeGroupRights($config, $rights));
+		return new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), $this->logger);
 	}//end reconciler()
 
 	/**

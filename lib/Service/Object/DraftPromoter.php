@@ -86,14 +86,14 @@ class DraftPromoter {
 	public function promote(DraftVersion $draft, DraftAccess $access, bool $force=false): ObjectEntity {
 		$this->requireMayPromote(access: $access, force: $force);
 		$object    = $access->object;
-		$live      = self::dataOf(object: $object);
-		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
+		$states    = new DraftBaseAndLive(base: $this->baseData(object: $object, draft: $draft), live: self::dataOf(object: $object));
+		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), states: $states);
 		self::requireNoConflicts(conflicts: $conflicts, force: $force);
 
 		return $this->inTransaction(
-			work: function () use ($draft, $access, $live, $conflicts): ObjectEntity {
+			work: function () use ($draft, $access, $states, $conflicts): ObjectEntity {
 				$saved = $this->saveMerged(draft: $draft, access: $access);
-				$this->recordPromotion(saved: $saved, context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts));
+				$this->recordPromotion(saved: $saved, context: self::auditContext(draft: $draft, live: $states->live) + self::overwrites(conflicts: $conflicts));
 				$this->writes->draftVersions->delete(entity: $draft);
 				return $saved;
 			}
@@ -204,55 +204,26 @@ class DraftPromoter {
 	 * (null), every field whose published value differs from the draft's is
 	 * a conflict: an unprovable base never lets a change be overwritten silently.
 	 *
-	 * @param array<string, mixed>      $delta The draft's changed fields.
-	 * @param array<string, mixed>|null $base  The object's data at the draft's base version, or null when unknown.
-	 * @param array<string, mixed>      $live  The published data.
+	 * @param array<string, mixed> $delta  The draft's changed fields.
+	 * @param DraftBaseAndLive     $states The object's data at the draft's base version and as published.
 	 *
 	 * @return array<int, array{field: string, draft: mixed, live: mixed}>
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
-	public static function conflicts(array $delta, ?array $base, array $live): array {
+	public static function conflicts(array $delta, DraftBaseAndLive $states): array {
 		$conflicts = [];
 		foreach ($delta as $field => $value) {
 			$field = (string)$field;
-			if (self::holds(data: $live, field: $field, value: $value) === true
-				|| self::unchangedSinceBase(base: $base, live: $live, field: $field) === true
-			) {
+			if ($states->liveHolds(field: $field, value: $value) === true || $states->unchangedSinceBase(field: $field) === true) {
 				continue;
 			}
 
-			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => ($live[$field] ?? null)];
+			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => ($states->live[$field] ?? null)];
 		}
 
 		return $conflicts;
 	}//end conflicts()
-
-	/**
-	 * Whether the data already holds this value for the field.
-	 *
-	 * @param array<string, mixed> $data  The data.
-	 * @param string               $field The field.
-	 * @param mixed                $value The value.
-	 *
-	 * @return bool
-	 */
-	private static function holds(array $data, string $field, mixed $value): bool {
-		return array_key_exists($field, $data) === true && $data[$field] === $value;
-	}//end holds()
-
-	/**
-	 * Whether the published field still has its base value; never when the base is unknown.
-	 *
-	 * @param array<string, mixed>|null $base  The data at the draft's base version, or null when unknown.
-	 * @param array<string, mixed>      $live  The published data.
-	 * @param string                    $field The field.
-	 *
-	 * @return bool
-	 */
-	private static function unchangedSinceBase(?array $base, array $live, string $field): bool {
-		return $base !== null && self::sameValue(left: $base, right: $live, field: $field) === true;
-	}//end unchangedSinceBase()
 
 	/**
 	 * The object's data at the draft's base version, or null when it cannot be told.
@@ -295,13 +266,12 @@ class DraftPromoter {
 	/**
 	 * What the promotion entry on the audit trail records.
 	 *
-	 * @param DraftVersion                                                $draft     The draft.
-	 * @param array<string, mixed>                                        $live      The published data before promotion.
-	 * @param array<int, array{field: string, draft: mixed, live: mixed}> $conflicts The conflicts promoted over.
+	 * @param DraftVersion         $draft The draft.
+	 * @param array<string, mixed> $live  The published data before promotion.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function auditContext(DraftVersion $draft, array $live, array $conflicts): array {
+	private static function auditContext(DraftVersion $draft, array $live): array {
 		$fields   = array_map('strval', array_keys(($draft->getDelta() ?? [])));
 		$previous = [];
 		foreach ($fields as $field) {
@@ -314,28 +284,22 @@ class DraftPromoter {
 			'baseVersion' => $draft->getBaseVersion(),
 			'fields'      => $fields,
 			'previous'    => $previous,
-			'forced'      => ($conflicts !== []),
-			'overwritten' => array_column($conflicts, 'field'),
 		];
 	}//end auditContext()
 
 	/**
-	 * Whether a field has the same presence and value on both sides.
+	 * Whether the promotion was forced, and over which fields, for the audit trail.
 	 *
-	 * @param array<string, mixed> $left  One side.
-	 * @param array<string, mixed> $right The other side.
-	 * @param string               $field The field.
+	 * @param array<int, array{field: string, draft: mixed, live: mixed}> $conflicts The conflicts promoted over.
 	 *
-	 * @return bool
+	 * @return array{forced: bool, overwritten: list<string>}
 	 */
-	private static function sameValue(array $left, array $right, string $field): bool {
-		$inLeft = array_key_exists($field, $left);
-		if ($inLeft !== array_key_exists($field, $right)) {
-			return false;
-		}
-
-		return $inLeft === false || $left[$field] === $right[$field];
-	}//end sameValue()
+	private static function overwrites(array $conflicts): array {
+		return [
+			'forced'      => ($conflicts !== []),
+			'overwritten' => array_column($conflicts, 'field'),
+		];
+	}//end overwrites()
 
 	/**
 	 * An object's own data, without metadata.

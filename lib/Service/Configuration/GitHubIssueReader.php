@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Configuration;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 use OCP\Http\Client\IClient;
-use OCP\IAppConfig;
 
 /**
  * Lists a repository's GitHub Issues: one request, or one per label merged.
@@ -45,12 +44,12 @@ class GitHubIssueReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClient    $client    HTTP client.
-	 * @param IAppConfig $appConfig App-level configuration (the server PAT).
+	 * @param IClient      $client HTTP client.
+	 * @param GitHubTokens $tokens Token store (the server PAT).
 	 */
 	public function __construct(
 		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
+		private readonly GitHubTokens $tokens,
 	) {
 	}//end __construct()
 
@@ -62,7 +61,7 @@ class GitHubIssueReader {
 	 * `$labels` has exactly one entry, a single request with `labels=<name>` is issued. When `null`,
 	 * no label filter is applied.
 	 *
-	 * Reads the app-level PAT from `IAppConfig::openregister::github_api_token`. Returns an empty
+	 * Reads the app-level PAT (`openregister::github_api_token`) through GitHubTokens. Returns an empty
 	 * `items` array with a `hint: github_pat_not_configured` marker when the PAT is missing (the
 	 * controller turns this into a clean HTTP 200 graceful-degradation response, task 1.7).
 	 *
@@ -86,7 +85,7 @@ class GitHubIssueReader {
 		// requests at a lower rate limit (60/hr unauth vs 5000/hr authenticated).
 		// Supersedes the original D23 (add-features-roadmap-menu) decision to gate
 		// reads on a configured PAT.
-		$token = $this->appConfig->getValueString('openregister', 'github_api_token', '');
+		$token = $this->tokens->appToken();
 		return $this->issuesFor(query: $query->withToken(token: $token));
 	}//end listIssues()
 

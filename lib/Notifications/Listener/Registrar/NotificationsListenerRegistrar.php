@@ -86,7 +86,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function systemEntities(IRegistrationContext $context): void {
-		self::listen(context: $context, events: NotificationEntityEvents::REGISTER_AND_SCHEMA_SAVES, listener: SystemEntityNotificationListener::class);
+		self::listen(context: $context, wiring: [SystemEntityNotificationListener::class => NotificationEntityEvents::REGISTER_AND_SCHEMA_SAVES]);
 	}//end systemEntities()
 
 	/**
@@ -103,8 +103,13 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listeners carry their own specs.
 	 */
 	public static function dedupe(IRegistrationContext $context): void {
-		self::listen(context: $context, events: NotificationEntityEvents::OBJECT_DELETES, listener: NotificationDedupePruneListener::class);
-		self::listen(context: $context, events: NotificationEntityEvents::SCHEMA_SAVES, listener: NotificationDedupeAnnotationSyncListener::class);
+		self::listen(
+			context: $context,
+			wiring: [
+				NotificationDedupePruneListener::class => NotificationEntityEvents::OBJECT_DELETES,
+				NotificationDedupeAnnotationSyncListener::class => NotificationEntityEvents::SCHEMA_SAVES,
+			]
+		);
 	}//end dedupe()
 
 	/**
@@ -131,7 +136,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function graphQlSubscriptions(IRegistrationContext $context): void {
-		self::listen(context: $context, events: NotificationEntityEvents::OBJECT_CHANGES, listener: GraphQLSubscriptionListener::class);
+		self::listen(context: $context, wiring: [GraphQLSubscriptionListener::class => NotificationEntityEvents::OBJECT_CHANGES]);
 	}//end graphQlSubscriptions()
 
 	/**
@@ -144,7 +149,7 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function activity(IRegistrationContext $context): void {
-		self::listen(context: $context, events: NotificationEntityEvents::ENTITY_LIFECYCLE, listener: ActivityEventListener::class);
+		self::listen(context: $context, wiring: [ActivityEventListener::class => NotificationEntityEvents::ENTITY_LIFECYCLE]);
 	}//end activity()
 
 	/**
@@ -157,20 +162,21 @@ final class NotificationsListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function annotationInstall(IRegistrationContext $context): void {
-		self::listen(context: $context, events: NotificationEntityEvents::SCHEMA_SAVES, listener: NotificationsAnnotationInstallListener::class);
+		self::listen(context: $context, wiring: [NotificationsAnnotationInstallListener::class => NotificationEntityEvents::SCHEMA_SAVES]);
 	}//end annotationInstall()
 	/**
-	 * Register one listener on each event of a list, in list order.
+	 * Register each listener on each event of its list, listeners in map order and events in list order.
 	 *
-	 * @param IRegistrationContext $context  The registration context.
-	 * @param list<class-string>   $events   The event classes, in registration order.
-	 * @param class-string         $listener The listener class.
+	 * @param IRegistrationContext                    $context The registration context.
+	 * @param array<class-string, list<class-string>> $wiring  The listener classes, each with its event classes.
 	 *
 	 * @return void
 	 */
-	private static function listen(IRegistrationContext $context, array $events, string $listener): void {
-		foreach ($events as $event) {
-			$context->registerEventListener($event, $listener);
+	private static function listen(IRegistrationContext $context, array $wiring): void {
+		foreach ($wiring as $listener => $events) {
+			foreach ($events as $event) {
+				$context->registerEventListener($event, $listener);
+			}
 		}
 	}//end listen()
 }//end class

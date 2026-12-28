@@ -33,18 +33,24 @@ use OCA\OpenRegister\Service\ExportService;
  */
 final class ExportProfileSteps {
 	/**
+	 * Judges a submitted profile. Stateless, so this class builds it itself.
+	 *
+	 * @var ExportProfileValidator
+	 */
+	public readonly ExportProfileValidator $validator;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param ExportService          $exportService The selection every export shares.
 	 * @param ExportProfileWriter    $writer        Projection and file writing.
-	 * @param ExportProfileValidator $validator     Judges a submitted profile.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ExportService $exportService,
 		public readonly ExportProfileWriter $writer,
-		public readonly ExportProfileValidator $validator,
 	) {
+		$this->validator = new ExportProfileValidator();
 	}//end __construct()
 }//end class

@@ -127,7 +127,10 @@ class SubjectDraftTextIndex {
 	 */
 	private static function rowOf(ObjectEntity $object, SubjectQuery $query): ?array {
 		$subject = mb_strtolower(trim($query->subjectId));
-		$values  = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
+		$values  = self::matchedValues(
+			data: (array)$object->getObject(),
+			match: new SubjectTextMatch(subject: $subject, wholeWord: $query->mode !== 'ilike')
+		);
 		if ($values === []) {
 			return null;
 		}
@@ -274,18 +277,17 @@ class SubjectDraftTextIndex {
 	/**
 	 * The text values of a payload that hold the subject, each once.
 	 *
-	 * @param array<mixed> $data      The payload (or a part of it).
-	 * @param string       $subject   The lower-cased subject.
-	 * @param bool         $wholeWord Whether the subject must stand as a whole word.
+	 * @param array<mixed>     $data  The payload (or a part of it).
+	 * @param SubjectTextMatch $match The lower-cased subject and whether it must stand as a whole word.
 	 *
 	 * @return list<string>
 	 */
-	private static function matchedValues(array $data, string $subject, bool $wholeWord): array {
+	private static function matchedValues(array $data, SubjectTextMatch $match): array {
 		$values = [];
 		array_walk_recursive(
 			$data,
-			static function ($value) use (&$values, $subject, $wholeWord): void {
-				if (is_string($value) === true && self::holds(value: $value, subject: $subject, wholeWord: $wholeWord) === true) {
+			static function ($value) use (&$values, $match): void {
+				if (is_string($value) === true && $match->holds(value: $value) === true) {
 					$values[] = $value;
 				}
 			}
@@ -294,33 +296,6 @@ class SubjectDraftTextIndex {
 		return array_values(array_unique($values));
 
 	}//end matchedValues()
-
-	/**
-	 * Whether a text value holds the subject.
-	 *
-	 * A whole word is the subject with no letter or digit right before or after
-	 * it, so `jan` does not match `Janssen` but `jan@example.nl` matches the
-	 * address in `Bel jan@example.nl terug`.
-	 *
-	 * @param string $value     The text value.
-	 * @param string $subject   The lower-cased subject.
-	 * @param bool   $wholeWord Whether the subject must stand as a whole word.
-	 *
-	 * @return bool
-	 */
-	private static function holds(string $value, string $subject, bool $wholeWord): bool {
-		$lower = mb_strtolower($value);
-		if (str_contains($lower, $subject) === false) {
-			return false;
-		}
-
-		if ($wholeWord === false) {
-			return true;
-		}
-
-		return preg_match('/(?<![\p{L}\p{N}])' . preg_quote($subject, '/') . '(?![\p{L}\p{N}])/u', $lower) === 1;
-
-	}//end holds()
 
 	/**
 	 * The grouping key of an object: its uuid, else its id, else none.

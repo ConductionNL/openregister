@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IDBConnection;
  *
  * @extends QBMapper<IdentifierSchemeRun>
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 class IdentifierSchemeRunMapper extends QBMapper {
 
@@ -43,7 +43,7 @@ class IdentifierSchemeRunMapper extends QBMapper {
 	 *
 	 * @param IDBConnection $db The database connection.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: 'openregister_id_scheme_runs', entityClass: IdentifierSchemeRun::class);
@@ -56,7 +56,7 @@ class IdentifierSchemeRunMapper extends QBMapper {
 	 *
 	 * @return IdentifierSchemeRun|null
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function findById(int $id): ?IdentifierSchemeRun {
 		$qb = $this->db->getQueryBuilder();
@@ -78,7 +78,7 @@ class IdentifierSchemeRunMapper extends QBMapper {
 	 *
 	 * @return IdentifierSchemeRun|null
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function findRunning(string $sequence): ?IdentifierSchemeRun {
 		$qb = $this->db->getQueryBuilder();
