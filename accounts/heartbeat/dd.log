@@ -2177,5 +2177,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T19:28:05Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:31:46Z dd-6 end ConductionNL/openregister#20888 opened and built (2 branches, PRs wait on #19237/#20769/#19488); reviews: openregister#20879 #20813 #20902 approved; coverage slices #20899 #20901 #20903 #20912 #20917 (#17037)
 - 2026-12-28T19:31:46Z dd-6 run-end 42m reason:other: 45-minute budget reached after three reviews, the new SHACL story built and five coverage slices stories:ConductionNL/openregister#20888,ConductionNL/openregister#17037
+2026-12-28T19:35:14Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:35:04Z dd-7 end ConductionNL/openregister#17844 PR #20915 into main (date half done, scan test, closes the story); slice PR #20920 (ObjectWriteNode, #19396); reviews: approved #20885 #20879 #20916
 - 2026-12-28T19:35:04Z dd-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17844,ConductionNL/openregister#19396

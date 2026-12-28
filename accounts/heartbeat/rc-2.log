@@ -231,3 +231,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:09:02Z rc-2 end ConductionNL/stackiq#3284 PR stackiq#3497 (gate 122 units and risky tests of promotion #3094); reviewed and approved integriq#5738, integriq#5742, launchpad#5049, dossiq#10858, dossiq#10860
 - 2026-12-28T18:09:02Z rc-2 run-end 40m reason:other: review queue empty and priority PRs all held by sibling reviews; one story built (stackiq#3284 progress), no free coverage slice found by class name stories:ConductionNL/stackiq#3284
+- 2026-12-28T19:35:55Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
