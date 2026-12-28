@@ -471,7 +471,7 @@ class ComputedFieldHandler {
 	private function evaluateExpression(ComputedExpression $computed, array $data): mixed {
 		try {
 			// Build the Twig context: object data + resolved cross-references.
-			$context = $this->buildTwigContext(data: $data, schema: $computed->schema);
+			$context = $this->buildTwigContext(data: $data, computed: $computed);
 			$result = $this->render(computed: $computed, context: $context);
 
 			// Attempt to cast numeric results to their appropriate types.
@@ -523,18 +523,27 @@ class ComputedFieldHandler {
 	 *
 	 * References are resolved one level deep: a referenced object's own references are not followed.
 	 *
-	 * @param array $data The object data.
-	 * @param Schema $schema The schema for identifying reference properties.
+	 * Arrays of references are resolved into `_ref_list` only for an expression that reads
+	 * `_ref_list`: each item is one lookup, so an expression that does not aggregate never pays
+	 * for the related objects (a read-time field is evaluated for every object of a listing).
+	 *
+	 * @param array              $data     The object data.
+	 * @param ComputedExpression $computed The expression and the schema for identifying reference properties.
 	 *
 	 * @return array The Twig context with data and resolved references.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function buildTwigContext(array $data, Schema $schema): array {
+	private function buildTwigContext(array $data, ComputedExpression $computed): array {
+		$schema  = $computed->schema;
 		$context = $data;
-		$refs = $this->resolveReferences(data: $data, schema: $schema);
+		$refs    = $this->resolveReferences(data: $data, schema: $schema);
 		if (empty($refs) === false) {
 			$context['_ref'] = $refs;
+		}
+
+		if (str_contains($computed->expression, '_ref_list') === false) {
+			return $context;
 		}
 
 		$lists = $this->resolveReferenceLists(data: $data, schema: $schema);
@@ -590,7 +599,11 @@ class ComputedFieldHandler {
 			}
 
 			$list = [];
-			$values = is_array($data[$propertyName] ?? null) === true ? $data[$propertyName] : [];
+			$values = [];
+			if (is_array($data[$propertyName] ?? null) === true) {
+				$values = $data[$propertyName];
+			}
+
 			foreach ($values as $refValue) {
 				$found = $this->referencedData(propertyName: $propertyName, refValue: $refValue);
 				if ($found !== []) {

@@ -229,6 +229,28 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testSumAndAverageAcrossRelatedObjects()
 
 	/**
+	 * An expression that does not read `_ref_list` looks up none of the referenced objects of an array.
+	 *
+	 * @return void
+	 */
+	public function testAnExpressionWithoutRefListLooksUpNoArrayReferences(): void {
+		$properties = [
+			'regels' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'aantal' => ['type' => 'integer', 'computed' => ['expression' => '{{ regels|length }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['regels' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['bedrag' => 10], 'r-2' => ['bedrag' => 20], 'r-3' => ['bedrag' => 60]],
+			looked: $looked
+		);
+
+		$this->assertSame([], $looked);
+		$this->assertSame(3, $stored['aantal']);
+	}//end testAnExpressionWithoutRefListLooksUpNoArrayReferences()
+
+	/**
 	 * An empty collection gives 0 for COUNT, SUM and AVG, without a division by zero.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#scenario-empty-collection-returns-zero-for-aggregation
