@@ -25,6 +25,10 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
@@ -160,13 +164,12 @@ class EntityRelationMapperTest extends TestCase {
 	 * @return TestableEntityRelationMapper
 	 */
 	private function makeMapper(): TestableEntityRelationMapper {
-		return new TestableEntityRelationMapper(
-			db: $this->db,
-			auditTrailMapper: $this->auditTrailMapper,
-			userSession: $this->userSession,
-			entityEvents: new EntityEventPublisher(dispatcher: $this->eventDispatcher),
-			logger: $this->logger
+		$sinks = new EntityRelationDecisionSinks(
+			audit: new EntityRelationDecisionAudit(auditTrailMapper: $this->auditTrailMapper, userSession: $this->userSession),
+			notices: new EntityRelationDecisionNotices(entityEvents: new EntityEventPublisher(dispatcher: $this->eventDispatcher), logger: $this->logger)
 		);
+
+		return new TestableEntityRelationMapper(db: $this->db, decisionWriter: new EntityRelationDecisionWriter(db: $this->db, sinks: $sinks));
 
 	}//end makeMapper()
 //end testConstructsWithInjectedDependencies()

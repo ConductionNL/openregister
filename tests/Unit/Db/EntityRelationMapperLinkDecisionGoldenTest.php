@@ -21,11 +21,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\DecisionConflictException;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\IDBConnection;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use ReflectionProperty;
 
 /**
@@ -47,6 +56,7 @@ class EntityRelationMapperLinkDecisionGoldenTest extends TestCase {
 		$mapper->method('update')->willReturnArgument(0);
 		(new ReflectionProperty(QBMapper::class, 'db'))->setValue($mapper, $this->recordingDb());
 		(new ReflectionProperty(QBMapper::class, 'tableName'))->setValue($mapper, 'openregister_entity_relations');
+		(new ReflectionProperty(EntityRelationMapper::class, 'decisionWriter'))->setValue($mapper, new EntityRelationDecisionWriter(db: $this->createMock(IDBConnection::class), sinks: new EntityRelationDecisionSinks(audit: new EntityRelationDecisionAudit(auditTrailMapper: $this->createMock(RetainedAuditRowInterface::class), userSession: $this->createMock(IUserSession::class)), notices: new EntityRelationDecisionNotices(entityEvents: $this->createMock(RecordEventsInterface::class), logger: new NullLogger()))));
 
 		return $mapper;
 	}//end mapper()

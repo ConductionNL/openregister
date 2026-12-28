@@ -29,6 +29,10 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Migration\Version1Date20261114100100;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
@@ -76,11 +80,14 @@ class EntityRelationDecisionTest extends TestCase {
 
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
 			->setConstructorArgs([
-				$this->createMock(IDBConnection::class),
-				$this->createMock(AuditTrailMapper::class),
-				$session,
-				new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
-				$this->createMock(LoggerInterface::class),
+				$db = $this->createMock(IDBConnection::class),
+				new EntityRelationDecisionWriter(
+					$db,
+					new EntityRelationDecisionSinks(
+						new EntityRelationDecisionAudit($this->createMock(AuditTrailMapper::class), $session),
+						new EntityRelationDecisionNotices(new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(LoggerInterface::class))
+					)
+				),
 			])
 			->onlyMethods(['update'])
 			->getMock();

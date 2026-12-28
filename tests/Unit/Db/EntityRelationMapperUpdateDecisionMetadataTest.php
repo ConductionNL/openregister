@@ -24,6 +24,10 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
@@ -88,10 +92,7 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->db,
-					$this->auditTrailMapper,
-					$this->userSession,
-					new EntityEventPublisher(dispatcher: $this->eventDispatcher),
-					$this->logger,
+					new EntityRelationDecisionWriter($this->db, new EntityRelationDecisionSinks(new EntityRelationDecisionAudit($this->auditTrailMapper, $this->userSession), new EntityRelationDecisionNotices(new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger))),
 				]
 			)
 			->onlyMethods(['update'])
@@ -710,7 +711,7 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 	public function testARelationThatIsNotTheRowIsReadByItsId(): void {
 		$row = new EntityRelation();
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->db, $this->auditTrailMapper, $this->userSession, new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger])
+			->setConstructorArgs([$this->db, new EntityRelationDecisionWriter($this->db, new EntityRelationDecisionSinks(new EntityRelationDecisionAudit($this->auditTrailMapper, $this->userSession), new EntityRelationDecisionNotices(new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger)))])
 			->onlyMethods(['update', 'find'])
 			->getMock();
 		$mapper->expects($this->exactly(2))->method('find')->with(7)->willReturn($row);

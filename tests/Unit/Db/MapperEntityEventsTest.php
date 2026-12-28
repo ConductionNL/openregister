@@ -31,6 +31,10 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionWriter;
+use OCA\OpenRegister\Db\EntityRelationDecisionSinks;
+use OCA\OpenRegister\Db\EntityRelationDecisionAudit;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -236,10 +240,13 @@ final class MapperEntityEventsTest extends TestCase {
 		$db = $this->connection();
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
-			$this->createMock(IUserSession::class),
-			$this->entityEvents(),
-			new NullLogger()
+			new EntityRelationDecisionWriter(
+				$db,
+				new EntityRelationDecisionSinks(
+					new EntityRelationDecisionAudit($this->createMock(AuditTrailMapperInterface::class), $this->createMock(IUserSession::class)),
+					new EntityRelationDecisionNotices($this->entityEvents(), new NullLogger())
+				)
+			)
 		);
 
 		$relation = $this->given(new EntityRelation(), ['id' => 11, 'skipAnonymization' => false]);
