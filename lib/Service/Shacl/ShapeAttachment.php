@@ -24,7 +24,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
-use OCA\OpenRegister\Db\SchemaWriterInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -53,13 +53,13 @@ class ShapeAttachment
 	 *
 	 * @param ShapesParser          $parser  Reads the document.
 	 * @param ShapeSlicer           $slicer  Cuts the slice for the class.
-	 * @param SchemaWriterInterface $schemas   The schema update path.
+	 * @param SchemaMapperInterface $schemas   The schema update path.
 	 * @param SchemaClassIri        $classIris Reads the schema's class IRI.
 	 */
 	public function __construct(
 		private readonly ShapesParser $parser,
 		private readonly ShapeSlicer $slicer,
-		private readonly SchemaWriterInterface $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly SchemaClassIri $classIris=new SchemaClassIri(),
 	) {
 	}//end __construct()

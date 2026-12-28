@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
-use OCA\OpenRegister\Db\SchemaFinderInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\Shacl\ShaclAttachPending;
 use OCA\OpenRegister\Service\Shacl\ShapeAttachment;
@@ -52,7 +52,7 @@ class ShaclAttachJob extends QueuedJob
 	 * @param ITimeFactory          $time       The clock.
 	 * @param ShapesSource          $sources    Fetches the document.
 	 * @param ShapeAttachment       $attachment Slices and stores it.
-	 * @param SchemaFinderInterface $schemas    Loads the schema.
+	 * @param SchemaMapperInterface $schemas    Loads the schema.
 	 * @param ShaclAttachPending    $pending    The "preparing" state.
 	 * @param LoggerInterface       $logger     The logger.
 	 */
@@ -60,7 +60,7 @@ class ShaclAttachJob extends QueuedJob
 		ITimeFactory $time,
 		private readonly ShapesSource $sources,
 		private readonly ShapeAttachment $attachment,
-		private readonly SchemaFinderInterface $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly ShaclAttachPending $pending,
 		private readonly LoggerInterface $logger,
 	) {

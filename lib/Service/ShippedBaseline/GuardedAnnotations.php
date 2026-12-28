@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
-use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
 
 /**
  * Reads and writes the guarded annotations as one `configuration` part.
@@ -51,6 +50,11 @@ final class GuardedAnnotations {
 	 * The part name the annotations are guarded under.
 	 */
 	public const PART = 'configuration';
+
+	/**
+	 * The schema configuration key of the SHACL block (`ShaclConfigurationRule::KEY`), guarded whole.
+	 */
+	public const SHACL_KEY = 'shacl';
 
 	/**
 	 * The guarded annotations of a stored configuration.
@@ -181,7 +185,7 @@ final class GuardedAnnotations {
 	 */
 	private static function isGuarded(int|string $key): bool {
 		return is_string($key) === true
-			&& (in_array($key, AnnotationVocabulary::KEYS, true) === true || $key === ShaclConfigurationRule::KEY);
+			&& (in_array($key, AnnotationVocabulary::KEYS, true) === true || $key === self::SHACL_KEY);
 	}//end isGuarded()
 
 	/**
@@ -192,6 +196,6 @@ final class GuardedAnnotations {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public static function wholeParts(): array {
-		return [self::PART . DescriptorParts::SEPARATOR . ShaclConfigurationRule::KEY];
+		return [self::PART . DescriptorParts::SEPARATOR . self::SHACL_KEY];
 	}//end wholeParts()
 }//end class

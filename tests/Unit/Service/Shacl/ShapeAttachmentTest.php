@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
-use OCA\OpenRegister\Db\SchemaWriterInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\ShapeAttachment;
 use OCA\OpenRegister\Service\Shacl\ShapesDocument;
@@ -64,7 +64,7 @@ class ShapeAttachmentTest extends TestCase
 	 * @return ShapeAttachment The subject.
 	 */
 	private function attachment(): ShapeAttachment {
-		$writer = $this->createMock(SchemaWriterInterface::class);
+		$writer = $this->createMock(SchemaMapperInterface::class);
 		$writer->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $object): Schema {
 				$this->saved[] = ['id' => $id] + $object;

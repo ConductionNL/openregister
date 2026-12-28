@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\ShaclAttachJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
-use OCA\OpenRegister\Db\SchemaFinderInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\Shacl\ShaclAttachPending;
 use OCA\OpenRegister\Service\Shacl\ShapeAttachment;
@@ -92,7 +92,7 @@ class ShaclAttachJobTest extends TestCase
 	private function runJob(mixed $argument): void {
 		$schema = new Schema();
 		$schema->setId(7);
-		$schemas = $this->createMock(SchemaFinderInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$job = new ShaclAttachJob(
