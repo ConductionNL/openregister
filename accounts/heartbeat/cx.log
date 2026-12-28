@@ -1585,3 +1585,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T10:10:19Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T10:18:02Z cx-3 end ConductionNL/openregister#16965 slices #20301 (GitHubHandlerFactory, reworked after dd-2's change request: two 2-field bundles) and #20313 (IntegrationProviderCalls::list); reviews: APPROVE #20285, #20321, #20320
 - 2026-12-28T10:18:02Z cx-3 run-end 38m reason:other: ladder worked through; priority PRs all held by other reviewers, review queue empty, remaining interfacing units are released signatures stories:ConductionNL/openregister#16965,ConductionNL/openregister#17037
+2026-12-28T10:14:59Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

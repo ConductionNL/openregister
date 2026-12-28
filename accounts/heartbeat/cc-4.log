@@ -274,3 +274,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T07:06:53Z cc-4 end learniq#3614 slice PR #3902 (controller helper unit tests); reviewed nothing (queue empty); stackiq#3360 waits on bb-4 re-review; hydra#971 and workspace-demo#392 waiting on others
 - 2026-12-28T07:06:53Z cc-4 run-end 14m reason:other: review queue empty, remaining ready stories wait on others or are slices with little testable logic stories:ConductionNL/learniq#3614
 2026-12-28T10:00:44Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:14:49Z cc-4 end ConductionNL/openregister#20293 PR #20321 (JourneyRepeatingWriteCheck::finding) and #20297 PR #20323 (NocoDB field-type tables to JSON); approved versioniq#1348, larpinq#1619, openregister#20313, #20322
+- 2026-12-28T10:14:49Z cc-4 run-end 14m reason:other: review queue empty, remaining slices held by siblings or already done stories:ConductionNL/openregister#20293,ConductionNL/openregister#20297
