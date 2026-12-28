@@ -100,13 +100,15 @@ final class JourneyRepeatingWriteCheck {
 	public function findings(array $writes, string $stepId, JourneyDefinition $journey): array {
 		$findings = [];
 		$bundles  = 0;
+		$step     = new JourneyStepContext(stepId: $stepId, journey: $journey);
 		foreach (array_values($writes) as $index => $write) {
 			if (($write['bundle'] ?? false) === true) {
 				$bundles++;
 			}
 
-			$name = $this->nameOf(write: $write, index: $index);
-			foreach ($this->writeFindings(write: $write, stepId: $stepId, journey: $journey, bundles: $bundles) as $finding) {
+			$name  = $this->nameOf(write: $write, index: $index);
+			$found = array_merge($this->writeFindings(write: $write, step: $step), $this->bundleFindings(write: $write, bundles: $bundles));
+			foreach ($found as $finding) {
 				$findings[] = array_merge(['step' => $stepId, 'write' => $name, 'property' => ''], $finding);
 			}
 		}
@@ -186,44 +188,40 @@ final class JourneyRepeatingWriteCheck {
 	}//end repeats()
 
 	/**
-	 * The findings of one write.
+	 * The findings of one write, its bundle aside.
 	 *
-	 * @param array<string, mixed> $write   The write.
-	 * @param string               $stepId  The step id.
-	 * @param JourneyDefinition    $journey The journey.
-	 * @param int                  $bundles How many bundles the step declared up to and including this write.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function writeFindings(array $write, string $stepId, JourneyDefinition $journey, int $bundles): array {
+	private function writeFindings(array $write, JourneyStepContext $step): array {
 		$repeats = $this->repeats(write: $write);
-		$list    = $this->repeatedList(write: $write, stepId: $stepId, journey: $journey);
+		$list    = $this->repeatedList(write: $write, step: $step);
 
 		return array_merge(
-			$this->forEachFindings(write: $write, stepId: $stepId, list: $list),
+			$this->forEachFindings(write: $write, step: $step),
 			$this->targetsWithoutForEachFindings(write: $write, repeats: $repeats),
 			$this->targetByMissingFindings(write: $write),
 			$this->invalidTargetFindings(write: $write),
-			$this->missingTargetFindings(write: $write, list: $list),
-			$this->bundleFindings(write: $write, repeats: $repeats, bundles: $bundles)
+			$this->missingTargetFindings(write: $write, list: $list)
 		);
 	}//end writeFindings()
 
 	/**
 	 * The list answer a repeating write repeats over, or null when it does not repeat or names no list in scope.
 	 *
-	 * @param array<string, mixed> $write   The write.
-	 * @param string               $stepId  The step id.
-	 * @param JourneyDefinition    $journey The journey.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return JourneyListField|null The list.
 	 */
-	private function repeatedList(array $write, string $stepId, JourneyDefinition $journey): ?JourneyListField {
+	private function repeatedList(array $write, JourneyStepContext $step): ?JourneyListField {
 		if ($this->repeats(write: $write) === false) {
 			return null;
 		}
 
-		$declaration = $journey->fieldDeclarationInScope(stepId: $stepId, name: trim((string)$write['forEach']));
+		$declaration = $step->journey->fieldDeclarationInScope(stepId: $step->stepId, name: trim((string)$write['forEach']));
 
 		return $this->listOf(declaration: $declaration);
 	}//end repeatedList()
@@ -231,14 +229,13 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * A `forEach` that is not a non-empty name, or that names no list answer in scope.
 	 *
-	 * @param array<string, mixed>  $write  The write.
-	 * @param string                $stepId The step id.
-	 * @param JourneyListField|null $list   The list it repeats over, when that is one.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in, and its journey.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function forEachFindings(array $write, string $stepId, ?JourneyListField $list): array {
-		if (array_key_exists('forEach', $write) === false || $list !== null) {
+	private function forEachFindings(array $write, JourneyStepContext $step): array {
+		if (array_key_exists('forEach', $write) === false) {
 			return [];
 		}
 
@@ -246,9 +243,13 @@ final class JourneyRepeatingWriteCheck {
 			return [$this->finding(code: self::FOREACH_INVALID, message: $this->l10n->t('A repeating write has to name the list answer it repeats over.'))];
 		}
 
+		if ($this->repeatedList(write: $write, step: $step) !== null) {
+			return [];
+		}
+
 		$message = $this->l10n->t(
 			'A write of step %1$s repeats over %2$s, which is not a list answer of this step or an earlier one.',
-			[$stepId, trim((string)$write['forEach'])]
+			[$step->stepId, trim((string)$write['forEach'])]
 		);
 
 		return [$this->finding(code: self::FOREACH_NOT_A_LIST, message: $message)];
@@ -346,15 +347,12 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		$targets  = $this->targetsOf(write: $write);
-		$findings = [];
-		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
-			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
-			}
-		}
+		// Compared as text, as the targets' keys are read: the value "1" matches the key 1.
+		$missing = array_diff($list->valuesOf(itemField: $targetBy), array_keys($this->targetsOf(write: $write)));
 
-		return $findings;
+		return array_values(
+			array_map(fn (string $value): array => $this->missingTargetFinding(value: $value, targetBy: $targetBy), $missing)
+		);
 	}//end missingTargetFindings()
 
 	/**
@@ -377,18 +375,17 @@ final class JourneyRepeatingWriteCheck {
 	 * The findings of a write's `bundle`.
 	 *
 	 * @param array<string, mixed> $write   The write.
-	 * @param bool                 $repeats Whether it repeats.
 	 * @param int                  $bundles How many bundles the step declared up to and including this write.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function bundleFindings(array $write, bool $repeats, int $bundles): array {
+	private function bundleFindings(array $write, int $bundles): array {
 		if (($write['bundle'] ?? false) !== true) {
 			return [];
 		}
 
 		$findings = [];
-		if ($repeats === true) {
+		if ($this->repeats(write: $write) === true) {
 			$findings[] = $this->finding(code: self::BUNDLE_REPEATS, message: $this->l10n->t('A bundle is written once; it cannot repeat over a list.'));
 		}
 

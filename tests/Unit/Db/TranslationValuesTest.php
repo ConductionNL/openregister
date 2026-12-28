@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Db\TranslationEdit
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit
  * @covers \OCA\OpenRegister\Db\TranslationFilter
  */
 final class TranslationValuesTest extends TestCase {

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Service\Object\InverseSchemaLookups;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * InverseRelationPreload::queryReferencingObjects, which no test called by name: one batch
@@ -63,16 +65,16 @@ class InverseRelationPreloadQueryDirectTest extends TestCase {
 
 	public function testTheFirstFieldLeadsAndTheRestAreExtras(): void {
 		$found = [new ObjectEntity()];
-		$this->mapper->expects($this->once())->method('findByRelationBatchInSchema')
-			->with(['c-1', 'c-2'], 12, 3, 'case', ['dossier', 'zaak'])
+		$this->mapper->expects($this->once())->method('findByRelationBatchIn')
+			->with(new RegisterSchemaRef(register: 3, schema: 12), new RelationBatchLookup(uuids: ['c-1', 'c-2'], fieldName: 'case', additionalFieldNames: ['dossier', 'zaak']))
 			->willReturn($found);
 
 		$this->assertSame($found, $this->preload->queryReferencingObjects($this->batch(['case', 'dossier', 'zaak'])));
 	}//end testTheFirstFieldLeadsAndTheRestAreExtras()
 
 	public function testASingleFieldHasNoExtras(): void {
-		$this->mapper->expects($this->once())->method('findByRelationBatchInSchema')
-			->with(['c-1', 'c-2'], 12, 3, 'case', [])
+		$this->mapper->expects($this->once())->method('findByRelationBatchIn')
+			->with(new RegisterSchemaRef(register: 3, schema: 12), new RelationBatchLookup(uuids: ['c-1', 'c-2'], fieldName: 'case'))
 			->willReturn([]);
 
 		$this->assertSame([], $this->preload->queryReferencingObjects($this->batch(['case'])));

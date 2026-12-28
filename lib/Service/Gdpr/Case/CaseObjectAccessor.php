@@ -180,11 +180,7 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	#[\Override]
 	public function save(ObjectEntity $case, array $data): ObjectEntity {
 		$case->setObject($data);
-
-		$activity = $this->dsarService->getDsarProcessingActivityUuid();
-		if ($activity !== null) {
-			$case->setProcessingActivityId($activity);
-		}
+		$this->pinToDsarActivity(case: $case);
 
 		return $this->objectService->saveObject(
 			object: $case,
@@ -196,4 +192,18 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 			_multitenancy: true
 		);
 	}//end save()
+
+	/**
+	 * Pin a case to the DSAR processing activity, when one is configured.
+	 *
+	 * @param ObjectEntity $case The case about to be saved.
+	 *
+	 * @return void
+	 */
+	private function pinToDsarActivity(ObjectEntity $case): void {
+		$activity = $this->dsarService->getDsarProcessingActivityUuid();
+		if ($activity !== null) {
+			$case->setProcessingActivityId($activity);
+		}
+	}//end pinToDsarActivity()
 }//end class

@@ -601,19 +601,32 @@ final class GitHubRepositoryReader
 	 * @return array<string, mixed>
 	 */
 	private static function configurationFileEntry(array $item, array $configData): array {
-		$info = $configData['info'] ?? [];
-		$xReg = $configData['x-openregister'] ?? [];
 		return [
 			'path' => $item['path'], 'sha' => $item['sha'] ?? null, 'url' => $item['html_url'] ?? null,
-			'config' => [
-				'title' => $info['title'] ?? $xReg['title'] ?? basename($item['path']),
-				'description' => $info['description'] ?? $xReg['description'] ?? '',
-				'version' => $info['version'] ?? $xReg['version'] ?? '1.0.0',
-				'app' => $xReg['app'] ?? null,
-				'type' => $xReg['type'] ?? 'manual',
-			],
+			'config' => self::configurationSummary(configData: $configData, path: $item['path']),
 		];
 	}//end configurationFileEntry()
+
+	/**
+	 * The title, description, version, app and type a configuration file declares, with their defaults.
+	 *
+	 * @param array<string, mixed> $configData The decoded configuration file.
+	 * @param string               $path       The file's path, which names it when it has no title.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function configurationSummary(array $configData, string $path): array {
+		$info = $configData['info'] ?? [];
+		$xReg = $configData['x-openregister'] ?? [];
+
+		return [
+			'title' => $info['title'] ?? $xReg['title'] ?? basename($path),
+			'description' => $info['description'] ?? $xReg['description'] ?? '',
+			'version' => $info['version'] ?? $xReg['version'] ?? '1.0.0',
+			'app' => $xReg['app'] ?? null,
+			'type' => $xReg['type'] ?? 'manual',
+		];
+	}//end configurationSummary()
 
 	/**
 	 * Parse and validate a configuration file

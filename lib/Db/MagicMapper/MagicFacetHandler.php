@@ -198,21 +198,21 @@ class MagicFacetHandler {
 	 * resolved from the container on first use, which keeps MagicMapper →
 	 * CacheHandler → RegisterMapper → MagicMapper from becoming a cycle.
 	 *
-	 * @param IDBConnection           $db            Database connection for queries
-	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
-	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null $container     Container for lazy resolution
-	 * @param \Closure|null           $tableColumns  The mapper's column set of a table (name => true,
-	 *                                               lower-cased): cached across requests and read from
-	 *                                               SQLite's own catalogue there. Without it the handler
-	 *                                               asks information_schema once per table per request.
+	 * @param IDBConnection                 $db            Database connection for queries
+	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
+	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
+	 * @param ContainerInterface|null       $container     Container for lazy resolution
+	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
+	 *                                                     lower-cased): cached across requests and read from
+	 *                                                     SQLite's own catalogue there. Without it the handler
+	 *                                                     asks information_schema once per table per request.
 	 *
 	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicSearchHandler $searchHandler = null,
+		private readonly ?MagicFacetQueryInterface $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?\Closure $tableColumns = null,
 	) {

@@ -111,7 +111,7 @@ final class SeedEntryStager {
 	 * @spec openspec/specs/settings-management/spec.md#requirement-the-settings-facade-writes-drafts-and-seeds-defaults-from-an-administered-action-req-cad-006
 	 */
 	public function isSet(ConfigurationAddress $address): bool {
-		return $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true;
+		return $this->store->readAt(address: $address)->present === true;
 	}//end isSet()
 
 	/**

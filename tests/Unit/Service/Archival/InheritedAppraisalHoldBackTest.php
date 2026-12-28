@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -54,8 +55,9 @@ final class InheritedAppraisalHoldBackTest extends TestCase {
 	 */
 	private function appraisal(): InheritedAppraisal {
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier): array {
+		$finder->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find): array {
+				$identifier = $find->identifier;
 				$this->reads[] = (string) $identifier;
 				if (isset($this->objects[(string) $identifier]) === false) {
 					throw new DoesNotExistException('gone');

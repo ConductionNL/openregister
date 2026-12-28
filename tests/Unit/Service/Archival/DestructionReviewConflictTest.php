@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
@@ -211,7 +212,7 @@ class DestructionReviewConflictTest extends TestCase {
 	public function testAnAcknowledgedDestroyRecordsTheOverriddenConflictsOnTheDecision(): void {
 		$given = $this->reviews->reviewerAnswer(answer: 'destroy', reason: 'Besluit bevat de zaakgegevens zelf', newDate: null, reviewer: 'els');
 
-		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, overriddenConflicts: [self::CONFLICT]);
+		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, outcome: new AnswerOutcome(overriddenConflicts: [self::CONFLICT]));
 
 		$this->assertCount(1, $listData['decisions']);
 		$this->assertSame([self::CONFLICT], $listData['decisions'][0]['overriddenConflicts']);

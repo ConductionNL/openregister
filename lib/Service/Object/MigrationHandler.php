@@ -18,6 +18,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
@@ -296,10 +298,9 @@ class MigrationHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function storedObject(ObjectEntity $sourceObject, MigrationRun $run): ObjectEntity {
-		return $this->storage->objectMapper->findInRegisterSchemaTable(
-			identifier: (string)$sourceObject->getUuid(),
-			register: $run->source->registerEntity,
-			schema: $run->source->schemaEntity,
+		return $this->storage->objectMapper->findInTable(
+			table: new RegisterSchema(register: $run->source->registerEntity, schema: $run->source->schemaEntity),
+			find: new MagicIdentifierFind(identifier: (string)$sourceObject->getUuid()),
 			_rbac: false,
 			_multitenancy: false
 		);

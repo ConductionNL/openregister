@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\Permission;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
  * The property rules of a schema: its read-only properties, its property authorisations and its state-field rules.
@@ -62,9 +62,9 @@ interface PropertyRulesInterface {
 	 * @param Schema $schema Schema containing the lifecycle annotation
 	 * @param array  $object Object data to resolve against
 	 *
-	 * @return StateFieldRules The hidden, read-only and required lists
+	 * @return StateFieldRulesInterface The hidden, read-only and required lists
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules;
+	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRulesInterface;
 }//end interface
