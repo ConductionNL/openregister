@@ -43,6 +43,12 @@ use OCP\Migration\IOutput;
 class Version1Date20261113140300 extends TargetedMigrationStep {
 
 	/**
+	 * The warning when the extension is missing and cannot be created; %s is the database's reason.
+	 */
+	private const NO_EXTENSION = 'unaccent extension is not installed and could not be created (%s). Object search stays accent-sensitive. '
+		. 'Run CREATE EXTENSION unaccent; as a database owner and re-run this migration to enable it.';
+
+	/**
 	 * The wrapper's definition.
 	 */
 	public const CREATE_FUNCTION = 'CREATE OR REPLACE FUNCTION ' . SearchFolding::FOLD_FUNCTION . '(text) RETURNS text'
@@ -79,20 +85,41 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 			return;
 		}
 
+		if ($this->ensureExtension(output: $output) === false) {
+			return;
+		}
+
+		$this->createFoldFunction(output: $output);
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create the unaccent extension, or find it already installed.
+	 *
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return bool False, with a warning, when the extension is missing and cannot be created.
+	 */
+	private function ensureExtension(IOutput $output): bool {
 		try {
 			$this->connection->executeStatement('CREATE EXTENSION IF NOT EXISTS unaccent');
 		} catch (Exception $e) {
 			if ($this->extensionInstalled() === false) {
-				$output->warning(
-					'unaccent extension is not installed and could not be created ('
-					. $e->getMessage()
-					. '). Object search stays accent-sensitive. '
-					. 'Run CREATE EXTENSION unaccent; as a database owner and re-run this migration to enable it.'
-				);
-				return;
+				$output->warning(sprintf(self::NO_EXTENSION, $e->getMessage()));
+				return false;
 			}
 		}
 
+		return true;
+	}//end ensureExtension()
+
+	/**
+	 * Create the accent-folding function; a failure is a warning, not an error.
+	 *
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function createFoldFunction(IOutput $output): void {
 		try {
 			$this->connection->executeStatement(self::CREATE_FUNCTION);
 			$output->info('unaccent extension and ' . SearchFolding::FOLD_FUNCTION . '() are available (accent-insensitive search)');
@@ -103,7 +130,7 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 				. '). Object search stays accent-sensitive.'
 			);
 		}
-	}//end afterTargetedSchemaChange()
+	}//end createFoldFunction()
 
 	/**
 	 * Whether unaccent is installed already; a failed check counts as no.

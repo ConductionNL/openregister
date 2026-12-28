@@ -56,7 +56,6 @@ class Version1Date20261113140000Test extends TestCase {
 		return (new Version1Date20261113140000())->changeSchema($output, static fn () => $schema, []);
 	}
 
-	// A schema that already holds the text disclosures table, with or without the anonymisation log.
 	private function schema(bool $hasLog, object $log): ISchemaWrapper {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnMap([
