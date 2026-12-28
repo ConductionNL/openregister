@@ -1864,6 +1864,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T21:53:08Z cx-7 run-end 44m reason:other: budget of 45 minutes used stories:ConductionNL/openregister#19396
 2026-12-28T21:56:27Z cx-8 end ConductionNL/openregister#19396 three interfacing slices (#21036, #21049, #21062); reviewed and approved #20614 #21024 #21023 #21047 #21044 #21048 #21059 #21061
 - 2026-12-28T21:56:27Z cx-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19396
+2026-12-28T22:31:40Z cx-6 end ConductionNL/openregister#21028 update and scoped delete find the object once in ObjectService (branch feature/21028/save-finds-the-object-once, 3 commits, tests added); save-handler lookups and launchpad measurement next, claim kept
+- 2026-12-28T22:31:40Z cx-6 run-end 40m reason:other: priority PRs only waiting on CI, review queue taken by siblings at start; built most of #21028 and left the rest in a progress comment stories:ConductionNL/openregister#21028
 2026-12-28T22:04:30Z cx-1 end ConductionNL/openregister#19396 slices: #21042 CredentialNames, #21051 ReferencedByService, #21077 DepartmentMatrixPersonValues; StateFieldRuleResolver in progress on its branch (phpmd methods/coupling); reviewed #21035 and #21052 (approved)
 - 2026-12-28T22:04:30Z cx-1 run-end 40m reason:other: run time used stories:ConductionNL/openregister#19396
 2026-12-28T22:11:01Z cx-2 end ConductionNL/openregister#20957 review FIXED (spec delta kept its two base scenarios); approved #21064 #21063; five #19396 slices: #21058 #21065 #21075 #21079 #21084
@@ -1871,3 +1873,14 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T22:10:19Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:15:05Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:25:52Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:26:53Z cx-4 end ConductionNL/openregister#19396 reviews: APPROVE #21059 #21063 #21061 #20776 #20623; FIXED #21068 (spec delta modifies the existing retention requirement); slices #21085 #21091 #21096
+- 2026-12-28T22:26:53Z cx-4 run-end 42m reason:other: 45-minute budget nearly used; five reviews approved, one fixed, three refactoring slices stories:ConductionNL/openregister#19396,ConductionNL/openregister#20765
+- 2026-12-28T22:32:53Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:36:15Z cx-5 end ConductionNL/openregister#19396 approved #19247 #21068 #21073 #21072 #21076 #20614 #19192 #21087 #21088 #21092; two #19396 slices: #21094 FlowNodeDeclarations, #21100 DocumentColumnRewriter; #17537 (ours, priority) only waits for queued Hydra Gates/PHPUnit runners
+- 2026-12-28T22:36:15Z cx-5 run-end 42m reason:other: run time used stories:ConductionNL/openregister#19396
+- 2026-12-28T22:40:00Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:46:40Z cx-7 end ConductionNL/openregister#19396 five interfacing slices into feature/refactoring: #21097 #21102 #21104 #21106 #21112; priority PRs of cx checked (approved, CI running; re-ran the cancelled docs job on #17318)
+- 2026-12-28T22:46:40Z cx-7 run-end 38m reason:other: run time used stories:ConductionNL/openregister#19396
+- 2026-12-28T22:47:09Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:50:29Z cx-8 end ConductionNL/openregister#19396 slice #21108 (AuthorizationBlock); reviews: APPROVE #17937 #18060 #18074 #18129 #18148 #18154 #18213 #18291 #18423 #18828, CHANGES #18926 (its baseline removals still suppress four live phpmd findings); #16482 left to sync PR #21095
+- 2026-12-28T22:50:29Z cx-8 run-end 37m reason:other: reviews and one slice done; next queue item #19209 needs a fleet-caller check of FileService that this session cannot reach and does not fit the time left stories:ConductionNL/openregister#19396

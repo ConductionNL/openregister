@@ -1723,3 +1723,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T22:16:56Z rc-6 run-end 25m reason:other: auto mode blocked a review post on portaliq#5779 that claimed a full read I had not done; claim released stories:none
 - 2026-12-28T22:20:25Z rc-3 end ConductionNL/openregister#21051,#21050,#20776,#21079 hermiq#2960 filinq#3393 launchpad#5085 dossiq#10900 portaliq#5779 thematiq#4040 integriq#5774: reviews approved
 - 2026-12-28T22:20:25Z rc-3 run-end 39m reason:other: review queue worked, 11 PRs approved, rest claimed by siblings stories:none
+2026-12-28T22:28:25Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:42:37Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:50:22Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
