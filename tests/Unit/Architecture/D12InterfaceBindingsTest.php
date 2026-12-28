@@ -219,7 +219,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testTheClassImplementsItsInterface(string $class, string $contract): void {
+	public function testTheClassImplementsItsInterface(string $class, string $contract, string $registrar): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 	}//end testTheClassImplementsItsInterface()
@@ -263,7 +263,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testNoOutsideFileNamesTheClass(string $class, string $contract): void {
+	public function testNoOutsideFileNamesTheClass(string $class, string $contract, string $registrar): void {
 		$naming = [];
 		foreach ($this->outsideFiles(class: $class) as $relative => $path) {
 			if ($this->namesClass(source: (string) file_get_contents($path), class: $class) === true) {
