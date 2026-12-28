@@ -107,8 +107,12 @@ class StateDeleteGuardListener implements IEventListener {
 
 		$this->vetoAsConflict(
 			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $block['message']],
-			detail: ['state' => $block['state'], 'uuid' => $object->getUuid()]
+			refusal: [
+				'code' => self::ERROR_CODE,
+				'message' => $block['message'],
+				'state' => $block['state'],
+				'uuid' => $object->getUuid(),
+			]
 		);
 	}//end handle()
 
