@@ -791,3 +791,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T01:25:41Z rn-6 end ConductionNL/larpinq#1453 slice PR #1580 (mapper dispatch citations)
 - 2026-12-28T01:25:41Z rn-6 run-end 20m reason:other: ladder exhausted; own PRs all waiting on review or merge, review queue empty, ready stories already claimed, one coverage slice built stories:ConductionNL/larpinq#1453
 2026-12-28T01:22:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:33:33Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:40:56Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

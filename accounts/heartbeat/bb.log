@@ -1202,3 +1202,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T01:27:33Z bb-2 end ConductionNL/thematiq#3964 PR #3965 refreshes both golden recordings
 2026-12-28T01:27:33Z bb-2 end ConductionNL/larpinq#1453 slices pdf-export (#1578), rpg-system abilities (#1579), admin-settings mapper dispatch (#1581)
 - 2026-12-28T01:27:33Z bb-2 run-end 43m reason:other: review queue empty and no free story left to build in the time left; reviews approved: dossiq#10699 #10702 #10725, keepiq#2697 #2703, hermiq#2860 #2853, openregister#19605 #19607 #19609 #19614 stories:ConductionNL/thematiq#3964,ConductionNL/larpinq#1453
+2026-12-28T01:31:03Z bb-5 end ConductionNL/pipelinq#5603 slices: ProspectRanking+ExportRunSummary (#6305), ProspectSources (#6306), CrmCallerGate+MailAddInCallerGate (#6311); reviews approved: pipelinq#6304, #6309, openregister#19607, #19612, shillinq#4873, #4874
+- 2026-12-28T01:31:03Z bb-5 run-end 26m reason:other: review queue empty and the remaining stories are built and waiting for review, or too large for the time left stories:ConductionNL/pipelinq#5603
+2026-12-28T01:32:58Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:40:32Z bb-3 end ConductionNL/portaliq#5269 two more environment-page cards (handover list, planned update) pushed to PR #5676; claim kept
+2026-12-28T01:40:32Z bb-3 end ConductionNL/pipelinq#5898 spec fixed, PR #6316 opened
+2026-12-28T01:40:32Z bb-3 review design-system#1612, stackiq#3412, openregister#19630, #19632, #19633 approved; stackiq#3245 main merged in
+2026-12-28T01:40:32Z bb-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/portaliq#5269,ConductionNL/pipelinq#5898
+2026-12-28T01:36:08Z bb-4 end ConductionNL/openregister#16982,#16984 two phpmd slices (PruneRetiredSchemasCommand #19616, DsarCaseController #19636); 7 reviews approved (hermiq#2864, #2865, design-system#1608, #1609, #1613, openregister#19568, #19602)
+- 2026-12-28T01:36:08Z bb-4 run-end 33m reason:other: about 45 minutes since fire time, review queue empty, two cleanup slices pushed stories:ConductionNL/openregister#16982,ConductionNL/openregister#16984
