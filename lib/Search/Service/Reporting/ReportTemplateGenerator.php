@@ -143,11 +143,10 @@ class ReportTemplateGenerator {
 		$memory     = new ReportSectionMemory(within: $within);
 		$byPosition = [];
 		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$placed  = ['template' => $template, 'section' => $section];
+			$placed  = ['template' => $template, 'section' => $sections[$position]];
 			$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
-			$current = $memory->limit(section: $section, current: $current);
-			$memory->record(section: $section, current: $current);
+			$current = $memory->limit(section: $placed['section'], current: $current);
+			$memory->record(section: $placed['section'], current: $current);
 			$byPosition[$position] = $this->periodBlocks(placed: $placed, period: $period, current: $current);
 		}
 
