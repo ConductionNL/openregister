@@ -123,10 +123,7 @@ class AgentRunRequestedEvent extends Event {
 	) {
 		parent::__construct();
 		$values = ReleasedArguments::read(given: $released, defaults: self::RELEASED_ARGUMENTS)->all();
-		$this->subject     = self::subjectOf(
-			slots: [$subject, $instruction, $dispatch],
-			named: [$values['subjectUuid'], $values['subjectRegister'], $values['subjectSchema']]
-		);
+		$this->subject     = self::subjectOf(slots: [$subject, $instruction, $dispatch], values: $values);
 		$this->instruction = self::instructionOf(slot: $instruction, values: $values);
 		$this->dispatch    = self::dispatchOf(slot: $dispatch, values: $values);
 		$this->correlationId = Uuid::v4()->toRfc4122();
@@ -138,12 +135,12 @@ class AgentRunRequestedEvent extends Event {
 	 * The release passed uuid, register and schema positionally, so a string in one of the
 	 * first three slots stands in for the matching value unless that value was also given by name.
 	 *
-	 * @param array{0: ObjectRef|string|null, 1: mixed, 2: mixed} $slots The first three constructor arguments.
-	 * @param array{0: ?string, 1: ?string, 2: ?string}           $named The release's uuid, register and schema by name.
+	 * @param array{0: ObjectRef|string|null, 1: mixed, 2: mixed} $slots  The first three constructor arguments.
+	 * @param array<string, mixed>                                $values The release's values; its uuid, register and schema by name are read.
 	 *
 	 * @return ObjectRef
 	 */
-	private static function subjectOf(array $slots, array $named): ObjectRef {
+	private static function subjectOf(array $slots, array $values): ObjectRef {
 		if ($slots[0] instanceof ObjectRef) {
 			return $slots[0];
 		}
@@ -151,7 +148,7 @@ class AgentRunRequestedEvent extends Event {
 		[$uuid, $register, $schema] = array_map(
 			static fn (mixed $slot, ?string $value): string => self::namedOrPositional(slot: $slot, value: $value),
 			$slots,
-			$named
+			[$values['subjectUuid'], $values['subjectRegister'], $values['subjectSchema']]
 		);
 
 		return new ObjectRef(register: $register, schema: $schema, id: $uuid);

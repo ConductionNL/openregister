@@ -342,6 +342,8 @@ use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use OCA\OpenRegister\Service\Rules\NamedConditionLibraryInterface;
 use OCA\OpenRegister\Service\Rules\RuleEnablementService;
 use OCA\OpenRegister\Service\Rules\RuleEnablementServiceInterface;
 use OCA\OpenRegister\Service\Rules\RuleInventoryService;
@@ -482,6 +484,7 @@ final class ProcessesServiceBindings {
 		IdempotentAnswerStoreInterface::class            => IdempotentAnswerStore::class,
 		FormSubmitServiceInterface::class                => FormSubmitService::class,
 		FormUploadStoreInterface::class                  => FormUploadStore::class,
+		NamedConditionLibraryInterface::class           => NamedConditionLibrary::class,
 		OrganisationHaltServiceInterface::class          => OrganisationHaltService::class,
 		TaskInboxServiceInterface::class                 => TaskInboxService::class,
 		LifecycleActionExecutorInterface::class          => LifecycleActionExecutor::class,

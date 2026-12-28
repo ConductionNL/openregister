@@ -391,7 +391,7 @@ class AnnotationNotifier implements INotifier {
 	private function actionLabel(array $action, string $languageCode): string {
 		$labelMap = ($action['label'] ?? []);
 		if (is_array($labelMap) === false) {
-			$labelMap = [];
+			return 'Open';
 		}
 
 		if (isset($labelMap[$languageCode]) === true) {
@@ -402,13 +402,24 @@ class AnnotationNotifier implements INotifier {
 			return $this->englishLabelIn(label: (string)$labelMap['en'], languageCode: $languageCode);
 		}
 
+		return self::firstLabel(labelMap: $labelMap);
+	}//end actionLabel()
+
+	/**
+	 * The first label of the map, else "Open".
+	 *
+	 * @param array<array-key, mixed> $labelMap The labels by locale.
+	 *
+	 * @return string The fallback label.
+	 */
+	private static function firstLabel(array $labelMap): string {
 		$firstLabel = reset($labelMap);
 		if ($firstLabel !== false) {
 			return (string)$firstLabel;
 		}
 
 		return 'Open';
-	}//end actionLabel()
+	}//end firstLabel()
 
 	/**
 	 * An English action label in the recipient's language when the catalogue

@@ -144,7 +144,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	public function run(CodeRun $run): CodeRunAnswer {
 		// AppAPI cuts a request at 3 s unless told otherwise; the runner itself
 		// stops the code at its limit, so wait that long plus a margin.
-		$timeout = ((int)ceil($run->timeoutMs / 1000) + self::RUN_TIMEOUT_MARGIN_SECONDS);
+		$timeout = ((int)ceil($run->limits->timeoutMs / 1000) + self::RUN_TIMEOUT_MARGIN_SECONDS);
 		$response = $this->request(route: '/run', method: 'POST', params: $run->toRequest(), options: ['timeout' => $timeout]);
 		if ($response === null) {
 			throw CodeRunFailedException::withLogs(

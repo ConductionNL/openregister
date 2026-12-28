@@ -220,19 +220,28 @@ class FlowTaskMootness {
 			return false;
 		}
 
-		$tasks->terminateAsMoot(
-			uuid: $taskUuid,
-			trigger: new TaskTrigger(
-				source: FlowTaskBridge::ACTOR_PREFIX . $taskRun,
-				reason: sprintf(
-					"Branch decision at '%s' in run '%s' made node '%s' unreachable; its task can no longer be used.",
-					$run->byTransition,
-					$taskRun,
-					$nodeId
-				)
-			)
-		);
+		$tasks->terminateAsMoot(uuid: $taskUuid, trigger: self::mootTrigger(run: $run, at: ['taskRun' => $taskRun, 'nodeId' => $nodeId]));
 
 		return true;
 	}//end terminateOwned()
+
+	/**
+	 * The trigger that ends a task whose node a branch decision made unreachable.
+	 *
+	 * @param FlowPruningRun                          $run The run and the transition that decided.
+	 * @param array{taskRun: string, nodeId: string} $at  The run that owns the task, and its node.
+	 *
+	 * @return TaskTrigger The trigger.
+	 */
+	private static function mootTrigger(FlowPruningRun $run, array $at): TaskTrigger {
+		return new TaskTrigger(
+			source: FlowTaskBridge::ACTOR_PREFIX . $at['taskRun'],
+			reason: sprintf(
+				"Branch decision at '%s' in run '%s' made node '%s' unreachable; its task can no longer be used.",
+				$run->byTransition,
+				$at['taskRun'],
+				$at['nodeId']
+			)
+		);
+	}//end mootTrigger()
 }//end class

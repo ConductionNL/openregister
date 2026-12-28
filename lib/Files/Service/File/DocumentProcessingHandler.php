@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
-use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
 use OCP\Files\Node;
 use OCP\IL10N;
@@ -146,9 +145,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * Keys are int|string, not string: entity ids are canonical numeric strings,
 	 * which PHP coerces to int array keys.
 	 *
-	 * @var array<int|string, string>
+	 * @var PlaceholderRun|null
 	 */
-	private array $lastPlaceholderMap = [];
+	private ?PlaceholderRun $placeholders = null;
 
 	/**
 	 * The content-altering steps that ran in the current anonymisation run.
@@ -263,7 +262,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	#[\Override]
 	public function getLastPlaceholderMap(): array {
-		return $this->lastPlaceholderMap;
+		return $this->placeholderRun()->map();
 	}//end getLastPlaceholderMap()
 
 	/**
@@ -424,7 +423,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// `entity-relation-grondslagen` contract). Each relation's
 		// `anonymized_value` is set to the EXACT placeholder emitted for its
 		// entity (scope-local number + localized label, from
-		// `lastPlaceholderMap`) — the only durable record of the scope-local
+		// the placeholder run) — the only durable record of the scope-local
 		// number, which isn't recoverable from the stored rows later. This
 		// lets the grondslagen-summary render the same placeholder the
 		// document carries without re-deriving from the global id. The
@@ -624,13 +623,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// `[<TYPE>: <entity_id>]` placeholders, so a re-run is idempotent.
 		[$skippedValues, $entityRows, $grounds] = $this->storedRowsFor(fileId: $fileId);
 
-		return $this->replacementsFor(
+		return $this->placeholderRun()->replacementsFor(
 			entities: $request->entities,
 			lookup: new PlaceholderLookup(
 				skippedValues: $skippedValues,
-				entityRows: $entityRows,
+				stored: new PlaceholderStoredRows(entityRows: $entityRows, grounds: $grounds),
 				translator: $this->translatorFor(request: $request),
-				grounds: $grounds,
 				maskForms: $this->maskFormsFor(options: $request->options)
 			)
 		);
@@ -751,7 +749,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$burned = $this->recordBurnedFindings(file: $file, regions: $regions);
 
 		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
-		$this->verifyWrittenCopy(output: $anonymized, replacements: self::burnedValues(burned: $burned));
+		$this->verifyWrittenCopy(output: $anonymized, replacements: $this->burnedFindings()->values(burned: $burned));
 		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
 
 		return $anonymized;
@@ -765,14 +763,14 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @param File                                             $file    The image.
 	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The regions burned.
 	 *
-	 * @return array<int, array<string, mixed>> The burned rows, as {@see burnedRows()} gives them.
+	 * @return array<int, array<string, mixed>> The burned rows, as {@see BurnedFindings::rows()} gives them.
 	 */
 	private function recordBurnedFindings(File $file, array $regions): array {
 		$fileId = $this->sourceFileId(node: $file);
-		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
+		$burned = $this->burnedFindings()->rows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
 			foreach ($burned as $row) {
-				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
+				$this->placeholderRun()->record(id: (string)$row['entity_id'], placeholder: '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']');
 			}
 
 			$this->markAnonymized(fileId: $fileId);
@@ -780,85 +778,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $burned;
 	}//end recordBurnedFindings()
-
-	/**
-	 * The burned values as a replacement map onto the empty string, for the residual-text check.
-	 *
-	 * @param array<int, array<string, mixed>> $burned The burned rows.
-	 *
-	 * @return array<string, string> Each burned value mapped to ''.
-	 */
-	private static function burnedValues(array $burned): array {
-		$values = [];
-		foreach ($burned as $row) {
-			$values[(string)$row['entity_value']] = '';
-		}
-
-		return $values;
-	}//end burnedValues()
-
-	/**
-	 * The text findings behind the burned regions: their entity, type and value.
-	 *
-	 * A region a detector drew (a face, a signature) has no text value and adds none.
-	 *
-	 * @param int                                                    $fileId  The source file.
-	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
-	 *
-	 * @return list<array{entity_id: int, entity_type: string, entity_value: string}> The findings.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
-	 */
-	private function burnedRows(int $fileId, array $regions): array {
-		$burned = $this->burnedRelationIds(regions: $regions);
-		if ($fileId <= 0 || $burned === []) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
-			$finding = $this->burnedFinding(row: $row, burned: $burned);
-			if ($finding !== null) {
-				$rows[] = $finding;
-			}
-		}
-
-		return $rows;
-	}//end burnedRows()
-
-	/**
-	 * The relation ids of the burned regions, as a set.
-	 *
-	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
-	 *
-	 * @return array<int, true> The relation ids, as keys.
-	 */
-	private function burnedRelationIds(array $regions): array {
-		$burned = [];
-		foreach ($regions as $region) {
-			$burned[(int)$region->relationId] = true;
-		}
-
-		return $burned;
-	}//end burnedRelationIds()
-
-	/**
-	 * One entity row as a burned finding, or null when it has no text value or
-	 * its relation was not burned.
-	 *
-	 * @param array<string, mixed> $row    The entity row of the file.
-	 * @param array<int, true>     $burned The burned relation ids.
-	 *
-	 * @return array{entity_id: int, entity_type: string, entity_value: string}|null The finding.
-	 */
-	private function burnedFinding(array $row, array $burned): ?array {
-		$value = (string)($row['entity_value'] ?? '');
-		if ($value === '' || isset($burned[(int)($row['relation_id'] ?? 0)]) === false) {
-			return null;
-		}
-
-		return ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
-	}//end burnedFinding()
 
 	/**
 	 * Whether a file is redacted by burning its regions: a standalone image always,
@@ -919,7 +838,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function hasTextLayer(File $file): bool {
 		try {
-			return trim($this->extractPdfText(content: (string)$file->getContent())) !== '';
+			return trim($this->pdfProbe()->extractText(content: (string)$file->getContent())) !== '';
 		} catch (Exception) {
 			return true;
 		}
@@ -1010,7 +929,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private function resetRunState(): void {
 		$this->lastSanitization = null;
 		$this->lastResidualEntities = [];
-		$this->lastPlaceholderMap = [];
+		$this->placeholders = null;
 		$this->lastStructure = null;
 		$this->stepsRan = [];
 		$this->lastVerification = null;
@@ -1031,157 +950,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->stepsRan[] = $step;
 		}
 	}//end markStepRan()
-
-	/**
-	 * The replacement map of an anonymisation: trimmed entity text to its
-	 * placeholder, longest needle first.
-	 *
-	 * Empty and skipped values are left out. The needle is the trimmed text,
-	 * because recognisers capture spans with surrounding whitespace the
-	 * document never contains verbatim. Longest-first ordering keeps a short
-	 * needle ("Amsterdam") from rewriting a longer one ("gemeente Amsterdam")
-	 * before it matches; equal lengths tie-break bytewise so a re-run is
-	 * identical. The comparator is untyped because PHP turns numeric needles
-	 * ("2026", a BSN) into int keys.
-	 *
-	 * @param array<int, array{text?: string, entityType?: string, key?: string}> $entities The detected entities.
-	 * @param PlaceholderLookup                                                   $lookup   Skips, entity rows and numbering.
-	 *
-	 * @return array<string, string> Needle to placeholder.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function replacementsFor(array $entities, PlaceholderLookup $lookup): array {
-		$replacements = [];
-		foreach ($entities as $entity) {
-			$originalText = $entity['text'] ?? '';
-			if (empty($originalText) === true || $lookup->isSkipped(text: $originalText) === true) {
-				continue;
-			}
-
-			$needle = trim($originalText);
-			if ($needle === '') {
-				continue;
-			}
-
-			$replacements[$needle] = $this->placeholderFor(entity: $entity, lookup: $lookup);
-		}
-
-		return self::longestFirst(replacements: $replacements);
-	}//end replacementsFor()
-
-	/**
-	 * A replacement map ordered longest needle first, equal lengths bytewise.
-	 *
-	 * The comparator is untyped because PHP turns numeric needles ("2026", a BSN) into int keys.
-	 *
-	 * @param array<string, string> $replacements Needle to placeholder.
-	 *
-	 * @return array<string, string> The same map, longest needle first.
-	 */
-	private static function longestFirst(array $replacements): array {
-		uksort(
-			$replacements,
-			static function ($left, $right): int {
-				$left = (string)$left;
-				$right = (string)$right;
-				return [mb_strlen($right), $left] <=> [mb_strlen($left), $right];
-			}
-		);
-
-		return $replacements;
-	}//end longestFirst()
-
-	/**
-	 * The placeholder for one entity, its TYPE label localised (Decision 6).
-	 *
-	 * An entity with a stable row on the file gets its scope-local number,
-	 * recorded in the placeholder map against the global entity id; any other
-	 * entity gets its key, or a random UUID prefix when it has none. The
-	 * relation's exception grounds follow the number (`[PERSOON: 3; 5.1.2e]`),
-	 * and a mask form set for the entity type replaces the placeholder with
-	 * the masked value, its grounds after it in brackets.
-	 *
-	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
-	 * @param PlaceholderLookup                                       $lookup Entity rows, numbering, grounds and mask forms.
-	 *
-	 * @return string The placeholder, e.g. `[PERSOON: 3]`, or the masked value.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm is a stateless helper over its arguments; there is nothing to inject. PlaceholderText
-	 * is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function placeholderFor(array $entity, PlaceholderLookup $lookup): string {
-		// A mask form set for the type replaces the placeholder (REQ-PIS-010);
-		// a mask that would show too much yields null and the placeholder stays.
-		return $this->maskedPlaceholder(entity: $entity, lookup: $lookup) ?? $this->numberedPlaceholder(entity: $entity, lookup: $lookup);
-	}//end placeholderFor()
-
-	/**
-	 * The masked value of an entity, its grounds after it, when a mask form is set for its type.
-	 *
-	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
-	 * @param PlaceholderLookup                                       $lookup Entity rows, grounds and mask forms.
-	 *
-	 * @return string|null The masked value; null when no mask form applies or it would show too much.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm and PlaceholderText are stateless helpers over their arguments; there is nothing to inject.
-	 */
-	private function maskedPlaceholder(array $entity, PlaceholderLookup $lookup): ?string {
-		$text   = ($entity['text'] ?? '');
-		$masked = MaskForm::apply(value: trim((string) $text), form: $lookup->maskFormFor(entityType: (string) ($entity['entityType'] ?? 'UNKNOWN')));
-		if ($masked === null) {
-			return null;
-		}
-
-		$emitted = PlaceholderText::masked(masked: $masked, grounds: $lookup->groundsFor(text: $text));
-		$row     = $lookup->rowFor(text: $text);
-		if ($row !== null) {
-			$this->lastPlaceholderMap[(string)$row['id']] = $emitted;
-		}
-
-		return $emitted;
-	}//end maskedPlaceholder()
-
-	/**
-	 * The numbered placeholder of an entity, e.g. `[PERSOON: 3]`, its grounds after it.
-	 *
-	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
-	 * @param PlaceholderLookup                                       $lookup Entity rows, numbering and grounds.
-	 *
-	 * @return string The placeholder.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function numberedPlaceholder(array $entity, PlaceholderLookup $lookup): string {
-		$localizedType = $this->localizeEntityType(entityType: ($entity['entityType'] ?? 'UNKNOWN'));
-		$text = ($entity['text'] ?? '');
-		$grounds = $lookup->groundsFor(text: $text);
-		$row = $lookup->rowFor(text: $text);
-		if ($row === null) {
-			return PlaceholderText::placeholder(label: $localizedType, number: self::unnumberedKey(entity: $entity), grounds: $grounds);
-		}
-
-		$number      = (string) $lookup->translator->translate(entityId: $row['id']);
-		$placeholder = PlaceholderText::placeholder(label: $localizedType, number: $number, grounds: $grounds);
-		$this->lastPlaceholderMap[(string)$row['id']] = $placeholder;
-
-		return $placeholder;
-	}//end numberedPlaceholder()
-
-	/**
-	 * What stands in for the number of an entity without a stored row: its key, else a random short id.
-	 *
-	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
-	 *
-	 * @return string The key.
-	 */
-	private static function unnumberedKey(array $entity): string {
-		return (string) ($entity['key'] ?? substr(\Symfony\Component\Uid\Uuid::v4()->toRfc4122(), 0, 8));
-	}//end unnumberedKey()
 
 	/**
 	 * The exception grounds of each detected value on a file, from the
@@ -1267,7 +1035,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function markAnonymized(int $fileId): void {
 		try {
-			$this->redaction->entityRelationMapper->markAsAnonymizedWithPlaceholders($fileId, $this->lastPlaceholderMap);
+			$this->redaction->entityRelationMapper->markAsAnonymizedWithPlaceholders($fileId, $this->placeholderRun()->map());
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: markAsAnonymizedWithPlaceholders failed after redaction',
@@ -1712,6 +1480,39 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end officeContainers()
 
 	/**
+	 * The checks on a PDF before it is redacted.
+	 *
+	 * @return PdfInputProbe
+	 */
+	private function pdfProbe(): PdfInputProbe {
+		return new PdfInputProbe(logger: $this->logger);
+	}//end pdfProbe()
+
+	/**
+	 * The text findings behind burned image regions.
+	 *
+	 * @return BurnedFindings
+	 */
+	private function burnedFindings(): BurnedFindings {
+		return new BurnedFindings(entityRelationMapper: $this->redaction->entityRelationMapper);
+	}//end burnedFindings()
+
+	/**
+	 * The placeholders of the current run, created on first use.
+	 *
+	 * @return PlaceholderRun
+	 */
+	private function placeholderRun(): PlaceholderRun {
+		if ($this->placeholders === null) {
+			$this->placeholders = new PlaceholderRun(
+				localize: fn (string $entityType): string => $this->localizeEntityType(entityType: $entityType)
+			);
+		}
+
+		return $this->placeholders;
+	}//end placeholderRun()
+
+	/**
 	 * Delete an existing file with the run's output name next to the source.
 	 *
 	 * @param DocumentReplacement $job The run.
@@ -1991,7 +1792,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// File::getContent() returns the content string and throws on failure
 		// (NotPermitted/Locked) — it never returns false.
 		$content = $job->node->getContent();
-		$this->assertPdfTextLayer(content: $content);
+		$this->pdfProbe()->assertTextLayer(content: $content);
 
 		// Run text replacement first; metadata sanitisation operates on
 		// the result so /Info / XMP changes survive the rebuild.
@@ -2045,101 +1846,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			);
 		}
 	}//end rememberResidualEntities()
-
-	/**
-	 * Refuse PDFs that cannot be anonymised by byte replacement.
-	 *
-	 * Encrypted PDFs carry an `/Encrypt N G R` indirect reference in the
-	 * trailer dictionary. SAPP cannot byte-replace, and smalot cannot
-	 * extract, an encrypted PDF without the password, which is out of scope
-	 * for v1, so it is refused up front with the caller-correctable
-	 * REASON_ENCRYPTED_PDF (HTTP 422). The `\s+\d+\s+\d+\s+R` form matches the
-	 * trailer's indirect reference and avoids false positives from the
-	 * literal string inside a content stream. Image-only scans defer to the
-	 * `ocr-document-scanning` capability rather than producing an empty
-	 * no-op output.
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the PDF is encrypted, unparsable or has no text layer.
-	 *
-	 * @return void
-	 */
-	private function assertPdfTextLayer(string $content): void {
-		self::assertPdfNotEncrypted(content: $content);
-
-		if (trim($this->extractPdfText(content: $content)) === '') {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_TEXT_LAYER_MISSING,
-				message: 'PDF has no extractable text layer; defer to OCR',
-				diagnostic: ['stage' => 'input.text_layer_probe']
-			);
-		}
-	}//end assertPdfTextLayer()
-
-	/**
-	 * Refuse an encrypted PDF: decryption is out of scope.
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the PDF is encrypted.
-	 *
-	 * @return void
-	 */
-	private static function assertPdfNotEncrypted(string $content): void {
-		if (preg_match('/\/Encrypt\s+\d+\s+\d+\s+R/', $content) === 1) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-				message: 'PDF is encrypted; decryption is out of scope (v1)',
-				diagnostic: ['stage' => 'input.encryption_probe']
-			);
-		}
-	}//end assertPdfNotEncrypted()
-
-	/**
-	 * Extract the text layer of a PDF for the pre-dispatch probe.
-	 *
-	 * The smalot parser rejects encrypted/secured PDFs with a message rather
-	 * than a typed exception; that maps to the caller-correctable 422.
-	 * Everything else is a genuine input-parse failure (500).
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the parser fails.
-	 *
-	 * @return string The extracted text.
-	 */
-	private function extractPdfText(string $content): string {
-		try {
-			return (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $content);
-		} catch (\Throwable $e) {
-			throw self::pdfReadFailure(e: $e);
-		}
-	}//end extractPdfText()
-
-	/**
-	 * The anonymisation failure for a PDF the parser could not read: encrypted, or otherwise unreadable.
-	 *
-	 * @param \Throwable $e What the parser threw.
-	 *
-	 * @return PdfAnonymisationException The failure to throw.
-	 */
-	private static function pdfReadFailure(\Throwable $e): PdfAnonymisationException {
-		[$reason, $message, $stage] = [
-			PdfAnonymisationException::REASON_INTERNAL_ERROR,
-			'smalot/pdfparser failed on input PDF',
-			'input.text_layer_probe',
-		];
-		if (preg_match('/secured|encrypt/i', $e->getMessage()) === 1) {
-			[$reason, $message, $stage] = [
-				PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-				'PDF is encrypted; decryption is out of scope (v1)',
-				'input.encryption_probe',
-			];
-		}
-
-		return new PdfAnonymisationException(reason: $reason, message: $message, diagnostic: ['stage' => $stage], previous: $e);
-	}//end pdfReadFailure()
 
 	/**
 	 * Map residual needles back to entity records via the placeholder map.

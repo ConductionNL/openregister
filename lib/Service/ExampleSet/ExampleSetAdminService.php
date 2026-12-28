@@ -221,14 +221,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return $refusal;
 		}
 
-		if ($this->runtime->lock->hold(set: $set) === false) {
+		if ($this->runtime->queue->lock->hold(set: $set) === false) {
 			return $this->busyAnswer(set: $set);
 		}
 
 		try {
 			return $this->queue(request: $request, options: $options);
 		} finally {
-			$this->runtime->lock->release(set: $set);
+			$this->runtime->queue->lock->release(set: $set);
 		}
 	}//end begin()
 
@@ -263,7 +263,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private function busyAnswer(string $set): array {
 		return [
 			'outcome' => 'busy',
-			'message' => $this->runtime->lock->busy(set: $set),
+			'message' => $this->runtime->queue->lock->busy(set: $set),
 			'run'     => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
 		];
 	}//end busyAnswer()
@@ -288,7 +288,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$this->writeRun(run: $run);
-		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $run['set']]);
+		$this->runtime->queue->jobs->add(ExampleSetRunJob::class, ['set' => $run['set']]);
 
 		$message = 'The '.$run['action'].' of set "'.$run['set'].'" is queued.';
 
@@ -330,7 +330,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			'state'     => 'queued',
 			'adopt'     => array_values(array_filter(array_map('strval', (array) $request['adopt']), static fn (string $uid): bool => $uid !== '')),
 			'refresh'   => ($request['refresh'] === true),
-			'queuedAt'  => $this->runtime->time->getTime(),
+			'queuedAt'  => $this->runtime->queue->time->getTime(),
 			'daily'     => $options->daily,
 			'hardening' => $options->hardening,
 		];
@@ -399,11 +399,11 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$password = $this->takePassword(run: $run);
-		$run      = $this->runRecord->running(run: $run, now: $this->runtime->time->getTime());
+		$run      = $this->runRecord->running(run: $run, now: $this->runtime->queue->time->getTime());
 		$this->writeRun(run: $run);
 
 		$run = $this->performOrFail(run: $run, password: $password);
-		$this->writeRun(run: $this->runRecord->closed(run: $run, now: $this->runtime->time->getTime()));
+		$this->writeRun(run: $this->runRecord->closed(run: $run, now: $this->runtime->queue->time->getTime()));
 	}//end runQueued()
 
 	/**

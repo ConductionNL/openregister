@@ -147,7 +147,8 @@ class ReportTemplateGenerator {
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
 			$current = $memory->limit(section: $section, current: $current);
 			$memory->record(section: $section, current: $current);
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+			$around  = $this->periodBlocks(template: $template, section: $section, period: $period);
+			$byPosition[$position] = array_merge($around['earlier'], [$current], $around['compared']);
 		}
 
 		ksort($byPosition);
@@ -326,16 +327,25 @@ class ReportTemplateGenerator {
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $subtitle,
-				'type' => (string)($section['type'] ?? 'grouped'),
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => $data,
-		];
+		$widget = ['title' => (string)($section['title'] ?? $section['key'] ?? ''), 'subtitle' => $subtitle];
+
+		return ['widget' => $widget + $this->widgetSource(source: $source, section: $section), 'data' => $data];
 	}//end resolvedSection()
+
+	/**
+	 * The part of a section's widget that says what it shows and where its data comes from.
+	 *
+	 * @param ReportSectionSource  $source  The register and schema the section reads.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array{type: string, dataSource: array{mode: string, register: mixed, schema: mixed}}
+	 */
+	private function widgetSource(ReportSectionSource $source, array $section): array {
+		return [
+			'type' => (string)($section['type'] ?? 'grouped'),
+			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+		];
+	}//end widgetSource()
 
 
 
@@ -343,24 +353,24 @@ class ReportTemplateGenerator {
 
 
 	/**
-	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 * A section's blocks around the requested period: the earlier years, oldest first, and the compared periods.
 	 *
-	 * @param array<string, mixed>                                        $template The template.
-	 * @param array<string, mixed>                                        $section  The section.
-	 * @param ReportPeriod                                                $period   The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * The caller puts the section over the requested period between the two.
 	 *
-	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section  The section.
+	 * @param ReportPeriod         $period   The requested period.
+	 *
+	 * @return array{earlier: list<array<string, mixed>>, compared: list<array<string, mixed>>} Each block as a widget and its data.
 	 */
-	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
-		$blocks = [];
+	private function periodBlocks(array $template, array $section, ReportPeriod $period): array {
+		$blocks = ['earlier' => [], 'compared' => []];
 		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$blocks['earlier'][] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
-		$blocks[] = $current;
 		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+			$blocks['compared'][] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
 		return $blocks;
