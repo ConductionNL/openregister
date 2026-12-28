@@ -2220,3 +2220,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T21:16:51Z dd-8 ConductionNL/.github#1181 #3464 navigation backfill built: tables#144 (draft), insight still partial
 2026-12-28T21:20:34Z dd-8 ConductionNL/.github#1181 #3461 slice 1 (template + generator) built: tables#145 (draft), insight partial
 2026-12-28T21:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:23:12Z dd-8 ConductionNL/.github#1181 #3461 done: tables#145 (draft), install and update checked live
