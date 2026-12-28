@@ -1148,6 +1148,7 @@ Event/RegistrySubscriptionRequestedEvent.php,39,Event,Event,Event/RegistrySubscr
 Event/SchemaCreatedEvent.php,14,Event,Event,Event/SchemaCreatedEvent.php,3,,Kernel
 Event/SchemaDeletedEvent.php,14,Event,Event,Event/SchemaDeletedEvent.php,3,,Kernel
 Event/SchemaUpdatedEvent.php,19,Event,Event,Event/SchemaUpdatedEvent.php,17,,Kernel
+Event/SoftDeleteAnnouncements.php,130,Event,Event,Event/SoftDeleteAnnouncements.php,0,,Kernel
 Event/SourceCreatedEvent.php,14,Event,Event,Event/SourceCreatedEvent.php,0,,Kernel
 Event/SourceDeletedEvent.php,14,Event,Event,Event/SourceDeletedEvent.php,0,,Kernel
 Event/SourceUpdatedEvent.php,22,Event,Event,Event/SourceUpdatedEvent.php,0,,Kernel
