@@ -2211,3 +2211,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T17:58:18Z dd-2 end ConductionNL/openregister#20793 PR #20804 (A03 roles partition fixed); slice EvidenceSourceRegistry test PR #20812 for #17037; reviewed #20811 APPROVE
 - 2026-12-28T17:58:18Z dd-2 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#20793,ConductionNL/openregister#17037
 2026-12-28T18:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:10:22Z dd-4 end ConductionNL/openregister#20721 built, PR #20810 open; reviewed and approved #20614 and #20803; #17186 built on its branch (stacked on #20810), PR and progress comment refused by the session safety check
+- 2026-12-28T18:10:22Z dd-4 run-end 38m reason:other: PR for #17186 refused by safety check stories:ConductionNL/openregister#20721,ConductionNL/openregister#17186
