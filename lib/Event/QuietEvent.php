@@ -42,9 +42,9 @@ final class QuietEvent {
 	 *
 	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
 	 */
-	public static function is(Event $event): bool {
+	public function isQuiet(Event $event): bool {
 		// PHP lists a class's own traits only (class_uses), so a subclass of an
 		// object event is asked by its method instead.
 		return method_exists($event, 'isQuiet') === true && $event->isQuiet() === true;
-	}//end is()
+	}//end isQuiet()
 }//end class

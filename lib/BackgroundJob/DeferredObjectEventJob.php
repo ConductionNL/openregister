@@ -48,7 +48,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
-use OCA\OpenRegister\Service\Object\QuietWriteScope;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Throwable;
@@ -57,6 +56,13 @@ use Throwable;
  * Re-dispatches a lifecycle event for one object, outside the write request.
  */
 class DeferredObjectEventJob extends QueuedJob {
+	/**
+	 * Whether the job's event came from a quiet write.
+	 *
+	 * @var boolean
+	 */
+	private bool $quiet = false;
+
 	/**
 	 * Constructor.
 	 *
@@ -218,11 +224,8 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	private function dispatch(array $argument, ObjectRef $ref): void {
-		if (($argument['quiet'] ?? false) === true) {
-			unset($argument['quiet']);
-			(new QuietWriteScope())->run(work: fn () => $this->dispatch(argument: $argument, ref: $ref));
-			return;
-		}
+		// A quiet write's event stays quiet: the scope it was written in has closed.
+		$this->quiet = (($argument['quiet'] ?? false) === true);
 
 		$action = (string)($argument['action'] ?? 'created');
 		if ($action === 'updated') {
@@ -237,6 +240,22 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$this->dispatchCreated(ref: $ref);
 	}//end dispatch()
+
+	/**
+	 * The gate the job dispatches through; it stamps every event quiet for a quiet write's job.
+	 *
+	 * @return ObjectEventGate
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	private function gate(): ObjectEventGate {
+		$gate = new ObjectEventGate(events: $this->platform->eventDispatcher);
+		if ($this->quiet === true) {
+			return $gate->quietly();
+		}
+
+		return $gate;
+	}//end gate()
 
 	/**
 	 * Dispatch an updated event: the object as it is now, and as it was before the write.
@@ -260,7 +279,7 @@ class DeferredObjectEventJob extends QueuedJob {
 		}
 
 		// A soft delete is an update too; its new state is the deleted row.
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
+		$this->gate()->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
 	}//end dispatchUpdated()
 
 	/**
@@ -280,7 +299,7 @@ class DeferredObjectEventJob extends QueuedJob {
 			return;
 		}
 
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->deleted(object: $deleted);
+		$this->gate()->deleted(object: $deleted);
 	}//end dispatchDeleted()
 
 	/**
@@ -293,7 +312,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));
+		$this->gate()->created(object: $this->reRead(ref: $ref, includeDeleted: false));
 	}//end dispatchCreated()
 
 	/**

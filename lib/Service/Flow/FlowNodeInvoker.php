@@ -47,6 +47,28 @@ final class FlowNodeInvoker {
 	}//end __construct()
 
 	/**
+	 * Run a node's work; inside a quiet write scope when the run declared that its writes suppress events.
+	 *
+	 * Every step the dispatcher runs comes through here, the trigger step
+	 * included, so a trigger's `suppressEvents` reaches the run token before
+	 * any step that writes.
+	 *
+	 * @param IFlowNode    $node The node to run.
+	 * @param FlowNodeCall $call Its items, config and run context.
+	 *
+	 * @return array The node's output items.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function execute(IFlowNode $node, FlowNodeCall $call): array {
+		return (new FlowQuietRun())->around(
+			step: ['type' => $node->getId(), 'config' => $call->config],
+			context: $call->context,
+			work: fn (): array => $this->invoke(node: $node, call: $call)
+		);
+	}//end execute()
+
+	/**
 	 * Run the node on its input items.
 	 *
 	 * @param IFlowNode    $node The node.
@@ -58,7 +80,7 @@ final class FlowNodeInvoker {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
-	public function execute(IFlowNode $node, FlowNodeCall $call): array {
+	private function invoke(IFlowNode $node, FlowNodeCall $call): array {
 		if ($node instanceof ICallFlowNode) {
 			return $node->execute($call);
 		}
@@ -77,5 +99,5 @@ final class FlowNodeInvoker {
 		}
 
 		return $execute($call->items, $call->config, $call->context);
-	}//end execute()
+	}//end invoke()
 }//end class

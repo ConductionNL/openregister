@@ -97,8 +97,8 @@ class QuietWriteScopeTest extends TestCase {
 	public function testQuietEventKnowsOnlyQuietObjectEvents(): void {
 		$object = new ObjectEntity();
 
-		$this->assertTrue(QuietEvent::is(event: (new DraftCreatedEvent(object: $object))->asQuiet()));
-		$this->assertFalse(QuietEvent::is(event: new ObjectCreatedEvent(object: $object)));
-		$this->assertFalse(QuietEvent::is(event: new Event()));
+		$this->assertTrue((new QuietEvent())->isQuiet(event: (new DraftCreatedEvent(object: $object))->asQuiet()));
+		$this->assertFalse((new QuietEvent())->isQuiet(event: new ObjectCreatedEvent(object: $object)));
+		$this->assertFalse((new QuietEvent())->isQuiet(event: new Event()));
 	}//end testQuietEventKnowsOnlyQuietObjectEvents()
 }//end class

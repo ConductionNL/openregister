@@ -284,4 +284,19 @@ class ObjectEventGateTest extends TestCase {
 
 		$this->assertSame(expected: [false, false, false], actual: $this->quietFlags);
 	}//end testWritesOutsideAQuietScopeAreNotQuiet()
+
+	/**
+	 * A quietly() gate stamps every event quiet outside any scope, and leaves the gate it came from loud.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function testAQuietlyGateStampsEveryEventQuiet(): void {
+		$this->gate->quietly()->created(object: $this->object(status: 'active'));
+		$this->gate->quietly()->deleted(object: $this->object(status: 'active'));
+		$this->gate->created(object: $this->object(status: 'active'));
+
+		$this->assertSame(expected: [true, true, false], actual: $this->quietFlags);
+	}//end testAQuietlyGateStampsEveryEventQuiet()
 }//end class

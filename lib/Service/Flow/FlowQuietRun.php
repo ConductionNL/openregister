@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Service\Object\QuietWriteScope;
+
 /**
  * Whether a flow run declared that its writes suppress events.
  *
@@ -78,6 +80,25 @@ class FlowQuietRun {
 
 		return $token->get(key: self::KEY, default: false) === true;
 	}//end quiet()
+
+	/**
+	 * Run a step's work, inside a quiet write scope when the run is quiet.
+	 *
+	 * @param array    $step    The step about to run.
+	 * @param array    $context The run context; its token says whether the run is quiet.
+	 * @param callable $work    The step's work.
+	 *
+	 * @return mixed What the work returned.
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function around(array $step, array $context, callable $work): mixed {
+		if ($this->quiet(step: $step, token: ($context[FlowToken::CONTEXT_KEY] ?? null)) === true) {
+			return (new QuietWriteScope())->run(work: $work);
+		}
+
+		return $work();
+	}//end around()
 
 	/**
 	 * Whether a step is a trigger: its node type names a trigger, such as `openregister.trigger-manual`.

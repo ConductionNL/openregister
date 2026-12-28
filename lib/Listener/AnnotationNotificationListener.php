@@ -105,7 +105,7 @@ class AnnotationNotificationListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		// A quiet write (a resync or backfill flow) tells no one: see QuietWrite.
-		if (QuietEvent::is(event: $event) === true) {
+		if ((new QuietEvent())->isQuiet(event: $event) === true) {
 			return;
 		}
 

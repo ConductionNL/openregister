@@ -61,6 +61,12 @@ use OCP\EventDispatcher\IEventDispatcher;
  * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
  */
 class ObjectEventGate implements ObjectEventGateInterface {
+	/**
+	 * Whether every event is stamped quiet, scope or not.
+	 *
+	 * @var boolean
+	 */
+	private bool $alwaysQuiet = false;
 
 	/**
 	 * Constructor.
@@ -76,6 +82,20 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	}//end __construct()
 
 	/**
+	 * The same gate, stamping every event quiet: for a quiet write's deferred job, whose scope has closed.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
+	 */
+	public function quietly(): self {
+		$quiet = clone $this;
+		$quiet->alwaysQuiet = true;
+
+		return $quiet;
+	}//end quietly()
+
+	/**
 	 * Dispatch an object event, stamped quiet inside a quiet write scope.
 	 *
 	 * @param ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectActivatedEvent $event The event.
@@ -85,7 +105,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-engine/spec.md#requirement-a-flow-run-can-declare-that-its-writes-suppress-events
 	 */
 	private function dispatch(ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectActivatedEvent $event): void {
-		if ($this->quiet->isActive() === true) {
+		if ($this->alwaysQuiet === true || $this->quiet->isActive() === true) {
 			$event = $event->asQuiet();
 		}
 
