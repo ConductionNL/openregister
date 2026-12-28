@@ -1853,3 +1853,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T00:14:22Z dd-4 end ConductionNL/openregister#19449 built as #19493 (audit-chain report section, ready for review); #16954 slices #19498 (RecipientKindAnswer) and #19504 (TaggingHandler); #16962 has no free slice left (comment); own conflicts: #17937 merged and fixed, #18795 and #18418 merged, #17984 closed as superseded, #18761 and #18643 noted for a rebuild; review: approved #19515
 - 2026-12-28T00:14:22Z dd-4 run-end 40m reason:other: time used; queue had #19514 and #19516 left, too little time for a full review stories:ConductionNL/openregister#19449,ConductionNL/openregister#16954,ConductionNL/openregister#16962
 - 2026-12-28T00:20:46Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:28:00Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
