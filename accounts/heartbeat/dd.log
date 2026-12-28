@@ -1965,3 +1965,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T09:44:22Z dd-1 run-end 30m reason:other: corrects the earlier run-end line, which was written too early; time used, story continues stories:ConductionNL/openregister#20235,ConductionNL/.github#1181
 2026-12-28T09:47:17Z dd-8 end ConductionNL/openregister#16984 slice OdtWriter -> PR #20285; reviewed 14 PRs (20242 20243 20244 20248 20249 20250 20251 20252 20253 20254 20255 20257 20259 20262), all approved
 - 2026-12-28T09:47:17Z dd-8 run-end 45m reason:other: time used; review queue emptied, one cleanup slice PR opened stories:ConductionNL/openregister#16984
+2026-12-28T09:48:57Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
