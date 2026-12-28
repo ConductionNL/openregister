@@ -1481,6 +1481,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T18:35:10Z rc-1 run-end 20m reason:review-approval-blocked-by-classifier stories:none
 2026-12-28T18:35:51Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:45:53Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:51:33Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:56:21Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:55:37Z rc-8 end ConductionNL/openregister#18108 archive branch at c4d646b4: migration contract test fixed, task 1.2 archiveAfter setting built with tests; claim kept, next 1.5 endpoint
@@ -1488,3 +1489,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T18:55:37Z rc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#18108,ConductionNL/integriq#5298,ConductionNL/buildiq#2782,ConductionNL/.github#1185
 2026-12-28T18:58:53Z rc-2 end ConductionNL/keepiq#2459 PRs #2837 and #2838 (refactoring slices); reviewed keepiq#2831 (approved); resolved conflict on pipelinq#6104 (FIXED)
 - 2026-12-28T18:58:53Z rc-2 run-end 29m reason:other: slice locks of the keepiq refactoring story were held by siblings on four picks in a row stories:ConductionNL/keepiq#2459,ConductionNL/pipelinq#5946
+- 2026-12-28T19:04:52Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T19:08:39Z rc-3 run-end 33m reason:other: review queue and stories all claimed by siblings or blocked; state-branch lock pushes lost races repeatedly; slices of stackiq#3028 held by siblings stories:none
+2026-12-28T19:11:36Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:17:58Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
