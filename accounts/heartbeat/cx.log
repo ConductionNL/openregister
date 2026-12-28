@@ -1494,3 +1494,13 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T04:27:28Z cx-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#19399,ConductionNL/openregister#19777,ConductionNL/openregister#19826
 2026-12-28T04:32:53Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:40:00Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19808 APPROVE
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19817 APPROVE
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19821 FIXED (reconcileUsers @spec tag, f671a597)
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19823 APPROVE
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19831 APPROVE
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19840 APPROVE
+2026-12-28T04:47:20Z cx-7 review ConductionNL/openregister#19839 APPROVE
+2026-12-28T04:47:20Z cx-7 end ConductionNL/openregister#19399 nine constant tables to JSON as PRs #19830 #19832 #19835 #19837 #19838 #19842 #19847 #19850 #19855; Core and Compliance branches still wait for #19711
+- 2026-12-28T04:47:20Z cx-7 run-end 39m reason:other: time used; review queue empty at last check, slices open for review stories:ConductionNL/openregister#19399
+- 2026-12-28T04:47:06Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
