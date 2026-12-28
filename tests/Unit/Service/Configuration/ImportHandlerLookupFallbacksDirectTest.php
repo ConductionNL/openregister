@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -84,12 +85,6 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->class->getProperty('schemaMapper')->setValue($this->handler, $this->schemas);
 		$this->class->getProperty('schemasMap')->setValue($this->handler, []);
 		$this->class->getProperty('objectEntityMapper')->setValue($this->handler, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
-		// The catalog hands out whichever mappers the test has set on the handler.
-		$catalog = $this->createMock(RegisterSchemaCatalogInterface::class);
-		$catalog->method('schemas')->willReturnCallback(fn () => $this->class->getProperty('schemaMapper')->getValue($this->handler));
-		$catalog->method('registers')->willReturnCallback(fn () => $this->class->getProperty('registerMapper')->getValue($this->handler));
-		$catalog->method('tables')->willReturnCallback(fn () => $this->class->getProperty('objectEntityMapper')->getValue($this->handler));
-		$this->class->getProperty('catalog')->setValue($this->handler, $catalog);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string|\Stringable $message) use ($level): void {
@@ -102,10 +97,37 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		}
 
 		$this->class->getProperty('logger')->setValue($this->handler, $logger);
+		$this->class->getProperty('catalog')->setValue($this->handler, $this->catalogOfTheHandlersMappers());
 	}
 
 	/**
-	 * Give the handler a register mapper, and the catalog its seed helpers read from.
+	 * A catalog that hands out the mappers the handler holds when it is asked, so a test that swaps one sees it.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalogOfTheHandlersMappers(): RegisterSchemaCatalogInterface {
+		$read = fn (string $property): mixed => $this->class->getProperty($property)->getValue($this->handler);
+
+		return new class ($read) implements RegisterSchemaCatalogInterface {
+			public function __construct(private readonly \Closure $read) {
+			}
+
+			public function registers(): RegisterMapperInterface {
+				return ($this->read)('registerMapper');
+			}
+
+			public function schemas(): SchemaMapperInterface {
+				return ($this->read)('schemaMapper');
+			}
+
+			public function tables(): MagicMapperInterface {
+				return ($this->read)('objectEntityMapper');
+			}
+		};
+	}
+
+	/**
+	 * Give the handler a register mapper; the catalog set up in setUp() hands it to the seed helpers.
 	 *
 	 * @param RegisterMapperInterface $registers The register mapper.
 	 *
@@ -113,11 +135,6 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 	 */
 	private function useRegisters(RegisterMapperInterface $registers): void {
 		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
-		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
-		$catalog->method('registers')->willReturn($registers);
-		$catalog->method('schemas')->willReturn($this->schemas);
-		$catalog->method('tables')->willReturn($this->class->getProperty('objectEntityMapper')->getValue($this->handler));
-		$this->class->getProperty('catalog')->setValue($this->handler, $catalog);
 	}
 
 	/**

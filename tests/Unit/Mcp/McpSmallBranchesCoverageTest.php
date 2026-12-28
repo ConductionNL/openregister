@@ -104,11 +104,11 @@ final class McpSmallBranchesCoverageTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$services = new ContextChatSubmissionServices($container, $schemas, $users, $logger);
+		$services = new ContextChatSubmissionServices(new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($container, $users), $schemas, $logger);
 
-		$this->assertSame($container, $services->container);
+		$this->assertSame($container, $services->targets->container);
 		$this->assertSame($schemas, $services->schemaMapper);
-		$this->assertSame($users, $services->userManager);
+		$this->assertSame($users, $services->targets->userManager);
 		$this->assertSame($logger, $services->logger);
 		$this->assertNull($services->deferral);
 	}

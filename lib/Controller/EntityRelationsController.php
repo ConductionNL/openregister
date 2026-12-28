@@ -167,15 +167,26 @@ class EntityRelationsController extends Controller {
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->session = $services->platform->session;
 		$this->rootFolder = $services->platform->rootFolder;
-		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog = $services->mappers->catalog;
 		$this->magicMapper = $this->catalog->tables();
 		$this->emailLinkParents = $services->links->emailLinkParents;
 		$this->logger = $services->platform->session->logger;
+		$this->assignDomainServices(services: $services);
+	}//end __construct()
+
+	/**
+	 * Take the permission handler, relation decisions, decision visibility and file owners.
+	 *
+	 * @param EntityRelationsControllerServices $services The entity relations controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDomainServices(EntityRelationsControllerServices $services): void {
+		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->relationDecisions = $services->domain->relationDecisions;
 		$this->decisionVisibility = $services->domain->decisionVisibility;
 		$this->fileOwners = $services->domain->fileOwners;
-	}//end __construct()
+	}//end assignDomainServices()
 
 	/**
 	 * PATCH /api/entity-relations/{id}.
