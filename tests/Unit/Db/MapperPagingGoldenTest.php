@@ -95,7 +95,7 @@ class MapperPagingGoldenTest extends TestCase {
 			'audit trail all' => [AuditTrailMapper::class, 'findTrail', ['query' => ListQuery::class]],
 			'bulk job by actor' => [BulkJobMapper::class, 'findByActor', ['startedBy' => 'alice', 'state' => 'running']],
 			'bulk job all' => [BulkJobMapper::class, 'findJobs', ['query' => ListQuery::class]],
-			'email link by object' => [EmailLinkMapper::class, 'findByObjectUuid', ['objectUuid' => 'o-2']],
+			'email link by object' => [EmailLinkMapper::class, 'findByObject', ['objectUuid' => 'o-2', 'query' => ListQuery::class]],
 			'endpoint log all (newest first trait)' => [EndpointLogMapper::class, 'findAll', []],
 			'import preview by actor' => [ImportPreviewMapper::class, 'findByActor', ['createdBy' => 'bob', 'query' => ListQuery::class]],
 			'schema changelog by schema' => [SchemaChangelogMapper::class, 'findBySchema', ['schemaId' => 3, 'query' => ListQuery::class]],
