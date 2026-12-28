@@ -892,7 +892,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorBlocksFilter()
 
 	/**
@@ -1185,16 +1185,14 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * same caller the same schema in PermissionHandler. When the gate cannot be
 	 * built nothing is declared to it and the list goes on to the grants.
 	 *
-	 * @param Schema      $schema The schema read.
-	 * @param string      $action The action.
-	 * @param string|null $userId The caller.
+	 * @param RbacAccessCall $call The schema read, the action and the caller.
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
-	private function secondFactorRefuses(Schema $schema, string $action, ?string $userId): bool {
-		if ($action !== 'read') {
+	private function secondFactorRefuses(RbacAccessCall $call): bool {
+		if ($call->action !== 'read') {
 			return false;
 		}
 
@@ -1209,7 +1207,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $gate->readRefusal(schema: $schema, userId: $userId) !== null;
+		return $gate->readRefusal(schema: $call->schema, userId: $call->userId) !== null;
 	}//end secondFactorRefuses()
 
 	/**
@@ -1231,7 +1229,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorClampsSql()
 
 	/**
