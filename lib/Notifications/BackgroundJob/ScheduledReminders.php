@@ -153,9 +153,7 @@ final class ScheduledReminders {
 			return;
 		}
 
-		if ($this->stops(plan: $due->plan, target: $this->targetFor(fire: $hit->fire, object: $hit->object)) === true) {
-			$this->record(hit: $hit, write: new ReminderWrite(progress: $progress->stoppedBy(reason: $due->plan->stopReason()), dispatched: false));
-			$hit->fire->deduplicated++;
+		if ($this->stopped(hit: $hit, due: $due) === true) {
 			return;
 		}
 
@@ -165,6 +163,28 @@ final class ScheduledReminders {
 			$hit->fire->dispatched++;
 		}
 	}//end due()
+
+	/**
+	 * Record a due reminder whose plan's stop condition holds as stopped, and count it.
+	 *
+	 * @param ReminderHit $hit The fire and the object it matched.
+	 * @param ReminderDue $due The plan and the due decision; its progress is not null.
+	 *
+	 * @return boolean True when the reminder stopped and was recorded so.
+	 */
+	private function stopped(ReminderHit $hit, ReminderDue $due): bool {
+		if ($this->stops(plan: $due->plan, target: $this->targetFor(fire: $hit->fire, object: $hit->object)) === false) {
+			return false;
+		}
+
+		$progress = $due->decision->progress?->stoppedBy(reason: $due->plan->stopReason());
+		if ($progress !== null) {
+			$this->record(hit: $hit, write: new ReminderWrite(progress: $progress, dispatched: false));
+		}
+
+		$hit->fire->deduplicated++;
+		return true;
+	}//end stopped()
 
 	/**
 	 * Whether the plan's stop condition holds for the object; never without one.
