@@ -1238,3 +1238,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T02:25:53Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:31:14Z bb-2 end ConductionNL/dossiq#10667 PR #10739 opened (negative advice notice and Take note action); reviewed hermiq#2881, stackiq#3420, integriq#5611, larpinq#1592, opencatalogi#4038 (approved), decidiq#3478 (fixed)
 - 2026-12-28T02:31:14Z bb-2 run-end 45m reason:other: review queue empty after claims lost to other workers; context-full not reached stories:ConductionNL/dossiq#10667
+- 2026-12-28T02:32:17Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
