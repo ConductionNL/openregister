@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RecordPdfController;
+use OCA\OpenRegister\Controller\Support\RecordPdfExport;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -44,6 +45,7 @@ use RuntimeException;
  * GET /api/objects/{register}/{schema}/{id}/pdf: the checks run in order and the PDF is the record's.
  *
  * @covers \OCA\OpenRegister\Controller\RecordPdfController
+ * @covers \OCA\OpenRegister\Controller\Support\RecordPdfExport
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
@@ -152,9 +154,7 @@ final class RecordPdfControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			objectService: $this->objects,
-			exportService: $this->export,
-			exportGate: $this->gate,
-			logger: $this->logger
+			export: new RecordPdfExport(renderer: $this->export, gate: $this->gate, logger: $this->logger)
 		);
 	}//end controller()
 

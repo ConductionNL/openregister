@@ -26,12 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\RecordPdfExport;
 use OCA\OpenRegister\Controller\Support\RecordPdfRefusals;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Export\ExportGateInterface;
-use OCA\OpenRegister\Service\ExportService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -39,7 +38,6 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -67,17 +65,13 @@ class RecordPdfController extends Controller {
 	 * @param IRequest                  $request        The request.
 	 * @param IUserSession              $userSession    The signed-in user.
 	 * @param ObjectOperationsInterface $objectService  Reads the record with the user's rights.
-	 * @param ExportService             $exportService  Renders the PDF.
-	 * @param ExportGateInterface       $exportGate     Checks the export right.
-	 * @param LoggerInterface           $logger         Logs a failed export.
+	 * @param RecordPdfExport           $export         Checks the export right, renders the PDF and replies.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly ExportService $exportService,
-		private readonly ExportGateInterface $exportGate,
-		private readonly LoggerInterface $logger,
+		private readonly RecordPdfExport $export,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -134,7 +128,7 @@ class RecordPdfController extends Controller {
 	 * @return RecordPdfRefusals The helper.
 	 */
 	private function refusals(): RecordPdfRefusals {
-		return new RecordPdfRefusals(logger: $this->logger);
+		return $this->export->refusals;
 	}//end refusals()
 
 	/**
@@ -191,7 +185,7 @@ class RecordPdfController extends Controller {
 			return $this->refusals()->notFound();
 		}
 
-		return $this->exportGate->refusalFor(schema: $pair['schema'], profile: self::PROFILE, registerId: $pair['register']->getId());
+		return $this->export->gate->refusalFor(schema: $pair['schema'], profile: self::PROFILE, registerId: $pair['register']->getId());
 	}//end exportRefusal()
 
 	/**
@@ -213,7 +207,7 @@ class RecordPdfController extends Controller {
 			return $this->refusals()->notFound();
 		}
 
-		$pdf = $this->exportService->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);
+		$pdf = $this->export->renderer->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);
 		return $this->refusals()->download(pdf: $pdf, name: $object->getName(), id: $id);
 	}//end pdfDownload()
 }//end class
