@@ -49,6 +49,8 @@ final class ObjectSourceProviderLoader implements ObjectSourceProviderLoaderInte
 	 * @param list<class-string> $providerClasses The provider classes, in order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
 	public function addProviders(array $providerClasses): void {

@@ -6,7 +6,7 @@
  * The providers join the shared registry on its first read, after the built-in ones, so booting
  * builds none of them. A provider that cannot be resolved is logged and skipped.
  *
- * @category Service
+ * @category Kernel
  * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
@@ -36,6 +36,8 @@ interface ObjectSourceProviderLoaderInterface {
 	 * @param list<class-string> $providerClasses The provider classes, in order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function addProviders(array $providerClasses): void;
 }//end interface

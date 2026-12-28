@@ -51,6 +51,7 @@ use ReflectionClass;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @uses \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Service\Export\ExportServiceAccess
  * @covers \OCA\OpenRegister\Service\ExportService
  * @uses \OCA\OpenRegister\Db\StoredEntity
  * @covers \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader
@@ -191,7 +192,16 @@ class ExplicitRevealRoutesTest extends TestCase {
 	public function testAnExportWritesItMasked(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('canReadProperty')->willReturn(true);
-		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac, 'reveal' => new ExplicitReveal()]);
+		$export = $this->bare(
+			ExportService::class,
+			[
+				'access' => new \OCA\OpenRegister\Service\Export\ExportServiceAccess(
+					groupManager: $this->createMock(\OCP\IGroupManager::class),
+					propertyRbacHandler: $rbac,
+					reveal: new ExplicitReveal()
+				),
+			]
+		);
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 

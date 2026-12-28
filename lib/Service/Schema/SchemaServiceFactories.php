@@ -44,6 +44,21 @@ final class SchemaServiceFactories {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerPlanning(context: $context);
+		$this->registerRevalidation(context: $context);
+		$this->registerMigration(context: $context);
+	}//end register()
+
+	/**
+	 * Register the diff, the planner and the versioning service, which compare, plan and record a schema change.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function registerPlanning(IRegistrationContext $context): void {
 		$context->registerService(SchemaDiffService::class, static fn (): SchemaDiffService => new SchemaDiffService());
 		$context->registerService(SchemaMigrationPlanner::class, static fn (): SchemaMigrationPlanner => new SchemaMigrationPlanner());
 		$context->registerService(
@@ -53,6 +68,18 @@ final class SchemaServiceFactories {
 				runs: (new SchemaPopulationRunsFactory())->build(container: $container)
 			)
 		);
+	}//end registerPlanning()
+
+	/**
+	 * Register the revalidation service, which re-checks the objects of a schema against it.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function registerRevalidation(IRegistrationContext $context): void {
 		$context->registerService(
 			SchemaRevalidationService::class,
 			static fn (ContainerInterface $container): SchemaRevalidationService => new SchemaRevalidationService(
@@ -60,6 +87,18 @@ final class SchemaServiceFactories {
 				validateObject: $container->get(ObjectValidatorInterface::class)
 			)
 		);
+	}//end registerRevalidation()
+
+	/**
+	 * Register the migration service, which migrates the objects of a schema to a new version.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function registerMigration(IRegistrationContext $context): void {
 		$context->registerService(
 			SchemaMigrationService::class,
 			static fn (ContainerInterface $container): SchemaMigrationService => new SchemaMigrationService(
@@ -67,5 +106,5 @@ final class SchemaServiceFactories {
 				runs: (new SchemaPopulationRunsFactory())->build(container: $container)
 			)
 		);
-	}//end register()
+	}//end registerMigration()
 }//end class

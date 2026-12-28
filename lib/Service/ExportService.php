@@ -55,8 +55,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
-use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
@@ -64,7 +62,6 @@ use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
-use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
@@ -150,13 +147,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly RegisterMapperInterface $registerMapper;
 
 	/**
-	 * Group manager for checking admin group membership
-	 *
-	 * @var IGroupManager
-	 */
-	private readonly IGroupManager $groupManager;
-
-	/**
 	 * Object service for optimized object operations
 	 *
 	 * @var ObjectOperationsInterface
@@ -169,13 +159,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @var ObjectNameCacheInterface
 	 */
 	private readonly ObjectNameCacheInterface $cacheHandler;
-
-	/**
-	 * Property RBAC handler for property-level authorization checks
-	 *
-	 * @var PropertyAccessInterface
-	 */
-	private readonly PropertyAccessInterface $propertyRbacHandler;
 
 
 	/**
@@ -193,6 +176,13 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private array $maskedColumns = [];
 
 	/**
+	 * The admin-group lookup, the property read rules, the redaction and the reveal rules.
+	 *
+	 * @var ExportServiceAccess
+	 */
+	private readonly ExportServiceAccess $access;
+
+	/**
 	 * Office server conversion; PDF output needs it.
 	 *
 	 * @var OfficeDocumentConversionInterface|null
@@ -205,20 +195,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @var ProcessRevealAuditInterface|null
 	 */
 	private readonly ?ProcessRevealAuditInterface $processAudit;
-
-	/**
-	 * Redacts personal data from a public export.
-	 *
-	 * @var AnonymousRedactionInterface|null
-	 */
-	private readonly ?AnonymousRedactionInterface $redaction;
-
-	/**
-	 * The explicit-reveal rules that mask columns.
-	 *
-	 * @var RevealInterface|null
-	 */
-	private readonly ?RevealInterface $reveal;
 
 	/**
 	 * Reads the organisation's house style for PDF output, when thematiq offers one.
@@ -257,10 +233,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->registerMapper      = $readers->registerMapper;
 		$this->objectService       = $readers->objectService;
 		$this->cacheHandler        = $readers->cacheHandler;
-		$this->groupManager        = $access->groupManager;
-		$this->propertyRbacHandler = $access->propertyRbacHandler;
-		$this->redaction           = $access->redaction;
-		$this->reveal              = $access->reveal;
+		$this->access              = $access;
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
@@ -282,7 +255,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		// Check if user is in admin group.
-		$adminGroup = $this->groupManager->get('admin');
+		$adminGroup = $this->access->groupManager->get('admin');
 		if ($adminGroup === null) {
 			return false;
 			// Admin group doesn't exist.
@@ -539,11 +512,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws RuntimeException When no rules are available.
 	 */
 	private function reveal(): RevealInterface {
-		if ($this->reveal === null) {
+		if ($this->access->reveal === null) {
 			throw new RuntimeException('An export needs the explicit-reveal rules, and none are configured.');
 		}
 
-		return $this->reveal;
+		return $this->access->reveal;
 	}//end reveal()
 
 	/**
@@ -558,7 +531,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws RuntimeException When no redaction is available.
 	 */
 	private function anonymousRows(array $rows): array {
-		$envelope = $this->redaction;
+		$envelope = $this->access->redaction;
 		if ($envelope === null) {
 			throw new RuntimeException('A public export needs the anonymous redaction, and none is configured.');
 		}
@@ -705,7 +678,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return \Closure(string): bool The check.
 	 */
 	private function propertyReadable(Schema $schema, array $data): \Closure {
-		return fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
+		return fn (string $name): bool => $this->access->propertyRbacHandler->canReadProperty(
 			property: new SchemaProperty(schema: $schema, name: $name),
 			request: new PropertyAccessRequest(object: $data)
 		);
@@ -1493,7 +1466,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return false;
 		}
 
-		return $this->propertyRbacHandler->canReadProperty(
+		return $this->access->propertyRbacHandler->canReadProperty(
 			property: new SchemaProperty(schema: $schema, name: $fieldName),
 			request: new PropertyAccessRequest(object: [])
 		);

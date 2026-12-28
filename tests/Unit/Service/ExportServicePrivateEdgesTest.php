@@ -43,18 +43,28 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses   \OCA\OpenRegister\Service\Export\ExportServiceAccess
  */
 class ExportServicePrivateEdgesTest extends TestCase {
 
 	/**
 	 * A service built without its constructor; tests set what they need.
 	 *
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface|null $rbac The property read rules; a mock when none is given.
+	 *
 	 * @return ExportService
 	 */
-	private function service(): ExportService {
+	private function service(?\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface $rbac = null): ExportService {
 		$reflection = new ReflectionClass(ExportService::class);
 		$service    = $reflection->newInstanceWithoutConstructor();
-		$reflection->getProperty('reveal')->setValue($service, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal());
+		$reflection->getProperty('access')->setValue(
+			$service,
+			new \OCA\OpenRegister\Service\Export\ExportServiceAccess(
+				groupManager: $this->createMock(\OCP\IGroupManager::class),
+				propertyRbacHandler: ($rbac ?? $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)),
+				reveal: new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
+			)
+		);
 
 		return $service;
 	}//end service()
@@ -152,13 +162,12 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatablePropertyGetsAColumnPerLanguage(): void {
-		$service  = $this->service();
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac->method('canReadProperty')->willReturn(true);
+		$service  = $this->service(rbac: $rbac);
 		$register = new Register();
 		$register->setLanguages(['de', 'fr', 'de']);
 		self::set($service, 'contextRegister', $register);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
-		$rbac->method('canReadProperty')->willReturn(true);
-		self::set($service, 'propertyRbacHandler', $rbac);
 
 		$schema = new Schema();
 		$schema->setProperties(['title' => ['type' => 'string', 'translatable' => true], 'code' => ['type' => 'string']]);
