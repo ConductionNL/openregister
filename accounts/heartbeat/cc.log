@@ -1773,6 +1773,24 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:54:19Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:54:08Z cc-6 run-end 38m reason:other: review queue claims lost to other workers after 5 approvals (humaniq#1950, #1951, opencatalogi#4054, launchpad#5002, shillinq#4759); 5 stackiq phpmd slices and planninq#1867 opened stories:ConductionNL/stackiq#3414,ConductionNL/planninq#1741
+2026-12-28T05:54:19Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T05:58:03Z cc-7 end ConductionNL/stackiq#3414 reviewed 13 PRs (12 approvals, 1 unclaimed); two phpstan slices opened (stackiq#3447, #3448); portaliq#5242 traced and left with a progress comment; integriq#5584 released (waits on Ruben)
 - 2026-12-28T05:58:03Z cc-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/stackiq#3414,ConductionNL/portaliq#5242,ConductionNL/integriq#5584
 - 2026-12-28T05:58:27Z cc-7 note: correction to the end line above: 11 approvals posted (12 PRs taken, integriq#5625 handed back unreviewed)
+2026-12-28T06:02:16Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:13:50Z cc-4 end ConductionNL/learniq#3614 slice navigation PR #3898
+- 2026-12-28T06:13:50Z cc-4 run-end 25m reason:other: review queue all claimed by siblings, one coverage slice done, session limit stories:ConductionNL/learniq#3614
+2026-12-28T06:06:34Z cc-8 end ConductionNL/portaliq#5242 point 2 built in portaliq#5732 (collection rows as label/value pairs); reviewed 10 PRs: approved openregister#19923 #18426 #17988 #19962 #19963 #16854, portaliq#5576, integriq#5499, stackiq#3451; fixed portaliq#5514 (unrun specs) and stackiq#3383 (protected groups)
+- 2026-12-28T06:06:34Z cc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5242
+2026-12-28T06:08:41Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:12:05Z cc-5 run-end 20m reason:other: review queue empty, own PRs awaiting merge, every cleanup slice already named; one stale-entry slice done stories:ConductionNL/stackiq#3414
+- 2026-12-28T06:21:37Z cc-2 end ConductionNL/learniq#3614 attendance scenarios linked in PR #3897; reviewed thematiq#3969, humaniq#1928, openregister#19979, #19981, dossiq#10801, #10802 (approved)
+- 2026-12-28T06:21:37Z cc-2 run-end 34m reason:other: review queue emptied, coverage slice done, remaining stories saturated by sibling workers stories:ConductionNL/learniq#3614
+2026-12-28T06:14:55Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:18:39Z cc-6 end reviews: larpinq#1600,#1601 approved; keepiq#2747 fixed+handed back; keepiq#2748, dossiq#10802 approved
+- 2026-12-28T06:18:39Z cc-6 run-end 20m reason:other: review queue worked (5 PRs), session ended before building a story stories:none
+2026-12-28T06:22:40Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
