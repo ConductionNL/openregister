@@ -1145,3 +1145,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:48:19Z rn-1 end ConductionNL/learniq#4006 approved (review); other reviews lost to siblings
 - 2026-12-28T21:48:19Z rn-1 run-end 20m reason:other: review queue and ready stories all held by sibling workers stories:ConductionNL/learniq#4006
 - 2026-12-28T21:40:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:57:06Z rn-2 end ConductionNL/launchpad#4810 slice AnnouncementService in PR #5085; reviewed openregister#21045 (approved), #21008 (conflict fixed, handed back)
+- 2026-12-28T21:57:06Z rn-2 run-end 40m reason:other: slice and reviews done, queue empty stories:ConductionNL/launchpad#4810
