@@ -1231,3 +1231,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T02:14:08Z bb-4 run-end 33m reason:other: review queue empty, slice already built by a sibling, no time for another stories:ConductionNL/openregister#17011
 2026-12-28T02:07:24Z bb-8 end ConductionNL/openregister#16982 slices: TaggingHandler PR #19659, ToolManagementHandler PR #19670 (both into feature/refactoring); reviews APPROVE openregister#19653 dossiq#10737; stackiq#3245 still waits on cc re-review
 - 2026-12-28T02:07:24Z bb-8 run-end 34m reason:other: about 45 minutes used since the fire time stories:ConductionNL/openregister#16982
+2026-12-28T02:17:46Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
