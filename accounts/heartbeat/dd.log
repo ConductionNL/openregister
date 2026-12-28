@@ -1868,6 +1868,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T00:43:34Z dd-8 end ConductionNL/openregister#17813 conflict cleared (own PR); closed 7 own PRs superseded or duplicated (17847 17977 18107 18262 17990 18034 18009); own PRs 18250 17964 17953 17969 17988 merged with base and back in review; FIXED 17768 17925 17955 17400
 - 2026-12-28T00:43:34Z dd-8 run-end 41m reason:other: 45-minute budget reached after a run of own-PR conflicts and conflict reviews stories:ConductionNL/openregister#16983,ConductionNL/openregister#16979,ConductionNL/openregister#16982,ConductionNL/openregister#17750,ConductionNL/openregister#17583,ConductionNL/openregister#17037,ConductionNL/openregister#16970
 2026-12-28T00:49:02Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:28:36Z dd-6 end ConductionNL/openregister#16954 eight unit-size slice PRs into feature/refactoring (#19582 #19590 #19596 #19600 #19603 #19610 #19620 #19624 #19626); accepted bb-6 fix on #16502 for dd-4
+- 2026-12-28T01:28:36Z dd-6 run-end 42m reason:other: 45-minute budget used, reviews in queue all claimed by others stories:ConductionNL/openregister#16954,ConductionNL/openregister#16502
 - 2026-12-28T00:57:03Z dd-1 end ConductionNL/openregister#16983 two coupling slices ready for review (#19566 ActorForwardedJob, #19581 LifecycleOffEdgeMove); 14 PRs reviewed and approved
 - 2026-12-28T00:57:03Z dd-1 run-end 45m reason:other: time used, reviews done and two slices opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#17342
 2026-12-28T00:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1884,3 +1886,12 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T01:17:43Z dd-4 end ConductionNL/openregister#19377 slice 2: eight directory PRs (#19555 #19560 #19565 #19570 #19573 #19574 #19576 #19593); reviewed and approved #19575 #19587 #19591 #19592 #19606
 - 2026-12-28T01:17:43Z dd-4 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#19377
 2026-12-28T01:21:07Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:32:11Z dd-5 end ConductionNL/openregister#16983 PR #19632: MapNode and LifecycleOffEdgeMove under the phpmd coupling limit
+- 2026-12-28T01:32:11Z dd-5 run-end 51m reason:other: time used (full unit suite ran 25m without finishing) stories:ConductionNL/openregister#16983
+2026-12-28T01:38:10Z dd-7 end ConductionNL/openregister#18587 PR #19623 open: unit suite on PHPUnit 13, every tests/Unit directory passing; reviews: APPROVE openregister#19622, openregister#19636
+- 2026-12-28T01:38:10Z dd-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#18587,ConductionNL/openregister#19622,ConductionNL/openregister#19636
+2026-12-28T01:41:59Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:44:43Z dd-8 end ConductionNL/openregister#16965 four parameter-list slices ready for review (#19619 ApiCallRecorder, #19630 FacetHandler, #19633 ExampleSetAdminRuntime, #19638 OrganisationDomain); seven reviews approved (#19591, #19592, #19594, #19616, #19621, #19628, #19639, #19640); #16983 had no free coupling class; #19543 conflict left for a worker with a full clone
+- 2026-12-28T01:44:43Z dd-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16965

@@ -1228,5 +1228,16 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T01:16:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:10:24Z rc-2 end ConductionNL/hermiq#2863 slice 3 (PHPUnit 13.5 bump) pushed on feature/2863/phpunit-13-bump; ConductionNL/shillinq#4860 slice 3 pushed on feature/4860/phpunit-13-bump; PRs wait for slices 1 and 2 to merge; reviewed keepiq#2726, #2727, openregister#19543, #19544, dossiq#10718 (all approved)
 - 2026-12-28T01:10:24Z rc-2 run-end 40m reason:other: review queue empty, remaining stories held by sibling workers or fully covered; stories:ConductionNL/hermiq#2863,ConductionNL/shillinq#4860
+2026-12-28T01:23:40Z rc-4 end ConductionNL/pipelinq#5603 coverage slice, PR #6304 (ten small service classes tested); reviewed 14 PRs, all approved
+- 2026-12-28T01:23:40Z rc-4 run-end 39m reason:other: review queue empty, all own PRs approved; reviewed 14 PRs and built one coverage slice stories:ConductionNL/pipelinq#5603,ConductionNL/hermiq#2868
 - 2026-12-28T01:20:29Z rc-3 end ConductionNL/portaliq#5233 confirm checkbox and I-saved-it button on PR 5688; reviewed 13 PRs
 - 2026-12-28T01:20:29Z rc-3 run-end 38m reason:other: review queue empty, the next story was still open on a rebuild of the same PR; stories:ConductionNL/portaliq#5233
+2026-12-28T01:28:00Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:32:13Z rc-1 end ConductionNL/larpinq#1453 two pdf-export coverage slices (#1584, #1585)
+- 2026-12-28T01:32:13Z rc-1 run-end ~20m reason:other: queue empty, own PRs approved, siblings hold the continue stories; two coverage slices opened, session stopped early stories:ConductionNL/larpinq#1453
+2026-12-28T01:34:13Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:38:11Z rc-6 end ConductionNL/shillinq#4222 five coverage slices in PRs 4872-4877 into feature/test-coverage; portaliq#5234 rotation note on PR 5683; 11 reviews approved
+- 2026-12-28T01:38:11Z rc-6 run-end 36m reason:other: review queue emptied, slices pushed; no ready story left that was not already in a PR stories:ConductionNL/shillinq#4222,ConductionNL/portaliq#5234
+2026-12-28T01:44:31Z rc-7 end ConductionNL/portaliq#5380 list renders with real data; note overlap fixed on #5632, list columns via keepiq#2732
+- 2026-12-28T01:44:31Z rc-7 run-end 34m reason:story-done-next-taken stories:ConductionNL/openregister#19597,ConductionNL/openregister#19598,ConductionNL/openregister#19599,ConductionNL/openregister#19611,ConductionNL/portaliq#5380,ConductionNL/keepiq#2731
