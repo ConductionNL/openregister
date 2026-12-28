@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
@@ -332,7 +333,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([$object, 'timeline.entry.withdrawn', ['entry' => 'entry-1', 'reason' => 'wrongly filed']]));
 
-		$this->assertTrue($this->service->auditTimelineEvent(object: $object, action: 'timeline.entry.withdrawn', context: ['entry' => 'entry-1', 'reason' => 'wrongly filed']));
+		$this->assertTrue($this->service->auditTimelineEvent(event: new ObjectAuditEntry(object: $object, action: 'timeline.entry.withdrawn', context: ['entry' => 'entry-1', 'reason' => 'wrongly filed'])));
 	}
 
 	public function testALostTimelineEventIsLoggedRatherThanThrown(): void {
@@ -340,6 +341,6 @@ class TimelineVisibilityServiceTest extends TestCase {
 			->willThrowException(new \RuntimeException('trail unavailable'));
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertFalse($this->service->auditTimelineEvent(object: $this->object(), action: 'timeline.entry.withdrawn', context: []));
+		$this->assertFalse($this->service->auditTimelineEvent(event: new ObjectAuditEntry(object: $this->object(), action: 'timeline.entry.withdrawn', context: [])));
 	}
 }

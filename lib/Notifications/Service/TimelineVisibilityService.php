@@ -386,20 +386,21 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * A failed write is logged and answers false; it never throws, so losing the trail
 	 * entry never loses the change it records.
 	 *
-	 * @param ObjectEntity         $object  The object the entry hangs on.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context The audit context.
+	 * @param ObjectAuditEntry $event The object the entry hangs on, the audit action and its context.
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
-	public function auditTimelineEvent(ObjectEntity $object, string $action, array $context): bool {
+	public function auditTimelineEvent(ObjectAuditEntry $event): bool {
 		try {
-			$this->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));
+			$this->auditTrailMapper->writeObjectEvent(entry: $event);
 		} catch (Throwable $e) {
-			$this->platform->logger->warning('[TimelineVisibilityService] The timeline event ' . $action . ' could not be audited', ['exception' => $e]);
+			$this->platform->logger->warning(
+				'[TimelineVisibilityService] The timeline event ' . $event->action . ' could not be audited',
+				['exception' => $e]
+			);
 			return false;
 		}
 
