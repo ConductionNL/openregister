@@ -921,4 +921,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T10:37:08Z rn-5 run-end 35m reason:other: stopped at 35m, the rest of the review queue is claimed or belongs to sibling workers of my account stories:thematiq#4002,openregister#20297,openregister#20295,openregister#20315
 2026-12-28T10:33:56Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:33:56Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:37:08Z rn-5 end ConductionNL/openregister#20315 PR openregister#20346; #20297 PR #20328, #20295 PR #20338, #20292 closed as already fixed, #20293 set to draft (class absent on base)
+- 2026-12-28T10:37:08Z rn-5 run-end 35m reason:other: stopped at 35m, the rest of the review queue is claimed or belongs to sibling workers of my account stories:thematiq#4002,openregister#20297,openregister#20295,openregister#20315
+2026-12-28T10:33:56Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:40:01Z rn-5 note openregister#20338 closed as duplicate of TaskFieldReader work; #20295 closed
