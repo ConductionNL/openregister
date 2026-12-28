@@ -1273,3 +1273,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T03:44:04Z bb-4 run-end 41m reason:other: review queue and small slices worked, stopped at 41m with the queue holding only large PRs stories:ConductionNL/thematiq#3757,ConductionNL/humaniq#1748,ConductionNL/opencatalogi#3946 (also reviewed learniq#3837 #3838, pipelinq#6326, integriq#5522)
 2026-12-28T03:43:57Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T03:52:50Z bb-1 run-end 20m reason:context-full stories:ConductionNL/portaliq#5234
