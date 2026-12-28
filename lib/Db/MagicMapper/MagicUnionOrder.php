@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 
 /**
  * Resolve the ORDER BY keys of a cross-schema UNION search and sort rows on them.

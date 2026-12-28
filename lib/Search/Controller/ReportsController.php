@@ -159,10 +159,18 @@ class ReportsController extends Controller {
 			return $this->failures->notFoundResponse(identifier: $id);
 		}
 
-		$rendered = $this->renderService->render(
-			dashboard: $dashboard,
-			format: 'html'
-		);
+		return $this->inlinePreview(dashboard: $dashboard);
+	}//end preview()
+
+	/**
+	 * The dashboard rendered to HTML, served inline rather than as a download.
+	 *
+	 * @param ObjectEntity $dashboard The dashboard.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function inlinePreview(ObjectEntity $dashboard): DataDownloadResponse {
+		$rendered = $this->renderService->render(dashboard: $dashboard, format: 'html');
 
 		$response = new DataDownloadResponse(
 			data: $rendered['bytes'],
@@ -176,7 +184,7 @@ class ReportsController extends Controller {
 			sprintf('inline; filename="%s"', $rendered['filename'])
 		);
 		return $response;
-	}//end preview()
+	}//end inlinePreview()
 
 	/**
 	 * Load the dashboard ObjectEntity by id|uuid|slug.

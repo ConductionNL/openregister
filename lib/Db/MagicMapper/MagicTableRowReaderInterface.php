@@ -37,28 +37,22 @@ use RuntimeException;
  */
 interface MagicTableRowReaderInterface {
 	/**
-	 * Find object in register+schema table by identifier (ID, UUID, slug, or URI).
+	 * Find an object in a register+schema table by identifier (ID, UUID, slug, or URI),
+	 * under the same access filters as the list path.
 	 *
-	 * This method provides ObjectEntity compatibility for the public find() method.
-	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $_rbac Whether to apply RBAC.
-	 * @param bool $_multitenancy Whether to apply multi-tenancy.
-	 * @param bool $includeDeleted Whether to include soft-deleted objects.
+	 * @param RegisterSchema      $table         The register and schema whose table to search.
+	 * @param MagicIdentifierFind $find          The identifier and whether deleted objects count.
+	 * @param bool                $_rbac         Whether to apply RBAC.
+	 * @param bool                $_multitenancy Whether to apply multi-tenancy.
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @return ObjectEntity The found object.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
 	 */
-	public function findInRegisterSchemaTable(
-		string|int $identifier, Register $register, Schema $schema, bool $_rbac = true, bool $_multitenancy = true,
-		bool $includeDeleted = false
-	): ObjectEntity;
+	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
 
 	/**
 	 * Find all objects in register+schema table with filtering and pagination.
@@ -75,7 +69,7 @@ interface MagicTableRowReaderInterface {
 	/**
 	 * Find objects by a list of uuids within ONE register+schema table.
 	 *
-	 * The batched counterpart of {@see findInRegisterSchemaTable()}: one indexed
+	 * The batched counterpart of {@see findInTable()}: one indexed
 	 * `IN` query answers "which of these uuids already exist here" for a whole
 	 * batch, where the single-object method answers it one round trip at a time.
 	 *

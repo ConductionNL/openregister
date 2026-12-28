@@ -117,6 +117,18 @@ class ReportFailureResponses {
 			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
 		}
 
+		return $this->unexpectedFailure(request: $request, error: $error);
+	}//end renderFailureResponse()
+
+	/**
+	 * Log a render that failed unexpectedly and answer a generic 500.
+	 *
+	 * @param ReportRenderRequest $request The identifier and format.
+	 * @param \Throwable          $error   Why rendering failed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unexpectedFailure(ReportRenderRequest $request, \Throwable $error): JSONResponse {
 		$this->logger->error(
 			message: '[ReportsController] Render failed',
 			context: ['identifier' => $request->identifier, 'format' => $request->format, 'error' => $error->getMessage()]
@@ -125,5 +137,5 @@ class ReportFailureResponses {
 			data: ['error' => 'Render failed; see server logs for details'],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
-	}//end renderFailureResponse()
+	}//end unexpectedFailure()
 }//end class

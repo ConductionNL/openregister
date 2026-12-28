@@ -38,6 +38,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -368,10 +369,8 @@ class FederatedStoreCatalog {
 
 		if ($this->catalogue->isSourceAllowed(source: $source) === false) {
 			// Refused before the federated install runs, so it is logged here.
-			$this->logger->warning(
-				'[FederatedStore] Refused a bundle install: source is not on the allowlist',
-				['type' => (string)($ref['typeId'] ?? ''), 'source' => $source]
-			);
+			$context = ['type' => (string)($ref['typeId'] ?? ''), 'source' => $source];
+			$this->logger->warning('[FederatedStore] Refused a bundle install: source is not on the allowlist', $context);
 			return $this->refusedReport(ref: $ref, source: $source);
 		}
 
@@ -467,30 +466,35 @@ class FederatedStoreCatalog {
 	private function installedComponents(array $result, string $typeId): array {
 		$components = [];
 		foreach ($this->installedEntries(result: $result) as $entry) {
-			$components[] = [
-				'schema' => $this->componentName(entry: $entry, fallback: $typeId),
-				'status' => 'installed',
-				'message' => '',
-			];
-		}
-
-		// A type that lists an empty `installed` wrote nothing: say so rather than
-		// report the type itself as installed (integriq-a5, 10 Dec). A result
-		// without a readable list keeps naming the type, as its shape tells nothing.
-		if ($components === [] && ($result['installed'] ?? null) === []) {
-			$components[] = [
-				'schema' => $typeId,
-				'status' => self::STATUS_NOTHING_INSTALLED,
-				'message' => 'The install ran, but the bundle wrote nothing.',
-			];
+			$components[] = ['schema' => $this->componentName(entry: $entry, fallback: $typeId), 'status' => 'installed', 'message' => ''];
 		}
 
 		if ($components === []) {
-			$components[] = ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
+			$components[] = self::typeComponent(result: $result, typeId: $typeId);
 		}
 
 		return $components;
 	}//end installedComponents()
+
+	/**
+	 * The one component reported when the result names no installed component: the type itself.
+	 *
+	 * A type that lists an empty `installed` wrote nothing: say so rather than
+	 * report the type itself as installed (integriq-a5, 10 Dec). A result
+	 * without a readable list keeps naming the type, as its shape tells nothing.
+	 *
+	 * @param array<string, mixed> $result The type's install result.
+	 * @param string               $typeId The type installed through.
+	 *
+	 * @return array{schema: string, status: string, message: string}
+	 */
+	private static function typeComponent(array $result, string $typeId): array {
+		if (($result['installed'] ?? null) === []) {
+			return ['schema' => $typeId, 'status' => self::STATUS_NOTHING_INSTALLED, 'message' => 'The install ran, but the bundle wrote nothing.'];
+		}
+
+		return ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
+	}//end typeComponent()
 
 	/**
 	 * The entries a type's install result lists as installed, none when it lists nothing readable.
@@ -580,8 +584,7 @@ class FederatedStoreCatalog {
 	 * @return array<string, mixed> The card.
 	 */
 	private function toCard(DeclaredShareableType $declared, array $entry): array {
-		$repo = (string)($entry['repo'] ?? '');
-		$owner = explode('/', $repo)[0];
+		$repo   = (string)($entry['repo'] ?? '');
 		$typeId = $declared->typeId;
 
 		return [
@@ -593,13 +596,26 @@ class FederatedStoreCatalog {
 			'kind' => $typeId,
 			'type' => $typeId,
 			'typeName' => $declared->typeName,
-			'publisher' => $owner,
+		] + self::sourceFields(entry: $entry, repo: $repo);
+	}//end toCard()
+
+	/**
+	 * The card fields that come from the catalogue entry's source: its publisher, URL and update time.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 * @param string               $repo  The entry's `owner/name` repository.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function sourceFields(array $entry, string $repo): array {
+		return [
+			'publisher' => explode('/', $repo)[0],
 			'source' => (string)($entry['url'] ?? ''),
 			'updated' => (string)($entry['updated'] ?? ''),
 			'category' => '',
 			'version' => '',
 		];
-	}//end toCard()
+	}//end sourceFields()
 
 	/**
 	 * Whether a card survives the free-text filter.
