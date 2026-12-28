@@ -15,6 +15,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit and mock helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceShape;
@@ -66,7 +68,13 @@ class ReferenceShapeTest extends TestCase {
 			'klant'  => ['type' => 'string', 'format' => 'uuid'],
 		];
 		$data       = ['regels' => ['a', 'weg', 'b'], 'tags' => ['x'], 'klant' => 'k'];
-		$lookup     = static fn (int|string $name, mixed $value): array => ($value === 'weg') ? [] : ['id' => $value];
+		$lookup     = static function (int|string $name, mixed $value): array {
+			if ($value === 'weg') {
+				return [];
+			}
+
+			return ['id' => $value];
+		};
 
 		$lists = (new ReferenceShape())->referenceLists(data: $data, properties: $properties, lookup: $lookup);
 

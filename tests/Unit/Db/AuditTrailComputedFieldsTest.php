@@ -20,6 +20,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit and mock helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
@@ -78,6 +80,18 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 	}//end mapper()
 
 	/**
+	 * A change of the surname that also rewrites the computed full name.
+	 *
+	 * @return AuditedChange
+	 */
+	private function change(): AuditedChange {
+		$before = $this->object(surname: 'de Vries', fullName: 'Jan de Vries');
+		$after  = $this->object(surname: 'van Dijk', fullName: 'Jan van Dijk');
+
+		return new AuditedChange(old: $before, new: $after);
+	}//end change()
+
+	/**
 	 * A stored object.
 	 *
 	 * @param string $surname  The surname.
@@ -102,7 +116,7 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecomputedFieldIsNamedOnTheEntry(): void {
-		$change = new AuditedChange(old: $this->object(surname: 'de Vries', fullName: 'Jan de Vries'), new: $this->object(surname: 'van Dijk', fullName: 'Jan van Dijk'));
+		$change = $this->change();
 		$trail  = $this->mapper()->buildEntry(change: $change);
 
 		$this->assertSame(expected: ['volledig'], actual: $trail->getChanged()['computedFields']);
@@ -114,7 +128,7 @@ final class AuditTrailComputedFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableSchemaLeavesTheEntryUnmarked(): void {
-		$change = new AuditedChange(old: $this->object(surname: 'de Vries', fullName: 'Jan de Vries'), new: $this->object(surname: 'van Dijk', fullName: 'Jan van Dijk'));
+		$change = $this->change();
 		$trail  = $this->mapper(schemaFound: false)->buildEntry(change: $change);
 
 		$this->assertArrayNotHasKey('computedFields', (array)$trail->getChanged());
