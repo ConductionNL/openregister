@@ -44,7 +44,7 @@ use ReflectionNamedType;
 final class FolderBindingAndLookupPortsTest extends TestCase {
 
 	public function testTheFolderBindingCheckResolvesToTheRegisteredFolderHandler(): void {
-		$this->assertSame(FolderManagementHandler::class, CoreServiceBindings::BINDINGS[FolderBindingCheckInterface::class]);
+		$this->assertSame(FolderManagementHandler::class, CoreServiceBindings::bindings()[FolderBindingCheckInterface::class]);
 		$this->assertTrue(is_subclass_of(FolderManagementHandler::class, FolderBindingCheckInterface::class));
 	}
 

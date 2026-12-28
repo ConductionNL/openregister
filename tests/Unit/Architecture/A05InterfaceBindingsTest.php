@@ -107,7 +107,7 @@ final class A05InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToSaveObject(string $role): void {
-		$this->assertSame(SaveObject::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+		$this->assertSame(SaveObject::class, CoreServiceBindings::bindings()[$role] ?? null);
 
 		$context = new RecordingRegistrationContext();
 		ServiceRegistrar::register(context: $context);

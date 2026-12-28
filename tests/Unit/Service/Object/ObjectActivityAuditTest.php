@@ -91,6 +91,6 @@ class ObjectActivityAuditTest extends TestCase {
 	}
 
 	public function testThePortIsBoundToThisClassInCore(): void {
-		$this->assertSame(ObjectActivityAudit::class, CoreServiceBindings::BINDINGS[ObjectActivityAuditInterface::class]);
+		$this->assertSame(ObjectActivityAudit::class, CoreServiceBindings::bindings()[ObjectActivityAuditInterface::class]);
 	}
 }//end class

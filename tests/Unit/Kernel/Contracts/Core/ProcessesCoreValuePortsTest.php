@@ -71,7 +71,7 @@ final class ProcessesCoreValuePortsTest extends TestCase {
 		);
 		self::assertSame(
 			ConsentEnvelopeEvaluator::class,
-			CoreServiceBindings::BINDINGS[ConsentEnvelopeEvaluatorInterface::class]
+			CoreServiceBindings::bindings()[ConsentEnvelopeEvaluatorInterface::class]
 		);
 		self::assertTrue(is_a(ConsentEnvelopeEvaluator::class, ConsentEnvelopeEvaluatorInterface::class, true));
 	}//end testTheConsentListenerIsGivenCoresEvaluatorThroughTheKernelPort()
@@ -91,7 +91,7 @@ final class ProcessesCoreValuePortsTest extends TestCase {
 	public function testTheCalculationEvaluatorAndTheExpressionDefaultsTypeAgainstThePlaceholderPort(): void {
 		self::assertSame(FilterPlaceholdersInterface::class, self::parameterType(CalculationEvaluator::class, 'placeholders'));
 		self::assertSame(FilterPlaceholdersInterface::class, self::parameterType(ExpressionDefaults::class, 'placeholders'));
-		self::assertSame(PlaceholderResolver::class, CoreServiceBindings::BINDINGS[FilterPlaceholdersInterface::class]);
+		self::assertSame(PlaceholderResolver::class, CoreServiceBindings::bindings()[FilterPlaceholdersInterface::class]);
 	}//end testTheCalculationEvaluatorAndTheExpressionDefaultsTypeAgainstThePlaceholderPort()
 
 	public function testThePlaceholderPortResolvesOneValueWithTheSessionOfTheMomentItIsAsked(): void {

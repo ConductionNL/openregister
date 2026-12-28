@@ -57,7 +57,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 */
 	public function testConfigurationBindsTheImportPort(): void {
 		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::bindings()[AppConfigurationImportInterface::class] ?? null);
-		self::assertArrayNotHasKey(AppConfigurationImportInterface::class, CoreServiceBindings::BINDINGS);
+		self::assertArrayNotHasKey(AppConfigurationImportInterface::class, CoreServiceBindings::bindings());
 	}//end testConfigurationBindsTheImportPort()
 
 	/**

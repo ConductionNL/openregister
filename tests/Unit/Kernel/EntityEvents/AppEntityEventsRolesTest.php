@@ -101,7 +101,7 @@ class AppEntityEventsRolesTest extends TestCase
     {
         self::assertTrue(is_subclass_of(EntityEventPublisher::class, $role));
         self::assertTrue(is_subclass_of(EntityEventsInterface::class, $role));
-        self::assertSame(EntityEventPublisher::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+        self::assertSame(EntityEventPublisher::class, CoreServiceBindings::bindings()[$role] ?? null);
     }
 
     #[DataProvider('roles')]

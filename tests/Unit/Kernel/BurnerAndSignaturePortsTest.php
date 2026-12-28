@@ -44,7 +44,7 @@ final class BurnerAndSignaturePortsTest extends TestCase {
 	public function testThePortsResolveToTheCoreClasses(): void {
 		$this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
 		$this->assertTrue(is_subclass_of(ImageBurner::class, ImageBurnerInterface::class));
-		$this->assertSame(TextSignatureStore::class, CoreServiceBindings::BINDINGS[TextSignatureStoreInterface::class]);
+		$this->assertSame(TextSignatureStore::class, CoreServiceBindings::bindings()[TextSignatureStoreInterface::class]);
 		$this->assertTrue(is_subclass_of(TextSignatureStore::class, TextSignatureStoreInterface::class));
 	}
 

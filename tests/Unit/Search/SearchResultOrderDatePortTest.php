@@ -35,7 +35,7 @@ class SearchResultOrderDatePortTest extends TestCase {
 
 	public function testCoresMapBindsThePortToTheDeclarations(): void {
 		$this->assertTrue(is_subclass_of(SearchResultDeclarations::class, SearchResultOrderDateInterface::class));
-		$this->assertSame(SearchResultDeclarations::class, CoreServiceBindings::BINDINGS[SearchResultOrderDateInterface::class] ?? null);
+		$this->assertSame(SearchResultDeclarations::class, CoreServiceBindings::bindings()[SearchResultOrderDateInterface::class] ?? null);
 	}//end testCoresMapBindsThePortToTheDeclarations()
 
 	public function testTheProviderOutputHoldsThePort(): void {

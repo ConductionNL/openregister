@@ -83,7 +83,7 @@ final class ObjectWriterRolesTest extends TestCase {
 
 	public function testEveryRoleIsBoundToObjectWrites(): void {
 		foreach (array_keys(self::ROLES) as $role) {
-			$this->assertSame(ObjectWrites::class, CoreServiceBindings::BINDINGS[$role] ?? null, $role);
+			$this->assertSame(ObjectWrites::class, CoreServiceBindings::bindings()[$role] ?? null, $role);
 		}
 	}
 

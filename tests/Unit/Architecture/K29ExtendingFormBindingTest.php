@@ -38,7 +38,7 @@ final class K29ExtendingFormBindingTest extends TestCase {
 	}//end testTheClassImplementsTheInterface()
 
 	public function testTheInterfaceIsBoundInTheCoreMap(): void {
-		$this->assertSame(ExtendingFormDeclaration::class, CoreServiceBindings::BINDINGS[ExtendingFormValidatorInterface::class]);
+		$this->assertSame(ExtendingFormDeclaration::class, CoreServiceBindings::bindings()[ExtendingFormValidatorInterface::class]);
 	}//end testTheInterfaceIsBoundInTheCoreMap()
 
 	public function testTheFactoryHandsOutTheValidator(): void {

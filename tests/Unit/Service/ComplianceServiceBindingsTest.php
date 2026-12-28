@@ -123,7 +123,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOtherServiceMapListsAComplianceId(): void {
-		$others = (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS);
+		$others = (ContractBindings::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::BINDINGS);
 
 		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
 	}//end testNoOtherServiceMapListsAComplianceId()

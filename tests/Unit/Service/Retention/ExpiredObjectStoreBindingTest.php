@@ -45,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 final class ExpiredObjectStoreBindingTest extends TestCase {
 
 	public function testCoreBindsTheStoreOnce(): void {
-		$this->assertSame(ExpiredObjectStore::class, CoreServiceBindings::BINDINGS[ExpiredObjectStoreInterface::class] ?? null);
+		$this->assertSame(ExpiredObjectStore::class, CoreServiceBindings::bindings()[ExpiredObjectStoreInterface::class] ?? null);
 		$this->assertArrayNotHasKey(ExpiredObjectStoreInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(ExpiredObjectStore::class, ExpiredObjectStoreInterface::class));
 	}

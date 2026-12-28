@@ -44,7 +44,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 
 	public function testTheStatusServiceAnswersTheCompletenessPort(): void {
 		self::assertTrue(is_subclass_of(TranslationStatusService::class, TranslationCompletenessInterface::class));
-		self::assertSame(TranslationStatusService::class, CoreServiceBindings::BINDINGS[TranslationCompletenessInterface::class] ?? null);
+		self::assertSame(TranslationStatusService::class, CoreServiceBindings::bindings()[TranslationCompletenessInterface::class] ?? null);
 	}
 
 	public function testTheTranslationStoreAnswersTheRowStatusPort(): void {
@@ -56,7 +56,7 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 
 	public function testTheLanguageServiceAnswersTheRequestLanguagesPort(): void {
 		self::assertTrue(is_subclass_of(LanguageService::class, RequestLanguagesInterface::class));
-		self::assertSame(LanguageService::class, CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class] ?? null);
+		self::assertSame(LanguageService::class, CoreServiceBindings::bindings()[RequestLanguagesInterface::class] ?? null);
 	}
 
 	public function testTheRenderPathTypesAgainstThePorts(): void {

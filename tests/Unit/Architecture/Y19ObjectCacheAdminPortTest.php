@@ -59,6 +59,6 @@ final class Y19ObjectCacheAdminPortTest extends TestCase {
 		$role = new ReflectionClass(objectOrClass: ObjectCacheMaintenanceInterface::class);
 		$this->assertTrue(condition: $role->isSubclassOf(class: ObjectCacheAdminInterface::class));
 		$this->assertTrue(condition: (new ReflectionClass(objectOrClass: CacheHandler::class))->implementsInterface(interface: ObjectCacheAdminInterface::class));
-		$this->assertSame(expected: CacheHandler::class, actual: CoreServiceBindings::BINDINGS[ObjectCacheAdminInterface::class] ?? null);
+		$this->assertSame(expected: CacheHandler::class, actual: CoreServiceBindings::bindings()[ObjectCacheAdminInterface::class] ?? null);
 	}//end testCoreBindsThePortToTheCacheHandler()
 }//end class

@@ -64,7 +64,7 @@ final class K29InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheInterfaceIsBound(string $contract, string $service): void {
-		$this->assertSame($service, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS)[$contract] ?? null);
+		$this->assertSame($service, (ContractBindings::bindings() + CoreServiceBindings::bindings())[$contract] ?? null);
 	}//end testTheInterfaceIsBound()
 
 	/**

@@ -43,8 +43,8 @@ use ReflectionClass;
 final class IntegrationsCallerPortsTest extends TestCase {
 
 	public function testEachPortIsImplementedAndBoundInCoresMap(): void {
-		$this->assertSame(SchemaAuthorizationRules::class, CoreServiceBindings::BINDINGS[SchemaAuthorizationRulesInterface::class] ?? null);
-		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::BINDINGS[SharedObjectPropertiesInterface::class] ?? null);
+		$this->assertSame(SchemaAuthorizationRules::class, CoreServiceBindings::bindings()[SchemaAuthorizationRulesInterface::class] ?? null);
+		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::bindings()[SharedObjectPropertiesInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(SchemaAuthorizationRules::class, SchemaAuthorizationRulesInterface::class));
 		$this->assertTrue(is_subclass_of(CreatorPropertyFilter::class, SharedObjectPropertiesInterface::class));
 	}

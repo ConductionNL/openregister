@@ -38,7 +38,7 @@ class BuiltinIntegrationServicesTableTest extends TestCase {
 		$this->assertSame(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $services[1]['objectService']);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ObjectService::class,
-			\OCA\OpenRegister\Service\CoreServiceBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class]
+			\OCA\OpenRegister\Service\CoreServiceBindings::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class]
 		);
 	}
 

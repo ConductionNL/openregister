@@ -37,12 +37,12 @@ final class SaveTranslationPortsBindingTest extends TestCase {
 
 	public function testTheProjectionAnswersTheSourceLanguagePort(): void {
 		self::assertTrue(is_subclass_of(TranslationProjectionService::class, SourceLanguagesInterface::class));
-		self::assertSame(TranslationProjectionService::class, CoreServiceBindings::BINDINGS[SourceLanguagesInterface::class] ?? null);
+		self::assertSame(TranslationProjectionService::class, CoreServiceBindings::bindings()[SourceLanguagesInterface::class] ?? null);
 	}
 
 	public function testTheStatusServiceAnswersTheDerivedTranslationsPort(): void {
 		self::assertTrue(is_subclass_of(TranslationStatusService::class, DerivedTranslationsInterface::class));
-		self::assertSame(TranslationStatusService::class, CoreServiceBindings::BINDINGS[DerivedTranslationsInterface::class] ?? null);
+		self::assertSame(TranslationStatusService::class, CoreServiceBindings::bindings()[DerivedTranslationsInterface::class] ?? null);
 	}
 
 	public function testTheSavePathTypesAgainstThePorts(): void {

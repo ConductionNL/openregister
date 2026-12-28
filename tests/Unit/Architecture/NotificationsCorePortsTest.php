@@ -77,7 +77,7 @@ final class NotificationsCorePortsTest extends TestCase {
 	 */
 	public function testEveryPortIsBoundInCoresMap(): void {
 		foreach (self::PORTS as $class => $port) {
-			$this->assertSame($class, CoreServiceBindings::BINDINGS[$port] ?? null, $port . ' is bound');
+			$this->assertSame($class, CoreServiceBindings::bindings()[$port] ?? null, $port . ' is bound');
 		}
 	}//end testEveryPortIsBoundInCoresMap()
 

@@ -208,7 +208,7 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCoreBindsTheUnreadMarkerPortToItsReadState(): void {
-		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectUnreadMarkerInterface::class] ?? null);
+		$this->assertSame(ReadStateService::class, CoreServiceBindings::bindings()[ObjectUnreadMarkerInterface::class] ?? null);
 		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::BINDINGS);
 		$this->assertContains(ObjectUnreadMarkerInterface::class, class_implements(ReadStateService::class));
 	}//end testCoreBindsTheUnreadMarkerPortToItsReadState()

@@ -202,7 +202,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 
 		$this->assertTrue(is_subclass_of(object_or_class: $origin, class: $role), $origin . ' extends ' . $role);
 		$this->assertTrue(is_subclass_of(object_or_class: $class, class: $role), $class . ' implements ' . $role);
-		$this->assertSame($class, CoreServiceBindings::BINDINGS[$role] ?? null, $role . ' is bound');
+		$this->assertSame($class, CoreServiceBindings::bindings()[$role] ?? null, $role . ' is bound');
 	}//end testTheRoleIsExtendedImplementedAndBound()
 
 	/**

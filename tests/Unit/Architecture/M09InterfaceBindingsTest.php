@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Tests\Unit\BindingMapOf;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -45,7 +46,7 @@ final class M09InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: string, 2: array<class-string, class-string>}>
 	 */
 	private const BINDINGS = [
-		ObjectSearchResultFormatterInterface::class => [ObjectSearchResultFormatter::class, 'Service', CoreServiceBindings::BINDINGS],
+		ObjectSearchResultFormatterInterface::class => [ObjectSearchResultFormatter::class, 'Service', CoreServiceBindings::class],
 	];
 
 	/**
@@ -54,7 +55,8 @@ final class M09InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachInterfaceIsBoundAndImplemented(): void {
-		foreach (self::BINDINGS as $contract => [$service, , $map]) {
+		foreach (self::BINDINGS as $contract => [$service, , $mapClass]) {
+			$map = BindingMapOf::of($mapClass);
 			$this->assertArrayHasKey($contract, $map);
 			$this->assertSame($service, $map[$contract]);
 			$this->assertContains($contract, class_implements($service));

@@ -70,7 +70,7 @@ final class ObjectAccessRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheHandler(string $role): void {
-		self::assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+		self::assertSame(PermissionHandler::class, CoreServiceBindings::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheHandler()
 
 	public function testTheRolesPartitionThePort(): void {

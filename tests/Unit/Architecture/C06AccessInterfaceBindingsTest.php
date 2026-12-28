@@ -114,7 +114,7 @@ final class C06AccessInterfaceBindingsTest extends TestCase {
 	public function testThePropertyRbacInterfaceIsBound(): void {
 		$this->assertSame(
 			PropertyRbacHandler::class,
-			CoreServiceBindings::BINDINGS[PropertyRbacHandlerInterface::class] ?? null
+			CoreServiceBindings::bindings()[PropertyRbacHandlerInterface::class] ?? null
 		);
 	}//end testThePropertyRbacInterfaceIsBound()
 

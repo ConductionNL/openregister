@@ -91,7 +91,7 @@ class ManagedFilesTest extends TestCase
     public function testTheStoreRootIsReachedThroughTheKernelContractCoreBinds(): void
     {
         $this->assertTrue(is_subclass_of(DocumentStore::class, DocumentStoreRootInterface::class));
-        $this->assertSame(DocumentStore::class, CoreServiceBindings::BINDINGS[DocumentStoreRootInterface::class]);
+        $this->assertSame(DocumentStore::class, CoreServiceBindings::bindings()[DocumentStoreRootInterface::class]);
     }//end testTheStoreRootIsReachedThroughTheKernelContractCoreBinds()
 
     /**

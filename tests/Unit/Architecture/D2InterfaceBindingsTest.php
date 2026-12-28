@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Tests\Unit\BindingMapOf;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ObjectStreamingSaveInterface;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
@@ -61,21 +62,21 @@ final class D2InterfaceBindingsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	/**
-	 * Class => [its interface, the BINDINGS that bind it, its component].
+	 * Class => [its interface, the binding map class that binds it, its component].
 	 *
-	 * @var array<class-string, array{0: class-string, 1: array<class-string, class-string>, 2: string}>
+	 * @var array<class-string, array{0: class-string, 1: class-string, 2: string}>
 	 */
 	private const CLASSES = [
-		AggregationRunner::class => [AggregationRunnerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		BatchOperationStatus::class => [BatchOperationStatusInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		FacetCacheVersion::class => [FacetCacheVersionInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectEventGate::class => [ObjectEventGateInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectService::class => [ObjectStreamingSaveInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectSlugBackfillService::class => [ObjectSlugBackfillServiceInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		QueryHandler::class => [QueryHandlerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		RenderObject::class => [RenderObjectInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		TranslationHandler::class => [TranslationHandlerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
+		AggregationRunner::class => [AggregationRunnerInterface::class, CoreServiceBindings::class, 'Service'],
+		BatchOperationStatus::class => [BatchOperationStatusInterface::class, CoreServiceBindings::class, 'Service'],
+		FacetCacheVersion::class => [FacetCacheVersionInterface::class, CoreServiceBindings::class, 'Service'],
+		ObjectEventGate::class => [ObjectEventGateInterface::class, CoreServiceBindings::class, 'Service'],
+		ObjectService::class => [ObjectStreamingSaveInterface::class, CoreServiceBindings::class, 'Service'],
+		ObjectSlugBackfillService::class => [ObjectSlugBackfillServiceInterface::class, CoreServiceBindings::class, 'Service'],
+		QueryHandler::class => [QueryHandlerInterface::class, CoreServiceBindings::class, 'Service'],
+		RenderObject::class => [RenderObjectInterface::class, CoreServiceBindings::class, 'Service'],
+		SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, CoreServiceBindings::class, 'Service'],
+		TranslationHandler::class => [TranslationHandlerInterface::class, CoreServiceBindings::class, 'Service'],
 	];
 
 	/**
@@ -108,7 +109,7 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsBound(): void {
 		foreach (self::CLASSES as $class => $entry) {
-			$this->assertSame($class, $this->boundTo(bindings: $entry[1], contract: $entry[0]), $entry[0] . ' is bound');
+			$this->assertSame($class, $this->boundTo(bindings: BindingMapOf::of($entry[1]), contract: $entry[0]), $entry[0] . ' is bound');
 		}
 	}//end testEveryInterfaceIsBound()
 

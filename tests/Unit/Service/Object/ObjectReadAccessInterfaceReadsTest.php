@@ -29,7 +29,7 @@ use ReflectionMethod;
 class ObjectReadAccessInterfaceReadsTest extends TestCase {
 
 	public function testTheInterfaceIsBoundToObjectReadAccess(): void {
-		$this->assertSame(ObjectReadAccess::class, CoreServiceBindings::BINDINGS[ObjectReadAccessInterface::class] ?? null);
+		$this->assertSame(ObjectReadAccess::class, CoreServiceBindings::bindings()[ObjectReadAccessInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(ObjectReadAccess::class, ObjectReadAccessInterface::class));
 	}//end testTheInterfaceIsBoundToObjectReadAccess()
 

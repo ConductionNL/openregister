@@ -61,7 +61,7 @@ final class IntegrationsCorePortsTest extends TestCase {
 	}
 
 	public function testCoreBindsEachPortToTheClassItsCallerUsedBefore(): void {
-		$bindings = CoreServiceBindings::BINDINGS;
+		$bindings = CoreServiceBindings::bindings();
 
 		$this->assertSame(DefinitionWriteRights::class, $bindings[DefinitionManageRightsInterface::class]);
 		$this->assertSame($bindings[DefinitionWriteRightsInterface::class], $bindings[DefinitionManageRightsInterface::class]);

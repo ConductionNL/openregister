@@ -69,9 +69,9 @@ final class TenancyAndSchemaPortsBindingTest extends TestCase {
 	#[DataProvider('ports')]
 	public function testThePortIsImplementedAndBoundToItsCoreClass(string $port, string $class, ?string $existing): void {
 		$this->assertTrue(is_subclass_of($class, $port), $class . ' implements ' . $port);
-		$this->assertSame($class, CoreServiceBindings::BINDINGS[$port] ?? null);
+		$this->assertSame($class, CoreServiceBindings::bindings()[$port] ?? null);
 		if ($existing !== null) {
-			$this->assertSame(CoreServiceBindings::BINDINGS[$existing], CoreServiceBindings::BINDINGS[$port]);
+			$this->assertSame(CoreServiceBindings::bindings()[$existing], CoreServiceBindings::bindings()[$port]);
 		}
 	}
 

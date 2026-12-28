@@ -29,7 +29,7 @@ final class SharePortsTest extends TestCase {
 
 	public function testTheExpiryPortIsImplementedByTheLifetimeAndBoundToIt(): void {
 		$this->assertTrue(is_subclass_of(ShareLifetime::class, ShareExpiryInterface::class));
-		$this->assertSame(ShareLifetime::class, CoreServiceBindings::BINDINGS[ShareExpiryInterface::class] ?? null);
+		$this->assertSame(ShareLifetime::class, CoreServiceBindings::bindings()[ShareExpiryInterface::class] ?? null);
 	}
 
 	public function testTheExpiryPortAnswersAsTheLifetime(): void {

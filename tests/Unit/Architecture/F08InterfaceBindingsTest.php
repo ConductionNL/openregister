@@ -68,7 +68,7 @@ final class F08InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsBound(): void {
 		foreach (self::CLASSES as $class => $entry) {
-			$this->assertSame($class, CoreServiceBindings::BINDINGS[$entry[0]] ?? null, $entry[0] . ' is bound');
+			$this->assertSame($class, CoreServiceBindings::bindings()[$entry[0]] ?? null, $entry[0] . ' is bound');
 		}
 	}//end testEveryInterfaceIsBound()
 
