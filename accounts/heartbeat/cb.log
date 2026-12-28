@@ -277,6 +277,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T04:19:54Z cb-2 end ConductionNL/openregister#16961 six lib/Command unit-size slices in review (#19806, #19809, #19810, #19814, #19821, #19823); reviewed 9 PRs; closed decidiq#3295
 - 2026-12-28T04:19:54Z cb-2 run-end 35m reason:other: clock reads 35 minutes of the 45 (every queue empty, slices pushed) stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
 2026-12-28T04:19:24Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T04:21:28Z cb-2 end ConductionNL/openregister#16961 seventh slice #19824 (DeclaredGroupsCommand) in review
+- 2026-12-28T04:21:28Z cb-2 run-end 38m reason:other: every review queue empty, no further slice started; the clock read 38 of 45 minutes stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
+- 2026-12-28T04:19:54Z cb-2 end ConductionNL/openregister#16961 six lib/Command unit-size slices in review (#19806, #19809, #19810, #19814, #19821, #19823); reviewed 9 PRs; closed decidiq#3295
+- 2026-12-28T04:19:54Z cb-2 run-end 35m reason:other: clock reads 35 minutes of the 45 (every queue empty, slices pushed) stories:ConductionNL/openregister#16961,ConductionNL/decidiq#3295,ConductionNL/larpinq#1453
+2026-12-28T04:19:24Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:24:14Z cb-5 end ConductionNL/launchpad#4810 nine slice PRs into feature/refactoring (#4986-#4994), two reviews approved (hermiq#2901, #2904)
 - 2026-12-28T04:24:14Z cb-5 run-end 20m reason:other: ladder worked to the cleanup streams; remaining launchpad StaticAccess entries need wider fixes, stopped to keep context lean stories:ConductionNL/launchpad#4810
 - 2026-12-28T04:21:28Z cb-2 end ConductionNL/openregister#16961 seventh slice #19824 (DeclaredGroupsCommand) in review
