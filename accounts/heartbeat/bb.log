@@ -1188,6 +1188,7 @@ pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 2026-12-28T06:43:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T06:51:14Z bb-1 run-end 15m reason:other: review queue claimed by others, own stories waiting on open PRs (nextcloud-vue#3719, portaliq#5720), assigned stories contended; no code built stories:ConductionNL/pipelinq#5616,ConductionNL/portaliq#5354,ConductionNL/versioniq#1207
 2026-12-28T06:50:05Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:08:53Z bb-8 end ConductionNL/integriq#5658 PR #5667 fixes composer audit (xmlseclibs 5.0.3), check:specs, schema-l10n, canary golden and stub, Newman URL check; sig-floor blocked on ConductionNL/.github#1299 (QUESTION to Ruben)
 2026-12-28T07:08:53Z bb-8 end ConductionNL/integriq#5668 six refactor slices into feature/refactoring: #5669 #5670 #5672 #5673 #5674 #5675
 - 2026-12-28T07:08:53Z bb-8 run-end 37m reason:other: next slice (FilePartRules) would not fit cleanly before the 45-minute mark; progress comments posted stories:ConductionNL/integriq#5658,ConductionNL/.github#1299,ConductionNL/integriq#5668,ConductionNL/stackiq#3158,ConductionNL/shillinq#4860
@@ -1204,6 +1205,8 @@ pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 2026-12-28T07:25:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T07:29:18Z bb-5 reviewed buildiq#2787,#2789,#2791 integriq#5676 dossiq#10831,#10832 versioniq#1342 (all APPROVE)
 2026-12-28T07:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:02:06Z bb-7 end ConductionNL/openregister#17334 built and pushed (feature/17334/geo-fence-create-events), full suite and PR left; reviewed filinq#3355 (approve); portaliq#5234 set blocked on keepiq#2699 and portaliq#5683
+- 2026-12-28T08:02:06Z bb-7 run-end 36m reason:other: story built, full 91k-test suite did not fit before the PR stories:ConductionNL/openregister#17334,ConductionNL/portaliq#5234,ConductionNL/filinq#3355
 2026-12-28T07:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:46:16Z bb-5 end ConductionNL/shillinq#4755 PR #4910 opened (Confirm action on OrderDetail); ConductionNL/.github#1301 PR openregister#20113 opened; reviews: buildiq#2787,#2789,#2791 integriq#5676 dossiq#10831,#10832 versioniq#1342 openregister#20119 (all APPROVE)
 - 2026-12-28T07:46:16Z bb-5 run-end 40m reason:other: queue empty and priority PRs held by sibling reviewers; two stories built and in review stories:ConductionNL/shillinq#4755,ConductionNL/.github#1301
@@ -1213,3 +1216,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T07:51:54Z bb-6 end ConductionNL/pipelinq#6322 receivers, support classes, services, TicketUploads and notices moved out of the in-app Portal naming (PR #6371, claim kept)
 - 2026-12-28T07:51:54Z bb-6 end ConductionNL/openregister#18549 rbac-zaaktype scenarios match the permission check (PR #20127)
 - 2026-12-28T07:51:54Z bb-6 run-end 34m reason:other: ladder worked to the end, review queue empty, remaining pipelinq#6322 items wait on sibling slices #6320/#6321, no stack for the Newman story stories:ConductionNL/pipelinq#6322,ConductionNL/openregister#18549,ConductionNL/openregister#17839
+2026-12-28T07:54:09Z bb-1 end ConductionNL/shillinq#4699 cancel route built and pushed, story continues
+- 2026-12-28T07:54:09Z bb-1 run-end 20m reason:other: stopped early, session got repeated stall prompts; story kept claimed with progress comment stories:ConductionNL/shillinq#4699
+- 2026-12-28T07:53:28Z bb-2 run-end 6m reason:other: auto mode blocked posting a review on dossiq#10849; claim released stories:ConductionNL/dossiq#10849
+- 2026-12-28T07:55:39Z bb-1 run-end 22m reason:context-full-ish: stopping after three pushed slices of the story; claim kept, progress comments posted stories:ConductionNL/shillinq#4699
+2026-12-28T08:00:22Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:04:14Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

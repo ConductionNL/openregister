@@ -694,9 +694,19 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-28T07:16:56Z cc-5 run-end 20m reason:other: no further buildable item found within the ladder; priority PRs need nothing from this account, review queue empty stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#392,ConductionNL/integriq#5609
 2026-12-28T07:23:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:28:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
 2026-12-28T07:34:09Z cc-3 end ConductionNL/buildiq#2746 PRs 2787 2789 2791 2792 2796; reviewed stackiq#3456 thematiq#3989 dossiq#10833 decidiq#3490 opencatalogi#4080 launchpad#5012 (all approved)
 - 2026-12-28T07:34:09Z cc-3 run-end 38m reason:other: no free work left on the ladder in the last minutes; 5 refactoring PRs and 6 reviews done stories:ConductionNL/buildiq#2746
+- 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
+- 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
+2026-12-28T08:01:17Z cc-7 end ConductionNL/buildiq#2746 three slices: #2798 ExportsController, #2799 DecisionTableEvaluator, #2800 CopilotPlanValidator off the phpmd baseline
+- 2026-12-28T08:01:17Z cc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#19028,ConductionNL/buildiq#2746,ConductionNL/hydra#971
 2026-12-28T07:40:19Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:43:25Z cc-7 end ConductionNL/openregister#19028 built in openregister#20105, nextcloud-vue#3736, opencatalogi#4085; reviewed openregister#20088, buildiq#2795, dossiq#10840, dossiq#10841, pipelinq#6375
 - 2026-12-28T07:44:16Z cc-6 end ConductionNL/openregister#17938 PR #20121 opened (spec delta + @spec link)
 - 2026-12-28T07:44:16Z cc-6 run-end 33m reason:other: ladder worked to a PR; 9 reviews posted (openregister#20068,20095,20096,20097,20098,20093, integriq#5672) stories:ConductionNL/openregister#17938,ConductionNL/launchpad#5015
+2026-12-28T07:48:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:58:53Z cc-3 run-end 14m reason:other: tool slowness, one slice pushed stories:ConductionNL/portaliq#5242
+2026-12-28T08:01:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
