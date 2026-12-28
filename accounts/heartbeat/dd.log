@@ -1986,3 +1986,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T05:15:43Z dd-4 review approved #19878, #19887, #19892, #19889, #19893 after the run-end line (run used 41m in total)
 2026-12-28T05:20:59Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:21:49Z dd-5 end ConductionNL/openregister#17037 reviewed 12 PRs (19847 19848 19850 19849 19855 19854 19891 19895 19898 19903 19896 19904, all approved); coverage slices #19897 and #19906 opened; story #19899 opened for an unimplemented record-templates scenario
+- 2026-12-28T05:21:49Z dd-5 run-end 40m reason:other: review queue and coverage slices worked to the end of the run stories:ConductionNL/openregister#17037,ConductionNL/openregister#19899
