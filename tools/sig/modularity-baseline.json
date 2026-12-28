@@ -559,6 +559,7 @@
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
   "lib/Kernel/Contracts/Core/PersonalStateSectionInterface.php",
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
+  "lib/Kernel/Contracts/Core/PlannedAccountsObject.php",
   "lib/Kernel/Contracts/Core/PlannedAccountsValidationInterface.php",
   "lib/Kernel/Contracts/Core/PreviewDimensionsInterface.php",
   "lib/Kernel/Contracts/Core/ProblemDetailsInterface.php",
@@ -1320,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16897,
+  "Core": 16907,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14163,
@@ -2131,6 +2132,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17008,
- "total_loc": 604353,
+ "total_loc": 604364,
  "violation_degree": 0.0018
 }
