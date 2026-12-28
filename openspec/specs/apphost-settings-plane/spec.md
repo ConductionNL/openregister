@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Requirements for apphost-settings-plane, added by change settings-change-audit.
+Requirements for apphost-settings-plane: the generic settings, preferences, register-configuration and exception-translation building blocks (change apphost-settings-plane), and the settings audit and feature toggles (change settings-change-audit).
 
 ## Requirements
 

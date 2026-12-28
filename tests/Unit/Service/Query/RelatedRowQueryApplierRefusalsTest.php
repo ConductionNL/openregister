@@ -31,15 +31,27 @@ use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
+use OCA\OpenRegister\Service\Query\RelatedRowNames;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
+use OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowFilterApplication
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowNames
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlParts
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubqueries
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowReadRefusal
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterReading
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowParts
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
@@ -49,6 +61,8 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	private RelatedRowAccess&MockObject $access;
 
 	private RelatedRowQueryApplier $applier;
+
+	private RelatedRowReferenceFollowing $following;
 
 	/**
 	 * Build the applier over a mocked access check.
@@ -66,10 +80,20 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 			logger: new NullLogger(),
 			access: $this->access
 		);
+		$this->following = new RelatedRowReferenceFollowing(
+			names: new RelatedRowNames(
+				lookups: new RelatedRowLookups(
+					schemaMapper: $this->createMock(SchemaMapperInterface::class),
+					tableHandler: $this->createMock(MagicTableHandlerInterface::class)
+				),
+				logger: new NullLogger()
+			),
+			access: $this->access
+		);
 	}//end setUp()
 
 	/**
-	 * Invoke a private method of the applier.
+	 * Invoke a method of the applier's filter application, or a private one of the reference following.
 	 *
 	 * @param string $method The method name
 	 * @param array  $args   Named arguments
@@ -77,7 +101,12 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	 * @return mixed The return value.
 	 */
 	private function call(string $method, array $args) {
-		return (new ReflectionMethod(RelatedRowQueryApplier::class, $method))->invokeArgs($this->applier, $args);
+		if ($method === 'refusedAsCallerMistake') {
+			$parts = (new ReflectionProperty(RelatedRowQueryApplier::class, 'parts'))->getValue($this->applier);
+			return $parts->filters->refusedAsCallerMistake(...$args);
+		}
+
+		return (new ReflectionMethod(RelatedRowReferenceFollowing::class, $method))->invokeArgs($this->following, $args);
 	}//end call()
 
 	/**
