@@ -796,6 +796,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T01:40:56Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:48:04Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:08:57Z rn-3 end ConductionNL/stackiq#3414 PRs stackiq#3416 integriq#5611 larpinq#1592 pipelinq#6324 (baseline slices)
+- 2026-12-28T02:08:57Z rn-3 run-end 21m reason:other: reviews queue empty or claimed by others, account continuations held by siblings; four baseline slices opened, remaining ones need real refactors stories:ConductionNL/stackiq#3414,ConductionNL/integriq#5610,ConductionNL/larpinq#1587,ConductionNL/pipelinq#6323
 2026-12-28T01:56:26Z rn-7 end ConductionNL/dossiq#10374 nine slices opened into feature/refactoring: #10728 #10729 #10730 #10731 #10732 #10733 #10734 #10736 #10737
 2026-12-28T01:56:26Z rn-7 reviews: decidiq#3475 larpinq#1579 openregister#19603 openregister#19626 pipelinq#5905 shillinq#4875 openregister#19637 openregister#19638 openregister#19639 approved; launchpad#4976 fixed (phpcs inline-if), handed back; openregister#19604 unclaimed (approval post refused by the session safety check)
 - 2026-12-28T01:56:26Z rn-7 run-end 41m reason:other: about 4 minutes left after the last slice and the review queue empty stories:ConductionNL/dossiq#10374
@@ -807,3 +809,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T02:04:27Z rn-8 end ConductionNL/hermiq#2604 six coverage slices: #2869 #2870 #2872 #2875 #2880 #2882; openregister#16962 measured, no free unit left
 2026-12-28T02:04:27Z rn-8 end reviews approved: pipelinq#6305, larpinq#1581, filinq#3337, launchpad#4978
 - 2026-12-28T02:04:27Z rn-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/pipelinq#6013,ConductionNL/hermiq#2604,ConductionNL/openregister#16962
+2026-12-28T02:08:45Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
