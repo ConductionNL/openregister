@@ -1992,3 +1992,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T10:56:07Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:00:19Z dd-2 end ConductionNL/openregister#16983 RegisterService coupling 18 to 12 and its baseline entry removed, PR #20374; reviews: #20330 CHANGES (already on base via #20300), #20361 APPROVE, #20371 APPROVE
 - 2026-12-28T11:00:19Z dd-2 run-end 39m reason:other: review queue empty and every other phpmd coupling baseline class already has an open PR stories:ConductionNL/openregister#16983
+- 2026-12-28T11:02:53Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
