@@ -80,9 +80,10 @@ final class ScanAccessResolver {
 	/**
 	 * The access once the caller's row rule applies.
 	 *
-	 * A schema whose boundary has a cross-organisation branch keeps the list's scope (with the org-less rows a register-cascade grant admits) and carries the branch
-	 * beside it, as the list ORs it into the organisation condition. A branch that does not render leaves the
-	 * scope SQL cannot express, which ScanRules refuses.
+	 * A schema whose boundary has a cross-organisation branch keeps the list's scope (with the org-less
+	 * rows a register-cascade grant admits) and carries the branch beside it, as the list ORs it into the
+	 * organisation condition. A branch that does not render leaves the scope SQL cannot express, which
+	 * ScanRules refuses.
 	 *
 	 * @param ScanSource                                     $source The register and schema
 	 * @param array{mode: string, uuids: array<int, string>} $scope  The list path's scope
@@ -97,7 +98,9 @@ final class ScanAccessResolver {
 
 		$branch = $this->tables->organisationBoundaryCrossOrganisationBranchSql(schema: $source->schema);
 		if ($branch === null) {
-			return new ScanAccess(organisationScope: ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []], rowPredicate: $rule);
+			$refused = ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
+
+			return new ScanAccess(organisationScope: $refused, rowPredicate: $rule);
 		}
 
 		return new ScanAccess(
