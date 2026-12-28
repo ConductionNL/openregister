@@ -37,15 +37,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Pins the NC Forms calls, their order and the link row of a form created
  * and linked in one go; runs in its own process because it declares the
  * NC Forms classes the other Forms tests need to be absent.
- *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class FormLinkServiceCreateGoldenTest extends TestCase {
 
 	/**

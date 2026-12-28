@@ -28,6 +28,7 @@ use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for ImportService
@@ -36,12 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
  * deduplication, column mapping, cache clearing, and Solr warmup scheduling
  * using the real Nextcloud DI container and database.
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.TooManyMethods)        Integration tests need many test methods
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)  Integration tests need many test methods
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)  Comprehensive integration tests are necessarily long
  */
+#[Group('DB')]
 class ImportServiceIntegrationTest extends TestCase {
 	/**
 	 * The import service instance

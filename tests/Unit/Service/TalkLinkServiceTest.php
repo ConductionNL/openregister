@@ -46,6 +46,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\TalkLink\ExternalInvitation;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Minimal Talk `Manager`/`ParticipantService` stubs, aliased under Talk's own
@@ -305,9 +306,8 @@ class TalkLinkServiceTest extends TestCase {
 
 	/**
 	 * Real Talk Manager round-trip — only runs when `spreed` is loaded.
-	 *
-	 * @group requires-app-spreed
 	 */
+	#[Group('requires-app-spreed')]
 	public function testLinkRoomEndToEndWithRealTalk(): void {
 		if (class_exists('OCA\\Talk\\Manager') === false) {
 			$this->markTestSkipped('NC Talk (spreed) is not installed');

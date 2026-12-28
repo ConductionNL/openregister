@@ -33,10 +33,9 @@ use OCA\OpenRegister\Files\Db\File;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class FileMetadataPersistenceIntegrationTest extends TestCase {
 
 	private FileMapper $fileMapper;

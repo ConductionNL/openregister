@@ -34,10 +34,9 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TextPlainResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ProductionObservabilityIntegrationTest extends TestCase {
 	private GenericHealthController $healthController;
 	private GenericMetricsController $metricsController;

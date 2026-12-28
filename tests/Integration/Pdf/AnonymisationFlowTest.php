@@ -52,6 +52,7 @@ use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * PDF anonymisation flow tests against checked-in fixtures.
@@ -65,10 +66,9 @@ use Psr\Log\LoggerInterface;
  *   "must_be_absent": ["Jan Jansen", "Janssen"]
  * }
  * ```
- *
- * @group integration
- * @group pdf-anonymisation
  */
+#[Group('integration')]
+#[Group('pdf-anonymisation')]
 class AnonymisationFlowTest extends TestCase {
 
 	/**

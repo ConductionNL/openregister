@@ -43,15 +43,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * PhotoLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
- * @group requires-app-photos
  * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-photos')]
 class PhotoLinkServiceTest extends TestCase {
 
 	private PhotoLinkMapper&MockObject $mapper;

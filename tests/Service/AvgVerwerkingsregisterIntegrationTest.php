@@ -47,10 +47,9 @@ use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 
 	private VerwerkingsactiviteitMapper $vrwMapper;

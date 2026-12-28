@@ -19,6 +19,8 @@ use OCP\Security\ICredentialsManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * No class means no service; a class the server cannot hand out is a warning, not a crash.
@@ -105,11 +107,10 @@ class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
 	/**
 	 * A service the server fails to build logs a warning and yields null.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAServiceTheServerCannotBuildIsAWarning(): void {
 		if ((\OC::$server instanceof \OC_FakeServer) === false) {
 			self::markTestSkipped('Needs the unit-test server stub.');

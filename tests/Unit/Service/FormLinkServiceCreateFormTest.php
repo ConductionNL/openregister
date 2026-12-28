@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * @covers \OCA\OpenRegister\Service\FormLinkService
@@ -46,10 +48,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses   \OCA\OpenRegister\Service\NewForm
  *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class FormLinkServiceCreateFormTest extends TestCase {
 
 	/**

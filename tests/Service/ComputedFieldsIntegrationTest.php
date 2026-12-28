@@ -23,10 +23,9 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ComputedFieldsIntegrationTest extends TestCase {
 	private ComputedFieldHandler $handler;
 	private SchemaMapper $schemaMapper;

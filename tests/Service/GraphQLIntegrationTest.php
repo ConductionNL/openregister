@@ -31,14 +31,14 @@ use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for GraphQL API
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[Group('DB')]
 class GraphQLIntegrationTest extends TestCase {
 
 	/**

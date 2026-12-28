@@ -43,10 +43,9 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class AvgRetentionServiceIntegrationTest extends TestCase {
 
 	private AvgRetentionService $service;

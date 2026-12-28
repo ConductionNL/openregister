@@ -57,12 +57,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Live (real-database) tests for ChunkMapper's content-search queries.
- *
- * @group DB
  */
+#[Group('DB')]
 class ChunkMapperLiveQueryTest extends TestCase {
 
 	/**

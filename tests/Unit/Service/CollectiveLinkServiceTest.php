@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\Group;
 
 foreach (['CollectiveService', 'PageService'] as $collectivesClass) {
 	if (class_exists('OCA\\Collectives\\Service\\' . $collectivesClass) === false) {
@@ -57,9 +58,8 @@ foreach (['CollectiveService', 'PageService'] as $collectivesClass) {
  * CollectiveLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-collectives
  */
+#[Group('requires-app-collectives')]
 class CollectiveLinkServiceTest extends TestCase {
 
 	private CollectiveLinkMapper&MockObject $mapper;

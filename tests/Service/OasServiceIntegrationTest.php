@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\OasService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for OasService
@@ -30,9 +31,8 @@ use Symfony\Component\Uid\Uuid;
  * Tests OpenAPI Specification generation for registers and schemas,
  * including schema enrichment, CRUD path generation, RBAC scopes,
  * property sanitization, extended endpoints, and validation.
- *
- * @group DB
  */
+#[Group('DB')]
 class OasServiceIntegrationTest extends TestCase {
 	/**
 	 * The OAS service instance

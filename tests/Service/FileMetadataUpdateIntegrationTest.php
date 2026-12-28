@@ -26,10 +26,9 @@ use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class FileMetadataUpdateIntegrationTest extends TestCase {
 
 	private FileMapper $fileMapper;

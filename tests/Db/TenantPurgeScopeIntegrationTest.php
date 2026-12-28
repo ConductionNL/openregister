@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * What a purge deletes, against a real database.
@@ -39,9 +40,8 @@ use Symfony\Component\Uid\Uuid;
  * its result is narrowed to the organisations this test created. Without that,
  * running the suite against a developer's instance would purge that
  * instance's own expired organisations as a side effect.
- *
- * @group DB
  */
+#[Group('DB')]
 class TenantPurgeScopeIntegrationTest extends TestCase {
 
 	/**

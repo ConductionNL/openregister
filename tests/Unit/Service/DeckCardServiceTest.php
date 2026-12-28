@@ -17,6 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 class DeckCardServiceTest extends TestCase {
 	private DeckLinkMapper&MockObject $deckLinkMapper;
@@ -134,9 +135,8 @@ class DeckCardServiceTest extends TestCase {
 	 * injected container behind a class_exists() guard, and Deck is not loaded
 	 * here, so the unit test exercises the "Deck unavailable" path — the live Deck-installed path is
 	 * exercised in the live verification (see commit message).
-	 *
-	 * @group requires-app-internal-api
 	 */
+	#[Group('requires-app-internal-api')]
 	public function testGetCardsForObjectShipsWidenedKeysWithDefaultsWhenDeckUnavailable(): void {
 		$link = new DeckLink();
 		$link->setObjectUuid('abc-123');

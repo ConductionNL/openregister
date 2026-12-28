@@ -21,10 +21,9 @@ use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class TextExtractionWordExtractionTest extends TestCase {
 
 	/**

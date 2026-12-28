@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for SaveObject/SaveObjects handler classes
@@ -50,9 +51,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * Tests real code paths in RelationCascadeHandler,
  * DeleteObject, CascadingHandler, BulkOperationsHandler,
  * and SaveObjects.
- *
- * @group DB
  */
+#[Group('DB')]
 class SaveObjectHandlersIntegrationTest extends TestCase {
 	private RelationCascadeHandler $relationCascadeHandler;
 	private DeleteObject $deleteObject;

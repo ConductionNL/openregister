@@ -30,15 +30,15 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for RenderObject handler
  *
  * Tests object rendering including extensions, field filtering,
  * depth control, caching, and inverse relations.
- *
- * @group DB
  */
+#[Group('DB')]
 class RenderObjectIntegrationTest extends TestCase {
 	private RenderObject $renderHandler;
 	private SaveObject $saveHandler;

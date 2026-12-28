@@ -44,6 +44,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
 	eval('namespace OCA\\Analytics\\Service; class ReportService {}');
@@ -53,9 +54,8 @@ if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
  * AnalyticsLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-analytics
  */
+#[Group('requires-app-analytics')]
 class AnalyticsLinkServiceTest extends TestCase {
 
 	private AnalyticsLinkMapper&MockObject $mapper;

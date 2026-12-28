@@ -73,6 +73,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Service-level integration tests for the runtime-schema-api spec.
@@ -80,11 +81,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Exercises the controller round-trip (POST → cache → GET → PUT → cache →
  * DELETE without/with force) directly against the real services to prove the
  * cache invalidation chain holds in the same PHP worker.
- *
- * @group DB
- * @group integration
- * @group runtime-schema-api
  */
+#[Group('DB')]
+#[Group('integration')]
+#[Group('runtime-schema-api')]
 class RuntimeSchemaReloadTest extends TestCase {
 
 	/**

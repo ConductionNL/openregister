@@ -48,15 +48,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * TimeTrackerLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
- * @group requires-app-timemanager
  * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-timemanager')]
 class TimeTrackerLinkServiceTest extends TestCase {
 
 	private TimeTrackerLinkMapper&MockObject $mapper;

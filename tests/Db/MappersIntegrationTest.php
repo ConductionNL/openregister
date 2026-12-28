@@ -40,10 +40,9 @@ use OCP\Files\Folder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MappersIntegrationTest extends TestCase {
 	private IDBConnection $db;
 	private ChunkMapper $chunkMapper;

@@ -32,10 +32,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class CalendarProviderIntegrationTest extends TestCase {
 	private RegisterCalendarProvider $provider;
 	private RegisterMapper $registerMapper;

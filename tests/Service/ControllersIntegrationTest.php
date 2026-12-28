@@ -65,6 +65,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for six controllers
@@ -73,13 +74,12 @@ use Symfony\Component\Uid\Uuid;
  * ViewsController, SettingsController, SearchTrailController, and EndpointsController
  * to increase PCOV line coverage.
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.TooManyFields)
  */
+#[Group('DB')]
 class ControllersIntegrationTest extends TestCase {
 
 	use ResolvesControllersFromContainer;

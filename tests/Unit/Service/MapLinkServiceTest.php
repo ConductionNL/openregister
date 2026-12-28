@@ -44,15 +44,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * MapLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
- * @group requires-app-maps
  * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-maps')]
 class MapLinkServiceTest extends TestCase {
 
 	private MapLinkMapper&MockObject $mapper;

@@ -39,10 +39,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RegisterI18nPhase3IntegrationTest extends TestCase {
 	private ExportService $exportService;
 	private ImportService $importService;

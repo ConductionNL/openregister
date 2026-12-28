@@ -34,10 +34,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group integration
- */
+#[Group('integration')]
 class CalDavIntegrationTest extends TestCase {
 
 	private const NC_BASE = 'http://localhost';

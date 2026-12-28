@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for ObjectsController
@@ -51,12 +52,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Exercises real code paths in the controller to increase PCOV line coverage.
  * Uses real services from the DI container with a mock IRequest for parameter injection.
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
+#[Group('DB')]
 class ObjectsControllerIntegrationTest extends TestCase {
 
 	use ResolvesControllersFromContainer;

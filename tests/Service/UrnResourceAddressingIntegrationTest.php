@@ -27,10 +27,9 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class UrnResourceAddressingIntegrationTest extends TestCase {
 	private UrnService $urnService;
 	private RenderObject $renderObject;

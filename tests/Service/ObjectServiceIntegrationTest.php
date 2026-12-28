@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for ObjectService
@@ -41,9 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * Tests object CRUD operations, context management, search functionality,
  * bulk operations, validation, and rendering using the real Nextcloud DI
  * container and database.
- *
- * @group DB
  */
+#[Group('DB')]
 class ObjectServiceIntegrationTest extends TestCase {
 	/**
 	 * The object service instance

@@ -32,10 +32,9 @@ use OC\CapabilitiesManager;
 use OCA\OpenRegister\Capabilities\UrnCapability;
 use OCA\OpenRegister\Service\UrnService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class UrnCapabilityIntegrationTest extends TestCase {
 
 	private UrnCapability $capability;

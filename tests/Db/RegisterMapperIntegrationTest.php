@@ -17,10 +17,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RegisterMapperIntegrationTest extends TestCase {
 	private RegisterMapper $mapper;
 	private SchemaMapper $schemaMapper;

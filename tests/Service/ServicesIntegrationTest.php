@@ -52,17 +52,17 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for services to increase PCOV coverage
- *
- * @group DB
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
+#[Group('DB')]
 class ServicesIntegrationTest extends TestCase {
 	private IDBConnection $db;
 	private RegisterMapper $registerMapper;

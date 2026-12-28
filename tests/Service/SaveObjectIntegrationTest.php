@@ -32,15 +32,15 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for SaveObject handler
  *
  * Tests individual object save operations including creation, updates,
  * metadata hydration, defaults, relation scanning, and various property types.
- *
- * @group DB
  */
+#[Group('DB')]
 class SaveObjectIntegrationTest extends TestCase {
 	private SaveObject $saveHandler;
 	private ObjectService $objectService;

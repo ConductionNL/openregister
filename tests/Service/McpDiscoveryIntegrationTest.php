@@ -22,10 +22,9 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCA\OpenRegister\Service\McpDiscoveryService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class McpDiscoveryIntegrationTest extends TestCase {
 	private McpDiscoveryService $discovery;
 	private McpProtocolService $protocol;
