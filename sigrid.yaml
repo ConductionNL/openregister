@@ -657,6 +657,7 @@ components:
       - ".*/lib/Db/MagicMapper/PlanClauses[.]php"
       - ".*/lib/Db/MagicMapper/PlanComposer[.]php"
       - ".*/lib/Db/MagicMapper/PlanExecutor[.]php"
+      - ".*/lib/Db/MagicMapper/PlanExpand[.]php"
       - ".*/lib/Db/MagicMapper/PlanExtend[.]php"
       - ".*/lib/Db/MagicMapper/PlanFilterCompiler[.]php"
       - ".*/lib/Db/MagicMapper/PlanInlineRows[.]php"
