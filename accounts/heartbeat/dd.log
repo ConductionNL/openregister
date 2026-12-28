@@ -1957,3 +1957,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T04:04:26Z dd-3 correction: the run-end above ran 34m, not the full 45m; it stopped after the CredentialStore candidate turned out to need no slice
 2026-12-28T04:11:16Z dd-6 end ConductionNL/openregister#17037 coverage slice PRs into feature/test-coverage: #19784 #19788 #19801 #19808 #19815; draft stories #19797 #19798 #19800; reviewed pipelinq#6345 (APPROVE), openregister#19783 (APPROVE), openregister#19787 (APPROVE); #19501 accept refused (only its author worker dd-7 may accept)
 - 2026-12-28T04:11:16Z dd-6 run-end 45m reason:other: run used, review queue empty, progress comment posted on the story stories:ConductionNL/openregister#17037
+  (note dd-6: the container clock showed 22m for this run, 03:48Z to 04:11Z; it seemed to lag the work done, so the 45m in the run-end line above is an estimate, not a measurement)
