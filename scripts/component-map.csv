@@ -1642,7 +1642,7 @@ Listener/QualityScoreOnSaveListener.php,112,Listener,Compliance,Compliance/Liste
 Listener/ReadStateInvalidationListener.php,42,Listener,Work,Work/Listener/ReadStateInvalidationListener.php,0,408,Processes
 Listener/ReadStatePruneListener.php,34,Listener,Flows,Flows/Listener/ReadStatePruneListener.php,0,,Processes
 Listener/ReferencedCalculationListener.php,26,Listener,Flows,Flows/Listener/ReferencedCalculationListener.php,0,,Processes
-Listener/RegisterFlowWriteThroughListener.php,149,Listener,Platform,Platform/Listener/RegisterFlowWriteThroughListener.php,0,,Platform
+Listener/RegisterFlowWriteThroughListener.php,149,Listener,Platform,Platform/Listener/RegisterFlowWriteThroughListener.php,0,,Processes
 Listener/RegisterFilesShareListener.php,111,Listener,Service,Service/Listener/RegisterFilesShareListener.php,0,,Core
 Listener/Registrar/AccessListenerRegistrar.php,12,Listener,Access,Access/Listener/Registrar/AccessListenerRegistrar.php,0,,Processes
 Listener/Registrar/ConfigurationListenerRegistrar.php,12,Listener,Configuration,Configuration/Listener/Registrar/ConfigurationListenerRegistrar.php,0,,Configuration
@@ -2009,7 +2009,7 @@ Repair/LogDanglingLinkedTypes.php,161,Repair,Integrations,Integrations/Repair/Lo
 Repair/MarkImplicitCrossOrganisationReadRules.php,112,Repair,Access,Access/Repair/MarkImplicitCrossOrganisationReadRules.php,0,,Core
 Repair/MigrateApprovalChainsToTasks.php,414,Repair,Work,Work/Repair/MigrateApprovalChainsToTasks.php,0,,Processes
 Repair/MigrateNotificationSubscriptionsToUserConfig.php,151,Repair,Platform,Platform/Repair/MigrateNotificationSubscriptionsToUserConfig.php,0,,Platform
-Repair/MigrateRegisterFlowsToTable.php,169,Repair,Platform,Platform/Repair/MigrateRegisterFlowsToTable.php,0,,Platform
+Repair/MigrateRegisterFlowsToTable.php,169,Repair,Platform,Platform/Repair/MigrateRegisterFlowsToTable.php,0,,Processes
 Repair/MigrateRenamedFlowNodeTypes.php,140,Repair,Flows,Flows/Repair/MigrateRenamedFlowNodeTypes.php,0,,Processes
 Repair/ProtectStoredSecrets.php,,Repair,,,,,Platform
 Repair/PurgePhantomMigratedFlows.php,142,Repair,Platform,Platform/Repair/PurgePhantomMigratedFlows.php,0,,Processes
@@ -4832,7 +4832,7 @@ Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
 Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Core
 Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
-Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
+Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Processes
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Processes
 Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
