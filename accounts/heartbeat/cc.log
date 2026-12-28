@@ -1717,6 +1717,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:17:44Z cc-5 end ConductionNL/buildiq#2746 PRs 2758 and 2759 into feature/refactoring; approved hermiq#2903
 - 2026-12-28T04:17:44Z cc-5 run-end 10m reason:review post denied by auto mode classifier, stopped after that stories:ConductionNL/buildiq#2746
+- 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
+2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T04:22:42Z cc-4 run-end 20m reason:other: context and tool limits kept short, queue was empty after 6 reviews; stories:ConductionNL/integriq#5609
 2026-12-28T04:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1726,3 +1728,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T04:41:28Z cc-7 run-end 41m reason:other: 45 minutes nearly used; review queue cleared, then one story slice stories:ConductionNL/portaliq#5339,ConductionNL/hermiq#2604,ConductionNL/launchpad#4810
 2026-12-28T04:41:12Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:47:43Z cc-6 end ConductionNL/learniq#3614 slices: school-structure #3861 (new tests), grading #3864, enrolment #3867, calendar-feed #3869, identity-federation #3870, four-eyes and revocation #3871, attestation freeze #3872, certification/evaluation/rbac #3873, board-dialogs #3874, archive #3885; closed 14 redundant e2e-link PRs; reviews: launchpad #4990 #4991 #4992, keepiq #2736, stackiq #3433, filinq #3340, thematiq #3981, dossiq #10768 #10769 #10772
+- 2026-12-28T04:47:43Z cc-6 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/learniq#3830
