@@ -1347,7 +1347,6 @@
   "lib/Service/RecordTemplate/RecordTemplateService.php -> lib/Service/Rbac/ViewerReach.php",
   "lib/Service/RecordTemplate/RecordTemplateService.php -> lib/Service/Rbac/ViewerReachResolver.php",
   "lib/Service/RecordTemplate/RecordTemplateStoreInterface.php -> lib/Service/Rbac/ViewerReach.php",
-  "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/DeepLinkRegistryService.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/MdiIconRenderer.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/Reference/ReferenceCardDeclaration.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/WriteCause.php",
