@@ -191,6 +191,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T01:44:49Z cb-1 run-end 10m reason:other: context budget, two refactor slices opened stories:ConductionNL/launchpad#4810
 2026-12-28T01:51:26Z cb-3 start
 2026-12-28T01:51:26Z cb-3 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:58:17Z cb-3 end hermiq#2604 slices: LearnerSignalScope (#2873), four value classes (#2874), talk/handoff (#2876); integriq#5461 found built by #5571, relabelled in-review
+- 2026-12-28T01:58:17Z cb-3 run-end 30m reason:other: the session's action check refused several multi-step git/gh calls and cost time; stopped after three coverage slices stories:ConductionNL/hermiq#2604,ConductionNL/integriq#5461
 2026-12-28T01:56:14Z cb-7 end ConductionNL/openregister#16977 route table check and p95 measurement posted; branch feature/16977/routes-attribute-routing waits on QUESTION about Hydra ADR-016 (needs-ruben)
 2026-12-28T01:56:14Z cb-7 end ConductionNL/launchpad#4810 three slices: PRs #4977 (KioskService), #4978 (ManifestController), #4979 (FirstPaintShell); DashboardTreeService plan posted
 - 2026-12-28T01:56:14Z cb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#16977,ConductionNL/launchpad#4810,ConductionNL/.github#1178 reviews:decidiq#3476,openregister#19608,hermiq#2869,dossiq#10733
+- 2026-12-28T02:00:41Z cb-3 run-end 14m reason:other: stopped after five coverage slices (hermiq#2873, #2874, #2876, #2877, #2878 and DataUseGate); the session's action check refused many combined git/gh calls and slowed the run stories:ConductionNL/hermiq#2604,ConductionNL/integriq#5461
