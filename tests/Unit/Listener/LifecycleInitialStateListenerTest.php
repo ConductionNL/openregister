@@ -40,6 +40,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class LifecycleInitialStateListenerTest extends TestCase {
 
 	/** @var SchemaMapper&MockObject */

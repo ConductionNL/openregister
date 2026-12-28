@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheMdtoMappingArchivalAndRetentionSlots(): void {

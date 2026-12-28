@@ -59,6 +59,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
 final class EntityEditAuditListenerTest extends TestCase {
 
 	/**

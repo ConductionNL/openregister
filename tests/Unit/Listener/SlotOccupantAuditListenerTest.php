@@ -52,6 +52,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPersonLinkEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonLinkedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonUnlinkedEvent::class)]
 class SlotOccupantAuditListenerTest extends TestCase {
 
 	/**

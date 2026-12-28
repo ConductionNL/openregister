@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 class CodedValueValidationListenerTest extends TestCase {
 
 	private const SCHEME = 'https://identifier.overheid.nl/tooi/set/scw_woo_informatiecategorieen';
