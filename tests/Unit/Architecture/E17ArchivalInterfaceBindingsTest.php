@@ -34,12 +34,11 @@ use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E17ArchivalInterfaceBindingsTest extends TestCase {
 
 	/**

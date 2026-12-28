@@ -35,14 +35,13 @@ use OCA\OpenRegister\Service\Credential\OAuth2RelayGuard;
 use OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2StateService;
 use OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C01OAuth2InterfaceBindingsTest extends TestCase {
 
 	/**

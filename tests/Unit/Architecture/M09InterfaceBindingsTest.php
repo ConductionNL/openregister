@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,9 +35,8 @@ use ReflectionClass;
 
 /**
  * Bindings of the M09 interfaces.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class M09InterfaceBindingsTest extends TestCase {
 
 	/**

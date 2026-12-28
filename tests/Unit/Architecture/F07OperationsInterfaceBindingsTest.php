@@ -29,14 +29,13 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F07OperationsInterfaceBindingsTest extends TestCase {
 
 	/**

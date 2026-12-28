@@ -28,14 +28,13 @@ use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F12AuditFileInterfaceBindingsTest extends TestCase {
 
 	/**

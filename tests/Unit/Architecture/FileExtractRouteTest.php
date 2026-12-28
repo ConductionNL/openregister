@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the file extract route.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FileExtractRouteTest extends TestCase {
 
 	/**

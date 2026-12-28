@@ -38,14 +38,13 @@ use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransportInterface;
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransportInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C03EdepotInterfaceBindingsTest extends TestCase {
 
 	/**

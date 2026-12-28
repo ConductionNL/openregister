@@ -34,6 +34,7 @@ use DateInterval;
 use FilesystemIterator;
 use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -41,9 +42,8 @@ use ReflectionClass;
 
 /**
  * Structural: named-argument factory tables against their constructors.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FactoryTablesMatchConstructorsTest extends TestCase {
 
 	/**

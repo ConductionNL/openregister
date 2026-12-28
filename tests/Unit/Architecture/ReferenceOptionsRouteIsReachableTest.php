@@ -33,13 +33,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the route and its target.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReferenceOptionsRouteIsReachableTest extends TestCase {
 
 	/**

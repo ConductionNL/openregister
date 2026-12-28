@@ -33,15 +33,15 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing binding is a 500 at the first request, which no other unit
  * test catches, so every hidden class is checked for its binding here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class D1InterfaceBindingsTest extends TestCase {
 
 	/**
