@@ -147,7 +147,7 @@ class HtmlReportWriter {
 		// Group-based widgets.
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			return $this->renderGroupTable(groups: $groups, valueField: $valueField);
+			return $this->renderGroupTable(groups: $groups, valueField: $valueField) . $this->renderForecastNote(data: $data);
 		}
 
 		// Scalar value — render headline.
@@ -170,7 +170,7 @@ class HtmlReportWriter {
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
+			$key = $this->escape(value: (new ReportGroupLabel())->of(group: $group));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
 			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}
@@ -183,6 +183,24 @@ class HtmlReportWriter {
 HTML;
 
 	}//end renderGroupTable()
+
+	/**
+	 * The note a series section's forecast carries, when it could not project.
+	 *
+	 * @param array<string, mixed> $data Resolved data.
+	 *
+	 * @return string HTML, empty without a note.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function renderForecastNote(array $data): string {
+		$note = (string)($data['forecast']['note'] ?? '');
+		if ($note === '') {
+			return '';
+		}
+
+		return '<p class="widget-note">' . $this->escape(value: $note) . '</p>';
+	}//end renderForecastNote()
 
 	/**
 	 * A table with named columns: `{columns: [...], rows: [[...], ...]}`.

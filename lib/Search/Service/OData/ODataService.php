@@ -32,16 +32,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\OData;
 
-use DateTimeInterface;
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -57,41 +51,20 @@ class ODataService {
 	public const NAMESPACE = 'OpenRegister';
 
 	/**
-	 * JSON Schema types (and string formats) and the EDM type each becomes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const META_TYPES = [
-		'created'      => 'Edm.DateTimeOffset',
-		'updated'      => 'Edm.DateTimeOffset',
-		'owner'        => 'Edm.String',
-		'organisation' => 'Edm.String',
-	];
-
-	private const EDM_TYPES = [
-		'string' => 'Edm.String',
-		'date-time' => 'Edm.DateTimeOffset',
-		'date' => 'Edm.Date',
-		'integer' => 'Edm.Int64',
-		'number' => 'Edm.Double',
-		'boolean' => 'Edm.Boolean',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface   $registers Finds and lists registers, with the caller's rights.
 	 * @param SchemaMapperInterface     $schemas   Finds schemas, with the caller's rights.
-	 * @param ObjectOperationsInterface $objects   Runs the search.
-	 * @param ODataReadRules            $rules     The schema and property read rules, the mask and the purpose guard.
+	 * @param ODataPageSearch           $pages     Translates the query options and runs the page search.
+	 * @param ODataEntityReads          $reads     Applies the read rules and shapes the rows.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ODataReadRules $rules,
+		private readonly ODataPageSearch $pages,
+		private readonly ODataEntityReads $reads,
 	) {
 	}//end __construct()
 
@@ -133,7 +106,7 @@ class ODataService {
 		$sets = '';
 		foreach ($this->readablePairs() as [$register, $schema]) {
 			$name = self::entitySetName(register: $register, schema: $schema);
-			$types .= self::entityType(name: $name, schema: $schema);
+			$types .= $this->reads->entityType(name: $name, schema: $schema);
 			$sets .= '<EntitySet Name="'.$name.'" EntityType="'.self::NAMESPACE.'.'.$name.'"/>';
 		}
 
@@ -163,9 +136,16 @@ class ODataService {
 	public function entitySet(array $address, array $params): array {
 		[$register, $schema] = $this->readablePair(registerRef: $address['register'], schemaRef: $address['schema']);
 
+<<<<<<< HEAD
 		$translator = new ODataQueryTranslator(properties: self::propertyNames(schema: $schema));
 		$options    = self::translatedOptions(translator: $translator, params: $params);
 		$result     = $this->search(pair: [$register, $schema], requestParams: $options['params']);
+=======
+		$properties = array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
+		$translator = new ODataQueryTranslator(properties: $properties);
+		$options    = $this->pages->translatedOptions(translator: $translator, params: $params);
+		$result     = $this->pages->search(pair: [$register, $schema], requestParams: $options['params']);
+>>>>>>> origin/main
 
 		$rows = [];
 		foreach (($result['results'] ?? []) as $item) {
@@ -223,59 +203,6 @@ class ODataService {
 
 		return $page;
 	}//end withNextLink()
-
-	/**
-	 * The request's query options, translated; an invalid option or a `$select` of an unknown name is refused.
-	 *
-	 * @param ODataQueryTranslator $translator The translator of the entity set.
-	 * @param array<string, mixed> $params     The request parameters.
-	 *
-	 * @return array{params: array<string, mixed>, select: list<string>|null, top: int|null, skip: int, limit: int}
-	 *
-	 * @throws ODataRefusal When an option is invalid or selects an unknown name.
-	 */
-	private static function translatedOptions(ODataQueryTranslator $translator, array $params): array {
-		try {
-			$options = $translator->translate(params: $params);
-		} catch (InvalidArgumentException $e) {
-			throw ODataRefusal::badRequest(message: $e->getMessage());
-		}
-
-		foreach (($options['select'] ?? []) as $name) {
-			if ($translator->isSelectable(name: $name) === false) {
-				throw ODataRefusal::badRequest(message: '$select: "'.$name.'" is not a property of this entity set');
-			}
-		}
-
-		return $options;
-	}//end translatedOptions()
-
-	/**
-	 * One page of the pair's objects, with RBAC and multitenancy applied.
-	 *
-	 * @param array{0: Register, 1: Schema} $pair          The register and schema.
-	 * @param array<string, mixed>          $requestParams The translated search parameters.
-	 *
-	 * @return array<string, mixed> The paginated search result.
-	 *
-	 * @throws ODataRefusal When the filter addresses an encrypted field.
-	 */
-	private function search(array $pair, array $requestParams): array {
-		[$register, $schema] = $pair;
-		$this->objects->setRegister($register);
-		$this->objects->setSchema($schema);
-		$query = $this->objects->buildSearchQuery(
-			requestParams: $requestParams,
-			register: $register->getId(),
-			schema: $schema->getId()
-		);
-
-		try {
-			return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
-		} catch (EncryptedFieldFilterException $e) {
-			throw ODataRefusal::badRequest(message: $e->getMessage());
-		}
-	}//end search()
 
 	/**
 	 * The `@odata.context` suffix of a `$select`: the selected names in parentheses, empty without one.
@@ -397,6 +324,7 @@ class ODataService {
 	}//end entitySetName()
 
 	/**
+<<<<<<< HEAD
 	 * The CSDL entity type of a schema.
 	 *
 	 * @param string $name   The entity type name.
@@ -480,18 +408,26 @@ class ODataService {
 
 	/**
 	 * One row as an OData entity, after the read rules; the caller applies `$select`.
+=======
+	 * One row as an OData entity, after the read rules, with `$select` applied.
+>>>>>>> origin/main
 	 *
 	 * @param array{0: Schema, 1: ODataQueryTranslator} $set  The schema, and the translator that knows which names are metadata.
 	 * @param mixed                                     $item The search result row.
 	 *
 	 * @return array<string, mixed>
 	 */
+<<<<<<< HEAD
 	private function entity(array $set, mixed $item): array {
 		[$schema, $translator] = $set;
 		$readable = fn (array $probe): array => $this->rules->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
 		$data = $this->rules->masks->masked(schema: $schema, object: $data);
+=======
+	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator, ?array $select): array {
+		[$data, $meta] = $this->reads->record(schema: $schema, item: $item);
+>>>>>>> origin/main
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {
@@ -500,6 +436,7 @@ class ODataService {
 			}
 		}
 
+<<<<<<< HEAD
 		return array_replace($entity, self::metadataOf(meta: $meta, translator: $translator));
 	}//end entity()
 
@@ -640,6 +577,14 @@ class ODataService {
 	}//end selfBlock()
 
 	/**
+=======
+		$entity = array_replace($entity, $this->reads->metadataOf(meta: $meta, translator: $translator));
+
+		return $this->reads->selected(entity: $entity, select: $select);
+	}//end entity()
+
+	/**
+>>>>>>> origin/main
 	 * Resolve a pair the caller may read.
 	 *
 	 * @param string $registerRef The register's slug or id.
@@ -681,6 +626,17 @@ class ODataService {
 			throw ODataRefusal::notFound();
 		}
 
+<<<<<<< HEAD
+=======
+		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
+			|| $this->reads->mayRead(schema: $schema) === false
+		) {
+			throw ODataRefusal::notFound();
+		}
+
+		$this->reads->enforcePurpose(register: $register, schema: $schema);
+
+>>>>>>> origin/main
 		return [$register, $schema];
 	}//end knownPair()
 
@@ -726,6 +682,17 @@ class ODataService {
 				if ($schema !== null) {
 					$pairs[] = [$register, $schema];
 				}
+<<<<<<< HEAD
+=======
+
+				if ($this->reads->mayRead(schema: $schema) === false
+					|| $this->reads->allowsPurpose(register: $register, schema: $schema) === false
+				) {
+					continue;
+				}
+
+				$pairs[] = [$register, $schema];
+>>>>>>> origin/main
 			}
 		}
 
@@ -781,23 +748,6 @@ class ODataService {
 
 		return array_values($ids);
 	}//end schemaIdsOf()
-
-	/**
-	 * Whether the caller may read the schema's objects.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return bool
-	 */
-	private function mayRead(Schema $schema): bool {
-		try {
-			$this->rules->permissions->checkPermission($schema, 'read');
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return true;
-	}//end mayRead()
 
 	/**
 	 * A register's reference in a URL: its slug, else its id.

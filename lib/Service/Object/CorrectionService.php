@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\CorrectionRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActionRightCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Corrects a value on a record and records that it was a correction.
@@ -59,6 +59,8 @@ use Throwable;
  * chain. A row that IS sealed is never touched: the fallback writes a separate
  * correction entry instead, because rewriting a sealed row is tampering
  * whoever does it and for whatever reason.
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 class CorrectionService implements CorrectionServiceInterface {
 
@@ -83,21 +85,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const ACTION = 'correction';
-
-	/**
-	 * Checks the correction and writes it through the save path.
-	 *
-	 * @var CorrectionWrite
-	 */
-	private readonly CorrectionWrite $write;
-
-	/**
-	 * Records the correction on the audit trail.
-	 *
-	 * @var CorrectionAuditRecorder
-	 */
-	private readonly CorrectionAuditRecorder $recorder;
+	public const ACTION = CorrectionAuditing::ACTION;
 
 	/**
 	 * Constructor.
@@ -108,13 +96,11 @@ class CorrectionService implements CorrectionServiceInterface {
 	 * @param CorrectionAuditing            $auditing      The audit trail and the logger.
 	 */
 	public function __construct(
-		ObjectOperationsInterface $objectService,
+		private readonly ObjectOperationsInterface $objectService,
 		private readonly ActionRightCheckInterface $actionAuth,
 		private readonly IUserSession $userSession,
-		CorrectionAuditing $auditing,
+		private readonly CorrectionAuditing $auditing,
 	) {
-		$this->write    = new CorrectionWrite(objectService: $objectService);
-		$this->recorder = new CorrectionAuditRecorder(auditing: $auditing);
 	}//end __construct()
 
 	/**
@@ -127,17 +113,68 @@ class CorrectionService implements CorrectionServiceInterface {
 	 * @return array{object: ObjectEntity, audit: AuditTrail|null} The corrected record and its entry.
 	 *
 	 * @throws NotAuthorizedException When nobody is signed in, or the right is not held.
-	 * @throws CorrectionRefusedException When there is no reason, or nothing to correct.
+	 * @throws \OCA\OpenRegister\Exception\CorrectionRefusedException When there is no reason, or nothing to correct.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	#[\Override]
 	public function correct(CorrectionTarget $target, array $values, ?string $reason): array {
-		$user    = $this->correctingUser();
-		$written = $this->write->apply(actor: $user->getUID(), target: $target, values: $values, reason: $reason);
+		$user = $this->correctingUser();
 
-		return ['object' => $written['object'], 'audit' => $this->recorder->record(object: $written['object'], context: $written['context'])];
+		return $this->applyCorrection(
+			user: $user,
+			correction: new Correction(target: $target, reason: $reason, values: $values)
+		);
 	}//end correct()
+
+	/**
+	 * Write a checked correction through the save path and record it on the audit trail.
+	 *
+	 * @param IUser      $user       The correcting user, who holds the right.
+	 * @param Correction $correction The record, the reason and the values.
+	 *
+	 * @return array{object: ObjectEntity, audit: AuditTrail|null} The corrected record and its entry.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function applyCorrection(IUser $user, Correction $correction): array {
+		$target    = $correction->target;
+		$existing  = $this->storedRecord(target: $target);
+		$before    = $existing->getObject();
+		$merged    = array_merge($before, $correction->values);
+		$corrected = $this->objectService->saveObject(
+			object: $merged,
+			options: new ObjectSaveOptions(
+				target: $target->findTarget(),
+				uuid: $existing->getUuid()
+			)
+		);
+
+		$fields  = $correction->fieldChanges(before: $before);
+		$context = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
+		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
+	}//end applyCorrection()
+
+	/**
+	 * The record as stored, read without RBAC: the right was checked on the caller.
+	 *
+	 * @param CorrectionTarget $target The register, schema and object id.
+	 *
+	 * @return ObjectEntity The stored record.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function storedRecord(CorrectionTarget $target): ObjectEntity {
+		$this->objectService->setRegister(register: $target->register);
+		$this->objectService->setSchema(schema: $target->schema);
+
+		return $this->objectService->findSilent(
+			id: $target->id,
+			options: $target->findOptions(),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end storedRecord()
 
 	/**
 	 * The signed-in user, who must hold the correction right.
@@ -164,4 +201,5 @@ class CorrectionService implements CorrectionServiceInterface {
 
 		return $user;
 	}//end correctingUser()
+
 }//end class

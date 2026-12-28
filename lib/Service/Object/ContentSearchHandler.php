@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**
@@ -610,4 +612,206 @@ class ContentSearchHandler {
 
 		return $name;
 	}//end matchedFileName()
+<<<<<<< HEAD
+=======
+
+	/**
+	 * Resolve a single chunk hit to its owning {@see ObjectEntity}, per ZKN-CONTENT-002.
+	 *
+	 * `source_type='object'` chunks map to the object directly by id; `source_type='file'`
+	 * chunks are resolved via {@see FileMapper::findOwningObjectUuid()}. Any failure
+	 * (not found, RBAC denial, cross-tenant, unresolvable file->object join) is caught
+	 * and logged at DEBUG level — never surfaced as an error to the caller.
+	 *
+	 * @param array               $hit    One row from {@see ChunkMapper::searchByKeyword()}.
+	 * @param ContentSearchGuards $guards Whether RBAC and multitenancy apply.
+	 *
+	 * @return ObjectEntity|null The owning object, or null when it cannot be resolved.
+	 */
+	private function resolveOwningObject(array $hit, ContentSearchGuards $guards): ?ObjectEntity {
+		try {
+			$identifier = $this->ownerIdentifier(hit: $hit);
+			if ($identifier === null) {
+				return null;
+			}
+
+			return $this->objectMapper->find(identifier: $identifier, _rbac: $guards->rbac, _multitenancy: $guards->multitenancy);
+		} catch (\Throwable $e) {
+			$this->logUnresolvableHit(hit: $hit, error: $e);
+			return null;
+		}
+	}//end resolveOwningObject()
+
+	/**
+	 * The identifier a chunk hit's owner is found by: the object's uuid (its id for a chunk stamped before the
+	 * uuid key), or the uuid of the file's owner.
+	 *
+	 * @param array $hit One row from {@see ChunkMapper::searchByKeyword()}.
+	 *
+	 * @return int|string|null The identifier, or null when the hit names no owner.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private function ownerIdentifier(array $hit): int|string|null {
+		$entityId = ($hit['entity_id'] ?? null);
+		if ($entityId === null || $entityId === '') {
+			return null;
+		}
+
+		if (($hit['entity_type'] ?? 'file') === 'object') {
+			return self::objectIdentifier(hit: $hit, entityId: $entityId);
+		}
+
+		return $this->fileMapper->findOwningObjectUuid(fileId: (int)$entityId);
+	}//end ownerIdentifier()
+
+	/**
+	 * The identifier an object's chunk hit names its object by: the uuid, since the numeric id may name an object in
+	 * another register/schema table too; the id for a chunk stamped before the uuid key.
+	 *
+	 * @param array      $hit      One row from {@see ChunkMapper::searchByKeyword()}.
+	 * @param int|string $entityId The hit's numeric id.
+	 *
+	 * @return int|string The identifier.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private static function objectIdentifier(array $hit, int|string $entityId): int|string {
+		$uuid = ($hit['entity_uuid'] ?? null);
+		if (is_string($uuid) === true && $uuid !== '') {
+			return $uuid;
+		}
+
+		return (int)$entityId;
+	}//end objectIdentifier()
+
+	/**
+	 * Log, at DEBUG, a chunk hit whose owner could not be resolved.
+	 *
+	 * @param array      $hit   One row from {@see ChunkMapper::searchByKeyword()}.
+	 * @param \Throwable $error Why it could not be resolved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function logUnresolvableHit(array $hit, \Throwable $error): void {
+		$this->logger->debug(
+			message: '[ContentSearchHandler] Unable to resolve owning object for chunk hit; skipping',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityType' => ($hit['entity_type'] ?? 'file'),
+				'entityId' => ($hit['entity_id'] ?? null),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logUnresolvableHit()
+
+	/**
+	 * The resolved owners, without the unresolved ones and with each uuid once, in hit order.
+	 *
+	 * @param array<int, ObjectEntity|null> $owners The owner of each chunk hit, null when unresolved.
+	 *
+	 * @return ObjectEntity[] The distinct owners.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function distinctOwners(array $owners): array {
+		$distinct = [];
+		foreach ($owners as $object) {
+			$uuid = $object?->getUuid();
+			if ($uuid !== null && isset($distinct[$uuid]) === false) {
+				$distinct[$uuid] = $object;
+			}
+		}
+
+		return array_values($distinct);
+	}//end distinctOwners()
+
+	/**
+	 * Extract the caller's register/schema scope from the search query, mirroring the
+	 * key-precedence chain {@see MagicMapper::getSimpleFacets()} already uses.
+	 *
+	 * @param array $query The search query.
+	 *
+	 * @return array{registers: int[], schemas: int[]}
+	 *
+	 * @psalm-param   array<string, mixed> $query
+	 * @phpstan-param array<string, mixed> $query
+	 */
+	private function resolveScope(array $query): array {
+		$registerId = $query['@self']['register'] ?? $query['_register'] ?? $query['register'] ?? null;
+		$registerIds = $query['@self']['registers'] ?? $query['_registers'] ?? null;
+		$schemaId = $query['@self']['schema'] ?? $query['_schema'] ?? $query['schema'] ?? null;
+		$schemaIds = $query['@self']['schemas'] ?? $query['_schemas'] ?? null;
+
+		// Every key may carry one id OR a list: the unified-search provider
+		// passes its searchable allow-list as `@self.schema`. That list used
+		// to be `(int)`-cast, which PHP answers with 1 for any non-empty
+		// array, so every content-search hit was silently scoped to schema
+		// id 1 and dropped (or, if schema 1 had opted out, let through).
+		$registers = array_merge($this->idsOf(value: $registerId), $this->idsOf(value: $registerIds));
+		$schemas = array_merge($this->idsOf(value: $schemaId), $this->idsOf(value: $schemaIds));
+
+		return [
+			'registers' => array_values(array_unique($registers)),
+			'schemas' => array_values(array_unique($schemas)),
+		];
+	}//end resolveScope()
+
+	/**
+	 * Normalise one scope value (a single id, a list of ids, or null) to ints.
+	 *
+	 * @param mixed $value The raw query value.
+	 *
+	 * @return int[] The ids; empty when the value is null or carries none.
+	 */
+	private function idsOf(mixed $value): array {
+		if ($value === null) {
+			return [];
+		}
+
+		if (is_array($value) === false) {
+			return [(int)$value];
+		}
+
+		$ids = [];
+		foreach ($value as $id) {
+			if (is_scalar($id) === true) {
+				$ids[] = (int)$id;
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
+
+	/**
+	 * Check whether a resolved object falls within the caller's register/schema scope.
+	 *
+	 * An empty scope list (no `_register`/`_schemas` on the query) matches everything,
+	 * consistent with an unscoped cross-schema search.
+	 *
+	 * @param ObjectEntity $object The resolved object.
+	 * @param array{registers: int[], schemas: int[]} $scope The caller's scope.
+	 *
+	 * @return bool True when the object is in scope.
+	 */
+	private function matchesScope(ObjectEntity $object, array $scope): bool {
+		if (empty($scope['registers']) === false
+			&& in_array((int)$object->getRegister(), $scope['registers'], true) === false
+		) {
+			return false;
+		}
+
+		if (empty($scope['schemas']) === false
+			&& in_array((int)$object->getSchema(), $scope['schemas'], true) === false
+		) {
+			return false;
+		}
+
+		return true;
+	}//end matchesScope()
+>>>>>>> origin/main
 }//end class

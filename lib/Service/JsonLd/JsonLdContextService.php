@@ -57,6 +57,28 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema#';
 
 	/**
+	 * The FOAF namespace: an object's document node is a `foaf:Document`
+	 * whose `foaf:primaryTopic` is the object itself.
+	 *
+	 * @var string
+	 */
+	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
+
+	/**
+	 * The prefixes and terms every schema and register context starts with.
+	 * `or:sameAs` holds the instance's own IRI for a foreign subject it
+	 * imported, so it is coerced to an IRI, never a string.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BASE_TERMS = [
+		'or' => self::OR_NAMESPACE,
+		'xsd' => self::XSD_NAMESPACE,
+		'foaf' => self::FOAF_NAMESPACE,
+		'or:sameAs' => ['@type' => '@id'],
+	];
+
+	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
 	 * `{schemaId}:{updatedTimestamp}` so a schema edit busts the entry.
 	 *
@@ -290,6 +312,8 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 * @param JsonLdContextSource $source The schema, its JSON-LD configuration and context URL.
 	 *
 	 * @return array<string, mixed> The property terms, in property order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private function propertyTerms(JsonLdContextSource $source): array {
 		$propMap = $this->mappedIris(jsonld: $source->jsonld);
@@ -300,30 +324,21 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 				continue;
 			}
 
+<<<<<<< HEAD
 			$terms[$name] = JsonLdPropertyTerm::build(
 				mappedIri: ($propMap[$name] ?? null),
 				fallback: $source->contextUrl . '#' . $name,
 				definition: self::definitionArray(definition: $definition)
+=======
+			$terms[$name] = $this->buildPropertyTerm(
+				id: $this->termId(mappedIri: ($propMap[$name] ?? null), fallback: $source->contextUrl . '#' . $name),
+				definition: JsonLdRelationProperties::definition(definition: $definition)
+>>>>>>> origin/main
 			);
 		}
 
 		return $terms;
 	}//end propertyTerms()
-
-	/**
-	 * A property definition as an array; anything else counts as an empty definition.
-	 *
-	 * @param mixed $definition The property definition from the schema.
-	 *
-	 * @return array<string, mixed> The definition, or [] when it is not an array.
-	 */
-	private static function definitionArray(mixed $definition): array {
-		if (is_array($definition) === false) {
-			return [];
-		}
-
-		return $definition;
-	}//end definitionArray()
 
 	/**
 	 * The explicit property => vocabulary IRI map of a JSON-LD configuration.
@@ -352,11 +367,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	private function schemaContextHead(JsonLdContextSource $source): array {
 		$jsonld = $source->jsonld;
-		// Base prefixes always present.
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		// Vocabulary base, when declared.
 		$vocab = ($jsonld['@vocab'] ?? null);
@@ -402,10 +413,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(
@@ -418,7 +426,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	}//end buildRegisterContext()
 
 	/**
-	 * Merge a schema context into the register context; the shared `or`/`xsd`
+	 * Merge a schema context into the register context; the shared `or`/`xsd`/`foaf`
 	 * prefixes of the base are kept, every other term overwrites.
 	 *
 	 * @param array<string, mixed> $context       The register context so far.
@@ -429,7 +437,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	private function mergeSchemaTerms(array $context, array $schemaContext): array {
 		foreach ($schemaContext as $term => $value) {
 			// Keep the shared prefixes from the base; merge the rest.
-			if ($term === 'or' || $term === 'xsd') {
+			if (in_array($term, ['or', 'xsd', 'foaf'], true) === true) {
 				continue;
 			}
 
@@ -456,6 +464,153 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	}//end validateMapping()
 
 	/**
+<<<<<<< HEAD
+=======
+	 * The `@vocab` error: a declared `@vocab` must be an absolute IRI.
+	 *
+	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
+	 * @param mixed                $vocab  The declared `@vocab` value.
+	 *
+	 * @return array<int, string> The error, or none.
+	 */
+	private function vocabErrors(array $jsonld, mixed $vocab): array {
+		if (array_key_exists('@vocab', $jsonld) === true && $this->isAbsoluteIri(value: $vocab) === false) {
+			return ['@vocab must be an absolute IRI'];
+		}
+
+		return [];
+	}//end vocabErrors()
+
+	/**
+	 * The `type` error: a declared type must be a resolvable term.
+	 *
+	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
+	 * @param string|null          $vocab  The vocabulary base, or null.
+	 *
+	 * @return array<int, string> The error, or none.
+	 */
+	private function typeErrors(array $jsonld, ?string $vocab): array {
+		if (array_key_exists('type', $jsonld) === true
+			&& $this->isResolvableTerm(value: $jsonld['type'], vocab: $vocab) === false
+		) {
+			return ['type must be an absolute IRI or a term resolvable against @vocab'];
+		}
+
+		return [];
+	}//end typeErrors()
+
+	/**
+	 * The `properties` errors: the block must be an array of resolvable terms.
+	 *
+	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
+	 * @param string|null          $vocab  The vocabulary base, or null.
+	 *
+	 * @return array<int, string> One error per bad entry, in order.
+	 */
+	private function propertiesErrors(array $jsonld, ?string $vocab): array {
+		if (array_key_exists('properties', $jsonld) === false) {
+			return [];
+		}
+
+		if (is_array($jsonld['properties']) === false) {
+			return ['properties must be an object mapping property names to IRIs'];
+		}
+
+		return $this->unresolvablePropertyErrors(properties: $jsonld['properties'], vocab: $vocab);
+	}//end propertiesErrors()
+
+	/**
+	 * One error per property mapping that is not a resolvable term.
+	 *
+	 * @param array<mixed> $properties The `properties` mapping block.
+	 * @param string|null  $vocab      The vocabulary base, or null.
+	 *
+	 * @return array<int, string> The errors, in order.
+	 */
+	private function unresolvablePropertyErrors(array $properties, ?string $vocab): array {
+		$errors = [];
+		foreach ($properties as $property => $iri) {
+			if ($this->isResolvableTerm(value: $iri, vocab: $vocab) === false) {
+				$errors[] = sprintf(
+					'properties.%s must be an absolute IRI or a term resolvable against @vocab',
+					(string)$property
+				);
+			}
+		}
+
+		return $errors;
+	}//end unresolvablePropertyErrors()
+
+	/**
+	 * Build a single JSON-LD context term for a schema property.
+	 *
+	 * @param string               $id         The term's `@id`.
+	 * @param array<string, mixed> $definition The JSON-Schema property definition.
+	 *
+	 * @return array<string, mixed>|string The term definition (string IRI, or expanded term definition).
+	 */
+	private function buildPropertyTerm(string $id, array $definition): array|string {
+		$coercion = $this->coercionForDefinition(definition: $definition);
+
+		// Plain string term when there is no datatype/node coercion.
+		if ($coercion === null) {
+			return $id;
+		}
+
+		return [
+			'@id' => $id,
+			'@type' => $coercion,
+		];
+	}//end buildPropertyTerm()
+
+	/**
+	 * The `@id` of a property term: the explicit mapping, else the fragment term.
+	 *
+	 * @param mixed  $mappedIri An explicit vocabulary IRI, or null.
+	 * @param string $fallback  The fragment term of the property in the context document.
+	 *
+	 * @return string The term's `@id`.
+	 */
+	private function termId(mixed $mappedIri, string $fallback): string {
+		if (is_string($mappedIri) === true && $mappedIri !== '') {
+			return $mappedIri;
+		}
+
+		return $fallback;
+	}//end termId()
+
+	/**
+	 * Map a JSON-Schema property definition to a JSON-LD `@type` coercion.
+	 *
+	 * - relation properties (object/array with `$ref`, or `format: uri`) →
+	 *   `@id` (node reference)
+	 * - `format: date` → `xsd:date`
+	 * - `format: date-time` → `xsd:dateTime`
+	 * - everything else → null (no coercion)
+	 *
+	 * @param array<string, mixed> $definition The JSON-Schema property definition.
+	 *
+	 * @return string|null The coercion value, or null when none applies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
+	 */
+	private function coercionForDefinition(array $definition): ?string {
+		$format = ($definition['format'] ?? null);
+
+		if (JsonLdRelationProperties::isRelation(definition: $definition) === true) {
+			return '@id';
+		}
+
+		return match ($format) {
+			'uri', 'uri-reference' => '@id',
+			'date' => 'xsd:date',
+			'date-time' => 'xsd:dateTime',
+			default => null,
+		};
+	}//end coercionForDefinition()
+
+	/**
+>>>>>>> origin/main
 	 * Read the optional `jsonld` block from a schema's configuration.
 	 *
 	 * @param Schema $schema The schema.

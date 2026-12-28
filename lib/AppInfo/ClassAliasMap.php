@@ -121,39 +121,14 @@ final class ClassAliasMap {
 	/**
 	 * The entries of the compiled map, when it was generated from this JSON file (same size).
 	 *
-	 * A JSON file edited after the last generation nearly always changes size; the map is then read from the
-	 * JSON, and tests/Unit/Architecture/ClassAliasStubTest fails until the generator runs again.
-	 *
 	 * @param string $jsonPath     The JSON file.
 	 * @param string $compiledPath The generated PHP file.
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null Null when absent or stale.
 	 */
-	public static function compiledEntries(string $jsonPath, string $compiledPath): array|null {
-		if (is_file($compiledPath) === false) {
-			return null;
-		}
-
-		$compiled = include $compiledPath;
-		if (self::isCurrentCompilation(compiled: $compiled, jsonPath: $jsonPath) === false) {
-			return null;
-		}
-
-		return $compiled['entries'];
+	public static function compiledEntries(string $jsonPath, string $compiledPath): ?array {
+		return (new CompiledClassAliasFile(jsonPath: $jsonPath, compiledPath: $compiledPath))->entries();
 	}//end compiledEntries()
-
-	/**
-	 * Whether a compiled map holds entries and was built from the JSON map as it is now (same size).
-	 *
-	 * @param mixed  $compiled What the compiled file returned.
-	 * @param string $jsonPath The JSON map it was compiled from.
-	 *
-	 * @return bool True when the compiled entries may be used.
-	 */
-	private static function isCurrentCompilation(mixed $compiled, string $jsonPath): bool {
-		return is_array($compiled) === true && is_array($compiled['entries'] ?? null) === true
-			&& is_file($jsonPath) === true && ($compiled['jsonSize'] ?? null) === filesize($jsonPath);
-	}//end isCurrentCompilation()
 
 	/**
 	 * Read a JSON map file. A missing file is an empty map; a malformed one throws.

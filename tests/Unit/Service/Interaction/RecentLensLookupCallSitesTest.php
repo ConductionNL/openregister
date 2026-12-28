@@ -55,6 +55,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
 		// pdfDownload is show's download step (split out in #15218).
 		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
+		// forTarget is RecordPdfController::show's download step once it moved to its own class in #16549.
+		'lib/Controller/Support/RecordPdfDownload.php' => ['forTarget'],
 		// readPublic is resolve's read of the token's object (split out for unit size).
 		'lib/Service/CaseTokenService.php' => ['readPublic'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
