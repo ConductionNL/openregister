@@ -69,23 +69,18 @@ final class JourneyRepeatingCommit {
 	public const REFUSED = 'refused';
 
 	/**
-	 * The keys of a write that steer the repetition and are not part of one item's write.
-	 *
-	 * @var list<string>
-	 */
-	private const REPEAT_KEYS = ['forEach', 'targetBy', 'targets', 'typeProperty', 'bundle'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FormSubmitServiceInterface $submits Commits writes, all or none.
 	 * @param ObjectOperationsInterface  $objects Finds a stamped object again.
-	 * @param IL10N                      $l10n    Translates refusals.
+	 * @param IL10N                      $l10n       Translates refusals.
+	 * @param JourneyRepeatItemTarget    $itemTarget Picks an item's target and builds its write.
 	 */
 	public function __construct(
 		private readonly FormSubmitServiceInterface $submits,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly IL10N $l10n,
+		private readonly JourneyRepeatItemTarget $itemTarget=new JourneyRepeatItemTarget(),
 	) {
 	}//end __construct()
 
@@ -306,7 +301,7 @@ final class JourneyRepeatingCommit {
 	 */
 	private function commitItem(JourneyRepeatItem $repeat, JourneyStepCommit $step): array {
 		$name   = $repeat->name;
-		$target = $this->targetOf(write: $repeat->write, item: $repeat->item->values);
+		$target = $this->itemTarget->targetOf(write: $repeat->write, item: $repeat->item->values);
 		if ($target === null) {
 			return $this->targetMissing(write: $repeat->write);
 		}
@@ -317,7 +312,7 @@ final class JourneyRepeatingCommit {
 		}
 
 		$submission = new FormSubmission(
-			writes: [self::itemWrite(repeat: $repeat, target: $target)],
+			writes: [$this->itemTarget->itemWrite(repeat: $repeat, target: $target)],
 			payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
 			submitter: $step->submitter,
 			uuids: array_filter([$name => $uuid], static fn (?string $stamped): bool => $stamped !== null)
@@ -388,153 +383,6 @@ final class JourneyRepeatingCommit {
 		];
 	}//end targetMissing()
 
-	/**
-	 * One item's write: the target's destination, the bundle's ids and the type value fixed in.
-	 *
-	 * @param JourneyRepeatItem    $repeat The repeating write, its name and the first commit's ids.
-	 * @param array<string, mixed> $target The item's target `{ register, schema, typeValue?, typeProperty? }`.
-	 *
-	 * @return array<string, mixed> The write `{ register, schema, mapping, as }`.
-	 */
-	private static function itemWrite(JourneyRepeatItem $repeat, array $target): array {
-		$out = array_diff_key($repeat->write, array_flip(self::REPEAT_KEYS));
-		$out['register'] = $target['register'];
-		$out['schema']   = $target['schema'];
-		$out['mapping']  = self::itemMapping(repeat: $repeat, target: $target);
-		$out['as']       = $repeat->name;
-
-		return $out;
-	}//end itemWrite()
-
-	/**
-	 * One item's mapping: the write's mapping with the bundle's ids and the type value fixed in.
-	 *
-	 * @param JourneyRepeatItem    $repeat The repeating write and the first commit's ids.
-	 * @param array<string, mixed> $target The item's target.
-	 *
-	 * @return array<string, mixed> The mapping.
-	 */
-	private static function itemMapping(JourneyRepeatItem $repeat, array $target): array {
-		$write   = $repeat->write;
-		$mapping = (array)($write['mapping'] ?? []);
-		$fixed   = array_replace(
-			self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $repeat->ids),
-			self::typeValueOf(write: $write, target: $target)
-		);
-
-		if ($fixed !== []) {
-			$mapping['fixed'] = $fixed;
-		}
-
-		return $mapping;
-	}//end itemMapping()
-
-	/**
-	 * The target's type value to fix in, keyed by its type property; empty when the
-	 * target or write names no type property or the target no type value.
-	 *
-	 * @param array<string, mixed> $write  The repeating write.
-	 * @param array<string, mixed> $target The item's target.
-	 *
-	 * @return array<string, string> The type property mapped to the type value, or nothing.
-	 */
-	private static function typeValueOf(array $write, array $target): array {
-		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
-		$typeValue    = (string)($target['typeValue'] ?? '');
-		if ($typeProperty === '' || $typeValue === '') {
-			return [];
-		}
-
-		return [$typeProperty => $typeValue];
-	}//end typeValueOf()
-
-	/**
-	 * The fixed values with each `{ "$write": "<as>" }` that names a write of the first commit replaced by its id.
-	 *
-	 * @param array<string, mixed>  $fixed The write's fixed values.
-	 * @param array<string, string> $ids   The first commit's ids by write name.
-	 *
-	 * @return array<string, mixed> The fixed values; a reference to another write is left as written.
-	 */
-	private static function withBundleIds(array $fixed, array $ids): array {
-		foreach ($fixed as $property => $value) {
-			$reference = self::writeReference(value: $value);
-			if ($reference !== null && isset($ids[$reference]) === true) {
-				$fixed[$property] = $ids[$reference];
-			}
-		}
-
-		return $fixed;
-	}//end withBundleIds()
-
-	/**
-	 * The write name a fixed value `{ "$write": "<as>" }` refers to, or null for any other value.
-	 *
-	 * @param mixed $value The fixed value.
-	 *
-	 * @return string|null The write's name.
-	 */
-	private static function writeReference(mixed $value): ?string {
-		if (is_array($value) === false || count($value) !== 1) {
-			return null;
-		}
-
-		$reference = ($value['$write'] ?? null);
-		if (is_string($reference) === false) {
-			return null;
-		}
-
-		return $reference;
-	}//end writeReference()
-
-	/**
-	 * The item's destination: its `targetBy` value's target, else the write's own; null when its value has none.
-	 *
-	 * @param array<string, mixed> $write The repeating write.
-	 * @param array<string, mixed> $item  The item.
-	 *
-	 * @return array<string, mixed>|null The target.
-	 */
-	private function targetOf(array $write, array $item): ?array {
-		$targets = ($write['targets'] ?? null);
-		if (is_array($targets) === false || $targets === []) {
-			return ['register' => ($write['register'] ?? null), 'schema' => ($write['schema'] ?? null)];
-		}
-
-		$target = self::targetFor(targets: $targets, value: ($item[(string)($write['targetBy'] ?? '')] ?? null));
-		if (self::isUsableTarget(target: $target) === false) {
-			return null;
-		}
-
-		return $target;
-	}//end targetOf()
-
-	/**
-	 * Whether a declared target is one an item can be written to: a target with a schema.
-	 *
-	 * @param mixed $target The target as declared, or null.
-	 *
-	 * @return bool True for an array with a non-blank schema.
-	 */
-	private static function isUsableTarget(mixed $target): bool {
-		return is_array($target) === true && trim((string)($target['schema'] ?? '')) !== '';
-	}//end isUsableTarget()
-
-	/**
-	 * The target a scalar `targetBy` value names; null for a value that is not scalar.
-	 *
-	 * @param array<array-key, mixed> $targets The write's targets by value.
-	 * @param mixed                   $value   The item's `targetBy` value.
-	 *
-	 * @return mixed The target as declared, or null.
-	 */
-	private static function targetFor(array $targets, mixed $value): mixed {
-		if (is_scalar($value) === false) {
-			return null;
-		}
-
-		return ($targets[(string)$value] ?? null);
-	}//end targetFor()
 
 	/**
 	 * Each repeating write's items; a list answer that is not a list of items is refused before anything is written.
