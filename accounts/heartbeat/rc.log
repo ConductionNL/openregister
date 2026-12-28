@@ -1495,6 +1495,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T19:17:58Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:32:07Z rc-4 end ConductionNL/filinq#3325 PR #3390 opened (PDF/A-3b identifier fixed, verified with veraPDF); humaniq#1876 closed as already built; 3 versioniq coverage slices (#1377, #1379, #1380); 10 reviews approved
 - 2026-12-28T19:32:07Z rc-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/filinq#3325,ConductionNL/humaniq#1876,ConductionNL/versioniq#1207
+- 2026-12-28T19:34:21Z rc-6 end ConductionNL/shillinq#4953,learniq#4000,keepiq#2841,keepiq#2843,openregister#20908 approved (5 reviews)
+- 2026-12-28T19:34:21Z rc-6 run-end 35m reason:other: review queue emptied by sibling claims, other items heavy; slice locks and claims lost to siblings stories:ConductionNL/shillinq#4953,ConductionNL/learniq#4000,ConductionNL/keepiq#2841,ConductionNL/keepiq#2843,ConductionNL/openregister#20908
 2026-12-28T19:33:00Z rc-5 end ConductionNL/hermiq#2918 PR hermiq#2958 up; pipelinq#6303 PR pipelinq#6417 up (with openregister#20893 event, accepted, and spec follow-up #20905, accepted); reviewed integriq#5759, learniq#4001, versioniq#1378, stackiq#3499 (all approved)
 - 2026-12-28T19:33:00Z rc-5 run-end 40m reason:other: review queue emptied by siblings and no free ready story at the end; two stories built, four PRs reviewed stories:ConductionNL/hermiq#2918,ConductionNL/pipelinq#6303,ConductionNL/openregister#20891
 2026-12-28T19:41:27Z rc-8 end ConductionNL/pipelinq#5604 TicketFileNames unit test in pipelinq#6423; pipelinq#5946 slice dropped, already done by #6104
