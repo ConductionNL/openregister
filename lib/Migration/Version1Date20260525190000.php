@@ -54,6 +54,24 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525190000 extends SimpleMigrationStep {
 	/**
+	 * The columns of a newly created table, in order: name => [type, options].
+	 */
+	private const CREATE_COLUMNS = [
+		'id'          => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'   => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'favorite_id' => [Types::INTEGER, ['notnull' => true]],
+		'name'        => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'category'    => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'lat'         => [Types::FLOAT, ['notnull' => true]],
+		'lng'         => [Types::FLOAT, ['notnull' => true]],
+		'comment'     => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'linked_by'   => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'   => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
 	 * The Tier-2 columns an older map_links table may lack, after schema_id: name => [type, options].
 	 */
 	private const TIER_TWO_COLUMNS = [
@@ -72,10 +90,6 @@ class Version1Date20260525190000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_map_links') === false) {
 			$this->createMapLinksTable(schema: $schema, output: $output);
@@ -101,18 +115,9 @@ class Version1Date20260525190000 extends SimpleMigrationStep {
 	private function createMapLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_map_links');
 
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('favorite_id', Types::INTEGER, ['notnull' => true]);
-		$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('category', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('lat', Types::FLOAT, ['notnull' => true]);
-		$table->addColumn('lng', Types::FLOAT, ['notnull' => true]);
-		$table->addColumn('comment', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $options]) {
+			$table->addColumn($name, $type, $options);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'favorite_id'], 'idx_map_object_fav');
