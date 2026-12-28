@@ -911,3 +911,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
 2026-12-28T13:08:01Z rc-3 end ConductionNL/integriq#5708,versioniq#1354,thematiq#4013,learniq#3958 approved (4 reviews); review queue then empty; story and slice claims lost to sibling workers
 - 2026-12-28T13:08:01Z rc-3 run-end 30m reason:other: review queue empty after 4 approvals; story/slice claims lost races or already covered stories:none
+2026-12-28T14:41:33Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

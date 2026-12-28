@@ -1421,3 +1421,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T14:33:11Z rc-1 end ConductionNL/versioniq#1207 two coverage-marker slices (#1373, #1374); priority PRs checked, nothing mine to fix
 - 2026-12-28T14:33:11Z rc-1 run-end 12m reason:other: tool-limit, session nudged repeatedly; priority PR checks already re-queued, own refactoring PRs wait on review stories:ConductionNL/versioniq#1207,ConductionNL/buildiq#2782,ConductionNL/hermiq#2940
 2026-12-28T14:34:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:47:37Z rc-2 end ConductionNL/stackiq#3284 PR #3491 up for review (risky tests); learniq#3899 closed
