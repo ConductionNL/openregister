@@ -589,11 +589,10 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
-@e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (a note), tests/Unit/Controller/AdminDeletesAnyInteractionTest.php::testAdministratorDeletesATaskAnotherUserCreated (a task) and ::testAdministratorDeletesAFileAnotherUserUploaded (a file), all phpunit
+@e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (a note), tests/Unit/Controller/AdminDeletesAnyInteractionTest.php::testAdministratorDeletesATaskAnotherUserCreated (a task) and ::testAdministratorDeletesAFileAnotherUserUploaded and tests/Unit/Controller/FilesControllerFileVerbsTest.php::testAnAdministratorDeletesAFileTheyDidNotUpload (a file), all phpunit
 - **GIVEN** an admin user
 - **WHEN** the admin deletes a note, task, or file on any object
 - **THEN** the operation MUST succeed regardless of who created the interaction
-- @e2e exclude an admin API delete with no screen of its own; asserted by phpunit:Service\NoteServiceLockTest::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (note), phpunit:Controller\FilesControllerFileVerbsTest::testAnAdministratorDeletesAFileTheyDidNotUpload (file) and phpunit:Controller\TasksControllerA24GoldenTest::testLookupFindsCalendar (task: the delete looks at the object and the task, never at who created it)
 
 ### Requirement: Unified Interaction Timeline API
 
