@@ -173,10 +173,9 @@ class ConceptDeleteGuardListener implements IEventListener {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function refuseUnchecked(ObjectDeletingEvent $event, array $unchecked): void {
-		$failure = $unchecked['failure'];
 		$this->logger->error(
-			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $failure->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure), 'concept' => $unchecked['concept']]
+			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $unchecked['failure']->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($unchecked['failure']), 'concept' => $unchecked['concept']]
 		);
 		$this->vetoAsConflict(
 			event: $event,
