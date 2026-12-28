@@ -11,7 +11,7 @@ server-side per-photo cache.
 ## What changes
 
 - A table `openregister_photo_exif`, one row per file id and etag, holding the extracted EXIF as JSON.
-- `GET /api/photo-links/{albumId}/photos/{fileId}/exif` reads the cache, or extracts and stores it on first view.
+- `GET /api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif` reads the cache, or extracts and stores it on first view.
 - The admin setting `photos.stripGps` (default off). When on, GPS tags are dropped before the EXIF is stored, so the
   coordinates never leave the server. The original file is never modified.
 - The lightbox switches to that endpoint (nextcloud-vue, a follow-up story).
