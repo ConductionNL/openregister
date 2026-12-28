@@ -64,7 +64,9 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 
 		// Each step creates its table only when it is missing.
 		foreach (array_keys((new MigrationData())->read(file: self::TABLES_FILE)['tables']) as $tableName) {
-			$this->createTable(schema: $schema, output: $output, tableName: $tableName);
+			if ($this->createTable(schema: $schema, tableName: $tableName) === true) {
+				$output->info('Created ' . $tableName . ' table');
+			}
 		}
 
 		return $schema;
@@ -74,12 +76,11 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 	 * Create one of the tables in TABLES_FILE when it is missing: its columns, the `id` primary key, then its indexes.
 	 *
 	 * @param ISchemaWrapper $schema    The schema wrapper
-	 * @param IOutput        $output    Migration output
 	 * @param string         $tableName The table, a key of the file's `tables`
 	 *
 	 * @return bool True if table was created
 	 */
-	private function createTable(ISchemaWrapper $schema, IOutput $output, string $tableName): bool {
+	private function createTable(ISchemaWrapper $schema, string $tableName): bool {
 		if ($schema->hasTable($tableName) === true) {
 			return false;
 		}
@@ -92,8 +93,6 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 
 		$table->setPrimaryKey(['id']);
 		$this->addIndexes(table: $table, indexes: $definition['indexes']);
-
-		$output->info('Created ' . $tableName . ' table');
 
 		return true;
 	}//end createTable()

@@ -55,7 +55,7 @@ class Version1Date20250430083916 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['added_columns'] as $table => $columns) {
-			$this->addMissing(schema: $schema, table: $table, columns: $columns);
+			$this->addMissing(target: $schema->getTable($table), columns: $columns);
 		}
 
 		// Drop the deprecated files and audit log tables.
@@ -71,14 +71,12 @@ class Version1Date20250430083916 extends SimpleMigrationStep {
 	/**
 	 * Add each column the table does not have yet, in the order given.
 	 *
-	 * @param ISchemaWrapper                                           $schema  The schema.
-	 * @param string                                                   $table   The table name.
+	 * @param mixed                                                    $target  The table being changed.
 	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns The columns: name => [type, options].
 	 *
 	 * @return void
 	 */
-	private function addMissing(ISchemaWrapper $schema, string $table, array $columns): void {
-		$target = $schema->getTable($table);
+	private function addMissing(mixed $target, array $columns): void {
 		foreach ($columns as $name => [$type, $options]) {
 			if ($target->hasColumn($name) === false) {
 				$target->addColumn($name, $type, $options);

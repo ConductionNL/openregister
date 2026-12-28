@@ -56,7 +56,9 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['entity_tables'] as $tableName) {
 			if ($schema->hasTable($tableName) === true) {
-				$this->addLinkedColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output);
+				foreach ($this->addLinkedColumns(table: $schema->getTable($tableName)) as $columnName) {
+					$output->info("Added column $columnName to $tableName");
+				}
 			}
 		}
 
@@ -64,15 +66,14 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 	}//end changeSchema()
 
 	/**
-	 * Add each linked entity type column the table lacks, writing a line for each.
+	 * Add each linked entity type column the table lacks.
 	 *
-	 * @param mixed   $table     The entity table.
-	 * @param string  $tableName Its name, for the line.
-	 * @param IOutput $output    Migration output.
+	 * @param mixed $table The entity table.
 	 *
-	 * @return void
+	 * @return list<string> The columns added, in order, so the caller can write a line for each.
 	 */
-	private function addLinkedColumns(mixed $table, string $tableName, IOutput $output): void {
+	private function addLinkedColumns(mixed $table): array {
+		$added = [];
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['linked_columns'] as $columnName) {
 			if ($table->hasColumn($columnName) === true) {
 				continue;
@@ -87,7 +88,9 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 				]
 			);
 
-			$output->info("Added column $columnName to $tableName");
+			$added[] = $columnName;
 		}
+
+		return $added;
 	}//end addLinkedColumns()
 }//end class

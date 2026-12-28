@@ -47,33 +47,32 @@ class Version1Date20251103130000 extends SimpleMigrationStep {
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		foreach (['openregister_organisations', 'openregister_applications'] as $tableName) {
-			$this->addAuthorizationColumn(schema: $schema, tableName: $tableName, output: $output);
-		}
+		$this->addAuthorizationColumns(schema: $schema, output: $output);
 
 		return $schema;
 	}//end changeSchema()
 
 	/**
-	 * Add the authorization column to the table when the table exists and lacks it.
+	 * Add the authorization column to the organisations and applications tables, each when it exists and lacks it.
 	 *
-	 * @param ISchemaWrapper $schema    The schema being changed.
-	 * @param string         $tableName The table.
-	 * @param IOutput        $output    Migration output.
+	 * @param ISchemaWrapper $schema The schema being changed.
+	 * @param IOutput        $output Migration output.
 	 *
 	 * @return void
 	 */
-	private function addAuthorizationColumn(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
-		if ($schema->hasTable($tableName) === false) {
-			return;
-		}
+	private function addAuthorizationColumns(ISchemaWrapper $schema, IOutput $output): void {
+		foreach (['openregister_organisations', 'openregister_applications'] as $tableName) {
+			if ($schema->hasTable($tableName) === false) {
+				continue;
+			}
 
-		$table = $schema->getTable($tableName);
-		if ($table->hasColumn('authorization') === true) {
-			return;
-		}
+			$table = $schema->getTable($tableName);
+			if ($table->hasColumn('authorization') === true) {
+				continue;
+			}
 
-		$table->addColumn('authorization', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$output->info(message: 'Added authorization column to ' . $tableName);
-	}//end addAuthorizationColumn()
+			$table->addColumn('authorization', Types::TEXT, ['notnull' => false, 'default' => null]);
+			$output->info(message: 'Added authorization column to ' . $tableName);
+		}
+	}//end addAuthorizationColumns()
 }//end class
