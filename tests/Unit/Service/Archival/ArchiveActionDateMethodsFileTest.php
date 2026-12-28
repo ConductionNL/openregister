@@ -28,6 +28,8 @@ use ReflectionMethod;
 class ArchiveActionDateMethodsFileTest extends TestCase {
 
 	/**
+	 * @param string $table The table's key in the JSON file
+	 *
 	 * @return array<int|string, mixed>
 	 */
 	private static function methods(string $table): array {
