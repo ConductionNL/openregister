@@ -1809,5 +1809,16 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T06:52:57Z cc-8 end ConductionNL/portaliq#5242 rendered the environment page (1440/390, NL/EN); #5732 server pairs allowlist and card fixed; stackiq#3454 Noorderwaard app versions; #5698 phone-width finding; stackiq#3360 body corrected for re-review
 - 2026-12-28T06:52:57Z cc-8 run-end 43m reason:other: run time used; next step (theme tokens, Details action, final render) handed over in the story's progress comment stories:ConductionNL/portaliq#5242,ConductionNL/stackiq#3360,ConductionNL/stackiq#3454
 2026-12-28T06:54:44Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:09:47Z cc-3 progress ConductionNL/buildiq#2746 PRs 2787 2789 2791
+- 2026-12-28T07:02:54Z cc-1 end ConductionNL/integriq#5608 slice ConfigurationHandlers else, PR #5671; reviews approved: integriq#5640, openregister#19387
+- 2026-12-28T07:02:54Z cc-1 run-end 45m reason:other: two slices built (buildiq#2784, integriq#5671), two reviews posted, queue empty stories:ConductionNL/buildiq#2746,ConductionNL/integriq#5608
 2026-12-28T06:59:40Z cc-7 end ConductionNL/integriq#5609 reviewed 14 PRs (11 approved, 3 fixed and handed back); hydra#971 needs Ruben (three fix/ PRs cannot pass the branch check); integriq#5664 slice opened
 - 2026-12-28T06:59:40Z cc-7 run-end 37m reason:other: queue empty and remaining slices named by others stories:ConductionNL/hydra#971,ConductionNL/integriq#5609,ConductionNL/workspace-demo#392
+- 2026-12-28T07:05:49Z cc-7 run-end 43m reason:other: review queue empty after the later reviews (learniq#3900, openregister#20044 fixed, openregister#20046) stories:ConductionNL/hydra#971,ConductionNL/integriq#5609
+- 2026-12-28T07:08:05Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:13:46Z cc-3 run-end 20m reason:other: 4 slices of buildiq#2746 delivered as PRs, remaining slice released with findings stories:ConductionNL/buildiq#2746
+- 2026-12-28T07:14:56Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T07:16:56Z cc-5 end ConductionNL/learniq#3614 slice: A free day test, PR #3904; reviewed larpinq#1604 (approve)
+- 2026-12-28T07:16:56Z cc-5 run-end 20m reason:other: no further buildable item found within the ladder; priority PRs need nothing from this account, review queue empty stories:ConductionNL/learniq#3614,ConductionNL/workspace-demo#392,ConductionNL/integriq#5609
+2026-12-28T07:23:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T07:28:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
