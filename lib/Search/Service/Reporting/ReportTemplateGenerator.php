@@ -329,28 +329,10 @@ class ReportTemplateGenerator {
 			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
-		$widget = self::widgetOf(section: $section, source: $source);
+		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
 		$widget['subtitle'] = $subtitle;
 		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
-
-	/**
-	 * The widget head of a section: title, key, type and data source; the subtitle is set by the caller.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportSectionSource  $source  Its register and schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function widgetOf(array $section, ReportSectionSource $source): array {
-		return [
-			'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-			'key' => (string)($section['key'] ?? ''),
-			'subtitle' => '',
-			'type' => (string)($section['type'] ?? 'grouped'),
-			'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-		];
-	}//end widgetOf()
 
 
 
