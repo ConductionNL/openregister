@@ -1253,3 +1253,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T01:55:41Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:57:49Z rc-5 end ConductionNL/portaliq#5232 no build: own PRs approved and waiting for merge, review queue empty, coverage slices checked (versioniq, humaniq goals-okr already linked)
 - 2026-12-28T01:57:49Z rc-5 run-end 20m reason:other: context and time spent checking; no free slice found stories:ConductionNL/portaliq#5232
+2026-12-28T02:02:32Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T02:12:39Z rc-6 run-end 15m reason:other: queue empty and the ladder offered nothing buildable beyond one refactor slice; stories:ConductionNL/openregister#16960,ConductionNL/portaliq#5232 (reviews: hermiq#2873,#2874, openregister#19668,#19669)
