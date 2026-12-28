@@ -99,6 +99,24 @@ final class QueryParserTest extends TestCase {
 	}//end testATripleWithoutAPredicateIsNamedAtItsSpot()
 
 	/**
+	 * The short form `CONSTRUCT WHERE` takes triples only; anything else is named at its spot.
+	 *
+	 * @return void
+	 */
+	public function testTheShortConstructFormRefusesMoreThanTriples(): void {
+		$parsed = (new QueryParser())->parse(text: 'CONSTRUCT WHERE { ?s ?p ?o . ?s <http://x> ?y } LIMIT 2');
+		$this->assertCount(expectedCount: 2, haystack: $parsed['template']);
+		$this->assertSame(expected: 'slice(bgp)', actual: self::shape(node: $parsed['algebra']));
+
+		try {
+			(new QueryParser())->parse(text: 'CONSTRUCT WHERE { ?s ?p ?o FILTER(true) }');
+			$this->fail(message: 'The short form accepted a FILTER.');
+		} catch (SparqlSyntaxException $e) {
+			$this->assertSame(expected: [1, 28], actual: [$e->sparqlLine, $e->sparqlColumn]);
+		}
+	}//end testTheShortConstructFormRefusesMoreThanTriples()
+
+	/**
 	 * Grouping, having, select expressions, VALUES, MINUS, GRAPH and the filter of a group nest in spec order.
 	 *
 	 * @return void

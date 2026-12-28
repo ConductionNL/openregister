@@ -244,20 +244,31 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function construct(): array {
-		$template = null;
-		if ($this->tokens->sees(value: '{') === true) {
-			$this->tokens->expect(value: '{');
-			$template = $this->triplesUntil(end: '}');
+		if ($this->tokens->sees(value: '{') === false) {
+			return $this->shortConstruct();
 		}
 
+		$this->tokens->expect(value: '{');
+		$template = $this->triplesUntil(end: '}');
+		$dataset  = $this->dataset();
+
+		return ['form' => 'CONSTRUCT', 'template' => $template, 'dataset' => $dataset, 'algebra' => $this->modifiers(pattern: $this->where())];
+	}//end construct()
+
+	/**
+	 * `CONSTRUCT WHERE { triples }`: the pattern is its own template, so it holds triples only.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function shortConstruct(): array {
 		$dataset = $this->dataset();
-		$pattern = $this->where();
-		if ($template === null) {
-			$template = $pattern['triples'] ?? [];
-		}
+		$this->tokens->expect(value: 'WHERE');
+		$this->tokens->expect(value: '{');
+		$template = $this->triplesUntil(end: '}');
+		$pattern  = ['op' => 'bgp', 'triples' => $template];
 
 		return ['form' => 'CONSTRUCT', 'template' => $template, 'dataset' => $dataset, 'algebra' => $this->modifiers(pattern: $pattern)];
-	}//end construct()
+	}//end shortConstruct()
 
 	/**
 	 * A DESCRIBE query: its resources and an optional WHERE clause.
