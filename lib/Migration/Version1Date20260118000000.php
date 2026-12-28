@@ -46,6 +46,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260118000000 extends SimpleMigrationStep {
 	/**
+	 * The column options of organisations.active.
+	 */
+	private const ACTIVE_OPTIONS = [
+		'notnull' => true,
+		'default' => true,
+		'comment' => 'Whether the organisation is active',
+	];
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -90,22 +99,26 @@ class Version1Date20260118000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$output->info(message: '📋 Adding active column to openregister_organisations table...');
-
-		$table->addColumn(
-			'active',
-			Types::BOOLEAN,
-			[
-				'notnull' => true,
-				'default' => true,
-				'comment' => 'Whether the organisation is active',
-			]
-		);
-
-		$output->info(message: '   ✓ Column active added successfully');
+		$this->addActiveColumn(table: $table, output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the active column, saying so before and after.
+	 *
+	 * @param mixed   $table  The organisations table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function addActiveColumn($table, IOutput $output): void {
+		$output->info(message: '📋 Adding active column to openregister_organisations table...');
+
+		$table->addColumn('active', Types::BOOLEAN, self::ACTIVE_OPTIONS);
+
+		$output->info(message: '   ✓ Column active added successfully');
+	}//end addActiveColumn()
 
 	/**
 	 * Performs actions after schema changes

@@ -91,15 +91,20 @@ jobs:
         name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The component block (sigrid.yaml, sigrid.components.yaml) and the deptrac areas are
+      # generated from scripts/component-map.csv. A pull request commits only its csv rows, not
+      # the generated files (openregister#20275: slices that each regenerated them conflicted
+      # with every other open slice), so the job generates them here before it reads them; a file
+      # without a csv row still fails this step. component-files.yml commits them after a merge.
+      - if: steps.scope.outputs.code != 'false'
+        name: Generate the component files from the component map
+        run: |
+          python3 scripts/component-patterns.py
+          python3 tools/sig/deptrac_areas.py
+
       - if: steps.scope.outputs.code != 'false'
         name: Tests of the check
         run: python3 -m unittest discover -s tools/sig -p 'test_*.py'
-
-      # The component block is generated from scripts/component-map.csv; a file added without
-      # regenerating it has no component, and regenerating later moves files between areas.
-      - if: steps.scope.outputs.code != 'false'
-        name: The component block matches the component map
-        run: python3 scripts/component-patterns.py --check
 
       - if: steps.scope.outputs.code != 'false'
         name: The ratchet
@@ -133,5 +138,4 @@ jobs:
       - if: steps.scope.outputs.code != 'false'
         name: deptrac, second reading of the area order
         run: |
-          python3 tools/sig/deptrac_areas.py --check
           tools/sig/deptrac.sh areas --check

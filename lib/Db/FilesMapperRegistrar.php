@@ -75,9 +75,11 @@ final class FilesMapperRegistrar {
 	private static function entityRelationMapper(ContainerInterface $container): EntityRelationMapper {
 		return new EntityRelationMapper(
 			db: $container->get('OCP\IDBConnection'),
-			auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
+			notices: new EntityRelationDecisionNotices(
+				auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
+				entityEvents: $container->get(EntityEventsInterface::class)
+			),
 			userSession: $container->get('OCP\IUserSession'),
-			entityEvents: $container->get(EntityEventsInterface::class),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
 	}//end entityRelationMapper()

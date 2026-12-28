@@ -23,11 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,19 +67,17 @@ class TaskSubstitutionJob extends QueuedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory    $time   The clock the job list schedules by.
-	 * @param TaskMapperInterface $tasks  Pages through a person's open tasks.
-	 * @param TaskService     $tasker Substitutes and returns, audited.
-	 * @param IJobList        $jobs   Requeues the job with its watermark.
-	 * @param LoggerInterface $logger Where a task that failed is recorded.
+	 * @param ITimeFactory          $time   The clock the job list schedules by.
+	 * @param TaskSubstitutionPages $pages  Reads a page of a person's open tasks and requeues the job with its watermark.
+	 * @param TaskService           $tasker Substitutes and returns, audited.
+	 * @param LoggerInterface       $logger Where a task that failed is recorded.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly TaskMapperInterface $tasks,
+		private readonly TaskSubstitutionPages $pages,
 		private readonly TaskService $tasker,
-		private readonly IJobList $jobs,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -120,7 +117,7 @@ class TaskSubstitutionJob extends QueuedJob {
 			return 0;
 		}
 
-		$page = $this->tasks->findOpenAssignedTo(uid: $holder, afterId: $args['after'], limit: self::BATCH);
+		$page = $this->pages->read(holder: $holder, after: $args['after']);
 		$this->handlePage(page: $page, args: $args);
 
 		return count($page);
@@ -156,10 +153,7 @@ class TaskSubstitutionJob extends QueuedJob {
 			$this->one(task: $task, args: $args);
 		}
 
-		if (count($page) === self::BATCH) {
-			$last = end($page);
-			$this->jobs->add(self::class, array_merge($args, ['after' => (int)$last->getId()]));
-		}
+		$this->pages->continueAfter(page: $page, args: $args);
 	}//end handlePage()
 
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * asks it (the mapper's RBAC and organisation scope for the current user); a
  * user who cannot read it gets 404, so the schema's existence is not told.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 class SchemaChangeFollowersController extends Controller {
 
@@ -52,7 +52,7 @@ class SchemaChangeFollowersController extends Controller {
 	 * @param SchemaFollowerMapper  $followers The followers.
 	 * @param IUserSession          $session   The signed-in user.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function __construct(
 		IRequest $request,
@@ -70,7 +70,7 @@ class SchemaChangeFollowersController extends Controller {
 	 *
 	 * @return JSONResponse The follow state, or 404.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 *
 	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads through SchemaMapperInterface::find for the caller; the
 	 *   follow row is keyed to the session uid, so a caller only ever follows for themselves.
@@ -98,7 +98,7 @@ class SchemaChangeFollowersController extends Controller {
 	 *
 	 * @return JSONResponse The follow state, or 404.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 *
 	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads for the caller; only the session
 	 *   uid's own follow row is removed.

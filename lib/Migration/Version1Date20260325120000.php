@@ -64,7 +64,23 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable($tableName);
+		if ($this->addMissingColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output) === false) {
+			$output->info("All file action columns already exist on {$tableName}, skipping");
+		}
+
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Add each file action column the table lacks.
+	 *
+	 * @param mixed   $table     The files table.
+	 * @param string  $tableName The table name, for the output.
+	 * @param IOutput $output    Migration output
+	 *
+	 * @return bool True when at least one column was added.
+	 */
+	private function addMissingColumns($table, string $tableName, IOutput $output): bool {
 		$changed = false;
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['file_action_columns'] as $name => [$type, $spec]) {
 			if ($table->hasColumn($name) === true) {
@@ -76,10 +92,6 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($changed === false) {
-			$output->info("All file action columns already exist on {$tableName}, skipping");
-		}
-
-		return $schema;
-	}//end changeSchema()
+		return $changed;
+	}//end addMissingColumns()
 }//end class

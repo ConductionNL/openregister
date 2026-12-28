@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -37,6 +36,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class Version1Date20261205140000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/search-index-table.json';
 
 	/**
 	 * Create the table when it does not exist yet.
@@ -49,25 +54,15 @@ class Version1Date20261205140000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
+
 		if ($schema->hasTable('openregister_search_index') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_search_index');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('search_text', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('indexed_at', Types::DATETIME, ['notnull' => true]);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['object_uuid'], 'uniq_or_search_index_uuid');
-		$table->addIndex(['register_id', 'schema_id'], 'idx_or_search_index_table');
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_search_index');
 		$output->info('Created openregister_search_index table');
 
 		return $schema;

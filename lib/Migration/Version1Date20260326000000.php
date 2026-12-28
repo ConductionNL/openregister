@@ -64,7 +64,7 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 
 		// Each step creates its table only when it is missing.
 		foreach (array_keys((new MigrationData())->read(file: self::TABLES_FILE)['tables']) as $tableName) {
-			$this->createTable(schema: $schema, output: $output, tableName: $tableName);
+			$this->createTable(output: $output, target: ['schema' => $schema, 'table' => $tableName]);
 		}
 
 		return $schema;
@@ -73,13 +73,15 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 	/**
 	 * Create one of the tables in TABLES_FILE when it is missing: its columns, the `id` primary key, then its indexes.
 	 *
-	 * @param ISchemaWrapper $schema    The schema wrapper
-	 * @param IOutput        $output    Migration output
-	 * @param string         $tableName The table, a key of the file's `tables`
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema wrapper (`schema`) and the table (`table`), a key of the file's `tables`
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return bool True if table was created
 	 */
-	private function createTable(ISchemaWrapper $schema, IOutput $output, string $tableName): bool {
+	private function createTable(IOutput $output, array $target): bool {
+		[$schema, $tableName] = [$target['schema'], $target['table']];
 		if ($schema->hasTable($tableName) === true) {
 			return false;
 		}

@@ -75,6 +75,55 @@ class Version1Date20260914140000Test extends TestCase {
 		$this->runChange(schema: $this->schema(readState: true, history: null), output: $output);
 	}
 
+	public function testAMissingReadStateTableIsCreatedWithItsColumnsKeyAndIndexes(): void {
+		$columns = [];
+		$indexes = [];
+		$table   = $this->createTableMock();
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $spec) use (&$columns) {
+			$columns[$name] = [$type, $spec];
+			return $this->createColumnMock();
+		});
+		$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
+		$table->method('addUniqueIndex')->willReturnCallback(static function (array $cols, string $name) use (&$indexes, $table) {
+			$indexes[$name] = ['unique', $cols];
+			return $table;
+		});
+		$table->method('addIndex')->willReturnCallback(static function (array $cols, string $name) use (&$indexes, $table) {
+			$indexes[$name] = ['index', $cols];
+			return $table;
+		});
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(false);
+		$schema->expects($this->once())->method('createTable')->with('openregister_object_read_state')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$this->runChange(schema: $schema, output: $output);
+
+		$this->assertSame(
+			[
+				'id' => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true]],
+				'user_id' => [Types::STRING, ['notnull' => true, 'length' => 64]],
+				'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+				'register' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+				'schema' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+				'last_seen_at' => [Types::DATETIME_MUTABLE, ['notnull' => true]],
+				'sub_seen' => [Types::JSON, ['notnull' => false]],
+				'created' => [Types::DATETIME_MUTABLE, ['notnull' => true]],
+			],
+			$columns
+		);
+		$this->assertSame(
+			[
+				'or_readstate_user_object' => ['unique', ['user_id', 'object_uuid']],
+				'or_readstate_object' => ['index', ['object_uuid']],
+				'or_readstate_user_scope' => ['index', ['user_id', 'register', 'schema']],
+			],
+			$indexes
+		);
+	}
+
 	/**
 	 * Run the protected targeted change.
 	 *
