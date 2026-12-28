@@ -335,7 +335,7 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$criteria = $this->inboxCriteria(uid: $uid, scope: $scope, query: $query);
+		$criteria = $this->inboxCriteria(audience: $this->audienceOf(uid: $uid, scope: $scope), query: $query);
 		if (is_string($criteria) === true) {
 			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
 		}
@@ -355,15 +355,14 @@ class TaskController extends Controller {
 	 * One builder for the inbox page and for counts(), so a count is the
 	 * inbox's `total` for the same query by construction.
 	 *
-	 * @param string    $uid   The session user.
-	 * @param string    $scope The audience scope.
-	 * @param ListQuery $query The page, filters and sort.
+	 * @param TaskInboxAudience $audience Who asks: the session user, their groups, admin or not, and the scope.
+	 * @param ListQuery         $query    The page, filters and sort.
 	 *
 	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function inboxCriteria(string $uid, string $scope, ListQuery $query): TaskInboxCriteria|string {
+	private function inboxCriteria(TaskInboxAudience $audience, ListQuery $query): TaskInboxCriteria|string {
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
@@ -372,11 +371,24 @@ class TaskController extends Controller {
 			return (string)$window['error'];
 		}
 
-		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
 		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
 
 		return new TaskInboxCriteria(audience: $audience, selection: TaskInboxQueryReader::selection(query: $query, due: $due));
 	}//end inboxCriteria()
+
+	/**
+	 * Who asks the inbox: the session user with their groups and admin standing, in a scope.
+	 *
+	 * @param string $uid   The session user.
+	 * @param string $scope The audience scope.
+	 *
+	 * @return TaskInboxAudience The audience.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function audienceOf(string $uid, string $scope): TaskInboxAudience {
+		return new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
+	}//end audienceOf()
 
 	/**
 	 * Several inbox totals in one request: `POST /api/flow-tasks/counts`.
@@ -487,7 +499,7 @@ class TaskController extends Controller {
 			return ['count' => null, 'error' => $e->getMessage()];
 		}
 
-		$criteria = $this->inboxCriteria(uid: $uid, scope: $request->scope, query: $request->query);
+		$criteria = $this->inboxCriteria(audience: $this->audienceOf(uid: $uid, scope: $request->scope), query: $request->query);
 		if (is_string($criteria) === true) {
 			return ['count' => null, 'error' => $criteria];
 		}

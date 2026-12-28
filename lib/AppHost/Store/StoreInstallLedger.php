@@ -81,20 +81,18 @@ class StoreInstallLedger {
 	 * succeeded, and a missing "installed in" line is no reason to report it
 	 * as failed.
 	 *
-	 * @param string $appId  The app whose store installed the item.
-	 * @param string $slug   The installed item's slug.
-	 * @param string $target The target it went into, '' for none.
+	 * @param string             $appId  The app whose store installed the item.
+	 * @param StoreInstallChoice $choice The installed item's slug and the target it went into ('' for none).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
-	public function record(string $appId, string $slug, string $target=''): void {
-		if (self::isRecordable(slug: $slug, target: $target) === false) {
+	public function record(string $appId, StoreInstallChoice $choice): void {
+		if (self::isRecordable(slug: $choice->slug, target: $choice->target) === false) {
 			return;
 		}
 
-		$choice = new StoreInstallChoice(slug: $slug, target: $target);
 		$ledger = self::withInstall(ledger: $this->installedIn(appId: $appId), choice: $choice);
 		$this->write(appId: $appId, ledger: $ledger);
 	}//end record()

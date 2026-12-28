@@ -62,10 +62,59 @@ class DocumentReferenceMapTest extends TestCase {
 			}
 		}
 
+		foreach (glob(dirname(__DIR__, 4) . '/lib/Migration/*.php') as $file) {
+			foreach (self::jsonColumns(source: (string)file_get_contents($file)) as $column) {
+				if (preg_match(self::ID_SHAPED, explode('.', $column)[1]) === 1) {
+					$found[$column] = true;
+				}
+			}
+		}
+
 		$columns = array_keys($found);
 		sort($columns);
 		return $columns;
 	}//end idShapedColumns()
+
+	/**
+	 * Every "table.column" a migration adds from a JSON column file beside it.
+	 *
+	 * Three shapes: `tables` keyed by table name, each with its `columns`; a
+	 * column map the migration hands to `getTable('t')` as `$data['key']`; and
+	 * one table's `columns` for the single table the migration names.
+	 *
+	 * @param string $source The migration's PHP source.
+	 *
+	 * @return list<string>
+	 */
+	private static function jsonColumns(string $source): array {
+		preg_match_all('#__DIR__\s*\.\s*\'/([\w-]+\.json)\'#', $source, $files);
+		preg_match_all('/getTable\(\s*\'([a-z_]+)\'\s*\)\s*,\s*columns:\s*\$data\[\'(\w+)\'\]/', $source, $handed, PREG_SET_ORDER);
+		preg_match_all('/(?:hasTable|createTable)\(\s*\'([a-z_]+)\'/', $source, $named);
+		$columns = [];
+		foreach ($files[1] as $name) {
+			$data = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Migration/' . $name), true);
+			foreach (($data['tables'] ?? []) as $table => $definition) {
+				foreach (array_keys($definition['columns'] ?? []) as $column) {
+					$columns[] = $table . '.' . $column;
+				}
+			}
+
+			foreach ($handed as [, $table, $key]) {
+				foreach (array_keys($data[$key] ?? []) as $column) {
+					$columns[] = $table . '.' . $column;
+				}
+			}
+
+			$tables = array_values(array_unique($named[1]));
+			if (isset($data['columns']) === true && count($tables) === 1) {
+				foreach (array_keys($data['columns']) as $column) {
+					$columns[] = $tables[0] . '.' . $column;
+				}
+			}
+		}
+
+		return $columns;
+	}//end jsonColumns()
 
 	public function testEveryFileIdColumnIsMapped(): void {
 		$map = new DocumentReferenceMap();
@@ -82,6 +131,9 @@ class DocumentReferenceMapTest extends TestCase {
 
 	public function testTheScanFindsTheKnownColumns(): void {
 		$columns = self::idShapedColumns();
+
+		// Columns whose migration reads them from a JSON file beside it.
+		$this->assertContains('openregister_objects.folder', $columns);
 
 		$this->assertContains('openregister_registers.folder', $columns);
 		$this->assertContains('openregister_file_texts.file_id', $columns);
