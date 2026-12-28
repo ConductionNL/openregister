@@ -405,3 +405,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T06:04:36Z cb-8 run-end 39m reason:other: review queue drained by faster claims, coverage slices filled the run stories:ConductionNL/dossiq#10354
 - 2026-12-28T06:21:14Z cb-3 run-end 32m reason:other: correction of the earlier line, which said context-full; the run did reviews (stackiq#3391, thematiq#3968 #3951 #3961, dossiq#10170 approved) and five coverage slices (dossiq#10801 #10805 #10807 #10808 #10811) and stopped there stories:ConductionNL/dossiq#10353
 2026-12-28T06:19:04Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:23:34Z cb-7 run-end 12m reason:other: auto mode blocked GitHub writes (review post and story comment) stories:ConductionNL/launchpad#4758
