@@ -1423,3 +1423,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T18:06:27Z bb-7 run-end 41m reason:other: review queue empty, next slice scouted and noted on the story stories:ConductionNL/openregister#17011,ConductionNL/stackiq#3463
 2026-12-28T18:05:28Z bb-4 start
 pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-28T18:10:03Z bb-1 end ConductionNL/nextcloud-vue#3746 PR #3748 (codemod flags + card frame), review of opencatalogi#4095 approved, launchpad#4810 slice PR #5077, story launchpad#5078 drafted
+- 2026-12-28T18:10:03Z bb-1 run-end 27m reason:other: stopped early on the effort budget stories:ConductionNL/nextcloud-vue#3746,ConductionNL/launchpad#4810
