@@ -6443,6 +6443,28 @@ class ImportHandler {
 			return;
 		}
 
+		$this->logSeedImportStart(seed: $seed);
+
+		foreach ($seedData['objects'] as $schemaSlug => $objects) {
+			$seed->schemaSlug = $schemaSlug;
+			$seed->objects = $objects;
+			$this->importSeedSchemaObjects(seed: $seed);
+		}
+
+		$this->logSeedImportComplete(seed: $seed);
+	}//end importSeedDataObjects()
+
+	/**
+	 * Log which object types the seed import is about to write and where.
+	 *
+	 * @param SeedImport $seed The seed pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logSeedImportStart(SeedImport $seed): void {
+		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->logger->debug(
 			message: '[ImportHandler] Importing seed data objects',
 			context: [
@@ -6454,15 +6476,7 @@ class ImportHandler {
 				'target_register' => $seed->targetRegisterId,
 			]
 		);
-
-		foreach ($seedData['objects'] as $schemaSlug => $objects) {
-			$seed->schemaSlug = $schemaSlug;
-			$seed->objects = $objects;
-			$this->importSeedSchemaObjects(seed: $seed);
-		}
-
-		$this->logSeedImportComplete(seed: $seed);
-	}//end importSeedDataObjects()
+	}//end logSeedImportStart()
 
 	/**
 	 * Log the summary line of a seed import, carrying its counts.
@@ -6542,12 +6556,32 @@ class ImportHandler {
 		$registerIds = [];
 		if ($seed->targetRegister === null) {
 			$registerIds = $configuration->getRegisters();
+			$seed->targetRegister = $this->firstExistingRegister(seed: $seed, registerIds: $registerIds);
 		}
 
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$this->warnNoSeedRegister(seed: $seed);
+			return false;
+		}
+
+		$this->logSeedTargetRegister(seed: $seed);
+		return true;
+	}//end resolveSeedTargetRegister()
+
+	/**
+	 * The first recorded register that still exists; a stale id is skipped with a warning.
+	 *
+	 * @param SeedImport            $seed        The seed pass.
+	 * @param array<int,int|string> $registerIds The register ids the configuration records.
+	 *
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstExistingRegister(SeedImport $seed, array $registerIds): ?Register {
 		foreach ($registerIds as $registerId) {
 			try {
-				$seed->targetRegister = $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
-				break;
+				return $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
 			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 				$this->logger->warning(
 					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
@@ -6556,18 +6590,25 @@ class ImportHandler {
 			}
 		}
 
-		if ($seed->targetRegister === null && empty($registerIds) === false) {
-			$seed->targetRegisterId = 0;
-			$this->logger->warning(
-				message: '[ImportHandler] No register found for seedData - no seed object is written',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
-			);
-			return false;
-		}
+		return null;
+	}//end firstExistingRegister()
 
-		$this->logSeedTargetRegister(seed: $seed);
-		return true;
-	}//end resolveSeedTargetRegister()
+	/**
+	 * Warn that none of the recorded registers resolves, so no seed object is written.
+	 *
+	 * @param SeedImport $seed The seed pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnNoSeedRegister(SeedImport $seed): void {
+		$seed->targetRegisterId = 0;
+		$this->logger->warning(
+			message: '[ImportHandler] No register found for seedData - no seed object is written',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
+		);
+	}//end warnNoSeedRegister()
 
 	/**
 	 * Record the target register's id and log which register seed objects go to.
