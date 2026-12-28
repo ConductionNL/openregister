@@ -1,5 +1,10 @@
 # flow-native-store Specification (delta)
 
+## RENAMED Requirements
+
+- FROM: `### Requirement: OpenRegister resolves flows stored as its own objects (REQ-NS-001)`
+- TO: `### Requirement: OpenRegister resolves flows stored in its own flow table (REQ-NS-001)`
+
 ## MODIFIED Requirements
 
 ### Requirement: OpenRegister resolves flows stored in its own flow table (REQ-NS-001)
