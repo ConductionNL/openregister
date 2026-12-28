@@ -7031,6 +7031,7 @@ Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
+Listener/GeneratedIdentifierNumbers.php,,Listener,,,,,Core
 Listener/GeneratedIdentifierCounter.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
 Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
@@ -7076,6 +7077,10 @@ Command/LeafOrganisationStores.php,,Command,,,,,Core
 Command/TablesSyncServices.php,,Command,,,,,Integrations
 Command/Support/OccActor.php,,Command,,,,,Configuration
 Command/Support/OccAdministrators.php,,Command,,,,,Configuration
+Command/ExampleSetListSources.php,,Command,,,,,Configuration
+Command/ExampleSetInstallServices.php,,Command,,,,,Configuration
+Command/ExampleSetInstallExtras.php,,Command,,,,,Configuration
+Command/Support/RematerialisePreResolvers.php,,Command,,,,,Processes
 Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications

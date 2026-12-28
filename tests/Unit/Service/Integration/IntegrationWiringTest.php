@@ -142,7 +142,7 @@ class IntegrationWiringTest extends TestCase {
 	 */
 	public function testTheMailLinkServiceIsBoundByIntegrationsOnly(): void {
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::bindings()[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
-		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 	}//end testTheMailLinkServiceIsBoundByIntegrationsOnly()
 
 	/**
@@ -158,7 +158,7 @@ class IntegrationWiringTest extends TestCase {
 		];
 		foreach ($helpers as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 		}
 	}//end testTheWebhookHelpersAreBoundByIntegrationsOnly()
 
