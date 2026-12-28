@@ -450,7 +450,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		[$reason, $localUuid] = $this->collisions->collisionOf(source: $target->source, item: $item);
 		if ($reason === null) {
-			return $this->writer->writeAndSettle(source: $target->source, item: $item, objectUuid: $localUuid);
+			return $this->writer->writeAndSettle(item: $item, target: new HarvestWriteTarget(source: $target->source, objectUuid: $localUuid));
 		}
 
 		$item->record->setConflictReason($reason);
@@ -494,7 +494,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	private function settleCollision(HarvestedRecord $item, HarvestCollision $collision): string {
 		$decision = $this->collisionDecision(source: $collision->source, item: $item);
 		if ($decision === SyncConflictResolver::APPLY_SOURCE) {
-			return $this->writer->writeAndSettle(source: $collision->source, item: $item, objectUuid: $collision->objectUuid);
+			return $this->writer->writeAndSettle(item: $item, target: new HarvestWriteTarget(source: $collision->source, objectUuid: $collision->objectUuid));
 		}
 
 		$item->record->setObjectUuid($collision->objectUuid);

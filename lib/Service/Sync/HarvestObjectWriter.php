@@ -23,7 +23,6 @@
 namespace OCA\OpenRegister\Service\Sync;
 
 use DateTime;
-use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -55,18 +54,17 @@ final class HarvestObjectWriter {
 	/**
 	 * Write the item and settle it imported.
 	 *
-	 * @param Source          $source     The source.
-	 * @param HarvestedRecord $item       The record being imported.
-	 * @param string|null     $objectUuid The local object to update (null: create).
+	 * @param HarvestedRecord    $item   The record being imported.
+	 * @param HarvestWriteTarget $target The source and the local object to update (null: create).
 	 *
 	 * @return string created or updated.
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
-	public function writeAndSettle(Source $source, HarvestedRecord $item, ?string $objectUuid): string {
-		$savedUuid = $this->writeObject(source: $source, item: $item, objectUuid: $objectUuid);
+	public function writeAndSettle(HarvestedRecord $item, HarvestWriteTarget $target): string {
+		$savedUuid = $this->writeObject(item: $item, target: $target);
 		$this->settleImported(item: $item, objectUuid: $savedUuid);
-		if ($objectUuid !== null) {
+		if ($target->objectUuid !== null) {
 			return 'updated';
 		}
 
@@ -93,14 +91,14 @@ final class HarvestObjectWriter {
 	/**
 	 * Save the mapped object and return its uuid, falling back to the existing one.
 	 *
-	 * @param Source          $source     The source (target register and schema).
-	 * @param HarvestedRecord $item       The record: its mapped data.
-	 * @param string|null     $objectUuid The local object to update (null to create).
+	 * @param HarvestedRecord    $item   The record: its mapped data.
+	 * @param HarvestWriteTarget $target The source (target register and schema) and the local object to update (null to create).
 	 *
 	 * @return string|null
 	 */
-	private function writeObject(Source $source, HarvestedRecord $item, ?string $objectUuid): ?string {
-		$existingUuid = $objectUuid;
+	private function writeObject(HarvestedRecord $item, HarvestWriteTarget $target): ?string {
+		$existingUuid = $target->objectUuid;
+		$source       = $target->source;
 		$saved        = $this->importServices->objectService->saveObject(
 			object: $item->mapped,
 			options: new ObjectSaveOptions(

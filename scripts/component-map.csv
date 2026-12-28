@@ -5519,6 +5519,7 @@ Service/Http/,,Service,,,,,Integrations
 Service/Http/OutboundUrlGuard.php,,Service,,,,,Integrations
 Service/Sync/HarvestBatch.php,,Service,,,,,Integrations
 Service/Sync/HarvestTombstonePass.php,,Service,,,,,Integrations
+Service/Sync/HarvestWriteTarget.php,,Service,,,,,Integrations
 Service/Sync/SourceService.php,,Service,,,,,Integrations
 Service/Sync/SourceRefused.php,,Service,,,,,Integrations
 Service/Sync/SourceHarvestFlow.php,,Service,,,,,Integrations
