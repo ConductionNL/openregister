@@ -1738,3 +1738,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T23:06:15Z rc-8 end ConductionNL/openregister#19398 two slices up (#21099 notifications, #21121 migration); 4 reviews approved (openregister#20270 priority, versioniq#1397, keepiq#2862, openregister#21111)
 - 2026-12-28T23:06:15Z rc-8 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398
+2026-12-28T23:08:56Z rc-6 run-end 12m reason:other: auto mode blocked a review post on dossiq#10902 (I had not read the whole diff); unclaimed it stories:openregister#21120 reviewed
