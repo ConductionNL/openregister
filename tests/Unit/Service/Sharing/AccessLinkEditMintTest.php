@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
  * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes
+ * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator
  */
 class AccessLinkEditMintTest extends TestCase {
 
