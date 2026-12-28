@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ResetSchemaToShippedCommand;
+use OCA\OpenRegister\Command\Support\OccActor;
+use OCA\OpenRegister\Command\Support\OccAdministrators;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -139,9 +141,10 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 
 		$command = new ResetSchemaToShippedCommand(
 			reset: new ShippedBaselineResetService(schemas: $schemas, resets: $resets),
-			users: $users,
-			groups: $groups,
-			session: $session
+			actor: new OccActor(
+				administrators: new OccAdministrators(users: $users, groups: $groups),
+				session: $session
+			)
 		);
 
 		return new CommandTester($command);

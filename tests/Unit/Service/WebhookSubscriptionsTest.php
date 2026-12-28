@@ -44,7 +44,7 @@ final class WebhookSubscriptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegrationsBindsThePort(): void {
-		$this->assertSame(WebhookSubscriptions::class, IntegrationWiring::BINDINGS[WebhookSubscriptionsInterface::class]);
+		$this->assertSame(WebhookSubscriptions::class, IntegrationWiring::bindings()[WebhookSubscriptionsInterface::class]);
 	}//end testIntegrationsBindsThePort()
 
 	/**

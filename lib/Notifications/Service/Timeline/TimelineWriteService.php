@@ -285,8 +285,10 @@ class TimelineWriteService {
 		try {
 			$this->derived->mentions->apply(
 				written: $written,
-				register: $this->stringOrNull(data: $data, key: 'register'),
-				schema: $this->stringOrNull(data: $data, key: 'schema')
+				addressed: [
+					'register' => $this->stringOrNull(data: $data, key: 'register'),
+					'schema'   => $this->stringOrNull(data: $data, key: 'schema'),
+				]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[TimelineWriteService] Mentions in entry '.$written->uuid().' could not be applied', ['exception' => $e]);

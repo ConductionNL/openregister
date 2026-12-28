@@ -31,13 +31,11 @@ final class ExportRightServiceCallersTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../../lib';
 
 	/**
-	 * The lib files allowed to name the concrete class: its binding.
+	 * The lib files allowed to name the concrete class: none, the binding lives in contract-bindings.json.
 	 *
 	 * @var list<string>
 	 */
-	private const ALLOWED = [
-		'Service/ContractBindings.php',
-	];
+	private const ALLOWED = [];
 
 	/**
 	 * The interface carries every method the callers use, and the class implements it.
@@ -50,7 +48,7 @@ final class ExportRightServiceCallersTest extends TestCase {
 		}
 
 		$this->assertContains(needle: ExportRightServiceInterface::class, haystack: class_implements(object_or_class: ExportRightService::class));
-		$this->assertSame(expected: ExportRightService::class, actual: ContractBindings::BINDINGS[ExportRightServiceInterface::class]);
+		$this->assertSame(expected: ExportRightService::class, actual: ContractBindings::bindings()[ExportRightServiceInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**

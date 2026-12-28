@@ -1,0 +1,33 @@
+{
+    "versionInfo": {
+        "version": "unknown",
+        "name": "OpenRegister",
+        "description": "",
+        "author": "Conduction",
+        "licence": "EUPL-1.2"
+    },
+    "sections": {
+        "rbac": {
+            "enabled": true,
+            "anonymousGroup": "public",
+            "defaultNewUserGroup": "viewer",
+            "defaultObjectOwner": "",
+            "adminOverride": true
+        },
+        "multitenancy": {
+            "enabled": true,
+            "defaultUserTenant": "",
+            "defaultObjectTenant": "",
+            "publishedObjectsBypassMultiTenancy": false,
+            "adminOverride": true
+        },
+        "organisation": {
+            "default_organisation": null,
+            "auto_create_default_organisation": true
+        }
+    },
+    "flowSwitches": {
+        "auditEnabled": ["flow_audit_enabled", false],
+        "killSwitch": ["flow_kill_switch", false]
+    }
+}

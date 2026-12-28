@@ -103,7 +103,7 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		return $this->edgesDeclaration(schema: $schema, annotation: $annotation, object: $object);
+		return $this->edgesDeclaration(schema: $schema, object: $object);
 	}//end declarationOf()
 
 	/**
@@ -114,15 +114,15 @@ class LifecycleEditReader {
 	 * read, and that refuses like a missing definition: an edges lifecycle
 	 * never falls open.
 	 *
-	 * @param Schema               $schema     The schema.
-	 * @param array<string, mixed> $annotation Its lifecycle block.
-	 * @param ObjectEntity         $object     The object whose definition is read.
+	 * @param Schema       $schema The schema, which declares a lifecycle block.
+	 * @param ObjectEntity $object The object whose definition is read.
 	 *
 	 * @return LifecycleDeclaration
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function edgesDeclaration(Schema $schema, array $annotation, ObjectEntity $object): LifecycleDeclaration {
+	private function edgesDeclaration(Schema $schema, ObjectEntity $object): LifecycleDeclaration {
+		$annotation = (array)(($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? []);
 		$edges = ($annotation['edges'] ?? null);
 		if (is_array($edges) === false || $edges === []) {
 			return new LifecycleDeclaration(schema: $schema, annotation: $annotation);

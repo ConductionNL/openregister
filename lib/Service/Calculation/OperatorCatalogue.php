@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Calculation;
  * The published operator catalogue.
  *
  * One source of truth. The descriptor table lives on
- * {@see CalculationEvaluator::OPERATORS}, directly beside the `match` that
+ * {@see CalculationEvaluator::operators()}, directly beside the `match` that
  * dispatches on it, so an operator added to the evaluator is added to the
  * catalogue in the same edit and cannot be forgotten in a second file.
  * `OperatorCatalogueTest` reads the `match` arms out of the evaluator source
@@ -53,7 +53,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	#[\Override]
 	public function all(): array {
 		$rows = [];
-		foreach (CalculationEvaluator::OPERATORS as $op => $descriptor) {
+		foreach (CalculationEvaluator::operators() as $op => $descriptor) {
 			$rows[] = [
 				'op' => (string)$op,
 				'category' => $descriptor['category'],
@@ -75,7 +75,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function operators(): array {
-		return array_map('strval', array_keys(CalculationEvaluator::OPERATORS));
+		return array_map('strval', array_keys(CalculationEvaluator::operators()));
 	}//end operators()
 
 	/**
@@ -88,7 +88,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function has(string $op): bool {
-		return array_key_exists($op, CalculationEvaluator::OPERATORS);
+		return array_key_exists($op, CalculationEvaluator::operators());
 	}//end has()
 
 	/**
@@ -101,7 +101,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	#[\Override]
 	public function categories(): array {
 		$categories = [];
-		foreach (CalculationEvaluator::OPERATORS as $descriptor) {
+		foreach (CalculationEvaluator::operators() as $descriptor) {
 			if (in_array($descriptor['category'], $categories, true) === false) {
 				$categories[] = $descriptor['category'];
 			}
