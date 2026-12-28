@@ -27,8 +27,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
-use OCP\IAppConfig;
-use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -52,15 +50,13 @@ class GitHubIssueCreator {
 	 * Constructor.
 	 *
 	 * @param IClient              $client               HTTP client.
-	 * @param IAppConfig           $appConfig            App-level configuration (the server PAT).
-	 * @param IConfig              $config               Per-user configuration (the user's PAT).
+	 * @param GitHubTokens         $tokens               The user's PAT and the server PAT.
 	 * @param AttributionFormatter $attributionFormatter Server-PAT attribution helper.
 	 * @param LoggerInterface      $logger               Logger (the server-PAT audit lines).
 	 */
 	public function __construct(
 		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
-		private readonly IConfig $config,
+		private readonly GitHubTokens $tokens,
 		private readonly AttributionFormatter $attributionFormatter,
 		private readonly LoggerInterface $logger,
 	) {
@@ -136,12 +132,12 @@ class GitHubIssueCreator {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
 	 */
 	private function resolveCreateIssueDelivery(GitHubIssueSubmission $submission): GitHubIssueDelivery {
-		$userToken = $this->config->getUserValue($submission->userId, 'openregister', 'github_token', '');
-		if ($userToken !== '') {
+		$userToken = $this->tokens->getUserToken(userId: $submission->userId);
+		if ($userToken !== null) {
 			return new GitHubIssueDelivery(submission: $submission, token: $userToken, useServerPat: false);
 		}
 
-		$serverToken = $this->appConfig->getValueString('openregister', 'github_api_token', '');
+		$serverToken = $this->tokens->appToken();
 		if ($serverToken === '') {
 			throw new RuntimeException('github_pat_not_configured');
 		}

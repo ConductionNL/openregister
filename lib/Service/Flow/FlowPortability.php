@@ -64,14 +64,14 @@ class FlowPortability {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowService                 $flows    Reads and writes flows as the caller.
+	 * @param FlowServiceInterface        $flows    Reads and writes flows as the caller.
 	 * @param FlowImportDrafts            $drafts   Lists a flow's versions; opens a draft and saves onto it, all or nothing.
 	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
 	 * @param LoggerInterface             $logger     Logs what an import did.
 	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
 	 */
 	public function __construct(
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly FlowImportDrafts $drafts,
 		private readonly FlowImportMatcher $matcher,
 		private readonly LoggerInterface $logger,
