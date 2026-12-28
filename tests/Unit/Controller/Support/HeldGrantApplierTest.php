@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -66,7 +67,7 @@ class HeldGrantApplierTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->never())->method('updateFromArray');
 
-		$applier = new HeldGrantApplier(registers: $registers, schemas: $schemas, registerCache: $cache, accessLog: $log, logger: $this->createMock(LoggerInterface::class));
+		$applier = new HeldGrantApplier(registers: $registers, schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(accessLog: $log, logger: $this->createMock(LoggerInterface::class)));
 		$applier->apply(held: ['kind' => 'register', 'targetId' => 3, 'authorization' => ['manage' => ['hr']]]);
 	}//end testARegisterGrantIsWrittenTheCacheDroppedAndLogged()
 
@@ -90,7 +91,7 @@ class HeldGrantApplierTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$applier = new HeldGrantApplier(registers: $this->createMock(RegisterServiceInterface::class), schemas: $schemas, registerCache: $cache, accessLog: $log, logger: $logger);
+		$applier = new HeldGrantApplier(registers: $this->createMock(RegisterServiceInterface::class), schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(accessLog: $log, logger: $logger));
 		$applier->apply(held: ['kind' => 'schema', 'targetId' => 7, 'authorization' => ['read' => ['staff']]]);
 
 		$this->assertSame(['read' => ['public']], $applier->storedAuthorization(held: ['kind' => 'schema', 'targetId' => 7]));

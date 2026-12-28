@@ -20,6 +20,7 @@ use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
 use OCA\OpenRegister\Controller\Support\HardeningHeldGrantServices;
 use OCA\OpenRegister\Controller\Support\HardeningHeldGrants;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -169,8 +170,10 @@ class HardeningHeldGrantControllerTest extends TestCase {
 				registers: $registers,
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-				accessLog: ($schemaLog ?? $registerLog),
-				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				changeLog: new HeldGrantChangeLog(
+					accessLog: ($schemaLog ?? $registerLog),
+					logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				)
 			)
 				),
 				admin: new HardeningAdministrator(
