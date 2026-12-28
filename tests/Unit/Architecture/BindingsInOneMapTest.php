@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\IntegrationsMapperBindings;
 use OCA\OpenRegister\Db\PlatformMapperBindings;
 use OCA\OpenRegister\Db\ProcessesMapperBindings;
 use OCA\OpenRegister\Files\FilesRegistrar;
-use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Mcp\McpWiring;
@@ -85,7 +84,6 @@ final class BindingsInOneMapTest extends TestCase {
 		PlatformMapperBindings::class,
 		ComplianceMapperBindings::class,
 		ConfigurationMapperBindings::class,
-		ListenerBootstrap::class,
 		ListenerRegistrar::class,
 		PlatformListenerBindings::class,
 	];
