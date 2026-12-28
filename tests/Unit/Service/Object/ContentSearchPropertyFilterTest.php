@@ -18,13 +18,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ContentSearchHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ContentSearchHandler::class)]
 final class ContentSearchPropertyFilterTest extends TestCase {
 
 	/**
