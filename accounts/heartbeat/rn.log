@@ -808,3 +808,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T02:04:27Z rn-8 end reviews approved: pipelinq#6305, larpinq#1581, filinq#3337, launchpad#4978
 - 2026-12-28T02:04:27Z rn-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/stackiq#3284,ConductionNL/pipelinq#6013,ConductionNL/hermiq#2604,ConductionNL/openregister#16962
 2026-12-28T02:08:45Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:25:46Z rn-6 end ConductionNL/opencatalogi#4037 7 baseline slices opened as PRs into feature/refactoring (opencatalogi #4038 #4039, integriq #5628 #5629, buildiq #2747, humaniq #1916 #1917, hermiq #2887)
+- 2026-12-28T02:25:46Z rn-6 run-end 23m reason:other: stopped early by my own judgement after the stale-baseline slices, not a budget or tool stop stories:ConductionNL/opencatalogi#4037,ConductionNL/integriq#5608,ConductionNL/integriq#5610,ConductionNL/buildiq#2746,ConductionNL/humaniq#1913,ConductionNL/humaniq#1915,ConductionNL/hermiq#2871
