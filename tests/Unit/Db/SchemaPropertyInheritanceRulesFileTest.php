@@ -26,17 +26,17 @@ final class SchemaPropertyInheritanceRulesFileTest extends TestCase {
 		$file  = dirname(__DIR__, 3) . '/lib/Db/schema-property-relaxation-rules.json';
 		$rules = json_decode((string) file_get_contents($file), true, 4, JSON_THROW_ON_ERROR);
 
-		$this->assertSame(['format', 'pattern'], array_keys($rules['fixedValueMessages']));
+		$this->assertSame(expected: ['format', 'pattern'], actual: array_keys($rules['fixedValueMessages']));
 		$this->assertSame(
-			"Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
-			$rules['fixedValueMessages']['format']
+			expected: "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
+			actual: $rules['fixedValueMessages']['format']
 		);
 		foreach (['minimum', 'minLength', 'minItems', 'minProperties'] as $bound) {
-			$this->assertSame(['decreased', -1], $rules['boundRelaxations'][$bound]);
+			$this->assertSame(expected: ['decreased', -1], actual: $rules['boundRelaxations'][$bound]);
 		}
 
 		foreach (['maximum', 'maxLength', 'maxItems', 'maxProperties'] as $bound) {
-			$this->assertSame(['increased', 1], $rules['boundRelaxations'][$bound]);
+			$this->assertSame(expected: ['increased', 1], actual: $rules['boundRelaxations'][$bound]);
 		}
 	}//end testTheRulesFileHoldsBothTables()
 
@@ -46,8 +46,8 @@ final class SchemaPropertyInheritanceRulesFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangedPatternIsRefusedWithTheFileMessage(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage("Schema 'child': Property 'code' pattern cannot be changed from '^a' to '^b'");
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: "Schema 'child': Property 'code' pattern cannot be changed from '^a' to '^b'");
 
 		$this->merge(parent: ['type' => 'string', 'pattern' => '^a'], child: ['type' => 'string', 'pattern' => '^b']);
 	}//end testAChangedPatternIsRefusedWithTheFileMessage()
@@ -60,8 +60,8 @@ final class SchemaPropertyInheritanceRulesFileTest extends TestCase {
 	public function testARaisedMaximumIsRefused(): void {
 		$this->merge(parent: ['type' => 'integer', 'maximum' => 10], child: ['type' => 'integer', 'maximum' => 5]);
 
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage("Schema 'child': Property 'code' maximum cannot be increased from 10 to 20 (relaxes constraint)");
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: "Schema 'child': Property 'code' maximum cannot be increased from 10 to 20 (relaxes constraint)");
 
 		$this->merge(parent: ['type' => 'integer', 'maximum' => 10], child: ['type' => 'integer', 'maximum' => 20]);
 	}//end testARaisedMaximumIsRefused()
