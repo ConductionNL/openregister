@@ -86,34 +86,16 @@ class OasIssueLog {
 		}
 
 		$cache = $this->cache();
-		if ($cache === null) {
-			$this->write(logger: $logger, issues: $issues);
-			return;
-		}
-
-		$this->logOnce(logger: $logger, cache: $cache, issues: $issues);
-	}//end log()
-
-	/**
-	 * Log the set through the cache: skip it when the same set was logged within the hour, else write and mark it.
-	 *
-	 * @param LoggerInterface                                                              $logger The logger.
-	 * @param ICache                                                                       $cache  The cache.
-	 * @param array<int, array{severity: string, message: string, path: string, code: string}> $issues The issues.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
-	 */
-	private function logOnce(LoggerInterface $logger, ICache $cache, array $issues): void {
 		$key = hash('xxh128', (string)json_encode(array_values($issues)));
-		if ($this->wasLogged(cache: $cache, key: $key) === true) {
+		if ($cache !== null && $this->wasLogged(cache: $cache, key: $key) === true) {
 			return;
 		}
 
 		$this->write(logger: $logger, issues: $issues);
-		$this->markLogged(cache: $cache, key: $key);
-	}//end logOnce()
+		if ($cache !== null) {
+			$this->markLogged(cache: $cache, key: $key);
+		}
+	}//end log()
 
 	/**
 	 * Write each issue at its severity: error() for errors, warning() for the rest.
