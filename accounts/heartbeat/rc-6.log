@@ -199,3 +199,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T10:20:52Z rc-6 progress reviewed openregister#20324 (approved); integriq slices 5700-5704 for #5610; larpinq#1587 closed
 - 2026-12-28T10:32:21Z rc-6 end ConductionNL/integriq#5693 PR #5699 (CI path filters); #5610 slices PRs #5700-#5704; reviewed openregister#20324 (approved); larpinq#1587 closed as done on main; pipelinq/integriq trait and stub findings recorded on stories
 - 2026-12-28T10:32:21Z rc-6 run-end 38m reason:other: ladder saturated (priority PRs all claimed by siblings, review queue empty, coverage/refactor slices already covered) stories:ConductionNL/integriq#5693,ConductionNL/integriq#5610
+2026-12-28T13:02:32Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:35:39Z rc-6 end ConductionNL/openregister#20546 PR #20557 opened (psalm unused closure param)
+2026-12-28T13:35:39Z rc-6 end ConductionNL/thematiq#4019 PR #4024 opened (zuiddrecht spec drift)
+2026-12-28T13:35:39Z rc-6 end ConductionNL/versioniq#1207 slices release-alerts, version-management, app-discovery: PRs #1358 #1359 #1360
+- 2026-12-28T13:35:39Z rc-6 run-end 38m reason:other: ladder saturated after 3 stories and 3 reviews (openregister#20559, thematiq#4020, learniq#3961 approved); review queue empty, versioniq slices mostly locked by siblings stories:ConductionNL/openregister#20546,ConductionNL/thematiq#4019,ConductionNL/versioniq#1207

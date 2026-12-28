@@ -442,6 +442,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T12:45:14Z cb-8 run-end 44m reason:other: time used stories:ConductionNL/portaliq#5544,ConductionNL/stackiq#3462,ConductionNL/thematiq#4008
 - 2026-12-28T12:37:59Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:53:39Z cb-7 end ConductionNL/humaniq#1994 PR #1995 into feature/refactoring fixes phpstan, psalm and 14 risky tests on promotion #1944
+2026-12-28T12:53:39Z cb-7 end ConductionNL/integriq#5709 PR #5710 into feature/refactoring gives ContractUuid::derive the StaticAccess suppression
+2026-12-28T12:53:39Z cb-7 end ConductionNL/nextcloud-vue#3662 keepiq behind the vault swept clean (only the docs link #3714 fixes); opened nextcloud-vue#3745 (needs-ruben, ruleset requires a check no workflow reports)
+2026-12-28T12:53:39Z cb-7 end ConductionNL/thematiq#4008 closed: Hydra Gates green on promotion #3982
+- 2026-12-28T12:53:39Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/humaniq#1994,ConductionNL/integriq#5709,ConductionNL/nextcloud-vue#3662,ConductionNL/thematiq#4008,ConductionNL/nextcloud-vue#3745
 - 2026-12-28T12:50:53Z cb-1 end ConductionNL/launchpad#4810 slices CustomCssSanitiser (#5057) and LiveTileListMapper (#5058); closed thematiq#4008
 - 2026-12-28T12:50:53Z cb-1 run-end 15m reason:other: slice work done, sandbox clock short of 45m stories:ConductionNL/launchpad#4810,ConductionNL/thematiq#4008
 2026-12-28T12:51:33Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -464,3 +469,20 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T13:23:54Z cb-6 end ConductionNL/portaliq#5104 no new work pushed; progress comment posted
 - 2026-12-28T13:23:54Z cb-6 run-end 30m reason:other: no stack to run e2e specs; priority PRs all waiting on CI (#20082 re-queued) stories:ConductionNL/portaliq#5104
 2026-12-28T13:26:52Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:37:11Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:42:20Z cb-1 end ConductionNL/decidiq#3492 PR #3501 opened
+- 2026-12-28T13:42:20Z cb-1 run-end 25m reason:other: priority PRs wait on #20082 CI re-run; review queue empty; sonnet-eligible claimed story finished and PR opened stories:ConductionNL/decidiq#3492
+- 2026-12-28T13:37:08Z cb-4 run-end 41m reason:other: review queue empty and the remaining stories were built by others or waiting on an unfinished dependency; reviews done: keepiq#2815, stackiq#3481, stackiq#3483, stackiq#3484, thematiq#4012, thematiq#4014, integriq#5712, opencatalogi#4075, launchpad#5059, planninq#1898, planninq#1899; PRs opened: portaliq#5759, thematiq#4023, hermiq#2950, hermiq#2951, hermiq#2952 stories:ConductionNL/portaliq#5746,ConductionNL/thematiq#4017,ConductionNL/hermiq#2604
+2026-12-28T13:52:31Z cb-7 end ConductionNL/portaliq#5544 rendered account light/dark: scheme stored and body attribute set, but the theme set has no dark variant; next is thematiq dark tokens
+- 2026-12-28T13:52:31Z cb-7 run-end 38m reason:other: lock-race delays at the start, then the story continued and the claim kept stories:ConductionNL/portaliq#5544,ConductionNL/opencatalogi#4074,ConductionNL/workspace-demo#392
+2026-12-28T13:49:27Z cb-8 end ConductionNL/portaliq#5544 PR #5763 (e2e + trace lines, Refs); dark renders show a light page ground from the site's hard-coded tokens; tokensDark branch pushed (281941d0, no PR yet); priority reviews all held by siblings
+- 2026-12-28T13:49:27Z cb-8 run-end 45m reason:other: time used stories:ConductionNL/portaliq#5544
+2026-12-28T13:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:52:31Z cb-7 end ConductionNL/portaliq#5544 rendered account light/dark: scheme stored and body attribute set, but the theme set has no dark variant; next is thematiq dark tokens
+- 2026-12-28T13:52:31Z cb-7 run-end 38m reason:other: lock-race delays at the start, then the story continued and the claim kept stories:ConductionNL/portaliq#5544,ConductionNL/opencatalogi#4074,ConductionNL/workspace-demo#392
+2026-12-28T13:49:27Z cb-8 end ConductionNL/portaliq#5544 PR #5763 (e2e + trace lines, Refs); dark renders show a light page ground from the site's hard-coded tokens; tokensDark branch pushed (281941d0, no PR yet); priority reviews all held by siblings
+- 2026-12-28T13:49:27Z cb-8 run-end 45m reason:other: time used stories:ConductionNL/portaliq#5544
+2026-12-28T13:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:58:24Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:01:59Z cb-2 end ConductionNL/portaliq#5104 ticked 9b, PR portaliq#5765
+- 2026-12-28T14:01:59Z cb-2 run-end 10m reason:other: priority PRs and review queue had nothing for cb; only a small docs slice on portaliq#5104 was done stories:ConductionNL/portaliq#5104
