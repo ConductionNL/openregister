@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\Test;
@@ -348,6 +349,39 @@ class ExportHandlerTest extends TestCase {
 		$result = $this->handler->exportConfig($config);
 
 		$this->assertEmpty($result['components']['mappings']);
+	}
+
+	#[Test]
+	public function testExportConfigSkipsALookupResultThatIsNoMapping(): void {
+		$config = new Configuration();
+		$config->setTitle('Config');
+		$config->setDescription('Desc');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setMappings([7, 42]);
+
+		$mapping = new Mapping();
+		$mapping->setSlug('kept-mapping');
+
+		$lookup = $this->createMock(MappingLookupInterface::class);
+		$lookup->method('find')
+			->willReturnCallback(fn (int|string $id): object => $id === 42 ? $mapping : new \stdClass());
+
+		$handler = new ExportHandler(
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->objectEntityMapper,
+				configurations: $this->configurationMapper
+			),
+			mappingMapper: $lookup,
+			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger),
+			logger: $this->logger
+		);
+
+		$result = $handler->exportConfig($config);
+
+		$this->assertSame(['kept-mapping'], array_keys($result['components']['mappings']));
 	}
 
 	// =========================================================================

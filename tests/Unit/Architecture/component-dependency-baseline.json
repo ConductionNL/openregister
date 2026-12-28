@@ -1035,7 +1035,6 @@
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Schema/SchemaVersioningService.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Db/Mapping.php",
-  "lib/Service/Configuration/ExportHandler.php -> lib/Db/MappingMapper.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Service/Authorization/RbacGroupCollector.php",
   "lib/Service/Configuration/ImportHandler.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/Configuration/ImportHandler.php -> lib/Db/Mapping.php",

@@ -28,9 +28,9 @@ namespace OCA\OpenRegister\Service\Configuration;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -83,14 +83,14 @@ class ExportHandler {
 	 * Constructor for ExportHandler.
 	 *
 	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
-	 * @param MappingMapper              $mappingMapper   The mapping mapper.
+	 * @param MappingLookupInterface     $mappingMapper   Finds a configuration's mappings.
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
-		private readonly MappingMapper $mappingMapper,
+		private readonly MappingLookupInterface $mappingMapper,
 		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
@@ -555,6 +555,10 @@ class ExportHandler {
 		foreach ($configuration->getMappings() ?? [] as $mappingId) {
 			try {
 				$mapping = $this->mappingMapper->find($mappingId);
+				if ($mapping instanceof Mapping === false) {
+					continue;
+				}
+
 				$mappings[$mapping->getSlug()] = $this->portableMapping(mapping: $mapping);
 			} catch (Exception $e) {
 				$this->logMappingFailure(mappingId: $mappingId, error: $e);

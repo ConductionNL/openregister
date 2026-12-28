@@ -70,16 +70,16 @@ final class D1InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => the outside callers deliberately left naming it, relative to lib/.
 	 *
-	 * ExportHandler is rewritten by the open flow export/import PR (#5968);
-	 * it and the registrar that builds the import and export handlers keep
-	 * the concrete MappingMapper until that lands.
+	 * The registrar that builds the import handler keeps the concrete
+	 * MappingMapper: the import writes mappings, and the interface with the
+	 * write methods is not a Kernel contract yet, so naming it from
+	 * Configuration would add a Configuration -> Integrations edge.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const LEFT = [
 		MappingMapper::class => [
 			'Service/Configuration/ConfigurationServiceFactories.php',
-			'Service/Configuration/ExportHandler.php',
 		],
 	];
 
