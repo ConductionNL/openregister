@@ -1,0 +1,41 @@
+{
+    "string": {
+        "objectNameField": "",
+        "objectDescriptionField": "",
+        "objectSummaryField": "",
+        "objectImageField": "",
+        "objectSlugField": "Was missing, so every save and import dropped it and object slugs could not be switched on outside the database (#4037).",
+        "mailObjectName": "What one item is called in the Mail panel's sentences (\"New work queue item from this mail\"), when the schema title names the collection.",
+        "workingCalendar": "Read by RecordTypeCalendars (working-calendar-admin REQ-WCA-005): the calendar slug the schema's terms and week numbers follow. Off this list it was dropped on save, so no record type could name one."
+    },
+    "bool": {
+        "allowFiles": "",
+        "autoShare": "The schema-level default FilePropertyHandler reads for every file property.",
+        "collaborationResources": "Read by ObjectResourceProvider: true lets the schema's objects join Nextcloud collections (platform-collaboration-resources). Off this list it was dropped on save, so no schema could opt in.",
+        "defaultAutoShare": "",
+        "exportable": "Opts the schema into nextcloud-vue's native Export menu on an index page (or#4103). Off the allowlist it was dropped without a log line, so `allowExport: true` on every app page was a no-op.",
+        "federatable": "Read by ShareGrantor: true lets the schema's objects be shared with another instance (platform-cloud-federation-provider); absent means not.",
+        "staging": "Read by FormDestinationValidator (decision 179): a staging schema is no form destination. Off this list it was dropped on save, so it could never be declared.",
+        "additionalProperties": "Read by FormDestinationValidator (decision 179): a form field into an undeclared property is a finding unless the schema opts into extras. Off this list it was dropped on save, so it could never be declared.",
+        "draftsVisible": "",
+        "draftsListed": "Read by DraftListLens (decision 216): false keeps the caller's own drafts out of the schema's lists by default.",
+        "fireEventsOnBulkWrites": "Read by BulkWriteEvents: whether a bulk write runs the save events per row.",
+        "objectSlugSuffix": "Read by ObjectSlugHandler (#4037): true appends a UTC date-time suffix to a colliding slug.",
+        "orphanCleanup": "Read by SaveObject: a removed reference soft-deletes the child the parent owns.",
+        "platformSharing": "Read by PlatformShareGate: true offers the schema's objects for platform sharing."
+    },
+    "passThrough": {
+        "autoPublish": "The retired name of `autoShare`, kept unvalidated and never acted on, so FilePropertyHandler can still log the deprecation warning that names `autoShare`.",
+        "unique": "",
+        "uniqueConstraints": "The declared uniqueness block that UniqueConstraintEvaluator and UniqueConstraintListener read (named refuse/report constraints, beside the legacy `unique`). Off this list every save dropped it in silence and no constraint ever fired.",
+        "facetCacheTtl": "",
+        "calendarProvider": "",
+        "jsonld": "",
+        "implements": "A cross-app semantic-type marker (ADR-048); it must round-trip through the configuration column so SemanticTypeResolver can discover the schema. Its IRI shape is validated on read by JsonLdContextService::getImplementedTypes.",
+        "x-schema-org": "A cross-app semantic-type marker (ADR-048), as `implements`.",
+        "x-ooapi": "The OOAPI 5.0 resource annotation (opencatalogi OOAPI-004); folded in from the top level by TopLevelAnnotationFold.",
+        "handoffContract": "The ADR-051 provider-side binding block (contract field to own property, per kind URI); its shape is validated at save time by HandoffContractBindingValidator.",
+        "importSource": "The schema-import provenance block (dialect, provider, reference, upstream, license, importedAt, importedBy, include, references, baseline, lastCheck; snapshotVersion on schemas imported before provider imports) written by SchemaImportService and read back by the reimport / update-from-source endpoint. Without it the provenance is dropped on save and update-from-source reports \"not imported from a standard\".",
+        "tmloDefaults": "The TMLO archival metadata a register with `tmloEnabled` seeds onto new objects of this schema (TmloService, tmlo-register-toggle). Off this list every save dropped it and new objects got no classification, nomination or retention period."
+    }
+}

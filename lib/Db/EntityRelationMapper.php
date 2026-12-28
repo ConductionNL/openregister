@@ -53,39 +53,6 @@ use Psr\Log\LoggerInterface;
 class EntityRelationMapper extends QBMapper implements EntityRelationMapperInterface {
 
 	/**
-	 * The relation and entity columns a per-file entity read returns.
-	 */
-	private const FILE_ENTITY_COLUMNS = [
-		'r.id as relation_id',
-		'r.entity_id',
-		'r.position_start',
-		'r.position_end',
-		'r.confidence',
-		'e.type as entity_type',
-		'e.value as entity_value',
-		'e.category',
-	];
-
-	/**
-	 * The columns findAnonymisedEntitiesWithBasesForFile() reads: the file
-	 * entity columns plus the relation's bases and anonymisation flags.
-	 */
-	private const ANONYMISED_ENTITY_COLUMNS = [
-		'r.id as relation_id',
-		'r.entity_id',
-		'r.position_start',
-		'r.position_end',
-		'r.confidence',
-		'r.bases',
-		'r.skip_anonymization',
-		'r.anonymized',
-		'r.anonymized_value',
-		'e.type as entity_type',
-		'e.value as entity_value',
-		'e.category',
-	];
-
-	/**
 	 * Maximum number of expressions allowed in a single SQL IN() list.
 	 *
 	 * Nextcloud's QueryBuilder refuses more than 1000 expressions in an IN()
@@ -346,7 +313,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	private function anonymisedEntitiesQuery(int $fileId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...self::ANONYMISED_ENTITY_COLUMNS)
+		$qb->select(...self::selectColumns(key: 'anonymisedEntity'))
 			->from($this->getTableName(), 'r')
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where(
@@ -700,7 +667,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	private function selectFileEntities(int $fileId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...self::FILE_ENTITY_COLUMNS)
+		$qb->select(...self::selectColumns(key: 'fileEntity'))
 			->from($this->getTableName(), 'r')
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
@@ -910,4 +877,23 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
 	}//end storedLinkIs()
+
+	/**
+	 * One column list of entity-relation-columns.json beside this class, read once
+	 * per process: fileEntity (the relation and entity columns a per-file entity
+	 * read returns) or anonymisedEntity (what findAnonymisedEntitiesWithBasesForFile()
+	 * reads: the file entity columns plus the relation's bases and anonymisation flags).
+	 *
+	 * @param string $key The list's name.
+	 *
+	 * @return list<string> The select expressions.
+	 */
+	private static function selectColumns(string $key): array {
+		static $lists = null;
+		if ($lists === null) {
+			$lists = json_decode((string) file_get_contents(__DIR__ . '/entity-relation-columns.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $lists[$key];
+	}//end selectColumns()
 }//end class

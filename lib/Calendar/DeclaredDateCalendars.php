@@ -149,9 +149,10 @@ class DeclaredDateCalendars {
 					displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
 					color: $this->colorOr(candidate: ($config['color'] ?? null))
 				),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA,
-				scopeId: (string)$schema->getId(),
-				principalUri: $principalUri
+				listing: new ObjectDateCalendarListing(
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+					principalUri: $principalUri
+				)
 			),
 			source: $this
 		);
@@ -304,9 +305,10 @@ class DeclaredDateCalendars {
 					displayName: $this->nameOr(candidate: $view->name),
 					color: $this->colorOr(candidate: self::declaredColor(view: $view))
 				),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
-				scopeId: (string)$view->id,
-				principalUri: $principalUri
+				listing: new ObjectDateCalendarListing(
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW, scopeId: (string)$view->id),
+					principalUri: $principalUri
+				)
 			),
 			source: $this
 		);

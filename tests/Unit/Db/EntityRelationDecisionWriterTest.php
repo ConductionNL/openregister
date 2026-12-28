@@ -181,7 +181,10 @@ class EntityRelationDecisionWriterTest extends TestCase {
 	public function testAFailingListenerDoesNotUndoTheWrite(): void {
 		$this->events->method('entityRelationDecisionUpdated')->willThrowException(new RuntimeException('listener'));
 		$this->db->expects($this->once())->method('commit');
-		$this->logger->expects($this->once())->method('error')->with($this->stringContains('Failed to dispatch'), $this->anything());
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->stringContains('Failed to dispatch'),
+			$this->callback(fn (array $context): bool => $context['changedKeys'] === ['skipAnonymization'] && $context['error'] === 'listener')
+		);
 
 		$relation = $this->writer()->apply(edit: new DecisionMetadataEdit(relation: self::relation(), fields: ['skipAnonymization' => true], actingUser: $this->alice));
 

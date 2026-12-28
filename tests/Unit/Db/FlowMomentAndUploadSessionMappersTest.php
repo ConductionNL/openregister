@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\FlowMomentMapper
  * @covers \OCA\OpenRegister\Db\UploadSessionMapper
  * @uses   \OCA\OpenRegister\Db\FlowMoment
+ * @uses   \OCA\OpenRegister\Db\FlowMomentKey
  * @uses   \OCA\OpenRegister\Db\UploadSession
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -56,8 +58,8 @@ final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 		$this->results[] = [];
 		$mapper = new FlowMomentMapper($this->recordingDb());
 
-		$this->assertSame(5, $mapper->findMoment('f-1', 'wait-1', 'o-1')?->getId());
-		$this->assertNull($mapper->findMoment('f-1', 'wait-1', 'o-2'), 'no row is no moment');
+		$this->assertSame(5, $mapper->findMoment(new FlowMomentKey(flowUuid: 'f-1', nodeId: 'wait-1'), 'o-1')?->getId());
+		$this->assertNull($mapper->findMoment(new FlowMomentKey(flowUuid: 'f-1', nodeId: 'wait-1'), 'o-2'), 'no row is no moment');
 
 		$this->assertSame(
 			'select(*) from(openregister_flow_moments) where(eq(flow_uuid, :p0)) andWhere(eq(node_id, :p1)) andWhere(eq(object_uuid, :p2)) setMaxResults(1) executeQuery()',

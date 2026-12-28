@@ -19,89 +19,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Files\Config\IUserMountCache;
-use OCP\Files\IRootFolder;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-
 /**
  * The required collaborators of FolderManagementHandler, as one readonly bundle.
  *
- * It takes them as four smaller bundles (the file tree, the record mappers, the caller and the
- * signals) and exposes each collaborator under its own name, so the handler and its helpers
- * read them as before.
+ * It holds them as four smaller bundles (the file tree, the record mappers, the caller and the
+ * signals); the handler and its helpers read a collaborator through its bundle, for example
+ * `$services->signals->logger`, so this class names only the four bundles.
  *
  * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 final readonly class FolderManagementHandlerServices {
-	/**
-	 * Root folder for file operations.
-	 *
-	 * @var IRootFolder
-	 */
-	public IRootFolder $rootFolder;
-
-	/**
-	 * Mapper for object entities.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	public MagicMapperInterface $objectEntityMapper;
-
-	/**
-	 * Mapper for registers.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public RegisterMapperInterface $registerMapper;
-
-	/**
-	 * User session for user context.
-	 *
-	 * @var IUserSession
-	 */
-	public IUserSession $userSession;
-
-	/**
-	 * Group manager for group operations.
-	 *
-	 * @var IGroupManager
-	 */
-	public IGroupManager $groupManager;
-
-	/**
-	 * Logger for logging operations.
-	 *
-	 * @var LoggerInterface
-	 */
-	public LoggerInterface $logger;
-
-	/**
-	 * Announces a refused folder bind (FolderAccessDeniedEvent).
-	 *
-	 * @var IEventDispatcher
-	 */
-	public IEventDispatcher $eventDispatcher;
-
-	/**
-	 * Mount cache, to recognise a folder OpenRegister manages.
-	 *
-	 * @var IUserMountCache
-	 */
-	public IUserMountCache $mountCache;
-
-	/**
-	 * Records a register's folder id as bookkeeping.
-	 *
-	 * @var RegisterFolderRecordsInterface
-	 */
-	public RegisterFolderRecordsInterface $folderRecorder;
-
 	/**
 	 * Bundle the collaborators.
 	 *
@@ -111,19 +38,10 @@ final readonly class FolderManagementHandlerServices {
 	 * @param FolderSignals       $signals The logger and the event dispatcher.
 	 */
 	public function __construct(
-		FolderTree $tree,
-		FolderRecordMappers $records,
-		FolderCaller $caller,
-		FolderSignals $signals,
+		public FolderTree $tree,
+		public FolderRecordMappers $records,
+		public FolderCaller $caller,
+		public FolderSignals $signals,
 	) {
-		$this->rootFolder         = $tree->rootFolder;
-		$this->mountCache         = $tree->mountCache;
-		$this->objectEntityMapper = $records->objectEntityMapper;
-		$this->registerMapper     = $records->registerMapper;
-		$this->folderRecorder     = $records->folderRecorder;
-		$this->userSession        = $caller->userSession;
-		$this->groupManager       = $caller->groupManager;
-		$this->logger             = $signals->logger;
-		$this->eventDispatcher    = $signals->eventDispatcher;
 	}//end __construct()
 }//end class
