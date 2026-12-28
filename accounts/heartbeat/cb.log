@@ -162,3 +162,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:50:40Z cb-6 end reviews:launchpad#4973,buildiq#2743,buildiq#2742,buildiq#2741,openregister#19506,stackiq#3396,stackiq#3397,keepiq#2720,keepiq#2721(fixed),openregister#19540,#19542,#19545,#19547,#19546; PRs:openregister#19527,#19536,#19539,#19543,#19554,#19559,#19563,#19569
 - 2026-12-28T00:50:40Z cb-6 run-end 39m reason:other: review queue emptied repeatedly, then slices; ran out of the 45 minutes stories:ConductionNL/openregister#17037,ConductionNL/openregister#16954,ConductionNL/openregister#16985,ConductionNL/launchpad#4758
+- 2026-12-28T00:48:46Z cb-2 run-end 4m reason:other: auto mode blocked posting the review verdict on openregister#19561 stories:ConductionNL/pipelinq#6301
