@@ -15,11 +15,12 @@ use OCP\Migration\IOutput;
  *
  * The shape is what the database ends up with: each table's columns in order with their type and options,
  * its primary key, and its indexes by name with their columns and uniqueness, in the order they were
- * added. Where the primary key and the indexes were added between the columns is left out, because it
- * does not change the table. A table counts as present once it is created, as on a real schema.
+ * added, and its foreign keys when it has any. Where the primary key and the indexes were added between
+ * the columns is left out, because it does not change the table. A table counts as present once it is
+ * created, as on a real schema.
  *
  * Use it with a golden file written from the migration before a refactor, to show the refactor creates the
- * same tables.
+ * same tables. Run the test once with WRITE_GOLDEN=1 before changing the migration to write that file.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -41,6 +42,13 @@ trait MigrationShapeRecorderTrait {
 	private array $recordedOutput = [];
 
 	/**
+	 * The table doubles handed out, by table name, so a foreign key can name the table it points at.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $tableDoubles = [];
+
+	/**
 	 * Run the migration's changeSchema on a schema holding the given tables.
 	 *
 	 * @param object             $migration The migration step.
@@ -51,11 +59,13 @@ trait MigrationShapeRecorderTrait {
 	private function recordMigrationShape(object $migration, array $existing = []): array {
 		$this->recordedTables = [];
 		$this->recordedOutput = [];
+		$this->tableDoubles   = [];
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			fn (string $name): bool => in_array($name, $existing, true) === true || isset($this->recordedTables[$name]) === true
 		);
 		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->shapeRecordingTable(name: $name));
+		$schema->method('getTable')->willReturnCallback(fn (string $name) => $this->tableDoubles[$name] ?? $this->createTableMock());
 
 		$migration->changeSchema($this->shapeRecordingOutput(), static fn () => $schema, []);
 
@@ -71,6 +81,12 @@ trait MigrationShapeRecorderTrait {
 	 * @return void
 	 */
 	private function assertMatchesGoldenShape(array $shape, string $golden): void {
+		// WRITE_GOLDEN=1 records the golden file instead: run it on the migration as it is BEFORE a refactor.
+		if (getenv('WRITE_GOLDEN') === '1') {
+			file_put_contents($golden, json_encode($shape, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+			$this->markTestSkipped('Golden file written: ' . basename($golden));
+		}
+
 		$this->assertSame(json_decode((string) file_get_contents($golden), true, 512, JSON_THROW_ON_ERROR), $shape);
 	}
 
@@ -107,6 +123,14 @@ trait MigrationShapeRecorderTrait {
 		$table->method('setPrimaryKey')->willReturnCallback($this->recordIndex(name: $name, table: $table, kind: 'primary'));
 		$table->method('addUniqueIndex')->willReturnCallback($this->recordIndex(name: $name, table: $table, kind: 'unique'));
 		$table->method('addIndex')->willReturnCallback($this->recordIndex(name: $name, table: $table, kind: 'index'));
+		$table->method('addForeignKeyConstraint')->willReturnCallback(
+			function (mixed $foreign, array $local, array $remote, array $options = [], mixed $fkName = null) use ($name, $table) {
+				$target = array_search($foreign, $this->tableDoubles, true);
+				$this->recordedTables[$name]['foreignKeys'][] = [$target, $local, $remote, $options, $fkName];
+				return $table;
+			}
+		);
+		$this->tableDoubles[$name] = $table;
 		return $table;
 	}
 

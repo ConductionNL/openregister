@@ -54,11 +54,11 @@ final class TableBlueprint {
 	 * @param ISchemaWrapper $schema    The schema being changed.
 	 * @param string         $tableName The table to create.
 	 *
-	 * @return void
+	 * @return object The created table (ITable or Doctrine Table), for what a blueprint does not hold, such as a foreign key.
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	public function createIn(ISchemaWrapper $schema, string $tableName): void {
+	public function createIn(ISchemaWrapper $schema, string $tableName): object {
 		$table = $schema->createTable($tableName);
 		foreach ($this->columns as $column => [$type, $options]) {
 			$table->addColumn($column, $type, $options);
@@ -66,6 +66,8 @@ final class TableBlueprint {
 
 		$table->setPrimaryKey(['id']);
 		$this->addIndexes(table: $table);
+
+		return $table;
 	}//end createIn()
 
 	/**

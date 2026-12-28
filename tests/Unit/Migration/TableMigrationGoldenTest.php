@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Tests\Support\MigrationShapeRecorderTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +33,10 @@ class TableMigrationGoldenTest extends TestCase {
 	 */
 	public static function migrations(): array {
 		return [
+			'conversations and messages'       => [
+				Version1Date20251105150000::class,
+				['openregister_conversations', 'openregister_messages'],
+			],
 			'object texts, chunks and entities' => [
 				Version1Date20251116000000::class,
 				['openregister_object_texts', 'openregister_chunks', 'openregister_entities', 'openregister_entity_relations'],

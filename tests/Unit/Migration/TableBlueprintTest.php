@@ -14,7 +14,8 @@ use OCP\DB\Types;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A blueprint creates its table with the columns in order, `id` as primary key, then its indexes in order.
+ * A blueprint creates its table with the columns in order, `id` as primary key, then its indexes in order,
+ * and hands the table back.
  *
  * @covers \OCA\OpenRegister\Migration\TableBlueprint
  *
@@ -30,6 +31,13 @@ class TableBlueprintTest extends TestCase {
 	 */
 	private array $calls = [];
 
+	/**
+	 * The table double the schema hands out.
+	 *
+	 * @var mixed
+	 */
+	private mixed $table = null;
+
 	public function testTheTableGetsItsColumnsThenThePrimaryKeyThenItsIndexes(): void {
 		$blueprint = new TableBlueprint(
 			columns: [
@@ -43,7 +51,9 @@ class TableBlueprintTest extends TestCase {
 			]
 		);
 
-		$blueprint->createIn(schema: $this->schemaCreating(name: 'things'), tableName: 'things');
+		$created = $blueprint->createIn(schema: $this->schemaCreating(name: 'things'), tableName: 'things');
+
+		$this->assertSame($this->table, $created);
 
 		$this->assertSame(
 			[
@@ -77,7 +87,8 @@ class TableBlueprintTest extends TestCase {
 	 * @return ISchemaWrapper The schema double.
 	 */
 	private function schemaCreating(string $name): ISchemaWrapper {
-		$table = $this->createTableMock();
+		$table       = $this->createTableMock();
+		$this->table = $table;
 		$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options) {
 			$this->calls[] = ['addColumn', $column, $type, $options];
 			return $this->createColumnMock();
