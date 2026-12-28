@@ -1486,3 +1486,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T22:33:11Z bb-5 end ConductionNL/thematiq#3758 PR #4043 (RestrictedSetsInBundle slice)
 - 2026-12-28T22:33:11Z bb-5 run-end 21m reason:tool-limit: the safety check refused combined commit and push calls repeatedly, each needed a repeat; stories:ConductionNL/decidiq#3346,ConductionNL/shillinq#4224,ConductionNL/thematiq#3758,ConductionNL/filinq#3388
 - 2026-12-28T22:34:37Z bb-5 run-end 22m reason:other: ladder worked through; commit and push calls were refused once each and needed a repeat; stories:ConductionNL/decidiq#3346,ConductionNL/shillinq#4224,ConductionNL/thematiq#3758,ConductionNL/filinq#3388 (supersedes the run-end line above)
+2026-12-28T22:46:09Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:50:06Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
