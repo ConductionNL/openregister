@@ -52,7 +52,7 @@ final class DbalSourceKernelContractsTest extends TestCase {
 	}
 
 	public function testIntegrationsBindsThePortToTheCredentialStore(): void {
-		$this->assertSame(CredentialStore::class, IntegrationWiring::BINDINGS[CredentialSecretReaderInterface::class]);
+		$this->assertSame(CredentialStore::class, IntegrationWiring::bindings()[CredentialSecretReaderInterface::class]);
 		$this->assertTrue(is_subclass_of(CredentialStore::class, CredentialSecretReaderInterface::class));
 	}
 

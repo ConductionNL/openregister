@@ -625,6 +625,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicSearchListingInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicSearchRequest[.]php"
       - ".*/lib/Db/MagicMapper/MagicSearchSettings[.]php"
+      - ".*/lib/Db/MagicMapper/MagicSearchTables[.]php"
       - ".*/lib/Db/MagicMapper/MagicSequentialOrder[.]php"
       - ".*/lib/Db/MagicMapper/MagicSharePrincipals[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugBackfill[.]php"
