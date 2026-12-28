@@ -35,37 +35,44 @@ use Psr\Log\LoggerInterface;
 final class GitHubHandlerFactory
 {
 	/**
+	 * The services every part of the handler shares.
+	 *
+	 * @param IAppConfig      $appConfig    App configuration.
+	 * @param IConfig         $config       User configuration.
+	 * @param ICacheFactory   $cacheFactory Cache factory.
+	 * @param LoggerInterface $logger       Logger.
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+		private readonly IConfig $config,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
 	 * Build the handler and its reader, publisher, token store and issue parts.
 	 *
 	 * @param IClient              $client               HTTP client.
-	 * @param IAppConfig           $appConfig            App configuration.
-	 * @param IConfig              $config               User configuration.
-	 * @param ICacheFactory        $cacheFactory         Cache factory.
 	 * @param AttributionFormatter $attributionFormatter Formats the attribution of an issue filed with the server token.
-	 * @param LoggerInterface      $logger               Logger.
 	 *
 	 * @return GitHubHandler
+	 *
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
-	public function build(
-		IClient $client,
-		IAppConfig $appConfig,
-		IConfig $config,
-		ICacheFactory $cacheFactory,
-		AttributionFormatter $attributionFormatter,
-		LoggerInterface $logger,
-	): GitHubHandler {
-		$tokens = new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, logger: $logger);
+	public function build(IClient $client, AttributionFormatter $attributionFormatter): GitHubHandler {
+		$tokens = new GitHubTokens(client: $client, appConfig: $this->appConfig, config: $this->config, logger: $this->logger);
 
 		return new GitHubHandler(
-			reader: new GitHubRepositoryReader(client: $client, tokens: $tokens, cacheFactory: $cacheFactory, logger: $logger),
-			publisher: new GitHubPublisher(client: $client, tokens: $tokens, logger: $logger),
+			reader: new GitHubRepositoryReader(client: $client, tokens: $tokens, cacheFactory: $this->cacheFactory, logger: $this->logger),
+			publisher: new GitHubPublisher(client: $client, tokens: $tokens, logger: $this->logger),
 			tokens: $tokens,
-			issueReader: new GitHubIssueReader(client: $client, appConfig: $appConfig),
+			issueReader: new GitHubIssueReader(client: $client, appConfig: $this->appConfig),
 			issueCreator: new GitHubIssueCreator(
 				client: $client,
 				tokens: $tokens,
 				attributionFormatter: $attributionFormatter,
-				logger: $logger
+				logger: $this->logger
 			)
 		);
 	}//end build()

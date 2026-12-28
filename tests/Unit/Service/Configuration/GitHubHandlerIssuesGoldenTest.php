@@ -92,13 +92,14 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		$appConfig->method('getValueString')->with('openregister', 'github_api_token', '')->willReturn($token);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = (new GitHubHandlerFactory())->build(
-			client: $client,
+		$handler = (new GitHubHandlerFactory(
 			appConfig: $appConfig,
 			config: $this->createMock(IConfig::class),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		))->build(
+			client: $client,
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		return ['result' => $handler->listIssues(selection: new GitHubIssueSelection(...$args)), 'requests' => $requests];
@@ -152,13 +153,14 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = (new GitHubHandlerFactory())->build(
-			client: $client,
+		$handler = (new GitHubHandlerFactory(
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $this->createMock(IConfig::class),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		))->build(
+			client: $client,
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug'])));

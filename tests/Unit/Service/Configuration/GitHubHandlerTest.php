@@ -75,13 +75,14 @@ class GitHubHandlerTest extends TestCase {
 			->with('openregister_github_configs')
 			->willReturn($this->cache);
 
-		$this->handler = (new GitHubHandlerFactory())->build(
-			client: $this->client,
+		$this->handler = (new GitHubHandlerFactory(
 			appConfig: $this->appConfig,
 			config: $this->config,
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->attributionFormatter,
-			logger: $this->logger,
+			logger: $this->logger
+		))->build(
+			client: $this->client,
+			attributionFormatter: $this->attributionFormatter
 		);
 	}
 

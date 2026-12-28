@@ -196,13 +196,14 @@ class GitHubHandlerPartsTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = (new GitHubHandlerFactory())->build(
-			client: $this->createMock(IClient::class),
+		$handler = (new GitHubHandlerFactory(
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $config,
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
 			logger: $this->createMock(LoggerInterface::class)
+		))->build(
+			client: $this->createMock(IClient::class),
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		$this->assertInstanceOf(GitHubHandler::class, $handler);
