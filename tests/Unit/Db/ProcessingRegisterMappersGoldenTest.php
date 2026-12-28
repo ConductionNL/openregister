@@ -84,7 +84,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertSame('a-4', $this->activities->find(4)->getCode());
 
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(id, :p0)) executeQuery()', $this->sql(0));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(id, :p1)) executeQuery()', $this->sql(1));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(id, :p1)) executeQuery()', $this->sql(1));
 		$this->assertSame([3, IQueryBuilder::PARAM_INT], $this->params[':p0']);
 		$this->assertSame([4, IQueryBuilder::PARAM_INT], $this->params[':p1']);
 	}//end testFindBindsTheIdAsAnInteger()
@@ -133,8 +133,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(code, :p0)) executeQuery()', $this->sql(0));
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(code, :p2)) executeQuery()', $this->sql(2));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(uuid, :p3)) executeQuery()', $this->sql(3));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(code, :p2)) executeQuery()', $this->sql(2));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(uuid, :p3)) executeQuery()', $this->sql(3));
 		$this->assertSame(['c-1', 'u-2', 'c-5', 'u-6'], $this->boundValues());
 	}//end testLookupsMatchTheirColumn()
 
@@ -148,8 +148,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->results[] = [['id' => 8, 'uuid' => 'ref']];
 
 		$this->assertSame(8, $this->activities->resolveReference('ref')?->getId());
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(code, :p0)) executeQuery()', $this->sql(0));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(code, :p0)) executeQuery()', $this->sql(0));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
 
 		$this->assertNull($this->purposes->resolveReference('nothing'));
 		$this->assertCount(4, $this->queries);
@@ -183,9 +183,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 			'select(*) from(openregister_processing_purposes) orderBy(code, ASC) andWhere(eq(status, :p0)) andWhere(eq(organisation_id, :p1)) executeQuery()',
 			$this->sql(1)
 		);
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) orderBy(name, ASC) executeQuery()', $this->sql(2));
+		$this->assertSame('select(*) from(openregister_processing_activities) orderBy(name, ASC) executeQuery()', $this->sql(2));
 		$this->assertSame(
-			'select(*) from(openregister_verwerkingsactiviteiten) andWhere(eq(organisation_id, :p2)) andWhere(eq(status, :p3)) orderBy(name, ASC) executeQuery()',
+			'select(*) from(openregister_processing_activities) andWhere(eq(organisation_id, :p2)) andWhere(eq(status, :p3)) orderBy(name, ASC) executeQuery()',
 			$this->sql(3)
 		);
 		$this->assertSame(['active', 'org-1', 'org-2', 'published'], $this->boundValues());
@@ -252,7 +252,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertNotSame($old, $this->purposes->update($purpose)->getUpdated());
 		$this->assertNotSame($old, $this->activities->update($activity)->getUpdated());
 		$this->assertStringStartsWith('update(openregister_processing_purposes) set(updated, :p0) where(eq(id, :p1))', $this->sql(0));
-		$this->assertStringStartsWith('update(openregister_verwerkingsactiviteiten) set(updated, :p2) where(eq(id, :p3))', $this->sql(1));
+		$this->assertStringStartsWith('update(openregister_processing_activities) set(updated, :p2) where(eq(id, :p3))', $this->sql(1));
 	}//end testUpdatesRestampUpdated()
 
 	/**
@@ -267,7 +267,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertSame(36, strlen((string) $saved->getUuid()));
 		$this->assertSame($saved->getCreated(), $saved->getUpdated());
 		$this->assertStringStartsWith(
-			'insert(openregister_verwerkingsactiviteiten) setValue(name, :p0) setValue(purpose, :p1) setValue(legal_basis, :p2) setValue(uuid, :p3) setValue(created, :p4) setValue(updated, :p5) executeStatement()',
+			'insert(openregister_processing_activities) setValue(name, :p0) setValue(purpose, :p1) setValue(legal_basis, :p2) setValue(uuid, :p3) setValue(created, :p4) setValue(updated, :p5) executeStatement()',
 			$this->sql()
 		);
 	}//end testValidActivityIsAcceptedAndDefaulted()

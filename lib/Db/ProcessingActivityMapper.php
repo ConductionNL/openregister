@@ -56,7 +56,7 @@ class ProcessingActivityMapper extends QBMapper implements ProcessingActivityMap
 	public function __construct(IDBConnection $db) {
 		parent::__construct(
 			db: $db,
-			tableName: 'openregister_verwerkingsactiviteiten',
+			tableName: 'openregister_processing_activities',
 			entityClass: ProcessingActivity::class
 		);
 

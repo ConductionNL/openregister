@@ -5,7 +5,7 @@
  *
  * ProcessingRegisterMappersGoldenTest pins the query shape on a mocked query
  * builder. These tests run the mapper as SQL on the migrated
- * `openregister_verwerkingsactiviteiten` table: insert fills uuid, concept
+ * `openregister_processing_activities` table: insert fills uuid, concept
  * status and stamps and refuses a record without a name, purpose, known legal
  * basis or known status; lookup by id, uuid and code; a reference resolved by
  * code first; the listing in name order narrowed by organisation and status.
@@ -40,7 +40,7 @@ class ProcessingActivityMapperMigratedTest extends TestCase {
 	private ProcessingActivityMapper $mapper;
 
 	protected function setUp(): void {
-		$database     = new MigratedSqliteDatabase($this, ['openregister_verwerkingsactiviteiten']);
+		$database     = new MigratedSqliteDatabase($this, ['openregister_processing_activities']);
 		$this->mapper = new ProcessingActivityMapper(db: $database->idbConnection());
 	}//end setUp()
 
