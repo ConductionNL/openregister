@@ -40,6 +40,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\DoriathRegistrationServices;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
@@ -97,21 +99,47 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	private const APPLICATION_NAME = 'openregister';
 
 	/**
+	 * Probes whether the doriath app is enabled.
+	 *
+	 * @var IAppManager
+	 */
+	private readonly IAppManager $appManager;
+
+	/**
+	 * Persists the application UUID + public key PEM.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Holds OR's private key (system-scoped).
+	 *
+	 * @var ICredentialsManager
+	 */
+	private readonly ICredentialsManager $credentialsManager;
+
+	/**
+	 * Secret-free diagnostics.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager Probes whether the doriath app is enabled.
-	 * @param IAppConfig $appConfig Persists the application UUID + public key PEM.
-	 * @param ICredentialsManager $credentialsManager Holds OR's private key (system-scoped).
-	 * @param LoggerInterface $logger Secret-free diagnostics.
-	 *
-	 * @return void
+	 * @param DoriathRegistrationServices $services The app manager and the credentials store.
+	 * @param RepairRuntime               $runtime  The app config holding the application UUID and public key, and the logger.
 	 */
 	public function __construct(
-		private readonly IAppManager $appManager,
-		private readonly IAppConfig $appConfig,
-		private readonly ICredentialsManager $credentialsManager,
-		private readonly LoggerInterface $logger,
+		DoriathRegistrationServices $services,
+		RepairRuntime $runtime,
 	) {
+		$this->appManager = $services->appManager;
+		$this->appConfig = $runtime->config;
+		$this->credentialsManager = $services->credentialsManager;
+		$this->logger = $runtime->logger;
 	}//end __construct()
 
 	/**

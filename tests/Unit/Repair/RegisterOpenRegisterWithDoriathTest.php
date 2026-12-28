@@ -30,6 +30,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
+use OCA\OpenRegister\Repair\Support\DoriathRegistrationServices;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Tests\Fixtures\Doriath\FakeApplicationService;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -295,7 +297,7 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 				LoggerInterface $logger,
 				private array $answers,
 			) {
-				parent::__construct($appManager, $appConfig, $credentialsManager, $logger);
+				parent::__construct(new DoriathRegistrationServices($appManager, $credentialsManager), new RepairRuntime($appConfig, $logger));
 			}
 
 			protected function resolveApplicationService(): ?object {
@@ -355,7 +357,7 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 				LoggerInterface $logger,
 				private readonly object $fixtureApplicationService,
 			) {
-				parent::__construct($appManager, $appConfig, $credentialsManager, $logger);
+				parent::__construct(new DoriathRegistrationServices($appManager, $credentialsManager), new RepairRuntime($appConfig, $logger));
 			}
 
 			protected function resolveApplicationService(): ?object {
