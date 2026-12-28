@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Calendar;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCP\Calendar\Exceptions\CalendarException;
@@ -49,9 +50,7 @@ class ObjectDateCalendarTest extends TestCase {
 
 		$this->source = $this->createMock(DeclaredDateCalendars::class);
 		$this->scope  = new ObjectDateCalendarScope(
-			key: 'openregister-schema-9',
-			displayName: 'Bezwaren',
-			color: '#123456',
+			label: new ObjectDateCalendarLabel(displayName: 'Bezwaren', color: '#123456'),
 			scopeType: CalendarFeedToken::SCOPE_SCHEMA,
 			scopeId: '9',
 			principalUri: 'principals/users/alice'

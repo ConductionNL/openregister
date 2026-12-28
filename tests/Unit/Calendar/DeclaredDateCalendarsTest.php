@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
 use OCA\OpenRegister\Calendar\VeventSearchShape;
 use OCA\OpenRegister\Db\CalendarFeedToken;
@@ -486,9 +487,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 
 		$scope = new ObjectDateCalendarScope(
-			key: 'openregister-view-12',
-			displayName: 'View',
-			color: '#000000',
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
 			scopeType: CalendarFeedToken::SCOPE_VIEW,
 			scopeId: '12',
 			principalUri: 'principals/users/bob'
@@ -523,9 +522,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->logger
 		);
 		$scope = new ObjectDateCalendarScope(
-			key: 'openregister-view-12',
-			displayName: 'View',
-			color: '#000000',
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
 			scopeType: CalendarFeedToken::SCOPE_VIEW,
 			scopeId: '12',
 			principalUri: 'principals/users/bob'
