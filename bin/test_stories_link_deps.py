@@ -40,6 +40,16 @@ class NamedBlockers(unittest.TestCase):
         comments = ["Waits on #7 and #8.", "Dependency #7 removed: the fix landed another way."]
         self.assertEqual(link.named_blockers("", comments, OWN), [(OWN, 8)])
 
+    def test_a_removal_line_drops_only_what_it_removes(self):
+        comments = ["Waits on #7 and #8.", "Dependency #7 removed; still waits on #8"]
+        self.assertEqual(link.named_blockers("", comments, OWN), [(OWN, 8)])
+
+    def test_a_ref_in_brackets_after_a_person_is_not_a_blocker(self):
+        self.assertEqual(link.named_blockers("", ["waits for Ruben (see #44)"], OWN), [])
+
+    def test_a_ref_in_brackets_after_an_issue_blocker_stays_with_it(self):
+        self.assertEqual(link.named_blockers("", ["Waits on #5 (and #6)"], OWN), [(OWN, 5), (OWN, 6)])
+
     def test_refs_outside_a_blocker_sentence_are_not_blockers(self):
         self.assertEqual(link.named_blockers("Found while working #12. Refs #13.", [], OWN), [])
 
@@ -58,6 +68,79 @@ class ClosedByPr(unittest.TestCase):
 
     def test_a_pr_that_closes_nothing(self):
         self.assertEqual(link.closed_by_pr("Refs #9 only.", OWN), [])
+
+
+class Runs(unittest.TestCase):
+    """The run-level behaviour, with the API replaced."""
+
+    def setUp(self):
+        self.calls = []
+        self.saved = (link.gh, link.pages, link.issue, link.search)
+        link.issue = lambda repo, num: {"id": num * 10, "number": num}
+
+    def tearDown(self):
+        link.gh, link.pages, link.issue, link.search = self.saved
+
+    def test_one_unreadable_story_does_not_end_the_run(self):
+        stories = [
+            {"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 1, "title": "bad", "body": ""},
+            {"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 2, "title": "good", "body": "## Depends on\n\n- #9\n"},
+        ]
+        link.search = lambda q: stories
+
+        def pages(path):
+            if "/issues/1/comments" in path:
+                raise RuntimeError("boom")
+            return []
+
+        link.pages = pages
+        link.gh = lambda *a, **k: self.calls.append(a) or {}
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            link.backfill(dry=True)
+        self.assertIn("ConductionNL/a#1: could not be read or linked (boom)", out.getvalue())
+        self.assertIn("ConductionNL/a#2: would link ConductionNL/a#9", out.getvalue())
+
+    def test_move_split_twice_deletes_nothing_and_posts_nothing(self):
+        # Every story blocked by X is already linked to the successors and no longer to X.
+        link.pages = lambda path: []
+        link.gh = lambda *a, **k: self.calls.append(a) or {}
+        link.move_split("ConductionNL/a#1", ["ConductionNL/a#2"], dry=False)
+        self.assertEqual(self.calls, [])
+
+    def test_move_split_skips_a_story_already_moved(self):
+        dep = {"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 5}
+
+        def pages(path):
+            if path.endswith("/dependencies/blocking"):
+                return [dep]
+            return [{"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 2}]
+
+        link.pages = pages
+        link.gh = lambda *a, **k: self.calls.append(a) or {}
+        link.move_split("ConductionNL/a#1", ["ConductionNL/a#2"], dry=False)
+        self.assertEqual(self.calls, [])
+
+    def test_move_split_moves_a_story_still_blocked_by_the_old_one(self):
+        dep = {"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 5}
+
+        def pages(path):
+            if path.endswith("/dependencies/blocking"):
+                return [dep]
+            return [{"repository_url": "https://api.github.com/repos/ConductionNL/a", "number": 1}]
+
+        link.pages = pages
+        link.gh = lambda *a, **k: self.calls.append(a) or {}
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            link.move_split("ConductionNL/a#1", ["ConductionNL/a#2"], dry=False)
+        kinds = [a[0] for a in self.calls]
+        self.assertTrue(any(k.endswith("/dependencies/blocked_by") for k in kinds))
+        self.assertTrue(any("/dependencies/blocked_by/10" in k for k in kinds))
+        self.assertTrue(any(k.endswith("/comments") for k in kinds))
 
 
 if __name__ == "__main__":

@@ -71,9 +71,21 @@ def removed(texts, own):
     out = set()
     for text in texts:
         for line in strip_code(text).splitlines():
-            if REMOVED.search(line):
-                out.update(refs(line, own))
+            # A line can drop one blocker and keep another ("#7 removed; still waits on #8"):
+            # only the clause that removes names the refs that go.
+            for clause in line.split(";"):
+                if REMOVED.search(clause):
+                    out.update(refs(clause, own))
     return out
+
+
+def outside_notes(tail, own):
+    """The part of a blocker sentence that names blockers: a parenthesis after a blocker that is no issue
+    ("waits for Ruben (see #44)") is a pointer, not a blocker, so its refs are left out."""
+    head = tail.split("(", 1)[0]
+    if "(" in tail and not refs(head, own):
+        return head
+    return tail
 
 
 def named_blockers(body, comments, own):
@@ -85,7 +97,7 @@ def named_blockers(body, comments, own):
         found += refs(m.group(1), own)
     for text in [body] + [strip_code(c) for c in comments]:
         for p in PHRASE.finditer(text):
-            found += refs(p.group(1), own)
+            found += refs(outside_notes(p.group(1), own), own)
     gone = removed([body] + list(comments), own)
     out = []
     for key in found:
@@ -122,7 +134,7 @@ def gh(*args, data=None):
 def search(q):
     items, page = [], 1
     while page <= 10:
-        res = gh(f"search/issues?q={q.replace(' ', '+')}&per_page=100&page={page}")
+        res = gh(f"search/issues?q={q.replace(' ', '+')}&per_page=100&page={page}&sort=created&order=asc")
         items += res.get("items", [])
         if len(res.get("items", [])) < 100:
             break
@@ -213,7 +225,11 @@ def backfill(dry):
     stories = search(f"org:{ORG} is:issue is:open label:story label:status:blocked")
     for s in stories:
         repo = s["repository_url"].split("/repos/", 1)[1]
-        added = link_story(s, dry, report)
+        try:
+            added = link_story(s, dry, report)
+        except RuntimeError as e:
+            report.append(f"{name(repo, s['number'])}: could not be read or linked ({e})")
+            continue
         if added is None and not existing_links(repo, s["number"]):
             nothing.append(f"{name(repo, s['number'])} {s['title']}")
         elif added:
@@ -246,6 +262,9 @@ def move_split(old, successors, dry):
         num = dep["number"]
         have = existing_links(repo, num)
         new = [(r, n) for r, n in succ if (r, n) not in have]
+        if (orepo, onum) not in have:
+            # Already moved: the link to the old blocker is gone, so there is nothing to delete or say.
+            continue
         print(f"{name(repo, num)}: {old} -> {', '.join(name(r, n) for r, n in succ)}")
         if dry:
             continue
