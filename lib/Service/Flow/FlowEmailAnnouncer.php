@@ -129,7 +129,7 @@ class FlowEmailAnnouncer {
 
 		return new FlowEmailOrigin(
 			flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),
-			runId: FlowScalarText::orNull(value: ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
+			runId: FlowScalarText::orNull(value: ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
 			stepName: $this->stepName(fallback: $send->stepName),
 			actingUser: $send->actor
 		);
