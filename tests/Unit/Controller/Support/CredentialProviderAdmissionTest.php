@@ -30,6 +30,9 @@ use OCA\OpenRegister\Controller\Support\CredentialPlatform;
 use OCA\OpenRegister\Controller\Support\CredentialProviderAdmission;
 use OCA\OpenRegister\Controller\Support\CredentialTokens;
 use OCA\OpenRegister\Controller\Support\CredentialVault;
+use OCA\OpenRegister\Controller\Support\CredentialVaultCatalogue;
+use OCA\OpenRegister\Controller\Support\CredentialVaultProviders;
+use OCA\OpenRegister\Controller\Support\CredentialVaultStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -72,11 +75,17 @@ class CredentialProviderAdmissionTest extends TestCase {
 			static fn (string $id): ?array => in_array($id, $catalogued, true) ? ['id' => $id] : null
 		);
 		$vault = new CredentialVault(
-			objectService: $this->createMock(ObjectOperationsInterface::class),
-			credentialStore: $this->blank(CredentialStore::class),
-			catalogue: $catalogue,
-			broker: $this->blank(CredentialBrokerService::class),
-			declared: $declared
+			store: new CredentialVaultStore(
+				objectService: $this->createMock(ObjectOperationsInterface::class),
+				credentialStore: $this->blank(CredentialStore::class)
+			),
+			providers: new CredentialVaultProviders(
+				catalogue: new CredentialVaultCatalogue(
+					catalogue: $catalogue,
+					broker: $this->blank(CredentialBrokerService::class)
+				),
+				declared: $declared
+			)
 		);
 		$services = new CredentialControllerServices(
 			session: $this->blank(ControllerSession::class),

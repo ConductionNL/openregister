@@ -45,10 +45,16 @@ final class DeletedControllerFactory {
 			$request,
 			new \OCA\OpenRegister\Controller\Support\DeletedControllerServices(
 				store: new \OCA\OpenRegister\Controller\Support\DeletedStore(
-					objectEntityMapper: $objectEntityMapper,
-					registerMapper: $registerMapper,
-					auditTrailMapper: $auditTrailMapper,
-					deletion: $deletion,
+					mappers: new \OCA\OpenRegister\Controller\Support\DeletedStoreMappers(
+						objects: new \OCA\OpenRegister\Controller\Support\DeletedStoreObjects(
+							objectEntityMapper: $objectEntityMapper,
+							registerMapper: $registerMapper
+						),
+						trail: new \OCA\OpenRegister\Controller\Support\DeletedStoreTrail(
+							auditTrailMapper: $auditTrailMapper
+						)
+					),
+					deletion: $deletion
 				),
 				access: new \OCA\OpenRegister\Controller\Support\DeletedAccess(
 					authorizer: $authorizer,

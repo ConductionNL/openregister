@@ -30,6 +30,9 @@ use OCA\OpenRegister\Controller\Support\CredentialPlatform;
 use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
 use OCA\OpenRegister\Controller\Support\CredentialTokens;
 use OCA\OpenRegister\Controller\Support\CredentialVault;
+use OCA\OpenRegister\Controller\Support\CredentialVaultCatalogue;
+use OCA\OpenRegister\Controller\Support\CredentialVaultProviders;
+use OCA\OpenRegister\Controller\Support\CredentialVaultStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -66,11 +69,17 @@ class CredentialProviderListingsTest extends TestCase {
 			services: new CredentialControllerServices(
 				session: $blank(ControllerSession::class),
 				vault: new CredentialVault(
-					objectService: $this->createMock(ObjectOperationsInterface::class),
-					credentialStore: $this->createMock(CredentialStore::class),
-					catalogue: $catalogueMock,
-					broker: $blank(CredentialBrokerService::class),
-					declared: $resolver
+					store: new CredentialVaultStore(
+						objectService: $this->createMock(ObjectOperationsInterface::class),
+						credentialStore: $this->createMock(CredentialStore::class)
+					),
+					providers: new CredentialVaultProviders(
+						catalogue: new CredentialVaultCatalogue(
+							catalogue: $catalogueMock,
+							broker: $blank(CredentialBrokerService::class)
+						),
+						declared: $resolver
+					)
 				),
 				tokens: $blank(CredentialTokens::class),
 				platform: new CredentialPlatform(l10n: $l10n)

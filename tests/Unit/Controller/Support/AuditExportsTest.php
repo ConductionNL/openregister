@@ -12,6 +12,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\AuditExports;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
 use OCA\OpenRegister\Controller\Support\AuditTrailLog;
+use OCA\OpenRegister\Controller\Support\AuditTrailLogHashing;
+use OCA\OpenRegister\Controller\Support\AuditTrailLogging;
+use OCA\OpenRegister\Controller\Support\AuditTrailReading;
 use OCA\OpenRegister\Controller\Support\AuditTrailMappers;
 use OCA\OpenRegister\Controller\Support\AuditTrailPlatform;
 use OCA\OpenRegister\Controller\Support\AuditTrailReaders;
@@ -59,11 +62,17 @@ class AuditExportsTest extends TestCase {
 		$services = new AuditTrailControllerServices(
 			mappers: new AuditTrailMappers(auditTrailMapper: $this->createMock(AuditTrailMapper::class)),
 			log: new AuditTrailLog(
-				logService: $this->logService,
-				auditHashService: $this->createMock(AuditHashService::class),
-				readableLister: $this->createMock(ReadableAuditTrailLister::class),
-				auditPage: $this->auditPage,
-				logger: new NullLogger(),
+				reading: new AuditTrailReading(
+					readableLister: $this->createMock(ReadableAuditTrailLister::class),
+					auditPage: $this->auditPage
+				),
+				logging: new AuditTrailLogging(
+					log: new AuditTrailLogHashing(
+						logService: $this->logService,
+						auditHashService: $this->createMock(AuditHashService::class)
+					),
+					logger: new NullLogger()
+				)
 			),
 			readers: new AuditTrailReaders(historyForReaders: $this->createMock(ObjectHistoryForReaders::class), revealMasker: null),
 			platform: new AuditTrailPlatform(userSession: $this->userSession, groupManager: $this->createMock(IGroupManager::class)),

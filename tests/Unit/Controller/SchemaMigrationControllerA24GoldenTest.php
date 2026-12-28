@@ -30,6 +30,9 @@ use OCA\OpenRegister\BackgroundJob\SchemaRunJob;
 use OCA\OpenRegister\Controller\SchemaMigrationController;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -149,7 +152,18 @@ class SchemaMigrationControllerA24GoldenTest extends TestCase {
 			$request,
 			new SchemaMigrationControllerServices(
 				mappers: new SchemaMigrationMappers($this->schemas, $this->changelog, $this->runs, $this->entries),
-				domain: new SchemaMigrationDomain($this->revalidation, $this->migration, $this->reader, $conversions),
+				domain: new SchemaMigrationDomain(
+					migration: new SchemaMigrationRun(
+						services: new SchemaMigrationServices(
+							revalidationService: $this->revalidation,
+							migrationService: $this->migration
+						),
+						objectReader: $this->reader
+					),
+					conversion: new SchemaMigrationConversion(
+						conversions: $conversions
+					)
+				),
 				platform: new RetentionPlatform(jobList: $this->jobs, userSession: $this->userSession, logger: new NullLogger())
 			)
 		);

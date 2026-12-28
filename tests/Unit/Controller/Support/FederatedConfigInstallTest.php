@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
+use OCA\OpenRegister\Controller\Support\FederatedConfigPlatform;
+use OCA\OpenRegister\Controller\Support\FederatedConfigSettings;
+use OCA\OpenRegister\Controller\Support\FederatedConfigStores;
 use OCA\OpenRegister\Controller\Support\FederatedConfigInstall;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
@@ -68,14 +71,20 @@ final class FederatedConfigInstallTest extends TestCase {
 		$this->service = $this->createMock(FederatedConfigServiceInterface::class);
 		$this->install = new FederatedConfigInstall(
 			services: new FederatedConfigControllerServices(
-				service: $this->service,
-				access: $this->createMock(FederatedConfigAccessInterface::class),
-				session: new ControllerSession(
+				stores: new FederatedConfigStores(
+					service: $this->service,
+					access: $this->createMock(FederatedConfigAccessInterface::class)
+				),
+				platform: new FederatedConfigPlatform(
+					settings: new FederatedConfigSettings(
+						session: new ControllerSession(
 					userSession: $this->createMock(IUserSession::class),
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $this->createMock(LoggerInterface::class)
 				),
-				config: $this->createMock(IConfig::class)
+						config: $this->createMock(IConfig::class)
+					)
+				)
 			)
 		);
 	}//end setUp()

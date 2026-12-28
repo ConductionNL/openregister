@@ -30,6 +30,9 @@ use OCA\OpenRegister\Controller\Support\DeletedBatchReplies;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedDestructionSteps;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -130,9 +133,15 @@ class DeletedBatchRepliesTest extends TestCase {
 
 		return new DeletedControllerServices(
 			store: new DeletedStore(
-				objectEntityMapper: $objects,
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				mappers: new DeletedStoreMappers(
+					objects: new DeletedStoreObjects(
+						objectEntityMapper: $objects,
+						registerMapper: $this->createMock(RegisterMapperInterface::class)
+					),
+					trail: new DeletedStoreTrail(
+						auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class)
+					)
+				),
 				deletion: new DeletionServiceBundle(
 					window: $window,
 					destroyRight: $blank(DestroyRightService::class),

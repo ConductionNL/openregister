@@ -34,26 +34,55 @@ use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
  * @spec openspec/specs/tenant-lifecycle/spec.md
  */
 final class OrganisationDomain {
+
+	/**
+	 * Organisation service
+	 *
+	 * @var OrganisationServiceInterface
+	 */
+	public readonly OrganisationServiceInterface $organisationService;
+
+	/**
+	 * Lifecycle service
+	 *
+	 * @var TenantLifecycleServiceInterface
+	 */
+	public readonly TenantLifecycleServiceInterface $tenantLifecycle;
+
+	/**
+	 * Measures an organisation's usage
+	 *
+	 * @var OrganisationUsageServiceInterface
+	 */
+	public readonly OrganisationUsageServiceInterface $usageService;
+
+	/**
+	 * Records a change of who holds the special right
+	 *
+	 * @var GrantChangeAuditorInterface|null
+	 */
+	public readonly ?GrantChangeAuditorInterface $grantAuditor;
+
+	/**
+	 * Promotes configuration to the next OTAP environment. Null only in legacy fixtures.
+	 *
+	 * @var PromotionServiceInterface|null
+	 */
+	public readonly ?PromotionServiceInterface $promotion;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param OrganisationServiceInterface      $organisationService Organisation service
-	 * @param TenantLifecycleServiceInterface   $tenantLifecycle     Lifecycle service
-	 * @param OrganisationUsageServiceInterface $usageService        Measures an organisation's usage
-	 * @param ?GrantChangeAuditorInterface      $grantAuditor        Records a change of who holds the special right
-	 *                                                               `grant_manage`. Null only in legacy fixtures.
-	 * @param ?PromotionServiceInterface        $promotion           Promotes configuration to the next OTAP environment. Null only in legacy fixtures.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @param OrganisationTenants $tenants The organisation, lifecycle and usage services.
+	 * @param OrganisationGrants  $grants  The grant auditor and the promotion service.
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
-	public function __construct(
-		public readonly OrganisationServiceInterface $organisationService,
-		public readonly TenantLifecycleServiceInterface $tenantLifecycle,
-		public readonly OrganisationUsageServiceInterface $usageService,
-		public readonly ?GrantChangeAuditorInterface $grantAuditor = null,
-		public readonly ?PromotionServiceInterface $promotion = null,
-	) {
+	public function __construct(OrganisationTenants $tenants, OrganisationGrants $grants) {
+		$this->organisationService = $tenants->lifecycle->organisationService;
+		$this->tenantLifecycle     = $tenants->lifecycle->tenantLifecycle;
+		$this->usageService        = $tenants->usageService;
+		$this->grantAuditor        = $grants->grantAuditor;
+		$this->promotion           = $grants->promotion;
 	}//end __construct()
 }//end class

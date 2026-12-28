@@ -38,24 +38,56 @@ use Throwable;
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 class HeldGrantApplier {
+
 	/**
-	 * Constructor.
+	 * Applies a register grant.
 	 *
-	 * @param RegisterServiceInterface      $registers     Applies a register grant.
-	 * @param SchemaMapperInterface         $schemas       Applies a schema grant.
-	 * @param RegisterCacheHandlerInterface $registerCache Dropped after a register grant.
-	 * @param AuthorizationAuditService     $accessLog     Records an applied register or schema grant.
-	 * @param LoggerInterface               $logger        Records a log row that could not be written.
-	 *
-	 * @return void
+	 * @var RegisterServiceInterface
 	 */
-	public function __construct(
-		private readonly RegisterServiceInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly RegisterCacheHandlerInterface $registerCache,
-		private readonly AuthorizationAuditService $accessLog,
-		private readonly LoggerInterface $logger,
-	) {
+	private readonly RegisterServiceInterface $registers;
+
+	/**
+	 * Applies a schema grant.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
+	 * Dropped after a register grant.
+	 *
+	 * @var RegisterCacheHandlerInterface
+	 */
+	private readonly RegisterCacheHandlerInterface $registerCache;
+
+	/**
+	 * Records an applied register or schema grant.
+	 *
+	 * @var AuthorizationAuditService
+	 */
+	private readonly AuthorizationAuditService $accessLog;
+
+	/**
+	 * Records a log row that could not be written.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Bundle the services.
+	 *
+	 * @param HeldGrantTargets   $targets   The registers, the schemas and the register cache.
+	 * @param HeldGrantRecording $recording The access log and the logger.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	public function __construct(HeldGrantTargets $targets, HeldGrantRecording $recording) {
+		$this->registers     = $targets->catalog->registers;
+		$this->schemas       = $targets->catalog->schemas;
+		$this->registerCache = $targets->registerCache;
+		$this->accessLog     = $recording->accessLog;
+		$this->logger        = $recording->logger;
 	}//end __construct()
 
 	/**

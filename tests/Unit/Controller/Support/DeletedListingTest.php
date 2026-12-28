@@ -29,6 +29,9 @@ use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedListing;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -134,9 +137,15 @@ class DeletedListingTest extends TestCase {
 		return new DeletedListing(
 			services: new DeletedControllerServices(
 				store: new DeletedStore(
-					objectEntityMapper: $this->objects,
-					registerMapper: $this->createMock(RegisterMapperInterface::class),
-					auditTrailMapper: $this->audit,
+					mappers: new DeletedStoreMappers(
+						objects: new DeletedStoreObjects(
+							objectEntityMapper: $this->objects,
+							registerMapper: $this->createMock(RegisterMapperInterface::class)
+						),
+						trail: new DeletedStoreTrail(
+							auditTrailMapper: $this->audit
+						)
+					),
 					deletion: new DeletionServiceBundle(
 						window: $this->windows,
 						destroyRight: $blank(DestroyRightService::class),

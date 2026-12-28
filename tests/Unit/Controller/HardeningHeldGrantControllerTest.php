@@ -17,6 +17,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Controller\Support\HeldGrantCatalog;
+use OCA\OpenRegister\Controller\Support\HeldGrantRecording;
+use OCA\OpenRegister\Controller\Support\HeldGrantTargets;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -163,11 +166,17 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			elevation: $elevation,
 			userSession: $session,
 			applier: new HeldGrantApplier(
-				registers: $registers,
-				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
-				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-				accessLog: ($schemaLog ?? $registerLog),
-				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				targets: new HeldGrantTargets(
+					catalog: new HeldGrantCatalog(
+						registers: $registers,
+						schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class))
+					),
+					registerCache: $this->createMock(RegisterCacheHandlerInterface::class)
+				),
+				recording: new HeldGrantRecording(
+					accessLog: ($schemaLog ?? $registerLog),
+					logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				)
 			)
 		);
 	}//end controller()

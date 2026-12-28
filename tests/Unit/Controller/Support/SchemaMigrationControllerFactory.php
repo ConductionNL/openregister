@@ -57,10 +57,16 @@ final class SchemaMigrationControllerFactory {
 					runEntryMapper: $runEntryMapper,
 				),
 				domain: new \OCA\OpenRegister\Controller\Support\SchemaMigrationDomain(
-					revalidationService: $revalidationService,
-					migrationService: $migrationService,
-					objectReader: $objectReader,
-					conversions: $conversions,
+					migration: new \OCA\OpenRegister\Controller\Support\SchemaMigrationRun(
+						services: new \OCA\OpenRegister\Controller\Support\SchemaMigrationServices(
+							revalidationService: $revalidationService,
+							migrationService: $migrationService
+						),
+						objectReader: $objectReader
+					),
+					conversion: new \OCA\OpenRegister\Controller\Support\SchemaMigrationConversion(
+						conversions: $conversions
+					)
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\RetentionPlatform(
 					jobList: $jobList,
