@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Exchange;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 use Psr\Log\LoggerInterface;
 use SodiumException;
 use Throwable;

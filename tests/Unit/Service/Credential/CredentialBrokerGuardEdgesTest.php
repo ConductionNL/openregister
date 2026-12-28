@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Sharing\ShareGrantee
  * @uses \OCA\OpenRegister\Service\Sharing\ShareListCheck
  * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver

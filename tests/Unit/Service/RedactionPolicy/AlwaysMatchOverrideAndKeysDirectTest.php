@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;

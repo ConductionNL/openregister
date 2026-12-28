@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
 
 /**
  * Mints a brand-new connection, in the scope the flow names.
