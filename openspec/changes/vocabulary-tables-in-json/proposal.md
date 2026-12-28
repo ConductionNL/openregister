@@ -1,4 +1,4 @@
-# The property vocabulary's tables live in one JSON file
+# The vocabulary tables live in JSON files beside their readers
 
 ## Why
 
@@ -6,6 +6,7 @@
 
 ## What changes
 
+- The calculation operator catalogue goes the same way: `CalculationEvaluator::OPERATORS` (about 290 lines) is now `lib/Service/Calculation/calculation-operators.json`, read once per process by `CalculationEvaluator::operators()`; `OperatorCatalogue`, `CalculationAnnotationValidator`, `ConditionAst`, `ConditionDialect` and the tests read it there. Exported by PHP and compared after the move: identical. The computed-fields requirement for `length` names the catalogue instead of the constant.
 - `PropertyVocabularyTables::types()`, `stringFormats()`, `constraints()`, `modifiers()` and `passthrough()` replace the five constants; `PropertyValidatorHandler`, `PropertyVocabulary`, `OpenRegisterMapper` and the tests read them there. The values were exported by PHP from the constants and compared after the move: identical.
 - The three short constants that reference other classes' constants (`CLOSED_MODIFIER_VALUES`, `LOCALISED_KEYS`, `LANGUAGE_TAG_PATTERN`) stay where they are.
 - The extended-field-types requirement names the vocabulary's types instead of the removed constant.
