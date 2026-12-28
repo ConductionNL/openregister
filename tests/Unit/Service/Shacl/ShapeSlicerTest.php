@@ -141,6 +141,23 @@ TTL;
 	}//end testImplicitAndTargetNodeTargetsAreRoots()
 
 	/**
+	 * A shape typed only owl:Class is not its own class target, as the engine reads it (#20888).
+	 *
+	 * @return void
+	 */
+	public function testAnOwlClassAloneIsNotAnImplicitTarget(): void {
+		$turtle = self::PREFIXES.'@prefix owl: <http://www.w3.org/2002/07/owl#> .'."\n"
+			.'ex:Person a owl:Class, sh:NodeShape ; sh:property [ sh:path ex:name ; sh:minCount 1 ] .'."\n";
+
+		try {
+			(new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
+			$this->fail('A shape that only an owl:Class type makes a target was kept as a root.');
+		} catch (ShaclConfigurationException $refusal) {
+			$this->assertSame('shapes_no_target', $refusal->getErrorCode());
+		}
+	}//end testAnOwlClassAloneIsNotAnImplicitTarget()
+
+	/**
 	 * A file that targets another class is refused, naming the class and what it does target.
 	 *
 	 * @return void

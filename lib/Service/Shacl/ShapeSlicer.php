@@ -57,8 +57,12 @@ class ShapeSlicer
 
 	/**
 	 * The classes that, together with a shape type, make a shape its own class target.
+	 *
+	 * Only rdfs:Class, as SHACL 2.1.3.3 and the engine's TargetResolver read it: an
+	 * owl:Class alone would be kept here as a root while the engine never targets it,
+	 * so writes would pass unchecked.
 	 */
-	private const CLASS_TYPES = ['http://www.w3.org/2000/01/rdf-schema#Class', 'http://www.w3.org/2002/07/owl#Class'];
+	private const CLASS_TYPES = ['http://www.w3.org/2000/01/rdf-schema#Class'];
 
 	/**
 	 * How many of the targets found are named in a `shapes_no_target` refusal.
