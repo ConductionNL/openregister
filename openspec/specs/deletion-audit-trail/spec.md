@@ -166,6 +166,15 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **THEN** all 10 objects MUST be permanently deleted from the database
 - **AND** an audit trail entry MUST be created for each purged object with action `system.purge`
 
+#### Scenario: An orphaned expired row never stops the purge
+- **GIVEN** an expired soft-deleted row whose register or schema no longer resolves, ahead of other expired rows in the bin
+- **WHEN** the scheduled purge background job runs
+- **THEN** that row MUST be reported under `refused` with the reason, before any destruction record or `system.purge` row is written for it
+- **AND** a row whose delete still fails MUST be reported the same way
+- **AND** the rows after it MUST be purged in the same run
+- **AND** the job's log line MUST carry the counts and at most the first ten refused uuids
+- @e2e exclude covered by tests/Unit/Service/Deletion/ExpiredDeletionPurgeTest.php::testAnOrphanedRowIsRefusedWithoutRecordsAndTheSweepMovesOn and tests/Unit/BackgroundJob/ExpiredDeletionPurgeJobTest.php::testTheLogNamesAtMostTenKeptRows (phpunit)
+
 ### Requirement: Full object snapshot MUST be preserved in the audit trail before deletion
 
 When an object is deleted (soft or hard), the audit trail entry MUST capture the complete state of the object at the time of deletion, ensuring the data can be reconstructed for compliance, investigation, or recovery purposes.
