@@ -4090,6 +4090,8 @@ Service/Translation/IdentityTranslationProvider.php,11,Service,Access,Access/Ser
 Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configuration/Service/Translation/TranslationCsvCodec.php,0,,Configuration
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
+Service/TranslationRows.php,146,Service,Configuration,Configuration/Service/TranslationRows.php,0,,Core
+Service/TranslationTargets.php,101,Service,Configuration,Configuration/Service/TranslationTargets.php,0,,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/Urn/UrnCatalogLookup.php,,Service,,,,,Core
