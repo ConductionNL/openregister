@@ -336,3 +336,5 @@
 2026-12-27T22:56:31Z cb-7 end ConductionNL/openregister#16984 four complexity slices ready for review (#19344 LifecycleValidationListener, #19370 ChangeGateListener 111, #19381 CalendarEventTransformer, #19383 TaskBuilder); approved learniq#3787 and #3791 and seven workflow-sync PRs; unclaimed stackiq#3381 (too large for the time left)
 - 2026-12-27T22:56:31Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16984
 2026-12-28T10:18:55Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:00:21Z cb-7 end ConductionNL/portaliq#5104 PR portaliq#5751 lists filinq's papers to sign in mijn-conduction's documents; stackiq#3462 slices #3474 (SettingsService, four gate-122 units) and #3475 (ArchiMateImportService::createSectionObject), one finding left (CmdbWorkbookReader, held); approved launchpad#4755 (promotion), keepiq#2672, learniq#3930 #3933 #3934, planninq#1878
+- 2026-12-28T11:00:21Z cb-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/portaliq#5104,ConductionNL/stackiq#3462
