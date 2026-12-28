@@ -234,7 +234,6 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationDraftMapperInterface',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCP\\IUserSession',
-				'OCP\\IAppConfig',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\DeploymentPreviewService' => [
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
