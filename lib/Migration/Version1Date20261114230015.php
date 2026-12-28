@@ -135,6 +135,17 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function backfill(): array {
+		$administrative = $this->markAdministrative();
+
+		return [AuditCategory::ADMINISTRATIVE => $administrative, AuditCategory::DOMAIN => $this->markRestAsDomain()];
+	}//end backfill()
+
+	/**
+	 * Mark every uncategorised row whose action has an administrative prefix as administrative.
+	 *
+	 * @return int The rows marked.
+	 */
+	private function markAdministrative(): int {
 		$qb   = $this->connection->getQueryBuilder();
 		$like = [];
 		foreach (AuditCategory::ADMINISTRATIVE_PREFIXES as $prefix) {
@@ -148,14 +159,19 @@ class Version1Date20261114230015 extends TargetedMigrationStep {
 			->set('category', $qb->createNamedParameter(AuditCategory::ADMINISTRATIVE, IQueryBuilder::PARAM_STR))
 			->where($qb->expr()->isNull('category'))
 			->andWhere($qb->expr()->orX(...$like));
-		$administrative = $qb->executeStatement();
+		return $qb->executeStatement();
+	}//end markAdministrative()
 
+	/**
+	 * Mark every row that is still uncategorised as domain.
+	 *
+	 * @return int The rows marked.
+	 */
+	private function markRestAsDomain(): int {
 		$rest = $this->connection->getQueryBuilder();
 		$rest->update(self::TABLE)
 			->set('category', $rest->createNamedParameter(AuditCategory::DOMAIN, IQueryBuilder::PARAM_STR))
 			->where($rest->expr()->isNull('category'));
-		$domain = $rest->executeStatement();
-
-		return [AuditCategory::ADMINISTRATIVE => $administrative, AuditCategory::DOMAIN => $domain];
-	}//end backfill()
+		return $rest->executeStatement();
+	}//end markRestAsDomain()
 }//end class

@@ -100,6 +100,18 @@ class Version1Date20261114101600 extends TargetedMigrationStep {
 			return;
 		}
 
+		$surplus = $this->duplicates()->surplusIds();
+		$this->deleteRows(ids: $surplus);
+
+		$output->info('Removed ' . count($surplus) . ' duplicate calendar link row(s), keeping the oldest of each.');
+	}//end beforeTargetedSchemaChange()
+
+	/**
+	 * Every calendar link row, grouped so the duplicates can be found.
+	 *
+	 * @return CalendarLinkDuplicates The rows read.
+	 */
+	private function duplicates(): CalendarLinkDuplicates {
 		$duplicates = new CalendarLinkDuplicates();
 		$select     = $this->connection->getQueryBuilder();
 		$result     = $select->select('id', 'object_uuid', 'event_uid', 'calendar_uri', 'linked_at')
@@ -111,16 +123,24 @@ class Version1Date20261114101600 extends TargetedMigrationStep {
 
 		$result->closeCursor();
 
-		$surplus = $duplicates->surplusIds();
-		foreach (array_chunk($surplus, self::CHUNK) as $chunk) {
+		return $duplicates;
+	}//end duplicates()
+
+	/**
+	 * Delete the given rows, a chunk at a time.
+	 *
+	 * @param array<int, int> $ids The row ids.
+	 *
+	 * @return void
+	 */
+	private function deleteRows(array $ids): void {
+		foreach (array_chunk($ids, self::CHUNK) as $chunk) {
 			$delete = $this->connection->getQueryBuilder();
 			$delete->delete(self::TABLE)
 				->where($delete->expr()->in('id', $delete->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
 				->executeStatement();
 		}
-
-		$output->info('Removed ' . count($surplus) . ' duplicate calendar link row(s), keeping the oldest of each.');
-	}//end beforeTargetedSchemaChange()
+	}//end deleteRows()
 
 	/**
 	 * Add the unique index on the triple when it is missing.
