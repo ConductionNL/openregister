@@ -1925,3 +1925,21 @@
 2026-12-28T08:24:42Z larpinq feature/test-coverage #1598 red told on larpinq#1451 (story #1616)
 2026-12-28T08:24:56Z planninq feature/test-coverage #1864 held: new red: Vue Quality (eslint) lint-check;
 2026-12-28T08:24:59Z planninq feature/test-coverage #1864 red told on planninq#1740 (story #1874)
+2026-12-28T09:21:35Z pipelinq feature/test-coverage #6360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T09:21:39Z pipelinq feature/test-coverage #6360 red told on pipelinq#5601 (story #6379)
+2026-12-28T09:22:13Z integriq feature/test-coverage #5654 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T09:22:17Z integriq feature/test-coverage #5654 red told on integriq#5155 (story #5687)
+2026-12-28T09:22:36Z learniq feature/refactoring #3886 held: new red: PHP Quality (psalm);
+2026-12-28T09:22:38Z learniq feature/refactoring #3886 red told on learniq#3607 (story #3899)
+2026-12-28T09:22:42Z learniq feature/test-coverage #3887 held: new red: Vue Quality (eslint) lint-check;
+2026-12-28T09:22:45Z learniq feature/test-coverage #3887 red told on learniq#3607 (story #3921)
+2026-12-28T09:23:03Z portaliq feature/refactoring #5726 held: new red: Hydra Gates;
+2026-12-28T09:23:43Z filinq feature/test-coverage #3342 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T09:23:47Z filinq feature/test-coverage #3342 red told on filinq#3081 (story #3361)
+2026-12-28T09:24:14Z keepiq feature/test-coverage #2742 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-28T09:24:18Z keepiq feature/test-coverage #2742 red told on keepiq#2441 (story #2792)
+2026-12-28T09:24:42Z opencatalogi feature/test-coverage #4053 held: needs-review: needs a reviewer (author coordinator, head f8f72605)
+2026-12-28T09:25:03Z hermiq feature/refactoring #2911 held: new red: PHP Quality (psalm);
+2026-12-28T09:25:07Z hermiq feature/refactoring #2911 red told on hermiq#2594 (story #2933)
+2026-12-28T09:25:54Z versioniq feature/test-coverage #1338 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-28T09:25:59Z versioniq feature/test-coverage #1338 red told on versioniq#1206 (story #1345)
