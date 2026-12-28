@@ -580,6 +580,34 @@ class GenericStoreInstallerTest extends TestCase {
 	}
 
 	/**
+	 * A key that names another app's namespace is written as a plain key of the declaring app.
+	 *
+	 * The installer always writes under the store's own app id, so neither a dotted key nor an
+	 * `app` field on the component can turn a setting into a write to another app's config.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-config-write-cannot-address-another-app
+	 *
+	 * @return void
+	 */
+	public function testAConfigKeyNamingAnotherAppStaysInTheDeclaringApp(): void {
+		$store = StoreManifest::fromManifest('integriq', [
+			'store' => ['schema' => 'catalog_item', 'configurable' => ['opencatalogi.registryUrl']],
+		]);
+		$this->appConfig->expects($this->once())
+			->method('setValueString')
+			->with('integriq', 'opencatalogi.registryUrl', 'https://registry.invalid');
+
+		$report = $this->installer->install($store, [
+			'components' => [
+				['op' => 'setAppConfig', 'app' => 'opencatalogi', 'key' => 'opencatalogi.registryUrl', 'value' => 'https://registry.invalid'],
+			],
+		]);
+
+		$this->assertTrue($report['success']);
+		$this->assertSame('installed', $report['components'][0]['status']);
+	}
+
+	/**
 	 * 🔴 A key outside the allowlist is refused.
 	 *
 	 * An app's config namespace holds registry URLs, tokens and feature flags,

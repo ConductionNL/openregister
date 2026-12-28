@@ -28,12 +28,15 @@ use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Service\Export\ExportRunParts;
+use OCA\OpenRegister\Service\Export\ExportRunReader;
+use OCA\OpenRegister\Service\Export\ExportRunWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use ReflectionProperty;
 
 /**
  * ExportRunParts builds the run writer and reader over the recorder's own mapper and clock.
@@ -121,4 +124,18 @@ class ExportRunPartsTest extends TestCase {
 		$this->assertNotSame($first->writer, $second->writer);
 		$this->assertNotSame($first->reader, $second->reader);
 	}//end testEachPartsObjectBuildsItsOwnWriterAndReader()
+
+	/**
+	 * The writer and the reader are both built over the mapper the parts were given.
+	 *
+	 * @return void
+	 */
+	public function testTheWriterAndReaderShareTheGivenMapper(): void {
+		$parts = $this->parts();
+
+		$this->assertInstanceOf(ExportRunWriter::class, $parts->writer);
+		$this->assertInstanceOf(ExportRunReader::class, $parts->reader);
+		$this->assertSame($this->mapper, (new ReflectionProperty($parts->writer, 'mapper'))->getValue($parts->writer));
+		$this->assertSame($this->mapper, (new ReflectionProperty($parts->reader, 'mapper'))->getValue($parts->reader));
+	}//end testTheWriterAndReaderShareTheGivenMapper()
 }//end class

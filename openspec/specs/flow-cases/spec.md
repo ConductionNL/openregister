@@ -271,6 +271,7 @@ and the plan item that produced it are mutually resolvable.
 - **WHEN** the item's exit criteria fire
 - **THEN** the task MUST be terminated with a reason
 - **AND** it MUST no longer appear in that person's inbox
+- @e2e exclude a case-layer cascade with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Case\CaseRealisationServiceDecisionsTest::testTerminatingATaskRealisationMarksTheTaskMoot (the task is terminated as moot with the item as source and the exit as reason; seen red with the termination call removed), the terminated state through TaskService::terminateAsMoot
 
 #### Scenario: The case layer touches no marking
 
