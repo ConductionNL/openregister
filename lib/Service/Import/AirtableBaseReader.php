@@ -41,46 +41,6 @@ use InvalidArgumentException;
 final class AirtableBaseReader implements BaseSetReaderInterface {
 
 	/**
-	 * Airtable field types without a stored value.
-	 *
-	 * @var list<string>
-	 */
-	private const COMPUTED = [
-		'formula',
-		'rollup',
-		'lookup',
-		'multipleLookupValues',
-		'count',
-		'createdTime',
-		'lastModifiedTime',
-		'createdBy',
-		'lastModifiedBy',
-		'autoNumber',
-		'button',
-	];
-
-	/**
-	 * Airtable field types by the neutral type they read as; any other type reads as a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'multilineText'      => BaseColumn::TYPE_TEXT,
-		'richText'           => BaseColumn::TYPE_TEXT,
-		'email'              => BaseColumn::TYPE_EMAIL,
-		'url'                => BaseColumn::TYPE_URL,
-		'checkbox'           => BaseColumn::TYPE_BOOLEAN,
-		'date'               => BaseColumn::TYPE_DATE,
-		'dateTime'           => BaseColumn::TYPE_DATETIME,
-		'currency'           => BaseColumn::TYPE_NUMBER,
-		'percent'            => BaseColumn::TYPE_NUMBER,
-		'duration'           => BaseColumn::TYPE_NUMBER,
-		'rating'             => BaseColumn::TYPE_INTEGER,
-		'multipleSelects'    => BaseColumn::TYPE_LIST,
-		'multipleAttachments' => BaseColumn::TYPE_FILE,
-	];
-
-	/**
 	 * Reads the JSON documents of the export off disk.
 	 *
 	 * @var BaseExportDocuments
@@ -203,7 +163,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	private function importableFields(array $table): array {
 		$fields = [];
 		foreach ((array) ($table['fields'] ?? []) as $field) {
-			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::COMPUTED, true) === false) {
+			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::fieldTypes(table: 'computed'), true) === false) {
 				$fields[] = $field;
 			}
 		}
@@ -258,7 +218,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			return new BaseColumn(name: $name, type: $numberType, primary: $primary);
 		}
 
-		return new BaseColumn(name: $name, type: (self::TYPES[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
+		return new BaseColumn(name: $name, type: (self::fieldTypes(table: 'types')[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
 	}//end column()
 
 	/**
@@ -351,4 +311,23 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	private static function name(array $item): string {
 		return trim((string) ($item['name'] ?? ''));
 	}//end name()
+
+	/**
+	 * One of the field-type tables, read once per process from airtable-field-types.json
+	 * beside this class.
+	 *
+	 * - `computed`: Airtable field types without a stored value of their own.
+	 * - `types`: Airtable field types by the neutral BaseColumn::TYPE_* value they
+	 *   read as; any other type reads as a string.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, string> The table
+	 */
+	private static function fieldTypes(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/airtable-field-types.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end fieldTypes()
 }//end class

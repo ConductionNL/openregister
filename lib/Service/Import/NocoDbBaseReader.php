@@ -47,26 +47,6 @@ use InvalidArgumentException;
 final class NocoDbBaseReader implements BaseSetReaderInterface {
 
 	/**
-	 * NocoDB column types without a stored value of their own.
-	 *
-	 * @var list<string>
-	 */
-	private const COMPUTED = [
-		'ID',
-		'ForeignKey',
-		'Formula',
-		'Rollup',
-		'Lookup',
-		'Count',
-		'CreatedTime',
-		'LastModifiedTime',
-		'CreatedBy',
-		'LastModifiedBy',
-		'AutoNumber',
-		'Button',
-	];
-
-	/**
 	 * NocoDB link column types.
 	 *
 	 * @var list<string>
@@ -79,30 +59,6 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @var int
 	 */
 	private const FORM_VIEW = 1;
-
-	/**
-	 * NocoDB column types by the neutral type they read as; any other type reads as a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'LongText'    => BaseColumn::TYPE_TEXT,
-		'RichText'    => BaseColumn::TYPE_TEXT,
-		'Number'      => BaseColumn::TYPE_INTEGER,
-		'Rating'      => BaseColumn::TYPE_INTEGER,
-		'Year'        => BaseColumn::TYPE_INTEGER,
-		'Decimal'     => BaseColumn::TYPE_NUMBER,
-		'Currency'    => BaseColumn::TYPE_NUMBER,
-		'Percent'     => BaseColumn::TYPE_NUMBER,
-		'Duration'    => BaseColumn::TYPE_NUMBER,
-		'Checkbox'    => BaseColumn::TYPE_BOOLEAN,
-		'Date'        => BaseColumn::TYPE_DATE,
-		'DateTime'    => BaseColumn::TYPE_DATETIME,
-		'Email'       => BaseColumn::TYPE_EMAIL,
-		'URL'         => BaseColumn::TYPE_URL,
-		'MultiSelect' => BaseColumn::TYPE_LIST,
-		'Attachment'  => BaseColumn::TYPE_FILE,
-	];
 
 	/**
 	 * Reads the JSON documents of the export off disk.
@@ -298,7 +254,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @return bool
 	 */
 	private static function stored(array $column): bool {
-		if (($column['system'] ?? false) === true || in_array(($column['uidt'] ?? ''), self::COMPUTED, true) === true) {
+		if (($column['system'] ?? false) === true || in_array(($column['uidt'] ?? ''), self::fieldTypes(table: 'computed'), true) === true) {
 			return false;
 		}
 
@@ -329,7 +285,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			);
 		}
 
-		return new BaseColumn(name: $name, type: (self::TYPES[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
+		return new BaseColumn(name: $name, type: (self::fieldTypes(table: 'types')[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
 	}//end column()
 
 	/**
@@ -360,4 +316,23 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private static function title(array $item): string {
 		return trim((string) ($item['title'] ?? ''));
 	}//end title()
+
+	/**
+	 * One of the field-type tables, read once per process from nocodb-field-types.json
+	 * beside this class.
+	 *
+	 * - `computed`: NocoDB field types without a stored value of their own.
+	 * - `types`: NocoDB field types by the neutral BaseColumn::TYPE_* value they
+	 *   read as; any other type reads as a string.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, string> The table
+	 */
+	private static function fieldTypes(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/nocodb-field-types.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end fieldTypes()
 }//end class
