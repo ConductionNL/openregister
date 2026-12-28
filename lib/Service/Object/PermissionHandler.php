@@ -279,7 +279,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// gated behind `read` is an export every reader holds. Deliberately NOT
 		// in the fail-closed write lists below: an export reads, and shipping it
 		// denied would break every instance on upgrade (design D-2). See
-		// ExportRightService for the read fallback that keeps that promise.
+		// ExportRightServiceInterface for the read fallback that keeps that promise.
 		'export',
 		// `assign` joins the canonical set HERE as well as in
 		// PermissionCatalogue, and the duplication is the point: this list

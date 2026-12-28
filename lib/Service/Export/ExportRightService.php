@@ -55,21 +55,7 @@ use Throwable;
  *
  * @spec openspec/specs/authorization-rbac/spec.md
  */
-class ExportRightService implements ExportRightInterface {
-	/**
-	 * The principal an anonymous caller acts as.
-	 *
-	 * @var string
-	 */
-	public const PUBLIC_PRINCIPAL = 'public';
-
-	/**
-	 * The principal every signed-in caller is.
-	 *
-	 * @var string
-	 */
-	public const AUTHENTICATED_PRINCIPAL = 'authenticated';
-
+class ExportRightService implements ExportRightServiceInterface {
 	/**
 	 * Reads the `read` rule for a row grant the caller holds.
 	 *
@@ -110,6 +96,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(?Schema $schema, ?ObjectEntity $object = null): ?ExportRefusedException {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -147,6 +134,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function refusalForFilteredList(?Schema $schema): ?ExportRefusedException {
 		$refusal = $this->refusalFor(schema: $schema);
 		if ($schema === null || $refusal?->getRule() !== 'export-right-missing') {
@@ -193,6 +181,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function refusalForAnonymous(Schema $schema): ?ExportRefusedException {
 		// An unreadable rule refuses: nothing here is a grant.
 		$authorization = $this->readableAuthorization(schema: $schema, onFailure: 'refusing the anonymous export');
@@ -296,6 +285,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
+	#[\Override]
 	public function seesEveryExportRun(string $userId): bool {
 		// The same bypass refusalForUid() grants: an administrator may export
 		// any schema, so they may see every export that was made. Answered
@@ -325,6 +315,7 @@ class ExportRightService implements ExportRightInterface {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function refusalForUid(?Schema $schema, string $userId, ?ObjectEntity $object = null): ?ExportRefusedException {
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return null;
