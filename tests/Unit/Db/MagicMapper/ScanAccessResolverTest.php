@@ -100,6 +100,16 @@ final class ScanAccessResolverTest extends TestCase {
 		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
 	}
 
+	public function testACrossOrganisationBranchAlsoKeepsTheOrganisationlessRowsACascadeGrantAdmits(): void {
+		$access = $this->access(
+			boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true, 'organisationlessRowsAdmittedByRbac' => true],
+			branch: "(\"tenant\" = 'B')"
+		);
+
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch);
+	}
+
 	public function testWithoutACrossOrganisationBranchNoBranchIsCarried(): void {
 		$this->assertNull($this->access(boundary: [], branch: "(\"tenant\" = 'B')")->organisationBranch);
 	}

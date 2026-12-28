@@ -8539,13 +8539,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string|null The branch predicate, or null when no rule renders.
 	 *
-	 * @see MagicSearchHandler::organisationBoundaryCrossOrganisationBranchSql()
+	 * @see MagicRbacHandler::getCrossOrganisationBranchSql()
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
 	 */
 	#[\Override]
 	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string {
-		return $this->searchHandler->organisationBoundaryCrossOrganisationBranchSql(schema: $schema);
+		return $this->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
 	}//end organisationBoundaryCrossOrganisationBranchSql()
 
 	/**
