@@ -80,10 +80,10 @@ class OAuth2RefreshExchange {
 		$credential = $target->credential;
 		$oauth2 = $this->oauth2Of(provider: $target->provider);
 		$client = $this->clients->resolve(credential: $credential, provider: (string)($credential['provider'] ?? ''), actingUserId: $target->actingUserId);
-		$endpoint = $this->tokenEndpoint(oauth2: $oauth2, credential: $credential, credentialId: $target->credentialId);
-		$form = $this->refreshForm(oauth2: $oauth2, refreshToken: $refreshToken, client: $client);
+		$endpoint = $this->tokenEndpoint(oauth2: $oauth2, target: $target);
+		$form = $this->refreshForm(oauth2: $oauth2, refreshToken: $refreshToken) + $this->clientFields(oauth2: $oauth2, client: $client);
 
-		return $this->accepted(decoded: $this->post(endpoint: $endpoint, form: $form, client: $client));
+		return $this->accepted(decoded: $this->post(endpoint: $endpoint, options: $this->requestOptions(form: $form, client: $client)));
 	}//end redeemFor()
 
 	/**
@@ -105,7 +105,7 @@ class OAuth2RefreshExchange {
 	}//end oauth2Of()
 
 	/**
-	 * Build the refresh request's form body.
+	 * Build the refresh request's grant fields.
 	 *
 	 * Meta has no refresh_token grant: a short-lived token is traded for a
 	 * long-lived one against the same endpoint, with the CURRENT token in a
@@ -114,32 +114,43 @@ class OAuth2RefreshExchange {
 	 *
 	 * @param array<string, mixed> $oauth2 The provider entry's `oauth2` block.
 	 * @param string $refreshToken The refresh token being spent.
-	 * @param array{clientId: string, clientSecret: string|null} $client The resolved client.
 	 *
-	 * @return array<string, string> The form fields.
+	 * @return array<string, string> The grant fields.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
-	private function refreshForm(array $oauth2, #[\SensitiveParameter] string $refreshToken, array $client): array {
-		$form = ['grant_type' => 'refresh_token', 'refresh_token' => $refreshToken];
+	private function refreshForm(array $oauth2, #[\SensitiveParameter] string $refreshToken): array {
 		if ((string)($oauth2['refreshGrant'] ?? 'refresh_token') === 'fb_exchange_token') {
-			$form = ['grant_type' => 'fb_exchange_token', 'fb_exchange_token' => $refreshToken];
+			return ['grant_type' => 'fb_exchange_token', 'fb_exchange_token' => $refreshToken];
 		}
 
-		$form['client_id'] = $client['clientId'];
-		if ($client['clientSecret'] !== null && (string)($oauth2['clientAuth'] ?? '') !== 'client_secret_basic') {
-			$form['client_secret'] = $client['clientSecret'];
-		}
-
-		return $form;
+		return ['grant_type' => 'refresh_token', 'refresh_token' => $refreshToken];
 	}//end refreshForm()
+
+	/**
+	 * The client's form fields: its id, and its secret unless the provider wants it as HTTP Basic.
+	 *
+	 * @param array<string, mixed> $oauth2 The provider entry's `oauth2` block.
+	 * @param array{clientId: string, clientSecret: string|null} $client The resolved client.
+	 *
+	 * @return array<string, string> The client fields.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 */
+	private function clientFields(array $oauth2, array $client): array {
+		$fields = ['client_id' => $client['clientId']];
+		if ($client['clientSecret'] !== null && (string)($oauth2['clientAuth'] ?? '') !== 'client_secret_basic') {
+			$fields['client_secret'] = $client['clientSecret'];
+		}
+
+		return $fields;
+	}//end clientFields()
 
 	/**
 	 * Resolve the absolute token endpoint for a provider.
 	 *
 	 * @param array<string, mixed> $oauth2 The provider entry's `oauth2` block.
-	 * @param array<string, mixed> $credential The credential object's serialised data.
-	 * @param string $credentialId The credential UUID.
+	 * @param OAuth2RefreshTarget  $target The credential's data and its UUID.
 	 *
 	 * @return string The absolute token endpoint URL.
 	 *
@@ -147,17 +158,17 @@ class OAuth2RefreshExchange {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-the-catalogue-may-describe-an-oauth2-provider
 	 */
-	private function tokenEndpoint(array $oauth2, array $credential, string $credentialId): string {
+	private function tokenEndpoint(array $oauth2, OAuth2RefreshTarget $target): string {
 		$endpoint = trim((string)($oauth2['tokenEndpoint'] ?? ''));
 		if ($endpoint === '') {
-			throw new CredentialAccessDeniedException(message: 'no token endpoint in the catalogue for credential ' . $credentialId);
+			throw new CredentialAccessDeniedException(message: 'no token endpoint in the catalogue for credential ' . $target->credentialId);
 		}
 
 		if (($oauth2['endpointsRelativeToInstance'] ?? false) !== true) {
 			return $endpoint;
 		}
 
-		return $this->instanceOrigin(credential: $credential, credentialId: $credentialId) . '/' . ltrim($endpoint, '/');
+		return $this->instanceOrigin(credential: $target->credential, credentialId: $target->credentialId) . '/' . ltrim($endpoint, '/');
 	}//end tokenEndpoint()
 
 	/**
@@ -184,11 +195,30 @@ class OAuth2RefreshExchange {
 	}//end instanceOrigin()
 
 	/**
-	 * Post the token request and decode its body.
+	 * The token request's options: the form body, JSON accepted, a timeout, and HTTP Basic
+	 * with the client's secret when the form does not carry it.
 	 *
-	 * @param string $endpoint The absolute token endpoint.
 	 * @param array<string, string> $form The form body.
 	 * @param array{clientId: string, clientSecret: string|null} $client The resolved client.
+	 *
+	 * @return array<string, mixed> The request options.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 */
+	private function requestOptions(array $form, array $client): array {
+		$options = ['body' => $form, 'headers' => ['Accept' => 'application/json'], 'timeout' => 20];
+		if ($client['clientSecret'] !== null && isset($form['client_secret']) === false) {
+			$options['auth'] = [$client['clientId'], $client['clientSecret']];
+		}
+
+		return $options;
+	}//end requestOptions()
+
+	/**
+	 * Post the token request and decode its body.
+	 *
+	 * @param string               $endpoint The absolute token endpoint.
+	 * @param array<string, mixed> $options  The request options.
 	 *
 	 * @return mixed The decoded body.
 	 *
@@ -197,12 +227,7 @@ class OAuth2RefreshExchange {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
-	private function post(string $endpoint, array $form, array $client): mixed {
-		$options = ['body' => $form, 'headers' => ['Accept' => 'application/json'], 'timeout' => 20];
-		if ($client['clientSecret'] !== null && isset($form['client_secret']) === false) {
-			$options['auth'] = [$client['clientId'], $client['clientSecret']];
-		}
-
+	private function post(string $endpoint, array $options): mixed {
 		try {
 			$response = $this->clientService->newClient()->post($endpoint, $options);
 			return json_decode((string)$response->getBody(), true);
