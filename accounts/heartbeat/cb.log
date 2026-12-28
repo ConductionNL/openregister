@@ -599,3 +599,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T18:37:08Z cb-4 run-end 43m reason:other: priority PRs held by siblings, review queue empty; three PRs opened, one review, two stories put right stories:ConductionNL/pipelinq#6260,ConductionNL/keepiq#2735,ConductionNL/launchpad#5008,ConductionNL/filinq#3370
 - 2026-12-28T18:38:18Z cb-5 end ConductionNL/openregister#19377 PRs #20848 (Middleware, Mcp) and #20852 (Files); approved shillinq#4837
 - 2026-12-28T18:38:18Z cb-5 run-end 40m reason:other: time used, priority PRs all held by siblings stories:ConductionNL/openregister#19377
+2026-12-28T18:38:55Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
