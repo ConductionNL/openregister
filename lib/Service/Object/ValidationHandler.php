@@ -119,9 +119,16 @@ class ValidationHandler {
 	public function validateObjectsBySchema(int $schemaId, callable $saveCallback): array {
 		$result = ['valid' => [], 'invalid' => []];
 
+		$save   = static fn (ObjectEntity $object, array $data): mixed => $saveCallback(
+			$data,
+			self::silentSaveOptions(object: $object, schemaId: $schemaId),
+			false,
+			false
+		);
+
 		// The mapper's findBySchema() bypasses RBAC and multi-tenancy.
 		foreach ($this->catalog->tables()->findBySchema($schemaId) as $object) {
-			$entry = $this->validationEntry(object: $object, schemaId: $schemaId, saveCallback: $saveCallback);
+			$entry = $this->validationEntry(object: $object, save: $save);
 			if (isset($entry['error']) === false) {
 				$result['valid'][] = $entry;
 				continue;
@@ -136,18 +143,17 @@ class ValidationHandler {
 	/**
 	 * Silently save one object and describe it, with the error when the save failed.
 	 *
-	 * @param ObjectEntity $object       The object.
-	 * @param int          $schemaId     The schema ID.
-	 * @param callable     $saveCallback The save (object, options, _rbac, _multitenancy, positionally).
+	 * @param ObjectEntity $object The object.
+	 * @param callable     $save   The silent save of one object under the run's schema (object, data).
+	 *
+	 * @psalm-param   callable(ObjectEntity, array): mixed $save
+	 * @phpstan-param callable(ObjectEntity, array): mixed $save
 	 *
 	 * @return array{id: int, uuid: string, name: string|null, data: array<string, mixed>, error?: string}
 	 */
-	private function validationEntry(ObjectEntity $object, int $schemaId, callable $saveCallback): array {
+	private function validationEntry(ObjectEntity $object, callable $save): array {
 		$data  = $object->getObject();
-		$error = $this->silentSaveError(
-			object: $object,
-			save: static fn () => $saveCallback($data, self::silentSaveOptions(object: $object, schemaId: $schemaId), false, false)
-		);
+		$error = $this->silentSaveError(object: $object, save: static fn () => $save($object, $data));
 		$entry = ['id' => $object->getId(), 'uuid' => $object->getUuid(), 'name' => $object->getName(), 'data' => $data];
 		if ($error === null) {
 			return $entry;
@@ -333,8 +339,8 @@ class ValidationHandler {
 				'register' => $register,
 			];
 		} catch (\Exception $e) {
-			$details = ['register_id' => $registerId, 'schema_id' => $schemaId];
-			$this->logLoadFailure(message: '[ValidationHandler] Failed to load schema or register', details: $details, error: $e);
+			$details = ['register_id' => $registerId, 'schema_id' => $schemaId, 'error' => $e->getMessage()];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to load schema or register', details: $details);
 			return null;
 		}//end try
 	}//end loadSchemaAndRegister()
@@ -354,8 +360,8 @@ class ValidationHandler {
 			$table = new RegisterSchema(register: $loaded['register'], schema: $loaded['schema']);
 			return $this->catalog->tables()->findAllInRegisterSchemaTable(table: $table);
 		} catch (\Exception $e) {
-			$details = ['schema_id' => $schemaId];
-			$this->logLoadFailure(message: '[ValidationHandler] Failed to get objects from magic table', details: $details, error: $e);
+			$details = ['schema_id' => $schemaId, 'error' => $e->getMessage()];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to get objects from magic table', details: $details);
 			return null;
 		}//end try
 	}//end loadObjectsForValidation()
@@ -364,16 +370,12 @@ class ValidationHandler {
 	 * Log a failed load with what was being loaded and why it failed.
 	 *
 	 * @param string               $message The log message.
-	 * @param array<string, mixed> $details What was being loaded.
-	 * @param \Exception           $error   The failure.
+	 * @param array<string, mixed> $details What was being loaded, then the failure's message under `error`.
 	 *
 	 * @return void
 	 */
-	private function logLoadFailure(string $message, array $details, \Exception $error): void {
-		$this->logger->error(
-			message: $message,
-			context: ['file' => __FILE__, 'line' => __LINE__] + $details + ['error' => $error->getMessage()]
-		);
+	private function logLoadFailure(string $message, array $details): void {
+		$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $details);
 	}//end logLoadFailure()
 
 	/**
@@ -555,7 +557,8 @@ class ValidationHandler {
 			$this->logger->info(message: '[ValidationHandler] Chunk validation completed', context: $context + $done);
 			return $counts;
 		} catch (\Exception $e) {
-			return $this->chunkFailed(chunk: $chunk, context: $context, error: $e);
+			$failure = ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()];
+			return $this->chunkFailed(chunk: $chunk, context: $context + $failure);
 		}
 	}//end processValidationChunk()
 
@@ -563,16 +566,12 @@ class ValidationHandler {
 	 * Log a failed chunk and count all its objects as failed.
 	 *
 	 * @param ValidationChunk      $chunk   The chunk.
-	 * @param array<string, mixed> $context The chunk's log context.
-	 * @param \Exception           $error   The failure.
+	 * @param array<string, mixed> $context The chunk's log context, with its offset and the failure's message.
 	 *
 	 * @return array{processed: int, updated: int, failed: int}
 	 */
-	private function chunkFailed(ValidationChunk $chunk, array $context, \Exception $error): array {
-		$this->logger->error(
-			message: '[ValidationHandler] Chunk validation failed',
-			context: $context + ['chunkOffset' => $chunk->offset, 'error' => $error->getMessage()]
-		);
+	private function chunkFailed(ValidationChunk $chunk, array $context): array {
+		$this->logger->error(message: '[ValidationHandler] Chunk validation failed', context: $context);
 
 		return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
 	}//end chunkFailed()
