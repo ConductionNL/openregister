@@ -9,6 +9,7 @@
 
 ## 2. Version diff
 
+- [x] 2.0 `VersionSides` resolves a version name to the object data at it: `main` the published object, a semantic version or audit trail id rebuilt from the trail, any other name a draft the reader may see. Verify: `tests/Unit/Service/Object/VersionSidesTest.php`
 - [ ] 2.1 A route compares two versions of an object (version numbers or audit trail ids) and returns the changed fields with old and new values; route-table snapshot updated
 - [x] 2.2 `VersionDiff` answers the changed fields with old and new values (unchanged ones marked `changed: false` on request) and a changed relation with both ids and a `display` name. Verify: `tests/Unit/Service/Object/VersionDiffTest.php`
 - [ ] 2.3 The requirement "The system MUST support version comparison with visual diffs" loses its deferred note and its scenarios link their tests
