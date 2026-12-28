@@ -111,6 +111,12 @@ def closed_by_pr(body, own):
     return out
 
 
+def branch_story(ref):
+    """The story number a feature branch is named after (`feature/<n>/<change>`), or None."""
+    m = re.match(r"feature/(\d+)/", ref or "")
+    return int(m.group(1)) if m else None
+
+
 def gh(*args, data=None):
     cmd = ["gh", "api", *args] + (["--input", "-"] if data is not None else [])
     r = subprocess.run(cmd, input=json.dumps(data) if data is not None else None, capture_output=True, text=True)
@@ -170,9 +176,22 @@ def blocker_issues(repo, num, report):
     if it.get("pull_request"):
         closes = [(r, n) for r, n in closed_by_pr(it.get("body") or "", repo) if issue(r, n) is not None]
         if not closes:
-            report.append(f"{name(repo, num)}: a pull request that closes no issue")
+            # No `Closes` line: the branch name `feature/<story>/<change>` still says which story the PR implements.
+            n = branch_story(issue_pr_head(repo, num))
+            story = issue(repo, n) if n else None
+            if story is not None and not story.get("pull_request"):
+                return [(repo, n)]
+            report.append(f"{name(repo, num)}: waits on a PR without an issue (it closes no issue and its branch names no story)")
         return [(r, n) for r, n in closes]
     return [(repo, num)]
+
+
+def issue_pr_head(repo, num):
+    """The head branch name of a pull request, read from the pulls API (the issues API does not carry it)."""
+    try:
+        return gh(f"repos/{repo}/pulls/{num}").get("head", {}).get("ref")
+    except RuntimeError:
+        return None
 
 
 def existing_links(repo, num):
