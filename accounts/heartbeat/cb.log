@@ -676,3 +676,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:14:43Z cb-4 reviews: openregister#21077, shillinq#4959, portaliq#5781 approved; opened openregister#21089 for dossiq#10897 scenario 3
 2026-12-28T22:20:25Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:30:28Z cb-6 end humaniq#1978 closed (promotion eslint check already green); stackiq#3463, nextcloud-vue#3745 released with comments; larpinq#1453 slice result posted
+- 2026-12-28T22:30:28Z cb-6 run-end 45m reason:other: no PR built; claimed stories were closed, waiting on merges, or needed Ruben's ruleset change; coverage slices already covered stories:humaniq#1978,stackiq#3463,larpinq#1453
