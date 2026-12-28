@@ -87,15 +87,12 @@ class DocumentStoreObjects {
 	 */
 	public function rewrite(Register $register, array $moved, array $withoutVersions = []): int {
 		$changed = 0;
+		$relocation = ['moved' => $moved, 'withoutVersions' => $withoutVersions];
 		foreach ($register->getSchemas() as $schemaId) {
 			$schema = $this->schemaMapper->find(id: $schemaId, _extend: [], _rbac: false, _multitenancy: false);
-			$properties = self::fileProperties(schema: $schema);
+			$run = ['register' => $register, 'schema' => $schema, 'properties' => self::fileProperties(schema: $schema)] + $relocation;
 			foreach ($this->rows(register: $register, schema: $schema) as $object) {
-				if ($this->rewriteOne(
-					object: $object,
-					context: [$register, $schema, $properties],
-					relocation: ['moved' => $moved, 'withoutVersions' => $withoutVersions]
-				) === true) {
+				if ($this->rewriteOne(object: $object, run: $run) === true) {
 					$changed++;
 				}
 			}
@@ -129,15 +126,18 @@ class DocumentStoreObjects {
 	/**
 	 * Rewrite one object, store it and record it, when it holds a moved id.
 	 *
-	 * @param ObjectEntity                                                    $object     The object.
-	 * @param array{0: Register, 1: Schema, 2: list<string>}                  $context    Its register, schema and file properties.
-	 * @param array{moved: array<int, int>, withoutVersions: array<int, int>} $relocation The moved ids (old => new) and files copied without versions.
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $run    Its register, schema and file properties (`register`, `schema`,
+	 *                                     `properties`), the moved ids old => new (`moved`) and the files
+	 *                                     copied without versions (`withoutVersions`).
+	 *
+	 * @psalm-param array{register: Register, schema: Schema, properties: list<string>, moved: array<int, int>, withoutVersions: array<int, int>} $run
 	 *
 	 * @return bool Whether the object changed.
 	 */
-	private function rewriteOne(ObjectEntity $object, array $context, array $relocation): bool {
-		[$register, $schema, $properties] = $context;
-		['moved' => $moved, 'withoutVersions' => $withoutVersions] = $relocation;
+	private function rewriteOne(ObjectEntity $object, array $run): bool {
+		[$register, $schema, $properties] = [$run['register'], $run['schema'], $run['properties']];
+		[$moved, $withoutVersions] = [$run['moved'], $run['withoutVersions']];
 		$old = clone $object;
 
 		$changed = self::moveFolder(object: $object, moved: $moved);
