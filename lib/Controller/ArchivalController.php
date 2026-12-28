@@ -221,7 +221,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->approveAndSave(id: $id, params: $this->request->getParams());
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'approve destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'approve destruction list', 'id' => $id]);
 		}//end try
 	}//end approveDestructionList()
 
@@ -285,7 +285,7 @@ class ArchivalController extends Controller {
 
 			return new JSONResponse(data: $this->destructionService->rejectList($destructionList, $reason), statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'reject destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'reject destruction list', 'id' => $id]);
 		}//end try
 	}//end rejectDestructionList()
 
@@ -310,7 +310,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->placeLegalHold(params: $params, reason: $reason);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'create legal hold', e: $e);
+			return $this->failedWrite(e: $e, what: ['action' => 'create legal hold']);
 		}//end try
 	}//end createLegalHold()
 
@@ -410,7 +410,7 @@ class ArchivalController extends Controller {
 
 			return self::holdAnswer(message: 'Bewaarplicht opgeheven', result: $result);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'release legal hold', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'release legal hold', 'id' => $id]);
 		}
 	}//end releaseLegalHold()
 
@@ -651,15 +651,17 @@ class ArchivalController extends Controller {
 	 * 500 naming the action; the exception message goes to the server log
 	 * only, never into the response body.
 	 *
-	 * @param string               $action  What failed, after "Failed to ".
-	 * @param \Exception           $e       The failure.
-	 * @param array<string, mixed> $context Log context between the line and the exception.
+	 * @param \Exception                         $e    The failure.
+	 * @param array{action: string, id?: string} $what What failed, after "Failed to ", and the id
+	 *                                                 it failed on, logged between the line and the exception.
 	 *
 	 * @return JSONResponse The error response.
 	 *
 	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
-	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
+	private function failedWrite(\Exception $e, array $what): JSONResponse {
+		$action  = $what['action'];
+		$context = array_diff_key($what, ['action' => true]);
 		if ($this->exceptionStatus(e: $e) !== null) {
 			return $this->handleApiException(e: $e, context: 'Failed to ' . $action);
 		}
