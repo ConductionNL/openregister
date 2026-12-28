@@ -296,7 +296,7 @@ class ExampleSetCatalogueGoldenTest extends ExampleSetTestCase {
 			'app config without value' => $alpha(['appConfig' => [['key' => 'k']]]),
 			'app config array value' => $alpha(['appConfig' => [['key' => 'k', 'value' => []]]]),
 			'app config generate not true' => $alpha(['appConfig' => [['key' => 'k', 'generate' => 1]]]),
-			'app config bad type' => $alpha(['appConfig' => [['key' => 'k', 'value' => 'v', 'type' => 'bool']]]),
+			'app config bad type' => $alpha(['appConfig' => [['key' => 'k', 'value' => 'v', 'type' => 'float']]]),
 			'app config int not int' => $alpha(['appConfig' => [['key' => 'k', 'value' => '1.5', 'type' => 'int']]]),
 			'app config int generated' => $alpha(['appConfig' => [['key' => 'k', 'generate' => true, 'type' => 'int']]]),
 			'app config atLeast generated' => $alpha(['appConfig' => [['key' => 'k', 'generate' => true, 'type' => 'int', 'atLeast' => true]]]),

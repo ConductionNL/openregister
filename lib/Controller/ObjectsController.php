@@ -1693,6 +1693,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		// A malformed geo filter is the caller's error: 422, not an empty 200, and nothing is read.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
 			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
 		}
@@ -2979,7 +2985,7 @@ class ObjectsController extends Controller implements
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A result with its rows run through geo filters, its total following when it has one.
+	 * A result with its rows run through geo filters, its total following when it has one; unchanged without filters or rows.
 	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
@@ -2989,6 +2995,10 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	private function withGeoFilteredRows(array $result, array $filters): array {
+		if ($filters === [] || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
@@ -2996,6 +3006,34 @@ class ObjectsController extends Controller implements
 
 		return $result;
 	}//end withGeoFilteredRows()
+
+	/**
+	 * The 422 answer for a geo filter the parser refuses; null when the request names none or it parses.
+	 *
+	 * A malformed `geo.bbox` (not four numbers, or west east of east) or a
+	 * `geo.near` without a usable radius is a client error. Answering it with
+	 * an empty 200 listing made it look like an area with no records.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-a-bounding-box
+	 */
+	private function geoFilterRefusal(array $params): ?JSONResponse {
+		$flatParams = $this->flattenGeoParams(params: $params);
+		if ($this->asksForGeoFilter(flatParams: $flatParams) === false) {
+			return null;
+		}
+
+		try {
+			$this->geo->spatialFilter->fromQueryParams(params: $flatParams);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => 'geo filter parse error: ' . $e->getMessage()], statusCode: 422);
+		}
+
+		return null;
+	}//end geoFilterRefusal()
 
 	/**
 	 * Apply geo query-param filters to a listing result.
@@ -3034,12 +3072,46 @@ class ObjectsController extends Controller implements
 			return ['error' => 'geo filter parse error: ' . $e->getMessage(), 'results' => [], 'total' => 0];
 		}
 
+		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
+		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
+	}//end applyGeoQueryFilters()
+
+	/**
+	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
+	 *
+	 * @param array $params  The request's query params.
+	 * @param array $filters The parsed filters.
+	 *
+	 * @return array The filters.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private static function distanceOrderFilters(array $params, array $filters): array {
+		if (empty($params['_order']) === false) {
+			return [];
+		}
+
+		return $filters;
+	}//end distanceOrderFilters()
+
+	/**
+	 * A result whose rows carry `_geo_distance` and come nearest first under a near filter.
+	 *
+	 * @param array $result  The result, with an array of rows.
+	 * @param array $filters The filters to order by; without a near filter the rows keep their order.
+	 *
+	 * @return array The result.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private function withNearestFirst(array $result, array $filters): array {
 		if ($filters === [] || is_array($result['results'] ?? null) === false) {
 			return $result;
 		}
 
-		return $this->withGeoFilteredRows(result: $result, filters: $filters);
-	}//end applyGeoQueryFilters()
+		$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
+		return $result;
+	}//end withNearestFirst()
 
 	/**
 	 * Whether geo filtering is configured and the request names a geo param.

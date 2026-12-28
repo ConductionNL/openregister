@@ -2072,6 +2072,8 @@ Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Report
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
+Search/Service/Reporting/ReportSeriesForecast.php,,Search,,,,,Search
+Search/Service/Reporting/ReportGroupLabel.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateGenerator.php,130,Search,Search,Search/Service/Reporting/ReportTemplateGenerator.php,0,,Search
 Search/Service/Reporting/SpreadsheetReportWriter.php,189,Search,Search,Search/Service/Reporting/SpreadsheetReportWriter.php,0,,Search
 Search/Service/Search/PlaceholderResolver.php,84,Search,Search,Search/Service/Search/PlaceholderResolver.php,0,301,Core
@@ -4631,7 +4633,7 @@ Listener/LifecycleDeclaration.php,,Listener,,,,,Processes
 Listener/LifecycleEdit.php,,Listener,,,,,Processes
 Listener/LifecycleEditReader.php,,Listener,,,,,Processes
 Listener/LifecycleInitialReference.php,,Listener,,,,,Processes
-Listener/ListenerBootstrap.php,,Listener,,,,,Platform
+Listener/ListenerBootstrap.php,,Listener,,,,,Processes
 Listener/ListenerClassesInterface.php,,Listener,,,,,Core
 Listener/NotificationsAnnotationInstallListener.php,,Listener,,,,,Notifications
 Listener/NotifyPushBatch.php,,Listener,,,,,Platform
@@ -6727,6 +6729,8 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
@@ -6745,6 +6749,11 @@ Service/SchemaImport/Rdf/,,Service,,,,,Core
 Exception/WriteValidationException.php,,Exception,,,,,Core
 Listener/WriteValidationMetadataListener.php,,Listener,,,,,Core
 Service/Object/WriteValidatorPipeline.php,,Service,,,,,Core
+Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
+Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
+Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
+Db/MagicMapper/PlanSources.php,,Db,,,,,Core
+Db/MagicMapper/ScanColumns.php,,Db,,,,,Core
 Service/Sparql/Parser/SparqlSyntaxException.php,48,Service,Service,Service/Sparql/Parser/SparqlSyntaxException.php,0,,Core
 Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.php,0,,Core
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
