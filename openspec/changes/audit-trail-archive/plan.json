@@ -1,0 +1,18 @@
+{
+  "change": "audit-trail-archive",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 18108,
+  "feature_branch": "feature/18108/audit-trail-archive",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 Migration: openregister_audit_trails_archive", "status": "done"},
+    {"id": 2, "title": "1.2 Setting audit.archiveAfter", "status": "todo"},
+    {"id": 3, "title": "1.3 AuditArchiveJob moves old rows in batches", "status": "todo"},
+    {"id": 4, "title": "1.4 verifyChain reads across the archive boundary", "status": "todo"},
+    {"id": 5, "title": "1.5 GET /api/audit-trails/archive", "status": "todo"},
+    {"id": 6, "title": "1.6 Unit and Newman tests", "status": "todo"},
+    {"id": 7, "title": "1.7 Docs", "status": "todo"}
+  ]
+}
