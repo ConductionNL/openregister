@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
 use OCA\OpenRegister\Service\Sharing\PlatformSharePermissions;
 use OCP\EventDispatcher\Event;
@@ -68,13 +69,6 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * @var string
 	 */
 	public const PLATFORM_SHARE_API = '/apps/files_sharing/api/';
-
-	/**
-	 * The shape of an object folder's name: the object's uuid.
-	 *
-	 * @var string
-	 */
-	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * The refusal when the record is not offered for platform sharing.
@@ -258,7 +252,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 */
 	private function objectOf(IShare $share): ?ObjectEntity {
 		$node = $share->getNode();
-		if (($node instanceof Folder) === false || preg_match(self::UUID, (string)$node->getName()) !== 1) {
+		if (($node instanceof Folder) === false || UuidFormat::isCanonical(value: (string)$node->getName()) === false) {
 			return null;
 		}
 

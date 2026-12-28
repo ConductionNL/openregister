@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\Object\UuidPattern;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -146,7 +147,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	 */
 	private function directIdMatch(string $reference, callable $find): ?string {
 		if (is_numeric($reference) === false
-			&& preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $reference) !== 1
+			&& UuidFormat::isCanonical(value: $reference) === false
 		) {
 			return null;
 		}

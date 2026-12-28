@@ -3432,7 +3432,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid) !== 1) {
+        if (UuidFormat::isCanonical(value: $uuid) === false) {
             return;
         }
 
@@ -5882,7 +5882,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return true;
         }
 
-        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifier) === 1;
+        return UuidFormat::isCanonical(value: $identifier);
     }//end isSchemaIdOrUuid()
 
     /**
