@@ -245,3 +245,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T07:32:05Z rn-5 slices thematiq#3757 PRs 3990 3991 3993 3994
 - 2026-12-28T07:36:37Z rn-5 reviewed buildiq#2796 (approve); slice PR thematiq#3994
 - 2026-12-28T07:36:37Z rn-5 run-end 36m reason:other: review queue emptied, 13 reviews posted, cleanup stories saturated; 4 coverage slices opened stories:ConductionNL/thematiq#3757,ConductionNL/versioniq#1333
+- 2026-12-28T13:02:04Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
