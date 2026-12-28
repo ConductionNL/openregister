@@ -13,6 +13,7 @@ use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Migration\Version1Date20260325000003;
 use OCA\OpenRegister\Migration\Version1Date20260901180000;
+use OCA\OpenRegister\Migration\Version1Date20260430160000;
 use OCA\OpenRegister\Migration\Version1Date20261205140000;
 use OCA\OpenRegister\Migration\Version1Date20261205150000;
 use OCA\OpenRegister\Migration\Version1Date20261208230000;
@@ -56,6 +57,7 @@ class TableMigrationGoldenTest extends TestCase {
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
 			'task sequences'                   => [Version1Date20260901180000::class, ['openregister_task_sequences']],
+			'processing activities'            => [Version1Date20260430160000::class, ['openregister_verwerkingsactiviteiten']],
 			'search index'                     => [Version1Date20261205140000::class, ['openregister_search_index']],
 			'object index'                     => [Version1Date20261205150000::class, ['openregister_object_index']],
 			'audit tombstones'                 => [Version1Date20261208230000::class, ['openregister_audit_tombstones']],
