@@ -6804,7 +6804,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		$updated   = $this->appendToRelationsColumn(tableName: $tableName, uuid: $uuid, relatedUuid: $relatedUuid);
 		if ($updated > 0 && $this->suppressLifecycleEvents() === false) {
-			$this->announceAppendedRelation(table: $table, uuid: $uuid, relatedUuid: $relatedUuid);
+			$this->announceAppendedRelation(new: $this->readBackForRelation(table: $table, uuid: $uuid), relatedUuid: $relatedUuid);
 		}
 
 		return $updated;
@@ -6827,16 +6827,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Dispatch the update event for a relation that was just appended.
 	 *
 	 * The column is already written; a failure to read the object back is
-	 * logged and leaves the write in place.
+	 * logged and leaves the write in place, so nothing is dispatched.
 	 *
-	 * @param RegisterSchema $table       The register and schema.
-	 * @param string         $uuid        The object pointed at.
-	 * @param string         $relatedUuid The UUID that was appended.
+	 * @param ObjectEntity|null $new         The object pointed at, read back; null when that read failed.
+	 * @param string            $relatedUuid The UUID that was appended.
 	 *
 	 * @return void
 	 */
-	private function announceAppendedRelation(RegisterSchema $table, string $uuid, string $relatedUuid): void {
-		$new = $this->readBackForRelation(table: $table, uuid: $uuid);
+	private function announceAppendedRelation(?ObjectEntity $new, string $relatedUuid): void {
 		if ($new === null) {
 			return;
 		}
@@ -7156,7 +7154,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return null;
 		}
 
-		return $this->findAtRememberedTable(identifier: (string)$find->identifier, candidates: $scope['candidates'], template: $scope['template']);
+		return $this->findAtRememberedTable(candidates: $scope['candidates'], template: $scope['template']);
 	}//end hintedHit()
 
 	/**
@@ -7172,7 +7170,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws DoesNotExistException If the object is in no magic table.
 	 */
 	private function indexedOrScanned(MagicIdentifierFind $find, array $scope): array {
-		$indexed = $this->findThroughObjectIndex(candidates: $scope['candidates'], template: $scope['template'], registerIdScope: $find->registerIdScope);
+		$indexed = $this->findThroughObjectIndex(scope: $scope, registerIdScope: $find->registerIdScope);
 		$found   = ($indexed['found'] ?? null);
 		$where   = 'the object index';
 		if ($indexed['answered'] === false) {
@@ -7270,16 +7268,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * exactly that uuid, and a miss (moved, deleted, not readable) falls back
 	 * to the full scan.
 	 *
-	 * @param string                                                             $identifier The uuid.
 	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The tables in scope.
-	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
+	 * @param MagicCrossTableHit                                                 $template   The identifier (the uuid) and flags of the lookup.
 	 *
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The answer, or null.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	private function findAtRememberedTable(string $identifier, array $candidates, MagicCrossTableHit $template): ?array {
-		$table = $this->rememberedCandidateTable(identifier: $identifier, candidates: $candidates);
+	private function findAtRememberedTable(array $candidates, MagicCrossTableHit $template): ?array {
+		$identifier = (string)$template->identifier;
+		$table      = $this->rememberedCandidateTable(identifier: $identifier, candidates: $candidates);
 		if ($table === null) {
 			return null;
 		}
@@ -7421,9 +7419,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Otherwise the index's answer is final: each table it names is probed for
 	 * the identifier, and a miss everywhere means the object does not exist.
 	 *
-	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates      The live tables in scope.
-	 * @param MagicCrossTableHit                                                 $template        The identifier and flags of the lookup.
-	 * @param int|null                                                           $registerIdScope The register to stay inside.
+	 * @param array{candidates: array, template: MagicCrossTableHit} $scope           The live tables in scope, and the lookup's identifier and flags.
+	 * @param int|null                                               $registerIdScope The register to stay inside.
 	 *
 	 * @return array{answered: bool, found?: array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null}
 	 *
@@ -7431,7 +7428,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
-	private function findThroughObjectIndex(array $candidates, MagicCrossTableHit $template, ?int $registerIdScope): array {
+	private function findThroughObjectIndex(array $scope, ?int $registerIdScope): array {
+		$template   = $scope['template'];
 		$identifier = (string)$template->identifier;
 		$index      = $this->readableObjectIndex(identifier: $identifier);
 		if ($index === null) {
@@ -7439,7 +7437,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		try {
-			$found = $this->probeIndexPasses(template: $template, scope: [$index, $candidates, $registerIdScope]);
+			$found = $this->probeIndexPasses(template: $template, scope: [$index, $scope['candidates'], $registerIdScope]);
 			return ['answered' => true, 'found' => $found];
 		} catch (\Throwable $e) {
 			$this->logger->warning('[MagicMapper] Object index probe failed, scanning instead: ' . $e->getMessage());
