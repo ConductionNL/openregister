@@ -38,12 +38,12 @@ use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
-use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
+use OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker;
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
@@ -51,7 +51,6 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use DateTime;
 use RuntimeException;
 use Throwable;
 
@@ -623,6 +622,19 @@ class WebhookService {
 	}//end noWebhooks()
 
 	/**
+	 * The receiver breakers of this service's deliveries, over the current breaker registry.
+	 *
+	 * @return WebhookReceiverBreaker
+	 */
+	private function receiverBreaker(): WebhookReceiverBreaker {
+		return new WebhookReceiverBreaker(
+			logs: $this->stores->webhookLogMapper,
+			logger: $this->logger,
+			breakers: $this->breakers
+		);
+	}//end receiverBreaker()
+
+	/**
 	 * Deliver one event to one webhook and log the outcome.
 	 *
 	 * @param WebhookDelivery $delivery The webhook, event, attempt number and optional timeout cap.
@@ -641,20 +653,21 @@ class WebhookService {
 		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
 		$recorder = $this->deliveryRecorder();
 
-		$breakerKey = $this->receiverBreakerKey(webhook: $delivery->webhook);
-		$refusal = $this->breakerRefusal(key: $breakerKey);
+		$breaker    = $this->receiverBreaker();
+		$breakerKey = $breaker->key(webhook: $delivery->webhook);
+		$refusal    = $breaker->refusal(key: $breakerKey);
 		if ($refusal !== null) {
-			return $this->deferDelivery(delivery: $attempt, refusal: $refusal);
+			return $breaker->defer(delivery: $attempt, refusal: $refusal);
 		}
 
 		try {
 			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $attempt->log);
-			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $response['status_code']);
+			$breaker->count(key: $breakerKey, statusCode: (int) $response['status_code']);
 			return $recorder->recordResponse(delivery: $attempt, response: $response);
 		} catch (RequestException | ConnectException $e) {
 			// A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the
 			// same: counted as the receiver's failure and retried while the webhook has retries left.
-			$this->countReceiverOutcome(key: $breakerKey, statusCode: self::failureStatus(exception: $e));
+			$breaker->count(key: $breakerKey, statusCode: self::failureStatus(exception: $e));
 			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (\Exception $e) {
 			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
@@ -714,27 +727,6 @@ class WebhookService {
 	}//end startAttempt()
 
 	/**
-	 * The open receiver breaker's refusal, or null when the request may go out.
-	 *
-	 * @param string|null $key The receiver's breaker key; null when the webhook has no breaker.
-	 *
-	 * @return DependencyRefusalInterface|null The refusal, or null.
-	 */
-	private function breakerRefusal(?string $key): ?DependencyRefusalInterface {
-		if ($key === null) {
-			return null;
-		}
-
-		try {
-			$this->breakers->allow(key: $key);
-		} catch (DependencyRefusalInterface $open) {
-			return $open;
-		}
-
-		return null;
-	}//end breakerRefusal()
-
-	/**
 	 * Send the request and stamp how long it took on the log, also when it throws.
 	 *
 	 * The duration feeds the `webhook_delivery_duration_seconds` histogram.
@@ -756,114 +748,6 @@ class WebhookService {
 			$log->setDurationMs((int) round((hrtime(true) - $started) / 1000000));
 		}
 	}//end timedRequest()
-
-	/**
-	 * The breaker key of a webhook's receiver host, or null when there is no breaker or no host.
-	 *
-	 * @param Webhook $webhook The webhook.
-	 *
-	 * @return string|null The `webhook:{host}` key.
-	 *
-	 * @spec openspec/specs/load-shedding/spec.md
-	 */
-	private function receiverBreakerKey(Webhook $webhook): ?string {
-		if ($this->breakers === null) {
-			return null;
-		}
-
-		$host = parse_url((string) $webhook->getUrl(), PHP_URL_HOST);
-		if (is_string($host) === false || $host === '') {
-			return null;
-		}
-
-		return $this->breakers->webhookKey(host: $host);
-	}//end receiverBreakerKey()
-
-	/**
-	 * Count one delivery outcome on the receiver's breaker (design D-2).
-	 *
-	 * A connection error or timeout (no status), a 5xx and a 429 are the
-	 * receiver's failure; any other answer, a 4xx included, is a success.
-	 *
-	 * @param string|null $key        The breaker key; null counts nothing.
-	 * @param int         $statusCode The response status, 0 when there was none.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/load-shedding/spec.md
-	 */
-	private function countReceiverOutcome(?string $key, int $statusCode): void {
-		$breaker = $this->breakers;
-		if ($key === null || $breaker === null) {
-			return;
-		}
-
-		if (self::isReceiverFailure(statusCode: $statusCode) === true) {
-			$breaker->recordFailure(key: $key);
-			return;
-		}
-
-		$breaker->recordSuccess(key: $key);
-	}//end countReceiverOutcome()
-
-	/**
-	 * Whether a status counts as the receiver's failure: no status, a 5xx or a 429.
-	 *
-	 * @param int $statusCode The response status, 0 when there was none.
-	 *
-	 * @return bool True when the receiver failed.
-	 */
-	private static function isReceiverFailure(int $statusCode): bool {
-		return $statusCode === 0 || $statusCode >= 500 || $statusCode === 429;
-	}//end isReceiverFailure()
-
-	/**
-	 * Hold a delivery back while its receiver's breaker is open (design D-6).
-	 *
-	 * Nothing is sent and no attempt is counted: the log row carries the
-	 * attempt before this one, so the retry job, which sends attempt + 1,
-	 * sends this same attempt once the cool-down has passed. The webhook's
-	 * statistics are not touched.
-	 *
-	 * @param WebhookDeliveryAttempt         $delivery The delivery and its log row.
-	 * @param DependencyRefusalInterface $refusal  The open breaker's refusal.
-	 *
-	 * @return bool Always false: the delivery has not happened.
-	 *
-	 * @spec openspec/specs/load-shedding/spec.md
-	 */
-	private function deferDelivery(WebhookDeliveryAttempt $delivery, DependencyRefusalInterface $refusal): bool {
-		$log = $delivery->log;
-		$log->setSuccess(false);
-		$log->setAttempt(($log->getAttempt() - 1));
-		$log->setErrorMessage(sprintf('Receiver not answering; delivery deferred for %d seconds', $refusal->retryAfter()));
-		$log->setNextRetryAt((new DateTime())->modify('+' . $refusal->retryAfter() . ' seconds'));
-		$this->stores->webhookLogMapper->insert($log);
-		$this->logDeferred(delivery: $delivery, refusal: $refusal);
-
-		return false;
-	}//end deferDelivery()
-
-	/**
-	 * Log a delivery the open receiver breaker deferred.
-	 *
-	 * @param WebhookDeliveryAttempt     $delivery The delivery and its log row.
-	 * @param DependencyRefusalInterface $refusal  The open breaker's refusal.
-	 *
-	 * @return void
-	 */
-	private function logDeferred(WebhookDeliveryAttempt $delivery, DependencyRefusalInterface $refusal): void {
-		$this->logger->warning(
-			message: '[WebhookService] Webhook receiver breaker open, delivery deferred',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'webhook_id' => $delivery->webhook->getId(),
-				'event' => $delivery->log->getEventClass(),
-				'retry_after' => $refusal->retryAfter(),
-			]
-		);
-	}//end logDeferred()
 
 	/**
 	 * The delivery as an owned webhook may send it, or null when it sends nothing.
