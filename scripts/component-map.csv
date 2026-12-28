@@ -1385,6 +1385,7 @@ Files/Service/File/FileAuditHandler.php,108,Files,Files,Files/Service/File/FileA
 Files/Service/File/FileMetadataFormHandler.php,76,Files,Files,Files/Service/File/FileMetadataFormHandler.php,0,,Files
 Files/Service/File/FileOwnershipHandler.php,143,Files,Files,Files/Service/File/FileOwnershipHandler.php,0,196,Files
 Files/Service/File/FileReadScope.php,107,Files,Files,Files/Service/File/FileReadScope.php,1,260,Files
+Files/Service/File/FileReaders.php,,Files,,,,,Files
 Files/Service/File/FileRestrictionGuard.php,126,Files,Files,Files/Service/File/FileRestrictionGuard.php,0,227,Files
 Files/Service/File/FileRestrictionService.php,88,Files,Files,Files/Service/File/FileRestrictionService.php,1,,Files
 Files/Service/File/FileRestrictionStore.php,92,Files,Files,Files/Service/File/FileRestrictionStore.php,0,,Files
@@ -1428,6 +1429,7 @@ Files/Service/File/PlaceholderIdTranslator.php,47,Files,Files,Files/Service/File
 Files/Service/File/PlaceholderLookup.php,20,Files,Files,Files/Service/File/PlaceholderLookup.php,0,,Files
 Files/Service/File/PreviewSize.php,13,Files,Files,Files/Service/File/PreviewSize.php,0,,Files
 Files/Service/File/RegisterFolderProvisioner.php,63,Files,Files,Files/Service/File/RegisterFolderProvisioner.php,0,343,Files
+Files/Service/File/RestrictionNote.php,,Files,,,,,Files
 Files/Service/File/SanitizationHiddenCounts.php,22,Files,Files,Files/Service/File/SanitizationHiddenCounts.php,0,,Files
 Files/Service/File/SanitizationReport.php,31,Files,Files,Files/Service/File/SanitizationReport.php,10,,Files
 Files/Service/File/SanitizationResult.php,10,Files,Files,Files/Service/File/SanitizationResult.php,3,,Files

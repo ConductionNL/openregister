@@ -98,7 +98,10 @@ class FileRestrictionService {
 			throw new InvalidArgumentException('A restriction needs a reason');
 		}
 
-		return new FileRestriction(users: $users, groups: $groups, reason: $reason, setBy: $this->callerUid());
+		return new FileRestriction(
+			readers: new FileReaders(users: $users, groups: $groups),
+			note: new RestrictionNote(reason: $reason, setBy: $this->callerUid())
+		);
 	}//end validRestriction()
 
 	/**
