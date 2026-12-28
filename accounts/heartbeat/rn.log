@@ -1145,3 +1145,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:48:19Z rn-1 end ConductionNL/learniq#4006 approved (review); other reviews lost to siblings
 - 2026-12-28T21:48:19Z rn-1 run-end 20m reason:other: review queue and ready stories all held by sibling workers stories:ConductionNL/learniq#4006
 - 2026-12-28T21:40:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:59:53Z rn-7 end reviews: approved decidiq#3508 #3511, filinq#3393 #3395 #3396 #3397 #3399 #3400, openregister#21030 #21037 #21038 #21039 #21046 #21056 #21062, versioniq#1390 #1392; fixed+handed back filinq#3398 (missing @copyright tag); changes requested hermiq#2960 (read-back runs on every upgrade and flags sessions changed after migration)
+- 2026-12-28T21:59:53Z rn-7 run-end 42m reason:other: time used on reviews; next queue item pipelinq#6417 too large for the minutes left stories:ConductionNL/hermiq#2902,ConductionNL/filinq#3388
