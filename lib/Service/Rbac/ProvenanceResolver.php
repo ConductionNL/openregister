@@ -209,7 +209,7 @@ class ProvenanceResolver {
 	 *
 	 * @return array<string, mixed> The grant half of the record.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private static function relationshipGrant(string $action, array $relationship): array {
 		return [
@@ -504,7 +504,7 @@ class ProvenanceResolver {
 	 *
 	 * @return array{rule: array, principal: string, slot: string}|null The grant, or null.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	private function slotGrantIn(string $level, mixed $entries, array $heldSlots): array|null {
 		if ($level !== self::SOURCE_OBJECT || $heldSlots === []) {
