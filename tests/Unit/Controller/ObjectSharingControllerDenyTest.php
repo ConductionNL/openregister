@@ -163,11 +163,9 @@ final class ObjectSharingControllerDenyTest extends TestCase {
 		return new ObjectSharingController(
 			request: $request,
 			services: new ObjectSharingControllerServices(
-				objectService: $objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas),
-				sharing: $this->createMock(ObjectSharingService::class),
+				lookup: new \OCA\OpenRegister\Controller\Support\ObjectSharingLookup(objectService: $objects, catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas)),
+				writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(sharing: $this->createMock(ObjectSharingService::class), denies: $denies),
 				logger: new NullLogger(),
-				denies: $denies
 			)
 		);
 	}

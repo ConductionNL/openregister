@@ -70,12 +70,10 @@ final class ObjectGrantCeilingCheckTest extends TestCase {
 
 	private function services(?GrantCeiling $ceiling, ?LoggerInterface $logger = null, ?IUserSession $session = null): ObjectSharingControllerServices {
 		return new ObjectSharingControllerServices(
-			objectService: $this->createMock(ObjectOperationsInterface::class),
-			catalog: $this->createMock(SchemaCatalogInterface::class),
-			sharing: $this->createMock(ObjectSharingServiceInterface::class),
+			lookup: new \OCA\OpenRegister\Controller\Support\ObjectSharingLookup(objectService: $this->createMock(ObjectOperationsInterface::class), catalog: $this->createMock(SchemaCatalogInterface::class)),
+			writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(sharing: $this->createMock(ObjectSharingServiceInterface::class)),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
-			ceiling: $ceiling,
-			userSession: $session,
+			ceilings: new \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingServices(ceiling: $ceiling, userSession: $session),
 		);
 	}//end services()
 }//end class

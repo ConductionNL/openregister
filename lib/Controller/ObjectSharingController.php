@@ -105,7 +105,12 @@ class ObjectSharingController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$failure = 'Could not complete the sharing request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = new ObjectSharingEndpoint(
+			objectService: $services->lookup->objectService,
+			logger: $services->logger,
+			file: __FILE__,
+			failure: $failure
+		);
 		$this->ceiling = new ObjectGrantCeilingCheck(services: $services);
 		$this->params  = new ObjectSharingRequestParams(request: $request);
 	}//end __construct()
@@ -169,11 +174,11 @@ class ObjectSharingController extends Controller {
 		}
 
 		$deny = $this->request->getParam('deny');
-		if (is_array($deny) === false || $this->services->denies === null) {
+		if (is_array($deny) === false || $this->services->writes->denies === null) {
 			return new JSONResponse(['message' => 'A deny list is required: {"deny": {"read": ["group"]}}'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$store = fn (): array => ['deny' => $this->services->denies->setDeny(table: $this->currentTable(), object: $object, deny: $deny)];
+		$store = fn (): array => ['deny' => $this->services->writes->denies->setDeny(table: $this->currentTable(), object: $object, deny: $deny)];
 		return $this->endpoint->answerValidated(operation: $store, context: 'setDeny');
 	}//end setDeny()
 
@@ -298,7 +303,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$list = fn (): array => ['results' => $this->services->sharing->listGrants(object: $object)];
+		$list = fn (): array => ['results' => $this->services->writes->sharing->listGrants(object: $object)];
 		return $this->endpoint->answer(operation: $list, context: 'shares');
 	}//end sharesOn()
 
@@ -322,7 +327,7 @@ class ObjectSharingController extends Controller {
 		}
 
 		$grantRequest = $this->params->grant(permissions: $permissions);
-		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
+		$grant        = fn (): array => $this->services->writes->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
 
@@ -385,7 +390,7 @@ class ObjectSharingController extends Controller {
 		}
 
 		$revoke = function () use ($object, $shareId): array {
-			$this->services->sharing->revoke(object: $object, shareId: $shareId);
+			$this->services->writes->sharing->revoke(object: $object, shareId: $shareId);
 			return [];
 		};
 		return $this->endpoint->answerRemoved(operation: $revoke, context: 'destroyShare');
@@ -430,7 +435,7 @@ class ObjectSharingController extends Controller {
 	 * @return array The stored authorization block.
 	 */
 	private function storeScope(ObjectEntity $object, string $scope): array {
-		return $this->services->sharing->setScope(table: $this->currentTable(), change: new ScopeChange(object: $object, scope: $scope));
+		return $this->services->writes->sharing->setScope(table: $this->currentTable(), change: new ScopeChange(object: $object, scope: $scope));
 	}//end storeScope()
 
 	/**
@@ -440,8 +445,8 @@ class ObjectSharingController extends Controller {
 	 */
 	private function currentTable(): RegisterSchema {
 		return new RegisterSchema(
-			register: $this->services->catalog->registers()->find($this->services->objectService->getRegister()),
-			schema: $this->services->catalog->schemas()->find($this->services->objectService->getSchema())
+			register: $this->services->lookup->catalog->registers()->find($this->services->lookup->objectService->getRegister()),
+			schema: $this->services->lookup->catalog->schemas()->find($this->services->lookup->objectService->getSchema())
 		);
 	}//end currentTable()
 
@@ -453,7 +458,7 @@ class ObjectSharingController extends Controller {
 	 * @return array The created link.
 	 */
 	private function linkTo(ObjectEntity $object): array {
-		return $this->services->sharing->createLink(object: $object, invitation: $this->params->invitation(recipient: null));
+		return $this->services->writes->sharing->createLink(object: $object, invitation: $this->params->invitation(recipient: null));
 	}//end linkTo()
 
 	/**
@@ -466,7 +471,7 @@ class ObjectSharingController extends Controller {
 	private function invitationTo(ObjectEntity $object): array {
 		$email = (string)($this->request->getParam('email') ?? '');
 
-		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->params->invitation(recipient: $email));
+		return $this->services->writes->sharing->inviteByEmail(object: $object, invitation: $this->params->invitation(recipient: $email));
 	}//end invitationTo()
 
 }//end class

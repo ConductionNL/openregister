@@ -68,7 +68,7 @@ final class ObjectGrantCeilingCheck {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function refusal(ObjectEntity $object, int $permissions): ?JSONResponse {
-		if ($this->services->ceiling === null) {
+		if ($this->services->ceilings->ceiling === null) {
 			return null;
 		}
 
@@ -112,13 +112,13 @@ final class ObjectGrantCeilingCheck {
 	 * @throws GrantExceedsGranterException When the grant exceeds the granter's rights, or nobody is signed in.
 	 */
 	private function assertWithin(ObjectEntity $object, array $actions): void {
-		$granter = $this->services->userSession?->getUser();
+		$granter = $this->services->ceilings->userSession?->getUser();
 		$grants  = $this->grantedRights(object: $object, actions: $actions);
 		if ($granter === null) {
 			throw new GrantExceedsGranterException(excess: array_map(static fn (GrantedRight $grant): array => $grant->named(), $grants));
 		}
 
-		$this->services->ceiling?->assertWithin(granter: $granter, grants: $grants);
+		$this->services->ceilings->ceiling?->assertWithin(granter: $granter, grants: $grants);
 	}//end assertWithin()
 
 	/**
@@ -130,7 +130,7 @@ final class ObjectGrantCeilingCheck {
 	 * @return list<GrantedRight> One right per action.
 	 */
 	private function grantedRights(ObjectEntity $object, array $actions): array {
-		$schema   = $this->services->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
+		$schema   = $this->services->lookup->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
 		$register = (string)$object->getRegister();
 		return array_map(
 			static fn (string $action): GrantedRight => new GrantedRight(schema: $schema, action: $action, register: $register, object: $object),

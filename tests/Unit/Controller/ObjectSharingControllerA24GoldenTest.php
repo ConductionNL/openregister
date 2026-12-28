@@ -106,10 +106,9 @@ class ObjectSharingControllerA24GoldenTest extends TestCase {
 		return new ObjectSharingController(
 			request: $request,
 			services: new ObjectSharingControllerServices(
-				objectService: $this->objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas),
-				sharing: $this->sharing,
-				logger: $this->logger
+				lookup: new \OCA\OpenRegister\Controller\Support\ObjectSharingLookup(objectService: $this->objects, catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas)),
+				writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(sharing: $this->sharing),
+				logger: $this->logger,
 			)
 		);
 	}
@@ -147,10 +146,9 @@ class ObjectSharingControllerA24GoldenTest extends TestCase {
 		$controller = new ObjectSharingController(
 			request: $this->createMock(IRequest::class),
 			services: new ObjectSharingControllerServices(
-				objectService: $this->objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->createMock(SchemaMapperInterface::class)),
-				sharing: $this->sharing,
-				logger: $this->logger
+				lookup: new \OCA\OpenRegister\Controller\Support\ObjectSharingLookup(objectService: $this->objects, catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->createMock(SchemaMapperInterface::class))),
+				writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(sharing: $this->sharing),
+				logger: $this->logger,
 			)
 		);
 

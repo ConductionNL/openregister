@@ -280,12 +280,10 @@ final class ObjectShareGrantCeilingTest extends TestCase {
 		return new ObjectSharingController(
 			$request,
 			new ObjectSharingControllerServices(
-				objectService: $objectService,
-				catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas),
-				sharing: $this->sharing,
+				lookup: new \OCA\OpenRegister\Controller\Support\ObjectSharingLookup(objectService: $objectService, catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas)),
+				writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(sharing: $this->sharing),
 				logger: new NullLogger(),
-				ceiling: $ceiling,
-				userSession: $session,
+				ceilings: new \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingServices(ceiling: $ceiling, userSession: $session),
 			)
 		);
 	}//end controller()

@@ -207,6 +207,7 @@ Command/DraftsExpiredCommand.php,58,Command,Service,Service/Command/DraftsExpire
 Command/EncryptFieldCommand.php,210,Command,Service,Service/Command/EncryptFieldCommand.php,0,,Core
 Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
 Command/ExampleSetInstallCommand.php,215,Command,Configuration,Configuration/Command/ExampleSetInstallCommand.php,0,,Configuration
+Command/ExampleSetReportPrinter.php,,Command,,,,,Configuration
 Command/ExampleSetListCommand.php,35,Command,Configuration,Configuration/Command/ExampleSetListCommand.php,0,,Configuration
 Command/ExampleSetRemoveCommand.php,55,Command,Configuration,Configuration/Command/ExampleSetRemoveCommand.php,0,,Configuration
 Command/FederationShareRightsCommand.php,70,Command,Integrations,Integrations/Command/FederationShareRightsCommand.php,0,,Integrations
@@ -342,6 +343,9 @@ Controller/Support/HeldGrantApplier.php,74,Controller,Compliance,Compliance/Cont
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/ObjectGrantCeilingServices.php,20,Controller,Service,Service/Controller/Support/ObjectGrantCeilingServices.php,0,,Core
+Controller/Support/ObjectSharingLookup.php,20,Controller,Service,Service/Controller/Support/ObjectSharingLookup.php,0,,Core
+Controller/Support/ObjectSharingWrites.php,20,Controller,Service,Service/Controller/Support/ObjectSharingWrites.php,0,,Core
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
 Controller/Support/EmailDispatchMessage.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations

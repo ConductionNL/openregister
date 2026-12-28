@@ -22,12 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Authorization\GrantCeiling;
-use OCA\OpenRegister\Service\Rbac\ObjectDenyWriter;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,24 +33,18 @@ final class ObjectSharingControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface       $objectService Resolves an object through the RBAC boundary.
-	 * @param SchemaCatalogInterface          $catalog       Resolves the register and schema entities.
-	 * @param ObjectSharingServiceInterface   $sharing       Performs the checked writes.
-	 * @param LoggerInterface                 $logger        Records unexpected failures.
-	 * @param GrantCeiling|null               $ceiling       Refuses a grant beyond the granter's own rights (REQ-RAH-002).
-	 * @param IUserSession|null               $userSession   The granter.
-	 * @param ObjectDenyWriter|null           $denies        Writes an object's own deny list (REQ-PPD-002).
+	 * @param ObjectSharingLookup        $lookup   Resolves the object and its register and schema.
+	 * @param ObjectSharingWrites        $writes   Performs the checked share writes and the deny-list writes.
+	 * @param LoggerInterface            $logger   Records unexpected failures.
+	 * @param ObjectGrantCeilingServices $ceilings Refuses a grant beyond the granter's own rights (REQ-RAH-002).
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectOperationsInterface $objectService,
-		public readonly SchemaCatalogInterface $catalog,
-		public readonly ObjectSharingServiceInterface $sharing,
+		public readonly ObjectSharingLookup $lookup,
+		public readonly ObjectSharingWrites $writes,
 		public readonly LoggerInterface $logger,
-		public readonly ?GrantCeiling $ceiling = null,
-		public readonly ?IUserSession $userSession = null,
-		public readonly ?ObjectDenyWriter $denies = null,
+		public readonly ObjectGrantCeilingServices $ceilings = new ObjectGrantCeilingServices(),
 	) {
 	}//end __construct()
 }//end class
