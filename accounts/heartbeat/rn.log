@@ -1101,3 +1101,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T19:17:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T19:16:35Z rn-3 end ConductionNL/shillinq#4940 PR shillinq#4953; ConductionNL/shillinq#4948 PR shillinq#4954; closed learniq#3835 (already on main); approved keepiq#2838, decidiq#3504, shillinq#4837, pipelinq#6416
 - 2026-12-28T19:16:35Z rn-3 run-end 36m reason:other: later claims lost to sibling workers, last stories taken by other accounts; correction to the earlier run-end line stories:ConductionNL/shillinq#4913,ConductionNL/shillinq#4940,ConductionNL/shillinq#4948,ConductionNL/learniq#3835
+2026-12-28T19:24:26Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T19:24:33Z rn-4 end ConductionNL/keepiq#2456 five test/docs PRs (2839-2843), 5 reviews posted; pipelinq#6251 finding (draft contract does not bind) recorded, shillinq push refused
+- 2026-12-28T19:24:33Z rn-4 run-end 30m reason:other: shillinq git commands were refused mid-run, stopped after recording the finding stories:ConductionNL/keepiq#2456,ConductionNL/pipelinq#6251
