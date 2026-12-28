@@ -60,7 +60,7 @@ class Version1Date20260915120000 extends TargetedMigrationStep {
 	private const TABLES_FILE = __DIR__ . '/timeline-tables.json';
 
 	/**
-	 * Change the database schema.
+	 * Change the database schema: create each table of TABLES_FILE that is missing.
 	 *
 	 * @param IOutput $output Output for the migration process.
 	 * @param Closure $schemaClosure The schema closure.
@@ -79,58 +79,15 @@ class Version1Date20260915120000 extends TargetedMigrationStep {
 		$schema = $schemaClosure();
 
 		// The entry record, kind, reference pattern, entry reference and text block tables, each only when missing.
-		foreach (array_keys((new MigrationData())->read(file: self::TABLES_FILE)['tables']) as $tableName) {
-			$this->createTable(output: $output, target: ['schema' => $schema, 'table' => $tableName]);
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === true) {
+				continue;
+			}
+
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
+			$output->info('Created ' . $tableName . ' table');
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
-
-	/**
-	 * Create one of the tables in TABLES_FILE when it is missing: its columns, the `id` primary key, then its indexes.
-	 *
-	 * @param IOutput              $output Migration output.
-	 * @param array<string, mixed> $target The schema being changed (`schema`) and the table (`table`), a key of the
-	 *                                     file's `tables`.
-	 *
-	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
-	 *
-	 * @return void
-	 */
-	private function createTable(IOutput $output, array $target): void {
-		[$schema, $tableName] = [$target['schema'], $target['table']];
-		if ($schema->hasTable($tableName) === true) {
-			return;
-		}
-
-		$definition = (new MigrationData())->read(file: self::TABLES_FILE)['tables'][$tableName];
-		$table      = $schema->createTable($tableName);
-		foreach ($definition['columns'] as $column => [$type, $columnOptions]) {
-			$table->addColumn($column, $type, $columnOptions);
-		}
-
-		$table->setPrimaryKey(['id']);
-		$this->addIndexes(table: $table, indexes: $definition['indexes']);
-
-		$output->info('Created ' . $tableName . ' table');
-	}//end createTable()
-
-	/**
-	 * Add each index to the table, unique or not, in the order given.
-	 *
-	 * @param object                                         $table   The table being created (ITable or Doctrine Table).
-	 * @param array<string, array{0: list<string>, 1: bool}> $indexes Index name => [columns, unique].
-	 *
-	 * @return void
-	 */
-	private function addIndexes(object $table, array $indexes): void {
-		foreach ($indexes as $name => [$columns, $unique]) {
-			if ($unique === true) {
-				$table->addUniqueIndex($columns, $name);
-				continue;
-			}
-
-			$table->addIndex($columns, $name);
-		}
-	}//end addIndexes()
 }//end class
