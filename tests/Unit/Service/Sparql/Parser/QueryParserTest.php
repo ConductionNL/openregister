@@ -118,6 +118,29 @@ final class QueryParserTest extends TestCase {
 	}//end testSolutionModifiersNestInSpecOrder()
 
 	/**
+	 * A trailing VALUES joins into the pattern below the modifiers, also inside a subquery,
+	 * and an aggregate used only in ORDER BY groups the query.
+	 *
+	 * @return void
+	 */
+	public function testATrailingValuesJoinsBeforeTheSolutionModifiers(): void {
+		$parser = new QueryParser();
+
+		$this->assertSame(
+			expected: 'slice(project(join(bgp,values)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT ?s { ?s ?p ?o } LIMIT 1 VALUES ?s { <http://a> }')['algebra'])
+		);
+		$this->assertSame(
+			expected: 'project(project(join(bgp,values)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT * { { SELECT ?s { ?s ?p ?o } VALUES ?s { <http://a> } } }')['algebra'])
+		);
+		$this->assertSame(
+			expected: 'project(orderby(group(bgp)))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT ?s { ?s ?p ?o } ORDER BY COUNT(?o)')['algebra'])
+		);
+	}//end testATrailingValuesJoinsBeforeTheSolutionModifiers()
+
+	/**
 	 * ASK, CONSTRUCT (both forms), DESCRIBE and a subquery parse.
 	 *
 	 * @return void

@@ -96,10 +96,6 @@ final class QueryParser {
 		$this->aggregated = false;
 		$this->prologue();
 		$query = $this->queryForm();
-		if ($this->tokens->accept(value: 'VALUES') === true) {
-			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $this->dataBlock()]];
-		}
-
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: 'end of query');
 		}
@@ -182,13 +178,9 @@ final class QueryParser {
 		$modifier   = $this->selectModifier();
 		$projection = $this->projection();
 		$dataset    = $this->dataset();
-		$pattern    = $this->where();
-		$algebra    = $this->solutionModifiers(pattern: $pattern, projection: $projection);
-		if ($modifier !== null) {
-			$algebra = ['op' => $modifier, 'pattern' => $algebra];
-		}
+		$algebra    = $this->solutionModifiers(pattern: $this->where(), select: ['projection' => $projection, 'modifier' => $modifier]);
 
-		return ['form' => 'SELECT', 'dataset' => $dataset, 'algebra' => $this->slice(pattern: $algebra)];
+		return ['form' => 'SELECT', 'dataset' => $dataset, 'algebra' => $algebra];
 	}//end select()
 
 	/**
@@ -320,43 +312,92 @@ final class QueryParser {
 	}//end where()
 
 	/**
-	 * Solution modifiers for a SELECT: group, having, select expressions, order, project.
+	 * The solution modifiers and trailing VALUES after the WHERE clause, applied in the order of
+	 * SPARQL 1.1 section 18.2.4: group and having, the VALUES join, select expressions, order,
+	 * project, DISTINCT or REDUCED, and the slice.
 	 *
-	 * @param array<string,mixed>            $pattern    The WHERE algebra.
-	 * @param list<array<string,mixed>>|null $projection The projection, null for `*`.
+	 * @param array<string,mixed>      $pattern The WHERE algebra.
+	 * @param array<string,mixed>|null $select  For a SELECT its `projection` (null for `*`) and `modifier`; null for the other forms.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function solutionModifiers(array $pattern, ?array $projection): array {
-		$pattern = self::selectExpressions(pattern: $this->groupAndHaving(pattern: $pattern), projection: ($projection ?? []));
-		$order   = $this->orderClause();
-		if ($order !== []) {
-			$pattern = ['op' => 'orderby', 'conditions' => $order, 'pattern' => $pattern];
+	private function solutionModifiers(array $pattern, ?array $select): array {
+		$clauses = $this->clauses();
+		$pattern = $this->grouped(pattern: $pattern, clauses: $clauses);
+		if ($clauses['values'] !== null) {
+			$pattern = ['op' => 'join', 'args' => [$pattern, $clauses['values']]];
 		}
 
-		return ['op' => 'project', 'vars' => self::projectedVariables(projection: $projection), 'pattern' => $pattern];
+		$pattern = self::selectExpressions(pattern: $pattern, projection: ($select['projection'] ?? []));
+		if ($clauses['order'] !== []) {
+			$pattern = ['op' => 'orderby', 'conditions' => $clauses['order'], 'pattern' => $pattern];
+		}
+
+		if ($select !== null) {
+			$pattern = self::projected(pattern: $pattern, select: $select);
+		}
+
+		return self::sliced(pattern: $pattern, slice: $clauses['slice']);
 	}//end solutionModifiers()
+
+	/**
+	 * GROUP BY, HAVING, ORDER BY, LIMIT and OFFSET, and a trailing VALUES block, read before the algebra is built.
+	 *
+	 * Reading ORDER BY first lets an aggregate used only there group the query.
+	 *
+	 * @return array{group: list<array<string,mixed>>|null, having: list<array<string,mixed>>, order: list<array<string,mixed>>, slice: array{limit: int|null, offset: int|null}, values: array<string,mixed>|null}
+	 */
+	private function clauses(): array {
+		$clauses = [
+			'group'  => $this->groupClause(),
+			'having' => $this->havingClause(),
+			'order'  => $this->orderClause(),
+			'slice'  => $this->sliceClause(),
+			'values' => null,
+		];
+		if ($this->tokens->accept(value: 'VALUES') === true) {
+			$clauses['values'] = $this->dataBlock();
+		}
+
+		return $clauses;
+	}//end clauses()
 
 	/**
 	 * GROUP BY and HAVING around the pattern; an aggregate without GROUP BY groups everything.
 	 *
 	 * @param array<string,mixed> $pattern The WHERE algebra.
+	 * @param array<string,mixed> $clauses The clauses read after it.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function groupAndHaving(array $pattern): array {
-		$group  = $this->groupClause();
-		$having = $this->havingClause();
-		if ($group !== null || $this->aggregated === true) {
-			$pattern = ['op' => 'group', 'by' => ($group ?? []), 'pattern' => $pattern];
+	private function grouped(array $pattern, array $clauses): array {
+		if ($clauses['group'] !== null || $this->aggregated === true) {
+			$pattern = ['op' => 'group', 'by' => ($clauses['group'] ?? []), 'pattern' => $pattern];
 		}
 
-		if ($having !== []) {
-			$pattern = ['op' => 'filter', 'expr' => self::conjunction(expressions: $having), 'pattern' => $pattern];
+		if ($clauses['having'] !== []) {
+			$pattern = ['op' => 'filter', 'expr' => self::conjunction(expressions: $clauses['having']), 'pattern' => $pattern];
 		}
 
 		return $pattern;
-	}//end groupAndHaving()
+	}//end grouped()
+
+	/**
+	 * The projection, then DISTINCT or REDUCED.
+	 *
+	 * @param array<string,mixed> $pattern The pattern so far.
+	 * @param array<string,mixed> $select  The SELECT's `projection` and `modifier`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function projected(array $pattern, array $select): array {
+		$pattern = ['op' => 'project', 'vars' => self::projectedVariables(projection: $select['projection']), 'pattern' => $pattern];
+		if ($select['modifier'] !== null) {
+			$pattern = ['op' => $select['modifier'], 'pattern' => $pattern];
+		}
+
+		return $pattern;
+	}//end projected()
 
 	/**
 	 * An extend per `(expression AS ?var)` of the projection, in order.
@@ -392,16 +433,14 @@ final class QueryParser {
 	}//end projectedVariables()
 
 	/**
-	 * Modifiers for ASK, CONSTRUCT and DESCRIBE: group, having and order, then the slice.
+	 * Modifiers for ASK, CONSTRUCT and DESCRIBE: as for a SELECT, without the projection.
 	 *
 	 * @param array<string,mixed> $pattern The WHERE algebra.
 	 *
 	 * @return array<string,mixed>
 	 */
 	private function modifiers(array $pattern): array {
-		$project = $this->solutionModifiers(pattern: $pattern, projection: null);
-
-		return $this->slice(pattern: $project['pattern']);
+		return $this->solutionModifiers(pattern: $pattern, select: null);
 	}//end modifiers()
 
 	/**
@@ -491,25 +530,35 @@ final class QueryParser {
 	}//end orderCondition()
 
 	/**
-	 * LIMIT and OFFSET, in either order, as a slice around the pattern.
+	 * LIMIT and OFFSET, in either order.
 	 *
-	 * @param array<string,mixed> $pattern The pattern to slice.
-	 *
-	 * @return array<string,mixed>
+	 * @return array{limit: int|null, offset: int|null}
 	 */
-	private function slice(array $pattern): array {
+	private function sliceClause(): array {
 		$slice = ['limit' => null, 'offset' => null];
 		while ($this->tokens->sees(value: 'LIMIT') === true || $this->tokens->sees(value: 'OFFSET') === true) {
 			$key = strtolower($this->tokens->next()->value);
 			$slice[$key] = $this->integer();
 		}
 
+		return $slice;
+	}//end sliceClause()
+
+	/**
+	 * A slice around the pattern, or the pattern itself without LIMIT and OFFSET.
+	 *
+	 * @param array<string,mixed>                     $pattern The pattern to slice.
+	 * @param array{limit: int|null, offset: int|null} $slice   The LIMIT and OFFSET.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function sliced(array $pattern, array $slice): array {
 		if ($slice === ['limit' => null, 'offset' => null]) {
 			return $pattern;
 		}
 
 		return ['op' => 'slice', 'limit' => $slice['limit'], 'offset' => $slice['offset'], 'pattern' => $pattern];
-	}//end slice()
+	}//end sliced()
 
 	/**
 	 * An integer token's value.
