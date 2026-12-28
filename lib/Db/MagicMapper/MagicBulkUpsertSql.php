@@ -175,7 +175,7 @@ class MagicBulkUpsertSql {
 		foreach ($columns as $column) {
 			$frozen = ($column === '_slug' && $freezeSlug === true);
 			if ($isPostgres === true) {
-				$parts[] = self::postgresColumnChanged(column: $column, fullTableName: $fullTableName, frozen: $frozen);
+				$parts[] = self::postgresColumnChanged(target: ['table' => $fullTableName, 'column' => $column], frozen: $frozen);
 				continue;
 			}
 
@@ -193,17 +193,16 @@ class MagicBulkUpsertSql {
 	 * Whether one column's stored value would change, on PostgreSQL: compared as
 	 * text, because a `json` column has no equality operator.
 	 *
-	 * @param string $column        The column name.
-	 * @param string $fullTableName The table name, qualifying the stored value.
-	 * @param bool   $frozen        Whether the column is a `_slug` that keeps its stored value.
+	 * @param array{table: string, column: string} $target The table name, qualifying the stored value, and the column name.
+	 * @param bool                                $frozen Whether the column is a `_slug` that keeps its stored value.
 	 *
 	 * @return string The condition.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whether the slug is frozen is the one fact the condition varies on.
 	 */
-	private static function postgresColumnChanged(string $column, string $fullTableName, bool $frozen): string {
-		$stored   = "\"{$fullTableName}\".\"{$column}\"";
-		$incoming = "EXCLUDED.\"{$column}\"";
+	private static function postgresColumnChanged(array $target, bool $frozen): string {
+		$stored   = "\"{$target['table']}\".\"{$target['column']}\"";
+		$incoming = "EXCLUDED.\"{$target['column']}\"";
 		if ($frozen === true) {
 			$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
 		}
