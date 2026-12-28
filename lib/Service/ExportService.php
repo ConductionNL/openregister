@@ -638,9 +638,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * visible, and masks explicit-reveal fields as the list export does. The
 	 * house style of the requesting user applies, as for a list export.
 	 *
-	 * @param ObjectEntity $object      The record, read with the user's rights.
-	 * @param Schema       $schema      Its schema.
-	 * @param IUser|null   $currentUser The requesting user, or null for the instance default house style.
+	 * @param ObjectEntity                       $object The record, read with the user's rights.
+	 * @param array{schema: Schema, user: ?IUser} $reader Its schema, and the requesting user (null for the
+	 *                                                    instance default house style).
 	 *
 	 * @return string The PDF bytes.
 	 *
@@ -650,9 +650,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	public function recordToPdf(ObjectEntity $object, Schema $schema, ?IUser $currentUser): string {
+	public function recordToPdf(ObjectEntity $object, array $reader): string {
 		$this->assertPdfAvailable();
 
+		$schema = $reader['schema'];
 		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
 		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
@@ -664,7 +665,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			properties: $schema->getProperties()
 		);
 
-		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
+		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $reader['user']?->getUID());
 	}//end recordToPdf()
 
 	/**
@@ -1752,7 +1753,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		foreach ($properties as $fieldName => $property) {
 			// The default headers and the personal-data properties left out (dossiq#5323).
 			if (self::isLeftOut(fieldName: $fieldName, leftOut: $leftOut) === true
-				|| $this->isVisibleProperty(schema: $schema, fieldName: $fieldName, property: $property) === false
+				|| $this->isVisibleProperty(schema: $schema, field: ['name' => (string) $fieldName, 'definition' => $property]) === false
 			) {
 				continue;
 			}
@@ -1810,19 +1811,19 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * the current user may not read. Property RBAC is checked against an empty object, so
 	 * conditional match rules fail closed (the safe default for headers).
 	 *
-	 * @param Schema               $schema    The schema the property belongs to
-	 * @param string               $fieldName The property name
-	 * @param array<string, mixed> $property  The property definition
+	 * @param Schema                                             $schema The schema the property belongs to
+	 * @param array{name: string, definition: array<string, mixed>} $field  The property name and its definition
 	 *
 	 * @return bool
 	 */
-	private function isVisibleProperty(Schema $schema, string $fieldName, array $property): bool {
+	private function isVisibleProperty(Schema $schema, array $field): bool {
+		$property = $field['definition'];
 		if (($property['hideOnCollection'] ?? false) === true || ($property['visible'] ?? true) === false) {
 			return false;
 		}
 
 		return $this->propertyRbacHandler->canReadProperty(
-			property: new SchemaProperty(schema: $schema, name: $fieldName),
+			property: new SchemaProperty(schema: $schema, name: $field['name']),
 			request: new PropertyAccessRequest(object: [])
 		);
 	}//end isVisibleProperty()
