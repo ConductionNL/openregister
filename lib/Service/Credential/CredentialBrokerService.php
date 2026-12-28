@@ -76,10 +76,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
-use RuntimeException;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -589,9 +587,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function admission(): CredentialAdmission {
+		// The session user the guards see: none inside requestForBackgroundUser().
+		$sessionUser = null;
+		if ($this->ignoreSession === false) {
+			$sessionUser = $this->principals->userSession->getUser();
+		}
+
 		$shares = new CredentialShareAdmission(
 			principals: $this->principals,
-			sessionUser: $this->sessionUser(),
+			sessionUser: $sessionUser,
 			sharePrincipals: $this->sharePrincipals,
 			objectGrants: $this->objectGrants,
 		);
@@ -608,19 +612,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function writes(): InjectableSecretWrites {
 		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
 	}//end writes()
-
-	/**
-	 * The session user the guards see: none inside {@see requestForBackgroundUser()}.
-	 *
-	 * @return IUser|null The session user, or null.
-	 */
-	private function sessionUser(): ?IUser {
-		if ($this->ignoreSession === true) {
-			return null;
-		}
-
-		return $this->principals->userSession->getUser();
-	}//end sessionUser()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -1289,18 +1280,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		try {
-			$entity = (new OAuth2CredentialObjects(objectService: $this->sources->objectService))->find(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$provider = $entity?->getObject()['provider'] ?? null;
-		if (is_string($provider) === false) {
-			return null;
-		}
-
-		return $provider;
+		return $this->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -1317,23 +1297,17 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$failed = [];
-		try {
-			(new OAuth2CredentialObjects(objectService: $this->sources->objectService))->delete(credentialId: $credentialId);
-		} catch (Throwable $e) {
-			$failed[] = 'credential object';
-		}
-
-		try {
-			$this->sources->credentialStore->delete($credentialId, $scope);
-		} catch (Throwable $e) {
-			$failed[] = 'stored secret';
-		}
-
-		if ($failed !== []) {
-			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
-		}
+		$this->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
+
+	/**
+	 * The record operations over this broker's object service and secret store.
+	 *
+	 * @return CredentialRecords
+	 */
+	private function records(): CredentialRecords {
+		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
+	}//end records()
 
 	/**
 	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).

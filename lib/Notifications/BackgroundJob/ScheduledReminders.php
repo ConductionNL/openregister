@@ -70,12 +70,12 @@ final class ScheduledReminders {
 
 		[$plan, $stored, $decision] = $evaluated;
 		if ($decision->kind === ReminderDecision::DUE) {
-			$this->due(fire: $fire, object: $object, plan: $plan, decision: $decision);
+			$this->due(hit: new ReminderHit(fire: $fire, object: $object), due: new ReminderDue(plan: $plan, decision: $decision));
 			return;
 		}
 
 		if ($this->keepsSeen(decision: $decision, stored: $stored) === true) {
-			$this->record(fire: $fire, object: $object, progress: $decision->progress, dispatched: false);
+			$this->record(hit: new ReminderHit(fire: $fire, object: $object), write: new ReminderWrite(progress: $decision->progress, dispatched: false));
 		}
 	}//end onMatch()
 
@@ -142,30 +142,49 @@ final class ScheduledReminders {
 	/**
 	 * Evaluate the stop condition, then send the due reminder or record the stop.
 	 *
-	 * @param ScheduledFire    $fire     The fire.
-	 * @param ObjectEntity     $object   The object.
-	 * @param ReminderPlan     $plan     The plan.
-	 * @param ReminderDecision $decision The due decision, carrying its progress.
+	 * @param ReminderHit $hit The fire and the object it matched.
+	 * @param ReminderDue $due The plan and the due decision, carrying its progress.
 	 *
 	 * @return void
 	 */
-	private function due(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderDecision $decision): void {
-		$progress = $decision->progress;
+	private function due(ReminderHit $hit, ReminderDue $due): void {
+		$progress = $due->decision->progress;
 		if ($progress === null) {
 			return;
 		}
 
-		if ($this->stops(plan: $plan, target: $this->targetFor(fire: $fire, object: $object)) === true) {
-			$this->record(fire: $fire, object: $object, progress: $progress->stoppedBy(reason: $plan->stopReason()), dispatched: false);
-			$fire->deduplicated++;
+		if ($this->stopped(hit: $hit, due: $due) === true) {
 			return;
 		}
 
-		if ($this->send(object: $object, payload: ['notificationName' => $fire->name, 'reminderSequence' => $decision->sequence()]) === true) {
-			$this->record(fire: $fire, object: $object, progress: $progress->sentAs(sequence: $decision->sequence()), dispatched: true);
-			$fire->dispatched++;
+		$sequence = $due->decision->sequence();
+		if ($this->send(object: $hit->object, payload: ['notificationName' => $hit->fire->name, 'reminderSequence' => $sequence]) === true) {
+			$this->record(hit: $hit, write: new ReminderWrite(progress: $progress->sentAs(sequence: $sequence), dispatched: true));
+			$hit->fire->dispatched++;
 		}
 	}//end due()
+
+	/**
+	 * Record a due reminder whose plan's stop condition holds as stopped, and count it.
+	 *
+	 * @param ReminderHit $hit The fire and the object it matched.
+	 * @param ReminderDue $due The plan and the due decision; its progress is not null.
+	 *
+	 * @return boolean True when the reminder stopped and was recorded so.
+	 */
+	private function stopped(ReminderHit $hit, ReminderDue $due): bool {
+		if ($this->stops(plan: $due->plan, target: $this->targetFor(fire: $hit->fire, object: $hit->object)) === false) {
+			return false;
+		}
+
+		$progress = $due->decision->progress?->stoppedBy(reason: $due->plan->stopReason());
+		if ($progress !== null) {
+			$this->record(hit: $hit, write: new ReminderWrite(progress: $progress, dispatched: false));
+		}
+
+		$hit->fire->deduplicated++;
+		return true;
+	}//end stopped()
 
 	/**
 	 * Whether the plan's stop condition holds for the object; never without one.
@@ -203,19 +222,17 @@ final class ScheduledReminders {
 	/**
 	 * Store the reminder's progress; a lost write is logged, not escalated.
 	 *
-	 * @param ScheduledFire    $fire       The fire.
-	 * @param ObjectEntity     $object     The object.
-	 * @param ReminderProgress $progress   The progress.
-	 * @param boolean          $dispatched Whether this sweep sent a reminder.
+	 * @param ReminderHit   $hit   The fire and the object it matched.
+	 * @param ReminderWrite $write The progress, and whether this sweep sent a reminder.
 	 *
 	 * @return void
 	 */
-	private function record(ScheduledFire $fire, ObjectEntity $object, ReminderProgress $progress, bool $dispatched): void {
-		$key = $this->keyFor(fire: $fire, object: $object);
+	private function record(ReminderHit $hit, ReminderWrite $write): void {
+		$key = $this->keyFor(fire: $hit->fire, object: $hit->object);
 		try {
-			$this->delivery->dedupeMapper->recordReminder(key: $key, progress: $progress, now: $fire->seenAt, dispatched: $dispatched);
+			$this->delivery->dedupeMapper->recordReminder(key: $key, progress: $write->progress, now: $hit->fire->seenAt, dispatched: $write->dispatched);
 		} catch (\Throwable $e) {
-			$this->warn(rule: $fire->name, message: sprintf('state not stored for object %s: %s', $key->objectUuid, $e->getMessage()));
+			$this->warn(rule: $hit->fire->name, message: sprintf('state not stored for object %s: %s', $key->objectUuid, $e->getMessage()));
 		}
 	}//end record()
 
