@@ -116,20 +116,20 @@ class FilePropertyRulesGoldenTest extends TestCase {
 	private function record(array $config): array {
 		$rules = new FilePropertyRules();
 		return [
-			'fileConfigOf' => $this->runAttempt(fn () => $rules->fileConfigOf($config)),
-			'allowedTypes' => $this->runAttempt(fn () => $rules->allowedTypes($config)),
-			'maxSizeBytes' => $this->runAttempt(fn () => $rules->maxSizeBytes($config)),
+			'fileConfigOf' => $this->attemptCall(fn () => $rules->fileConfigOf($config)),
+			'allowedTypes' => $this->attemptCall(fn () => $rules->allowedTypes($config)),
+			'maxSizeBytes' => $this->attemptCall(fn () => $rules->maxSizeBytes($config)),
 		];
 	}//end record()
 
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function runAttempt(callable $call): array {
+	private function attemptCall(callable $call): array {
 		try {
 			return ['returned' => $call()];
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e) . ': ' . $e->getMessage()];
 		}
-	}//end runAttempt()
+	}//end attemptCall()
 }//end class
