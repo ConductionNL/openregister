@@ -1245,3 +1245,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T01:48:38Z rc-8 end ConductionNL/shillinq#4373 MoveProgrammeBudgetObjects repair step on feature/4373/budget-paragraph (000893b4); stack still waits on #4724
 2026-12-28T01:48:38Z rc-8 end ConductionNL/integriq#5178 PR #5607 ticks 30 built tasks; branch feature/5178/delete-github-sync-code (53626896) freezes both parity tests and deletes the GitHub issue sync; claim kept
 - 2026-12-28T01:48:38Z rc-8 run-end 36m reason:other: 45-minute budget nearly used, next slice needs a fresh run stories:ConductionNL/dossiq#10453,ConductionNL/shillinq#4373,ConductionNL/integriq#5178,ConductionNL/shillinq#4222
+2026-12-28T01:49:41Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
