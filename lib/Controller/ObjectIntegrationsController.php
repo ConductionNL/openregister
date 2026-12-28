@@ -692,7 +692,7 @@ class ObjectIntegrationsController extends Controller {
 
 	/**
 	 * A provider call that threw, as its response: 501 or 404 for an unsupported or unknown
-	 * integration, 503 for an unavailable provider, 404 or 500 for any other failure.
+	 * integration, 403 for a provider refusal, 503 for an unavailable provider, 404 or 500 for any other failure.
 	 *
 	 * @param \Throwable $exception     The failure.
 	 * @param string     $integrationId Integration id.
@@ -775,21 +775,31 @@ class ObjectIntegrationsController extends Controller {
 	}//end respondNotImplemented()
 
 	/**
-	 * Translate `ProviderUnavailableException` to a 503 envelope
-	 * carrying the documented cause payload (AD-23).
+	 * Translate `ProviderUnavailableException` to its envelope carrying the
+	 * documented cause payload (AD-23): 403 when the provider refused the
+	 * caller (cause `provider-auth`, the upstream answered 401 or 403), so
+	 * "you may not see this" stays apart from "the service is down"; 503
+	 * for every other cause.
 	 *
 	 * @param ProviderUnavailableException $exception Exception.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
 	 */
 	private function respondUnavailable(ProviderUnavailableException $exception): JSONResponse {
+		$status = Http::STATUS_SERVICE_UNAVAILABLE;
+		if ($exception->getCause() === ProviderUnavailableException::CAUSE_PROVIDER_AUTH) {
+			$status = Http::STATUS_FORBIDDEN;
+		}
+
 		return new JSONResponse(
 			[
 				'message' => $exception->getMessage(),
-				'code' => Http::STATUS_SERVICE_UNAVAILABLE,
+				'code' => $status,
 				'details' => $exception->getDetails(),
 			],
-			Http::STATUS_SERVICE_UNAVAILABLE
+			$status
 		);
 	}//end respondUnavailable()
 
