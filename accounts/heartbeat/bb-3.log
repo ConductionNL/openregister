@@ -43,3 +43,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T19:57:58Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:32:25Z bb-3 end ConductionNL/pipelinq#5693 reviews: approved pipelinq#5693, openregister#20956, integriq#5766, pipelinq#5895; partial review openregister#17546 (parser files belong to #17541/#17536)
 - 2026-12-28T20:32:25Z bb-3 run-end 43m reason:other: review queue drained (other workers held every remaining PR) and every integriq refactoring slice lock was held by siblings; no story built stories:ConductionNL/pipelinq#5693,ConductionNL/openregister#20956,ConductionNL/integriq#5766,ConductionNL/pipelinq#5895
+2026-12-28T21:57:44Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:06:18Z bb-3 end ConductionNL/filinq#3388 merged main into feature/refactoring, conflicts resolved, unit suite green
+- 2026-12-28T22:06:18Z bb-3 run-end 25m reason:other: review queue empty for my login, one story continued (promotion conflict); review-queue calls timing out stories:ConductionNL/filinq#3388
