@@ -1898,8 +1898,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/JsonLd/[^/]*$'
         - type: directory
-          value: 'lib/Service/Rdf/[^/]*$'
-        - type: directory
           value: 'lib/Service/Lifecycle/StateFieldLists[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/StateFieldRules[.]php$'
@@ -3789,6 +3787,8 @@ deptrac:
           value: 'lib/Service/Rbac/WrittenRuleAdmission[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/WrittenRuleRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Rdf/[^/]*$'
         - type: directory
           value: 'lib/Service/Reference/ReferenceCardDeclaration[.]php$'
         - type: directory
