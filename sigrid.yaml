@@ -747,7 +747,6 @@ components:
       - ".*/lib/Db/Schema/DeclaredActions[.]php"
       - ".*/lib/Db/Schema/LinkedTypesRule[.]php"
       - ".*/lib/Db/Schema/PreviewUrlTemplate[.]php"
-      - ".*/lib/Db/Schema/SchemaDocumentMemo[.]php"
       - ".*/lib/Db/Schema/SchemaGrantEvaluator[.]php"
       - ".*/lib/Db/Schema/WriteOnlyPathsDeclaration[.]php"
       - ".*/lib/Db/SchemaMapper/AccessDeclarationChecks[.]php"
