@@ -1069,6 +1069,7 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T18:05:50Z rn-1 run-end 37m reason:time stories:ConductionNL/openregister#20007,ConductionNL/pipelinq#6251
 2026-12-28T18:05:50Z rn-1 end ConductionNL/openregister#20007 table-rename migration + class aliases pushed (draft PR 20647); pipelinq#6251 findings posted; reviewed pipelinq#6403
 2026-12-28T17:41:53Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:41:53Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T18:05:50Z rn-1 run-end 37m reason:time stories:ConductionNL/openregister#20007,ConductionNL/pipelinq#6251
 2026-12-28T18:05:50Z rn-1 end ConductionNL/openregister#20007 table-rename migration + class aliases pushed (draft PR 20647); pipelinq#6251 findings posted; reviewed pipelinq#6403
 2026-12-28T17:50:18Z rn-7 end reviews: shillinq#4916 shillinq#4912 opencatalogi#4085 portaliq#5740 openregister#20775 #20796 #20795 #20791 #20790 #20780 thematiq#4036 #4035 pipelinq#6392 (APPROVE), pipelinq#6405 CHANGES (noteAs not in OpenRegister yet); opened shillinq#4946; integriq#5737 phpunit 13 started (branch pushed, 3221 errors classified); portaliq#5746 progress
@@ -1084,3 +1085,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T18:24:51Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:23:01Z rn-5 end ConductionNL/pipelinq#6251 progress comment, plan for cross-set change
 - 2026-12-28T18:23:01Z rn-5 run-end 45m reason:other: review queue emptied (8 approvals posted, stackiq#3496 post was denied and unclaimed), remaining story needs next run stories:pipelinq#6251
+2026-12-28T18:44:15Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
