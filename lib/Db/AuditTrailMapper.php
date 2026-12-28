@@ -715,15 +715,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		array|null $sort=['created' => 'DESC'],
 		string|null $search=null,
 	): array {
-		return $this->findTrail(
-			query: new ListQuery(
-				limit: ($limit ?? ListQuery::UNBOUNDED),
-				offset: $offset,
-				filters: ($filters ?? []),
-				sort: ($sort ?? []),
-				search: $search
-			)
-		);
+		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []), sort: ($sort ?? []), search: $search);
+
+		return $this->findTrail(query: $query);
 	}//end findAll()
 
 	/**

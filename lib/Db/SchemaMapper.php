@@ -2089,14 +2089,30 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		int $offset = 0,
 	): array {
 		if (is_int($query) === true) {
-			if (is_int($_rbac) === true) {
-				$offset = $_rbac;
-			}
-			return $this->slugMatches(slug: $slug, query: new ListQuery(limit: $query, offset: $offset), multitenancy: $positionalTenancy);
+			$page = new ListQuery(limit: $query, offset: self::positionalOffset(rbac: $_rbac, offset: $offset));
+			return $this->slugMatches(slug: $slug, query: $page, multitenancy: $positionalTenancy);
 		}
 
 		return $this->slugMatches(slug: $slug, query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
 	}//end findBySlug()
+
+	/**
+	 * The offset of a positional findBySlug call: the release passed it in the third slot.
+	 *
+	 * @param bool|int $rbac   The third argument: an int is the release's positional `$offset`.
+	 * @param int      $offset The offset given by name.
+	 *
+	 * @return int The offset to read from.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	private static function positionalOffset(bool|int $rbac, int $offset): int {
+		if (is_int($rbac) === true) {
+			return $rbac;
+		}
+
+		return $offset;
+	}//end positionalOffset()
 
 	/**
 	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
@@ -2226,11 +2242,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): array {
-		return $this->listSchemas(
-			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])),
-			search: new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? [])),
-			multitenancy: $_multitenancy
-		);
+		$query  = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
+		$search = new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? []));
+
+		return $this->listSchemas(query: $query, search: $search, multitenancy: $_multitenancy);
 	}//end findAll()
 
 	/**
