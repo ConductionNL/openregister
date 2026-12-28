@@ -29,7 +29,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 use OCA\OpenRegister\Db\QueryPage;
 
 /**
@@ -49,15 +48,17 @@ use OCA\OpenRegister\Db\QueryPage;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Data-mapper surface: each method is one
  *   query over openregister_chunks (counts, source lookups, work queues, keyword search);
  *   splitting the mapper would scatter the table's query surface without reducing complexity.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Interim: on main before #17398 touched this class; #17019 works it off.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOverviewInterface, ChunkStoreInterface {
 
 	/**
-	 * PSR-3 logger.
+	 * PSR-3 logger; none logs nothing.
 	 *
-	 * @var LoggerInterface
+	 * @var LoggerInterface|null
 	 */
-	private LoggerInterface $logger;
+	private ?LoggerInterface $logger;
 
 	/**
 	 * Constructor.
@@ -66,6 +67,8 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param LoggerInterface|null         $logger     PSR-3 logger (nullable for BC with existing constructions).
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -73,7 +76,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		private readonly ?TextSearchConfiguration $textSearch = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_chunks', entityClass: Chunk::class);
-		$this->logger = $logger ?? new NullLogger();
+		$this->logger = $logger;
 	}//end __construct()
 
 	/**
@@ -87,6 +90,47 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
+
+	/**
+	 * An object's chunks, keyed by the object's uuid rather than its numeric id.
+	 *
+	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function objectChunks(): ObjectChunks {
+		return new ObjectChunks(chunks: $this, db: $this->db);
+	}//end objectChunks()
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function findByObjectUuid(string $objectUuid): array {
+		return $this->objectChunks()->find(objectUuid: $objectUuid);
+	}//end findByObjectUuid()
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function deleteByObjectUuid(string $objectUuid): void {
+		$this->objectChunks()->delete(objectUuid: $objectUuid);
+	}//end deleteByObjectUuid()
 
 	/**
 	 * Find chunks by source reference.
@@ -457,7 +501,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
@@ -509,7 +553,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 */
 	private function warnRankedSearchUnavailable(): void {
 		$platform = $this->db->getDatabasePlatform();
-		$this->logger->warning(
+		$this->logger?->warning(
 			message: '[ChunkMapper] Ranked keyword search unavailable: requires PostgreSQL '
 				. 'with the tsvector keyword-search index',
 			context: [
@@ -535,7 +579,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 */
@@ -572,7 +616,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			$params['sourceType'] = $search->sourceType();
 		}
 
-		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, position_reference, '
+		$sql = 'SELECT id, source_type, source_id, source_uuid, text_content, chunk_index, position_reference, '
 			. $rank . ' AS score '
 			. 'FROM *PREFIX*openregister_chunks '
 			. 'WHERE ' . implode(' AND ', $where) . ' '
@@ -638,7 +682,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @return void
 	 */
 	private function warnQueryFailed(string $label, \Exception $error): void {
-		$this->logger->warning(
+		$this->logger?->warning(
 			message: '[ChunkMapper] ' . $label . ' query failed; returning empty result',
 			context: [
 				'file' => __FILE__,
@@ -733,15 +777,17 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * A chunk of an archive member carries the member's path in `metadata.member`,
 	 * so a hit can say which file inside the archive matched; any other chunk has
-	 * empty metadata.
+	 * empty metadata. An object's chunk stamped with the object's uuid carries it
+	 * in `entity_uuid`.
 	 *
 	 * @param array $row   The chunk row.
 	 * @param float $score The hit's score.
 	 *
 	 * @return array{entity_type: string, entity_id: string, score: float,
-	 *               chunk_text: string|null, chunk_index: int, metadata: array}
+	 *               chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -757,8 +803,25 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			'chunk_text' => $row['text_content'],
 			'chunk_index' => (int)$row['chunk_index'],
 			'metadata' => $metadata,
-		];
+		] + self::entityUuid(uuid: ($row['source_uuid'] ?? null));
 	}//end keywordHit()
+
+	/**
+	 * A hit's `entity_uuid` when the chunk carries its object's uuid: the numeric id may name another table's object.
+	 *
+	 * @param mixed $uuid The chunk's `source_uuid` column.
+	 *
+	 * @return array{entity_uuid?: string} The key, or nothing when the chunk names no uuid.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private static function entityUuid(mixed $uuid): array {
+		if (is_string($uuid) === true && $uuid !== '') {
+			return ['entity_uuid' => $uuid];
+		}
+
+		return [];
+	}//end entityUuid()
 
 	/**
 	 * The archive member path a chunk's stored position reference names, or null.
@@ -798,14 +861,14 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function searchByKeywordUnranked(KeywordChunkSearch $search): array {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('id', 'source_type', 'source_id', 'text_content', 'chunk_index', 'position_reference')
+		$qb->select('id', 'source_type', 'source_id', 'source_uuid', 'text_content', 'chunk_index', 'position_reference')
 			->from($this->getTableName())
 			->where($this->containsTerm(qb: $qb, search: $search))
 			->orderBy('id', 'ASC')
