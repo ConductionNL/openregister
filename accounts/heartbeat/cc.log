@@ -1795,3 +1795,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T06:18:39Z cc-6 run-end 20m reason:other: review queue worked (5 PRs), session ended before building a story stories:none
 2026-12-28T06:22:40Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T06:28:54Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:33:32Z cc-3 end ConductionNL/buildiq#2746 seven refactoring slices opened as PRs #2775-#2781; reviews approved: dossiq#10795, shillinq#4815, dossiq#10811, openregister#20008
+- 2026-12-28T06:33:32Z cc-3 run-end 41m reason:other: review queue empty and refactoring slices tried until the time was used stories:ConductionNL/buildiq#2746
