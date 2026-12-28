@@ -238,7 +238,7 @@ final class ReportRowList {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(iterable $rows, DateTimeImmutable $today): array {
-		$objects = $this->sorted(objects: [...$rows]);
+		$objects = $this->sorted(objects: iterator_to_array($rows, false));
 		$total = count($objects);
 		$listed = [];
 		foreach (array_slice($objects, 0, $this->limit) as $object) {
