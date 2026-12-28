@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\SessionTaskList;
 use OCA\OpenRegister\Controller\TaskListsController;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCP\IRequest;
@@ -57,7 +58,7 @@ class TaskListsControllerTest extends TestCase {
 		$locator->expects($this->once())->method('ensureForUser')->with('newbie', 'Taken')
 			->willReturn(['id' => 9, 'uri' => 'tasks', 'created' => true]);
 
-		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), $locator, $session, $l10n))->create();
+		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), new SessionTaskList($locator, $session, $l10n)))->create();
 
 		$this->assertSame(201, $result->getStatus());
 		$this->assertSame('tasks', $result->getData()['uri']);
@@ -70,7 +71,7 @@ class TaskListsControllerTest extends TestCase {
 		$locator = $this->createMock(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class);
 		$locator->expects($this->never())->method('ensureForUser');
 
-		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), $locator, $this->createMock(\OCP\IUserSession::class)))->create();
+		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), new SessionTaskList($locator, $this->createMock(\OCP\IUserSession::class), $this->createMock(\OCP\IL10N::class))))->create();
 
 		$this->assertSame(401, $result->getStatus());
 	}
@@ -86,7 +87,7 @@ class TaskListsControllerTest extends TestCase {
 		$locator->expects($this->once())->method('ensureForUser')->with('newbie', 'Mijn taken')
 			->willThrowException(new Exception('CalDAV backend unavailable'));
 
-		$result = (new TaskListsController($request, $this->createMock(ObjectCalendarTasksInterface::class), $locator, $session))->create();
+		$result = (new TaskListsController($request, $this->createMock(ObjectCalendarTasksInterface::class), new SessionTaskList($locator, $session, $this->createMock(\OCP\IL10N::class))))->create();
 
 		$this->assertSame(500, $result->getStatus());
 		$this->assertSame(['error' => 'CalDAV backend unavailable'], $result->getData());

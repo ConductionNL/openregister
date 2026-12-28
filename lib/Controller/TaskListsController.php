@@ -24,15 +24,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\SessionTaskList;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
-use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Lists the VTODO calendars of a user that the session user may write to.
@@ -46,18 +44,14 @@ class TaskListsController extends Controller {
 	 *
 	 * @param IRequest                     $request     The request.
 	 * @param ObjectCalendarTasksInterface $tasks       The object task store.
-	 * @param VtodoCalendarLocator|null    $locator     Finds or makes the session user's task list.
-	 * @param IUserSession|null            $userSession The session user.
-	 * @param IL10N|null                   $l10n        Names a new list in the user's language.
+	 * @param SessionTaskList|null         $sessionList Finds or makes the session user's task list.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ObjectCalendarTasksInterface $tasks,
-		private readonly ?VtodoCalendarLocator $locator = null,
-		private readonly ?IUserSession $userSession = null,
-		private readonly ?IL10N $l10n = null,
+		private readonly ?SessionTaskList $sessionList = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -105,15 +99,18 @@ class TaskListsController extends Controller {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function create(): JSONResponse {
-		$uid = $this->userSession?->getUser()?->getUID();
-		if ($this->locator === null || $uid === null || $uid === '') {
-			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
+		if ($this->sessionList === null) {
+			return self::noSession();
 		}
 
 		try {
-			$list = $this->locator->ensureForUser(uid: $uid, name: $this->listName());
+			$list = $this->sessionList->ensure(name: (string)($this->request->getParam('name') ?? ''));
 		} catch (Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		if ($list === null) {
+			return self::noSession();
 		}
 
 		return new JSONResponse(data: $list, statusCode: self::statusFor(list: $list));
@@ -135,16 +132,11 @@ class TaskListsController extends Controller {
 	}//end statusFor()
 
 	/**
-	 * The name the request gives the list, else the translated default.
+	 * The 401 for a request without a session user.
 	 *
-	 * @return string
+	 * @return JSONResponse
 	 */
-	private function listName(): string {
-		$name = trim((string)($this->request->getParam('name') ?? ''));
-		if ($name !== '') {
-			return $name;
-		}
-
-		return $this->l10n?->t('Tasks') ?? 'Tasks';
-	}//end listName()
+	private static function noSession(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end noSession()
 }//end class

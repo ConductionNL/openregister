@@ -2190,6 +2190,7 @@ components:
       - ".*/lib/Controller/Support/RulesMappers[.]php"
       - ".*/lib/Controller/Support/RulesReplay[.]php"
       - ".*/lib/Controller/Support/SchemaRule[.]php"
+      - ".*/lib/Controller/Support/SessionTaskList[.]php"
       - ".*/lib/Controller/Support/TaskCompletion[.]php"
       - ".*/lib/Controller/Support/TaskCompletionCommand[.]php"
       - ".*/lib/Controller/Support/TaskControllerServices[.]php"

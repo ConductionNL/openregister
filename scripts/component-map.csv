@@ -569,6 +569,7 @@ Controller/Support/ObjectExportDesk.php,,Controller,,,,,Configuration
 Controller/Support/ObjectExportFormats.php,,Controller,,,,,Configuration
 Controller/Support/ObjectExportGate.php,,Controller,,,,,Configuration
 Controller/Support/PublicObjectExport.php,,Controller,,,,,Configuration
+Controller/Support/SessionTaskList.php,,Controller,,,,,Processes
 Controller/Support/SpreadsheetExportFormats.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
 Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
