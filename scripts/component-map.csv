@@ -3723,6 +3723,7 @@ Service/Rbac/ClassificationListTerm.php,125,Service,Access,Access/Service/Rbac/C
 Service/Rbac/ClassificationReadGate.php,152,Service,Access,Access/Service/Rbac/ClassificationReadGate.php,0,,Core
 Service/Rbac/ClassificationClearanceRules.php,,Service,,,,,Core
 Service/Rbac/ClassificationScale.php,219,Service,Access,Access/Service/Rbac/ClassificationScale.php,0,,Core
+Service/Rbac/ClassifiedObject.php,66,Service,Access,Access/Service/Rbac/ClassifiedObject.php,0,,Core
 Service/Rbac/ClearanceResolver.php,97,Service,Access,Access/Service/Rbac/ClearanceResolver.php,0,,Core
 Service/Rbac/SecondFactorReadGate.php,248,Service,Access,Access/Service/Rbac/SecondFactorReadGate.php,0,,Core
 Service/Rbac/SecondFactorProviders.php,,Service,Access,Access/Service/Rbac/SecondFactorProviders.php,0,,Core
