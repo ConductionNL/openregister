@@ -524,3 +524,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T15:19:46Z cb-7 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:27:43Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:27:28Z cb-3 end ConductionNL/pipelinq#6287 portaliq#5769 + pipelinq#6386 open (role claim and signer match); learniq#3978, filinq#3384, keepiq#2824 opened for #3845, #3352, #2743; #20685 released to Ruben, #6260 released with findings
+- 2026-12-28T15:27:28Z cb-3 run-end 35m reason:budget-of-context-and-time stories:ConductionNL/pipelinq#6287,ConductionNL/learniq#3845,ConductionNL/filinq#3352,ConductionNL/keepiq#2743
