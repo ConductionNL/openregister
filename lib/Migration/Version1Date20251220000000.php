@@ -61,24 +61,17 @@ class Version1Date20251220000000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-
-		// Add configuration column to openregister_registers table if it exists.
-		if ($schema->hasTable('openregister_registers') === true) {
-			$table = $schema->getTable('openregister_registers');
-
-			// Add configuration column if it doesn't exist.
-			if ($table->hasColumn('configuration') === false) {
-				$table->addColumn(
-					'configuration',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-				$output->info('Added configuration column to openregister_registers table for magic mapping support.');
-			}
+		if ($schema->hasTable('openregister_registers') === false) {
+			return $schema;
 		}
+
+		$table = $schema->getTable('openregister_registers');
+		if ($table->hasColumn('configuration') === true) {
+			return $schema;
+		}
+
+		$table->addColumn('configuration', Types::TEXT, ['notnull' => false, 'default' => null]);
+		$output->info('Added configuration column to openregister_registers table for magic mapping support.');
 
 		return $schema;
 	}//end changeSchema()

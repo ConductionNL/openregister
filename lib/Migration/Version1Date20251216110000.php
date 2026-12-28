@@ -55,23 +55,17 @@ class Version1Date20251216110000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-
-		// Add request_body column to webhook_logs table if it exists.
-		if ($schema->hasTable('openregister_webhook_logs') === true) {
-			$table = $schema->getTable('openregister_webhook_logs');
-
-			// Add request_body column if it doesn't exist.
-			if ($table->hasColumn('request_body') === false) {
-				$table->addColumn(
-					'request_body',
-					Types::TEXT,
-					[
-						'notnull' => false,
-					]
-				);
-				$output->info('Added request_body column to openregister_webhook_logs table');
-			}
+		if ($schema->hasTable('openregister_webhook_logs') === false) {
+			return $schema;
 		}
+
+		$table = $schema->getTable('openregister_webhook_logs');
+		if ($table->hasColumn('request_body') === true) {
+			return $schema;
+		}
+
+		$table->addColumn('request_body', Types::TEXT, ['notnull' => false]);
+		$output->info('Added request_body column to openregister_webhook_logs table');
 
 		return $schema;
 	}//end changeSchema()
