@@ -13,3 +13,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T03:02:55Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T03:41:01Z dd-8 end ConductionNL/openregister#16979 three coupling slices ready for review: #19746 (CaseObjectAccessor), #19762 (ExportRunMapper), #19767 (ExportRightService); approved #19733 #19737
 - 2026-12-28T03:41:01Z dd-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16979,ConductionNL/openregister#19733,ConductionNL/openregister#19737
+2026-12-28T23:03:13Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

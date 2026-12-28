@@ -693,3 +693,14 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T22:51:49Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:54:08Z cb-1 run-end 25m reason:other: reviewed openregister#21106 (approved); no buildable story found (stories held by siblings, versioniq coverage already linked) stories:ConductionNL/versioniq#1207
+2026-12-28T23:01:04Z cb-8 end ConductionNL/openregister#17330 slice 2a-2c pushed (SmsMessage, configurationOf, SmsSender, docs) on feature/17330/notification-sms-channel head 218826e5, claim kept; reviewed openregister#21106 (APPROVE)
+- 2026-12-28T23:01:04Z cb-8 run-end 40m reason:other: about 45 min of run used with the remaining dispatcher wiring too large for the time left; branch pushed, progress comment posted stories:ConductionNL/openregister#17330
+2026-12-28T22:58:15Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:54:08Z cb-1 run-end 25m reason:other: reviewed openregister#21106 (approved); no buildable story found (stories held by siblings, versioniq coverage already linked) stories:ConductionNL/versioniq#1207
+- 2026-12-28T23:09:16Z cb-3 run-end 34m reason:other: planninq#1741 found fully covered (false gaps from apostrophe slugs); built hermiq#2604 slice, PR #2961 stories:ConductionNL/hermiq#2604
+- 2026-12-28T23:11:26Z cb-2 run-end 42m reason:other: review queue held by siblings; coverage slice done stories:ConductionNL/keepiq#2458,ConductionNL/openregister#20131
+- 2026-12-28T23:17:34Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:20:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:25:43Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
