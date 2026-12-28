@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -98,6 +99,7 @@ class TaskSubjectTransitionRunTest extends TestCase {
 		return [
 			'a hook stopped it'   => [new HookStoppedException('hook said no')],
 			'validation failed'   => [new ValidationException('hook said no')],
+			'a custom validation' => [new CustomValidationException('hook said no', ['field' => 'required'])],
 			'the engine refused'  => [new RuntimeException('hook said no')],
 		];
 	}
