@@ -1382,3 +1382,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T06:40:26Z rc-6 end ConductionNL/humaniq#1748 five coverage slice PRs #1965 #1966 #1967 #1968 #1969 into feature/test-coverage
 - 2026-12-28T06:40:26Z rc-6 end ConductionNL/integriq#5633 moved the App reader and token minter out of Service/GitHubApp (6ca17b60 on PR #5647), claim kept
 - 2026-12-28T06:40:26Z rc-6 run-end 38m reason:other: review queue empty, three slices and one story step done, no budget or tool limit hit stories:ConductionNL/integriq#5633,ConductionNL/humaniq#1748
+- 2026-12-28T06:41:33Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
