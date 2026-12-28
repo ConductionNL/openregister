@@ -191,7 +191,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * A finding (`{property, code, message}`) has its message members translated.
 	 * A plain string under any other key than a message member (a guard's
 	 * `property => sentence` map) is translated only when it matches one of
-	 * TEMPLATES, so a property name, code or uuid is never looked up as a key.
+	 * ErrorMessageTemplates::all(), so a property name, code or uuid is never looked up as a key.
 	 *
 	 * @param array<mixed> $errors The errors member.
 	 *
