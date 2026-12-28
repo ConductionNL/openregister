@@ -442,3 +442,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T12:45:14Z cb-8 run-end 44m reason:other: time used stories:ConductionNL/portaliq#5544,ConductionNL/stackiq#3462,ConductionNL/thematiq#4008
 - 2026-12-28T12:37:59Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:51:33Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:19:06Z cb-3 end ConductionNL/portaliq#5104 three PRs (#5758 open-invoice tone, #5760 reply-file test, #5761 zip builder); review queue all held by siblings; versioniq coverage slices all held/none untested
+- 2026-12-28T13:19:06Z cb-3 run-end 32m reason:other: review queue and coverage slices held by siblings, story work pushed stories:ConductionNL/portaliq#5104
