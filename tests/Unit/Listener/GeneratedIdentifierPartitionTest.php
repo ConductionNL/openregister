@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +43,8 @@ use Psr\Log\LoggerInterface;
  * The counter itself is a double that keeps one number per scope key, so the
  * tests read what the listener asked for the way the database would answer it.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
 class GeneratedIdentifierPartitionTest extends TestCase {
 
 	/**

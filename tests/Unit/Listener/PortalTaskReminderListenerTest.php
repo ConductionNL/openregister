@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -81,15 +83,14 @@ final class FakeTimerFiredEvent extends Event {
 
 /**
  * Tests for {@see PortalTaskReminderListener}.
- *
- * @covers \OCA\OpenRegister\Listener\PortalTaskReminderListener
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
  */
+#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 class PortalTaskReminderListenerTest extends TestCase {
 
 	/**

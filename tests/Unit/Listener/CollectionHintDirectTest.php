@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\CollectionHint;
 use OCA\OpenRegister\Listener\RecentlyActiveUsers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a create or delete in a named table has a channel; a hint goes to each recently active user, a batch flush too.
- *
- * @covers \OCA\OpenRegister\Listener\CollectionHint
  */
+#[CoversClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
 class CollectionHintDirectTest extends TestCase {
 	private function queue(): object {
 		return new class {

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ObjectQuotaListener;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,9 +52,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\ObjectQuotaListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectQuotaListener::class)]
 class ObjectQuotaListenerTest extends TestCase {
 	private const ORG = '11111111-1111-1111-1111-111111111111';
 

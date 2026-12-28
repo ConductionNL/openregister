@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,8 +38,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins the exact refusal payloads and log lines, not only the error code.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
 class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 
 	/**

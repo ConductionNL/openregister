@@ -35,15 +35,15 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Listener\FlowRunLockReleaseListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowRunLockReleaseListener
- * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowRunLockReleaseListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
 final class FlowRunLockReleaseListenerTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';

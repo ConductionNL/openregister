@@ -45,14 +45,13 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\StateFieldRulePlatform;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\StateFieldRuleListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\StateFieldRuleListener::class)]
 class StateFieldRuleListenerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;

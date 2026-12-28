@@ -29,6 +29,7 @@ use OCA\OpenRegister\Listener\AssigneeFollowListener;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,8 +43,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
  * (the first test) in which the same fixture DOES follow, so a refusal cannot
  * pass because the listener never got as far as looking.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\AssigneeFollowListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AssigneeFollowListener::class)]
 class AssigneeFollowListenerTest extends TestCase {
 
 	/**

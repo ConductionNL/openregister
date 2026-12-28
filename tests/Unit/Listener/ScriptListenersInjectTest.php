@@ -45,23 +45,25 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionProperty;
 
 /**
- * @covers \OCA\OpenRegister\Listener\FilesSidebarListener
- * @covers \OCA\OpenRegister\Listener\MailAppScriptListener
- * @covers \OCA\OpenRegister\Listener\TalkAppScriptListener
- * @uses   \OCA\OpenRegister\Service\EntryScripts
- * @uses   \OCA\OpenRegister\Service\ScriptManifestLoader
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  *
  * @spec openspec/specs/mail-sidebar/spec.md#requirement-mail-app-script-injection-via-event-listener
  * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FilesSidebarListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\MailAppScriptListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\TalkAppScriptListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntryScripts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScriptManifestLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ScriptListenersInjectTest extends TestCase {
