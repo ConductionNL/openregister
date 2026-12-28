@@ -1771,3 +1771,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T05:42:03Z cc-4 run-end 41m reason:other: review queue and cleanup slices done to the end of the window stories:ConductionNL/humaniq#1913,ConductionNL/integriq#5609
 2026-12-28T05:47:28Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T05:54:08Z cc-6 run-end 38m reason:other: review queue claims lost to other workers after 5 approvals (humaniq#1950, #1951, opencatalogi#4054, launchpad#5002, shillinq#4759); 5 stackiq phpmd slices and planninq#1867 opened stories:ConductionNL/stackiq#3414,ConductionNL/planninq#1741
