@@ -1188,3 +1188,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T00:33:49Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:50:32Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:03:20Z bb-7 end ConductionNL/openregister#17011 PR #19571 (ExampleSetRefusals validates through the new Core contract PlannedAccountsValidationInterface; with #18085 ValidateObject leaves Core's exposed code); reviews APPROVE keepiq#2725 shillinq#4787 integriq#5561 portaliq#5682 stackiq#3411
+- 2026-12-28T01:03:20Z bb-7 run-end 38m reason:other: ladder worked to the end (one #17011 slice, five reviews); next review in the queue (openregister#19568, 4,100 lines) did not fit the minutes left stories:ConductionNL/openregister#17011
