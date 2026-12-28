@@ -76,18 +76,30 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 		}
 
 		$batchSize = (int)($argument['batch_size'] ?? IdentifierSchemeMigrationService::DEFAULT_BATCH);
-		try {
-			$more = $this->migrations->processBatch(run: $run, batchSize: $batchSize);
-		} catch (Throwable $e) {
-			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$runId.' stopped: '.$e->getMessage(), ['exception' => $e]);
-			$this->migrations->fail(run: $run, error: $e->getMessage());
-			return;
-		}
-
-		if ($more === true) {
+		if ($this->batchHasMore(run: $run, batchSize: $batchSize) === true) {
 			$this->jobList->add(self::class, ['run_id' => $runId, 'batch_size' => $batchSize]);
 		}
 	}//end run()
+
+	/**
+	 * Process one batch of a run; a batch that throws fails the run.
+	 *
+	 * @param IdentifierSchemeRun $run       The running run.
+	 * @param int                 $batchSize The batch size.
+	 *
+	 * @return bool Whether more batches remain; false when the run stopped on an error.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 */
+	private function batchHasMore(IdentifierSchemeRun $run, int $batchSize): bool {
+		try {
+			return $this->migrations->processBatch(run: $run, batchSize: $batchSize) === true;
+		} catch (Throwable $e) {
+			$this->logger->error('[IdentifierSchemeMigrationJob] run '.$run->getId().' stopped: '.$e->getMessage(), ['exception' => $e]);
+			$this->migrations->fail(run: $run, error: $e->getMessage());
+			return false;
+		}
+	}//end batchHasMore()
 
 	/**
 	 * The run with this id while it is still running; null for no id, an unknown run or one that stopped.
