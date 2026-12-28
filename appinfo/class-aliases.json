@@ -1860,6 +1860,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialMint",
 			"eager": true,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialMintOptions",
+			"eager": true,
+			"service": true
 		}
 	}
 }
