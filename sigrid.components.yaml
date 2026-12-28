@@ -3266,6 +3266,7 @@ components:
       - ".*/lib/Controller/Support/DsarCaseSeams[.]php"
       - ".*/lib/Controller/Support/DsarControllerServices[.]php"
       - ".*/lib/Controller/Support/DsarNewCasePayload[.]php"
+      - ".*/lib/Controller/Support/ElevatedAdministrator[.]php"
       - ".*/lib/Controller/Support/ErasurePreviewControllerServices[.]php"
       - ".*/lib/Controller/Support/GdprRegisterAccess[.]php"
       - ".*/lib/Controller/Support/GdprRegisterReplies[.]php"

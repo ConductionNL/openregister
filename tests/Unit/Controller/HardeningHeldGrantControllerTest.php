@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
+use OCA\OpenRegister\Controller\Support\ElevatedAdministrator;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -160,8 +161,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		return new HardeningHeldGrantController(
 			request: $this->createMock(IRequest::class),
 			holds: $hold,
-			elevation: $elevation,
-			userSession: $session,
+			administrator: new ElevatedAdministrator(elevation: $elevation, userSession: $session),
 			applier: new HeldGrantApplier(
 				registers: $registers,
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),

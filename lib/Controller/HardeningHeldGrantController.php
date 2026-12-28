@@ -25,10 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\ElevatedAdministrator;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
-use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
@@ -36,7 +36,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Administrator-only. Confirming and rejecting need an elevated session and a
@@ -54,19 +53,17 @@ class HardeningHeldGrantController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The incoming request.
-	 * @param GrantHold                 $holds       The held grants.
-	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
-	 * @param IUserSession              $userSession The administrator.
-	 * @param HeldGrantApplier          $applier     Reads and writes the grant's register or schema.
+	 * @param IRequest              $request       The incoming request.
+	 * @param GrantHold             $holds         The held grants.
+	 * @param ElevatedAdministrator $administrator Guards the writes with a fresh sign-in and names the administrator.
+	 * @param HeldGrantApplier      $applier       Reads and writes the grant's register or schema.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly GrantHold $holds,
-		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
+		private readonly ElevatedAdministrator $administrator,
 		private readonly HeldGrantApplier $applier,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -141,7 +138,7 @@ class HardeningHeldGrantController extends Controller {
 	 */
 	private function confirmHeld(string $id): array|JSONResponse {
 		try {
-			$held = $this->holds->confirm(id: $id, confirmedBy: $this->currentUserId());
+			$held = $this->holds->confirm(id: $id, confirmedBy: $this->administrator->userId());
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -195,7 +192,7 @@ class HardeningHeldGrantController extends Controller {
 		}
 
 		try {
-			$held = $this->holds->reject(id: $id, rejectedBy: $this->currentUserId());
+			$held = $this->holds->reject(id: $id, rejectedBy: $this->administrator->userId());
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -218,7 +215,7 @@ class HardeningHeldGrantController extends Controller {
 	 */
 	private function settleRefusal(string $id): ?JSONResponse {
 		try {
-			$this->elevation->requireElevated();
+			$this->administrator->requireElevated();
 		} catch (ElevationRequiredExceptionInterface $stale) {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -247,13 +244,4 @@ class HardeningHeldGrantController extends Controller {
 			document: ['authorization' => $held['authorization']]
 		);
 	}//end lastAdministratorRefusal()
-
-	/**
-	 * The signed-in administrator's account.
-	 *
-	 * @return string The account, empty without a session.
-	 */
-	private function currentUserId(): string {
-		return ($this->userSession->getUser()?->getUID() ?? '');
-	}//end currentUserId()
 }//end class
