@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RecordMetadataConditions;
 use OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -150,12 +151,14 @@ class ConditionMatcher {
 	 * @param ContainerInterface     $container         Container for service injection
 	 * @param OperatorEvaluator      $operatorEvaluator Operator evaluator for comparisons
 	 * @param LoggerInterface        $logger            Logger for debugging
+	 * @param ITimeFactory|null      $clock             The clock `$now` reads (optional; without it the system time)
 	 */
 	public function __construct(
 		private readonly ConditionUserResolvers $users,
 		private readonly ContainerInterface $container,
 		private readonly OperatorEvaluator $operatorEvaluator,
 		private readonly LoggerInterface $logger,
+		private readonly ?ITimeFactory $clock = null,
 	) {
 		$this->metadataConditions = new RecordMetadataConditions(logger: $logger);
 		$this->undeclaredProperties = new UndeclaredPropertyConditions(container: $container, logger: $logger);
@@ -408,10 +411,25 @@ class ConditionMatcher {
 			),
 			'user' => $this->users->userSession->getUser()?->getUID(),
 			'userDot' => $this->resolveUserDotProperty(property: substr($token, strlen('$user.')), originalToken: $token),
-			'now' => date('Y-m-d H:i:s'),
+			'now' => $this->now(),
 			default => $token,
 		};
 	}//end resolveToken()
+
+	/**
+	 * The current time as `$now` resolves it, from the injected clock when there is one.
+	 *
+	 * @return string The time as `Y-m-d H:i:s`.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	private function now(): string {
+		if ($this->clock === null) {
+			return date('Y-m-d H:i:s');
+		}
+
+		return $this->clock->getDateTime()->format('Y-m-d H:i:s');
+	}//end now()
 
 	/**
 	 * Which variable family a string token belongs to, or 'literal'
