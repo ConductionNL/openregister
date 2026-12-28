@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DraftConflictException;
@@ -127,11 +128,7 @@ class DraftPromoter {
 	 * @throws Throwable What the save refuses with (validation, hooks).
 	 */
 	private function saveMerged(DraftVersion $draft, DraftAccess $access): ObjectEntity {
-		return $this->writes->saveMerged(
-			merged: $this->drafts->merged(object: $access->object, draft: $draft),
-			published: $access->object,
-			schema: $access->schema
-		);
+		return $this->writes->saveMerged(merged: $this->drafts->merged(object: $access->object, draft: $draft), access: $access);
 	}//end saveMerged()
 
 	/**
@@ -143,7 +140,7 @@ class DraftPromoter {
 	 * @return void
 	 */
 	private function recordPromotion(ObjectEntity $saved, array $context): void {
-		$this->writes->recordPromotion(saved: $saved, action: self::AUDIT_ACTION, context: $context);
+		$this->writes->recordPromotion(event: new ObjectAuditEvent(object: $saved, action: self::AUDIT_ACTION, context: $context));
 	}//end recordPromotion()
 
 	/**

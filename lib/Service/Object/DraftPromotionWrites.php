@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -62,20 +61,21 @@ final class DraftPromotionWrites {
 	/**
 	 * Save the merged object over the published one through the normal save path.
 	 *
-	 * @param array<string, mixed> $merged    The published data with the draft's changes, as DraftService::merged() returns it.
-	 * @param ObjectEntity         $published The published object.
-	 * @param Schema               $schema    The object's schema.
+	 * @param array<string, mixed> $merged The published data with the draft's changes, as DraftService::merged() returns it.
+	 * @param DraftAccess          $access The published object and its schema.
 	 *
 	 * @return ObjectEntity The saved object.
 	 *
 	 * @throws Throwable What the save refuses with (validation, hooks).
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
-	public function saveMerged(array $merged, ObjectEntity $published, Schema $schema): ObjectEntity {
+	public function saveMerged(array $merged, DraftAccess $access): ObjectEntity {
 		return $this->objects->saveObject(
 			object: $merged,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $published->getRegister(), schema: $schema),
-				uuid: (string)$published->getUuid()
+				target: new ObjectFindTarget(register: $access->object->getRegister(), schema: $access->schema),
+				uuid: (string)$access->object->getUuid()
 			)
 		);
 	}//end saveMerged()
@@ -83,16 +83,14 @@ final class DraftPromotionWrites {
 	/**
 	 * Write the promotion's audit trail row on the saved object.
 	 *
-	 * @param ObjectEntity         $saved   The saved object.
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $context The audit context of the promotion.
+	 * @param ObjectAuditEvent $event The saved object, the audit action and the promotion's context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
-	public function recordPromotion(ObjectEntity $saved, string $action, array $context): void {
-		$this->auditTrails->recordObjectEvent(
-			event: new ObjectAuditEvent(object: $saved, action: $action, context: $context)
-		);
+	public function recordPromotion(ObjectAuditEvent $event): void {
+		$this->auditTrails->recordObjectEvent(event: $event);
 	}//end recordPromotion()
 
 	/**
@@ -102,6 +100,8 @@ final class DraftPromotionWrites {
 	 * @param string       $version The version.
 	 *
 	 * @return ObjectEntity|null
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function objectAtVersion(ObjectEntity $object, string $version): ?ObjectEntity {
 		try {
