@@ -918,3 +918,4 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 2026-12-28T18:09:43Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:17:55Z cc-1 end ConductionNL/integriq#5608 PRs 5747, 5749, 5750, 5751, 5755 (phpmd slices); ConductionNL/pipelinq#6323 PR 6406 (psalm); integriq PR 5748 closed as wrong
 - 2026-12-28T18:17:55Z cc-1 run-end 37m reason:other: priority PRs and the review queue were all held by siblings; six refactoring slices built, next slice would not have fit with a full verify stories:ConductionNL/pipelinq#6323,ConductionNL/integriq#5608 (the run-end line above this one, dated 18:00, is superseded)
+2026-12-28T18:19:03Z cc-3 start (state clone re-made: the first one fell 2000 commits behind and could not push)
