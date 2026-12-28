@@ -8533,6 +8533,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
+	 * The rows the caller's conditional `crossOrganisation` rules admit, as SQL.
+	 *
+	 * @param Schema $schema The schema being read.
+	 *
+	 * @return string|null The branch predicate, or null when no rule renders.
+	 *
+	 * @see MagicSearchHandler::organisationBoundaryCrossOrganisationBranchSql()
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
+	 */
+	#[\Override]
+	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string {
+		return $this->searchHandler->organisationBoundaryCrossOrganisationBranchSql(schema: $schema);
+	}//end organisationBoundaryCrossOrganisationBranchSql()
+
+	/**
 	 * Whether a default list read waives the organisation boundary for this
 	 * caller because RBAC governs the rows instead.
 	 *

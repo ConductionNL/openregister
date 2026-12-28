@@ -37,10 +37,13 @@ final class ScanAccess {
 	 *
 	 * @param array{mode: string, uuids: array<int, string>} $organisationScope The organisation scope
 	 * @param string|null                                    $rowPredicate      The row-level read rule, null when none applies
+	 * @param string|null                                    $organisationBranch The rows the caller's `crossOrganisation` rules admit,
+	 *        ORed into the organisation boundary as the list does; null when the boundary has no such branch
 	 */
 	public function __construct(
 		public readonly array $organisationScope,
 		public readonly ?string $rowPredicate = null,
+		public readonly ?string $organisationBranch = null,
 	) {
 	}//end __construct()
 }//end class

@@ -117,6 +117,31 @@ final class ScanRulesTest extends TestCase {
 		$this->assertNull($this->predicates(access: new ScanAccess(organisationScope: self::scope(mode: 'cross-organisation-branch'))));
 	}
 
+	public function testACrossOrganisationBranchIsOredIntoTheBoundaryAsTheListDoes(): void {
+		$predicates = $this->predicates(
+			access: new ScanAccess(
+				organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_IN, uuids: ['org-a']),
+				rowPredicate: "_owner = 'jan'",
+				organisationBranch: "(\"tenant\" = 'B')"
+			),
+		);
+
+		$this->assertSame(['("_organisation" IN (?) OR ("tenant" = \'B\'))', "_owner = 'jan'"], array_slice(self::sql($predicates), -2));
+		$this->assertSame(['org-a'], $predicates[3]->bindings);
+	}
+
+	public function testACrossOrganisationBranchWidensNothingWhereNoBoundaryApplies(): void {
+		$predicates = $this->predicates(
+			access: new ScanAccess(
+				organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_ALL),
+				organisationBranch: "(\"tenant\" = 'B')"
+			),
+		);
+
+		$this->assertCount(3, $predicates);
+		$this->assertStringNotContainsString('tenant', implode(' ', self::sql($predicates)));
+	}
+
 	public function testMysqlQuotesTheOrganisationColumnWithBackticksAndUsesTextDefaults(): void {
 		$predicates = $this->predicates(
 			access: new ScanAccess(organisationScope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_NULL_ONLY)),

@@ -2485,6 +2485,20 @@ class MagicSearchHandler {
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
+	 * The rows the caller's conditional `crossOrganisation` rules admit, as the SQL the list ORs into its
+	 * organisation condition.
+	 *
+	 * @param Schema $schema The schema being read.
+	 *
+	 * @return string|null The branch predicate, or null when no rule renders.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string {
+		return $this->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
+	}//end organisationBoundaryCrossOrganisationBranchSql()
+
+	/**
 	 * Whether a default read (no `_multi` asked for) waives the organisation
 	 * boundary for this caller because RBAC governs the rows instead.
 	 *
