@@ -239,24 +239,23 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		self::printPurgeRefusal(path: $result['path'], unmapped: $result['unmapped'], output: $output);
+		self::printPurgeRefusal(result: $result, output: $output);
 		return Command::FAILURE;
 	}//end purge()
 
 	/**
 	 * Print why the purge deleted nothing: the items without a verified copy.
 	 *
-	 * @param string          $path     The old tree.
-	 * @param list<string>    $unmapped The items without a verified copy.
-	 * @param OutputInterface $output   Console output.
+	 * @param array{path: string, unmapped: list<string>} $result The purge's result: the old tree and the items without a verified copy.
+	 * @param OutputInterface                             $output Console output.
 	 *
 	 * @return void
 	 */
-	private static function printPurgeRefusal(string $path, array $unmapped, OutputInterface $output): void {
+	private static function printPurgeRefusal(array $result, OutputInterface $output): void {
 		$output->writeln(
-			messages: sprintf('<error>Nothing deleted: %d items in "%s" have no verified copy:</error>', count($unmapped), $path)
+			messages: sprintf('<error>Nothing deleted: %d items in "%s" have no verified copy:</error>', count($result['unmapped']), $result['path'])
 		);
-		self::printList(prefix: '  ', lines: $unmapped, output: $output);
+		$output->writeln(messages: self::prefixed(prefix: '  ', lines: $result['unmapped']));
 	}//end printPurgeRefusal()
 
 	/**
@@ -269,8 +268,8 @@ class DocumentStoreMoveCommand extends Command {
 	 */
 	private function printOutcome(DocumentMoveOutcome $outcome, OutputInterface $output): void {
 		$output->writeln(messages: self::outcomeLine(outcome: $outcome));
-		self::printList(prefix: '  refused: ', lines: $outcome->refusals, output: $output);
-		self::printList(prefix: '  note: ', lines: $outcome->notes, output: $output);
+		$output->writeln(messages: self::prefixed(prefix: '  refused: ', lines: $outcome->refusals));
+		$output->writeln(messages: self::prefixed(prefix: '  note: ', lines: $outcome->notes));
 	}//end printOutcome()
 
 	/**
@@ -297,19 +296,16 @@ class DocumentStoreMoveCommand extends Command {
 	}//end outcomeLine()
 
 	/**
-	 * Print each line with a prefix.
+	 * Each line with a prefix.
 	 *
-	 * @param string          $prefix The prefix.
-	 * @param list<string>    $lines  The lines.
-	 * @param OutputInterface $output Console output.
+	 * @param string       $prefix The prefix.
+	 * @param list<string> $lines  The lines.
 	 *
-	 * @return void
+	 * @return list<string> The prefixed lines, in order.
 	 */
-	private static function printList(string $prefix, array $lines, OutputInterface $output): void {
-		foreach ($lines as $line) {
-			$output->writeln(messages: $prefix.$line);
-		}
-	}//end printList()
+	private static function prefixed(string $prefix, array $lines): array {
+		return array_map(static fn (string $line): string => $prefix.$line, $lines);
+	}//end prefixed()
 
 	/**
 	 * The --register value as an id, or null.
