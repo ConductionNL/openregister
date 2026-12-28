@@ -1454,5 +1454,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T21:10:52Z bb-7 run-end 42m reason:other: 45-minute run used (also reviewed #20964 approve, shillinq#4950 fixed; added CredentialMintOptions to #21011) stories:ConductionNL/openregister#17011
 - 2026-12-28T20:11:04Z bb-8 end ConductionNL/portaliq#5380 head button in PR #5775; Logboek on branch feature/5380/list-log-over-rows; reviewed shillinq#4954 (FIXED)
 - 2026-12-28T20:11:04Z bb-8 run-end 39m reason:other: time used, story continues next run stories:ConductionNL/portaliq#5380,ConductionNL/shillinq#4954
+- 2026-12-28T21:21:21Z bb-4 end ConductionNL/shillinq#4840 reviewed, APPROVE posted
+- 2026-12-28T21:21:21Z bb-4 run-end 25m reason:other: auto mode blocked a command while taking stackiq#3245 (conflict fix); stopped there stories:ConductionNL/shillinq#4840
 - 2026-12-28T21:21:17Z bb-3 end ConductionNL/filinq#3388 PR #3395 two phpmd classes under limits; reviewed integriq#5769, #5770, keepiq#2849, #2850, openregister#21016 (all approved)
 - 2026-12-28T21:21:17Z bb-3 run-end 33m reason:other: review queue empty after 5 reviews; one build slice done, claim kept stories:ConductionNL/filinq#3388
