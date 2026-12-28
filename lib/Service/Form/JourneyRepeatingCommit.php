@@ -239,7 +239,7 @@ final class JourneyRepeatingCommit {
 	private function stampsOf(array $once, JourneyStepCommit $step): array {
 		$uuids = [];
 		foreach (array_keys($once) as $name) {
-			$uuid = $this->stamps->stamp(step: $step, name: (string)$name, index: null);
+			$uuid = $this->stamps->stamp(step: $step, key: new JourneyItemKey(name: (string)$name));
 			if ($uuid !== null) {
 				$uuids[(string)$name] = $uuid;
 			}
@@ -312,7 +312,7 @@ final class JourneyRepeatingCommit {
 			return $this->targetMissing(write: $repeat->write);
 		}
 
-		$uuid = $this->stamps->stamp(step: $step, name: $name, index: $repeat->item->index);
+		$uuid = $this->stamps->stamp(step: $step, key: new JourneyItemKey(name: $name, index: $repeat->item->index));
 		if ($this->stamps->isKept(uuid: $uuid) === true) {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}

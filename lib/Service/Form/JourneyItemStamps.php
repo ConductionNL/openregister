@@ -45,25 +45,19 @@ final class JourneyItemStamps {
 	/**
 	 * The uuid an object of this run is stamped with, or null without a run reference.
 	 *
-	 * @param JourneyStepCommit $step  The step, its submitter and run reference.
-	 * @param string            $name  The write's name.
-	 * @param int|null          $index The item's index; null for a write that does not repeat.
+	 * @param JourneyStepCommit $step The step, its submitter and run reference.
+	 * @param JourneyItemKey    $key  The write's name and the item's index.
 	 *
 	 * @return string|null The uuid.
 	 */
-	public function stamp(JourneyStepCommit $step, string $name, ?int $index): ?string {
+	public function stamp(JourneyStepCommit $step, JourneyItemKey $key): ?string {
 		if ($step->reference === null) {
 			return null;
 		}
 
-		$item = 'once';
-		if ($index !== null) {
-			$item = (string)$index;
-		}
-
 		$hex = hash(
 			'sha256',
-			implode("\n", ['journey-item', $step->journeyId, $step->stepId, $step->submitter->identity(), $step->reference, $name, $item])
+			implode("\n", ['journey-item', $step->journeyId, $step->stepId, $step->submitter->identity(), $step->reference, $key->name, $key->item()])
 		);
 
 		return self::uuidV8(hex: $hex);
