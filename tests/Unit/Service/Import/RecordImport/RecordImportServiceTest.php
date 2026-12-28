@@ -34,28 +34,29 @@ use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\RowFailure;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The object service is the persistence boundary: its streaming save is stubbed to
  * consume the rows the way the real one does and record an outcome per row.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportService
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
- * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus
- * @uses   \OCA\OpenRegister\Service\Object\RowFailure
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RowFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class RecordImportServiceTest extends TestCase {
 
 	/**
