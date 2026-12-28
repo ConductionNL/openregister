@@ -60,7 +60,8 @@ final class NormaliserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFreshPathVariableNeverJoinsAWrittenOne(): void {
-		$query   = (new Normaliser())->normalise(parsed: (new QueryParser())->parse(text: self::PREFIX.'SELECT ?x WHERE { ?s ex:a/ex:b ?x . ?_path1 ex:c ?x }'));
+		$text    = self::PREFIX.'SELECT ?x WHERE { ?s ex:a/ex:b ?x . ?_path1 ex:c ?x }';
+		$query   = (new Normaliser())->normalise(parsed: (new QueryParser())->parse(text: $text));
 		$join    = $query['algebra']['pattern'];
 		$path    = $join['args'][0]['triples'];
 
