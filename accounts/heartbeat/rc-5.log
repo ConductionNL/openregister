@@ -204,3 +204,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T16:41:03Z rc-5 run-end 42m reason:other: review queue claims taken by siblings near the end stories:ConductionNL/shillinq#4936,ConductionNL/shillinq#4933,ConductionNL/openregister#20380,ConductionNL/openregister#20750,ConductionNL/openregister#19741,ConductionNL/shillinq#4910,ConductionNL/dossiq#10879,ConductionNL/openregister#19651
 2026-12-28T16:56:06Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T17:35:42Z rc-5 end reviews: approved keepiq#2819 portaliq#5761 buildiq#2764 opencatalogi#4053 decidiq#3485 dossiq#10852 portaliq#5744 keepiq#2827 openregister#20788 openregister#20786 learniq#3887 integriq#5725 openregister#20796 openregister#20795 launchpad#5073; fixed+handed back decidiq#3501 pipelinq#6390
+- 2026-12-28T17:35:42Z rc-5 run-end 45m reason:other: review queue worked (17 reviews, 2 fixed and handed back); no story built stories:none
