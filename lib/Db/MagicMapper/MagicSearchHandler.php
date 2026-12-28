@@ -2814,7 +2814,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 		}
 
-		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $property->config);
+		$pattern = $this->patternForMatchType(leaf: $leaf, property: $property->config);
 
 		return $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
 	}//end propertyLeafCondition()
@@ -2878,9 +2878,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * identifier column that declares `exact` should not answer to half an
 	 * identifier, whatever the caller typed around it.
 	 *
-	 * @param string     $matchType The resolved match type.
-	 * @param SearchLeaf $leaf      The term.
-	 * @param array      $property  The property definition; a list matches per element.
+	 * @param SearchLeaf $leaf     The term.
+	 * @param array      $property The property definition: its match type, and a list matches per element.
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
@@ -2890,7 +2889,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *                                      string, shared so a declared match type escapes a
 	 *                                      user's `%` exactly as a parsed term does.
 	 */
-	private function patternForMatchType(string $matchType, SearchLeaf $leaf, array $property = []): string {
+	private function patternForMatchType(SearchLeaf $leaf, array $property): string {
+		$matchType = $this->searchProfile()->matchTypeFor(property: $property);
 		if (self::isListProperty(property: $property) === true) {
 			return (self::listElementPattern(matchType: $matchType, literal: $leaf->literal) ?? $leaf->pattern);
 		}
@@ -6242,9 +6242,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 
+		$search          = new PatternedTermRun(run: $run, pattern: $searchPattern);
+
 		return array_merge(
-			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
-			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
+			$this->propertySearchPredicates(search: $search),
+			$this->metadataSearchPredicates(search: $search),
 			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
 			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
 		);
@@ -6316,7 +6318,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		$run           = $search->run;
-		$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $property->config, pattern: $search->pattern);
+		$columnPattern = $this->substringColumnPattern(search: $search, propertyConfig: $property->config);
 
 		// Quote the column to handle reserved words (e.g., 'case', 'status').
 		// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
@@ -6467,27 +6469,28 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * A handler built without a search profile keeps the shared pattern, as
 	 * this path did before it read match types.
 	 *
-	 * @param SearchTermRun     $run            The search: filter pass and leaf scope.
-	 * @param array             $propertyConfig The property definition.
-	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 * @param PatternedTermRun $search         The search (filter pass and leaf scope) and its bound `%term%` parameter.
+	 * @param array            $propertyConfig The property definition.
 	 *
 	 * @return IParameter|string The bound pattern for this column.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
+	private function substringColumnPattern(PatternedTermRun $search, array $propertyConfig): IParameter|string {
 		if ($this->columns->searchProfile === null) {
-			return $pattern;
+			return $search->pattern;
 		}
 
 		$matchType = $this->columns->searchProfile->matchTypeFor(property: $propertyConfig);
 		if (in_array($matchType, [PropertySearchProfileInterface::MATCH_EXACT, PropertySearchProfileInterface::MATCH_PREFIX], true) === false) {
-			return $pattern;
+			return $search->pattern;
 		}
 
-		$leaf = $run->scope->term(pattern: (string)$pattern, literal: $run->term());
+		$run  = $search->run;
+		$leaf = $run->scope->term(pattern: (string)$search->pattern, literal: $run->term());
 
-		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf));
+		// Only a string property reaches here (isSubstringSearchable()), so its pattern is never a list element's.
+		return $run->qb()->createNamedParameter($this->patternForMatchType(leaf: $leaf, property: $propertyConfig));
 	}//end substringColumnPattern()
 
 	/**
@@ -6518,16 +6521,16 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The substring predicates on the name, description and summary columns
 	 *
-	 * @param IQueryBuilder     $qb      The query builder.
-	 * @param IParameter|string $pattern The bound `%term%` parameter.
-	 * @param SearchFolding|null $folding The accent folding, or null for the historical comparison.
+	 * @param PatternedTermRun $search The search (its query builder and accent folding, null for the
+	 *                                 historical comparison) and its bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
 	 */
-	private function metadataSearchPredicates(IQueryBuilder $qb, IParameter|string $pattern, ?SearchFolding $folding = null): array {
+	private function metadataSearchPredicates(PatternedTermRun $search): array {
+		[$qb, $pattern, $folding] = [$search->run->qb(), $search->pattern, $search->run->scope->folding];
 		$predicates = [];
 		foreach (['_name', '_description', '_summary'] as $metadataColumn) {
 			if ($folding !== null) {
@@ -6758,7 +6761,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return $run->patternParam;
 		}
 
-		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
+		$pattern = $this->patternForMatchType(leaf: $run->leaf, property: $property);
 		if (self::isListProperty(property: $property) === true) {
 			$pattern = mb_strtolower($pattern);
 		}
