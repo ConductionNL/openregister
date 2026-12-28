@@ -1005,3 +1005,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T22:48:16Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:01:07Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:03:33Z cc-7 end reviews: approved openregister#21092, keepiq#2860, keepiq#2859, openregister#21104, openregister#21105, versioniq#1398, openregister#21072, keepiq#2863, stackiq#3506, stackiq#3507, versioniq#1405, openregister#21115; fixed and handed back pipelinq#6432 (tests for QuoteTemplateData, TemporaryFileRemoval, TransportRow) and openregister#21114 (ObjectInStateTest); hydra#982 reviewed up to 610ca393
+- 2026-12-28T23:03:33Z cc-7 run-end 41m reason:other: review queue worked for the whole run, the remaining reviews need a fresh run stories:none
