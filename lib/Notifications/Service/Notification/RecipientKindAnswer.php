@@ -97,10 +97,26 @@ class RecipientKindAnswer {
 	private function decided(PreferenceResolution $resolution, KindPreference $preference): array {
 		$decision = $this->policy->decide(preference: $preference, audience: RecipientAudience::Internal);
 
+		return array_merge(
+			[
+				'user' => $resolution->userId,
+				'schema' => $resolution->topic->schemaSlug,
+				'notification' => $resolution->topic->notificationKey,
+			],
+			$this->decisionFields(decision: $decision, preference: $preference)
+		);
+	}//end decided()
+
+	/**
+	 * The answer's fields that come from the policy's decision and the merged preference.
+	 *
+	 * @param array<string, mixed> $decision   The forced-channel policy's decision.
+	 * @param KindPreference       $preference The merged preference and the notification's declaration.
+	 *
+	 * @return array<string, mixed> The fields, in answer order.
+	 */
+	private function decisionFields(array $decision, KindPreference $preference): array {
 		return [
-			'user' => $resolution->userId,
-			'schema' => $resolution->topic->schemaSlug,
-			'notification' => $resolution->topic->notificationKey,
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
@@ -110,7 +126,7 @@ class RecipientKindAnswer {
 			'refusal' => $decision['refusal'],
 			'layers' => ($preference->resolved['layers'] ?? []),
 		];
-	}//end decided()
+	}//end decisionFields()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.
