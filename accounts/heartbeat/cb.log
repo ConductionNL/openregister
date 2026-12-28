@@ -643,3 +643,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T21:00:16Z cb-3 end ConductionNL/integriq#5744 opened PR #5769 for flow side; migration waits on openregister#20970
 - 2026-12-28T21:00:16Z cb-3 run-end 25m reason:other: remaining ladder items held by siblings or waiting on merge round stories:ConductionNL/integriq#5744
+2026-12-28T20:59:40Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
