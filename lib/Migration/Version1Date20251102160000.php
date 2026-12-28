@@ -79,7 +79,7 @@ class Version1Date20251102160000 extends SimpleMigrationStep {
 		$output->info(message: '🤖 Creating agents table...');
 
 		if ($schema->hasTable('openregister_agents') === false) {
-			$definition = MigrationData::read(file: self::TABLE_FILE);
+			$definition = (new MigrationData())->read(file: self::TABLE_FILE);
 			(new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']))
 				->createIn(schema: $schema, tableName: 'openregister_agents');
 

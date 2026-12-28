@@ -76,7 +76,7 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_configurations');
-		foreach (array_keys(MigrationData::read(file: self::COLUMNS_FILE)['columns']) as $name) {
+		foreach (array_keys((new MigrationData())->read(file: self::COLUMNS_FILE)['columns']) as $name) {
 			$this->ensureColumn(table: $table, output: $output, name: (string)$name);
 		}
 
@@ -96,7 +96,7 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 	 */
 	private function ensureColumn(object $table, IOutput $output, string $name): void {
 		if ($table->hasColumn($name) === false) {
-			[$type, $options] = MigrationData::read(file: self::COLUMNS_FILE)['columns'][$name];
+			[$type, $options] = (new MigrationData())->read(file: self::COLUMNS_FILE)['columns'][$name];
 			$table->addColumn($name, $type, $options);
 			$output->info(message: '   ✓ Added '.$name.' column to configurations table');
 		}

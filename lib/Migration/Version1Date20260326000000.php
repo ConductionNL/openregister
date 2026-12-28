@@ -63,7 +63,7 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// Each step creates its table only when it is missing.
-		foreach (array_keys(MigrationData::read(file: self::TABLES_FILE)['tables']) as $tableName) {
+		foreach (array_keys((new MigrationData())->read(file: self::TABLES_FILE)['tables']) as $tableName) {
 			$this->createTable(schema: $schema, output: $output, tableName: $tableName);
 		}
 
@@ -84,7 +84,7 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 			return false;
 		}
 
-		$definition = MigrationData::read(file: self::TABLES_FILE)['tables'][$tableName];
+		$definition = (new MigrationData())->read(file: self::TABLES_FILE)['tables'][$tableName];
 		$table      = $schema->createTable($tableName);
 		foreach ($definition['columns'] as $column => [$type, $options]) {
 			$table->addColumn($column, $type, $options);
