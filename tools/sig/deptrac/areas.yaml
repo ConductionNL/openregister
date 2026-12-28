@@ -2412,6 +2412,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectNamesByUuid[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectNoteAsRights[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectReadAccess[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectReadAccessInterface[.]php$'
