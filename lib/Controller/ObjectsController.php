@@ -1966,7 +1966,10 @@ class ObjectsController extends Controller implements
 		$page['results'] = $serializedResults;
 
 		$responseData = $this->decoratedMagicPage(page: $page, listing: $listing);
-		$responseData = $this->withDraftKeys(result: $responseData, listing: $listing, objectService: $objectService);
+		$responseData = self::withDraftKeys(
+			result: $responseData,
+			annotation: $this->draftKeysAnnotation(listing: $listing, objectService: $objectService)
+		);
 
 		return $this->magicListingResponse(responseData: $responseData, listing: $listing);
 	}//end indexFromMagicTable()
@@ -2591,7 +2594,10 @@ class ObjectsController extends Controller implements
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
-		$result = $this->withDraftKeys(result: $result, listing: $listing, objectService: $objectService);
+		$result = self::withDraftKeys(
+			result: $result,
+			annotation: $this->draftKeysAnnotation(listing: $listing, objectService: $objectService)
+		);
 
 		return $this->renderedListing(result: $result, listing: $listing);
 	}//end indexFromObjectService()
@@ -2668,12 +2674,11 @@ class ObjectsController extends Controller implements
 	 * The rows themselves are not changed, added or removed: drafts live in
 	 * their own table and never come back as objects.
 	 *
-	 * @param array                     $result        The listing body.
-	 * @param array                     $listing       The listing scope.
-	 * @param ObjectOperationsInterface $objectService Reads a row's live object under the caller's access.
+	 * @param array                $result     The listing body.
+	 * @param DraftKeysOnList|null $annotation The listing's draft-key annotation (draftKeysAnnotation()),
+	 *                                         null when the caller did not ask for it or the schema is unknown.
 	 *
 	 * @psalm-param array<string, mixed> $result
-	 * @psalm-param array<string, mixed> $listing
 	 *
 	 * @return array<string, mixed> The listing body.
 	 *
@@ -2681,8 +2686,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) DraftKeysOnList is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function withDraftKeys(array $result, array $listing, ObjectOperationsInterface $objectService): array {
-		$annotation = $this->draftKeysAnnotation(listing: $listing, objectService: $objectService);
+	private static function withDraftKeys(array $result, ?DraftKeysOnList $annotation): array {
 		if ($annotation === null || is_array($result['results'] ?? null) === false) {
 			return $result;
 		}
@@ -2712,7 +2716,10 @@ class ObjectsController extends Controller implements
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: self::lookupLoader(objectService: $objectService, register: $registerEntity, schema: $schemaEntity)
+			load: self::lookupLoader(
+				objectService: $objectService,
+				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
+			)
 		);
 	}//end draftKeysAnnotation()
 
@@ -2720,16 +2727,12 @@ class ObjectsController extends Controller implements
 	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
 	 *
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param mixed                     $register      The listing's register entity, or null.
-	 * @param Schema                    $schema        The listing's schema.
+	 * @param ObjectFindOptions         $options       The listing's register and schema, unrendered and without an audit row.
 	 *
 	 * @return \Closure(string): mixed The loader.
 	 */
-	private static function lookupLoader(ObjectOperationsInterface $objectService, mixed $register, Schema $schema): \Closure {
-		return fn (string $uuid): mixed => $objectService->find(
-			id: $uuid,
-			options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
-		);
+	private static function lookupLoader(ObjectOperationsInterface $objectService, ObjectFindOptions $options): \Closure {
+		return fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $options);
 	}//end lookupLoader()
 
 	/**
