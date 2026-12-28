@@ -273,4 +273,21 @@ class MigrationTableFilesTest extends TestCase {
 		$views = self::read('view-columns.json')['view_columns'];
 		$this->assertSame(['query', 'favored_by'], array_keys($views));
 	}
+
+	public function testTheRemainingColumnFilesKeepTheirTablesAndKeys(): void {
+		$timers = self::read('flow-timer-event-columns.json')['columns_by_table'];
+		$this->assertSame(['openregister_flow_timers', 'openregister_flow_timer_events'], array_keys($timers));
+
+		$mandate = self::read('task-mandate-columns.json')['added_columns'];
+		$this->assertSame(['openregister_tasks', 'openregister_task_audit'], array_keys($mandate));
+		$this->assertSame([Types::STRING, ['notnull' => false, 'length' => 128]], $mandate['openregister_tasks']['required_mandate']);
+
+		$organisation = self::read('organisation-ownership-columns.json');
+		$this->assertSame(['organisation_columns', 'unique_indexes'], array_keys($organisation));
+		$this->assertSame(['users', 'owner', 'slug'], array_slice(array_keys($organisation['organisation_columns']), 0, 3));
+
+		$objects = self::read('object-register-columns.json');
+		$this->assertSame(['folder'], array_keys($objects['register_columns']));
+		$this->assertSame(['locked', 'owner', 'authorization'], array_slice(array_keys($objects['object_columns']), 0, 3));
+	}
 }
