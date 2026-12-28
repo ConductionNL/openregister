@@ -412,3 +412,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T11:54:30Z cb-3 run-end 12m reason:other: one review done (planninq#1788), shillinq#4609 reached a design choice and is left claimed with a progress comment; stopping early, not a budget stop stories:planninq#1741,shillinq#4609
 2026-12-28T11:58:31Z cb-4 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/shillinq#4609 receipt line linked to valuation via StockMove, PR #4930 head 38204c9d, ready for review
+- 2026-12-28T12:12:42Z cb-4 end ConductionNL/decidiq#3492 simple layout hides non-board cards, head 85691d3, e2e + screenshot pending (no OpenRegister in sandbox)
+- 2026-12-28T12:12:42Z cb-4 run-end 35m reason:other: sandbox lacks OpenRegister for the e2e/screenshot step; progress pushed and commented stories:ConductionNL/shillinq#4609,ConductionNL/decidiq#3492
+2026-12-28T12:02:36Z cb-7 end ConductionNL/.github#1178 location widget: edit point as row update, reader view, address search behind admin setting; map waits on tables#120 stack
+- 2026-12-28T12:02:36Z cb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/.github#1178
