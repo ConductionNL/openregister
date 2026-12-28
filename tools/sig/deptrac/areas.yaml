@@ -700,6 +700,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectTransfer[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectTransferInput[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectUpdate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectVersionGuard[.]php$'
@@ -2159,6 +2161,8 @@ deptrac:
           value: 'lib/Service/Oas/NlGovRuleCatalogue[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasByKeyPaths[.]php$'
+        - type: directory
+          value: 'lib/Service/Oas/OasDocumentReferenceWalk[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasETagComputer[.]php$'
         - type: directory
@@ -4200,6 +4204,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaServiceRegistrar[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaSlugMove[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaSlugRename[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaSlugRenamePlan[.]php$'
@@ -5274,6 +5280,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyAuthoringValidator[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyItemStamps[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyListField[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyListItem[.]php$'
@@ -5283,6 +5291,8 @@ deptrac:
           value: 'lib/Service/Form/JourneyPaymentStepCheck[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatItem[.]php$'
+        - type: directory
+          value: 'lib/Service/Form/JourneyRepeatItemTarget[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatingCommit[.]php$'
         - type: directory
@@ -5399,6 +5409,8 @@ deptrac:
           value: 'lib/Service/Lifecycle/LifecycleEdgeQuestion[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleEdgeShape[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeVerdicts[.]php$'
         - type: directory
@@ -6805,6 +6817,8 @@ deptrac:
           value: 'lib/Service/Reference/ObjectPreviewSources[.]php$'
         - type: directory
           value: 'lib/Service/Reference/ObjectPreviewText[.]php$'
+        - type: directory
+          value: 'lib/Service/Reference/PreviewedObject[.]php$'
         - type: directory
           value: 'lib/Service/Settings/[^/]*$'
         - type: directory
