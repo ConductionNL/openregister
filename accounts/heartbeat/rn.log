@@ -1135,3 +1135,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T21:06:24Z rn-5 run-end 6m reason:other: own PRs all approved and waiting on merge round, review queue empty, portaliq#5746 waits on merge of #5766/#5759, openregister#16955 has no unit left stories:ConductionNL/portaliq#5746,ConductionNL/openregister#16955
 2026-12-28T21:15:26Z rn-4 end ConductionNL/keepiq#2458 PR #2850 traceability slice
 - 2026-12-28T21:15:26Z rn-4 run-end 20m reason:other: review queue held by siblings, coverage scan found little untested without a live stack stories:ConductionNL/keepiq#2458
+2026-12-28T21:15:53Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
