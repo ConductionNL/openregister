@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
@@ -113,19 +114,6 @@ class WebhookService {
 	) {
 		$this->initializeHttpClient();
 	}//end __construct()
-
-	/**
-	 * Maximum response body length kept in structured log context, in bytes (1 KB).
-	 *
-	 * Webhook responses are echoed into the application log to aid debugging,
-	 * but full bodies can expose internal data when SSRF probing succeeded and
-	 * also bloat the log. The persisted `WebhookLog.responseBody` is capped at
-	 * MAX_RESPONSE_BODY_BYTES separately; this constant limits only the
-	 * `response_body` field on log-context arrays.
-	 *
-	 * @var integer
-	 */
-	private const LOG_BODY_PREVIEW_BYTES = 1024;
 
 	/**
 	 * Connect + total timeout for request-interception deliveries, in seconds.
@@ -287,13 +275,7 @@ class WebhookService {
 	}//end urlGuard()
 
 	/**
-	 * Truncate a response body for log-context use.
-	 *
-	 * Persistent storage (WebhookLog.responseBody) is capped at
-	 * MAX_RESPONSE_BODY_BYTES. The shorter LOG_BODY_PREVIEW_BYTES cap applies
-	 * here because log lines flow into shared aggregation and shouldn't carry
-	 * full bodies. When the webhook target is internal/private, the preview
-	 * is redacted entirely to avoid creating an SSRF exfiltration channel.
+	 * Truncate a response body for log-context use; see {@see WebhookResponseBodyPreview}.
 	 *
 	 * @param string $body Raw response body.
 	 * @param string $url Webhook target URL (for private-host detection).
@@ -301,21 +283,7 @@ class WebhookService {
 	 * @return string The truncated/redacted preview.
 	 */
 	private function previewResponseBody(string $body, string $url): string {
-		$parsedHost = parse_url($url, PHP_URL_HOST);
-		if (is_string($parsedHost) === false) {
-			$parsedHost = '';
-		}
-
-		$host = strtolower($parsedHost);
-		if ($host !== '' && $this->isPrivateHost(host: $host) === true) {
-			return '[redacted: webhook target is on an internal/private network]';
-		}
-
-		if (strlen($body) <= self::LOG_BODY_PREVIEW_BYTES) {
-			return $body;
-		}
-
-		return substr($body, 0, self::LOG_BODY_PREVIEW_BYTES) . '... [truncated]';
+		return (new WebhookResponseBodyPreview(isPrivateHost: $this->isPrivateHost(...)))->preview(body: $body, url: $url);
 	}//end previewResponseBody()
 
 	/**
