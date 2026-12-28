@@ -793,3 +793,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T11:16:28Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:18:42Z cc-4 end ConductionNL/learniq#3614 slice XapiDocumentRequest: 13 unit tests, PR learniq#3936 into feature/test-coverage
 - 2026-12-28T11:18:42Z cc-4 run-end 30m reason:other: review queue empty (one review held by another worker), my stackiq#3360 already fixed and awaiting bb-4 re-review, portaliq#5242 waits on 7 unmerged PRs, remaining untested learniq classes are held by sibling slices or are data holders stories:ConductionNL/learniq#3614
+2026-12-28T11:25:38Z cc-2 end ConductionNL/learniq#3614 two coverage slices up as PRs #3935 (CoverageBuckets) and #3937 (SyncRows)
+- 2026-12-28T11:25:38Z cc-2 run-end 42m reason:other: priority PRs and small slices were all held by siblings or waiting on merges; state-branch pushes kept losing races stories:ConductionNL/learniq#3614
