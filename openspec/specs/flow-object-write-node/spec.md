@@ -157,6 +157,7 @@ exists to centralise.
 - **WHEN** an object-write step deletes an object
 - **THEN** the permission check is evaluated against `alice`
 - **AND** the audit trail entry records `alice` as the actor
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: A write the owner may not perform is refused
 
@@ -257,6 +258,7 @@ next caller inherits it rather than re-deriving it.
 - **GIVEN** a step configuration with no `replace` key
 - **WHEN** the step executes an update
 - **THEN** the write goes through `patchObject()`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive
 
 ### Requirement: Field values are templated from the item (REQ-OWN-006)
 
@@ -334,6 +336,7 @@ unchanged.
 - **WHEN** the step executes
 - **THEN** the output item's `json` carries that object's `uuid` and
   `deleted: true`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: A skipped delete is distinguishable from a performed one
 
@@ -349,6 +352,7 @@ unchanged.
 - **WHEN** the step executes
 - **THEN** each output item's `pairedItem` names the index of the input item it
   came from
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testEachItemProducesOneAttributedCreate
 
 ### Requirement: A failed write is an explicit error, never a silent empty item (REQ-OWN-008)
 
@@ -609,6 +613,7 @@ saves do.
 - **GIVEN** the same step with `onNoMatch: skip`
 - **WHEN** the step executes
 - **THEN** the step succeeds, removes nothing, and emits `deleted: false`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testASkippedDeleteIsDistinguishableFromAPerformedOne
 
 #### Scenario: Delete without the acknowledgement is refused at save time
 
@@ -871,6 +876,7 @@ emits expressly so a following write or delete can name the row.
 - **GIVEN** a match with one pair on `sourceId`
 - **WHEN** the step executes
 - **THEN** the match resolves on that property alone
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive
 
 #### Scenario: Pairs are ANDed, not ORed
 
