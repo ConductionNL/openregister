@@ -7,8 +7,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use OCA\OpenRegister\Migration\Version002006000Date20251013000000;
+use OCA\OpenRegister\Migration\Version1Date20251102160000;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
+use OCA\OpenRegister\Migration\Version1Date20260325000003;
 use OCA\OpenRegister\Tests\Support\MigrationShapeRecorderTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +36,8 @@ class TableMigrationGoldenTest extends TestCase {
 	 */
 	public static function migrations(): array {
 		return [
+			'file texts'                       => [Version002006000Date20251013000000::class, ['openregister_file_texts']],
+			'agents'                           => [Version1Date20251102160000::class, ['openregister_agents']],
 			'conversations and messages'       => [
 				Version1Date20251105150000::class,
 				['openregister_conversations', 'openregister_messages'],
@@ -40,6 +45,10 @@ class TableMigrationGoldenTest extends TestCase {
 			'object texts, chunks and entities' => [
 				Version1Date20251116000000::class,
 				['openregister_object_texts', 'openregister_chunks', 'openregister_entities', 'openregister_entity_relations'],
+			],
+			'approval chains and steps'        => [
+				Version1Date20260325000003::class,
+				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
 		];
 	}
