@@ -78,21 +78,42 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 		}
 
 		$table   = $schema->getTable('openregister_organisations');
-		$updated = $this->addColumn(table: $table, output: $output);
-		$updated = $this->addIndex(table: $table, output: $output) || $updated;
-
-		if ($updated === false) {
+		if ($this->addColumnAndIndex(table: $table, output: $output) === false) {
 			$output->info(message: '');
 			$output->info(message: 'ℹ️  No changes needed - organisation hierarchy already configured');
 			return $schema;
 		}
 
-		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
-			$output->info(message: $line);
-		}
+		$this->printSummary(output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the column and then the index; both are attempted whatever the first answers.
+	 *
+	 * @param mixed   $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput $output Migration output
+	 *
+	 * @return bool True when either one changed the table.
+	 */
+	private function addColumnAndIndex($table, IOutput $output): bool {
+		$added = $this->addColumn(table: $table, output: $output);
+		return $this->addIndex(table: $table, output: $output) || $added;
+	}//end addColumnAndIndex()
+
+	/**
+	 * Print the migration's summary lines.
+	 *
+	 * @param IOutput $output Migration output
+	 *
+	 * @return void
+	 */
+	private function printSummary(IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['summary'] as $line) {
+			$output->info(message: $line);
+		}
+	}//end printSummary()
 
 	/**
 	 * Add the parent column (parent organisation UUID for hierarchy support), or report that it exists.
