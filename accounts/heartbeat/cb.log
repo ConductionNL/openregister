@@ -505,3 +505,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T14:19:39Z cb-6 end ConductionNL/versioniq#1207 slice Forge, PR #1371
 - 2026-12-28T14:19:39Z cb-6 run-end 25m reason:other: coverage slice done, run cut short by tool refusals and tool-limit stories:ConductionNL/versioniq#1207
 2026-12-28T14:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:29:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
