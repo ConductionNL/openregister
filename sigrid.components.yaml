@@ -3200,7 +3200,7 @@ components:
       - ".*/lib/Db/SearchTrail/[^/]*"
       - ".*/lib/Db/SubjectExport/[^/]*"
       - ".*/lib/Db/Verwerkingsactiviteit/[^/]*"
-      - ".*/lib/Event/(MdtoInformatieobjectSupplementEvent)[.]php"
+      - ".*/lib/Event/(DataSubjectErasedEvent|MdtoInformatieobjectSupplementEvent)[.]php"
       - ".*/lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|FolderAccessDeniedAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php"
       - ".*/lib/Listener/Registrar/ComplianceListenerRegistrar[.]php"
       - ".*/lib/Repair/(AdoptAuditTombstoneLedger|PrepareAuditSealing|RechainAuditTrailForFlowAttribution|V1ChainVerificationRun)[.]php"
