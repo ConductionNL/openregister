@@ -1023,31 +1023,58 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			return 0;
 		}
 
-		$open = $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid);
 		$act = $this->runTerminationAct(runUuid: $runUuid, runStatus: $runStatus);
-		$terminated = 0;
-		$failed = [];
-		foreach ($open as $task) {
-			// One task's failure must not orphan the rest of the run's
-			// tasks: each is its own transaction, and a failure is logged
-			// and counted, then the loop continues.
-			try {
-				if ($this->terminateRunTask(task: $task, act: $act) === true) {
-					$terminated++;
-				}
-			} catch (Throwable $failure) {
-				$failed[] = (string)$task->getUuid();
-				$this->services->commit->logger->error(
-					'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
-					['task' => $task->getUuid(), 'run' => $runUuid, 'exception' => $failure]
-				);
-			}
-		}
-
+		[$terminated, $failed] = $this->terminateOpenTasks(
+			open: $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid),
+			act: $act
+		);
 		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
 
 		return $terminated;
 	}//end terminateForRun()
+
+	/**
+	 * Terminate each of a run's open tasks; one task's failure must not orphan the rest.
+	 *
+	 * @param array<int, Task> $open The run's open tasks.
+	 * @param TaskAct          $act  The terminate act.
+	 *
+	 * @return array{0: int, 1: array<int, string>} How many were terminated, and the uuids left open by a failure.
+	 */
+	private function terminateOpenTasks(array $open, TaskAct $act): array {
+		$terminated = 0;
+		$failed     = [];
+		foreach ($open as $task) {
+			$outcome = $this->attemptRunTask(task: $task, act: $act);
+			if ($outcome === null) {
+				$failed[] = (string)$task->getUuid();
+			}
+
+			$terminated += (int)($outcome === true);
+		}
+
+		return [$terminated, $failed];
+	}//end terminateOpenTasks()
+
+	/**
+	 * Terminate one of a run's open tasks; a failure is logged, then the caller goes on with the next task.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act; its actor names the run.
+	 *
+	 * @return bool|null True when this call terminated it, false when somebody else closed it first, null when it failed.
+	 */
+	private function attemptRunTask(Task $task, TaskAct $act): ?bool {
+		try {
+			return $this->terminateRunTask(task: $task, act: $act);
+		} catch (Throwable $failure) {
+			$this->services->commit->logger->error(
+				'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
+				['task' => $task->getUuid(), 'run' => $task->getRunUuid(), 'exception' => $failure]
+			);
+			return null;
+		}
+	}//end attemptRunTask()
 
 	/**
 	 * The act that terminates a run's open tasks, with the propagation source as actor.
