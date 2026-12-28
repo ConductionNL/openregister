@@ -103,6 +103,11 @@ final class NocoDbApiClientTest extends TestCase {
 		$this->api(status: 400, body: '{"msg":"bad"}')->get(path: '/api/v2/meta/bases/pb1/tables');
 	}
 
+	public function testAnEmptySuccessOnTheBaseMetaPathNamesTheBaseUnknown(): void {
+		$this->expectExceptionMessage('NocoDB has no base "pb1" this token can read.');
+		$this->api(status: 200, body: '')->get(path: '/api/v2/meta/bases/pb1');
+	}
+
 	public function testABadRequestElsewhereNamesItsStatus(): void {
 		$this->expectExceptionMessage('NocoDB answered 400 while the base "pb1" was read.');
 		$this->api(status: 400, body: '{"msg":"bad"}')->get(path: '/api/v2/tables/t1/records');

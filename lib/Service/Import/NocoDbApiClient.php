@@ -113,7 +113,7 @@ final class NocoDbApiClient {
 			throw new InvalidArgumentException('NocoDB refused the token for base "'.$baseId.'".');
 		}
 
-		if (self::isNoBase(status: $status, path: $path, isJson: is_array($decoded)) === true) {
+		if (self::isNoBase(response: $response, path: $path) === true) {
 			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
 		}
 
@@ -128,13 +128,13 @@ final class NocoDbApiClient {
 	 * Whether an answer says the base does not exist for this token: a 404, or on a base's
 	 * meta path a 400 or a success without JSON (NocoDB answers an unknown base id with 200 and an empty body).
 	 *
-	 * @param int    $status The HTTP status.
-	 * @param string $path   The path with query.
-	 * @param bool   $isJson Whether the body decoded to JSON.
+	 * @param IResponse $response The answer.
+	 * @param string    $path     The path with query.
 	 *
 	 * @return bool
 	 */
-	private static function isNoBase(int $status, string $path, bool $isJson): bool {
+	private static function isNoBase(IResponse $response, string $path): bool {
+		$status = $response->getStatusCode();
 		if ($status === 404) {
 			return true;
 		}
@@ -143,6 +143,6 @@ final class NocoDbApiClient {
 			return false;
 		}
 
-		return $status === 400 || ($status < 300 && $isJson === false);
+		return $status === 400 || ($status < 300 && is_array(json_decode((string) $response->getBody(), true)) === false);
 	}//end isNoBase()
 }//end class
