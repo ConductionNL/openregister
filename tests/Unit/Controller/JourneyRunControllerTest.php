@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\JourneyRunController;
+use OCA\OpenRegister\Controller\Support\JourneyRunCaller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmission;
@@ -44,6 +45,7 @@ use RuntimeException;
  * The controller over the real run service, with the stored journeys and the submit path mocked.
  *
  * @covers \OCA\OpenRegister\Controller\JourneyRunController
+ * @covers \OCA\OpenRegister\Controller\Support\JourneyRunCaller
  * @uses \OCA\OpenRegister\Service\Form\JourneyRunService
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
@@ -178,9 +180,7 @@ class JourneyRunControllerTest extends TestCase {
 			appName: 'openregister',
 			request: $request,
 			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $session,
-			throttler: $this->throttler,
-			logger: $this->createMock(LoggerInterface::class)
+			caller: new JourneyRunCaller(userSession: $session, throttler: $this->throttler, logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 
@@ -469,9 +469,7 @@ class JourneyRunControllerTest extends TestCase {
 			appName: 'openregister',
 			request: $request,
 			runs: new JourneyRunService(objects: $objects, submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n),
-			userSession: $this->createMock(IUserSession::class),
-			throttler: $throttler,
-			logger: $logger
+			caller: new JourneyRunCaller(userSession: $this->createMock(IUserSession::class), throttler: $throttler, logger: $logger)
 		);
 
 		$this->assertSame(404, $controller->start(journeyId: 'nope')->getStatus());

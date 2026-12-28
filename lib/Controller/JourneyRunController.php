@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\JourneyRunCaller;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunLookup;
@@ -36,10 +37,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The journey run API under `/api/journeys/{journeyId}/runs`.
@@ -69,17 +66,13 @@ class JourneyRunController extends Controller {
 	 * @param string            $appName     The app id.
 	 * @param IRequest          $request     The request.
 	 * @param JourneyRunService $runs        Drives the run.
-	 * @param IUserSession      $userSession The signed-in subject, when there is one.
-	 * @param IThrottler        $throttler   Counts attempts on unknown journeys.
-	 * @param LoggerInterface   $logger      Logs a throttler failure.
+	 * @param JourneyRunCaller  $caller      The signed-in subject, and the count of attempts on unknown journeys.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly JourneyRunService $runs,
-		private readonly IUserSession $userSession,
-		private readonly IThrottler $throttler,
-		private readonly LoggerInterface $logger,
+		private readonly JourneyRunCaller $caller,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -212,7 +205,7 @@ class JourneyRunController extends Controller {
 		return $this->answered(
 			call: fn (): array => $this->runs->resume(
 				run: new JourneyRunLookup(journeyId: $journeyId, runId: $runId, token: $this->tokenHeader()),
-				submitter: new FormSubmitter(subject: $this->userSession->getUser())
+				submitter: new FormSubmitter(subject: $this->caller->user())
 			),
 			status: 200
 		);
@@ -260,14 +253,7 @@ class JourneyRunController extends Controller {
 	 * @return void
 	 */
 	private function registerAttempt(): void {
-		try {
-			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $this->request->getRemoteAddress());
-		} catch (Throwable $throttlerFailure) {
-			$this->logger->warning(
-				message: '[JourneyRunController] registerAttempt failed',
-				context: ['exception' => $throttlerFailure->getMessage()]
-			);
-		}
+		$this->caller->countAttempt(action: self::THROTTLE_ACTION, address: $this->request->getRemoteAddress());
 	}//end registerAttempt()
 
 	/**
@@ -281,7 +267,7 @@ class JourneyRunController extends Controller {
 			$draftId = null;
 		}
 
-		return new FormSubmitter(subject: $this->userSession->getUser(), draftId: $draftId);
+		return new FormSubmitter(subject: $this->caller->user(), draftId: $draftId);
 	}//end submitter()
 
 	/**

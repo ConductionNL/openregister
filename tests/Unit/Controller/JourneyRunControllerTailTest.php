@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\JourneyRunController;
+use OCA\OpenRegister\Controller\Support\JourneyRunCaller;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
@@ -33,6 +34,7 @@ use Psr\Log\LoggerInterface;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(JourneyRunController::class)]
+#[CoversClass(JourneyRunCaller::class)]
 #[UsesClass(FormSubmitter::class)]
 #[UsesClass(JourneyStepInput::class)]
 final class JourneyRunControllerTailTest extends TestCase {
@@ -52,9 +54,7 @@ final class JourneyRunControllerTailTest extends TestCase {
 			'openregister',
 			$request,
 			$runs,
-			$this->createMock(IUserSession::class),
-			$this->createMock(IThrottler::class),
-			$this->createMock(LoggerInterface::class)
+			new JourneyRunCaller($this->createMock(IUserSession::class), $this->createMock(IThrottler::class), $this->createMock(LoggerInterface::class))
 		);
 
 		$response = $controller->answer('open');
