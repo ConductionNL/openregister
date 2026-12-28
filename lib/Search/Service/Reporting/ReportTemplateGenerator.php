@@ -122,13 +122,13 @@ class ReportTemplateGenerator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$this->assertAudience(template: $template);
+		$this->services->assertAudience(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
-			$render = $this->packageRender(format: $format);
+			$render = $this->services->packageRender(format: $format);
 			return $render($template, $period);
 		}
 
@@ -149,53 +149,6 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
-
-	/**
-	 * The export package render for a package format: `(template, period) => {mime, filename, bytes}`.
-	 *
-	 * @param string $format `package-json` or `package-xml`.
-	 *
-	 * @return \Closure The renderer's `render` or `renderXml`, called with `template` and `period`.
-	 *
-	 * @throws InvalidArgumentException When no package renderer is wired.
-	 *
-	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
-	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-render-its-export-package-as-xml
-	 */
-	private function packageRender(string $format): \Closure {
-		$package = $this->services->package;
-		if ($package === null) {
-			throw new InvalidArgumentException('An export package is not available here');
-		}
-
-		if ($format === ReportExportPackageRender::FORMAT_XML) {
-			return $package->renderXml(...);
-		}
-
-		return $package->render(...);
-	}//end packageRender()
-
-	/**
-	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the user may not render the template.
-	 */
-	private function assertAudience(array $template): void {
-		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
-		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
-			return;
-		}
-
-		if ($this->services->audience === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		$this->services->audience->assertAllowed(template: $template);
-	}//end assertAudience()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.
