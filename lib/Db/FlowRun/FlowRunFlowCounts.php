@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\FlowRun;
 
-use DateTime;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -57,21 +57,20 @@ final class FlowRunFlowCounts {
 	/**
 	 * How many visible runs each flow started since a moment.
 	 *
-	 * @param array<int, string> $flowIds The flows to count.
-	 * @param DateTime           $since   The moment to count from.
-	 * @param FlowRunViewer      $viewer  The caller and the flows they own; a null requester means no scoping.
+	 * @param FlowActivityWindow $window The flows to count and the moment to count from.
+	 * @param FlowRunViewer      $viewer The caller and the flows they own; a null requester means no scoping.
 	 *
 	 * @return array<string, int> Run count keyed by flow id; flows without runs are absent.
 	 *
 	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
-	public function countSince(array $flowIds, DateTime $since, FlowRunViewer $viewer): array {
+	public function countSince(FlowActivityWindow $window, FlowRunViewer $viewer): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('flow_id')
 			->selectAlias($qb->func()->count('id'), 'total')
 			->from($this->table)
-			->where($qb->expr()->in('flow_id', $qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->where($qb->expr()->in('flow_id', $qb->createNamedParameter($window->flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($window->since, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->groupBy('flow_id');
 		$this->conditions->scopeToVisible(qb: $qb, viewer: $viewer);
 

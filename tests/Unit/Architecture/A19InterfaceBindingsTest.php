@@ -122,7 +122,7 @@ final class A19InterfaceBindingsTest extends TestCase {
 		$this->assertContains($contract, class_implements(object_or_class: $class), $class . ' implements ' . $contract);
 		// Core resolves ObjectFilesInterface in ServiceRegistrar through the Kernel stored-file port (pinned in
 		// FilesBindsFileServiceContractsTest); every other contract is a map entry.
-		$maps   = ContractBindings::bindings() + FilesServiceBindings::BINDINGS + FilesRegistrar::BINDINGS + IntegrationWiring::BINDINGS
+		$maps   = ContractBindings::bindings() + FilesServiceBindings::BINDINGS + FilesRegistrar::bindings() + IntegrationWiring::bindings()
 			+ [ObjectFilesInterface::class => StoredFileWriterInterface::class];
 		$target = $maps[$contract] ?? null;
 		while ($target !== null && isset($maps[$target]) === true) {
