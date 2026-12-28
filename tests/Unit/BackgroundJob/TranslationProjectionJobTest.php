@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\BackgroundJob\TranslationProjectionJob;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -43,17 +44,19 @@ class TranslationProjectionJobTest extends TestCase {
 
 		$this->job = new TranslationProjectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			forwarded: new ForwardedJobRunner(
-				time: $this->createMock(ITimeFactory::class),
-				actor: new ActorForwardingServices(
-					userSession: $this->userSession,
-					userManager: $this->userManager,
-					organisation: $this->createMock(OrganisationService::class),
-					logger: $this->logger
-				)
+			entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
+					time: $this->createMock(ITimeFactory::class),
+					actor: new ActorForwardingServices(
+						userSession: $this->userSession,
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $this->logger
+					)
+				),
+				resolver: $this->resolver
 			),
 			logger: $this->logger,
-			resolver: $this->resolver,
 			projection: $this->projection,
 		);
 	}
@@ -151,9 +154,8 @@ class TranslationProjectionJobTest extends TestCase {
 
 		$job = new TranslationProjectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			forwarded: $forwarded,
+			entries: new DeferredEntryObjects(forwarded: $forwarded, resolver: $this->resolver),
 			logger: $this->logger,
-			resolver: $this->resolver,
 			projection: $this->projection,
 		);
 		(new \ReflectionClass($job))->getMethod('run')->invoke($job, 'the-argument');
