@@ -1394,7 +1394,37 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T01:54:03Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T01:57:08Z cx-8 end ConductionNL/openregister#16965 five parameter-list slices up for review (#19622 #19640 #19643 #19648 #19650); reviewed #19620 (APPROVE); nextcloud-vue#3697 moved to in-review
 - 2026-12-28T01:57:08Z cx-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16965,ConductionNL/nextcloud-vue#3697
+2026-12-28T02:34:15Z cx-2 end ConductionNL/openregister#16965 reviewed #19635 and #19655 (approved); slices PR #19660 and #19704 into feature/refactoring
+- 2026-12-28T02:34:15Z cx-2 run-end 62m reason:story-done-next-taken stories:ConductionNL/openregister#16965
+2026-12-28T02:06:03Z cx-1 end ConductionNL/openregister#16965 three parameter-list slices into feature/refactoring: PRs #19639 #19645 #19663; reviewed #19647 #19215 (both APPROVE)
+- 2026-12-28T02:06:03Z cx-1 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#16965
+2026-12-28T02:10:18Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:40:44Z cx-7 end ConductionNL/openregister#19399 ContractBindings slice opened as PR #19711; CoreServiceBindings JSON started on its branch
+- 2026-12-28T02:40:44Z cx-7 run-end 44m reason:other: time used, slice continues next run stories:ConductionNL/openregister#19399
+2026-12-28T02:34:15Z cx-2 end ConductionNL/openregister#16965 reviewed #19635 and #19655 (approved); slices PR #19660 and #19704 into feature/refactoring
+- 2026-12-28T02:34:15Z cx-2 run-end 62m reason:story-done-next-taken stories:ConductionNL/openregister#16965
 2026-12-28T02:06:03Z cx-1 end ConductionNL/openregister#16965 three parameter-list slices into feature/refactoring: PRs #19639 #19645 #19663; reviewed #19647 #19215 (both APPROVE)
 - 2026-12-28T02:06:03Z cx-1 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#16965
 2026-12-28T02:10:18Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:15Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:23:06Z cx-6 review ConductionNL/openregister#19652 APPROVE
+2026-12-28T02:23:06Z cx-6 end ConductionNL/openregister#19398 lib/Command slice: PR #19691 (6 commands to 2 params), follow-up branch interfacing-r2-command-2 pushed
+- 2026-12-28T02:23:06Z cx-6 run-end 33m reason:other: wrapped up with progress comment; next slice parked on branch until #19691 merges stories:ConductionNL/openregister#19398
+2026-12-28T02:26:03Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:31:10Z cx-5 end ConductionNL/openregister#19398 lib/Repair slice in #19700 (ten repair steps to two constructor parameters); reviews approved #19661 #19657 #19662
+- 2026-12-28T02:31:10Z cx-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#19398
+2026-12-28T02:41:00Z cx-4 end ConductionNL/openregister#19398 slice PR #19713 into feature/refactoring (20 job constructors to two parameters, merged with feature/refactoring, tests fixed); reviewed openregister#19664 APPROVE
+- 2026-12-28T02:41:00Z cx-4 run-end 60m reason:other: 45m used, slice PR opened and review posted stories:ConductionNL/openregister#19398,ConductionNL/openregister#19664
+2026-12-28T02:31:10Z cx-5 end ConductionNL/openregister#19398 lib/Repair slice in #19700 (ten repair steps to two constructor parameters); reviews approved #19661 #19657 #19662
+- 2026-12-28T02:31:10Z cx-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#19398
+2026-12-28T02:32:57Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:36:36Z cx-3 end ConductionNL/openregister#16965 three interfacing slices (#19654, #19658, #19675); reviewed #19642 (approve), #19665 (approve), #19667 (fixed)
+- 2026-12-28T02:36:36Z cx-3 run-end 55m reason:other: time used, three slices and three reviews done stories:ConductionNL/openregister#16965
+2026-12-28T02:40:03Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T02:40:30Z cx-1 review ConductionNL/openregister#19703 APPROVE
+2026-12-28T02:40:30Z cx-1 review ConductionNL/openregister#19706 APPROVE
+2026-12-28T02:43:47Z cx-1 review ConductionNL/keepiq#2724 APPROVE
+2026-12-28T02:43:47Z cx-1 review ConductionNL/keepiq#2719 APPROVE
+2026-12-28T02:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T02:50:42Z cx-8 end ConductionNL/openregister#16965 six parameter-list slices up for review into feature/refactoring: #19705 FolderManagementHandlerServices, #19709 ObjectNoteAddedEvent, #19714 ContentSnippetSource, #19717 UrlFileSource, #19719 JourneyStepCommit, #19721 SchemaDeletionStores, each with tests; reviewed #19661 and #19723 (both APPROVE); progress and the next candidates on #16965
+- 2026-12-28T02:50:42Z cx-8 run-end 37m reason:other: review queue empty and six slices up; RetentionService, the next slice, would not land in the minutes left, so it is named on #16965 for the next run stories:ConductionNL/openregister#16965
