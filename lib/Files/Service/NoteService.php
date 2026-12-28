@@ -589,10 +589,8 @@ class NoteService implements NoteServiceInterface {
 		$userId = $this->sessionAuthor()->id;
 		$comment = $this->readableComment(noteId: $noteId);
 		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
-			comment: $comment,
-			edit: $edit,
-			userId: $userId,
-			audience: $this->readAudience(comment: $comment)
+			note: ['comment' => $comment, 'audience' => $this->readAudience(comment: $comment)],
+			editing: ['edit' => $edit, 'userId' => $userId]
 		);
 
 		return [$comment, $userId];
