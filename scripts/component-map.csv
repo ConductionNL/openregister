@@ -7086,3 +7086,5 @@ Db/MappingMapperServices.php,,Db,,,,,Integrations
 Db/ObjectIndexMapperServices.php,,Db,,,,,Core
 Db/ApplicationMapperServices.php,,Db,,,,,Configuration
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
+Kernel/Contracts/Core/PlannedObjectValidationInterface.php,,Kernel,,,,,Kernel
+Service/Object/PlannedObjectValidation.php,,Service,,,,,Core

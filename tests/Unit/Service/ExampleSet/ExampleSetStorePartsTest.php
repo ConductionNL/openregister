@@ -151,7 +151,7 @@ class ExampleSetStorePartsTest extends TestCase {
 		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willReturnOnConsecutiveCalls($result, $this->throwException(new RuntimeException('down')));
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectValidatorInterface::class)->willReturn($validator);
+		$container->method('get')->with(\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class)->willReturn(new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator));
 		$validation = new ExampleSetValidation(
 			schemas: new ExampleSetSchemaReads(objectService: fn (): ObjectOperationsInterface => $this->objects()),
 			container: $container

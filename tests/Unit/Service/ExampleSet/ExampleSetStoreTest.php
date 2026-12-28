@@ -94,7 +94,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class  => $objects,
-			ObjectValidatorInterface::class => $validator,
+			\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator),
 		});
 
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
@@ -402,7 +402,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $objects,
-			ObjectValidatorInterface::class => $validator,
+			\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator),
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$data  = ['title' => 'Verlichting', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']];

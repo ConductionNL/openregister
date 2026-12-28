@@ -200,7 +200,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$validator->method('validateWithPlannedAccounts')->willReturn($result);
 		$validator->expects($this->once())->method('generateErrorMessage')->with($result)->willReturn('title is required');
 
-		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
+		$refusals = $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator)])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['title is required'], $refusals);
@@ -211,7 +211,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willThrowException(new RuntimeException('schema is broken'));
 
-		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
+		$refusals = $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator)])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['the validator could not run: schema is broken'], $refusals);
@@ -384,7 +384,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 
 	public function testAHandOverThatThrowsOrFailsSeveralTimesNamesEveryReason(): void {
 		$ownership = $this->createMock(ObjectGrantsInterface::class);
-		$ownership->method('reassign')->willReturnOnConsecutiveCalls(
+		$ownership->method('handOver')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('not an admin')),
 			['failed' => [['reason' => 'a'], ['reason' => 'b']]],
 			[]
@@ -483,7 +483,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('getSchema')->willReturn(7);
 		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())->method('validateWithPlannedAccounts')->with(['title' => 'T'])->willReturn(new ValidationResult(null));
-		$store = $this->store(services: [ObjectValidatorInterface::class => $validator]);
+		$store = $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => new \OCA\OpenRegister\Service\Object\PlannedObjectValidation(validator: $validator)]);
 		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
 
 		$this->assertSame([], $store->refusalsFor(table: $table, check: new ObjectCheck(object: ['title' => 'T'])));

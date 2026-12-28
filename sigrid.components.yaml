@@ -1337,6 +1337,7 @@ components:
       - ".*/lib/Service/Object/PermissionScopeInterface[.]php"
       - ".*/lib/Service/Object/PinnedTable[.]php"
       - ".*/lib/Service/Object/PlannedAccountsCheck[.]php"
+      - ".*/lib/Service/Object/PlannedObjectValidation[.]php"
       - ".*/lib/Service/Object/PreservedListLens[.]php"
       - ".*/lib/Service/Object/PreservedListing[.]php"
       - ".*/lib/Service/Object/PropertySourceLanguage[.]php"

@@ -568,6 +568,7 @@ final class CoreServiceBindings {
 		ObjectReadersInterface::class => PermissionHandler::class,
 		ObjectSlugBackfillServiceInterface::class => ObjectSlugBackfillService::class,
 		ObjectValidatorInterface::class => ValidateObject::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\PlannedObjectValidationInterface::class => \OCA\OpenRegister\Service\Object\PlannedObjectValidation::class,
 		PermissionCacheInterface::class => PermissionHandler::class,
 		PermissionCheckInterface::class => PermissionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadCheck::class,
