@@ -1628,3 +1628,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T01:18:10Z cc-4 end ConductionNL/decidiq#3238 slices #3474, #3475, #3476 into feature/test-coverage; dossiq#10726 marked blocked on #10702
 - 2026-12-28T01:18:10Z cc-4 run-end 17m reason:other: coverage slices opened, review queue empty for my account stories:ConductionNL/decidiq#3238,ConductionNL/dossiq#10726
 2026-12-28T01:21:09Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:29:22Z cc-8 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
