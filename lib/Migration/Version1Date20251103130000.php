@@ -48,7 +48,7 @@ class Version1Date20251103130000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		foreach (['openregister_organisations', 'openregister_applications'] as $tableName) {
-			$this->addAuthorizationColumn(schema: $schema, tableName: $tableName, output: $output);
+			$this->addAuthorizationColumn(output: $output, target: ['schema' => $schema, 'table' => $tableName]);
 		}
 
 		return $schema;
@@ -57,13 +57,15 @@ class Version1Date20251103130000 extends SimpleMigrationStep {
 	/**
 	 * Add the authorization column to the table when the table exists and lacks it.
 	 *
-	 * @param ISchemaWrapper $schema    The schema being changed.
-	 * @param string         $tableName The table.
-	 * @param IOutput        $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The schema being changed (`schema`) and the table (`table`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return void
 	 */
-	private function addAuthorizationColumn(ISchemaWrapper $schema, string $tableName, IOutput $output): void {
+	private function addAuthorizationColumn(IOutput $output, array $target): void {
+		[$schema, $tableName] = [$target['schema'], $target['table']];
 		if ($schema->hasTable($tableName) === false) {
 			return;
 		}
