@@ -18,13 +18,13 @@ use OCA\OpenRegister\Mcp\AttributeToolScanner;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Mcp\ToolDeclarationCheck;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\ToolDeclarationCheck
- * @uses \OCA\OpenRegister\Mcp\Attribute\McpTool
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
 final class ToolDeclarationCheckTest extends TestCase {
 
 	/**
