@@ -442,6 +442,12 @@ def cmd_list(a):
     except OSError:
         pass
 
+    # Each worker starts the priority list at its own point: in a fixed order every sibling scanned the same claimed
+    # PRs first and ended on "held by siblings" (28 Dec 2026).
+    if seed and prio:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(prio)
+        prio = prio[k:] + prio[:k]
+
     def prioritised():
         for o, r, n in prio:
             if a.repos and r not in a.repos:
