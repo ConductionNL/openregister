@@ -763,8 +763,9 @@ the triggering object's recovery window ends.
 Each object of a schema deleted with the cascade disposition (`DELETE /api/schemas/{id}?deleteObjects=true`) SHALL produce its **own** AuditTrail entry, capturing the object's complete state, written **before** the row is removed.
 A single summary entry for the whole cascade SHALL NOT be sufficient.
 
-Audit entries MUST be written through `AuditTrailMapper` so that ADR-003's SHA-256
-hash-chaining applies at insert time. Entries MUST be written **inside** the same transaction
+Audit entries MUST be written through `AuditTrailMapper`, like every other audit row, so that
+the seal sweep chains them into ADR-003's SHA-256 hash chain (audit-hash-chain, "Audit rows are
+hash-chained by the seal sweep": the insert does not seal, `AuditSealJob` does). Entries MUST be written **inside** the same transaction
 that deletes the rows and the schema, so that a rollback discards the entries and a committed
 entry always implies a genuinely deleted object.
 
@@ -784,9 +785,11 @@ remain reconstructible from the audit trail after the schema is gone.
 
 #### Scenario: Audit entries are hash-chained
 - **WHEN** cascade audit entries are written
-- **THEN** each entry's `previousHash` is computed from the chain head and its `hash` is set
-  before persisting, per ADR-003
-- **AND** `verifyChain()` reports the entries as verified, not skipped
+- **THEN** each entry is written through `AuditTrailMapper::writeObjectEvent()`, unsealed, as
+  every audit row is
+- **AND** the next seal sweep sets its `previousHash` and `hash`, so `verifyChain()` reports it
+  as verified once sealed (audit-hash-chain, "A sealed audit row carries a hash")
+- @e2e exclude behaviour with no screen of its own; the write through the mapper is asserted by phpunit:Service\SchemaDeletionServiceTest::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot and the sweep that seals the rows by phpunit:Service\AuditHashSweepGoldenTest::testSealRowsWritesOneCaseStatement
 
 #### Scenario: Rollback discards the audit entries with the objects
 - **GIVEN** a cascade delete is in progress and audit entries have been written
