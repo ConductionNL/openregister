@@ -172,7 +172,7 @@ final class ScheduledFilterCensusReplayTest extends TestCase {
 			$actual = ($object[$field] ?? null);
 			if (is_array($value) === false
 				&& is_array($actual) === false
-				&& $comparison->same(actual: $actual, expected: $value, type: $comparison->typeOf(value: $value)) !== ($actual === $value)
+				&& $comparison->same(read: ['actual' => $actual, 'type' => $comparison->typeOf(value: $value)], expected: $value) !== ($actual === $value)
 			) {
 				return true;
 			}

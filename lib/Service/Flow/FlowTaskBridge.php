@@ -427,8 +427,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	private function advanceStream(FlowRun $woken, array $target): FlowRun {
 		return $this->container->get(FlowRunAdvancer::class)->advanceStream(
 			run: $woken,
-			streamId: $target['streamId'],
-			budget: $target['firings']
+			advance: new FlowStreamAdvance(streamId: $target['streamId'], budget: $target['firings'])
 		);
 	}//end advanceStream()
 

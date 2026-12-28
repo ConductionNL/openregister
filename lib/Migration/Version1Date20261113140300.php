@@ -38,14 +38,14 @@ use OCP\Migration\IOutput;
  * keeps the accent-sensitive comparison and the setting reports why.
  * MariaDB and MySQL fold through a collation and need nothing here.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class Version1Date20261113140300 extends TargetedMigrationStep {
 
 	/**
-	 * The warning when the extension is missing and cannot be created; %s is the database's reason.
+	 * The warning when unaccent is missing and cannot be created; %s is the database's error.
 	 */
-	private const NO_EXTENSION = 'unaccent extension is not installed and could not be created (%s). Object search stays accent-sensitive. '
+	private const UNACCENT_MISSING = 'unaccent extension is not installed and could not be created (%s). Object search stays accent-sensitive. '
 		. 'Run CREATE EXTENSION unaccent; as a database owner and re-run this migration to enable it.';
 
 	/**
@@ -85,26 +85,24 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 			return;
 		}
 
-		if ($this->ensureExtension(output: $output) === false) {
-			return;
+		if ($this->ensureExtension(output: $output) === true) {
+			$this->createFoldFunction(output: $output);
 		}
-
-		$this->createFoldFunction(output: $output);
 	}//end afterTargetedSchemaChange()
 
 	/**
-	 * Create the unaccent extension, or find it already installed.
+	 * Create unaccent when it is missing; a failure that leaves it missing is written as a warning.
 	 *
-	 * @param IOutput $output Output for the migration process.
+	 * @param IOutput $output Migration output.
 	 *
-	 * @return bool False, with a warning, when the extension is missing and cannot be created.
+	 * @return bool True when unaccent is available afterwards.
 	 */
 	private function ensureExtension(IOutput $output): bool {
 		try {
 			$this->connection->executeStatement('CREATE EXTENSION IF NOT EXISTS unaccent');
 		} catch (Exception $e) {
 			if ($this->extensionInstalled() === false) {
-				$output->warning(sprintf(self::NO_EXTENSION, $e->getMessage()));
+				$output->warning(sprintf(self::UNACCENT_MISSING, $e->getMessage()));
 				return false;
 			}
 		}
@@ -113,9 +111,9 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 	}//end ensureExtension()
 
 	/**
-	 * Create the accent-folding function; a failure is a warning, not an error.
+	 * Create the fold wrapper function; a failure is written as a warning.
 	 *
-	 * @param IOutput $output Output for the migration process.
+	 * @param IOutput $output Migration output.
 	 *
 	 * @return void
 	 */

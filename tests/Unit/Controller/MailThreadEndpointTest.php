@@ -109,7 +109,7 @@ class MailThreadEndpointTest extends TestCase {
 				rootFolder: $root,
 				userSession: $session,
 				logger: ($logger ?? $this->createMock(LoggerInterface::class)),
-				mailThreads: $threads ? new MailThreadService(headers: $rows, rootFolder: $root, assembler: new MailThreadAssembler()) : null
+				mailThreads: $threads ? new MailThreadService(headers: $rows, rootFolder: $root) : null
 			)
 		);
 	}

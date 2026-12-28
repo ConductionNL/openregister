@@ -290,29 +290,28 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 			return;
 		}
 
-		$this->refreshFlow(flow: $existing, row: $row, tally: $tally);
+		$tally->recordRefresh(refreshed: $this->refreshFlow(flow: $existing, row: $row));
 	}//end insertOrRefresh()
 
 	/**
 	 * Refresh the COPIED fields of a flow already in the table from its register object.
 	 *
-	 * @param Flow                                                                                  $flow  The table row.
-	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row   The normalised row.
-	 * @param MigrateRegisterFlowsRun                                                               $tally The counts.
+	 * @param Flow                                                                                  $flow The table row.
+	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row  The normalised row.
 	 *
-	 * @return void
+	 * @return bool Whether the flow was refreshed; a failure is logged.
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
-	private function refreshFlow(Flow $flow, array $row, MigrateRegisterFlowsRun $tally): void {
+	private function refreshFlow(Flow $flow, array $row): bool {
 		try {
 			$this->copyFields(flow: $flow, object: $row['data']);
 			$flow->setUpdated(new DateTime());
 			$this->flowMapper->update($flow);
-			$tally->already++;
+			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning('[MigrateRegisterFlowsToTable] could not refresh ' . $row['uuid'] . ': ' . $e->getMessage());
-			$tally->failed++;
+			return false;
 		}
 	}//end refreshFlow()
 

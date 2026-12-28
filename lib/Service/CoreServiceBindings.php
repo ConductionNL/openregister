@@ -352,7 +352,7 @@ use OCA\OpenRegister\Service\Serializer\RegisterSerializerInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
@@ -419,6 +419,7 @@ final class CoreServiceBindings {
 	 */
 	public const BINDINGS = [
 		ConditionMatcherInterface::class => ConditionMatcher::class,
+		\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class => ObjectSlugHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface::class => \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class => \OCA\OpenRegister\Service\Deletion\RetentionClockService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface::class => \OCA\OpenRegister\Service\File\ExecutableContentDetector::class,

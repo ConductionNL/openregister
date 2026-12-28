@@ -147,24 +147,24 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 			->from($this->getTableName())
 			->orderBy('code', 'ASC');
 
-		$this->whereGiven(qb: $qb, column: 'status', value: $status);
-		$this->whereGiven(qb: $qb, column: 'organisation_id', value: $organisationId);
+		$this->whereGiven(qb: $qb, filters: ['status' => $status, 'organisation_id' => $organisationId]);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
 
 	/**
-	 * Narrow a query to one column value, when a non-empty value is given.
+	 * Narrow a query to each column value that is given and not empty.
 	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param string        $column The column.
-	 * @param string|null   $value  The value, or null or empty for no filter.
+	 * @param IQueryBuilder               $qb      The query.
+	 * @param array<string, string|null> $filters Column to value; null or empty for no filter on it.
 	 *
 	 * @return void
 	 */
-	private function whereGiven(IQueryBuilder $qb, string $column, ?string $value): void {
-		if ($value !== null && $value !== '') {
-			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+	private function whereGiven(IQueryBuilder $qb, array $filters): void {
+		foreach ($filters as $column => $value) {
+			if ($value !== null && $value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
 		}
 	}//end whereGiven()
 

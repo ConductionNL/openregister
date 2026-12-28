@@ -29,7 +29,7 @@ use OCP\Files\IRootFolder;
 /**
  * Reads a collected `.eml` file and answers what the message viewer renders.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class InboundMessageView {
 
@@ -57,7 +57,7 @@ final class InboundMessageView {
 	 *
 	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function show(int $fileId, string $uid): ?array {
 		$structure = $this->structure(fileId: $fileId);
@@ -77,7 +77,7 @@ final class InboundMessageView {
 	 *
 	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function allowRemote(int $fileId, string $uid): ?array {
 		$structure = $this->structure(fileId: $fileId);
@@ -86,7 +86,7 @@ final class InboundMessageView {
 		}
 
 		$held = $this->render(structure: $structure, allowed: false)['remoteHeld'];
-		$this->consent->allow(uid: $uid, fileId: $fileId, held: $held);
+		$this->consent->allow(uid: $uid, message: ['fileId' => $fileId, 'held' => $held]);
 
 		return $this->render(structure: $structure, allowed: true);
 	}//end allowRemote()
