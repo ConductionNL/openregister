@@ -263,3 +263,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T09:53:50Z rc-1 run-end 40m reason:other: review queue drained by other workers, one story slice done stories:ConductionNL/larpinq#1618
 - 2026-12-28T10:01:57Z rc-1 end ConductionNL/launchpad#4755 promo approved; larpinq#1618 claim released (second criterion waits on #1513)
 - 2026-12-28T10:01:57Z rc-1 run-end 33m reason:other: review queue empty after my reviews, every other free story or slice already held or covered by open PRs (the earlier run-end line above was written early) stories:ConductionNL/larpinq#1618,ConductionNL/keepiq#2771
+2026-12-28T17:28:56Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T17:52:32Z rc-1 review portaliq#5719 portaliq#5681 portaliq#5769 portaliq#5758 portaliq#5756 keepiq#2829 filinq#3387 integriq#5742 integriq#5741 openregister#20804 openregister#20806 learniq#3990 pipelinq#6363 hermiq#2911(CHANGES) dossiq#10879(CHANGES); closed portaliq#5596
+- 2026-12-28T17:57:12Z rc-1 end ConductionNL/stackiq#3284 PRs stackiq#3495 and #3496 open (gate 122 units, risky UsesClass); claim kept
+- 2026-12-28T17:57:12Z rc-1 run-end 38m reason:other: time used; 14 PRs reviewed, one story slice pushed stories:ConductionNL/stackiq#3284
