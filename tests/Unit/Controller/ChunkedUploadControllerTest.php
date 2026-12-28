@@ -54,6 +54,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Files\Service\File\FileVerbCheck
  * @uses   \OCA\OpenRegister\Service\File\ChunkedUploadService
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Db\UploadSession
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
