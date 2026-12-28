@@ -54,51 +54,13 @@ final class PipelineSteps {
 	public const OUTCOME_SKIPPED = 'skipped';
 	public const OUTCOME_NOT_APPLICABLE = 'not-applicable';
 
-	private const PDF = 'application/pdf';
-	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-	private const ODT = 'application/vnd.oasis.opendocument.text';
-	private const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-	private const PPTX = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-
 	/**
-	 * The steps in pipeline order: label and the MIME types it applies to (null: every type).
+	 * The steps in pipeline order, read once per process from pipeline-steps.json beside this
+	 * class: label and the MIME types each applies to (null: every type).
 	 *
-	 * @var array<string, array{label: string, mimeTypes: list<string>|null}>
+	 * @var array<string, array{label: string, mimeTypes: list<string>|null}>|null
 	 */
-	private const STEPS = [
-		self::ANONYMISER => [
-			'label' => 'Anonymiser (detected entities replaced by placeholders)',
-			'mimeTypes' => null,
-		],
-		self::PDF_TEXT_REPLACER => [
-			'label' => 'PDF text replacer',
-			'mimeTypes' => [self::PDF],
-		],
-		self::PDF_METADATA_SANITISER => [
-			'label' => 'PDF metadata sanitiser',
-			'mimeTypes' => [self::PDF],
-		],
-		self::DOCX_SANITISER => [
-			'label' => 'DOCX sanitiser',
-			'mimeTypes' => [self::DOCX],
-		],
-		self::ODT_SANITISER => [
-			'label' => 'ODT sanitiser',
-			'mimeTypes' => [self::ODT],
-		],
-		self::XLSX_SANITISER => [
-			'label' => 'XLSX sanitiser',
-			'mimeTypes' => [self::XLSX],
-		],
-		self::PPTX_SANITISER => [
-			'label' => 'PPTX sanitiser',
-			'mimeTypes' => [self::PPTX],
-		],
-		self::IMAGE_BURNER => [
-			'label' => 'Image region burner (decided regions painted into the pixels)',
-			'mimeTypes' => [...self::IMAGE_TYPES, self::PDF, self::DOCX, self::ODT],
-		],
-	];
+	private static ?array $steps = null;
 
 	/**
 	 * The step ids, in pipeline order.
@@ -108,7 +70,7 @@ final class PipelineSteps {
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function ids(): array {
-		return array_keys(self::STEPS);
+		return array_keys(self::steps());
 	}//end ids()
 
 	/**
@@ -121,7 +83,7 @@ final class PipelineSteps {
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function label(string $step): string {
-		return self::STEPS[$step]['label'] ?? $step;
+		return self::steps()[$step]['label'] ?? $step;
 	}//end label()
 
 	/**
@@ -134,7 +96,7 @@ final class PipelineSteps {
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function mimeTypes(string $step): ?array {
-		return self::STEPS[$step]['mimeTypes'] ?? null;
+		return self::steps()[$step]['mimeTypes'] ?? null;
 	}//end mimeTypes()
 
 	/**
@@ -153,7 +115,7 @@ final class PipelineSteps {
 	 */
 	public function outcomes(array $ran, string $mimeType): array {
 		$outcomes = [];
-		foreach (self::STEPS as $step => $definition) {
+		foreach (self::steps() as $step => $definition) {
 			if ($definition['mimeTypes'] !== null && in_array($mimeType, $definition['mimeTypes'], true) === false) {
 				$outcomes[$step] = ['outcome' => self::OUTCOME_NOT_APPLICABLE];
 				continue;
@@ -169,4 +131,17 @@ final class PipelineSteps {
 
 		return $outcomes;
 	}//end outcomes()
+
+	/**
+	 * The steps in pipeline order.
+	 *
+	 * @return array<string, array{label: string, mimeTypes: list<string>|null}> The steps by id.
+	 */
+	private static function steps(): array {
+		if (self::$steps === null) {
+			self::$steps = json_decode((string) file_get_contents(__DIR__.'/pipeline-steps.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$steps;
+	}//end steps()
 }//end class

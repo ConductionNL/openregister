@@ -1,0 +1,54 @@
+{
+    "anonymiser": {
+        "label": "Anonymiser (detected entities replaced by placeholders)",
+        "mimeTypes": null
+    },
+    "pdf-text-replacer": {
+        "label": "PDF text replacer",
+        "mimeTypes": [
+            "application/pdf"
+        ]
+    },
+    "pdf-metadata-sanitiser": {
+        "label": "PDF metadata sanitiser",
+        "mimeTypes": [
+            "application/pdf"
+        ]
+    },
+    "docx-sanitiser": {
+        "label": "DOCX sanitiser",
+        "mimeTypes": [
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ]
+    },
+    "odt-sanitiser": {
+        "label": "ODT sanitiser",
+        "mimeTypes": [
+            "application/vnd.oasis.opendocument.text"
+        ]
+    },
+    "xlsx-sanitiser": {
+        "label": "XLSX sanitiser",
+        "mimeTypes": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ]
+    },
+    "pptx-sanitiser": {
+        "label": "PPTX sanitiser",
+        "mimeTypes": [
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        ]
+    },
+    "image-burner": {
+        "label": "Image region burner (decided regions painted into the pixels)",
+        "mimeTypes": [
+            "image/png",
+            "image/jpeg",
+            "image/tiff",
+            "image/webp",
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.oasis.opendocument.text"
+        ]
+    }
+}
