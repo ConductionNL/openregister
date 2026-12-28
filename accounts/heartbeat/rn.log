@@ -1117,5 +1117,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T20:05:30Z rn-8 run-end 41m reason:other: time used, keepiq#2456 claim kept for the portal-side scenarios stories:ConductionNL/keepiq#2456
 2026-12-28T20:17:54Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:23:21Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:33:54Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T20:57:54Z rn-1 end reviews: stackiq#3502, integriq#5767, filinq#3393, openregister#20991 approved; pipelinq#6427 handed back unreviewed (stacked on unmerged PRs, 150 files)
+- 2026-12-28T20:57:54Z rn-1 run-end 29m reason:other: review claims lost to siblings, queue listing timing out (review-queue.py list >100s) stories:none
 2026-12-28T20:50:11Z rn-6 end ConductionNL/opencatalogi#4094 PR #4100 (psalm trait fix, phpmd already green); reviews: dossiq#10888 FIXED (example sets still held BSN line), dossiq#10890 FIXED (docblock), portaliq#5775 approved
 - 2026-12-28T20:50:11Z rn-6 run-end 42m reason:other: state-branch lock pushes kept losing races, slice and story claims refused; 3 reviews and opencatalogi#4094 PR done stories:ConductionNL/opencatalogi#4094
+2026-12-28T20:57:07Z rn-7 end reviews: approved larpinq#1639, openregister#20967, versioniq#1386, keepiq#2845, openregister#20971, stackiq#3502, openregister#20981, openregister#20998; fixed+handed back openregister#20983 (spec requirement REQ-SYN-017); own-commits note on pipelinq#6427 (stacked on open #6392/#6408); opencatalogi#4094 relabelled in-review
+- 2026-12-28T20:57:07Z rn-7 run-end 42m reason:other: review queue drained of claimable PRs and larpinq#1453 slices all held by siblings stories:ConductionNL/openregister#20970,ConductionNL/opencatalogi#4094,ConductionNL/larpinq#1453
+2026-12-28T20:55:37Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
