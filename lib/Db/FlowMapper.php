@@ -54,14 +54,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @var array<string,mixed>
 	 */
-	public const FIND_ALL_FLOWS_RELEASED = [
-		'organisation'    => null,
-		'enabled'         => null,
-		'limit'           => 100,
-		'offset'          => 0,
-		'app'             => null,
-		'applicationSlug' => null,
-	];
+	public const FIND_ALL_FLOWS_RELEASED = FlowSelection::RELEASED_DEFAULTS;
 	/**
 	 * Constructor.
 	 *
@@ -250,12 +243,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
 		mixed ...$released,
 	): array {
-		$page = FlowSelection::fromRelease(
-			selection: $selection,
-			query: $query,
-			released: $released,
-			defaults: self::FIND_ALL_FLOWS_RELEASED
-		);
+		$page = FlowSelection::fromRelease(mainSlots: [$selection, $query], released: $released);
 
 		return $this->findPage(selection: $page['selection'], query: $page['query']);
 	}//end findAllFlows()

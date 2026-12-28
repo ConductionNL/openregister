@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
-use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +43,7 @@ class FlowSelectionFromReleaseTest extends TestCase {
 		$selection = new FlowSelection(app: 'hermiq', sharedOnly: true);
 		$query     = new ListQuery(limit: 20, offset: 40);
 
-		$page = FlowSelection::fromRelease(selection: $selection, query: $query, released: [], defaults: FlowMapper::FIND_ALL_FLOWS_RELEASED);
+		$page = FlowSelection::fromRelease(mainSlots: [$selection, $query], released: []);
 
 		$this->assertSame($selection, $page['selection']);
 		$this->assertSame($query, $page['query']);
@@ -56,12 +55,7 @@ class FlowSelectionFromReleaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReleasesPositionalArgumentsBecomeASelectionAndAPage(): void {
-		$page = FlowSelection::fromRelease(
-			selection: 'hermiq',
-			query: 'my-app',
-			released: ['org-1', true, 10, 30],
-			defaults: FlowMapper::FIND_ALL_FLOWS_RELEASED
-		);
+		$page = FlowSelection::fromRelease(mainSlots: ['hermiq', 'my-app'], released: ['org-1', true, 10, 30]);
 
 		$this->assertSame('hermiq', $page['selection']->app);
 		$this->assertSame('my-app', $page['selection']->applicationSlug);
@@ -79,12 +73,7 @@ class FlowSelectionFromReleaseTest extends TestCase {
 	public function testANamedReleasedFilterReplacesMainsSelection(): void {
 		$query = new ListQuery(limit: 5, offset: 0);
 
-		$page = FlowSelection::fromRelease(
-			selection: new FlowSelection(app: 'ignored'),
-			query: $query,
-			released: ['organisation' => 'org-2'],
-			defaults: FlowMapper::FIND_ALL_FLOWS_RELEASED
-		);
+		$page = FlowSelection::fromRelease(mainSlots: [new FlowSelection(app: 'ignored'), $query], released: ['organisation' => 'org-2']);
 
 		$this->assertNull($page['selection']->app);
 		$this->assertSame('org-2', $page['selection']->organisation);
@@ -97,7 +86,7 @@ class FlowSelectionFromReleaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingGivenListsEverythingFromTheStart(): void {
-		$page = FlowSelection::fromRelease(selection: null, query: null, released: [], defaults: FlowMapper::FIND_ALL_FLOWS_RELEASED);
+		$page = FlowSelection::fromRelease(mainSlots: [null, null], released: []);
 
 		$this->assertSame([], $page['selection']->columnValues());
 		$this->assertNull($page['selection']->enabled);
@@ -113,7 +102,7 @@ class FlowSelectionFromReleaseTest extends TestCase {
 	public function testAnUnknownReleasedArgumentIsRefused(): void {
 		$this->expectException(\Error::class);
 
-		FlowSelection::fromRelease(selection: null, query: null, released: ['colour' => 'blue'], defaults: FlowMapper::FIND_ALL_FLOWS_RELEASED);
+		FlowSelection::fromRelease(mainSlots: [null, null], released: ['colour' => 'blue']);
 	}//end testAnUnknownReleasedArgumentIsRefused()
 
 	/**
@@ -127,4 +116,14 @@ class FlowSelectionFromReleaseTest extends TestCase {
 		$this->assertSame(['finance', 'authenticated'], $viewer->groupsWithEveryone());
 		$this->assertSame(['authenticated'], (new FlowViewer(uid: 'bob', groupIds: [], seesUnowned: false))->groupsWithEveryone());
 	}//end testAViewersGroupsComeWithEveryone()
+
+	/**
+	 * FlowMapper's released-argument list is the selection's own.
+	 *
+	 * @return void
+	 */
+	public function testTheMappersReleasedListIsTheSelections(): void {
+		$this->assertSame(FlowSelection::RELEASED_DEFAULTS, \OCA\OpenRegister\Db\FlowMapper::FIND_ALL_FLOWS_RELEASED);
+		$this->assertSame(['organisation', 'enabled', 'limit', 'offset', 'app', 'applicationSlug'], array_keys(FlowSelection::RELEASED_DEFAULTS));
+	}//end testTheMappersReleasedListIsTheSelections()
 }//end class

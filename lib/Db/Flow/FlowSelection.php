@@ -77,17 +77,30 @@ final class FlowSelection {
 		return array_filter($values, static fn (?string $value): bool => $value !== null && $value !== '');
 	}//end columnValues()
 	/**
+	 * The release's separate arguments of a flow listing after its first two slots, in positional order,
+	 * with their defaults; `app` and `applicationSlug` were its first two and are also taken by name.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public const RELEASED_DEFAULTS = [
+		'organisation'    => null,
+		'enabled'         => null,
+		'limit'           => 100,
+		'offset'          => 0,
+		'app'             => null,
+		'applicationSlug' => null,
+	];
+
+	/**
 	 * The selection and page of a listing called the way main or the last release called it.
 	 *
 	 * Main passes a FlowSelection and a ListQuery. The release passed `$app` and `$applicationSlug` as strings
 	 * in those two slots, followed by separate filters and a page, by name or by position. A released filter
 	 * or page that was given replaces main's object; otherwise main's object is used as it is.
 	 *
-	 * @param FlowSelection|string|null $selection Main's selection, or the release's positional `$app`.
-	 * @param ListQuery|string|null     $query     Main's page, or the release's positional `$applicationSlug`.
-	 * @param array<int|string,mixed>   $released  The release's arguments after the first two, by name or position.
-	 * @param array<string,mixed>       $defaults  The release's argument names in positional order, with their defaults
-	 *                                             (`organisation`, `enabled`, `limit`, `offset`, `app`, `applicationSlug`).
+	 * @param array{0: FlowSelection|string|null, 1: ListQuery|string|null} $mainSlots The first two arguments:
+	 *                                                                                main's selection and page, or the release's `$app` and `$applicationSlug`.
+	 * @param array<int|string,mixed>                                       $released  The release's arguments after the first two, by name or position.
 	 *
 	 * @return array{selection: FlowSelection, query: ListQuery} The selection to apply and the page to read.
 	 *
@@ -97,37 +110,68 @@ final class FlowSelection {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public static function fromRelease(
-		FlowSelection|string|null $selection,
-		ListQuery|string|null $query,
-		array $released,
-		array $defaults,
-	): array {
-		$values = ReleasedArguments::read(given: $released, defaults: $defaults)->all();
-		if (is_string($selection) === true || $selection === null) {
-			$values['app'] ??= $selection;
-			$selection       = null;
+	public static function fromRelease(array $mainSlots, array $released): array {
+		[$selection, $query] = $mainSlots;
+		$values = ReleasedArguments::read(given: $released, defaults: self::RELEASED_DEFAULTS)->all();
+		$values['app']             ??= self::positional(slot: $selection);
+		$values['applicationSlug'] ??= self::positional(slot: $query);
+
+		return [
+			'selection' => self::releasedSelection(selection: $selection, values: $values),
+			'query'     => self::releasedQuery(query: $query, values: $values),
+		];
+	}//end fromRelease()
+
+	/**
+	 * The release's positional string in one of the first two slots, null when main's object stands there.
+	 *
+	 * @param mixed $slot The argument in the slot.
+	 *
+	 * @return string|null The release's string.
+	 */
+	private static function positional(mixed $slot): ?string {
+		if (is_string($slot) === true) {
+			return $slot;
 		}
 
-		if (is_string($query) === true || $query === null) {
-			$values['applicationSlug'] ??= $query;
-			$query                       = null;
-		}
+		return null;
+	}//end positional()
 
+	/**
+	 * Main's selection, unless it was not given or the release's separate filters were.
+	 *
+	 * @param mixed               $selection The first slot: main's selection, a release string or null.
+	 * @param array<string,mixed> $values    The release's arguments (RELEASED_DEFAULTS's keys).
+	 *
+	 * @return FlowSelection The selection to apply.
+	 */
+	private static function releasedSelection(mixed $selection, array $values): FlowSelection {
 		$filters = [
 			'app'             => $values['app'],
 			'applicationSlug' => $values['applicationSlug'],
 			'organisation'    => $values['organisation'],
 			'enabled'         => $values['enabled'],
 		];
-		if ($selection === null || $filters !== array_fill_keys(array_keys($filters), null)) {
-			$selection = new self(...$filters);
+		if ($selection instanceof self && $filters === array_fill_keys(array_keys($filters), null)) {
+			return $selection;
 		}
 
-		if ($query === null || [$values['limit'], $values['offset']] !== [100, 0]) {
-			$query = new ListQuery(limit: $values['limit'], offset: $values['offset']);
+		return new self(...$filters);
+	}//end releasedSelection()
+
+	/**
+	 * Main's page, unless it was not given or the release's separate page was.
+	 *
+	 * @param mixed               $query  The second slot: main's page, a release string or null.
+	 * @param array<string,mixed> $values The release's arguments (RELEASED_DEFAULTS's keys).
+	 *
+	 * @return ListQuery The page to read.
+	 */
+	private static function releasedQuery(mixed $query, array $values): ListQuery {
+		if ($query instanceof ListQuery && [$values['limit'], $values['offset']] === [100, 0]) {
+			return $query;
 		}
 
-		return ['selection' => $selection, 'query' => $query];
-	}//end fromRelease()
+		return new ListQuery(limit: $values['limit'], offset: $values['offset']);
+	}//end releasedQuery()
 }//end class
