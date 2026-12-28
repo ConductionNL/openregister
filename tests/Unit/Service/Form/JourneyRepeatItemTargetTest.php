@@ -72,7 +72,10 @@ final class JourneyRepeatItemTargetTest extends TestCase {
 				'bundle'       => 'bundle',
 				'register'     => 'old',
 				'schema'       => 'old',
-				'mapping'      => ['fields' => ['amount' => 'item.amount'], 'fixed' => ['request' => ['$write' => 'bundle'], 'other' => ['$write' => 'missing'], 'note' => 'as is']],
+				'mapping'      => [
+					'fields' => ['amount' => 'item.amount'],
+					'fixed'  => ['request' => ['$write' => 'bundle'], 'other' => ['$write' => 'missing'], 'note' => 'as is'],
+				],
 			],
 			item: new JourneyListItem(index: 1, values: ['kind' => 'car']),
 			ids: ['bundle' => 'uuid-b']
@@ -100,7 +103,12 @@ final class JourneyRepeatItemTargetTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFixedPartWhenThereIsNothingToFix(): void {
-		$repeat = new JourneyRepeatItem(name: 'x', write: ['mapping' => ['fields' => []], 'typeProperty' => 'type'], item: new JourneyListItem(index: 0, values: []), ids: []);
+		$repeat = new JourneyRepeatItem(
+			name: 'x',
+			write: ['mapping' => ['fields' => []], 'typeProperty' => 'type'],
+			item: new JourneyListItem(index: 0, values: []),
+			ids: []
+		);
 
 		$write = (new JourneyRepeatItemTarget())->itemWrite(repeat: $repeat, target: ['register' => 'r', 'schema' => 's']);
 
