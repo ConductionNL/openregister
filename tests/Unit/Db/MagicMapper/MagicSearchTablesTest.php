@@ -45,7 +45,8 @@ class MagicSearchTablesTest extends TestCase {
 	 */
 	#[DataProvider('golden')]
 	public function testAListEqualsTheConstantItReplaced(string $name, string $hash): void {
-		$this->assertSame(expected: $hash, actual: hash(algo: 'sha256', data: json_encode(value: MagicSearchTables::get(name: $name), flags: JSON_THROW_ON_ERROR)));
+		$json = json_encode(value: MagicSearchTables::get(name: $name), flags: JSON_THROW_ON_ERROR);
+		$this->assertSame(expected: $hash, actual: hash(algo: 'sha256', data: $json));
 	}//end testAListEqualsTheConstantItReplaced()
 
 	/**
