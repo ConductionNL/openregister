@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
-use OCA\OpenRegister\Service\Rbac\NoteAuthorVerdict;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUser;
 use RuntimeException;

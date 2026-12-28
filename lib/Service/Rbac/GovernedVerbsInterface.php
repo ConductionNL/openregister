@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * themselves, and is the verb a deny may not take from the last principal holding it. `assign` hands work
  * to somebody and is not implied by `update` (ledger row 13.40, ADR-010). `readGrants` admits a caller to
  * an object's grants list and has no fallback ({@see AccessReviewGate}). `noteAs` files a note under another
- * account and, like `assign`, is an administrator's until a block declares it ({@see NoteAuthorVerdict}).
+ * account and, like `assign`, is an administrator's until a block declares it ({@see \OCA\OpenRegister\Service\Flow\Nodes\NoteAuthorVerdict}).
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */

@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\NoteAuthorVerdict;
+use OCA\OpenRegister\Service\Flow\Nodes\NoteAuthorVerdict;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
