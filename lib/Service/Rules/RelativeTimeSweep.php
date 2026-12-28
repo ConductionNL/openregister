@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * transition, a notification) runs through its own engine, with that
  * engine's checks.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RelativeTimeSweep {
 
@@ -84,7 +84,7 @@ final class RelativeTimeSweep {
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 * @throws InvalidArgumentException  When a further filter already constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function query(RelativeTimeSweepTarget $target, mixed $node): ?array {
 		$comparison = $this->evaluation->comparisonFor(node: $node, organisation: $target->organisation);
@@ -112,7 +112,7 @@ final class RelativeTimeSweep {
 	 *
 	 * @throws InvalidArgumentException When a further filter constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function assertFiltersLeaveReservedKeys(array $filters, string $property): void {
 		foreach ([$property, '@self'] as $reserved) {
@@ -131,7 +131,7 @@ final class RelativeTimeSweep {
 	 *
 	 * @return array{register: string, schema: string, organisation: string}
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function selfFilter(RelativeTimeSweepTarget $target): array {
 		$organisation = 'IS NULL';
@@ -162,7 +162,7 @@ final class RelativeTimeSweep {
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 * @throws InvalidArgumentException  When a further filter constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
