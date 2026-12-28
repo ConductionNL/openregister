@@ -7104,3 +7104,5 @@ Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Controller/Support/CeilingGrants.php,,Controller,,,,,Core
+Controller/Support/RoleGain.php,,Controller,,,,,Core
