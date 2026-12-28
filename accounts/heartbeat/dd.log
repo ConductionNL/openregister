@@ -1944,3 +1944,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T03:25:48Z dd-5 end ConductionNL/openregister#19397 PR #19760 into feature/refactoring: five Db mapper constructors down to two parameters; reviewed #19710 (APPROVE), #19713 (APPROVE)
 - 2026-12-28T03:25:48Z dd-5 run-end 45m reason:other: 45 minutes used; queue empty after two reviews, one slice built and opened stories:ConductionNL/openregister#19397
 2026-12-28T03:28:01Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T03:50:42Z dd-1 end ConductionNL/openregister#19397 two more slice PRs #19771 (FlowShares::grants) and #19772 (findByNodeType); the earlier run-end line at 03:45 was written too early, this one replaces it
+- 2026-12-28T03:50:42Z dd-1 run-end 36m reason:story-done-next-taken stories:ConductionNL/openregister#19397
