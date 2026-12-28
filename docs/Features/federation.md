@@ -38,8 +38,26 @@ It is built on Nextcloud's **Open Cloud Mesh (OCM)** for trust and share exchang
 | Method | URL | Purpose |
 |---|---|---|
 | `GET`  | `/apps/openregister/api/federation/shares` | List the org's shares (`?direction=outgoing\|incoming`). |
-| `POST` | `/apps/openregister/api/federation/shares` | Create an outgoing share. Body: `scope`, `register`, `schema`, `objectUri?`, `queryFilter?`, `permissions`, `sharedWith`. Returns the share incl. its token. |
+| `POST` | `/apps/openregister/api/federation/shares` | Create an outgoing share. Body: `scope`, `register`, `schema`, `objectUri?`, `queryFilter?`, `permissions`, `sharedWith`, `crosses?`, `fields?`. Returns the share incl. its token. |
 | `DELETE` | `/apps/openregister/api/federation/shares/{id}` | Revoke a share. |
+
+#### Sharing only some fields
+
+A read-only share can name the properties it serves with `fields`. The other instance then sees those properties and the object's identity (`@self`, `id`), and nothing else:
+
+```json
+{
+  "scope": "object",
+  "register": "zaken",
+  "schema": "zaak",
+  "objectUri": "5f1c...",
+  "permissions": "read",
+  "sharedWith": "partner-org@remote.example",
+  "fields": ["title", "status"]
+}
+```
+
+Every name must be a property of the schema, so a whole-register share cannot name fields. A share that may write cannot name them either: the other side should not change an object it only partly sees. Leave `fields` out to share every property.
 
 ### Serving (token-scoped, called by the remote instance)
 

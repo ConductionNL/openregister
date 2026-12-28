@@ -412,10 +412,20 @@ jobs:
           # test the shared workflow adds to every collection it runs.
           BUDGETED="$RUNNER_TEMP/seed-directory.postman_collection.json"
           python3 "$PERF_HELPER" inject tests/integration/openregister-seed-directory.postman_collection.json "$BUDGETED" --budget-file tests/performance/budget.json
+          # An app password, not the account password: Nextcloud's password hash
+          # check adds about 300 ms to every Basic-auth request, which the budget
+          # would read as a slow route. Falls back to the account password.
+          APP_PASSWORD="$(curl -fsS -u admin:admin -H 'OCS-APIRequest: true' -H 'Accept: application/json' http://localhost:8080/ocs/v2.php/core/getapppassword | python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["apppassword"])' 2>/dev/null || true)"
+          if [ -n "$APP_PASSWORD" ]; then
+            echo "::add-mask::$APP_PASSWORD"
+          else
+            echo "::warning::Could not fetch an app password for admin; Newman keeps the account password."
+            APP_PASSWORD=admin
+          fi
           newman run "$BUDGETED" \
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
-            --env-var admin_password=admin
+            --env-var "admin_password=$APP_PASSWORD"
         env:
           PERF_HELPER: ${{ github.workspace }}/gates/hydra-gates/scripts/lib/check_perf_budget.py
           # The real target on a manual run, three times it on pull requests and pushes (shared runners).

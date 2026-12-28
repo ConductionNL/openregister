@@ -889,23 +889,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			catalogue: $this->catalogue()
 		);
 
-		$this->rbacHandler = new MagicRbacHandler(
-			identity: new MagicMapperIdentity(
-				userSession: $this->userSession,
-				groupManager: $this->groupManager,
-				userManager: $this->userManager
-			),
-			settings: new MagicRbacSettings(
-				appConfig: $this->appConfig,
-				metadataColumns: $this->metadataColumnHealer
-			),
-			support: new MagicRbacSupport(
-				conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
-				container: $this->container,
-				logger: $this->logger
-			),
-			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
-		);
+		$this->rbacHandler = $this->createRbacHandler();
 
 		$this->organizationHandler = new MagicOrganizationHandler(
 			identity: new MagicMapperIdentity(userSession: $this->userSession, groupManager: $this->groupManager, userManager: $this->userManager),
@@ -914,6 +898,52 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			logger: $this->logger
 		);
 	}//end initializeAccessHandlers()
+
+	/**
+	 * The RBAC handler, reading metadata columns from the healer and a table's
+	 * columns from the column cache, so a match rule on a column a diverged
+	 * table lacks compiles to nothing (openregister#11364).
+	 *
+	 * @return MagicRbacHandler The handler.
+	 */
+	private function createRbacHandler(): MagicRbacHandler {
+		return new MagicRbacHandler(
+			identity: new MagicMapperIdentity(
+				userSession: $this->userSession,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			settings: $this->rbacSettings(),
+			support: $this->rbacSupport(),
+			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
+		);
+	}//end createRbacHandler()
+
+	/**
+	 * The collaborators the RBAC handler evaluates rules with.
+	 *
+	 * @return MagicRbacSupport The collaborators.
+	 */
+	private function rbacSupport(): MagicRbacSupport {
+		return new MagicRbacSupport(
+			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
+			container: $this->container,
+			logger: $this->logger
+		);
+	}//end rbacSupport()
+
+	/**
+	 * The settings the RBAC handler reads, with the column readers it judges match rules by.
+	 *
+	 * @return MagicRbacSettings The settings.
+	 */
+	private function rbacSettings(): MagicRbacSettings {
+		return new MagicRbacSettings(
+			appConfig: $this->appConfig,
+			metadataColumns: $this->metadataColumnHealer,
+			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+		);
+	}//end rbacSettings()
 
 	/**
 	 * The request's token grant source, for the RBAC handler's token ceiling.
@@ -7647,7 +7677,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, int> Uuid => folder file id; objects without a numeric folder are absent.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function findFolderIdsByUuids(array $uuids): array {
@@ -10884,7 +10914,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$stmt->execute([$fullTableNameLower]);
 
 		$columns = ['names' => [], 'types' => []];
-		while (($row = $stmt->fetch()) !== false) {
+		// Stop on anything that is not a row: a driver or double that answers
+		// null instead of false would otherwise loop for ever.
+		while (is_array($row = $stmt->fetch()) === true) {
 			$columns['names'][$row['col']] = true;
 			$columns['types'][$row['col']] = (string)($row['col_type'] ?? '');
 		}
