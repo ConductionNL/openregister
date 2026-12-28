@@ -46,6 +46,19 @@ final class PhotoExifTableTest extends TestCase {
 	}//end testTheTableIsKeyedOnTheFile()
 
 	/**
+	 * The Doctrine table some Nextcloud versions hand out is accepted too.
+	 *
+	 * @return void
+	 */
+	public function testADoctrineTableIsDefinedToo(): void {
+		$table = new Table(Version1Date20261228220000::TABLE);
+		Version1Date20261228220000::define(table: $table);
+
+		$this->assertTrue($table->hasColumn('exif_metadata'));
+		$this->assertTrue($table->getIndex('or_photo_exif_file_uniq')->isUnique());
+	}//end testADoctrineTableIsDefinedToo()
+
+	/**
 	 * A second run, with the table already there, creates nothing.
 	 *
 	 * @return void

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
@@ -64,13 +65,15 @@ class Version1Date20261228220000 extends TargetedMigrationStep {
 	/**
 	 * The cache's columns: the file id (unique), the etag it was read at, the EXIF as JSON and when it was read.
 	 *
-	 * @param ITable $table The new, empty table.
+	 * Nextcloud versions differ in what `createTable()` returns, so both the OCP and the Doctrine table are taken.
+	 *
+	 * @param ITable|Table $table The new, empty table.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public static function define(ITable $table): void {
+	public static function define(ITable|Table $table): void {
 		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
 		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
 		$table->addColumn('etag', Types::STRING, ['notnull' => true, 'length' => 64]);
