@@ -1,0 +1,37 @@
+{
+    "createDefaults": {
+        "title": "New Configuration",
+        "description": "",
+        "type": "manual",
+        "sourceType": "local",
+        "sourceUrl": null,
+        "app": null,
+        "version": "1.0.0",
+        "localVersion": null,
+        "registers": [],
+        "schemas": [],
+        "objects": [],
+        "autoUpdate": false,
+        "notificationGroups": [],
+        "githubRepo": null,
+        "githubBranch": null,
+        "githubPath": null
+    },
+    "updateSetters": {
+        "title": "setTitle",
+        "description": "setDescription",
+        "type": "setType",
+        "sourceType": "setSourceType",
+        "sourceUrl": "setSourceUrl",
+        "app": "setApp",
+        "localVersion": "setLocalVersion",
+        "registers": "setRegisters",
+        "schemas": "setSchemas",
+        "objects": "setObjects",
+        "autoUpdate": "setAutoUpdate",
+        "notificationGroups": "setNotificationGroups",
+        "githubRepo": "setGithubRepo",
+        "githubBranch": "setGithubBranch",
+        "githubPath": "setGithubPath"
+    }
+}

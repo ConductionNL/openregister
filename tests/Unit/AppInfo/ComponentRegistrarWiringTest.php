@@ -126,7 +126,7 @@ class ComponentRegistrarWiringTest extends TestCase
     public static function components(): array
     {
         return [
-            'files'         => [FilesRegistrar::BINDINGS],
+            'files'         => [FilesRegistrar::bindings()],
             'mcp'           => [McpRegistrar::BINDINGS],
             'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],

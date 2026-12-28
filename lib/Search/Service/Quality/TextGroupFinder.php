@@ -48,17 +48,23 @@ class TextGroupFinder {
 	public const THRESHOLD_SETTING = 'duplicates.textThreshold';
 
 	/**
+	 * The grouping. Stateless, so this class builds it itself.
+	 *
+	 * @var TextGroups
+	 */
+	private readonly TextGroups $groups;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TextSignatureRowsInterface $signatures The stored signatures (Core port).
 	 * @param IAppConfig                 $appConfig  The app settings (the default threshold).
-	 * @param TextGroups                 $groups     The grouping.
 	 */
 	public function __construct(
 		private readonly TextSignatureRowsInterface $signatures,
 		private readonly IAppConfig $appConfig,
-		private readonly TextGroups $groups = new TextGroups(),
 	) {
+		$this->groups = new TextGroups();
 	}//end __construct()
 
 	/**

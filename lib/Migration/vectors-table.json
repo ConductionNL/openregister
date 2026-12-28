@@ -1,0 +1,123 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20,
+                "unsigned": true
+            }
+        ],
+        "entity_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50,
+                "comment": "Type of entity: object or file"
+            }
+        ],
+        "entity_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "UUID of the object or file"
+            }
+        ],
+        "chunk_index": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0,
+                "comment": "0 for objects, N for file chunks"
+            }
+        ],
+        "total_chunks": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 1,
+                "comment": "1 for objects, N for files"
+            }
+        ],
+        "chunk_text": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "The text that was embedded (for reference and debugging)"
+            }
+        ],
+        "embedding": [
+            "blob",
+            {
+                "notnull": true,
+                "comment": "Binary vector data (serialized array or binary format)"
+            }
+        ],
+        "embedding_model": [
+            "string",
+            {
+                "notnull": true,
+                "length": 100,
+                "comment": "Model used to generate embeddings (e.g., text-embedding-ada-002)"
+            }
+        ],
+        "embedding_dimensions": [
+            "integer",
+            {
+                "notnull": true,
+                "comment": "Number of dimensions in the vector (e.g., 1536 for OpenAI ada-002)"
+            }
+        ],
+        "metadata": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Additional metadata as JSON"
+            }
+        ],
+        "created_at": [
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ],
+        "updated_at": [
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ]
+    },
+    "indexes": {
+        "openreg_vec_entity_idx": [
+            [
+                "entity_type",
+                "entity_id"
+            ],
+            false
+        ],
+        "openreg_vec_chunk_idx": [
+            [
+                "entity_id",
+                "chunk_index"
+            ],
+            false
+        ],
+        "openreg_vec_model_idx": [
+            [
+                "embedding_model"
+            ],
+            false
+        ],
+        "openreg_vec_created_idx": [
+            [
+                "created_at"
+            ],
+            false
+        ]
+    }
+}

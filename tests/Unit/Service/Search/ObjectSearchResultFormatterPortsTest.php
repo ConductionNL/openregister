@@ -98,7 +98,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 	}
 
 	public function testIntegrationsBindsTheDeepLinkPortToItsRegistry(): void {
-		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::BINDINGS[AppDeepLinksInterface::class]);
+		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::bindings()[AppDeepLinksInterface::class]);
 		$this->assertTrue(is_subclass_of(DeepLinkRegistryService::class, AppDeepLinksInterface::class));
 		$this->assertTrue(is_subclass_of(AppDeepLinksInterface::class, DeepLinkResolverInterface::class));
 	}

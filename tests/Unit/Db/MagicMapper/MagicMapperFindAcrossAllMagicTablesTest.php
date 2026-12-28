@@ -1083,7 +1083,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
 
-		$this->assertSame($uuid, $found['object']->getUuid());
+		$this->assertSame(expected: $uuid, actual: $found['object']->getUuid());
 		foreach ($this->unionQueries() as $sql) {
 			$this->assertStringContainsString("'openregister_table_1_3'", $sql);
 			$this->assertStringNotContainsString("'openregister_table_1_2'", $sql);
@@ -1123,6 +1123,27 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			$this->assertSame($probes[0], $probe, 'every pass reuses the one probe');
 		}
 	}//end testTheIndexIsAskedWithTheLookupsProbe()
+
+	/**
+	 * The register a caller named is the scope the object index is asked in.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexIsProbedInsideTheNamedRegister(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
+		$index->expects($this->atLeastOnce())->method('locate')->with(
+			$this->callback(static fn (ObjectIndexProbe $probe): bool => $probe->identifier === $uuid && $probe->includeDeleted === false && $probe->registerIdScope === 1),
+			$this->anything()
+		);
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid, registerIdScope: 1));
+
+		$this->assertSame($uuid, $found['object']->getUuid());
+	}//end testTheIndexIsProbedInsideTheNamedRegister()
 
 	/**
 	 * A complete index that knows nothing of the identifier ends the lookup: no scan at all.

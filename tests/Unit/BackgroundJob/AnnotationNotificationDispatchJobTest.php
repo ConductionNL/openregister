@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -53,17 +54,19 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 
 		$this->job = new AnnotationNotificationDispatchJob(
 			time: $this->createMock(ITimeFactory::class),
-			forwarded: new ForwardedJobRunner(
-				time: $this->createMock(ITimeFactory::class),
-				actor: new ActorForwardingServices(
-					userSession: $this->createMock(IUserSession::class),
-					userManager: $this->userManager,
-					organisation: $this->createMock(OrganisationService::class),
-					logger: $this->createMock(LoggerInterface::class),
-				)
+			entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
+					time: $this->createMock(ITimeFactory::class),
+					actor: new ActorForwardingServices(
+						userSession: $this->createMock(IUserSession::class),
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $this->createMock(LoggerInterface::class),
+					)
+				),
+				resolver: $this->resolver
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			resolver: $this->resolver,
 			dispatcher: $this->dispatcher,
 		);
 	}
@@ -283,17 +286,19 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		);
 		$this->job = new AnnotationNotificationDispatchJob(
 			time: $this->createMock(ITimeFactory::class),
-			forwarded: new ForwardedJobRunner(
-				time: $this->createMock(ITimeFactory::class),
-				actor: new ActorForwardingServices(
-					userSession: $this->createMock(IUserSession::class),
-					userManager: $this->userManager,
-					organisation: $this->createMock(OrganisationService::class),
-					logger: $logger,
-				)
+			entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
+					time: $this->createMock(ITimeFactory::class),
+					actor: new ActorForwardingServices(
+						userSession: $this->createMock(IUserSession::class),
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $logger,
+					)
+				),
+				resolver: $this->resolver
 			),
 			logger: $logger,
-			resolver: $this->resolver,
 			dispatcher: $dispatcher,
 		);
 

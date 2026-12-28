@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -81,40 +82,9 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * The search trail columns a filter may name.
 	 *
-	 * @var array<int, string>
+	 * The names are in search-trail-filter-columns.json, beside this class, read through NameList.
 	 */
-	private const FILTER_COLUMNS = [
-		'id',
-		'uuid',
-		'created',
-		'expires',
-		'search_term',
-		'page',
-		'limit',
-		'offset',
-		'facets_requested',
-		'facetable_requested',
-		'register',
-		'register_uuid',
-		'schema',
-		'schema_uuid',
-		'sort_parameters',
-		'published_only',
-		'filters',
-		'query_parameters',
-		'result_count',
-		'total_results',
-		'response_time',
-		'execution_type',
-		'ip_address',
-		'user_agent',
-		'request_uri',
-		'http_method',
-		'user',
-		'user_name',
-		'session',
-		'size',
-	];
+	private const FILTER_COLUMNS_FILE = __DIR__ . '/search-trail-filter-columns.json';
 
 	/**
 	 * Constructor for SearchTrailMapper
@@ -344,9 +314,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get most popular search terms
 	 *
-	 * @param int $limit Maximum number of terms to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of terms to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of popular search terms with counts
 	 *
@@ -354,16 +323,15 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getPopularSearchTerms(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->popularTerms(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	public function getPopularSearchTerms(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->popularTerms(limit: $limit, range: $range);
 	}//end getPopularSearchTerms()
 
 	/**
 	 * Get search activity by time period
 	 *
-	 * @param string $interval Time interval ('hour', 'day', 'week', 'month')
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param string       $interval Time interval ('hour', 'day', 'week', 'month')
+	 * @param CreatedRange $range    The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of search activity by time period
 	 *
@@ -371,8 +339,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getSearchActivityByTime(string $interval = 'day', ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->activityByTime(interval: $interval, range: new CreatedRange(from: $from, to: $to));
+	public function getSearchActivityByTime(string $interval = 'day', CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->activityByTime(interval: $interval, range: $range);
 	}//end getSearchActivityByTime()
 
 	/**
@@ -395,9 +363,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get user agent statistics
 	 *
-	 * @param int $limit Maximum number of user agents to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of user agents to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of user agent statistics
 	 *
@@ -405,8 +372,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results: float, avg_response_time: float}>
 	 */
 	#[\Override]
-	public function getUserAgentStatistics(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->userAgents(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	public function getUserAgentStatistics(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->userAgents(limit: $limit, range: $range);
 	}//end getUserAgentStatistics()
 
 	/**
@@ -550,7 +517,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	private function applyFilters(IQueryBuilder $qb, array $filters): void {
 		foreach ($filters as $field => $value) {
-			if (str_starts_with($field, '_') === true || in_array($field, self::FILTER_COLUMNS) === false) {
+			if (str_starts_with($field, '_') === true || in_array($field, NameList::read(file: self::FILTER_COLUMNS_FILE)) === false) {
 				continue;
 			}
 

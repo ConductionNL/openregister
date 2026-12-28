@@ -432,8 +432,8 @@ class TokenGrantLapseJobTest extends TestCase {
 		$now = new DateTimeImmutable(self::NOW);
 		$this->notifications->expects($this->never())->method('notify');
 
-		$this->assertSame(0, $this->job->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
+		$this->assertSame(0, $this->job->warnForPersonal(token: ['uid' => 'alice', 'tokenId' => '42'], now: $now));
 		$withStore = $this->jobWith(sources: $this->arguments + ['personalGrants' => $this->personalStore([])]);
-		$this->assertSame(0, $withStore->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
+		$this->assertSame(0, $withStore->warnForPersonal(token: ['uid' => 'alice', 'tokenId' => '42'], now: $now));
 	}//end testAPersonalTokenWithoutAGrantWarnsNobody()
 }//end class

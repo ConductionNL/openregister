@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Sharing;
 use DateTime;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 
 /**
  * Lists and revokes every link on one subject, for a caller who may publish it.

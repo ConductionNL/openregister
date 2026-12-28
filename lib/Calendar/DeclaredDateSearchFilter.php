@@ -38,10 +38,12 @@ class DeclaredDateSearchFilter {
 	/**
 	 * Constructor.
 	 *
-	 * @param VeventSearchShape $shape Reads a generated VEVENT's span.
+	 * @param VeventSearchShape $shape  Reads a generated VEVENT's span.
+	 * @param ObjectDateEvents  $events The generated events the searched VEVENTs come from, for their zone.
 	 */
 	public function __construct(
 		private readonly VeventSearchShape $shape,
+		private readonly ObjectDateEvents $events,
 	) {
 	}//end __construct()
 
@@ -49,16 +51,15 @@ class DeclaredDateSearchFilter {
 	 * Whether an event matches the search's pattern and timerange.
 	 *
 	 * @param array<string, mixed> $vevent The VEVENT properties.
-	 * @param ObjectDateEvents     $events The generated events, for their zone.
 	 * @param CalendarSearchQuery  $query  The search.
 	 *
 	 * @return bool True on a match.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
-	public function matches(array $vevent, ObjectDateEvents $events, CalendarSearchQuery $query): bool {
+	public function matches(array $vevent, CalendarSearchQuery $query): bool {
 		return $this->matchesPattern(vevent: $vevent, pattern: $query->pattern) === true
-			&& $this->withinTimerange(vevent: $vevent, events: $events, options: $query->options) === true;
+			&& $this->withinTimerange(vevent: $vevent, options: $query->options) === true;
 	}//end matches()
 
 	/**
@@ -83,18 +84,17 @@ class DeclaredDateSearchFilter {
 	 * Whether an event overlaps the search timerange (every event does when none is given).
 	 *
 	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param ObjectDateEvents     $events  The generated events, for their zone.
 	 * @param array<string, mixed> $options The search options.
 	 *
 	 * @return bool True when the event is in range.
 	 */
-	private function withinTimerange(array $vevent, ObjectDateEvents $events, array $options): bool {
+	private function withinTimerange(array $vevent, array $options): bool {
 		$timerange = ($options['timerange'] ?? null);
 		if (is_array($timerange) === false || $timerange === []) {
 			return true;
 		}
 
-		$span = $this->shape->span(vevent: $vevent, timeZone: $events->timeZone);
+		$span = $this->shape->span(vevent: $vevent, timeZone: $this->events->timeZone);
 		if ($span === null) {
 			return false;
 		}

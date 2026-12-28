@@ -40,17 +40,23 @@ use OCP\Files\Node;
 class MailThreadService {
 
 	/**
+	 * Builds threads from header rows. Stateless, so this class builds it itself.
+	 *
+	 * @var MailThreadAssembler
+	 */
+	private readonly MailThreadAssembler $assembler;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MailHeaderMapper    $headers    The stored thread headers.
 	 * @param IRootFolder         $rootFolder The file tree, to find the folder of a file.
-	 * @param MailThreadAssembler $assembler  Builds threads from header rows.
 	 */
 	public function __construct(
 		private readonly MailHeaderMapper $headers,
 		private readonly IRootFolder $rootFolder,
-		private readonly MailThreadAssembler $assembler,
 	) {
+		$this->assembler = new MailThreadAssembler();
 	}//end __construct()
 
 	/**

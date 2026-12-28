@@ -283,8 +283,8 @@ class TimelineEntryGoldenTest extends TestCase {
 		);
 		$mentions = $this->createMock(EntryMentionService::class);
 		$mentions->method('apply')->willReturnCallback(
-			function (WrittenEntry $written, ?string $register, ?string $schema) use ($failing): array {
-				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $register, $schema]);
+			function (WrittenEntry $written, array $addressed) use ($failing): array {
+				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $addressed['register'], $addressed['schema']]);
 				if ($failing !== null) {
 					$failing();
 				}

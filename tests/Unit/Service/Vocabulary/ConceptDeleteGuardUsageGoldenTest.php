@@ -132,7 +132,7 @@ class ConceptDeleteGuardUsageGoldenTest extends TestCase {
 
 		return new ConceptDeleteGuard(
 			lifecycle: new ConceptLifecycle(),
-			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $schemas, declarations: new CodedPropertyDeclarationFactory(), objects: $objects)
+			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $schemas, objects: $objects)
 		);
 	}//end guard()
 

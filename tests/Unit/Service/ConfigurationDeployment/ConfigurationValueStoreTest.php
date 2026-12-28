@@ -122,8 +122,8 @@ final class ConfigurationValueStoreTest extends TestCase {
 	public function testReadSnapshotsCarryTheirAddressAndProvenance(): void {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->method('findAtAddress')->willReturnCallback(
-			fn (string $layer, ?string $layerRef, string $configKey) => match ($layer) {
-				ConfigurationLayer::REGISTER => $this->row($layer, $layerRef, $configKey, ['relay' => 'smtp'], 'dep-3'),
+			fn (ConfigurationAddress $address) => match ($address->layer) {
+				ConfigurationLayer::REGISTER => $this->row($address->layer, $address->layerRef, $address->configKey, ['relay' => 'smtp'], 'dep-3'),
 				default => null,
 			}
 		);
@@ -271,7 +271,7 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->expects($this->once())
 			->method('findAtAddress')
-			->with(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')
+			->with($this->equalTo(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')))
 			->willReturn($row);
 		$mapper->expects($this->once())->method('remove')->with($row);
 
@@ -325,4 +325,15 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$store = new ConfigurationValueStore($mapper, $appConfig);
 		$store->write(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'flow_kill_switch'), new ConfigurationWrite(true, 'dep-9', 'admin'));
 	}//end testABooleanIsStoredTheWayTheSettingsReadersReadIt()
+
+	public function testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->once())->method('getValueBool')
+			->with('openregister', 'configuration_four_eyes', false)
+			->willReturn(true);
+
+		$store = new ConfigurationValueStore($this->createMock(ConfigurationValueMapper::class), $appConfig);
+
+		$this->assertTrue($store->instanceFlag(configKey: 'configuration_four_eyes'));
+	}//end testAnInstanceFlagIsReadFromAppConfigAndIsOffByDefault()
 }//end class

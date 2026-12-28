@@ -49,6 +49,8 @@ use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -126,10 +128,8 @@ class AccessLinkGoldenTest extends TestCase {
 
 	private function service(): AccessLinkService {
 		return new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger),
-			secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher),
-			urlGenerator: $this->urlGenerator
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger)),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher), urlGenerator: $this->urlGenerator)
 		);
 	}
 

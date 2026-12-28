@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins MiddlewareRefusalWiring's share of the middleware order: the 11 middlewares at
- * positions 10 to 20 of MiddlewareReplay::MIDDLEWARE_ORDER, in that order,
+ * positions 10 to 20 of MiddlewareReplay::order(), in that order,
  * and which of them are registered globally.
  *
  * @covers \OCA\OpenRegister\Middleware\MiddlewareRefusalWiring
@@ -41,7 +41,7 @@ final class MiddlewareRefusalWiringTest extends TestCase {
 		$this->register();
 
 		$this->assertSame(
-			array_slice(MiddlewareReplay::MIDDLEWARE_ORDER, 9, 11),
+			array_slice(MiddlewareReplay::order(), 9, 11),
 			array_column($this->registered, 0)
 		);
 		$this->assertSame('ParameterRangeMiddleware', substr((string)strrchr($this->registered[0][0], '\\'), 1));

@@ -37,23 +37,23 @@ use OCP\Migration\SimpleMigrationStep;
  * - Update purpose: views are reusable query filters, not full UI state
  */
 class Version1Date20251102150000 extends SimpleMigrationStep {
+	/**
+	 * The lines reported once the views table is reshaped.
+	 */
+	private const SUMMARY_LINES = [
+		'✅ Views table updated successfully',
+		'🎯 Views now focus on:',
+		'   • Query parameters (not full UI state)',
+		'   • Reusable filters for API endpoints',
+		'   • Favorite functionality',
+	];
+
 
 	/**
-	 * The JSON columns added to views when missing, in order, with their options.
-	 *
-	 * @var array<string, array<string, mixed>>
+	 * The JSON file beside this migration that holds the view columns it adds (name => options).
 	 */
-	private const VIEW_COLUMNS = [
-		'query'      => [
-			'notnull' => true,
-			'comment' => 'Query parameters: registers, schemas, search terms, and facet filters',
-		],
-		'favored_by' => [
-			'notnull' => false,
-			'default' => null,
-			'comment' => 'Array of user IDs who favorited this view',
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/view-columns.json';
+
 	/**
 	 * Update views table structure
 	 *
@@ -98,17 +98,27 @@ class Version1Date20251102150000 extends SimpleMigrationStep {
 			$output->info(message: '   ✓ Dropped old configuration column');
 		}
 
-		foreach (self::VIEW_COLUMNS as $name => $columnOptions) {
+		$this->addViewColumns(table: $table, output: $output);
+
+		foreach (self::SUMMARY_LINES as $line) {
+			$output->info(message: $line);
+		}
+	}//end reshapeViews()
+
+	/**
+	 * Add each JSON view column from the data file that the table lacks, and report it.
+	 *
+	 * @param mixed   $table  The views table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addViewColumns(mixed $table, IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['view_columns'] as $name => $columnOptions) {
 			if ($table->hasColumn($name) === false) {
 				$table->addColumn($name, Types::JSON, $columnOptions);
 				$output->info(message: '   ✓ Added ' . $name . ' column');
 			}
 		}
-
-		$output->info(message: '✅ Views table updated successfully');
-		$output->info('🎯 Views now focus on:');
-		$output->info(message: '   • Query parameters (not full UI state)');
-		$output->info(message: '   • Reusable filters for API endpoints');
-		$output->info(message: '   • Favorite functionality');
-	}//end reshapeViews()
+	}//end addViewColumns()
 }//end class

@@ -40,21 +40,24 @@ class JourneyRunServicesTest extends TestCase {
 		$throttler = $this->double(IThrottler::class);
 		$logger = $this->double(LoggerInterface::class);
 
+		$guard = new JourneyRunGuard(
+			throttler: $throttler,
+			logger: $logger
+		);
+
 		$services = new JourneyRunServices(
 			run: new JourneyRunSubject(
 				runs: $runs,
 				userSession: $userSession
 			),
-			guard: new JourneyRunGuard(
-				throttler: $throttler,
-				logger: $logger
-			)
+			guard: $guard
 		);
 
 		$this->assertSame($runs, $services->runs);
 		$this->assertSame($userSession, $services->userSession);
-		$this->assertSame($throttler, $services->throttler);
-		$this->assertSame($logger, $services->logger);
+		$this->assertSame($guard, $services->guard);
+		$this->assertSame($throttler, $services->guard->throttler);
+		$this->assertSame($logger, $services->guard->logger);
 	}//end testEveryServiceIsReachableUnderItsName()
 
 	/**

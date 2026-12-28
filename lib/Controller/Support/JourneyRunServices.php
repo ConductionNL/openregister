@@ -24,13 +24,11 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCP\IUserSession;
-use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
 
 /**
  * The services of the journey run API.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
  */
 final class JourneyRunServices {
 
@@ -51,16 +49,9 @@ final class JourneyRunServices {
 	/**
 	 * Counts attempts on unknown journeys.
 	 *
-	 * @var IThrottler
+	 * @var JourneyRunGuard
 	 */
-	public readonly IThrottler $throttler;
-
-	/**
-	 * Logs a throttler failure.
-	 *
-	 * @var LoggerInterface
-	 */
-	public readonly LoggerInterface $logger;
+	public readonly JourneyRunGuard $guard;
 
 	/**
 	 * Bundle the services.
@@ -68,12 +59,11 @@ final class JourneyRunServices {
 	 * @param JourneyRunSubject $run   The run service and its subject.
 	 * @param JourneyRunGuard   $guard The throttler and its logger.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
 	 */
 	public function __construct(JourneyRunSubject $run, JourneyRunGuard $guard) {
 		$this->runs        = $run->runs;
 		$this->userSession = $run->userSession;
-		$this->throttler   = $guard->throttler;
-		$this->logger      = $guard->logger;
+		$this->guard       = $guard;
 	}//end __construct()
 }//end class

@@ -490,26 +490,27 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 
 		$contentManager->submitContent(
 			ContentProviderInterface::APP_ID,
-			[$this->buildContentItem(candidate: $candidate, uuid: $uuid, audience: $audience)]
+			[$this->buildContentItem(candidate: $candidate, audience: $audience)]
 		);
 	}//end submitContentItem()
 
 	/**
 	 * Build the `ContentItem` of an object for the given audience.
 	 *
+	 * The object's uuid is the item id; the caller has checked it is set.
+	 *
 	 * @param ContextChatCandidate $candidate The object to submit and its schema.
-	 * @param string               $uuid      The object's uuid, used as the item id.
 	 * @param string[]             $audience  Non-empty list of user ids granted access.
 	 *
 	 * @return ContentItem The item to submit.
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
-	private function buildContentItem(ContextChatCandidate $candidate, string $uuid, array $audience): ContentItem {
+	private function buildContentItem(ContextChatCandidate $candidate, array $audience): ContentItem {
 		$object = $candidate->object;
 
 		return new ContentItem(
-			itemId: $uuid,
+			itemId: (string)$object->getUuid(),
 			providerId: ContentProviderInterface::PROVIDER_ID,
 			title: $candidate->title(),
 			content: $candidate->content(),

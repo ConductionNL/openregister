@@ -49,7 +49,7 @@ final class ComplianceReadPortsBindingTest extends TestCase {
 	}
 
 	public function testIntegrationsBindsTheConnectionReportPortToTheReporter(): void {
-		$this->assertSame(ConnectionReporter::class, IntegrationWiring::BINDINGS[ConnectionStatusReporterInterface::class]);
+		$this->assertSame(ConnectionReporter::class, IntegrationWiring::bindings()[ConnectionStatusReporterInterface::class]);
 	}
 
 	public function testTheExistingContractsAreThePorts(): void {

@@ -43,7 +43,7 @@ use ReflectionProperty;
 final class RetainedAuditRowPortTest extends TestCase {
 
 	public function testThePortResolvesToTheSharedAuditTrailMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[RetainedAuditRowInterface::class]);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[RetainedAuditRowInterface::class]);
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, RetainedAuditRowInterface::class));
 		$this->assertTrue(is_subclass_of(AuditTrailMapper::class, RetainedAuditRowInterface::class));
 	}

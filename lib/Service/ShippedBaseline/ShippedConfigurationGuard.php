@@ -52,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/specs/schema-import/spec.md
  */
-class ShippedConfigurationGuard {
+class ShippedConfigurationGuard implements ShippedConfigurationGuardInterface {
 
 	/**
 	 * The audit action a deliberate reset carries.
@@ -132,6 +132,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function guardUpgrade(SchemaUpgrade $upgrade, SchemaUpgradeOptions $options=new SchemaUpgradeOptions()): array {
 		$run = new SchemaUpgradeRun(upgrade: $upgrade, options: $options);
 		try {
@@ -353,6 +354,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedSchema(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->record(subject: $this->baselines->schemaSubject(slug: $slug), shipped: $shipped);
 	}//end recordShippedSchema()
@@ -371,6 +373,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedConflicts(string $slug, ShippedDefinition $conflicts): bool {
 		if (($conflicts->definition['conflicts'] ?? []) === [] && $this->baselines->readConflicts(slug: $slug) === null) {
 			return false;
@@ -389,6 +392,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedRegister(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->recordRegister(slug: $slug, shipped: $shipped);
 	}//end recordShippedRegister()

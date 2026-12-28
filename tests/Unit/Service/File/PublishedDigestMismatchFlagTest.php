@@ -210,12 +210,12 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 		$digests = $this->createMock(FileDigestMapper::class);
 		$digests->method('findOpenForFile')->willReturn($this->record());
 		$digests->method('flagMismatch')->willReturnCallback(
-			function (int $id, DateTime $at, string $current) use ($flagFails): int {
+			function (FileDigest $found) use ($flagFails): int {
 				if ($flagFails === true) {
 					throw new RuntimeException('table locked');
 				}
 
-				$this->flags[] = [$id, $at, $current];
+				$this->flags[] = [$found->getId(), $found->getMismatchAt(), $found->getMismatchSha256()];
 				return 1;
 			}
 		);

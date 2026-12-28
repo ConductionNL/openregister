@@ -156,4 +156,17 @@ final class StoreDescriptor {
 	public function isFederated(): bool {
 		return $this->types !== [];
 	}//end isFederated()
+
+	/**
+	 * The key a kept search answer for this app is stored under.
+	 *
+	 * @param array<int, string> $parts What else makes the answer: registry, register, schema, query.
+	 *
+	 * @return StoreSearchKey The key, scoped by this descriptor's app.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	public function searchKey(array $parts): StoreSearchKey {
+		return new StoreSearchKey(appId: $this->appId, parts: $parts);
+	}//end searchKey()
 }//end class
