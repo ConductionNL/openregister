@@ -259,7 +259,7 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 	 */
 	public function testOnlyTheOrganisationRowIsWritable(): void {
 		$writable = [];
-		foreach (NcEntitySemanticMap::ENTITIES as $key => $row) {
+		foreach (NcEntitySemanticMap::entities() as $key => $row) {
 			if (($row['writable'] ?? false) === true) {
 				$writable[] = $row['schema'];
 			}
