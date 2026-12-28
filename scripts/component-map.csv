@@ -3182,6 +3182,7 @@ Service/Integration/IntegrationRegistrar.php,194,Service,Integrations,Integratio
 Service/Integration/IntegrationRegistry.php,118,Service,Integrations,Integrations/Service/Integration/IntegrationRegistry.php,22,256,Integrations
 Service/Integration/LeafBundle.php,29,Service,Integrations,Integrations/Service/Integration/LeafBundle.php,0,454,Integrations
 Service/Integration/LeafDescriptor.php,98,Service,Integrations,Integrations/Service/Integration/LeafDescriptor.php,180,299,Integrations
+Service/Integration/LeafRefusal.php,,Service,Integrations,Integrations/Service/Integration/LeafRefusal.php,0,,Integrations
 Service/Integration/LeafRegistry.php,172,Service,Integrations,Integrations/Service/Integration/LeafRegistry.php,0,147,Integrations
 Service/Integration/LeafRenderModeParity.php,42,Service,Integrations,Integrations/Service/Integration/LeafRenderModeParity.php,0,,Integrations
 Service/Integration/PaginatedResult.php,48,Service,Integrations,Integrations/Service/Integration/PaginatedResult.php,0,,Integrations
