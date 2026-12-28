@@ -831,3 +831,22 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T13:01:25Z cc-7 end reviews: approved openregister#20493, stackiq#3478, stackiq#3482
 - 2026-12-28T13:01:25Z cc-7 run-end 42m reason:other: 45-minute budget reached stories:ConductionNL/integriq#5687,ConductionNL/launchpad#5020,ConductionNL/learniq#3614,ConductionNL/planninq#1874
 - 2026-12-28T13:08:58Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:11:07Z cc-8 end ConductionNL/portaliq#5339 reviewed and fixed #5749 (FIXED, handed back), rendered ticket list and ticket page en/nl at 1440 and 390, all English; claim kept until #5749 merges
+- 2026-12-28T13:11:07Z cc-8 run-end 42m reason:other: render task done, story waits on #5749 merge stories:ConductionNL/portaliq#5339,ConductionNL/portaliq#5749
+2026-12-28T13:16:19Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:18:44Z cc-2 end ConductionNL/.github#1304 openregister#20563 up (bare-PR links via branch name), 15 stories linked, 8 nothing-to-read linked; approved pipelinq#5944 and stackiq#3192
+- 2026-12-28T13:18:44Z cc-2 run-end 38m reason:other: ladder worked down to coverage slices, review queue and slice locks held by siblings stories:ConductionNL/.github#1304
+- 2026-12-28T13:16:33Z cc-5 end ConductionNL/integriq#5710,ConductionNL/planninq#1895 reviewed and approved
+- 2026-12-28T13:16:33Z cc-5 run-end 12m reason:other: stopped early by choice after two reviews; review queue empty, no cleanup slice started stories:ConductionNL/integriq#5710,ConductionNL/planninq#1895
+- 2026-12-28T13:22:30Z cc-3 run-end 30m reason:other: slices locked by siblings; shillinq#4891 built by bb-8 meanwhile stories:ConductionNL/learniq#3614
+2026-12-28T13:22:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:26:34Z cc-6 start (reclone)
+2026-12-28T13:29:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:40:26Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:46:35Z cc-1 end ConductionNL/openregister#17549 Expand node built, PR #20600 (Refs); field extraction next
+- 2026-12-28T13:46:35Z cc-1 run-end 30m reason:other: one story slice done; priority PRs belong to other accounts and review queue was empty stories:ConductionNL/openregister#17549
+- 2026-12-28T13:42:18Z cc-6 end ConductionNL/.github#1304 nothing-to-read list worked: 6 QUESTIONs + needs-ruben, portaliq#5234 in-review; claim kept
+- 2026-12-28T13:42:18Z cc-6 run-end 35m reason:other: state-branch push contention cost ~15 minutes; no ready story fit the time left stories:ConductionNL/.github#1304
+- 2026-12-28T13:53:32Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T14:03:27Z cc-7 end ConductionNL/decidiq#3497 PHPUnit fix for the test-coverage promotion in #3500; reviewed versioniq#1358 and #1364 (approved); coverage slices versioniq#1366, #1368, #1369; openregister#17549 left to cc-1 (#20600, built in parallel)
+- 2026-12-28T14:03:27Z cc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/decidiq#3497,ConductionNL/openregister#17549,ConductionNL/versioniq#1207

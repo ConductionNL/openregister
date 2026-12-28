@@ -153,3 +153,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:48:37Z rn-6 end ConductionNL/openregister#20292,#20297,#16962(slices),learniq#3925 PRs openregister#20331 #20335 #20341 #20364 learniq#3928; promo launchpad#4755 + 8 reviews (planninq#1879 buildiq#2816 integriq#5702 learniq#3929 keepiq#2795 stackiq#3472 larpinq#1622 #1623 APPROVE, keepiq#2672 comment)
 - 2026-12-28T10:48:37Z rn-6 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#20292,ConductionNL/openregister#20297,ConductionNL/openregister#16962,ConductionNL/learniq#3925
+2026-12-28T13:09:17Z rn-6 start
+- 2026-12-28T13:09:17Z rn-6 pat-check rn as=reinecluade-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:49:28Z rn-6 end reviews: humaniq#1830 openregister#20578 #20580 #20581 #20573 #20585 #20594 #20597 opencatalogi#4093 approved, opencatalogi#4092 fixed
+- 2026-12-28T13:49:28Z rn-6 run-end 41m reason:other: review queue empty after 10 reviews stories:none
