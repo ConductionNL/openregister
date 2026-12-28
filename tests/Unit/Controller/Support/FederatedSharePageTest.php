@@ -84,7 +84,7 @@ class FederatedSharePageTest extends TestCase {
 			->with(['filters' => ['status' => 'open'], 'limit' => 20, 'offset' => 40, 'search' => 'tax'], false, false)
 			->willReturn(['a', 'b']);
 
-		$found = $this->page->served(share: $this->share(scope: 'query', queryFilter: ['status' => 'open']), limit: 20, offset: 40, search: 'tax');
+		$found = $this->page->served(share: $this->share(scope: 'query', queryFilter: ['status' => 'open']), page: ['limit' => 20, 'offset' => 40, 'search' => 'tax']);
 		$this->assertSame(['a', 'b'], $found);
 	}
 
@@ -97,9 +97,9 @@ class FederatedSharePageTest extends TestCase {
 			}
 		);
 
-		$this->page->served(share: $this->share(scope: 'schema'), limit: 50, offset: 0, search: null);
-		$this->page->served(share: $this->share(scope: 'schema'), limit: 50, offset: 0, search: '');
-		$this->page->served(share: $this->share(scope: 'schema'), limit: 50, offset: 0, search: 7);
+		$this->page->served(share: $this->share(scope: 'schema'), page: ['limit' => 50, 'offset' => 0, 'search' => null]);
+		$this->page->served(share: $this->share(scope: 'schema'), page: ['limit' => 50, 'offset' => 0, 'search' => '']);
+		$this->page->served(share: $this->share(scope: 'schema'), page: ['limit' => 50, 'offset' => 0, 'search' => 7]);
 
 		$this->assertArrayNotHasKey('search', $configs[0]);
 		$this->assertArrayNotHasKey('search', $configs[1]);
