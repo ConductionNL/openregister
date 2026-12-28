@@ -2510,6 +2510,7 @@ Service/Consent/ConsentDeclarationException.php,16,Service,Compliance,Compliance
 Service/Consent/ConsentEnvelopeEvaluator.php,101,Service,Flows,Flows/Service/Consent/ConsentEnvelopeEvaluator.php,0,,Core
 Service/Consumer/ConsumerMapperSource.php,45,Service,Integrations,Integrations/Service/Consumer/ConsumerMapperSource.php,2,,Integrations
 Service/Consumer/ConsumerSource.php,7,Service,Integrations,Integrations/Service/Consumer/ConsumerSource.php,16,,Integrations
+Service/Consumer/CorsOriginReflection.php,,Service,Integrations,Integrations/Service/Consumer/CorsOriginReflection.php,0,,Integrations
 Service/Consumer/EndpointAllowList.php,34,Service,Integrations,Integrations/Service/Consumer/EndpointAllowList.php,4,,Integrations
 Service/Consumer/JwtValidator.php,154,Service,Integrations,Integrations/Service/Consumer/JwtValidator.php,3,,Integrations
 Service/Consumer/ResolvedConsumer.php,15,Service,Integrations,Integrations/Service/Consumer/ResolvedConsumer.php,10,,Integrations
