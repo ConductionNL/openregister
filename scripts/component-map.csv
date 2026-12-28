@@ -3627,6 +3627,7 @@ Service/OperationsConsoleService.php,207,Service,Configuration,Configuration/Ser
 Service/OperatorEvaluator.php,130,Service,Access,Access/Service/OperatorEvaluator.php,5,,Core
 Service/Organisation/OrganisationPlatformServices.php,,Service,,,,,Core
 Service/Organisation/OrganisationUserServices.php,,Service,,,,,Core
+Service/Organisation/PromotionAudit.php,,Service,,,,,Core
 Service/Organisation/PromotionComponent.php,,Service,,,,,Core
 Service/Organisation/PromotionPackageReader.php,,Service,,,,,Core
 Service/Organisation/PromotionPackageReaderInterface.php,,Service,,,,,Core
