@@ -1791,5 +1791,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T19:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:18:53Z cx-2 end ConductionNL/openregister#19396 five slice PRs (#20862 #20882 #20889 #20897 #20906) into feature/refactoring; reviewed #20863 #20743 #20870 #20865 #20887 APPROVE
 - 2026-12-28T19:18:53Z cx-2 run-end 47m reason:other: 45-minute budget used (five reviews, five refactoring slices; priority PRs of this account all approved and waiting on CI) stories:ConductionNL/openregister#19396,ConductionNL/openregister#20290,ConductionNL/openregister#17037,ConductionNL/openregister#20360,ConductionNL/openregister#19122
+2026-12-28T19:25:59Z cx-4 end ConductionNL/openregister#19396 slice #20911 (ConfigurationService selective-import helpers to two parameters) into feature/refactoring; reviews: #20875 #20892 #20894 #20898 #20904 #20907 APPROVE, #20893 #20905 FIXED (blank-subject erasure event)
+- 2026-12-28T19:25:59Z cx-4 run-end 41m reason:other: 45-minute budget nearly used (eight reviews, one refactoring slice) stories:ConductionNL/openregister#19396,ConductionNL/openregister#20891,ConductionNL/openregister#20360
 2026-12-28T19:26:02Z cx-1 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
