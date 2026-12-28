@@ -1174,6 +1174,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T23:16:57Z rc-2 end ConductionNL/nextcloud-vue#3709 built in PR #3730; ConductionNL/shillinq#4462 first slice (3 of 9 pages) in PR #4843, claim kept
 - 2026-12-27T23:16:57Z rc-2 run-end 43m reason:story-done-next-taken stories:stackiq#3132,opencatalogi#3946,nextcloud-vue#3709,shillinq#4462 reviews:dossiq#10697,openregister#19351,openregister#19376,nextcloud-vue#3725,stackiq#3381,learniq#3802,integriq#5583,planninq#1852,planninq#1853,humaniq#1896-1899 plus 8 workflow-sync approvals
 2026-12-27T23:32:25Z rc-5 end ConductionNL/stackiq#3028 fourteen units under the thresholds in PR #3387, closed portaliq#5395 and thematiq#3945 (core-apps check fix in thematiq#3953), 13 reviews posted (all approvals)
+- 2026-12-27T23:32:25Z rc-5 run-end 40m reason:other: review queue emptied repeatedly, refactor slice pushed, no further buildable item picked in the time left stories:ConductionNL/stackiq#3028,ConductionNL/thematiq#3945,ConductionNL/portaliq#5395
+2026-12-27T23:34:37Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:34:37Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:40:13Z rc-5 end ConductionNL/stackiq#3028 fourteen units under the thresholds in PR #3387; 22 reviews posted (all approvals); closed portaliq#5395 and thematiq#3945 (core-apps check fix in thematiq#3953)
@@ -1181,3 +1184,20 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T23:41:29Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:45:09Z rc-3 end ConductionNL/openregister#19451 not built (37-locale parity needs several runs), claim released, progress comment posted
 - 2026-12-27T23:45:09Z rc-3 run-end 28m reason:other: review queue empty, own PRs approved and waiting for merge, remaining stories in review or multi-run; coverage slices already taken stories:openregister#19451
+2026-12-27T23:49:16Z rc-7 end ConductionNL/hydra#954 measure run: 18 to 8 high flags after the board redraw; thematiq corner token tried and ruled out, claim kept
+- 2026-12-27T23:49:16Z rc-7 run-end 41m reason:other: time used (reviewed and fixed openregister#17866, continued hydra#954) stories:ConductionNL/openregister#17866,ConductionNL/hydra#954,ConductionNL/portaliq#5686
+- 2026-12-27T23:45:09Z rc-3 end ConductionNL/openregister#19451 not built (37-locale parity needs several runs), claim released, progress comment posted
+- 2026-12-27T23:45:09Z rc-3 run-end 28m reason:other: review queue empty, own PRs approved and waiting for merge, remaining stories in review or multi-run; coverage slices already taken stories:openregister#19451
+2026-12-27T23:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:51:41Z rc-8 end ConductionNL/workspace-demo#413 PR #415: Team klantsucces joins Pipelinq's sales group and the pins drop to five, smoke-tested green on a built image (run 52188245264); journey step 3 follows after the image is published
+2026-12-27T23:51:41Z rc-8 end ConductionNL/shillinq#4337 branch feature/4337/lease-transition-wired (a1b6c05): LeaseTransition record, RunLeaseTransitionAction with tests, register 0.7.9, page; GL posting depends on new story shillinq#4864 (lease subtypes have no ledger accounts), claim kept
+- 2026-12-27T23:51:41Z rc-8 run-end 35m reason:other: review queue emptied twice, both stories advanced to a dependency, remaining coverage stories held by other workers stories:ConductionNL/workspace-demo#413,ConductionNL/shillinq#4337,ConductionNL/shillinq#4864 reviews:planninq#1854,keepiq#2709,keepiq#2710,planninq#1856,buildiq#2739,openregister#19425,shillinq#4861,learniq#3818,learniq#3819,openregister#19457
+2026-12-27T23:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:55:06Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:01:35Z rc-5 end ConductionNL/openregister#19451 12 schema strings translated in 36 locales, PR #19500
+- 2026-12-28T00:01:35Z rc-5 run-end 30m reason:other: tool-limit, ladder items left to next run stories:ConductionNL/openregister#19451
+2026-12-28T00:02:03Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T00:06:10Z rc-6 end ConductionNL/portaliq#5232 no change: own PRs all approved or in review, review queue empty for this login; remaining parts need a signed-in render
+- 2026-12-28T00:06:10Z rc-6 run-end 26m reason:other: own PRs waiting on merge, review queue empty, stackiq#3132 waits on a QUESTION, remaining ready stories need a signed-in render or stack stories:ConductionNL/portaliq#5232
+2026-12-28T00:09:41Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:16:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
