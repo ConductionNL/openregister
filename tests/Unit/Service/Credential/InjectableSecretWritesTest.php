@@ -71,8 +71,7 @@ final class InjectableSecretWritesTest extends TestCase {
 		$writer->expects($this->once())->method('write')->with('cred-1', 'new-token', 'personal', 'alice');
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-			data: self::personal(),
-			uuid: 'cred-1',
+			slot: InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal()),
 			secret: 'new-token',
 			plain: true,
 			appId: 'integriq'
@@ -86,8 +85,7 @@ final class InjectableSecretWritesTest extends TestCase {
 		$writer->expects($this->once())->method('write')->with('cred-2', 's', 'organisation', 'bob');
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-			data: ['scope' => 'organisation', 'owner' => 'bob'],
-			uuid: 'cred-2',
+			slot: InjectableSecretWrites::slotOf(uuid: 'cred-2', data: ['scope' => 'organisation', 'owner' => 'bob']),
 			secret: 's',
 			plain: true,
 			appId: 'integriq'
@@ -100,8 +98,7 @@ final class InjectableSecretWritesTest extends TestCase {
 
 		try {
 			(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->rewrite(
-				data: self::personal(),
-				uuid: 'cred-1',
+				slot: InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal()),
 				secret: 'never-logged',
 				plain: false,
 				appId: 'integriq'
@@ -120,12 +117,22 @@ final class InjectableSecretWritesTest extends TestCase {
 		$this->expectException(CredentialAccessDeniedException::class);
 
 		(new InjectableSecretWrites(writer: null, logger: $this->logger()))->rewrite(
-			data: self::personal(),
-			uuid: 'cred-1',
+			slot: InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal()),
 			secret: 's',
 			plain: true,
 			appId: 'integriq'
 		);
+	}
+
+	public function testTheSlotReadsScopeAndOwnerFromTheCredentialsData(): void {
+		$personal = InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal());
+		$this->assertSame(['cred-1', 'personal', 'alice'], [$personal->uuid, $personal->scope, $personal->owner]);
+
+		$organisation = InjectableSecretWrites::slotOf(uuid: 'cred-2', data: ['scope' => 'organisation', 'owner' => 'bob', '@self' => ['owner' => 'eve']]);
+		$this->assertSame(['organisation', 'bob'], [$organisation->scope, $organisation->owner]);
+
+		$bare = InjectableSecretWrites::slotOf(uuid: 'cred-3', data: ['scope' => 'unknown']);
+		$this->assertSame(['personal', ''], [$bare->scope, $bare->owner]);
 	}
 
 	public function testAFieldUpdateGoesToTheWriterWithTheCredentialsSlot(): void {
@@ -141,8 +148,7 @@ final class InjectableSecretWritesTest extends TestCase {
 			->willReturn('v2');
 
 		$version = (new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->updateFields(
-			data: self::personal(),
-			uuid: 'cred-1',
+			slot: InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal()),
 			changes: $changes,
 			heldHere: true,
 			read: $read
@@ -158,8 +164,7 @@ final class InjectableSecretWritesTest extends TestCase {
 		$this->expectException(CredentialAccessDeniedException::class);
 
 		(new InjectableSecretWrites(writer: $writer, logger: $this->logger()))->updateFields(
-			data: self::personal(),
-			uuid: 'cred-1',
+			slot: InjectableSecretWrites::slotOf(uuid: 'cred-1', data: self::personal()),
 			changes: new CredentialFieldChanges(set: ['a' => 1]),
 			heldHere: false,
 			read: static fn (): ?string => null
