@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
 use Throwable;
 
@@ -129,7 +129,7 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 * @return string|null The organisation uuid.
 	 */
 	private function runOrganisation(array $context): ?string {
-		$runUuid = trim((string) ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string) ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			return null;
 		}

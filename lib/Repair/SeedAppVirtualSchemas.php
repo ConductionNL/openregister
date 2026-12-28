@@ -141,7 +141,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 */
 	private static function rowsByRegister(): array {
 		$rowsByRegister = [];
-		foreach (NcEntitySemanticMap::ENTITIES as $row) {
+		foreach (NcEntitySemanticMap::entities() as $row) {
 			if ($row['register'] === NcEntitySemanticMap::DIRECTORY_REGISTER) {
 				continue;
 			}
