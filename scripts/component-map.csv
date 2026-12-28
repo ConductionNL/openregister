@@ -6756,3 +6756,4 @@ Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.p
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/FlatListPlan.php,,Db,,,,,Core

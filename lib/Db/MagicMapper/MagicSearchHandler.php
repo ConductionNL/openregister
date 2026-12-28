@@ -97,6 +97,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Search handler requires many specialized query building methods
  * @SuppressWarnings(PHPMD.TooManyMethods)           Search requires per-operator and per-type conversion methods
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)     The list path and the query plan path share its row conversion
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search handler bridges schema, register, and query builder layers
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
@@ -7418,10 +7419,37 @@ class MagicSearchHandler {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	private function executeSearchQuery(IQueryBuilder $qb, TableSearch $search): array {
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$objects = [];
+		return $this->entitiesOf(rows: $qb->executeQuery()->fetchAll(), search: $search);
+	}//end executeSearchQuery()
 
+	/**
+	 * The objects of the rows a query plan read from one table (searchObjects through the plan).
+	 *
+	 * A plan read applies no property filter, so no filter was ignored.
+	 *
+	 * @param list<array<string, mixed>> $rows   The rows, one per object.
+	 * @param TableSearch                $search The register, schema and table the rows came from.
+	 *
+	 * @return list<ObjectEntity>
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.2
+	 */
+	public function objectsFromPlanRows(array $rows, TableSearch $search): array {
+		$this->ignoredFilters = [];
+
+		return $this->entitiesOf(rows: $rows, search: $search);
+	}//end objectsFromPlanRows()
+
+	/**
+	 * The rows as objects, leaving out a row that cannot be converted.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows.
+	 * @param TableSearch                      $search The register, schema and table the rows came from.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function entitiesOf(array $rows, TableSearch $search): array {
+		$objects = [];
 		foreach ($rows as $row) {
 			$objectEntity = $this->convertRowToObjectEntity(row: $row, search: $search);
 			if ($objectEntity !== null) {
@@ -7430,7 +7458,7 @@ class MagicSearchHandler {
 		}
 
 		return $objects;
-	}//end executeSearchQuery()
+	}//end entitiesOf()
 
 	/**
 	 * Build (and memoise) the property-type and column-to-property maps for a schema.

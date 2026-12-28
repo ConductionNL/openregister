@@ -108,6 +108,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
+use OCA\OpenRegister\Db\MagicMapper\FlatListPlan;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
 use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
 use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
@@ -1835,9 +1836,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			// Use MagicSearchHandler for search with RBAC and multi-tenancy support.
 			// A table missing a column its schema declares is synced once and read again.
 			$result = (new MagicColumnDriftRetry())->run(
-				read: fn () => $this->searchHandler->searchTable(
+				read: fn () => $this->tableRead(
 					query: $query,
-					tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
+					search: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
 				),
 				repair: fn () => $this->repairColumnDrift(table: $table, tableName: $tableName)
 			);
@@ -1862,6 +1863,73 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw $e;
 		}//end try
 	}//end searchObjectsInRegisterSchemaTable()
+
+	/**
+	 * One read of a table: a flat list through the query plan executor, anything else through the list path.
+	 *
+	 * One executor runs searchObjects and every plan (REQ-SEA-003): a query FlatListPlan can
+	 * express runs through executePlan(), with the caller's access rules inside the scan.
+	 *
+	 * @param array<string, mixed> $query  The search query.
+	 * @param TableSearch          $search The register, schema and table to read.
+	 *
+	 * @return list<ObjectEntity>|int The objects, or the count the list path answers a count with.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.2
+	 */
+	private function tableRead(array $query, TableSearch $search): array|int {
+		$rows = $this->planListRows(query: $query, search: $search);
+		if ($rows === null) {
+			return $this->searchHandler->searchTable(query: $query, tableSearch: $search);
+		}
+
+		return $this->searchHandler->objectsFromPlanRows(rows: $rows, search: $search);
+	}//end tableRead()
+
+	/**
+	 * The rows of a flat list read run as a one-scan plan, or null for the list path.
+	 *
+	 * A query FlatListPlan cannot express yet, a plan the executor cannot run as one statement,
+	 * a plan the composer refuses, or a plan the database refuses gives null. The last covers a
+	 * table the healer could not bring up to date, which the list path degrades on quietly
+	 * (REQ-MTH-002).
+	 *
+	 * @param array<string, mixed> $query  The search query.
+	 * @param TableSearch          $search The register, schema and table to read.
+	 *
+	 * @return list<array<string, mixed>>|null The rows, or null when the list path must answer.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.2
+	 */
+	private function planListRows(array $query, TableSearch $search): ?array {
+		try {
+			$plan = (new FlatListPlan(query: $query))->forTable(target: self::scanTargetOf(table: $search->table));
+			if ($plan === null) {
+				return null;
+			}
+
+			return $this->executePlan(plan: $plan);
+		} catch (InvalidPlan | DbException $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] A planned list read was refused; the list path answers it',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $search->tableName, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end planListRows()
+
+	/**
+	 * The scan target of a register and schema, by their ids.
+	 *
+	 * @param RegisterSchema $table The register and schema.
+	 *
+	 * @return ScanTarget
+	 *
+	 * @throws InvalidPlan When either has no id.
+	 */
+	private static function scanTargetOf(RegisterSchema $table): ScanTarget {
+		return new ScanTarget(register: (string) $table->register->getId(), schema: (string) $table->schema->getId());
+	}//end scanTargetOf()
 
 	/**
 	 * Sync a table the database just reported a missing column for, and say so in the log.

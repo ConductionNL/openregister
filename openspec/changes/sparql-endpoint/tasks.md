@@ -27,7 +27,8 @@ Unlocks: bound-predicate patterns, `rdf:type`, typed literals, language tags, sk
 Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cross-register queries, projection, ordering, paging. Depends on: B.
 
 - [x] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
-- [ ] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
+- [x] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
+  - [ ] C.2b Property filters and `_order` through the plan; C.2c `_search` through the plan or a written reason why not (#20605). C.2 moved the plain list (paging only); every other query keeps the list path until then.
 - [ ] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
 - [ ] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt
 

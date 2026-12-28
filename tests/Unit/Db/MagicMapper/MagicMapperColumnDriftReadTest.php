@@ -171,8 +171,9 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 		$mapper = $this->mapper(first: $this->failure(DbException::REASON_SYNTAX_ERROR), answer: ['row']);
 		$mapper->expects($this->never())->method('syncTableForRegisterSchema');
 
+		// A search term keeps the read on the list path: a plain list runs as a query plan (task C.2).
 		$this->expectException(DbException::class);
-		$mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema(register: $register, schema: $schema), []);
+		$mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema(register: $register, schema: $schema), ['_search' => 'x']);
 	}//end testAnyOtherFailureStillFailsTheSearchWithoutASync()
 
 	public function testARepairThatDoesNotHelpFailsTheReadWithoutASecondRepair(): void {
