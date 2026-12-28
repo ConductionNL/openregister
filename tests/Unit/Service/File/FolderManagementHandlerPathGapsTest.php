@@ -42,16 +42,18 @@ use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Folder paths the other tests leave out.
- *
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 class FolderManagementHandlerPathGapsTest extends TestCase {
 
 	private IRootFolder&MockObject $rootFolder;

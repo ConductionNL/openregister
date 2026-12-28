@@ -34,6 +34,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,13 +46,13 @@ use RuntimeException;
  * A managed node is looked up in the openregister account's home and handed
  * out only when it lies under `Open Registers/`; any failure on the way is
  * "no node", never a node from elsewhere.
- *
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\File\DocumentStore
- * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 class FolderManagementHandlerManagedNodeTest extends TestCase {
 
 	/**

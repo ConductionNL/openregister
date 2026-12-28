@@ -34,6 +34,8 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,19 +43,18 @@ use Psr\Log\LoggerInterface;
 /**
  * The opener (HTTP), the metadata manager, the clock and the logger are stubs;
  * the fetcher, the address guard and the upload checks are the real ones.
- *
- * @covers \OCA\OpenRegister\Service\File\UrlFileSource
- * @covers \OCA\OpenRegister\Service\File\FetchedFile
- * @uses   \OCA\OpenRegister\Service\File\UrlFileFetcher
- * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFileSource::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FetchedFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UrlFileSourceTest extends TestCase {
 
 	/**
