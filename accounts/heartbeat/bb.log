@@ -1413,3 +1413,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T17:26:40Z bb-2 run-end 40m reason:other: review queue emptied by sibling claims (many lost claim races) and the last open PR was a 4,400-line merge of main, unclaimed whole stories:ConductionNL/dossiq#10839
 - 2026-12-28T17:29:08Z bb-3 end ConductionNL/launchpad#4810 slice EmbedRenderService: PR #5073 into feature/refactoring
 - 2026-12-28T17:29:08Z bb-3 run-end 33m reason:other: every queued review was held by a sibling, own stories wait on the merge round; built one refactoring slice stories:ConductionNL/launchpad#4810
+2026-12-28T17:32:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
