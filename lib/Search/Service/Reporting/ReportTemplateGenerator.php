@@ -428,54 +428,17 @@ class ReportTemplateGenerator {
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
 		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
+		foreach ((new ReportSectionPeriods(period: $period))->earlier(section: $section) as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
+		foreach ((new ReportSectionPeriods(period: $period))->compared(section: $section) as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
-
-	/**
-	 * The years before the period a `years` section shows ahead of it, oldest first.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function earlierPeriods(array $section, ReportPeriod $period): array {
-		if (is_int($section['years'] ?? null) === false) {
-			return [];
-		}
-
-		return array_slice($period->years(years: $section['years']), 0, -1);
-	}//end earlierPeriods()
-
-	/**
-	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function comparedPeriods(array $section, ReportPeriod $period): array {
-		$compared = [];
-		if (($section['compareWithPreviousPeriod'] ?? false) === true) {
-			$compared[] = $period->previousPeriod();
-		}
-
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			$compared[] = $period->previousYear();
-		}
-
-		return $compared;
-	}//end comparedPeriods()
 
 	/**
 	 * The report's own payload as the writers read it.
