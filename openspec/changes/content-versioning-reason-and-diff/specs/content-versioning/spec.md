@@ -33,6 +33,13 @@ Users MUST be able to compare any two versions (draft vs published, any two hist
 - **AND** a referenced object the reader may not read MUST have `display: null`, so the diff never reveals its name
 - @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt, and by newman:openregister-version-diff (tests/integration/openregister-version-diff.postman_collection.json, a default run-all.sh domain), requests 'diff: audit trail id against main names the relation change' and 'diff: two semantic versions'
 
+#### Scenario: The diff withholds what the object withholds
+- **GIVEN** a property the reader may not read (a read rule the reader fails, a `writeOnly` flag or a lifecycle hidden field) and an explicit-reveal property
+- **WHEN** the reader requests a diff between two versions in which both changed
+- **THEN** the property the reader may not read MUST be absent from the diff, with neither its old nor its new value, also with `includeUnchanged=true`
+- **AND** the explicit-reveal property's old and new values MUST be masked as they are on the object
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionReadFilterTest::testAHiddenAndAWriteOnlyPropertyAreLeftOutOfTheDiff and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionReadFilterTest::testAnExplicitRevealValueIsMaskedOnBothSides
+
 #### Scenario: A version the reader does not have
 - **GIVEN** a draft key the reader may not see, or a version the audit trail does not hold
 - **WHEN** the reader requests a diff with it as `from` or `to`

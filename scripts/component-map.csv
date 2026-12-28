@@ -6757,3 +6757,4 @@ Service/Object/VersionComparison.php,,Service,,,,,Core
 Service/Object/VersionDiff.php,,Service,,,,,Core
 Service/Object/VersionPair.php,,Service,,,,,Core
 Service/Object/VersionSides.php,,Service,,,,,Core
+Service/Object/VersionReadFilter.php,,Service,,,,,Core

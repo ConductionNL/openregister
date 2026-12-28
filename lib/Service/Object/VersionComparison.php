@@ -7,7 +7,8 @@
  * and compares the two states with VersionDiff. A relation's display name
  * comes from the object name cache, which answers only the names of objects
  * the reader may read, so the diff never reveals the name of an object the
- * reader could not open.
+ * reader could not open. VersionReadFilter withholds the properties the
+ * reader may not read from both sides and masks explicit-reveal values.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Object
@@ -28,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 
 /**
  * The field-level diff between two named versions of one object.
@@ -40,12 +40,12 @@ class VersionComparison {
 	/**
 	 * Constructor.
 	 *
-	 * @param VersionSides             $sides Resolves a version name to the object data at it.
-	 * @param ObjectNameCacheInterface $names The names of the objects the reader may read.
+	 * @param VersionSides      $sides  Resolves a version name to the object data at it.
+	 * @param VersionReadFilter $filter Withholds what the reader may not read, masks explicit-reveal values and names relations.
 	 */
 	public function __construct(
 		private readonly VersionSides $sides,
-		private readonly ObjectNameCacheInterface $names,
+		private readonly VersionReadFilter $filter,
 	) {
 	}//end __construct()
 
@@ -65,7 +65,7 @@ class VersionComparison {
 			return null;
 		}
 
-		return $this->diff(schema: $access->schema)->changes(old: $states[0], new: $states[1]);
+		return $this->filter->masked(access: $access, diff: $this->diff(schema: $access->schema)->changes(old: $states[0], new: $states[1]));
 	}//end changes()
 
 	/**
@@ -84,7 +84,7 @@ class VersionComparison {
 			return null;
 		}
 
-		return $this->diff(schema: $access->schema)->withUnchanged(old: $states[0], new: $states[1]);
+		return $this->filter->masked(access: $access, diff: $this->diff(schema: $access->schema)->withUnchanged(old: $states[0], new: $states[1]));
 	}//end allFields()
 
 	/**
@@ -102,7 +102,7 @@ class VersionComparison {
 			return null;
 		}
 
-		return [$old, $new];
+		return $this->filter->sides(access: $access, old: $old, new: $new);
 	}//end states()
 
 	/**
@@ -113,7 +113,7 @@ class VersionComparison {
 	 * @return VersionDiff The diff.
 	 */
 	private function diff(Schema $schema): VersionDiff {
-		return new VersionDiff(relations: self::relationFields(schema: $schema), display: $this->displayName(...));
+		return new VersionDiff(relations: self::relationFields(schema: $schema), display: $this->filter->displayName(...));
 	}//end diff()
 
 	/**
@@ -135,15 +135,4 @@ class VersionComparison {
 
 		return $fields;
 	}//end relationFields()
-
-	/**
-	 * The display name of a referenced object the reader may read.
-	 *
-	 * @param string $id The referenced object's id.
-	 *
-	 * @return string|null The name, or null when unknown or not readable.
-	 */
-	private function displayName(string $id): ?string {
-		return ($this->names->getMultipleObjectNames(identifiers: [$id])[$id] ?? null);
-	}//end displayName()
 }//end class

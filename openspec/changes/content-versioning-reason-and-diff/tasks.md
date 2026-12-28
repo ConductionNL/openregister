@@ -13,6 +13,7 @@
 - [x] 2.1 `GET .../versions/diff?from=&to=[&includeUnchanged=true]` (`VersionsController::diff`, registered before `versions/{key}`) answers the comparison, 404 for a version the reader does not have; route-table snapshot updated. Verify: `tests/Unit/Controller/VersionsControllerTest.php`, `tests/Unit/Service/Object/VersionComparisonTest.php`
 - [x] 2.2 `VersionDiff` answers the changed fields with old and new values (unchanged ones marked `changed: false` on request) and a changed relation with both ids and a `display` name. Verify: `tests/Unit/Service/Object/VersionDiffTest.php`
 - [x] 2.3 The requirement "The system MUST support version comparison with visual diffs" loses its deferred note and its scenarios link their tests. Verify: `tests/integration/openregister-version-diff.postman_collection.json` (domain `version-diff` in `tests/newman/run-all.sh`)
+- [x] 2.4 `VersionReadFilter` withholds from both sides what the object withholds from its reader (read rules, `writeOnly`, lifecycle hidden fields, probed as `HistoryEntryRedactor` does) and masks explicit-reveal values. Verify: `tests/Unit/Service/Object/VersionReadFilterTest.php`
 
 ## 3. Draft scenarios
 

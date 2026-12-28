@@ -15,10 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\VersionComparison;
 use OCA\OpenRegister\Service\Object\VersionPair;
+use OCA\OpenRegister\Service\Object\VersionReadFilter;
 use OCA\OpenRegister\Service\Object\VersionSides;
 use PHPUnit\Framework\TestCase;
 
@@ -26,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\VersionComparison
  * @uses   \OCA\OpenRegister\Service\Object\VersionDiff
  * @uses   \OCA\OpenRegister\Service\Object\VersionPair
+ * @uses   \OCA\OpenRegister\Service\Object\VersionReadFilter
+ * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class VersionComparisonTest extends TestCase {
 
@@ -62,7 +66,11 @@ class VersionComparisonTest extends TestCase {
 			static fn (array $identifiers): array => array_intersect_key(['contact-1' => 'Jan de Vries'], array_flip($identifiers))
 		);
 
-		return new VersionComparison(sides: $sides, names: $names);
+		$properties = $this->createMock(originalClassName: PropertyAccessInterface::class);
+		$properties->method('filterReadableProperties')->willReturnArgument(argumentIndex: 1);
+		$properties->method('stripWriteOnlyProperties')->willReturnArgument(argumentIndex: 1);
+
+		return new VersionComparison(sides: $sides, filter: new VersionReadFilter(properties: $properties, names: $names));
 	}//end comparison()
 
 	/**

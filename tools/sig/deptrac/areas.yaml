@@ -2748,6 +2748,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/VersionPair[.]php$'
         - type: directory
+          value: 'lib/Service/Object/VersionReadFilter[.]php$'
+        - type: directory
           value: 'lib/Service/Object/VersionSides[.]php$'
         - type: directory
           value: 'lib/Service/Object/ViewBoundIds[.]php$'

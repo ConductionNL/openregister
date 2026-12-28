@@ -1380,6 +1380,7 @@ components:
       - ".*/lib/Service/Object/VersionComparison[.]php"
       - ".*/lib/Service/Object/VersionDiff[.]php"
       - ".*/lib/Service/Object/VersionPair[.]php"
+      - ".*/lib/Service/Object/VersionReadFilter[.]php"
       - ".*/lib/Service/Object/VersionSides[.]php"
       - ".*/lib/Service/Object/ViewBoundIds[.]php"
       - ".*/lib/Service/Object/ViewScopeApplier[.]php"
