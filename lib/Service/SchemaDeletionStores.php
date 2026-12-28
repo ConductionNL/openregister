@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -46,7 +46,7 @@ final class SchemaDeletionStores {
 	 * @param ObjectAccessInterface   $access           Refuses a whole-table delete over an archived or frozen row.
 	 * @param RegisterMapperInterface $registerMapper   Register mapper.
 	 * @param SchemaMapperInterface   $schemaMapper     Schema mapper.
-	 * @param AuditTrailMapper        $auditTrailMapper Audit trail mapper.
+	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
@@ -56,7 +56,7 @@ final class SchemaDeletionStores {
 		public readonly ObjectAccessInterface $access,
 		public readonly RegisterMapperInterface $registerMapper,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly AuditTrailMapper $auditTrailMapper,
+		public readonly AuditTrailMapperInterface $auditTrailMapper,
 	) {
 	}//end __construct()
 }//end class

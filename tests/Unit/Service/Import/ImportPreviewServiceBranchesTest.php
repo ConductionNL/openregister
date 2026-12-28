@@ -49,7 +49,6 @@ use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
 use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
 use OCA\OpenRegister\Service\Import\MatchResolver;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
@@ -230,7 +229,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 		$this->packService = $this->createMock(MigrationPackService::class);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger()),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
 			new ImportPreviewTargets(
 				$this->registerMapper,
@@ -362,7 +361,6 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 			new ImportPreviewStore(
 				$this->createMock(ImportPreviewMapper::class),
 				$this->createMock(ImportPreviewRowMapper::class),
-				new SourceRowReader(),
 				new NullLogger()
 			),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
@@ -609,7 +607,6 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 			new ImportPreviewStore(
 				$this->createMock(ImportPreviewMapper::class),
 				$broken,
-				new SourceRowReader(),
 				new NullLogger()
 			),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),

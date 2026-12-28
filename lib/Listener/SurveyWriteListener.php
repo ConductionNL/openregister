@@ -87,26 +87,24 @@ class SurveyWriteListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
-			$this->apply(event: $event, object: $event->getObject(), stored: null);
+			$this->apply(event: $event, refusal: $this->refusalOf(object: $event->getObject(), stored: null));
 			return;
 		}
 
 		if ($event instanceof ObjectUpdatingEvent) {
-			$this->apply(event: $event, object: $event->getNewObject(), stored: $event->getOldObject());
+			$this->apply(event: $event, refusal: $this->refusalOf(object: $event->getNewObject(), stored: $event->getOldObject()));
 		}
 	}//end handle()
 
 	/**
-	 * Route the write to the rule set of its schema.
+	 * Refuse the write when the rule set of its schema refused it.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param ObjectEntity                            $object The object as it will be stored.
-	 * @param ObjectEntity|null                       $stored The object as stored, on update.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event   The event.
+	 * @param string|null                             $refusal The rule set's refusal, null when the write passes.
 	 *
 	 * @return void
 	 */
-	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object, ?ObjectEntity $stored): void {
-		$refusal = $this->refusalOf(object: $object, stored: $stored);
+	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ?string $refusal): void {
 		if ($refusal !== null) {
 			$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal]);
 			$event->stopPropagation();
@@ -320,12 +318,8 @@ class SurveyWriteListener implements IEventListener {
 	 * @return array<int, array<string, mixed>> The answers.
 	 */
 	private static function answersBySlug(array $answers, array $questions): array {
-		$slugById = [];
-		foreach ($questions as $question) {
-			$slugById[(string)($question['id'] ?? '')] = (string)($question['slug'] ?? '');
-		}
-
-		$named = [];
+		$slugById = self::slugsById(questions: $questions);
+		$named    = [];
 		foreach ($answers as $answer) {
 			if (is_array($answer) === false) {
 				continue;
@@ -338,6 +332,22 @@ class SurveyWriteListener implements IEventListener {
 
 		return $named;
 	}//end answersBySlug()
+
+	/**
+	 * Each question's slug, by its id.
+	 *
+	 * @param array<int, array<string, mixed>> $questions The survey's questions.
+	 *
+	 * @return array<string, string> The slugs, keyed by question id.
+	 */
+	private static function slugsById(array $questions): array {
+		$slugById = [];
+		foreach ($questions as $question) {
+			$slugById[(string)($question['id'] ?? '')] = (string)($question['slug'] ?? '');
+		}
+
+		return $slugById;
+	}//end slugsById()
 
 	/**
 	 * The survey's data without its version, to tell an edit from a no-op write.
