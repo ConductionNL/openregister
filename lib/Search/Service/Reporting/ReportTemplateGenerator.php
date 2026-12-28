@@ -11,9 +11,6 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
-               a counting section may set `minGroupSize` (for example 5):
-               a group below it shows `< 5`, and a second group is hidden
-               too when only one was, so the figure cannot be derived;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
