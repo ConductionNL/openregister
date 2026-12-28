@@ -159,8 +159,8 @@ class ObjectCollectionsController extends Controller {
 
 		[$actor, $object] = $checked;
 		$outcome          = match ($adding === true) {
-			true => $this->services->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
-			false => $this->services->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
+			true => $this->services->membership->add(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor]),
+			false => $this->services->membership->remove(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor]),
 		};
 
 		return $this->refusalFor(outcome: $outcome) ?? new JSONResponse(

@@ -165,28 +165,30 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 		// schema counts as `from` (aggregation-dialect-repair, Fix 1).
 		$ownNames = [($schema['slug'] ?? null), ($schema['title'] ?? null)];
 
-		return $this->validateAggregations(aggregations: $schema['x-openregister-aggregations'], propKeys: $propKeys, ownNames: $ownNames);
+		return $this->validateAggregations(
+			aggregations: $schema['x-openregister-aggregations'],
+			schemaNames: ['propKeys' => $propKeys, 'ownNames' => $ownNames]
+		);
 	}//end validate()
 
 	/**
 	 * Validate every entry of the annotation, in declaration order.
 	 *
-	 * @param mixed             $aggregations The annotation value.
-	 * @param array<int, mixed> $propKeys     Declared schema property names.
-	 * @param array<int, mixed> $ownNames     The declaring schema's slug and title.
+	 * @param mixed                                                      $aggregations The annotation value.
+	 * @param array{propKeys: array<int, mixed>, ownNames: array<int, mixed>} $schemaNames        Declared property names; the schema's slug and title.
 	 *
 	 * @return array<int, array{code: string, message: string}> Validation error list.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
-	private function validateAggregations(mixed $aggregations, array $propKeys, array $ownNames=[]): array {
+	private function validateAggregations(mixed $aggregations, array $schemaNames): array {
 		if (is_array($aggregations) === false || count($aggregations) === 0) {
 			return [$this->error(code: 'aggregations-empty', message: 'x-openregister-aggregations must declare at least one aggregation.')];
 		}
 
 		$errors = [];
 		foreach ($aggregations as $name => $spec) {
-			$errors = array_merge($errors, $this->aggregationErrors(entry: [$name, $spec], propKeys: $propKeys, ownNames: $ownNames));
+			$errors = array_merge($errors, $this->aggregationErrors(entry: [$name, $spec], schemaNames: $schemaNames));
 		}
 
 		return $errors;
@@ -195,21 +197,20 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 	/**
 	 * The errors of one declared aggregation: its shape error, or else what validating the resolved entry finds.
 	 *
-	 * @param array{0: mixed, 1: mixed} $entry    The aggregation's key and its declaration.
-	 * @param array<int, mixed>         $propKeys Declared schema property names.
-	 * @param array<int, mixed>         $ownNames The declaring schema's slug and title.
+	 * @param array{0: mixed, 1: mixed}                                     $entry The aggregation's key and its declaration.
+	 * @param array{propKeys: array<int, mixed>, ownNames: array<int, mixed>} $schemaNames Declared property names; the schema's slug and title.
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 */
-	private function aggregationErrors(array $entry, array $propKeys, array $ownNames): array {
+	private function aggregationErrors(array $entry, array $schemaNames): array {
 		[$name, $spec] = $entry;
 		$shapeError = $this->entryShapeError(name: $name, spec: $spec);
 		if ($shapeError !== null) {
 			return [$shapeError];
 		}
 
-		$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: $ownNames);
-		return $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: $propKeys);
+		$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: $schemaNames['ownNames']);
+		return $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: $schemaNames['propKeys']);
 	}//end aggregationErrors()
 
 	/**
