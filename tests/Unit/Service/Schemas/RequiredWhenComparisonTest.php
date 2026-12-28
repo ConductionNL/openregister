@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RequiredWhenDeclaration's value readings: empties and booleans as numbers, booleans and lists as text.
+ * RequiredWhenComparison's value readings: empties and booleans as numbers, booleans and lists as text.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,16 +11,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
-use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
+use OCA\OpenRegister\Service\Schemas\RequiredWhenComparison;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
+ * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenComparison
  */
-final class RequiredWhenDeclarationScalarsTest extends TestCase {
+final class RequiredWhenComparisonTest extends TestCase {
 
 	/**
-	 * Invoke a private static reading.
+	 * Invoke a private reading.
 	 *
 	 * @param string $method The method
 	 * @param mixed  $value  The value
@@ -28,7 +28,7 @@ final class RequiredWhenDeclarationScalarsTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function read(string $method, mixed $value): mixed {
-		return (new \ReflectionMethod(RequiredWhenDeclaration::class, $method))->invoke(null, $value);
+		return (new \ReflectionMethod(RequiredWhenComparison::class, $method))->invoke(new RequiredWhenComparison(), $value);
 	}//end read()
 
 	/**
@@ -85,4 +85,37 @@ final class RequiredWhenDeclarationScalarsTest extends TestCase {
 		$this->assertNull(self::read('moment', ' 12 '));
 		$this->assertNull(self::read('moment', 'geen datum'));
 	}//end testMomentReadings()
+
+	/**
+	 * Equality is loose through the string form, ordering is numeric or by date, and the valueless operators test emptiness.
+	 *
+	 * @return void
+	 */
+	public function testCompareFollowsTheFormsOperators(): void {
+		$comparison = new RequiredWhenComparison();
+
+		$this->assertTrue($comparison->compare(actual: '3', operator: 'eq', expected: 3));
+		$this->assertFalse($comparison->compare(actual: '3', operator: 'neq', expected: 3));
+		$this->assertTrue($comparison->compare(actual: 10, operator: 'gt', expected: '9'));
+		$this->assertFalse($comparison->compare(actual: 9, operator: 'gte', expected: 10));
+		$this->assertTrue($comparison->compare(actual: '2026-01-01', operator: 'lt', expected: '2026-03-01'));
+		$this->assertFalse($comparison->compare(actual: 'twee', operator: 'lte', expected: 'drie'));
+		$this->assertTrue($comparison->compare(actual: [], operator: 'empty', expected: null));
+		$this->assertTrue($comparison->compare(actual: 'x', operator: 'notEmpty', expected: null));
+	}//end testCompareFollowsTheFormsOperators()
+
+	/**
+	 * A dotted field is read through nested objects; a missing step reads as null.
+	 *
+	 * @return void
+	 */
+	public function testReadFollowsADottedPath(): void {
+		$comparison = new RequiredWhenComparison();
+		$data       = ['aanvraag' => ['type' => 'Klacht'], 'n' => 0];
+
+		$this->assertSame('Klacht', $comparison->read(data: $data, field: 'aanvraag.type'));
+		$this->assertSame(0, $comparison->read(data: $data, field: 'n'));
+		$this->assertNull($comparison->read(data: $data, field: 'aanvraag.missing'));
+		$this->assertNull($comparison->read(data: $data, field: 'n.deeper'));
+	}//end testReadFollowsADottedPath()
 }//end class

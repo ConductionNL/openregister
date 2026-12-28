@@ -2172,6 +2172,7 @@ components:
       - ".*/lib/Service/Schemas/RegisterModelService[.]php"
       - ".*/lib/Service/Schemas/RepeatingGroupDeclarationRun[.]php"
       - ".*/lib/Service/Schemas/RepeatingGroupDeclarationValidator[.]php"
+      - ".*/lib/Service/Schemas/RequiredWhenComparison[.]php"
       - ".*/lib/Service/Schemas/RequiredWhenDeclaration[.]php"
       - ".*/lib/Service/Schemas/RequiredWhenRefusals[.]php"
       - ".*/lib/Service/Schemas/RetentionAnnotationValidator[.]php"
