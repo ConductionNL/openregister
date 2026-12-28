@@ -41,19 +41,23 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraftedCreate
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRefusals
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChanges
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaFacts
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaQueries
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreWiring
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDraftedCreate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChanges::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaFacts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaQueries::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
 class ExampleSetStorePartsTest extends TestCase {
 
 	/**

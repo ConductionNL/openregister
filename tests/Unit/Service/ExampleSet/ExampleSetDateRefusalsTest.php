@@ -19,16 +19,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 final class ExampleSetDateRefusalsTest extends TestCase {
 
 	/**

@@ -29,18 +29,18 @@ use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskAudit
- * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
- * @uses   \OCA\OpenRegister\Service\Task\TaskSeedRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
 class ExampleSetTaskClaimTest extends TestCase {
 
 	/**
