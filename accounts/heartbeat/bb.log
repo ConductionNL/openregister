@@ -1353,6 +1353,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T14:32:52Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:44:13Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:04:27Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:08:15Z bb-8 end ConductionNL/openregister#17552 E.3 per-dialect grouping tests in PR #20668 (12 pass on PostgreSQL 16 and MariaDB 10.11), every task built
 2026-12-28T15:08:15Z bb-8 end ConductionNL/openregister#17544 C.4 1M-object join timing harness in PR #20674, defaults stay 32 patterns / 10 s
 2026-12-28T15:08:15Z bb-8 end triage: refined label on 11 issues already checked by fleet workers (buildiq#310,311,312,313,316,320,322, openregister#2728,2729, planninq#337, filinq#754)
@@ -1373,3 +1375,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T15:21:10Z bb-3 run-end 29m reason:other: review queue held by siblings, three spec-drift stories done, ran out of tool-call headroom stories:dossiq#10792,dossiq#10839,dossiq#10654
 2026-12-28T15:28:56Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:33:29Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:44:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
