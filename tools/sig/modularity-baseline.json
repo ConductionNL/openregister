@@ -384,6 +384,7 @@
   "lib/Kernel/Contracts/AppSettingsInterface.php",
   "lib/Kernel/Contracts/ApplicationInterface.php",
   "lib/Kernel/Contracts/AudienceGroupCheckInterface.php",
+  "lib/Kernel/Contracts/AuditArchiveAge.php",
   "lib/Kernel/Contracts/AuditCategory.php",
   "lib/Kernel/Contracts/AuditRecordInterface.php",
   "lib/Kernel/Contracts/AuditorGroupInterface.php",
@@ -1328,7 +1329,7 @@
   "Core": 16904,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14253,
+  "Kernel": 14303,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
@@ -1681,6 +1682,7 @@
   "lib/Kernel/Contracts/AppSettingsInterface.php",
   "lib/Kernel/Contracts/ApplicationInterface.php",
   "lib/Kernel/Contracts/AudienceGroupCheckInterface.php",
+  "lib/Kernel/Contracts/AuditArchiveAge.php",
   "lib/Kernel/Contracts/AuditCategory.php",
   "lib/Kernel/Contracts/AuditRecordInterface.php",
   "lib/Kernel/Contracts/AuditorGroupInterface.php",
@@ -2141,7 +2143,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17117,
- "total_loc": 607242,
+ "kernel_loc": 17167,
+ "total_loc": 607581,
  "violation_degree": 0.0018
 }
