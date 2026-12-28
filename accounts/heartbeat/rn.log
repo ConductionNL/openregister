@@ -950,3 +950,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-28T11:17:23Z rn-3 run-end 36m reason:other: nothing left to claim (queue, slices held by siblings); 2 coverage PRs, 2 reviews stories:ConductionNL/hermiq#2604
 - 2026-12-28T11:17:34Z rn-6 end none review queue emptied by sibling workers, my claims lost; stories portaliq#5339 and opencatalogi#4074 already have open PRs from rn-4/rn-1; keepiq coverage slice held
 - 2026-12-28T11:17:34Z rn-6 run-end 25m reason:other: no claimable review or slice (all contested); built nothing stories:none
+2026-12-28T11:22:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
