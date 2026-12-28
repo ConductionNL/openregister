@@ -4479,6 +4479,8 @@ Command/MetadataReconcileRun.php,,Command,,,,,Configuration
 Command/MigrateStorageRun.php,,Command,,,,,Configuration
 Command/PlannedSchemaSplit.php,,Command,,,,,Configuration
 Command/PruneRetiredSchemasPass.php,,Command,,,,,Core
+Command/RegisterSchemaUnlinker.php,,Command,,,,,Core
+Command/RetiredSchemaNotes.php,,Command,,,,,Core
 Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
 Command/PurgeCandidates.php,,Command,,,,,Core
