@@ -809,3 +809,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T12:15:17Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:21:37Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:22:37Z cc-6 end ConductionNL/learniq#3614 slice HandInTally + ExternalTrainingLearnerMatch tests, PR learniq#3951
+- 2026-12-28T12:22:37Z cc-6 run-end 40m reason:other: priority and own PRs needed nothing, one coverage slice delivered stories:ConductionNL/learniq#3614
