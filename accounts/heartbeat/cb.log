@@ -619,3 +619,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T19:40:17Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:46:09Z cb-5 end ConductionNL/openregister#19377 slices Migration (#20926) and Listener (#20933) converted to attributes; 3 reviews approved (openregister#20899, #20902, integriq#5760)
 - 2026-12-28T19:46:09Z cb-5 run-end 41m reason:other: review queue emptied or claimed by siblings, two PHPUnit 13 slices built, no more time for another stories:ConductionNL/openregister#19377
+2026-12-28T19:59:07Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
