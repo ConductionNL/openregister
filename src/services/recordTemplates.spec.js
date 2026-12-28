@@ -102,7 +102,7 @@ describe('record templates', () => {
 	})
 
 	/**
-	 * @spec openspec/specs/record-templates/spec.md#scenario-a-value-still-in-the-enum-is-kept
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
 	 */
 	it("keeps a value that is still one of its property's allowed values", () => {
 		const schema = {
