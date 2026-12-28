@@ -732,6 +732,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:13:01Z rn-6 run-end 8m reason:other: auto mode refused posting a review verdict stories:ConductionNL/openregister#17495
 2026-12-27T23:15:15Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:15:08Z rn-1 run-end 42m reason:other: ladder worked down to stories, reviews and conflicts emptied the queue repeatedly; stopped at 42m with the review queue empty stories:ConductionNL/versioniq#1309,ConductionNL/launchpad#4833,ConductionNL/hermiq#2732,ConductionNL/shillinq#4632,ConductionNL/stackiq#3217(question)
 - 2026-12-27T23:15:08Z rn-1 run-end 37m reason:other: ladder worked down to stories, reviews and conflicts emptied the queue repeatedly; stopped at 42m with the review queue empty stories:ConductionNL/versioniq#1309,ConductionNL/launchpad#4833,ConductionNL/hermiq#2732,ConductionNL/shillinq#4632,ConductionNL/stackiq#3217(question)
 2026-12-27T23:15:08Z rn-1 end ConductionNL/shillinq#4632 built, PR #4844; also reviews of pipelinq#6284 #6284, openregister#19400 #19401 #19402, larpinq#1563 approved
 2026-12-27T23:23:25Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -745,6 +746,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T23:40:45Z rn-5 end ConductionNL/shillinq#4222 7 slice PRs open into feature/test-coverage (#4845 #4850 #4851 #4854 #4856 #4858 #4861)
 - 2026-12-27T23:40:45Z rn-5 run-end 39m reason:story-done-next-taken stories:ConductionNL/shillinq#4518,ConductionNL/openregister#19391,ConductionNL/shillinq#4222
 2026-12-27T23:41:52Z rn-5 end review ConductionNL/shillinq#4859 approved
+2026-12-28T00:21:22Z rn-2 end ConductionNL/integriq#5588 slices 1, 2a, 2b open as #5590-5592, slice 3 draft #5602 (67 errors left)
+2026-12-28T00:21:22Z rn-2 run-end 43m reason:time stories:ConductionNL/stackiq#3232,ConductionNL/integriq#5588
 2026-12-27T23:47:19Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:56:47Z rn-8 end ConductionNL/dossiq#10473 PR #10710: old decisionTable schema retired, remaining rows exported to app data, Decision tables card probed
 2026-12-27T23:56:47Z rn-8 end ConductionNL/shillinq#4564 PR #4867: switch alert names the sick period
@@ -762,3 +765,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T00:09:29Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T00:16:16Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:23:39Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T00:24:44Z rn-3 end ConductionNL/stackiq#3389 PHPUnit 13 slices 1-2 in #3390, slice 3 in #3391
+2026-12-28T00:24:44Z rn-3 end ConductionNL/buildiq#2740 PHPUnit 13 slices 1-2 in #2744, slice 3 in #2745
+2026-12-28T00:24:44Z rn-3 end ConductionNL/stackiq#3395 spec trim in #3401
+2026-12-28T00:24:44Z rn-3 end review integriq#5593, integriq#5597, openregister#19517, #19521, #19529 approved
+- 2026-12-28T00:24:44Z rn-3 run-end 38m reason:story-done-next-taken stories:ConductionNL/stackiq#3389,ConductionNL/buildiq#2740,ConductionNL/stackiq#3395
+2026-12-28T00:30:40Z rn-6 end ConductionNL/keepiq#2458 six coverage slices (PRs 2717 2718 2720 2721 2722 2725); reviewed integriq#5596 5601 5603, stackiq#3396 3397 3398 3399 3400, learniq#3826 (all approved); pipelinq#5640 asked Ruben
+- 2026-12-28T00:30:40Z rn-6 run-end 45m reason:other: review queue drained, coverage slices posted; clock showed ~20m but context was long stories:keepiq#2458,pipelinq#5640
