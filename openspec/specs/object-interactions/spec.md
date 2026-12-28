@@ -933,7 +933,6 @@ Every note edit SHALL write an audit entry on the object naming the note and
 the editor. Deleting a note SHALL delete its versions.
 
 #### Scenario: the trail records the edit, not the text
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an edited note
 - **WHEN** the object's audit trail is read
@@ -1236,7 +1235,6 @@ note.
 - **THEN** the entry reads done, with the closer and the time
 
 #### Scenario: an entry with no kind is unchanged
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a note written with no kind
 - **WHEN** it is read
@@ -1251,7 +1249,6 @@ rendered entry and SHALL be readable by anyone who may read the entry. The
 detected language of an inbound message SHALL be recorded on the entry.
 
 #### Scenario: four entries out of three hundred are found first
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a timeline of three hundred entries with four pinned
 - **WHEN** it is read
@@ -1279,7 +1276,6 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
-@e2e exclude the rendering half only: no screen declares reference patterns and the notes tab does not linkify codes. The recorded reference and its removal on edit are tested in tests/e2e/ci/timeline-entries.spec.ts
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"

@@ -90,7 +90,6 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
-- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testAddingIsMinor (phpunit)
 
 #### Scenario: An identical republish is minor, not a refusal
 

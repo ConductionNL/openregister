@@ -698,7 +698,6 @@ endpoint SHALL create no timer, no ledger event and no audit entry.
 - **GIVEN** `nl-national`, an anchor on the Thursday before Easter and `2 businessDays`
 - **WHEN** the diagnostic is called
 - **THEN** the walk lists Goede Vrijdag, Saturday, Sunday and Tweede Paasdag as skipped with their names and the fire moment is the following Wednesday
-- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheWorkingOfATermAcrossEasterIsPrinted (phpunit)
 
 #### Scenario: the diagnostic leaves no trace
 
@@ -852,7 +851,6 @@ calendar consisting only of enumerated dates SHALL be refused at write time.
 - **GIVEN** a request body with `workingWeekdays`, `hoursPerWorkingDay`, an empty `rules` list and twenty `exceptions`
 - **WHEN** it is posted to `/api/objects/flow-timers/working-calendar`
 - **THEN** the response is 422 and names the missing rules
-- @e2e exclude {API contract, covered by Newman (`tests/integration/openregister-working-calendars.postman_collection.json`, request 2) and by `WorkingCalendarGuardListenersTest::testAnEnumeratedOnlyCalendarIsRefusedOnCreate`; the admin form's half is additionally asserted in `tests/e2e/ci/working-calendar-admin.spec.ts`}
 
 ### Requirement: Only an administrator writes a calendar, and a referenced one cannot be deleted
 

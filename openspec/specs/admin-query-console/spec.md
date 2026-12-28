@@ -22,7 +22,6 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **WHEN** they run `mutation { deleteZaak(id: "00000000-0000-0000-0000-000000000000") { id } }` in the "Query" section
 - **THEN** the response is 400 with code `READ_ONLY`
 - **AND** no object is changed and no resolver ran
-- @e2e exclude the refusal is decided before any screen state changes; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\GraphQL\AdminQueryRunnerTest::testAMutationIsRefusedAndNeverReachesTheSchema and phpunit:OCA\OpenRegister\Tests\Unit\Controller\OperationsQueryControllerTest::testAWritingQueryIsFourHundredReadOnlyAndAuditedAsRefused
 
 #### Scenario: a large result stops at the cap
 

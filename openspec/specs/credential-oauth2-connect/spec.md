@@ -36,7 +36,6 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start names a provider for which neither the request nor the instance configures an OAuth2 client
 - **THEN** the request is refused with 409, because the fault is the instance's configuration and not the caller's request
 - **AND** no pending state is left behind
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testStartAnswers409WhenTheProviderHasNoClientConfigured
 
 #### Scenario: A refusing instance server answers 502
 
@@ -67,7 +66,6 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** any field of a `state` value is altered before the callback is reached
 - **THEN** the callback refuses it and mints nothing
-- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testATamperedStateIsRefused (phpunit)
 
 #### Scenario: An expired state is refused
 
@@ -79,13 +77,11 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a valid `state` is presented a second time
 - **THEN** the first presentation is honoured and the second is refused
-- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testAReplayedStateIsRefused (phpunit)
 
 #### Scenario: The verifier never leaves the instance
 
 - **WHEN** a start is issued
 - **THEN** the code verifier is not present in the authorization URL, the `state`, or the response body
-- @e2e exclude covered by tests/Unit/Controller/CredentialOauth2ControllerTest.php::testTheVerifierIsInNeitherTheAuthorizationRequestNorTheResponse (phpunit)
 
 ### Requirement: The callback exchanges the code and mints a token-set credential
 

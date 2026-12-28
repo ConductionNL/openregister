@@ -93,7 +93,6 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **THEN** the response SHALL be HTTP 403
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
-- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\ObjectsControllerArchivalRefusalTest::testARefusedArchivalDeleteAnswersItsStructuredBody (403 with `error: SCHEMA_ARCHIVAL_IMMUTABLE`, `schema: call_log`, `operation: delete`, a message and a hint) and Service\ObjectServiceDraftDeleteTest::testARecordOnAnArchivalSchemaIsStillRefused (the service refuses before the delete handler runs, so the row stays)
 
 #### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
@@ -329,7 +328,6 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
-- @e2e exclude a response shape with no screen of its own; asserted by phpunit:Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled (the whole block: P30D, defaulted true, expiresAt, no matchedRule, no null) and Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip (the read path's empty-value strip leaves the block unchanged, so GET reads it as the create did)
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`

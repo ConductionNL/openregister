@@ -539,14 +539,12 @@ both the object and the entry.
 - **GIVEN** entries on three objects mentioning one subject
 - **WHEN** a user who may read all three searches for it
 - **THEN** three entry hits are returned, each naming its object
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAWooRequestFindsEveryMentionOfASubject (phpunit)
 
 #### Scenario: an internal entry stays out of a public reader's results
 
 - **GIVEN** an internal entry matching a term
 - **WHEN** a subject-scoped portal reader searches for it
 - **THEN** it is not returned
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnInternalEntryStaysOutOfAPublicReadersResults (phpunit)
 
 #### Scenario: an entry on an unreadable object is absent
 
