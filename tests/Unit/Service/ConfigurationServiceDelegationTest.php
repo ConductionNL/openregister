@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
@@ -242,6 +243,56 @@ class ConfigurationServiceDelegationTest extends TestCase {
 
 		self::assertSame(['schemas' => []], $this->service()->importFromJson(data: ['components' => ['schemas' => []]]));
 	}//end testAnImportWithoutConnectorPartsSkipsTheConnector()
+
+	/**
+	 * The typed import hands every field of the request to the import handler, the Configuration entity included.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTypedImportPassesEveryFieldToTheImportHandler(): void {
+		$configuration = new Configuration();
+		$data          = ['components' => ['schemas' => []]];
+		$this->importHandler->expects($this->never())->method('setOpenConnectorConfigurationService');
+		$this->importHandler->expects($this->once())->method('importFromJson')
+			->with($data, $configuration, 'me', 'app', '1.0.0', true)->willReturn(['schemas' => ['s']]);
+
+		$import = new ConfigurationJsonImport(
+			data: $data, configuration: $configuration, owner: 'me', appId: 'app', version: '1.0.0', force: true
+		);
+
+		self::assertSame(['schemas' => ['s']], $this->service()->importConfiguration(import: $import));
+	}//end testTheTypedImportPassesEveryFieldToTheImportHandler()
+
+	/**
+	 * The deprecated six-parameter wrapper makes the same handler call and gives the same result as the typed form.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDeprecatedWrapperMatchesTheTypedForm(): void {
+		$configuration = new Configuration();
+		$data          = ['components' => ['registers' => []]];
+		$calls         = [];
+		$this->importHandler->expects($this->exactly(2))->method('importFromJson')->willReturnCallback(
+			function (...$args) use (&$calls): array {
+				$calls[] = $args;
+				return ['registers' => ['r']];
+			}
+		);
+
+		$service = $this->service();
+		$wrapped = $service->importFromJson(data: $data, configuration: $configuration, owner: 'o', appId: 'a', version: '2.0.0');
+		$typed   = $service->importConfiguration(
+			import: new ConfigurationJsonImport(data: $data, configuration: $configuration, owner: 'o', appId: 'a', version: '2.0.0')
+		);
+
+		self::assertSame($typed, $wrapped);
+		self::assertSame($calls[0], $calls[1]);
+		self::assertSame([$data, $configuration, 'o', 'a', '2.0.0', false], $calls[0]);
+	}//end testTheDeprecatedWrapperMatchesTheTypedForm()
 
 	/**
 	 * Upload, file-path import, preview and the cache handler are straight delegations.

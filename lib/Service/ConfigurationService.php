@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
@@ -402,6 +403,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *     rules: array
 	 * }
 	 *
+	 * @deprecated Use importConfiguration(ConfigurationJsonImport) instead; this wrapper is removed in the next major version.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    Force flag to override version checks
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Configuration import requires many optional parameters
 	 *
@@ -416,12 +419,33 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		?string $version = null,
 		bool $force = false,
 	): array {
-		$this->enableOpenConnectorFor(data: $data);
-		return $this->getImportHandler()->importFromJson(
-			data: $data, configuration: $configuration, owner: $owner,
-			appId: $appId, version: $version, force: $force
+		return $this->importConfiguration(
+			import: new ConfigurationJsonImport(
+				data: $data, configuration: $configuration, owner: $owner,
+				appId: $appId, version: $version, force: $force
+			)
 		);
 	}//end importFromJson()
+
+	/**
+	 * Import one configuration array, tracked on its Configuration entity (the typed form of importFromJson()).
+	 *
+	 * @param ConfigurationJsonImport $import The data, the Configuration it is tracked on, owner, app, version and force.
+	 *
+	 * @throws Exception If the import has no Configuration entity or fails.
+	 *
+	 * @return array Array of created/updated entities, keyed as importFromJson() returns them.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	#[\Override]
+	public function importConfiguration(ConfigurationJsonImport $import): array {
+		$this->enableOpenConnectorFor(data: $import->data);
+		return $this->getImportHandler()->importFromJson(
+			data: $import->data, configuration: $import->configuration, owner: $import->owner,
+			appId: $import->appId, version: $import->version, force: $import->force
+		);
+	}//end importConfiguration()
 
 	/**
 	 * Enable installing OpenConnector resources when the data carries an OpenConnector-specific component.

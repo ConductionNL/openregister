@@ -2440,6 +2440,7 @@ Kernel/Contracts/Value/AppImport.php,18,Kernel,,,,,Kernel
 Service/Configuration/AppImportJobRecorder.php,136,Service,Configuration,Configuration/Service/Configuration/AppImportJobRecorder.php,0,211,Configuration
 Service/Configuration/AttributionFormatter.php,44,Service,Configuration,Configuration/Service/Configuration/AttributionFormatter.php,0,,Configuration
 Service/Configuration/CacheHandler.php,39,Service,Configuration,Configuration/Service/Configuration/CacheHandler.php,0,,Configuration
+Service/Configuration/ConfigurationJsonImport.php,,Service,,,,,Configuration
 Service/Configuration/ConfigurationServiceFactories.php,362,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceFactories.php,0,,Configuration
 Service/Configuration/ConfigurationServiceRegistrar.php,16,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceRegistrar.php,0,,Configuration
 Service/Configuration/DescriptorConfigIds.php,32,Service,Configuration,Configuration/Service/Configuration/DescriptorConfigIds.php,0,435,Configuration
