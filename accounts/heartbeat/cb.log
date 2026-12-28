@@ -420,3 +420,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T06:37:39Z cb-4 run-end 40m reason:other: review queue emptied and coverage slices done, remaining items claimed by others stories:ConductionNL/dossiq#10353
 2026-12-28T06:44:36Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T06:48:46Z cb-1 end ConductionNL/dossiq#10353 slice PR #10819 (document-redaction exclude)
+- 2026-12-28T06:48:46Z cb-1 run-end 11m reason:other: session handed back after one small slice; ladder not worked for the full 45 minutes stories:ConductionNL/dossiq#10353
+2026-12-28T06:52:37Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
