@@ -70,6 +70,7 @@ use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Contract\FileTextReaderInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\FileTextReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
@@ -188,6 +189,7 @@ final class FilesRegistrar
         StoredFileReaderInterface::class          => FileServiceInterface::class,
         StoredFileWriterInterface::class          => FileServiceInterface::class,
         TaggingHandlerInterface::class            => TaggingHandler::class,
+        TextExtractionRunsInterface::class        => TextExtractionService::class,
         TextExtractionServiceInterface::class     => TextExtractionService::class,
         UploadServiceInterface::class             => UploadService::class,
         UrlFileFetchInterface::class              => UrlFileFetcher::class,

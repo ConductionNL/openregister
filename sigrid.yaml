@@ -4055,6 +4055,7 @@ components:
       - ".*/lib/Files/Service/RiskLevelServiceInterface[.]php"
       - ".*/lib/Files/Service/SourceStamp[.]php"
       - ".*/lib/Files/Service/SplitLevel[.]php"
+      - ".*/lib/Files/Service/TextExtractionRunsInterface[.]php"
       - ".*/lib/Files/Service/TextExtractionService[.]php"
       - ".*/lib/Files/Service/TextSplitPass[.]php"
       - ".*/lib/Files/Service/UploadService[.]php"
