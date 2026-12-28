@@ -1241,3 +1241,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T08:40:57Z bb-4 run-end 37m reason:other: review queue emptied, then promotion fixes and gate-122 slices; the next worker takes the next unnamed slice stories:ConductionNL/humaniq#1978,ConductionNL/larpinq#1616,ConductionNL/stackiq#3463,ConductionNL/launchpad#5020
 2026-12-28T08:43:49Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T08:57:02Z bb-1 end ConductionNL/openregister#17037 4 coverage slices as PRs 20232, 20234, 20236, 20237; pipelinq#6322 progress comment, waits on #6320/#6321
+- 2026-12-28T08:57:02Z bb-1 run-end 22m reason:other: no more buildable work found at hand, context long stories:ConductionNL/openregister#17037,ConductionNL/pipelinq#6322

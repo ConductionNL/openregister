@@ -289,3 +289,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T02:05:20Z cb-4 end ConductionNL/dossiq#10353 slice: PR #10738 links two specs' tests; approved launchpad#4755 and larpinq#1590
 - 2026-12-28T02:05:20Z cb-4 run-end 30m reason:other: reviews done, one coverage slice built, time spent on slice discovery stories:ConductionNL/dossiq#10353
+2026-12-28T08:57:40Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
