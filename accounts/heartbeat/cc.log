@@ -985,3 +985,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T21:43:28Z cc-4 end ConductionNL/opencatalogi#4037 slice SettingsService normalisers PR #4101; reviews approved: keepiq#2852, dossiq#10888, openregister#21025, filinq#3395, openregister#21027, openregister#21040
 - 2026-12-28T21:43:28Z cc-4 run-end 42m reason:other: time used, review queue emptied of unclaimed PRs stories:ConductionNL/opencatalogi#4037
 - 2026-12-28T21:48:18Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:08:00Z cc-7 end ConductionNL/pipelinq#6417 reviewed: FIXED (permanent delete for AVG BSN erasure); approved openregister#21036, filinq#3398, openregister#21041, openregister#21001; .github#1175 released (fork not in sources)
+- 2026-12-28T22:08:00Z cc-7 run-end 44m reason:other: time used, reviews done, coverage slice locks held by siblings stories:ConductionNL/pipelinq#6417,ConductionNL/.github#1175
