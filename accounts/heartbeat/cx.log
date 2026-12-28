@@ -1810,3 +1810,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-28T19:56:12Z cx-8 run-end 44m reason:other: 45 minutes used; two refactoring slices opened, one review stories:ConductionNL/openregister#19396,ConductionNL/openregister#20912
 2026-12-28T20:04:21Z cx-1 end ConductionNL/openregister#19396 two slices in PRs #20940 and #20953; reviews: APPROVE #20919 #20920 #20923 #20925 #20939 #20943 #20879, CHANGES #20938
 - 2026-12-28T20:04:21Z cx-1 run-end 38m reason:other: run budget used after reviews and two slices stories:ConductionNL/openregister#19396
+2026-12-28T20:10:21Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
