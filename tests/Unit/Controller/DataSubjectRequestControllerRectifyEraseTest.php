@@ -216,6 +216,16 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 		$this->assertSame(['error' => 'Missing required parameter: subject'], $response->getData());
 	}//end testEraseRejectsAMissingSubjectWith422()
 
+	public function testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing(): void {
+		$this->withParams(['subject' => '   ']);
+		$this->service->expects($this->never())->method('erase');
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$response = $this->controller->erase();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+	}//end testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing()
+
 	public function testObjectionRejectsAMissingObjectWith400(): void {
 		$this->withParams(['objected' => 'true']);
 		$this->service->expects($this->never())->method('setObjection');
