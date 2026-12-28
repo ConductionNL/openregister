@@ -1495,8 +1495,19 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T23:12:32Z bb-8 run-end 40m reason:other: time used, portaliq#5544 continues next run stories:ConductionNL/portaliq#5544,ConductionNL/dossiq#10902,ConductionNL/hydra#948,ConductionNL/nextcloud-vue#3662,ConductionNL/hydra#856
 2026-12-28T22:50:06Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:12:32Z bb-8 end ConductionNL/portaliq#5544 dark tokens branch moved on (merge main, sign-in dark, OpenSpec change); reviewed dossiq#10902 FIXED; blocked hydra#948 and nextcloud-vue#3662
+- 2026-12-28T23:12:32Z bb-8 run-end 40m reason:other: time used, portaliq#5544 continues next run stories:ConductionNL/portaliq#5544,ConductionNL/dossiq#10902,ConductionNL/hydra#948,ConductionNL/nextcloud-vue#3662,ConductionNL/hydra#856
+2026-12-28T22:50:06Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T22:58:05Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:05:26Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T23:23:28Z bb-4 reviewed openregister#21122, stackiq#3515 (approved)
 2026-12-28T23:25:52Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T23:32:08Z bb-2 end reviews: versioniq#1401,#1400,#1406 planninq#1923 learniq#4009,#4010,#4011 stackiq#3510,#3511,#3512,#3515 openregister#21119,#21131,#21136 hermiq#2961 thematiq#4045 keepiq#2865,#2867,#2869 humaniq#2002,#2003,#2004,#2006 all approved
+- 2026-12-28T23:32:08Z bb-2 run-end 50m reason:other: review queue worked (23 approvals); priority PRs blocked on main CI issues, learniq#3997 waits on nextcloud-vue#3710 stories:none
+- 2026-12-28T23:33:23Z bb-4 end reviews: openregister#21122 and stackiq#3515 approved; openregister#21095 (1361 files) unclaimed, too large to review in the time left
+- 2026-12-28T23:33:23Z bb-4 run-end 34m reason:other: reviews done; every coverage slice tried in stackiq (about 10 classes) was held by a sibling stories:ConductionNL/stackiq#3027
+2026-12-28T23:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:37:32Z bb-3 end reviews approved: stackiq#3509, planninq#1923, pipelinq#6432, humaniq#2002, humaniq#2001, humaniq#2003, keepiq#2866
+- 2026-12-28T23:37:32Z bb-3 run-end 40m reason:other: review queue emptied by sibling workers (claims lost on the rest); no free story fit the time left stories:ConductionNL/stackiq#3509,ConductionNL/planninq#1923,ConductionNL/pipelinq#6432,ConductionNL/humaniq#2002,ConductionNL/humaniq#2001,ConductionNL/humaniq#2003,ConductionNL/keepiq#2866
