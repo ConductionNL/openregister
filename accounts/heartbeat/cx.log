@@ -1716,3 +1716,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T15:53:56Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:55:45Z cx-8 end ConductionNL/openregister#19396 PR #20732 (18 Form units to two parameters, into feature/refactoring); merged main into #17321; reviewed and approved #20710 #19314 #19405 #19553 #19560 #19555 #19556
 - 2026-12-28T15:55:45Z cx-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#19396,ConductionNL/openregister#17168
+2026-12-28T16:07:00Z cx-1 end ConductionNL/openregister#17477,#17318 merged main into both priority PRs (conflicts resolved, tests green); reviewed 18390 18532(FIXED) 19003 19242 19412 19555 19556 19560 19553 19634 19631
+- 2026-12-28T16:07:00Z cx-1 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/openregister#17477,ConductionNL/openregister#17318,ConductionNL/openregister#18532
