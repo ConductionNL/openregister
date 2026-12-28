@@ -400,3 +400,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T06:04:36Z cb-8 end ConductionNL/dossiq#10354 five coverage PRs (#10793 #10794 #10795 #10797 #10798) link ten N to Z scenarios, one new vitest; follow-up story #10796; approved openregister#19920 and humaniq#1960
 - 2026-12-28T06:04:36Z cb-8 run-end 39m reason:other: review queue drained by faster claims, coverage slices filled the run stories:ConductionNL/dossiq#10354
 2026-12-28T06:19:04Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:23:34Z cb-7 run-end 12m reason:other: auto mode blocked GitHub writes (review post and story comment) stories:ConductionNL/launchpad#4758
