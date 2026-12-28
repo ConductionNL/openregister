@@ -1365,3 +1365,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T12:44:00Z rc-7 end ConductionNL/learniq#3899 gate 122 duplicates and four long units fixed in PR #3957; claim kept
 2026-12-28T12:44:00Z rc-7 end ConductionNL/pipelinq#6322 waits on #6320 and #6321; Depends on added, unassigned
 - 2026-12-28T12:44:00Z rc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/hermiq#2940,ConductionNL/integriq#5662,ConductionNL/integriq#5709,ConductionNL/learniq#3899,ConductionNL/pipelinq#6322
+2026-12-28T12:50:10Z rc-4 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T12:56:02Z rc-8 end ConductionNL/thematiq#3742 two consolidation PRs (#4010 nav card flag, #4011 settings foldout under the footer flag); thematiq#3757 slices #4012 (vng), #4014 (token-set-dropdown), #4021 (kvk inset); versioniq#1345 closed green; review of openregister#19493 written but its post was refused, claim released
+- 2026-12-28T12:56:02Z rc-8 run-end 40m reason:other: run time used, review post refused once stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#3757,ConductionNL/versioniq#1345,ConductionNL/openregister#18118,ConductionNL/thematiq#4018
