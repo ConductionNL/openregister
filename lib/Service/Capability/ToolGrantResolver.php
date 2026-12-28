@@ -771,6 +771,8 @@ class ToolGrantResolver {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-declared-hint-overrides-a-conflicting-verb-suffix
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-hint-less-curated-tool-fails-closed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar (structured-tool-grants); there is nothing to inject.
 	 */
 	public static function isWriteOrDestructive(string $id, ?array $descriptor = null): bool {
 		if ($descriptor !== null) {

@@ -47,7 +47,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Service\Capability\ToolGrantCodec;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
@@ -56,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Capability\ToolGrantCodec;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -76,6 +76,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength) One IMcpToolProvider implementation: the ABI's id/verb contract, the
  *      two collision rules (hand-written > derived, first-definition > duplicate) and the JSON-Schema sanitiser are one
  *      story about what this app publishes. Splitting them would scatter the derived-tool contract across files.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The same one story reaches the schema, object and audit ports, the
+ *      annotation validator and, for its tool ids, ToolGrantCodec; each is a dependency of that contract.
  *
  * @spec openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-DERIVED-001 — SchemaDerivedToolProvider emits declarative CRUD tools)
@@ -691,6 +693,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @param string $toolId Namespaced tool id.
 	 *
 	 * @return array{slug: string, verb: string}|null Null for another app's id or an unknown verb.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar (structured-tool-grants); there is nothing to inject.
 	 */
 	private function parseToolId(string $toolId): ?array {
 		$parts = ToolGrantCodec::segmentsOf(id: $toolId);
