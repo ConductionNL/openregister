@@ -165,3 +165,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T19:41:19Z rn-6 end ConductionNL/larpinq#1453 three test slices opened against main were duplicates of feature/test-coverage and were closed; no other free slice found
 - 2026-12-28T19:41:19Z rn-6 run-end 32m reason:other: review queue empty, own PRs waiting on merge, every free coverage slice already on feature/test-coverage or held by siblings stories:ConductionNL/larpinq#1453
 2026-12-28T21:10:15Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T21:29:27Z rn-6 end ConductionNL/integriq#5772 PR integriq#5774 opened; reviewed decidiq#3506, decidiq#3509, openregister#20618
+- 2026-12-28T21:29:27Z rn-6 run-end 40m reason:other: story built and PR opened; review queue otherwise claimed by siblings stories:ConductionNL/integriq#5772
