@@ -1410,3 +1410,5 @@ pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT typ
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:53:15Z bb-5 end ConductionNL/learniq#3986 built the @nextcloud/l10n 4 upgrade, PR #3997; reviewed and approved 9 PRs (openregister#20842,#20844,#20848,#20849,#20861; pipelinq#6408; launchpad#5079; learniq#3995; filinq#3389)
 - 2026-12-28T18:53:15Z bb-5 run-end 40m reason:other: priority PRs were all held by other workers; the review queue and one story used the run, stopped at the time budget stories:ConductionNL/learniq#3986
+2026-12-28T19:08:24Z bb-7 end ConductionNL/.github#1314 PRs #1316 (Newman app passwords + helper + allow-list), #1318 (Playwright), #1319 (docs); gate checker on feature/1314/login-password-gate
+- 2026-12-28T19:08:24Z bb-7 run-end 36m reason:other: 45-minute run used; review queue held by others, 17011 slices held by siblings stories:ConductionNL/.github#1314
