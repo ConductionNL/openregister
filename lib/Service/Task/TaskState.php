@@ -215,6 +215,7 @@ final class TaskState {
 	public static function mapping(): array {
 		return self::legacy();
 	}//end mapping()
+
 	/**
 	 * The published legacy mapping, value => [state, outcome], read once per
 	 * process from task-state-legacy.json beside this class.
