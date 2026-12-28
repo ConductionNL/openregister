@@ -342,3 +342,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T09:26:03Z cb-3 end ConductionNL/stackiq#3462 slice CmdbWorkbookReader: PR #3471 into feature/refactoring clears all ten gate-122 findings; also approved openregister#20227
 - 2026-12-28T09:28:07Z cb-3 run-end 37m reason:other: review queue and ready stories all claimed by sibling workers; the remaining time was too short for another slice stories:ConductionNL/stackiq#3462
 2026-12-28T09:26:53Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T09:33:09Z cb-6 end ConductionNL/shillinq#4609 PR #4930 opened: COGS, receipt and adjustment postings use InventoryGLConfig and carry sub-ledger fields
+- 2026-12-28T09:33:09Z cb-6 run-end 17m reason:other: review queue claimed by other workers, priority PRs claimed or waiting; built shillinq#4609 stories:ConductionNL/shillinq#4609
+- 2026-12-28T09:36:16Z cb-6 review ConductionNL/versioniq#1346 APPROVE
+- 2026-12-28T09:36:16Z cb-6 run-end 25m reason:other: nothing further claimable; review queue entries held by other workers; stories:ConductionNL/shillinq#4609
