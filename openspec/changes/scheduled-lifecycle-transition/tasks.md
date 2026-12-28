@@ -8,7 +8,7 @@
 - [x] 2.2 `FlowTimerService::applyOutcome()` applies `transition:<name>` to an `object` subject through `TransitionEngine::transitionAsSystem()` (via `LifecycleTimerOutcome`), logging a refusal and leaving the object; unit tests
 
 ## 3. Reconciler
-- [ ] 3.1 `LifecycleScheduleReconciler` arms, supersedes or cancels the object's lifecycle timers after every save (design D-2); unit tests per row of the table
+- [x] 3.1 `LifecycleScheduleReconciler` arms, supersedes or cancels the object's lifecycle timers after every save (design D-2); unit tests per row of the table
 
 ## 4. Documentation
 - [ ] 4.1 Register authoring docs describe `firesAt` with the conference-round example

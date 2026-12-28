@@ -28,21 +28,25 @@ with `autoWhen` on one transition, and `firesAt` on a graph block.
 - **THEN** the object MUST be in state `booking-closed`
 - **AND** the audit trail MUST record the transition with the system as actor
 - **AND** the transition's guards and notifications MUST have run
+- @e2e exclude no screen: the move is made by the timer sweep; asserted by phpunit tests/Unit/Service/Lifecycle/LifecycleScheduleReconcilerTest.php, tests/Unit/Service/Flow/Timer/LifecycleTimerOutcomeTest.php and FlowTimerServiceTest::testAnExpiredLifecycleTimerMovesItsObjectAndNotATask
 
 #### Scenario: a date still in the future leaves the object alone
 
 - **GIVEN** the same object with `bookingClosesAt` in the future
 - **WHEN** the timer sweep runs
 - **THEN** the object MUST stay in `booking-open`
+- @e2e exclude no screen; asserted by FlowTimerServiceTest::testAnExpiredLifecycleTimerMovesItsObjectAndNotATask (phpunit)
 
 #### Scenario: a moved date re-arms the timer
 
 - **GIVEN** an object in `booking-open` with an armed timer for `bookingClosesAt`
 - **WHEN** the object is saved with a later `bookingClosesAt`
 - **THEN** the prior timer MUST be superseded and a successor MUST carry the new moment
+- @e2e exclude no screen; asserted by LifecycleScheduleReconcilerTest::testAMovedDateSupersedesTheTimer (phpunit)
 
 #### Scenario: leaving the state cancels the timer
 
 - **GIVEN** an object in `booking-open` with an armed timer
 - **WHEN** the object is moved to another state before the date passes
 - **THEN** the timer MUST be cancelled with a reason and MUST NOT fire
+- @e2e exclude no screen; asserted by LifecycleScheduleReconcilerTest::testAnObjectNoLongerScheduledCancelsItsTimer (phpunit)

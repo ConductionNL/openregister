@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  * Every refusal blocks the save: a `firesAt` that names nothing, or a value
  * that is not a date, arms no timer, so the author would believe the object
  * moves on its own while it never does.
+ *
+ * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
  */
 final class LifecycleFiresAtValidator {
 

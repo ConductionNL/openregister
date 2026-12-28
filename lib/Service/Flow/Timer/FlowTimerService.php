@@ -747,6 +747,29 @@ class FlowTimerService implements FlowTimerControlInterface {
 	}//end cancellation()
 
 	/**
+	 * Cancel one open timer with a recorded reason; a timer that is no longer open is left as it is.
+	 *
+	 * @param TimerDecision $decision The timer and why it is cancelled.
+	 * @param TimerChange   $change   The acting identity and the clock; its reason is used when the decision has none.
+	 *
+	 * @return bool True when the timer was open and is now cancelled.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function cancelTimer(TimerDecision $decision, TimerChange $change): bool {
+		$timer = $this->storage->timers->findByUuid($decision->uuid);
+		if ($timer->isOpen() === false) {
+			return false;
+		}
+
+		$reason = ($decision->reason ?? $change->reason);
+		$cancellation = $this->cancellation(change: new TimerChange(reason: $reason, actor: $change->actor, now: $change->now));
+		$this->cancelAll(timers: [$timer], cancellation: $cancellation);
+
+		return true;
+	}//end cancelTimer()
+
+	/**
 	 * Cancel every open timer a run reaches; nothing for an empty run uuid.
 	 *
 	 * @param string               $runUuid      The run uuid.

@@ -94,6 +94,12 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
 
+		// Date-driven lifecycle transitions: arm, re-arm or cancel the timer of
+		// every transition that declares `firesAt`. A named transition's save
+		// dispatches ObjectUpdatedEvent, so leaving the source state cancels too.
+		$context->registerEventListener(ObjectCreatedEvent::class, LifecycleScheduleListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleScheduleListener::class);
+
 		// Object-lifecycle flow triggers: queue a run for every flow wired to a
 		// lifecycle event. Create / update / delete plus lock / unlock / revert /
 		// state-change — the last four were declared in the event catalog but had

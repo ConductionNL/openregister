@@ -33,6 +33,8 @@ use Throwable;
  *
  * The engine is looked up when a timer fires, not injected, because the
  * transition engine reaches the flow nodes, which reach the timer service.
+ *
+ * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
  */
 class LifecycleTimerOutcome {
 

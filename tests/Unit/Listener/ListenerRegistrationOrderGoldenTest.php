@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 297;
+	private const LISTENER_COUNT = 299;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -92,8 +92,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the second FlowTimerSubjectTerminalListener registrations on TaskTerminalEvent and
 	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
 	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
+	 * Then LifecycleScheduleListener on ObjectCreatedEvent and ObjectUpdatedEvent, right after
+	 * AutoTransitionRecordListener (scheduled-lifecycle-transition: `firesAt` timers; 297 -> 299).
 	 */
-	private const SEQUENCE_SHA256 = '79e9f7c2b543a813f351ce1375226aff71396be93cd5dec43a5107d1ebb6e232';
+	private const SEQUENCE_SHA256 = 'f62be4ec1d16cd4c8fbd754db63d3d5a4775311a4658cb343369b374b1aedca2';
 
 	/**
 	 * The registration calls, in call order, with every argument.
