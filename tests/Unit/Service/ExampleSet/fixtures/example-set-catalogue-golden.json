@@ -1269,7 +1269,7 @@
                 "openregister"
             ]
         },
-        "error": "alpha/lib/Settings/example-sets/demo.json: app config 0 has type \"bool\"; a set writes string or int."
+        "error": "alpha/lib/Settings/example-sets/demo.json: app config 0 has type \"float\"; a set writes string, int or bool."
     },
     "app config int not int": {
         "sets": {

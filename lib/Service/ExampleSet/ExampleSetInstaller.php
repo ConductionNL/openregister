@@ -1799,7 +1799,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$refusals = [];
 		foreach (($fragment['appConfig'] ?? []) as $entry) {
 			$where   = $fragment['file'].': app config "'.$entry['key'].'"';
-			$refusal = $this->setup->appConfig->refusal(at: new ExampleSetConfigKey(app: $fragment['app'], key: $entry['key']), generate: $entry['generate']);
+			$at      = new ExampleSetConfigKey(app: self::entryApp(fragment: $fragment, entry: $entry), key: $entry['key']);
+			$refusal = $this->setup->appConfig->refusal(at: $at, generate: $entry['generate']);
 			if ($refusal !== '') {
 				$refusals[] = $where.': '.$refusal;
 				continue;
@@ -1839,7 +1840,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function installConfigEntry(ExampleSetInstallRun $run, array $entry): void {
 		$fragment = $run->fragment;
-		$name     = $fragment['app'].'/'.$entry['key'];
+		$name     = self::entryApp(fragment: $fragment, entry: $entry).'/'.$entry['key'];
 		$run->report['appConfig'][$name] = 'kept';
 		$target = $this->configTarget(run: $run, entry: $entry);
 		if (isset($run->record['appConfig'][$name]) === true) {
@@ -1870,7 +1871,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$gaps  = [];
 		$scope = new ExampleSetFillScope(context: self::configContext(context: $run->context), gaps: $gaps);
 		return new ExampleSetConfigValue(
-			at: new ExampleSetConfigKey(app: $run->fragment['app'], key: $entry['key']),
+			at: new ExampleSetConfigKey(app: self::entryApp(fragment: $run->fragment, entry: $entry), key: $entry['key']),
 			value: (string) $this->objects->values->fill(value: (string) $entry['value'], scope: $scope),
 			type: (string) ($entry['type'] ?? 'string'),
 			kind: ExampleSetConfigValue::kindOf(entry: $entry)
@@ -1955,9 +1956,10 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	private function checkUserPreferences(ExampleSetCheckRun $run, array $context): array {
 		$fragment = $run->fragment;
 		$refusals = [];
-		foreach (($fragment['userPreferences'] ?? []) as $entry) {
+		foreach (self::preferenceEntries(declared: (array) ($fragment['userPreferences'] ?? []), users: $run->users) as $entry) {
 			$filled  = $this->filledPreference(entry: $entry, context: $context);
-			$refusal = $this->filledPreferenceRefusal(run: $run, filled: ($filled + ['key' => $entry['key']]));
+			$filled += ['key' => $entry['key'], 'app' => self::entryApp(fragment: $fragment, entry: $entry)];
+			$refusal = $this->filledPreferenceRefusal(run: $run, filled: $filled);
 			if ($refusal !== '') {
 				$refusals[] = $fragment['file'].': user preference "'.$entry['key'].'": '.$refusal;
 			}
@@ -1981,7 +1983,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		return $this->setup->userPreferences->refusal(
-			preference: new UserPreferenceKey(entry: ['user' => $filled['uid'], 'app' => $run->fragment['app'], 'key' => $filled['key']]),
+			preference: new UserPreferenceKey(entry: ['user' => $filled['uid'], 'app' => $filled['app'], 'key' => $filled['key']]),
 			users: $run->users
 		);
 	}//end filledPreferenceRefusal()
@@ -2006,6 +2008,46 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	}//end filledPreference()
 
 	/**
+	 * The app an app config or preference entry writes: the listed Nextcloud app it names, else the fragment's own.
+	 *
+	 * @param array<string, mixed> $fragment The fragment.
+	 * @param array<string, mixed> $entry    The shaped entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	private static function entryApp(array $fragment, array $entry): string {
+		return (string) ($entry['app'] ?? $fragment['app']);
+	}//end entryApp()
+
+	/**
+	 * The declared preferences with each `everyone` entry made into one entry per account of the set.
+	 *
+	 * @param array<int|string, mixed> $declared The shaped preferences.
+	 * @param array<int, string>       $users    The account ids the set creates or adopts.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-a-user-preference-may-be-for-every-account-of-the-set-req-exs-030
+	 */
+	private static function preferenceEntries(array $declared, array $users): array {
+		$entries = [];
+		foreach ($declared as $entry) {
+			if (($entry['everyone'] ?? false) !== true) {
+				$entries[] = $entry;
+				continue;
+			}
+
+			foreach ($users as $uid) {
+				$entries[] = array_merge($entry, ['user' => $uid, 'everyone' => false]);
+			}
+		}
+
+		return $entries;
+	}//end preferenceEntries()
+
+	/**
 	 * Write the user preferences of one fragment that the record does not hold, for the set's own accounts only.
 	 *
 	 * @param ExampleSetInstallRun $run The install: the fragment and the context placeholders draw on; its report and
@@ -2016,7 +2058,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-preferences-for-the-sets-own-accounts-req-exs-024
 	 */
 	private function installUserPreferences(ExampleSetInstallRun $run): void {
-		foreach (($run->fragment['userPreferences'] ?? []) as $entry) {
+		$users = array_map('strval', array_keys($run->record['users']));
+		foreach (self::preferenceEntries(declared: (array) ($run->fragment['userPreferences'] ?? []), users: $users) as $entry) {
 			$this->installPreference(run: $run, entry: $entry);
 		}
 	}//end installUserPreferences()
@@ -2056,7 +2099,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$value = (string) $this->objects->values->fill(value: $entry['value'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
 
 		return new ExampleSetDeclaredPreference(
-			key: new UserPreferenceKey(entry: ['user' => $uid, 'app' => $run->fragment['app'], 'key' => $entry['key']]),
+			key: new UserPreferenceKey(entry: ['user' => $uid, 'app' => self::entryApp(fragment: $run->fragment, entry: $entry), 'key' => $entry['key']]),
 			value: $value,
 			gaps: $gaps
 		);
