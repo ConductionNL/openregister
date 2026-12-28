@@ -2161,3 +2161,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:44:36Z dd-8 end ConductionNL/openregister#17037 seven coverage slice PRs (#20829 #20834 #20836 #20845 #20850 #20858 #20863); reviews: openregister#20563 FIXED, #20835 #20832 #20837 approved
 - 2026-12-28T18:44:36Z dd-8 run-end 42m reason:other: 45-minute budget reached after reviews and coverage slices stories:ConductionNL/openregister#17037,ConductionNL/.github#1304
+2026-12-28T18:49:02Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:55:34Z dd-1 end ConductionNL/openregister#17037 coverage slice PRs #20855 (HarvestClaimLookup) #20870 (SharerViewMount) #20874 (JsonType literals) #20880 (FlowEntityReadRequest); reviews: approved #20835 #20854 #20856; priority #19493 cancelled checks re-run; #16482 promotion left (185-file conflict with main, already reported)
+- 2026-12-28T18:55:34Z dd-1 run-end 42m reason:other: time used after three reviews and four coverage slices, review queue empty stories:ConductionNL/openregister#17037,ConductionNL/openregister#19493
+- 2026-12-28T18:56:09Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
