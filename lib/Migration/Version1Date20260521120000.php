@@ -111,8 +111,7 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 
 		$dropped = $this->dropBareUuidIndexes(
 			output: $output,
-			affectedTables: $affectedTables,
-			isPostgres: $isPostgres
+			tables: ['names' => $affectedTables, 'isPostgres' => $isPostgres]
 		);
 
 		$output->info(
@@ -128,18 +127,20 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	/**
 	 * Dispatch the platform-specific drop of the bare `_uuid` index.
 	 *
-	 * @param IOutput $output Output for the migration process
-	 * @param string[] $affectedTables Tables carrying a bare `_uuid` index
-	 * @param bool $isPostgres Whether the platform is PostgreSQL
+	 * @param IOutput              $output Output for the migration process
+	 * @param array<string, mixed> $tables The tables carrying a bare `_uuid` index (`names`) and whether the platform
+	 *                                     is PostgreSQL (`isPostgres`).
+	 *
+	 * @psalm-param array{names: string[], isPostgres: bool} $tables
 	 *
 	 * @return int Number of indexes actually dropped
 	 */
-	private function dropBareUuidIndexes(IOutput $output, array $affectedTables, bool $isPostgres): int {
-		if ($isPostgres === true) {
-			return $this->dropBareUuidIndexesPostgres(output: $output, affectedTables: $affectedTables);
+	private function dropBareUuidIndexes(IOutput $output, array $tables): int {
+		if ($tables['isPostgres'] === true) {
+			return $this->dropBareUuidIndexesPostgres(output: $output, affectedTables: $tables['names']);
 		}
 
-		return $this->dropBareUuidIndexesMysql(output: $output, affectedTables: $affectedTables);
+		return $this->dropBareUuidIndexesMysql(output: $output, affectedTables: $tables['names']);
 	}//end dropBareUuidIndexes()
 
 	/**
