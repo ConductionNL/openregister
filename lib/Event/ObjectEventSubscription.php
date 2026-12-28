@@ -343,12 +343,8 @@ final class ObjectEventSubscription implements IEventListener {
 		array|null $schemas = null,
 		int|null $priority = null,
 	): void {
-		self::subscribeTo(
-			dispatcher: $dispatcher,
-			subscription: new ObjectSubscription(
-				event: $event, listener: $listener, registers: $registers, schemas: $schemas, priority: $priority
-			)
-		);
+		$subscription = (new ObjectSubscription(event: $event, listener: $listener))->forRegisters(registers: $registers);
+		self::subscribeTo(dispatcher: $dispatcher, subscription: $subscription->forSchemas(schemas: $schemas)->atPriority(priority: $priority));
 	}//end subscribe()
 
 	/**
@@ -365,9 +361,9 @@ final class ObjectEventSubscription implements IEventListener {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public static function subscribeTo(IEventDispatcher $dispatcher, ObjectSubscription $subscription): void {
-		$entry = ['listener' => $subscription->listener, 'registers' => $subscription->registers, 'schemas' => $subscription->schemas];
-		if ($subscription->priority !== null) {
-			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $subscription->event, 'priority' => $subscription->priority] + $entry);
+		$entry = ['listener' => $subscription->listener, 'registers' => $subscription->registers(), 'schemas' => $subscription->schemas()];
+		if ($subscription->priority() !== null) {
+			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $subscription->event, 'priority' => $subscription->priority()] + $entry);
 			return;
 		}
 

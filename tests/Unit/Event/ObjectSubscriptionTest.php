@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The defaults are those of subscribe(), and every value given is kept as given.
+ * The defaults are those of subscribe(), and each wither returns a copy with only its own value set.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -40,23 +40,27 @@ final class ObjectSubscriptionTest extends TestCase {
 
 		self::assertSame(ObjectCreatedEvent::class, $subscription->event);
 		self::assertSame('Some\\Listener', $subscription->listener);
-		self::assertNull($subscription->registers);
-		self::assertNull($subscription->schemas);
-		self::assertNull($subscription->priority);
+		self::assertNull($subscription->registers());
+		self::assertNull($subscription->schemas());
+		self::assertNull($subscription->priority());
 	}//end testTheDefaultsCoverEverythingInTheDefaultSlot()
 
 	/**
-	 * Every value given is kept as given.
+	 * Each wither sets its own value on a copy and leaves the original as it was.
 	 *
 	 * @return void
 	 */
-	public function testEveryValueGivenIsKept(): void {
-		$subscription = new ObjectSubscription(
-			event: ObjectCreatedEvent::class, listener: 'Some\\Listener', registers: ['r1'], schemas: ['s1', '7'], priority: -5
-		);
+	public function testEachWitherSetsItsValueOnACopy(): void {
+		$base   = new ObjectSubscription(event: ObjectCreatedEvent::class, listener: 'Some\\Listener');
+		$scoped = $base->forRegisters(registers: ['r1'])->forSchemas(schemas: ['s1', '7'])->atPriority(priority: -5);
 
-		self::assertSame(['r1'], $subscription->registers);
-		self::assertSame(['s1', '7'], $subscription->schemas);
-		self::assertSame(-5, $subscription->priority);
-	}//end testEveryValueGivenIsKept()
+		self::assertNotSame($base, $scoped);
+		self::assertSame(['r1'], $scoped->registers());
+		self::assertSame(['s1', '7'], $scoped->schemas());
+		self::assertSame(-5, $scoped->priority());
+		self::assertSame(ObjectCreatedEvent::class, $scoped->event);
+		self::assertNull($base->registers());
+		self::assertNull($base->schemas());
+		self::assertNull($base->priority());
+	}//end testEachWitherSetsItsValueOnACopy()
 }//end class

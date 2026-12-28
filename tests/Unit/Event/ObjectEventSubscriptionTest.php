@@ -436,11 +436,11 @@ class ObjectEventSubscriptionTest extends TestCase {
 
 		ObjectEventSubscription::subscribeTo(
 			dispatcher: $dispatcher,
-			subscription: new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class, schemas: ['62'])
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))->forSchemas(schemas: ['62'])
 		);
 		ObjectEventSubscription::subscribeTo(
 			dispatcher: $dispatcher,
-			subscription: new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class, priority: 10)
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))->atPriority(priority: 10)
 		);
 
 		$this->assertSame(
@@ -477,9 +477,10 @@ class ObjectEventSubscriptionTest extends TestCase {
 		ObjectEventSubscription::reset();
 		ObjectEventSubscription::subscribeTo(
 			dispatcher: $dispatcher,
-			subscription: new ObjectSubscription(
-				event: ObjectCreatedEvent::class, listener: SpyObjectListener::class, registers: ['r'], schemas: ['s'], priority: 5
-			)
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))
+				->forRegisters(registers: ['r'])
+				->forSchemas(schemas: ['s'])
+				->atPriority(priority: 5)
 		);
 
 		$this->assertNotSame([], $wrapped);
