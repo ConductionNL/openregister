@@ -1428,3 +1428,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:58:52Z rc-8 end ConductionNL/learniq#3967 PR learniq#3968 (risky tests on the test-coverage promotion), openregister#20652 (U08) and #20657 (U09) migration slices, keepiq#2823 slice; closed learniq#3921; reviewed portaliq#5732, #5752, openregister#20663, #20671, dossiq#10865, planninq#1906; accepted humaniq#1938
 - 2026-12-28T14:58:52Z rc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/learniq#3921,ConductionNL/learniq#3967,ConductionNL/openregister#16960,ConductionNL/openregister#16961,ConductionNL/keepiq#2459,ConductionNL/openregister#20629,ConductionNL/portaliq#5242
+2026-12-28T15:04:05Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
