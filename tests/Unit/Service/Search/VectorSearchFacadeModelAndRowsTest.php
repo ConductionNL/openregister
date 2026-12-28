@@ -16,13 +16,12 @@ use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\VectorSearchFacade
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\VectorSearchFacade::class)]
 final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 
 	/**
