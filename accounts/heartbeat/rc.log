@@ -1338,3 +1338,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T11:25:49Z rc-4 run-end 41m reason:other: ladder worked, two slice PRs and one review done stories:ConductionNL/hermiq#2605,ConductionNL/decidiq#3270,ConductionNL/thematiq#4008
 2026-12-28T11:41:43Z rc-7 end ConductionNL/hermiq#2940 three PRs (#2941 #2942 #2943) for the refactoring promotion's phpcs, PHPUnit and two phpmd findings; also buildiq#2817, closed keepiq#2792, reviewed learniq#3532
 - 2026-12-28T11:41:43Z rc-7 run-end 45m reason:other: run time used stories:ConductionNL/learniq#3899,ConductionNL/buildiq#2782,ConductionNL/keepiq#2792,ConductionNL/versioniq#1345,ConductionNL/stackiq#3284,ConductionNL/hermiq#2940
+2026-12-28T11:27:55Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:34:29Z rc-1 end ConductionNL/learniq#3899 two gate-122 slice PRs (#3939, #3940) into feature/refactoring
+- 2026-12-28T11:34:29Z rc-1 run-end 40m reason:other: priority PRs and review queue had nothing for this account; two refactor slices built stories:ConductionNL/learniq#3899
+2026-12-28T11:35:00Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:41:46Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
