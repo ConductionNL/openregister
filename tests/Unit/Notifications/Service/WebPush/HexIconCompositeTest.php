@@ -54,8 +54,8 @@ final class HexIconCompositeTest extends TestCase {
 	/** @var ISimpleFolder&MockObject */
 	private ISimpleFolder $folder;
 
-	/** Temporary app root holding img/app.svg files. */
-	private string $root;
+	/** Temporary app root holding img/app.svg files; empty until setUp() makes it. */
+	private string $root = '';
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -74,6 +74,12 @@ final class HexIconCompositeTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		// PHPUnit 13 runs tearDown() after a skip in setUp(), before the root exists.
+		if ($this->root === '') {
+			parent::tearDown();
+			return;
+		}
+
 		foreach (glob($this->root . '/*/img/app.svg') ?: [] as $file) {
 			unlink($file);
 			rmdir(dirname($file));
