@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Db\ObjectEntity;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of an object, in registration order.
  *
@@ -28,52 +30,13 @@ namespace OCA\OpenRegister\Db\ObjectEntity;
 final class ObjectEntityFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from object-entity-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'slug' => 'string',
-		'uri' => 'string',
-		'version' => 'string',
-		'register' => 'string',
-		'schema' => 'string',
-		'object' => 'json',
-		'files' => 'json',
-		'relations' => 'json',
-		'locked' => 'json',
-		'owner' => 'string',
-		'authorization' => 'json',
-		'folder' => 'string',
-		'application' => 'string',
-		'organisation' => 'string',
-		'validation' => 'json',
-		'quality' => 'json',
-		'deleted' => 'json',
-		'archived' => 'json',
-		'frozen' => 'json',
-		'status' => 'string',
-		'geo' => 'json',
-		'retention' => 'json',
-		'tmlo' => 'json',
-		'mail' => 'json',
-		'contacts' => 'json',
-		'notes' => 'json',
-		'todos' => 'json',
-		'calendar' => 'json',
-		'talk' => 'json',
-		'deck' => 'json',
-		'size' => 'string',
-		'schemaVersion' => 'string',
-		'name' => 'string',
-		'description' => 'string',
-		'summary' => 'string',
-		'image' => 'string',
-		'updated' => 'datetime',
-		'lastUserActivity' => 'datetime',
-		'created' => 'datetime',
-		'groups' => 'json',
-		'expires' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/object-entity-field-types.json');
+	}//end types()
 }//end class

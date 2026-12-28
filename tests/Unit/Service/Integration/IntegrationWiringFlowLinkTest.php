@@ -49,7 +49,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 		];
 		foreach ($expected as $contract => $service) {
 			$this->assertSame($service, (IntegrationWiring::BINDINGS[$contract] ?? null), $contract);
-			$this->assertArrayNotHasKey($contract, FlowWiring::BINDINGS, $contract);
+			$this->assertArrayNotHasKey($contract, FlowWiring::bindings(), $contract);
 			$this->assertTrue(is_a($service, $contract, true), $contract);
 		}
 	}//end testTheCalendarAndFlowLinkPortsAreBoundHere()
@@ -68,7 +68,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 
 		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
 		$this->assertArrayNotHasKey(FlowLinkService::class, $flow->factories);
-		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
+		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::factories());
 	}//end testTheFlowLinkServiceIsWiredHereOnly()
 
 	/**

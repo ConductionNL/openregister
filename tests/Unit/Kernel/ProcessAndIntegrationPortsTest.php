@@ -60,6 +60,6 @@ final class ProcessAndIntegrationPortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(TaskGaugeInterface::class, IMetricsProvider::class));
 		$this->assertTrue(is_subclass_of(TaskMetricsProviderInterface::class, TaskGaugeInterface::class));
 		$this->assertTrue(is_subclass_of(TaskMetricsProvider::class, TaskGaugeInterface::class));
-		$this->assertSame(TaskMetricsProvider::class, FlowWiring::BINDINGS[TaskGaugeInterface::class]);
+		$this->assertSame(TaskMetricsProvider::class, FlowWiring::bindings()[TaskGaugeInterface::class]);
 	}
 }//end class
