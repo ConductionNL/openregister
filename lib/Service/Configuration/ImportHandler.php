@@ -598,12 +598,7 @@ class ImportHandler {
 	 * @return OwnUnlinkedSchemas
 	 */
 	private function ownUnlinkedSchemas(): OwnUnlinkedSchemas {
-		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
-			registers: $this->registerMapper,
-			schemas: $this->schemaMapper,
-			tables: $this->objectEntityMapper
-		);
-		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $catalog);
+		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $this->catalog);
 	}//end ownUnlinkedSchemas()
 
 	/**

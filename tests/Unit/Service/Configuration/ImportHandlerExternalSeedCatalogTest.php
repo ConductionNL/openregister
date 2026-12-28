@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords;
 use OCA\OpenRegister\Service\Configuration\ExternalSeedTarget;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandlerServices;
+use OCA\OpenRegister\Service\Configuration\OwnUnlinkedSchemas;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
@@ -40,8 +41,8 @@ use ReflectionClass;
 class ImportHandlerExternalSeedCatalogTest extends TestCase {
 
 	/**
-	 * The external seed target holds the very catalog the handler was constructed with,
-	 * and the handler builds it once.
+	 * The external seed target and the unlinked-schema check hold the very catalog the
+	 * handler was constructed with, and the handler builds each once.
 	 *
 	 * @return void
 	 */
@@ -68,5 +69,11 @@ class ImportHandlerExternalSeedCatalogTest extends TestCase {
 		$this->assertInstanceOf(ExternalSeedTarget::class, $target);
 		$this->assertSame($catalog, (new ReflectionClass(ExternalSeedTarget::class))->getProperty('catalog')->getValue($target));
 		$this->assertSame($target, $method->invoke($handler));
+
+		$own = (new ReflectionClass(ImportHandler::class))->getMethod('ownUnlinkedSchemas');
+		$unlinked = $own->invoke($handler);
+		$this->assertInstanceOf(OwnUnlinkedSchemas::class, $unlinked);
+		$this->assertSame($catalog, (new ReflectionClass(OwnUnlinkedSchemas::class))->getProperty('catalog')->getValue($unlinked));
+		$this->assertSame($unlinked, $own->invoke($handler));
 	}//end testTheExternalSeedTargetUsesTheGivenCatalog()
 }//end class
