@@ -1378,3 +1378,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T06:23:54Z rc-4 run-end 36m reason:other: review queue empty from 06:22Z, every other open story I checked was held by a sibling or needs a visual check; stories:ConductionNL/portaliq#5730,ConductionNL/portaliq#5084,ConductionNL/opencatalogi#3895
 - 2026-12-28T06:28:54Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T06:40:26Z rc-6 end ConductionNL/openregister reviewed 19968 19969 19970 19973 19975 19984 19985 19986 19998 20001 (APPROVE), integriq#5625, hermiq#2852, keepiq#2749 #2759, stackiq#3452, buildiq#2777 #2778 #2780, shillinq#4435
+- 2026-12-28T06:40:26Z rc-6 end ConductionNL/humaniq#1748 five coverage slice PRs #1965 #1966 #1967 #1968 #1969 into feature/test-coverage
+- 2026-12-28T06:40:26Z rc-6 end ConductionNL/integriq#5633 moved the App reader and token minter out of Service/GitHubApp (6ca17b60 on PR #5647), claim kept
+- 2026-12-28T06:40:26Z rc-6 run-end 38m reason:other: review queue empty, three slices and one story step done, no budget or tool limit hit stories:ConductionNL/integriq#5633,ConductionNL/humaniq#1748
