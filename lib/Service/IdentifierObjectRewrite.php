@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Rewrites one object of a scheme migration run.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 final class IdentifierObjectRewrite {
 
@@ -62,7 +62,7 @@ final class IdentifierObjectRewrite {
 	 *
 	 * @return string `rewritten`, `skipped` or `failed`.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function rewrite(IdentifierSchemePass $pass, ObjectEntity $object): string {
 		$plan = self::planRewrite(pass: $pass, object: $object);

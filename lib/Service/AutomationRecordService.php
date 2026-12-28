@@ -88,7 +88,7 @@ class AutomationRecordService {
 	 *
 	 * @return array<int, AutomationRecord> The visible records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
 	 */
 	public function find(AutomationRecordFilter $filter): array {
 		$user = $this->userSession->getUser();
