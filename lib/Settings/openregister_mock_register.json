@@ -4008,6 +4008,135 @@
           {}
         ],
         "certificateUuid": "Voorbeeld Certificateuuid 3"
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 1",
+            "type": "total",
+            "title": "Voorbeeld Title 1",
+            "register": "Voorbeeld Register 1",
+            "schema": "Voorbeeld Schema 1",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 1",
+            "groupBy": "Voorbeeld Groupby 1"
+          }
+        ],
+        "slug": "Voorbeeld Slug 1",
+        "description": "Voorbeeld Description 1",
+        "app": "Voorbeeld App 1",
+        "dataSource": {
+          "register": "Voorbeeld Register 1",
+          "schema": "Voorbeeld Schema 1",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 1",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 1",
+            "type": "string",
+            "required": true,
+            "default": "Voorbeeld Default 1"
+          }
+        ],
+        "formats": [
+          "pdf"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 1"
+        }
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 2",
+            "type": "grouped",
+            "title": "Voorbeeld Title 2",
+            "register": "Voorbeeld Register 2",
+            "schema": "Voorbeeld Schema 2",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 2",
+            "groupBy": "Voorbeeld Groupby 2"
+          }
+        ],
+        "slug": "Voorbeeld Slug 2",
+        "description": "Voorbeeld Description 2",
+        "app": "Voorbeeld App 2",
+        "dataSource": {
+          "register": "Voorbeeld Register 2",
+          "schema": "Voorbeeld Schema 2",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 2",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 2",
+            "type": "integer",
+            "required": false,
+            "default": "Voorbeeld Default 2"
+          }
+        ],
+        "formats": [
+          "ods"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 2"
+        }
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "report-templates-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "sections": [
+          {
+            "key": "Voorbeeld Key 3",
+            "type": "series",
+            "title": "Voorbeeld Title 3",
+            "register": "Voorbeeld Register 3",
+            "schema": "Voorbeeld Schema 3",
+            "filters": {},
+            "dateField": "Voorbeeld Datefield 3",
+            "groupBy": "Voorbeeld Groupby 3"
+          }
+        ],
+        "slug": "Voorbeeld Slug 3",
+        "description": "Voorbeeld Description 3",
+        "app": "Voorbeeld App 3",
+        "dataSource": {
+          "register": "Voorbeeld Register 3",
+          "schema": "Voorbeeld Schema 3",
+          "filters": {}
+        },
+        "dateField": "Voorbeeld Datefield 3",
+        "parameters": [
+          {
+            "name": "Voorbeeld Name 3",
+            "type": "number",
+            "required": true,
+            "default": "Voorbeeld Default 3"
+          }
+        ],
+        "formats": [
+          "xlsx"
+        ],
+        "branding": {
+          "organisation": "Voorbeeld Organisation 3"
+        }
       }
     ]
   }
