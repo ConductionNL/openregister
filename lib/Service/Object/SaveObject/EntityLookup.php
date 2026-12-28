@@ -27,7 +27,7 @@ use Closure;
 /**
  * Where a schema or register reference is looked up: by id, by listing every candidate, and the kind named in a log line.
  *
- * Built by RelationCascadeHandler for one reference and never leaves RelationCascadeHandler.
+ * Built by EntityReferenceResolver for one reference and never leaves it.
  *
  * @spec openspec/specs/linked-entity-types/spec.md
  */

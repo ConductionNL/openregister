@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
+use OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks;
 use OCA\OpenRegister\Service\Rbac\PartyRelationship;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +36,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
+ * @covers \OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -155,7 +155,7 @@ class RelationshipGrantDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSavePathRefusesAMalformedDeclaration(): void {
-		$checks = new AccessDeclarationChecks(logger: new NullLogger());
+		$checks = new FailClosedDeclarationChecks(logger: new NullLogger());
 		$checks->checkRelationshipGrants(schema: self::schemaWith(block: self::valid()));
 
 		$this->expectException(Exception::class);

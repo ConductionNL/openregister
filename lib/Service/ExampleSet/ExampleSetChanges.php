@@ -33,9 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-
 /**
  * Applies, proves and reverts changes to existing objects.
  *
@@ -83,6 +80,13 @@ class ExampleSetChanges {
 	private readonly ExampleSetPaths $paths;
 
 	/**
+	 * Decides which fields a refresh writes.
+	 *
+	 * @var ExampleSetRefreshPlan
+	 */
+	private readonly ExampleSetRefreshPlan $refreshPlan;
+
+	/**
 	 * Constructor. The path reader and the proof (whether a value read back
 	 * is the value written) are stateless and built here.
 	 *
@@ -96,10 +100,11 @@ class ExampleSetChanges {
 		private readonly ExampleSetValues $values,
 	) {
 		$this->paths    = new ExampleSetPaths();
-		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
+		$this->written  = new ExampleSetWrittenValue();
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
 		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
 		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written, store: $store);
+		$this->refreshPlan = new ExampleSetRefreshPlan(paths: $this->paths, fields: $this->fields, written: $this->written);
 	}//end __construct()
 
 	/**
@@ -168,10 +173,7 @@ class ExampleSetChanges {
 		}
 
 		$filled = array_merge($change, ['where' => $fill['where']]);
-		$found  = $this->target(change: $filled, objects: (array) ($context['objects'] ?? []));
-		if ($found === [] && is_string($filled['object'] ?? null) === false) {
-			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $filled, planned: (array) ($context['planned'] ?? []));
-		}
+		$found  = (new ExampleSetChangeTargets(store: $this->store))->found(change: $filled, context: $context);
 
 		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill, 'matches' => count($found)];
 	}//end located()
@@ -465,9 +467,9 @@ class ExampleSetChanges {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-kept-object-follows-the-objects-it-references-req-exs-023
 	 */
 	public function refresh(array $object, array $row, array $values, array $written=[]): array {
-		$change = $this->refreshChange(object: $object, row: $row);
+		$change = $this->refreshPlan->change(object: $object, row: $row);
 		$row    = $this->paths->withJsonDecoded(row: $row, fields: $change['jsonFields']);
-		$plan   = $this->refreshPlan(row: $row, declared: ['values' => $values, 'written' => $written]);
+		$plan   = $this->refreshPlan->plan(row: $row, declared: ['values' => $values, 'written' => $written]);
 		$merged = $this->paths->withJsonText(row: array_merge($row, $plan['todo']), fields: $change['jsonFields']);
 
 		// Nothing to write (every field already holds its value, or was edited) makes apply() answer no entry.
@@ -475,74 +477,6 @@ class ExampleSetChanges {
 
 		return ($made + ['left' => $plan['left']]);
 	}//end refresh()
-
-	/**
-	 * The change a refresh makes on a declared object: its register and schema, and every field read as a structure.
-	 *
-	 * @param array<string, mixed> $object The declared object (`register`, `schema`, `jsonFields`).
-	 * @param array<string, mixed> $row    The object as stored.
-	 *
-	 * @return array{register: string, schema: string, jsonFields: array<int, string>}
-	 */
-	private function refreshChange(array $object, array $row): array {
-		$change = ['register' => (string) $object['register'], 'schema' => (string) $object['schema']];
-		$change['jsonFields'] = $this->fields->jsonFields(change: $object);
-		$change['jsonFields'] = $this->fields->textFields(change: $change, row: $row);
-
-		return $change;
-	}//end refreshChange()
-
-	/**
-	 * Which fields a refresh writes, and which it leaves because somebody changed them.
-	 *
-	 * @param array<string, mixed>                                              $row      The object, JSON text decoded.
-	 * @param array{values: array<string, mixed>, written: array<string, mixed>} $declared The resolved values and what
-	 *                                                                                    the set last wrote, by field.
-	 *
-	 * @return array{todo: array<string, mixed>, left: array<int, string>}
-	 */
-	private function refreshPlan(array $row, array $declared): array {
-		$plan = ['same' => [], 'write' => [], 'left' => []];
-		foreach ($declared['values'] as $field => $value) {
-			$held = $this->paths->atPath(row: $row, path: (string) $field);
-			$plan[$this->refreshVerdict(held: $held, field: ['name' => $field, 'value' => $value] + $declared)][$field] = $value;
-		}
-
-		return ['todo' => $plan['write'], 'left' => array_map('strval', array_keys($plan['left']))];
-	}//end refreshPlan()
-
-	/**
-	 * What a refresh does with one field: nothing (`same`), write it (`write`), or leave somebody's edit (`left`).
-	 *
-	 * @param array{found: bool, value: mixed} $held  The field as read back.
-	 * @param array<string, mixed>             $field The field's `name`, resolved `value` and the set's `written` values.
-	 *
-	 * @return string
-	 */
-	private function refreshVerdict(array $held, array $field): string {
-		if ($held['found'] === true && $this->written->sameAs(stored: $held['value'], value: $field['value']) === true) {
-			return 'same';
-		}
-
-		if ($this->holdsWritten(held: $held, field: $field) === true) {
-			return 'write';
-		}
-
-		return 'left';
-	}//end refreshVerdict()
-
-	/**
-	 * Whether a field still holds what the set last wrote into it.
-	 *
-	 * @param array{found: bool, value: mixed} $held  The field as read back.
-	 * @param array<string, mixed>             $field The field's `name` and the set's `written` values.
-	 *
-	 * @return bool
-	 */
-	private function holdsWritten(array $held, array $field): bool {
-		return $held['found'] === true && array_key_exists($field['name'], $field['written']) === true
-			&& $this->written->sameAs(stored: $held['value'], value: $field['written'][$field['name']]) === true;
-	}//end holdsWritten()
 
 	/**
 	 * The paths of a made change that the stored object does not hold.
@@ -594,64 +528,4 @@ class ExampleSetChanges {
 	public function asSent(array $row, array $fields): array {
 		return $this->paths->withJsonText(row: $row, fields: $fields);
 	}//end asSent()
-
-	/**
-	 * The objects a change describes: the object written earlier in the same
-	 * fragment by its key, or every object its `where` finds.
-	 *
-	 * @param array<string, mixed>                $change  The declared change, its `where` filled.
-	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
-	 *
-	 * @return array<int, array<string, mixed>> None, one, or every match; a change is made only on exactly one.
-	 */
-	private function target(array $change, array $objects): array {
-		if (is_string($change['object'] ?? null) === true) {
-			$earlier = ($objects[$change['object']] ?? null);
-			if (is_array($earlier) === false) {
-				return [];
-			}
-
-			return [$this->current(change: $change, earlier: $earlier)];
-		}
-
-		$where = (array) $change['where'];
-		if ($where === []) {
-			return [];
-		}
-
-		return $this->store->rowsMatching(
-			table: new RegisterSchemaRef(register: (string) $change['register'], schema: (string) $change['schema']),
-			where: $where
-		);
-	}//end target()
-
-	/**
-	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.
-	 *
-	 * A change is applied by writing the whole object with its fields set. The
-	 * row the fragment wrote earlier is how the object stood BEFORE the
-	 * fragment's earlier changes to it, so writing over that row put back
-	 * every field those changes had set: of several changes on one object only
-	 * the last one stayed, and the read-back reported the others as written
-	 * but not kept. The row on the instance carries them. A check writes
-	 * nothing, so there the row the set would write is the object; a read that
-	 * fails keeps that row too, as before.
-	 *
-	 * @param array<string, mixed> $change  The declared change.
-	 * @param array<string, mixed> $earlier The row the fragment wrote earlier under the change's `object` key.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
-	 */
-	private function current(array $change, array $earlier): array {
-		$id = $this->store->idOf(row: $earlier);
-		if ($id === '') {
-			return $earlier;
-		}
-
-		$read = $this->store->readRow(ref: new ObjectRef(register: (string) $change['register'], schema: (string) $change['schema'], id: $id));
-
-		return ($read['row'] ?? $earlier);
-	}//end current()
 }//end class

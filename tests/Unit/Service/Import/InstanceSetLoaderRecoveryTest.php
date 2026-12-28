@@ -46,6 +46,7 @@ use RuntimeException;
  * Recovery paths of the instance set loader.
  *
  * @covers \OCA\OpenRegister\Service\Import\InstanceSetLoader
+ * @covers \OCA\OpenRegister\Service\Import\InstanceSetUnlistedObjects
  * @uses   \OCA\OpenRegister\Service\Import\ExportedObjectUuid
  * @uses   \OCA\OpenRegister\Db\Configuration
  * @uses   \OCA\OpenRegister\Db\Register

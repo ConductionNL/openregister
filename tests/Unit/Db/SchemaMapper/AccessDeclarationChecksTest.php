@@ -22,11 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
+use OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
+ * @covers \OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -86,9 +88,14 @@ final class AccessDeclarationChecksTest extends TestCase {
 		$checks = new AccessDeclarationChecks($logger);
 		$schema = $this->schema(['title' => ['type' => 'string']], ['x-openregister-break-glass' => null], ['read' => ['group' => 'x']]);
 
-		$all = ['checkDepartmentMatrix', 'checkHierarchy', 'checkClassification', 'checkBreakGlass', 'checkRelationshipGrants', 'checkConfidentiality'];
+		$all = ['checkDepartmentMatrix', 'checkHierarchy', 'checkClassification'];
 		foreach ($all as $check) {
 			$this->assertNull($this->refusal(fn () => $checks->$check($schema)), $check);
+		}
+
+		$failClosed = new FailClosedDeclarationChecks($logger);
+		foreach (['checkBreakGlass', 'checkRelationshipGrants', 'checkConfidentiality'] as $check) {
+			$this->assertNull($this->refusal(fn () => $failClosed->$check($schema)), $check);
 		}
 
 		$this->assertNull($this->refusal(fn () => $checks->checkDepartmentMatrix($this->schema(authorization: null))));
@@ -106,7 +113,7 @@ final class AccessDeclarationChecksTest extends TestCase {
 	}//end testAnUnknownHierarchyKeyIsLoggedAndTheHierarchyIsKept()
 
 	public function testBreakGlassAndRelationshipGrantBlocksAreRefusedWithTheirKey(): void {
-		$checks = new AccessDeclarationChecks($this->createMock(LoggerInterface::class));
+		$checks = new FailClosedDeclarationChecks($this->createMock(LoggerInterface::class));
 		$this->assertSame(
 			'x-openregister-break-glass: the declaration must be an object',
 			$this->refusal(fn () => $checks->checkBreakGlass($this->schema(configuration: ['x-openregister-break-glass' => 'on'])))
@@ -123,7 +130,7 @@ final class AccessDeclarationChecksTest extends TestCase {
 			'[OpenRegister.SchemaMapper] x-openregister-confidentiality on schema "zaak" is invalid and fails closed'
 			.' (objects with a tier are hidden until fixed): must be an object with tiers, tierProperty and clearance.'
 		);
-		$checks = new AccessDeclarationChecks($logger);
+		$checks = new FailClosedDeclarationChecks($logger);
 
 		$schema = $this->schema(configuration: ['x-openregister-confidentiality' => 'secret']);
 		$this->assertNull($this->refusal(fn () => $checks->checkConfidentiality($schema)));
@@ -135,6 +142,6 @@ final class AccessDeclarationChecksTest extends TestCase {
 		$block = ['tiers' => ['public', 'confidential'], 'tierProperty' => 'confidentialityTier', 'clearance' => ['confidential' => 'raadsleden']];
 		$schema = $this->schema(['confidentialityTier' => ['type' => 'string']], ['x-openregister-confidentiality' => $block]);
 
-		$this->assertNull($this->refusal(fn () => (new AccessDeclarationChecks($logger))->checkConfidentiality($schema)));
+		$this->assertNull($this->refusal(fn () => (new FailClosedDeclarationChecks($logger))->checkConfidentiality($schema)));
 	}//end testAValidConfidentialityBlockIsNotLogged()
 }//end class

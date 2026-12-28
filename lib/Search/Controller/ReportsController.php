@@ -34,22 +34,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Controller\Support\ReportRenderFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportRenderRequest;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * REST endpoint for on-demand dashboard rendering.
@@ -70,11 +67,11 @@ class ReportsController extends Controller {
 	private readonly MagicObjectFinderInterface $objectMapper;
 
 	/**
-	 * Logger for render diagnostics.
+	 * The failure answers: not found, a load failure and a render failure.
 	 *
-	 * @var LoggerInterface
+	 * @var ReportRenderFailures
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly ReportRenderFailures $failures;
 
 	/**
 	 * Constructor.
@@ -87,7 +84,7 @@ class ReportsController extends Controller {
 
 		$this->renderService = $services->renderService;
 		$this->objectMapper  = $services->objectMapper;
-		$this->logger        = $services->logger;
+		$this->failures      = new ReportRenderFailures(logger: $services->logger);
 	}//end __construct()
 
 	/**
@@ -109,50 +106,11 @@ class ReportsController extends Controller {
 		try {
 			$dashboard = $this->loadDashboard(identifier: $id);
 		} catch (\Throwable $e) {
-			return $this->loadFailureResponse(identifier: $id, error: $e);
+			return $this->failures->loadFailure(identifier: $id, error: $e);
 		}
 
 		return $this->renderedDownload(dashboard: $dashboard, request: $request);
 	}//end render()
-
-	/**
-	 * The response to a dashboard that could not be loaded.
-	 *
-	 * @param string     $identifier The dashboard identifier.
-	 * @param \Throwable $error      Why loading failed.
-	 *
-	 * @return JSONResponse 404 for an unknown dashboard, a generic 500 otherwise.
-	 */
-	private function loadFailureResponse(string $identifier, \Throwable $error): JSONResponse {
-		if ($error instanceof DoesNotExistException) {
-			return $this->notFoundResponse(identifier: $identifier);
-		}
-
-		// SECURITY: log internal exception detail (file paths, SQL
-		// fragments, library state) and return a generic message.
-		$this->logger->error(
-			message: '[ReportsController] Failed to load dashboard',
-			context: ['identifier' => $identifier, 'error' => $error->getMessage()]
-		);
-		return new JSONResponse(
-			data: ['error' => 'Failed to load dashboard'],
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end loadFailureResponse()
-
-	/**
-	 * The 404 for an unknown dashboard.
-	 *
-	 * @param string $identifier The dashboard identifier.
-	 *
-	 * @return JSONResponse
-	 */
-	private function notFoundResponse(string $identifier): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => 'Dashboard not found', 'identifier' => $identifier],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
-	}//end notFoundResponse()
 
 	/**
 	 * Render the dashboard and hand it back as a download.
@@ -169,7 +127,7 @@ class ReportsController extends Controller {
 				format: $request->format
 			);
 		} catch (\Throwable $e) {
-			return $this->renderFailureResponse(request: $request, error: $e);
+			return $this->failures->renderFailure(request: $request, error: $e);
 		}
 
 		return new DataDownloadResponse(
@@ -178,38 +136,6 @@ class ReportsController extends Controller {
 			contentType: $rendered['mime']
 		);
 	}//end renderedDownload()
-
-	/**
-	 * The response to a render that failed.
-	 *
-	 * @param ReportRenderRequest $request The identifier and format.
-	 * @param \Throwable          $error   Why rendering failed.
-	 *
-	 * @return JSONResponse 422 for a validation error, 501 without an office server, a generic 500 otherwise.
-	 */
-	private function renderFailureResponse(ReportRenderRequest $request, \Throwable $error): JSONResponse {
-		if ($error instanceof InvalidArgumentException) {
-			// Validation errors are safe to return verbatim (the caller
-			// controls the input that triggered them).
-			return new JSONResponse(
-				data: ['error' => $error->getMessage()],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
-
-		if ($error instanceof OfficeServerRequiredException) {
-			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
-		}
-
-		$this->logger->error(
-			message: '[ReportsController] Render failed',
-			context: ['identifier' => $request->identifier, 'format' => $request->format, 'error' => $error->getMessage()]
-		);
-		return new JSONResponse(
-			data: ['error' => 'Render failed; see server logs for details'],
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end renderFailureResponse()
 
 	/**
 	 * GET /api/reports/{id}/preview — render to HTML and return as
@@ -230,7 +156,7 @@ class ReportsController extends Controller {
 		try {
 			$dashboard = $this->loadDashboard(identifier: $id);
 		} catch (DoesNotExistException $e) {
-			return $this->notFoundResponse(identifier: $id);
+			return $this->failures->notFound(identifier: $id);
 		}
 
 		$rendered = $this->renderService->render(

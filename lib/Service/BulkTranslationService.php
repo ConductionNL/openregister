@@ -39,9 +39,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
-use OCA\OpenRegister\Service\Translation\TranslationOutcome;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use Psr\Log\LoggerInterface;
 
@@ -209,7 +207,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	 */
 	private function providerTranslation(PropertyTranslation $translation, string $sourceValue): array {
 		try {
-			$outcome = $this->askProvider(translation: $translation, sourceValue: $sourceValue);
+			$outcome = $translation->answerFrom(provider: $this->provider, sourceValue: $sourceValue);
 		} catch (\Throwable $e) {
 			$this->logProviderFailure(translation: $translation, error: $e);
 			return ['translated' => false, 'text' => 'provider-error: ' . $e->getMessage()];
@@ -227,33 +225,6 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
 		return ['translated' => true, 'text' => $outcome->text, 'draft' => $outcome->reason()];
 	}//end providerTranslation()
-
-	/**
-	 * The provider's answer: with the glossary terms it missed when the provider reports them.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param string              $sourceValue The text in the source language.
-	 *
-	 * @return TranslationOutcome|null Null when the provider gives no text.
-	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
-	 */
-	private function askProvider(PropertyTranslation $translation, string $sourceValue): ?TranslationOutcome {
-		if ($this->provider instanceof DetailedTranslationProviderInterface) {
-			return $this->provider->translateDetailed(
-				text: $sourceValue,
-				pair: $translation->languages(),
-				register: $translation->request->object->getRegister()
-			);
-		}
-
-		$text = $this->provider->translate($sourceValue, $translation->languages());
-		if ($text === null) {
-			return null;
-		}
-
-		return new TranslationOutcome(text: $text);
-	}//end askProvider()
 
 	/**
 	 * Log a provider that failed to translate a property.

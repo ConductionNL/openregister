@@ -22,16 +22,10 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
-use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
-use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
-use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,6 +36,13 @@ use Psr\Log\LoggerInterface;
 final class AccessDeclarationChecks {
 
 	/**
+	 * The checks for declarations that fail closed (break glass, relationship grants, confidentiality).
+	 *
+	 * @var FailClosedDeclarationChecks
+	 */
+	private readonly FailClosedDeclarationChecks $failClosed;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Receives the notice about unknown keys.
@@ -49,7 +50,51 @@ final class AccessDeclarationChecks {
 	public function __construct(
 		private readonly LoggerInterface $logger,
 	) {
+		$this->failClosed = new FailClosedDeclarationChecks(logger: $logger);
 	}//end __construct()
+
+	/**
+	 * Refuse a broken `x-openregister-break-glass` declaration at save.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the declaration cannot be honoured.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 */
+	public function checkBreakGlass(Schema $schema): void {
+		$this->failClosed->checkBreakGlass(schema: $schema);
+	}//end checkBreakGlass()
+
+	/**
+	 * Refuse a broken `x-openregister-relationship-grants` declaration at save.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the declaration cannot be honoured.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	public function checkRelationshipGrants(Schema $schema): void {
+		$this->failClosed->checkRelationshipGrants(schema: $schema);
+	}//end checkRelationshipGrants()
+
+	/**
+	 * Log a faulty `x-openregister-confidentiality` block at error level; the schema still saves.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 */
+	public function checkConfidentiality(Schema $schema): void {
+		$this->failClosed->checkConfidentiality(schema: $schema);
+	}//end checkConfidentiality()
 
 	/**
 	 * Refuse `audit: true` on a property nobody is kept out of (row 5.6).
@@ -82,16 +127,7 @@ final class AccessDeclarationChecks {
 	}//end checkRevealAudit()
 
 	/**
-	 * Refuse a broken `authorization.matrix` at save (row B13).
-	 *
-	 * THIS ONE THROWS for the same reason the hierarchy validator does: the
-	 * block decides who reaches which objects, and every way of getting it
-	 * wrong is silent afterwards. A matrix on `afdeling` where the schema
-	 * declares `department` compiles to a condition on a column that does not
-	 * exist, which the SQL builder answers by DROPPING the predicate, and a
-	 * rule meant to narrow a group to its own department becomes an
-	 * unconditional grant to the whole group. There is no error anywhere on
-	 * that path; there is only a group that can suddenly read everything.
+	 * Refuse a broken `authorization.matrix` at save (row B13); see DepartmentMatrixDeclarationCheck.
 	 *
 	 * @param Schema $schema The schema being saved.
 	 *
@@ -102,19 +138,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
-		$authorization = $schema->getAuthorization();
-		if (is_array($authorization) === false || array_key_exists(DepartmentMatrixCompiler::KEY, $authorization) === false) {
-			return;
-		}
-
-		$findings = (new DepartmentMatrixValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
-			properties: $schema->getProperties(),
-			authorization: $authorization
-		);
-		if (count($findings) > 0) {
-			$messages = array_map(static fn (array $finding) => $finding['message'], $findings);
-			throw new Exception('authorization.matrix: ' . implode(' ', $messages));
-		}
+		(new DepartmentMatrixDeclarationCheck())->check(schema: $schema);
 	}//end checkDepartmentMatrix()
 
 	/**
@@ -219,98 +243,6 @@ final class AccessDeclarationChecks {
 			)
 		);
 	}//end checkOrganisation()
-
-	/**
-	 * Refuse a broken `x-openregister-break-glass` declaration at save.
-	 *
-	 * THIS ONE THROWS: a malformed declaration offers no emergency access at
-	 * all (BreakGlassDeclaration fails closed), so the author must learn at
-	 * save time rather than at the counter.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the declaration cannot be honoured.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
-	 */
-	public function checkBreakGlass(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: BreakGlassDeclaration::ANNOTATION);
-		if ($annotation->hasValue() === false) {
-			return;
-		}
-
-		$errors = BreakGlassDeclaration::errorsOf(block: $annotation->value());
-		if ($errors !== []) {
-			throw new Exception(BreakGlassDeclaration::ANNOTATION . ': ' . implode('; ', $errors));
-		}
-	}//end checkBreakGlass()
-
-	/**
-	 * Refuse a broken `x-openregister-relationship-grants` declaration at save.
-	 *
-	 * THIS ONE THROWS, for the reason break glass does: a malformed declaration
-	 * grants nothing at all (RelationshipGrantDeclaration fails closed), so the
-	 * author must learn at save time rather than from a refused gemachtigde.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the declaration cannot be honoured.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
-	 */
-	public function checkRelationshipGrants(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: RelationshipGrantDeclaration::ANNOTATION);
-		if ($annotation->hasValue() === false) {
-			return;
-		}
-
-		$errors = RelationshipGrantDeclaration::errorsOf(block: $annotation->value());
-		if ($errors !== []) {
-			throw new Exception(RelationshipGrantDeclaration::ANNOTATION . ': ' . implode('; ', $errors));
-		}
-	}//end checkRelationshipGrants()
-
-	/**
-	 * Log a faulty `x-openregister-confidentiality` block at error level.
-	 *
-	 * The schema still saves, unlike checkClassification(): the block fails
-	 * closed instead (ConfidentialityRule), so a fault hides every object that
-	 * carries a tier until it is fixed. The error-level line names the schema
-	 * and each fault, because a warning reads as success to the author.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
-	 */
-	public function checkConfidentiality(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: ConfidentialityAnnotationValidator::ANNOTATION);
-		if ($annotation->hasValue() === false) {
-			return;
-		}
-
-		$errors = (new ConfidentialityAnnotationValidator())->validate(
-			block: $annotation->value(),
-			properties: $schema->getProperties()
-		);
-		if ($errors === []) {
-			return;
-		}
-
-		$this->logger->error(
-			sprintf(
-				'[OpenRegister.SchemaMapper] %s on schema "%s" is invalid and fails closed (objects with a tier are hidden until fixed): %s.',
-				ConfidentialityAnnotationValidator::ANNOTATION,
-				(string)($schema->getSlug() ?? ''),
-				implode('; ', $errors)
-			)
-		);
-	}//end checkConfidentiality()
 
 	/**
 	 * The hierarchy with the schema's identities, as the validator reads it.
