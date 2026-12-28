@@ -50,8 +50,7 @@ class ImportedSchemaTablesTest extends TestCase {
 		$this->magicMapper = $this->createMock(MagicMapperInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->tables = new ImportedSchemaTables(
-			registerMapper: $this->registerMapper,
-			magicMapper: $this->magicMapper,
+			mappers: ['registers' => $this->registerMapper, 'tables' => $this->magicMapper],
 			logger: $this->logger
 		);
 	}//end setUp()

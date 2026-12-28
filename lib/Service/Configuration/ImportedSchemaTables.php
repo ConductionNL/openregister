@@ -42,17 +42,31 @@ use Psr\Log\LoggerInterface;
 final class ImportedSchemaTables {
 
 	/**
+	 * Finds the registers that list a schema.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * Creates or syncs a schema's table in a register.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	private readonly MagicMapperInterface $magicMapper;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Finds the registers that list a schema.
-	 * @param MagicMapperInterface    $magicMapper    Creates or syncs a schema's table in a register.
-	 * @param LoggerInterface         $logger         Records the tables that could not be reconciled.
+	 * @param array{registers: RegisterMapperInterface, tables: MagicMapperInterface} $mappers The register mapper, which finds the
+	 *                                                                                         registers that list a schema, and the
+	 *                                                                                         magic mapper, which creates or syncs a
+	 *                                                                                         schema's table in a register.
+	 * @param LoggerInterface                                                         $logger  Records the tables that could not be reconciled.
 	 */
-	public function __construct(
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly MagicMapperInterface $magicMapper,
-		private readonly LoggerInterface $logger
-	) {
+	public function __construct(array $mappers, private readonly LoggerInterface $logger) {
+		$this->registerMapper = $mappers['registers'];
+		$this->magicMapper    = $mappers['tables'];
 	}//end __construct()
 
 	/**
@@ -117,14 +131,9 @@ final class ImportedSchemaTables {
 		try {
 			return $this->registerMapper->getAllRegisterIdsWithSchema(schemaId: $schemaId);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $schemaId,
-					'error' => $e->getMessage(),
-				]
+				context: ['schema_id' => $schemaId, 'error' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -141,14 +150,11 @@ final class ImportedSchemaTables {
 	 */
 	private function reconcileIn(Schema $schema, mixed $registerId): void {
 		try {
-			$register = $this->registerMapper->find(id: (int)$registerId, _rbac: false, _multitenancy: false);
-			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+			$this->ensureIn(schema: $schema, registerId: $registerId);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
 				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
 					'schema_id' => (int)$schema->getId(),
 					'schema_slug' => $schema->getSlug(),
 					'register_id' => $registerId,
@@ -157,4 +163,29 @@ final class ImportedSchemaTables {
 			);
 		}
 	}//end reconcileIn()
+
+	/**
+	 * Create or sync a schema's magic table in one register, found with RBAC and multitenancy bypassed.
+	 *
+	 * @param Schema $schema     The imported schema.
+	 * @param mixed  $registerId The owning register's id.
+	 *
+	 * @return void
+	 */
+	private function ensureIn(Schema $schema, mixed $registerId): void {
+		$register = $this->registerMapper->find(id: (int)$registerId, _rbac: false, _multitenancy: false);
+		$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+	}//end ensureIn()
+
+	/**
+	 * Log a table that could not be reconciled, naming this file first as the earlier warnings did.
+	 *
+	 * @param string               $message The warning.
+	 * @param array<string, mixed> $context The schema, the register when there is one, and the error.
+	 *
+	 * @return void
+	 */
+	private function warn(string $message, array $context): void {
+		$this->logger->warning(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end warn()
 }//end class

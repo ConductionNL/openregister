@@ -4661,8 +4661,7 @@ class ImportHandler {
 		}
 
 		(new ImportedSchemaTables(
-			registerMapper: $this->registerMapper,
-			magicMapper: $this->magicMapper,
+			mappers: ['registers' => $this->registerMapper, 'tables' => $this->magicMapper],
 			logger: $this->logger
 		))->reconcile(schemas: $schemas);
 	}//end ensureMagicTablesForImportedSchemas()
