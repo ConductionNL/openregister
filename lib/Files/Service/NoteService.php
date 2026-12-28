@@ -420,12 +420,7 @@ class NoteService implements NoteServiceInterface {
 		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
-				note: new AddedNote(
-					noteId: (string) $comment->getId(),
-					visibility: $this->readVisibility(comment: $comment),
-					audienceGroups: $this->readAudience(comment: $comment),
-					message: $draft->message
-				),
+				note: $this->addedNote(comment: $comment, draft: $draft),
 				actorType: trim($author->type),
 				actorId: trim($author->id)
 			)
@@ -433,6 +428,25 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->commentToArray(comment: $comment);
 	}//end postNote()
+
+	/**
+	 * The stored note as the added-note event carries it: its id, visibility, audience and text.
+	 *
+	 * @param IComment  $comment The stored comment.
+	 * @param NoteDraft $draft   The draft it was stored from, for the text as written.
+	 *
+	 * @return AddedNote The note for the event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	private function addedNote(IComment $comment, NoteDraft $draft): AddedNote {
+		return new AddedNote(
+			noteId: (string) $comment->getId(),
+			visibility: $this->readVisibility(comment: $comment),
+			audienceGroups: $this->readAudience(comment: $comment),
+			message: $draft->message
+		);
+	}//end addedNote()
 
 	/**
 	 * Refuse a note without an author, and one on a record closed to new entries.
@@ -589,10 +603,8 @@ class NoteService implements NoteServiceInterface {
 		$userId = $this->sessionAuthor()->id;
 		$comment = $this->readableComment(noteId: $noteId);
 		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
-			comment: $comment,
-			edit: $edit,
-			userId: $userId,
-			audience: $this->readAudience(comment: $comment)
+			note: ['comment' => $comment, 'audience' => $this->readAudience(comment: $comment)],
+			editing: ['edit' => $edit, 'userId' => $userId]
 		);
 
 		return [$comment, $userId];
