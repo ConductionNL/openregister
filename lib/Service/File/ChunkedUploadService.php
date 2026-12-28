@@ -229,7 +229,10 @@ class ChunkedUploadService {
 		try {
 			$this->assertAssembledAsDeclared(session: $session, assembled: $assembled);
 			rewind($assembled['stream']);
-			$file = $this->writeScanned(session: $session, target: new FileTarget(object: $object), stream: $assembled['stream']);
+			$file = $this->writeScanned(
+				target: new FileTarget(object: $object),
+				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
+			);
 		} finally {
 			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
 			self::closeIfOpen(stream: $assembled['stream']);
@@ -403,21 +406,17 @@ class ChunkedUploadService {
 	 *
 	 * REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
 	 *
-	 * @param UploadSession $session The session with the file name.
-	 * @param FileTarget    $target  The object the file is created on.
-	 * @param resource      $stream  The assembled bytes, rewound.
+	 * @param FileTarget $target The object the file is created on.
+	 * @param FileUpload $upload The session's file name and the assembled bytes, rewound, not shared.
 	 *
 	 * @return File The created file.
 	 *
 	 * @throws UploadScanUnavailable When no malware check is wired.
 	 */
-	private function writeScanned(UploadSession $session, FileTarget $target, $stream): File {
+	private function writeScanned(FileTarget $target, FileUpload $upload): File {
 		$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
-		$verdict = $check->scanPosted(fileName: $session->getName(), content: $stream);
-		$file = $this->output->files->addFile(
-			target: $target,
-			upload: new FileUpload(fileName: $session->getName(), content: $stream, share: false)
-		);
+		$verdict = $check->scanPosted(fileName: $upload->fileName, content: $upload->content);
+		$file = $this->output->files->addFile(target: $target, upload: $upload);
 		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 
 		return $file;
