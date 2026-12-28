@@ -81,6 +81,8 @@ final class IndexReconciliationTest extends TestCase {
 
 	private bool $vectorisation = true;
 
+	private string $objectIndexComplete = '1';
+
 	private IDBConnection $db;
 
 	protected function setUp(): void {
@@ -184,7 +186,11 @@ final class IndexReconciliationTest extends TestCase {
 	private function probes(): IndexReconciliationProbes {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key): string => $key === 'fileManagement' ? (string) json_encode(['vectorizationEnabled' => $this->vectorisation]) : ''
+			fn (string $app, string $key): string => match ($key) {
+				'fileManagement' => (string) json_encode(['vectorizationEnabled' => $this->vectorisation]),
+				'object_index_complete' => $this->objectIndexComplete,
+				default => '',
+			}
 		);
 
 		return new IndexReconciliationProbes($appConfig);
@@ -272,6 +278,23 @@ final class IndexReconciliationTest extends TestCase {
 		$this->assertSame('object', $this->params[0], 'file chunks are not looked up in the object table');
 		$this->assertContains('andWhere isNotNull(ch.source_uuid)', $this->calls[0]);
 		$this->assertContains('andWhere notIn(ch.source_uuid,SELECT * FROM openregister_object_index)', $this->calls[0]);
+	}
+
+	/**
+	 * Until the object index is complete, a live object can be missing from it, so its chunks are not called orphaned.
+	 *
+	 * @spec openspec/changes/object-delete-drops-chunks/specs/text-extraction/spec.md#scenario-chunks-left-by-earlier-deletions-are-found
+	 */
+	public function testAnIncompleteObjectIndexSkipsTheOrphanedObjectChunkProbe(): void {
+		$this->tables = ['openregister_chunks' => [['id' => 21, 'source_uuid' => 'not-yet-indexed', 'chunk_index' => 0]]];
+		$this->objectIndexComplete = '0';
+
+		$finding = $this->check()->checkOne('index-object-chunk-orphaned');
+
+		$this->assertSame(0, $finding['count']);
+		$this->assertSame([], $finding['objects']);
+		$this->assertSame('The object index is not complete yet, so a missing object cannot be told from one the index has not read.', $finding['unavailable']);
+		$this->assertSame([], $this->calls, 'a probe that does not apply runs no query');
 	}
 
 	public function testAStaleChunkIsReported(): void {

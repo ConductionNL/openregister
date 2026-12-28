@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -94,7 +95,7 @@ class IndexReconciliationProbes {
 	];
 
 	/**
-	 * The five probes, keyed by slug, each naming the static method that builds its query.
+	 * The probes, keyed by slug, each naming the static method that builds its query.
 	 *
 	 * The embedding probe's `skip` is filled in by probes() from the file settings.
 	 *
@@ -124,6 +125,7 @@ class IndexReconciliationProbes {
 			'repair' => 'Delete the chunks.',
 			'repairKind' => self::REPAIR_DELETE,
 			'table' => self::CHUNKS,
+			'skip' => null,
 			'query' => 'orphanedObjectChunksQuery',
 		],
 		'index-chunk-stale' => [
@@ -165,7 +167,7 @@ class IndexReconciliationProbes {
 	}//end __construct()
 
 	/**
-	 * The five probes, keyed by slug.
+	 * The probes, keyed by slug.
 	 *
 	 * @return array<string, array<string, mixed>> The probes.
 	 *
@@ -178,7 +180,8 @@ class IndexReconciliationProbes {
 			$probes[$slug]  = $probe;
 		}
 
-		$probes['index-embedding-missing']['skip'] = $this->embeddingSkipReason();
+		$probes['index-embedding-missing']['skip']     = $this->embeddingSkipReason();
+		$probes['index-object-chunk-orphaned']['skip'] = $this->objectIndexSkipReason();
 
 		return $probes;
 	}//end probes()
@@ -195,6 +198,23 @@ class IndexReconciliationProbes {
 
 		return null;
 	}//end embeddingSkipReason()
+
+	/**
+	 * Why the orphaned-object-chunk probe does not run, or null when it does.
+	 *
+	 * The probe calls a chunk orphaned when its uuid is not in the object index, and its repair deletes it.
+	 * Until the index backfill has finished, or after a failed index write marked it incomplete, live objects
+	 * are missing from the index, so the probe would report their chunks and the repair would delete them.
+	 *
+	 * @return string|null The reason, or null once the object index is complete.
+	 */
+	private function objectIndexSkipReason(): ?string {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, ObjectIndexMapper::COMPLETE_KEY, '0') !== '1') {
+			return 'The object index is not complete yet, so a missing object cannot be told from one the index has not read.';
+		}
+
+		return null;
+	}//end objectIndexSkipReason()
 
 	/**
 	 * Whether the file settings switch vectorisation on.
