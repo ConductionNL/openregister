@@ -1646,3 +1646,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T13:10:44Z cx-2 end ConductionNL/openregister#19396 five interfacing slice PRs (#20526 #20534 #20540 #20542 #20549); review: APPROVE #20551; priority PRs had nothing for cx (checks queued, #17536 re-review held by another worker)
 - 2026-12-28T13:10:44Z cx-2 run-end 38m reason:other: run window nearly used after five slices and one review, next review #20558 (950 lines) too large for the minutes left stories:ConductionNL/openregister#19396
 2026-12-28T13:10:27Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T13:15:06Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
