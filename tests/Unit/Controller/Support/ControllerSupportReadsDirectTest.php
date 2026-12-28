@@ -36,7 +36,7 @@ use OCA\OpenRegister\Controller\Support\ObjectsTableRead;
 use OCA\OpenRegister\Controller\Support\ProcessingLogPolicy;
 use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;

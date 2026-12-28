@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
