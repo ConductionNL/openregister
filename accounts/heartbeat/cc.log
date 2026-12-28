@@ -1645,3 +1645,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T02:03:11Z cc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/thematiq#3960,ConductionNL/thematiq#3742
 2026-12-28T02:02:00Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T02:08:22Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T02:12:40Z cc-5 end ConductionNL/learniq#3614 two coverage slices as PRs #3837 #3838
+- 2026-12-28T02:12:40Z cc-5 run-end 12m reason:other: reviews and own PRs clear, queue empty; ended after two coverage slices stories:ConductionNL/learniq#3614
