@@ -58,10 +58,12 @@ identified (route/job + the executing check) before deletion.
 #### Scenario: Legal-hold destruction guard survives removal of the pre-flight duplicate
 - **WHEN** an object acquires an active legal hold after being placed on an approved destruction list
 - **THEN** `DestructionExecutionJob` MUST re-check the hold at execution time and skip the object (fail-closed), with no dependency on `validateDestructionList()`
+- @e2e exclude a code-structure and background-job guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testHeldObjectIsNeitherAuditedNorDeletedAndArchivistsAreNotified
 
 #### Scenario: Removing a superseded orphan does not change runtime behaviour
 - **WHEN** a validation method with zero `lib/`+`src/` callers and a proven superseding live check is deleted
 - **THEN** the unit test suite result MUST be unchanged (same pass/err/fail counts), because no live path referenced the deleted method
+- @e2e exclude a code-structure and background-job guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\OrphanAuthDuplicatesRemovedTest::testDuplicateIsGoneAndItsLiveCheckRemains
 
 ### Requirement: A non-authorization value-object predicate flagged by orphan-auth MUST NOT be force-wired or force-deleted
 
