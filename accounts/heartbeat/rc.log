@@ -1761,3 +1761,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T23:49:27Z rc-3 run-end 20m reason:other: context of one review done (openregister#20879 FIXED handed back); queue otherwise held by siblings stories:ConductionNL/openregister#20007
 - 2026-12-28T23:50:45Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T23:50:49Z rc-2 end ConductionNL/stackiq#3028 PR #3520 SettingsService else expressions removed; reviewed versioniq#1408, stackiq#3514; accepted stackiq#3505
+- 2026-12-28T23:50:49Z rc-2 run-end 36m reason:other: review and slice claims contended by siblings; ended after the slice PR stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3505
