@@ -3505,6 +3505,7 @@ Service/Object/SaveObject/ReferenceCheck.php,14,Service,Service,Service/Object/S
 Service/Object/SaveObject/ReferencePropertyRun.php,12,Service,Service,Service/Object/SaveObject/ReferencePropertyRun.php,0,,Core
 Service/Object/SaveObject/RelationCascadeHandler.php,301,Service,Service,Service/Object/SaveObject/RelationCascadeHandler.php,0,,Core
 Service/Object/SaveObject/RelationScanRun.php,10,Service,Service,Service/Object/SaveObject/RelationScanRun.php,0,,Core
+Service/Object/SaveObject/RelationTarget.php,,Service,Service,Service/Object/SaveObject/RelationTarget.php,0,,Core
 Service/Object/SaveObject/StreamRun.php,12,Service,Service,Service/Object/SaveObject/StreamRun.php,0,,Core
 Service/Object/SaveObject/TemplateSource.php,10,Service,Service,Service/Object/SaveObject/TemplateSource.php,0,,Core
 Service/Object/SaveObject/WriteBackSettings.php,8,Service,Service,Service/Object/SaveObject/WriteBackSettings.php,0,,Core
