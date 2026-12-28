@@ -32,6 +32,7 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
+use OCA\OpenRegister\Files\Service\File\ManualEntityFileAccess;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -139,12 +140,12 @@ final class ManualEntityWriteAccessGoldenTest extends TestCase {
 	}//end refusal()
 
 	/**
-	 * The source file of the service, as its log context names it.
+	 * The source file of the access check, as its log context names it.
 	 *
 	 * @return string
 	 */
 	private function file(): string {
-		return (string)(new \ReflectionClass(ManualEntityService::class))->getFileName();
+		return (string)(new \ReflectionClass(ManualEntityFileAccess::class))->getFileName();
 	}//end file()
 
 	/**

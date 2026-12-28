@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
+use OCA\OpenRegister\Service\Flow\Nodes\TagPorts;
 use OCA\OpenRegister\Service\Object\ObjectUpdateRights;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -148,7 +149,7 @@ class TagObjectNodeTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $image): string => "/{$app}/img/{$image}");
 
-		return new TagObjectNode($this->objects, $this->tags, new ObjectUpdateRights(objects: $this->objects, schemas: $this->schemas, permissions: $this->permissions), $this->users, new FlowNodePresentation($l10n, $urls));
+		return new TagObjectNode(new TagPorts(objects: $this->objects, rights: new ObjectUpdateRights(objects: $this->objects, schemas: $this->schemas, permissions: $this->permissions)), $this->tags, $this->users, new FlowNodePresentation($l10n, $urls));
 	}//end node()
 
 	/**

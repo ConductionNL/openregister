@@ -61,6 +61,7 @@ use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
@@ -283,7 +284,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface, ObjectRowStoreInterface {
+class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface, ObjectRowStoreInterface, LinkedObjectRowsInterface {
 	use MagicColumnNameTrait;
 
 	/**
@@ -1366,7 +1367,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function getMetadataColumnDefinitions(): array {
-		return MagicMetadataColumns::ALL;
+		return MagicMetadataColumns::all();
 	}//end getMetadataColumnDefinitions()
 
 	/**
@@ -1377,7 +1378,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * IF NOT EXISTS, so two requests adding the same column both succeed.
 	 *
 	 * @param string $tableName  Bare magic table name.
-	 * @param array  $definition Column definition as MagicMetadataColumns::ALL declares it.
+	 * @param array  $definition Column definition as MagicMetadataColumns::all() declares it.
 	 *
 	 * @return string The ALTER TABLE statement.
 	 *
@@ -1406,7 +1407,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The DEFAULT (and NOT NULL) tail of an ADD COLUMN statement, empty without a default.
 	 *
-	 * @param array $definition Column definition as MagicMetadataColumns::ALL declares it.
+	 * @param array $definition Column definition as MagicMetadataColumns::all() declares it.
 	 *
 	 * @return string The tail.
 	 */
@@ -3499,7 +3500,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionMetadataSelect(MagicUnionArm $arm): array {
 		$selectColumns = [];
-		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
+		foreach (array_keys(MagicMetadataColumns::all()) as $metaCol) {
 			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $metaCol) === true) {
 				$selectColumns[] = $arm->castAsText(column: $metaCol);
 				continue;
@@ -9199,18 +9200,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// A table without any row holds no deleted row for anyone: it is not counted.
 		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
 		foreach ($this->tablesWithRows(tables: $tables) as $info) {
-			try {
-				$total += $this->countDeletedInTable(
-					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
-					filter: $filter
-				);
-			} catch (\Exception $e) {
-				continue;
-			}
-		}//end foreach
+			$scan   = new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
+			$total += $this->countDeletedOrNone(scan: $scan, filter: $filter);
+		}
 
 		return $total;
 	}//end countDeletedAcrossAllMagicTables()
+
+	/**
+	 * The soft-deleted rows of one table, or 0 when that table cannot be counted.
+	 *
+	 * @param DeletedScanTable $scan   The table and the caller's access.
+	 * @param DeletedFilter    $filter The filter the listing applies.
+	 *
+	 * @return int The count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	private function countDeletedOrNone(DeletedScanTable $scan, DeletedFilter $filter): int {
+		try {
+			return $this->countDeletedInTable(scan: $scan, filter: $filter);
+		} catch (\Exception) {
+			return 0;
+		}
+	}//end countDeletedOrNone()
 
 	/**
 	 * How many soft-deleted objects the caller may read, in all and since each given moment, from one walk.
@@ -13466,12 +13479,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
-		return $this->timedQuery(
-			operation: 'select',
-			run: fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy),
-			table: fn (): string => $this->timedTableName(table: $table)
-		);
+		$run   = fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		return $this->timedSelect(run: $run, table: $table);
 	}//end find()
+
+	/**
+	 * Run a read as a timed select, labelled with the table it reads.
+	 *
+	 * @param callable            $run   The read.
+	 * @param RegisterSchema|null $table The register and schema whose table it reads, or null for a scan.
+	 *
+	 * @return mixed What the read returns.
+	 */
+	private function timedSelect(callable $run, ?RegisterSchema $table): mixed {
+		return $this->timedQuery(operation: 'select', run: $run, table: fn (): string => $this->timedTableName(table: $table));
+	}//end timedSelect()
 
 	/**
 	 * Find an object by identifier: in its register+schema table when given, else across the magic tables (see find()).
@@ -14106,17 +14128,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
-
-		// A created-event listener may write this same object (an on-create step),
-		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->writeState()->lastWriteAction;
 		$this->writeState()->holdThisInsert = $defer;
-		$this->announceOrHold(inserted: $insertedEntity, target: $target);
-		$this->writeState()->lastWriteAction = $writeAction;
+		$this->announceKeepingWriteAction(inserted: $insertedEntity, target: $target);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
 	}//end insertWith()
+
+	/**
+	 * Announce an insert, or hold its announcement when the write state says so, keeping the write action this insert set.
+	 *
+	 * A created-event listener may write this same object (an on-create step),
+	 * which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+	 *
+	 * @param ObjectEntity   $inserted The object inserted.
+	 * @param RegisterSchema $target   The register and schema it was written to.
+	 *
+	 * @return void
+	 */
+	private function announceKeepingWriteAction(ObjectEntity $inserted, RegisterSchema $target): void {
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->announceOrHold(inserted: $inserted, target: $target);
+		$this->writeState()->lastWriteAction = $writeAction;
+	}//end announceKeepingWriteAction()
 
 	/**
 	 * The register and schema an insert writes to: the given table, else the entity's own.
@@ -14541,13 +14575,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$change = new MagicObjectChange(entity: $entity, oldEntity: $oldEntity);
-		$table  = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		return $this->timedUpdate(change: $change, table: $this->registerSchemaOrNull(register: $register, schema: $schema));
+	}//end update()
+
+	/**
+	 * Run an update as a timed query, labelled with the table it writes.
+	 *
+	 * @param MagicObjectChange   $change The object to write and, when known, the object as stored.
+	 * @param RegisterSchema|null $table  The register and schema to route to, or null to resolve them from the object.
+	 *
+	 * @return ObjectEntity The updated object.
+	 */
+	private function timedUpdate(MagicObjectChange $change, ?RegisterSchema $table): ObjectEntity {
 		return $this->timedQuery(
 			operation: 'update',
 			run: fn () => $this->updateChange(change: $change, table: $table),
-			table: fn (): string => $this->timedTableName(table: $table, entity: $entity)
+			table: fn (): string => $this->timedTableName(table: $table, entity: $change->entity)
 		);
-	}//end update()
+	}//end timedUpdate()
 
 	/**
 	 * Update an existing object with event dispatching (see update()).

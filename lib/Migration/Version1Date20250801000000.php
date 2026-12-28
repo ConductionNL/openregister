@@ -26,7 +26,6 @@ use Closure;
 use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -36,27 +35,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20250801000000 extends SimpleMigrationStep {
 
 	/**
-	 * The columns the organisations table gets, in order: name => [type, options].
-	 *
-	 * No default on users: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 * The JSON file beside this migration that holds the organisation columns it adds and their unique indexes.
 	 */
-	private const ORGANISATION_COLUMNS = [
-		'users' => [Types::JSON, ['notnull' => false, 'default' => null]],
-		'owner' => [Types::STRING, ['notnull' => false, 'length' => 255]],
-		'slug'  => [Types::STRING, ['notnull' => false, 'length' => 255]],
-	];
-
-	/**
-	 * The unique constraints, in order: column => index name.
-	 *
-	 * @var array<string, string>
-	 */
-	private const UNIQUE_INDEXES = [
-		'uuid' => 'organisations_uuid_unique',
-		'slug' => 'organisations_slug_unique',
-	];
+	private const DATA_FILE = __DIR__ . '/organisation-ownership-columns.json';
 
 	/**
 	 * Pre-schema change operations
@@ -107,7 +88,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function addMissingColumns($table, IOutput $output): void {
-		foreach (self::ORGANISATION_COLUMNS as $name => [$type, $spec]) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['organisation_columns'] as $name => [$type, $spec]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}
@@ -126,7 +107,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function addMissingUniqueIndexes($table, IOutput $output): void {
-		foreach (self::UNIQUE_INDEXES as $column => $index) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['unique_indexes'] as $column => $index) {
 			if ($table->hasColumn($column) === false || $table->hasIndex($index) === true) {
 				continue;
 			}

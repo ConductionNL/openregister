@@ -140,15 +140,28 @@ final class ConfigurationValidator {
 		try {
 			$accepted = $this->entries->validateConfigurationEntry(key: $key, value: $value);
 		} catch (InvalidArgumentException $e) {
-			return $this->afterRefusal(key: $key, value: $value, refusal: $e);
+			$this->failWholeSaveOn(key: $key, refusal: $e);
+			return $this->afterRefusal(key: $key, value: $value);
 		}
 
-		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: (string)$key) === true) {
-			$this->dropped[] = (string)$key;
-		}
+		$this->noteUnknownAnnotation(key: (string)$key, accepted: $accepted);
 
 		return $accepted;
 	}//end keptValues()
+
+	/**
+	 * Record an annotation key the vocabulary does not know and that kept no value, so SchemaMapper can warn.
+	 *
+	 * @param string $key      Configuration key.
+	 * @param array  $accepted The values the key keeps.
+	 *
+	 * @return void
+	 */
+	private function noteUnknownAnnotation(string $key, array $accepted): void {
+		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: $key) === true) {
+			$this->dropped[] = $key;
+		}
+	}//end noteUnknownAnnotation()
 
 	/**
 	 * Refuse a database source whose query is not a single read (design D-1).
@@ -233,7 +246,7 @@ final class ConfigurationValidator {
 	}//end nonEmptyQuery()
 
 	/**
-	 * Drop a refused key, or fail the whole save when the key must not degrade.
+	 * Fail the whole save on a refusal that must not degrade to a dropped key.
 	 *
 	 * The write-only path annotation is exempt from per-key
 	 * isolation and MUST fail the whole save.
@@ -263,18 +276,27 @@ final class ConfigurationValidator {
 	 * wrong. So this one fails loudly, naming the property.
 	 *
 	 * @param int|string               $key     The refused key.
-	 * @param mixed                    $value   The refused value.
 	 * @param InvalidArgumentException $refusal Why it was refused.
 	 *
 	 * @throws \InvalidArgumentException The refusal, for a key that must fail the whole save.
 	 *
-	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
+	 * @return void
 	 */
-	private function afterRefusal(int|string $key, mixed $value, InvalidArgumentException $refusal): array {
+	private function failWholeSaveOn(int|string $key, InvalidArgumentException $refusal): void {
 		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION || $refusal instanceof CalendarDateKindException) {
 			throw $refusal;
 		}
+	}//end failWholeSaveOn()
 
+	/**
+	 * Drop a refused key that may degrade, and say what it still keeps.
+	 *
+	 * @param int|string $key   The refused key.
+	 * @param mixed      $value The refused value.
+	 *
+	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
+	 */
+	private function afterRefusal(int|string $key, mixed $value): array {
 		$kept = $this->keptOnRefusal(key: $key, value: $value);
 
 		$this->dropped[] = (string)$key;
@@ -293,21 +315,33 @@ final class ConfigurationValidator {
 	private function keptOnRefusal(int|string $key, mixed $value): array {
 		// An unreadable `draftLifetimeDays` is kept as `false` (drafts kept):
 		// dropping it would turn a typing error into "remove after 30 days".
-		$kept = [];
 		if ($key === 'draftLifetimeDays') {
-			$kept = [false];
+			return [false];
 		}
 
-		// A `linkedTypes` list keeps its known ids: one id whose app is not
-		// installed must not take the registered ones with it. The key is
-		// still recorded so the import warns about the id it left out.
 		if ($key === 'linkedTypes' && is_array($value) === true) {
-			$known = (new LinkedTypesRule())->knownLinkedTypes(value: $value);
-			if ($known !== []) {
-				$kept = [$known];
-			}
+			return $this->knownLinkedTypesKept(value: $value);
 		}
 
-		return $kept;
+		return [];
 	}//end keptOnRefusal()
+
+	/**
+	 * The known ids a refused `linkedTypes` list keeps, as a list of zero or one value.
+	 *
+	 * One id whose app is not installed must not take the registered ones with
+	 * it. The key is still recorded so the import warns about the id it left out.
+	 *
+	 * @param array $value The refused `linkedTypes` list.
+	 *
+	 * @return list<mixed> The known ids as one value, or none.
+	 */
+	private function knownLinkedTypesKept(array $value): array {
+		$known = (new LinkedTypesRule())->knownLinkedTypes(value: $value);
+		if ($known === []) {
+			return [];
+		}
+
+		return [$known];
+	}//end knownLinkedTypesKept()
 }//end class
