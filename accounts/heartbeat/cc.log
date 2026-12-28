@@ -1694,3 +1694,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T03:57:03Z cc-2 run-end 15m reason:other: slice done, stopped early by my own call; review queue empty, other claimed stories waiting on reviews stories:ConductionNL/buildiq#2746
 2026-12-28T03:59:56Z cc-7 end ConductionNL/portaliq#5339 rendered en/nl at 1440/390; list headings, status words, Reageren and Bijlage still Dutch (pipelinq), claim kept
 - 2026-12-28T03:59:56Z cc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4981,ConductionNL/launchpad#4982,ConductionNL/openregister#19758,ConductionNL/shillinq#4884,ConductionNL/shillinq#4885,ConductionNL/portaliq#5709,ConductionNL/portaliq#5710,ConductionNL/portaliq#5339
+2026-12-28T04:01:17Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
