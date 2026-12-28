@@ -271,30 +271,39 @@ final class FlowTriggerFilter {
 			return false;
 		}
 
-		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
-		if (strtolower($reference) === $writer) {
+		if (strtolower($reference) === self::writerOf(context: $context)) {
 			return true;
 		}
 
-		return $this->resolvesToWriter(reference: $reference, writer: $writer, context: $context);
+		return $this->resolvesToWriter(reference: $reference, context: $context);
 	}//end namesWriter()
+
+	/**
+	 * The flow that wrote the change, lowercase, or '' when no flow did.
+	 *
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return string
+	 */
+	private static function writerOf(array $context): string {
+		return strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
+	}//end writerOf()
 
 	/**
 	 * Whether a flow reference resolves, from the holder flow, to the writer flow.
 	 *
 	 * @param string               $reference The entry.
-	 * @param string               $writer    The writer flow id, lowercase.
-	 * @param array<string, mixed> $context   The firing's context, with the holder flow.
+	 * @param array<string, mixed> $context   The firing's context, with the writer and the holder flow.
 	 *
 	 * @return bool
 	 */
-	private function resolvesToWriter(string $reference, string $writer, array $context): bool {
+	private function resolvesToWriter(string $reference, array $context): bool {
 		$holder = trim((string)($context[self::HOLDER] ?? ''));
 		if ($this->locator === null || $holder === '') {
 			return false;
 		}
 
-		return $this->locator->resolveFlowReference(reference: $reference, fromFlowId: $holder) === $writer;
+		return $this->locator->resolveFlowReference(reference: $reference, fromFlowId: $holder) === self::writerOf(context: $context);
 	}//end resolvesToWriter()
 
 	/**
