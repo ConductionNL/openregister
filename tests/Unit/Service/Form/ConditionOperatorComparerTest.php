@@ -43,7 +43,7 @@ class ConditionOperatorComparerTest extends TestCase {
 	/**
 	 * One operator applied to a value read and a condition value.
 	 *
-	 * @param string $operator The operator.
+	 * @param string|null $operator The operator; null leaves `op` out.
 	 * @param mixed  $actual   The value read.
 	 * @param mixed  $expected The condition's value.
 	 * @param bool   $holds    Whether it holds.
@@ -52,14 +52,14 @@ class ConditionOperatorComparerTest extends TestCase {
 	 *
 	 * @dataProvider cases
 	 */
-	public function testOperators(string $operator, mixed $actual, mixed $expected, bool $holds): void {
-		self::assertSame(expected: $holds, actual: $this->comparer->compare(operator: $operator, actual: $actual, expected: $expected));
+	public function testOperators(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
+		self::assertSame(expected: $holds, actual: $this->comparer->compare(condition: ['op' => $operator, 'value' => $expected], actual: $actual));
 	}
 
 	/**
 	 * The cases: operator, value read, condition value, whether it holds.
 	 *
-	 * @return array<string, array{0: string, 1: mixed, 2: mixed, 3: bool}>
+	 * @return array<string, array{0: string|null, 1: mixed, 2: mixed, 3: bool}>
 	 */
 	public static function cases(): array {
 		return [
@@ -91,6 +91,7 @@ class ConditionOperatorComparerTest extends TestCase {
 			'contains the sought value'   => ['contains', ['a', 'b'], 'b', true],
 			'contains missing value'      => ['contains', ['a'], 'b', false],
 			'contains needs a list'       => ['contains', 'abc', 'a', false],
+			'a condition without op is eq' => [null, 'a', 'a', true],
 		];
 	}
 }

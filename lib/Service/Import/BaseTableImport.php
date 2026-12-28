@@ -207,7 +207,7 @@ final class BaseTableImport {
 		}
 
 		if (isset($payload[BaseImportRun::SOURCE_ID]) === true) {
-			$step->pass->remember(table: $step->table, rowId: (string) $payload[BaseImportRun::SOURCE_ID], uuid: $uuid);
+			$step->pass->remember(table: $step->table, rows: [(string) $payload[BaseImportRun::SOURCE_ID] => $uuid]);
 		}
 
 		return $uuid;

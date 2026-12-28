@@ -166,7 +166,8 @@ class DocumentStoreMove {
 			return $outcome;
 		}
 
-		$this->underGuard(registerId: $outcome->registerId, move: fn () => $this->moveGuarded(register: $register, target: $target, outcome: $outcome));
+		$move = new DocumentRegisterMove(register: $register, outcome: $outcome);
+		$this->underGuard(registerId: $outcome->registerId, move: fn () => $this->moveGuarded(move: $move, target: $target));
 
 		return $outcome;
 	}//end moveRegister()
@@ -231,20 +232,20 @@ class DocumentStoreMove {
 	/**
 	 * Copy, shares and tags, references, switch: each step only while nothing refused the register.
 	 *
-	 * @param Register            $register The register, its uploads held off.
-	 * @param DocumentMoveTarget  $target   The target root, whether it keeps earlier versions, and the run's switches.
-	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 * @param DocumentRegisterMove $move   The register, its uploads held off, and its counts and refusals.
+	 * @param DocumentMoveTarget   $target The target root, whether it keeps earlier versions, and the run's switches.
 	 *
 	 * @return void
 	 */
-	private function moveGuarded(Register $register, DocumentMoveTarget $target, DocumentMoveOutcome $outcome): void {
-		$copy = $this->copyRegister(register: $register, target: $target, outcome: $outcome);
+	private function moveGuarded(DocumentRegisterMove $move, DocumentMoveTarget $target): void {
+		$outcome = $move->outcome;
+		$copy    = $this->copyRegister(move: $move, target: $target);
 		if ($outcome->isRefused() === false) {
 			$outcome->shares = $this->recreateShares(pairs: $copy['pairs'], outcome: $outcome);
 		}
 
 		if ($outcome->isRefused() === false) {
-			$outcome->objects = $this->rewriteReferences(register: $register, copy: $copy, outcome: $outcome);
+			$outcome->objects = $this->rewriteReferences(move: $move, copy: $copy);
 		}
 
 		if ($outcome->isRefused() === false) {
@@ -263,25 +264,24 @@ class DocumentStoreMove {
 	 * Versioned files are copied without their versions to a target that keeps none only when the
 	 * run's options say so (withoutVersions).
 	 *
-	 * @param Register            $register The register.
-	 * @param DocumentMoveTarget  $target   The target root, whether it keeps earlier versions, and the run's switches.
-	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 * @param DocumentRegisterMove $move   The register, and its counts and refusals.
+	 * @param DocumentMoveTarget   $target The target root, whether it keeps earlier versions, and the run's switches.
 	 *
 	 * @return array{moved: array<int, int>, kinds: array<int, string>, pairs: list<array{0: Node, 1: Node}>, withoutVersions: array<int, int>}
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function copyRegister(Register $register, DocumentMoveTarget $target, DocumentMoveOutcome $outcome): array {
+	public function copyRegister(DocumentRegisterMove $move, DocumentMoveTarget $target): array {
 		$copy = ['moved' => [], 'kinds' => [], 'pairs' => [], 'withoutVersions' => []];
-		$source = $this->registerFolder(register: $register);
+		$source = $this->registerFolder(register: $move->register);
 		if ($source === null) {
 			return $copy;
 		}
 
-		$run = $this->newCopyRun(register: $register, target: $target, outcome: $outcome);
+		$run = $this->newCopyRun(move: $move, target: $target);
 		$into = new DocumentCopyInto(parent: $target->root, run: $run);
 		if ($this->isForeign(source: $source, target: $into) === true) {
-			$outcome->refuse(reason: $this->foreignReason(source: $source));
+			$move->outcome->refuse(reason: $this->foreignReason(source: $source));
 			return $copy;
 		}
 
@@ -293,19 +293,19 @@ class DocumentStoreMove {
 	/**
 	 * A register's copy run, holding the mapping rows earlier runs recorded.
 	 *
-	 * @param Register            $register The register.
-	 * @param DocumentMoveTarget  $target   Whether the target keeps earlier versions, and the run's switches.
-	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 * @param DocumentRegisterMove $move   The register, and its counts and refusals.
+	 * @param DocumentMoveTarget   $target Whether the target keeps earlier versions, and the run's switches.
 	 *
 	 * @return DocumentCopyRun
 	 */
-	private function newCopyRun(Register $register, DocumentMoveTarget $target, DocumentMoveOutcome $outcome): DocumentCopyRun {
+	private function newCopyRun(DocumentRegisterMove $move, DocumentMoveTarget $target): DocumentCopyRun {
+		$registerId = (int)$move->register->getId();
 		return new DocumentCopyRun(
-			registerId: (int)$register->getId(),
-			rows: $this->ledger->indexRows(registerId: (int)$register->getId()),
+			registerId: $registerId,
+			rows: $this->ledger->indexRows(registerId: $registerId),
 			keepsVersions: $target->keepsVersions,
 			allowWithoutVersions: $target->options->withoutVersions,
-			outcome: $outcome,
+			outcome: $move->outcome,
 		);
 	}//end newCopyRun()
 
@@ -345,24 +345,25 @@ class DocumentStoreMove {
 	/**
 	 * Rewrite every reference to a moved node, in one transaction for the register.
 	 *
-	 * @param Register                                                                             $register The register.
-	 * @param array{moved: array<int, int>, kinds: array<int, string>, withoutVersions: array<int, int>} $copy     What copyRegister() returned.
-	 * @param DocumentMoveOutcome                                                                  $outcome  Refused when the rewrite fails.
+	 * @param DocumentRegisterMove $move The register, and its outcome, refused when the rewrite fails.
+	 * @param array                $copy What copyRegister() returned: moved, kinds and withoutVersions.
+	 *
+	 * @psalm-param array{moved: array<int, int>, kinds: array<int, string>, withoutVersions: array<int, int>} $copy
 	 *
 	 * @return int The objects changed; 0 when the rewrite was rolled back.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function rewriteReferences(Register $register, array $copy, DocumentMoveOutcome $outcome): int {
+	public function rewriteReferences(DocumentRegisterMove $move, array $copy): int {
 		$db = $this->platform->db;
 		$db->beginTransaction();
 		try {
 			$this->columnRewriter->rewrite(copy: $copy);
-			$changed = $this->content->objects->rewrite(register: $register, moved: $copy['moved'], withoutVersions: $copy['withoutVersions']);
+			$changed = $this->content->objects->rewrite(register: $move->register, moved: $copy['moved'], withoutVersions: $copy['withoutVersions']);
 			$db->commit();
 		} catch (\Throwable $e) {
 			$db->rollBack();
-			$outcome->refuse(reason: sprintf('The references could not be rewritten: %s', $e->getMessage()));
+			$move->outcome->refuse(reason: sprintf('The references could not be rewritten: %s', $e->getMessage()));
 			return 0;
 		}
 

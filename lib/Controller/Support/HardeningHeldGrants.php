@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Hardening\GrantHold;
 /**
  * The held grants and the applier that writes one to its register or schema.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HardeningHeldGrants {
 	/**
@@ -36,7 +36,7 @@ final class HardeningHeldGrants {
 	 * @param GrantHold        $holds   The held grants.
 	 * @param HeldGrantApplier $applier Reads and writes the grant's register or schema.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function __construct(
 		public readonly GrantHold $holds,

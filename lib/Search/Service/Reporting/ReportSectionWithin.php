@@ -46,12 +46,12 @@ final class ReportSectionWithin {
 	 */
 	public function computingOrder(array $sections): array {
 		$byKey    = self::positionsByKey(sections: $sections);
-		$progress = ['state' => [], 'order' => []];
+		$walk  = ['sections' => $sections, 'byKey' => $byKey, 'state' => [], 'order' => []];
 		foreach (array_keys($sections) as $position) {
-			self::visit(walk: ['sections' => $sections, 'byKey' => $byKey], position: $position, progress: $progress);
+			self::visit(walk: $walk, position: $position);
 		}
 
-		return $progress['order'];
+		return $walk['order'];
 	}//end computingOrder()
 
 	/**
@@ -115,30 +115,32 @@ final class ReportSectionWithin {
 	/**
 	 * Place a section after the section it names, depth first.
 	 *
-	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
-	 * @param int                                                                         $position The section to place.
-	 * @param array{state: array<int, string>, order: list<int>}                          $progress 'busy' or 'done' per position, and the order so far.
+	 * The walk holds the sections, their positions by key, 'busy' or 'done' per
+	 * position (`state`), and the order so far (`order`).
+	 *
+	 * @param array<string, mixed> $walk     The walk, updated in place.
+	 * @param int                  $position The section to place.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
 	 */
-	private static function visit(array $walk, int $position, array &$progress): void {
-		if (($progress['state'][$position] ?? '') === 'done') {
+	private static function visit(array &$walk, int $position): void {
+		if (($walk['state'][$position] ?? '') === 'done') {
 			return;
 		}
 
-		if (($progress['state'][$position] ?? '') === 'busy') {
+		if (($walk['state'][$position] ?? '') === 'busy') {
 			throw new InvalidArgumentException(sprintf('Section %d is limited to itself through `within`; remove the cycle', $position));
 		}
 
-		$progress['state'][$position] = 'busy';
+		$walk['state'][$position] = 'busy';
 		foreach (self::placedBefore(walk: $walk, position: $position) as $first) {
-			self::visit(walk: $walk, position: $first, progress: $progress);
+			self::visit(walk: $walk, position: $first);
 		}
 
-		$progress['state'][$position] = 'done';
-		$progress['order'][]          = $position;
+		$walk['state'][$position] = 'done';
+		$walk['order'][]          = $position;
 	}//end visit()
 
 	/**

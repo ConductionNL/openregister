@@ -133,11 +133,7 @@ class LocalConditionEvaluator implements ConditionHoldsInterface {
 			return false;
 		}
 
-		return $this->comparer->compare(
-			operator: $operator,
-			actual: $this->read(values: $values, path: $field),
-			expected: ($condition['value'] ?? null)
-		);
+		return $this->comparer->compare(condition: $condition, actual: $this->read(values: $values, path: $field));
 	}//end leafHolds()
 
 	/**

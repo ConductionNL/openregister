@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -258,7 +258,7 @@ class HardeningControllerTest extends TestCase {
 	/**
 	 * Each surface's list goes to the writer with the address this request comes from, and is answered back.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAddressAllowlistsAreStoredWithTheRequestersAddress(): void {
 		$controller = $this->controller(body: ['addressAllowlists' => ['admin' => ['b' => '192.0.2.0/24'], 'api' => []]]);
@@ -280,7 +280,7 @@ class HardeningControllerTest extends TestCase {
 	/**
 	 * A refused list, and a list that is not a list, answer 400.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testARefusedAddressAllowlistAnswers400(): void {
 		$controller = $this->controller(body: ['addressAllowlists' => ['admin' => ['203.0.113.0/24']]]);
@@ -295,7 +295,7 @@ class HardeningControllerTest extends TestCase {
 	/**
 	 * Address allowlists are an administration write: a lapsed elevation stores none.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAddressAllowlistsNeedTheFreshSignIn(): void {
 		$controller = $this->controller(body: ['addressAllowlists' => ['admin' => ['192.0.2.0/24']]], elevated: false);

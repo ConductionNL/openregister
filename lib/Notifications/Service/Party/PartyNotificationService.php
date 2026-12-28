@@ -241,7 +241,7 @@ class PartyNotificationService {
 	 *
 	 * @return array{subject: string, body: string} What is mailed.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public static function contentFor(array $recipient, array $message): array {
 		if (($recipient['addressVerified'] ?? null) === false) {

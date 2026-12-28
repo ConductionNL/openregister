@@ -55,7 +55,7 @@ trait NoteSyncing {
 			$this->announceEdit(comment: $comment);
 		}
 
-		return ['synced' => $changed] + $this->commentToArray(comment: $comment);
+		return ['synced' => $changed] + $this->view->commentToArray(comment: $comment);
 	}//end syncNote()
 
 	/**
@@ -80,6 +80,6 @@ trait NoteSyncing {
 		(new NoteSyncFields())->attribute(comment: $comment, attribution: $attribution);
 		$this->commentsManager->save($comment);
 
-		return $this->commentToArray(comment: $comment);
+		return $this->view->commentToArray(comment: $comment);
 	}//end attributeNote()
 }//end trait
