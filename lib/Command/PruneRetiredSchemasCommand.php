@@ -40,13 +40,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -71,45 +71,6 @@ class PruneRetiredSchemasCommand extends Command {
 	 * @var RetiredSchemaNotes
 	 */
 	private readonly RetiredSchemaNotes $notes;
-	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'app' => [
-			InputOption::VALUE_REQUIRED,
-			'The owning application id, exactly as it appears in the schema\'s `application` column '
-			. '(for example `filinq`). Scoping is mandatory: it is what stops this command reaching '
-			. 'a same-slug schema another app owns.',
-		],
-		'slug' => [
-			(InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY),
-			'A retired schema slug. Repeat the option to prune several.',
-		],
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Actually delete. Without this flag the command reports what it WOULD delete.',
-		],
-		'force' => [
-			InputOption::VALUE_NONE,
-			'Also delete a schema that still owns objects. DANGEROUS: it drops those objects. '
-			. 'Has no effect without --apply.',
-		],
-		'force-archival' => [
-			InputOption::VALUE_NONE,
-			'Also delete a schema declaring x-openregister-archival, destroying records the '
-			. 'operator may be legally required to retain. Deliberately separate from --force: '
-			. 'an operator pruning a retired schema that happens to hold a few leftover rows has '
-			. 'said nothing about retained records, and this flag is where they say it. Requires '
-			. '--force and --apply.',
-		],
-		'force-kept-rows' => [
-			InputOption::VALUE_NONE,
-			'Also delete a schema holding frozen, archived or locked rows, or rows of a register '
-			. 'that no longer exists. Deliberately separate from --force, and written to the audit '
-			. 'trail as a forced removal. Requires --force and --apply.',
-		],
-	];
-
 	/**
 	 * Wire the mappers and the cascade service.
 	 *
@@ -143,9 +104,7 @@ class PruneRetiredSchemasCommand extends Command {
 				'Remove schemas an app has retired from its register descriptor '
 				. '(the import unions ids, so it never removes them itself).'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/prune-retired-schemas-options.json');
 	}//end configure()
 
 	/**

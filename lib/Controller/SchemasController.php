@@ -1152,7 +1152,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$schemaArr = $this->forCaller(schema: $schema->jsonSerialize());
 
-		$schemaArr['@self'] = $this->showAnnotations(annotations: ($schemaArr['@self'] ?? []), schema: $schema, id: $id);
+		// Add extendedBy property showing UUIDs of schemas that extend this schema.
+		$schemaArr['@self']['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
+		$schemaArr['@self'] = $this->showAnnotations(annotations: $schemaArr['@self'], schema: $schema);
 
 		// If '@self.stats' is requested, attach statistics to the schema.
 		if (in_array('@self.stats', $extend, true) === true) {
@@ -1163,17 +1165,14 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	}//end showSchema()
 
 	/**
-	 * The `@self` annotations a single-schema read adds: extendedBy, property metadata and semantic roles.
+	 * The `@self` annotations a single-schema read adds after extendedBy: property metadata and semantic roles.
 	 *
-	 * @param array<string, mixed> $annotations The schema's `@self` block.
+	 * @param array<string, mixed> $annotations The schema's `@self` block, with extendedBy.
 	 * @param Schema               $schema      The schema.
-	 * @param int|string           $id          The {id} route parameter the schema was read by.
 	 *
 	 * @return array<string, mixed> The annotated `@self` block.
 	 */
-	private function showAnnotations(array $annotations, Schema $schema, mixed $id): array {
-		// Add extendedBy property showing UUIDs of schemas that extend this schema.
-		$annotations['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
+	private function showAnnotations(array $annotations, Schema $schema): array {
 		$annotations = $this->withPropertyMetadata(annotations: $annotations, schema: $schema);
 		return $this->withSemanticRoles(annotations: $annotations, schema: $schema);
 	}//end showAnnotations()
@@ -2254,9 +2253,11 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function lastAdministratorRefusal(Schema $existing, array $document): ?JSONResponse {
 		$refusal = LastAdministratorGuard::refusal(
-			kind: 'schema',
-			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
-			stored: $existing->getAuthorization(),
+			definition: [
+				'kind'   => 'schema',
+				'name'   => (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+				'stored' => $existing->getAuthorization(),
+			],
 			document: $document
 		);
 		if ($refusal === null) {

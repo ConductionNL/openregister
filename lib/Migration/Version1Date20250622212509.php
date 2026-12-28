@@ -41,25 +41,10 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20250622212509 extends SimpleMigrationStep {
 
 	/**
-	 * The columns each existing table gets when it does not have them yet, in the order they are added.
-	 *
-	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>}>>
+	 * The JSON file beside this migration that holds the columns it adds when they are missing, per table.
 	 */
-	private const MISSING_COLUMNS = [
-		'openregister_objects'   => [
-			'groups'      => [Types::JSON, ['notnull' => false]],
-			'name'        => [Types::STRING, ['notnull' => false, 'length' => 255]],
-			'description' => [Types::TEXT, ['notnull' => false]],
-		],
-		'openregister_schemas'   => [
-			'groups'        => [Types::JSON, ['notnull' => false]],
-			'immutable'     => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
-			'configuration' => [Types::JSON, ['notnull' => false]],
-		],
-		'openregister_registers' => [
-			'groups' => [Types::JSON, ['notnull' => false]],
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/groups-columns.json';
+
 	/**
 	 * Change schema for migration
 	 *
@@ -78,7 +63,7 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// 1. Add the missing columns to the existing tables, and drop text_representation.
-		foreach (self::MISSING_COLUMNS as $tableName => $columns) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['missing_columns'] as $tableName => $columns) {
 			self::addMissingColumns(table: $schema->getTable($tableName), columns: $columns);
 		}
 

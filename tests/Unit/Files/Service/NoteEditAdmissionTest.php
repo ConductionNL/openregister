@@ -70,10 +70,8 @@ class NoteEditAdmissionTest extends TestCase {
 
 		try {
 			$this->admission->assertMayEdit(
-				comment: $this->noteBy('bob'),
-				edit: new NoteEdit(message: 'new', visibility: NoteDraft::PUBLIC_VISIBILITY),
-				userId: 'alice',
-				audience: ['hr']
+				note: ['comment' => $this->noteBy('bob'), 'audience' => ['hr']],
+				editing: ['edit' => new NoteEdit(message: 'new', visibility: NoteDraft::PUBLIC_VISIBILITY), 'userId' => 'alice']
 			);
 			$this->fail('A locked note must be refused.');
 		} catch (NoteLockedException $locked) {
@@ -84,29 +82,23 @@ class NoteEditAdmissionTest extends TestCase {
 	public function testAGroupNoteCannotBeMadePublic(): void {
 		$this->expectException(NoteEditForbiddenException::class);
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('alice'),
-			edit: new NoteEdit(visibility: ' ' . strtoupper(NoteDraft::PUBLIC_VISIBILITY) . ' '),
-			userId: 'alice',
-			audience: ['hr']
+			note: ['comment' => $this->noteBy('alice'), 'audience' => ['hr']],
+			editing: ['edit' => new NoteEdit(visibility: ' ' . strtoupper(NoteDraft::PUBLIC_VISIBILITY) . ' '), 'userId' => 'alice']
 		);
 	}
 
 	public function testAGroupNoteMayStayInternal(): void {
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('alice'),
-			edit: new NoteEdit(visibility: 'internal'),
-			userId: 'alice',
-			audience: ['hr']
+			note: ['comment' => $this->noteBy('alice'), 'audience' => ['hr']],
+			editing: ['edit' => new NoteEdit(visibility: 'internal'), 'userId' => 'alice']
 		);
 		$this->addToAssertionCount(1);
 	}
 
 	public function testANoteWithoutGroupsMayBeMadePublic(): void {
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('alice'),
-			edit: new NoteEdit(visibility: NoteDraft::PUBLIC_VISIBILITY),
-			userId: 'alice',
-			audience: []
+			note: ['comment' => $this->noteBy('alice'), 'audience' => []],
+			editing: ['edit' => new NoteEdit(visibility: NoteDraft::PUBLIC_VISIBILITY), 'userId' => 'alice']
 		);
 		$this->addToAssertionCount(1);
 	}
@@ -114,39 +106,31 @@ class NoteEditAdmissionTest extends TestCase {
 	public function testSomeoneElsesTextIsRefusedWithoutTheManageRight(): void {
 		$this->expectException(NoteEditForbiddenException::class);
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('bob'),
-			edit: new NoteEdit(message: 'rewritten'),
-			userId: 'alice',
-			audience: []
+			note: ['comment' => $this->noteBy('bob'), 'audience' => []],
+			editing: ['edit' => new NoteEdit(message: 'rewritten'), 'userId' => 'alice']
 		);
 	}
 
 	public function testAManagerMayRewriteSomeoneElsesText(): void {
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('bob'),
-			edit: new NoteEdit(message: 'rewritten', mayManage: true),
-			userId: 'alice',
-			audience: []
+			note: ['comment' => $this->noteBy('bob'), 'audience' => []],
+			editing: ['edit' => new NoteEdit(message: 'rewritten', mayManage: true), 'userId' => 'alice']
 		);
 		$this->addToAssertionCount(1);
 	}
 
 	public function testTheAuthorMayRewriteTheirOwnText(): void {
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('alice'),
-			edit: new NoteEdit(message: 'rewritten'),
-			userId: 'alice',
-			audience: []
+			note: ['comment' => $this->noteBy('alice'), 'audience' => []],
+			editing: ['edit' => new NoteEdit(message: 'rewritten'), 'userId' => 'alice']
 		);
 		$this->addToAssertionCount(1);
 	}
 
 	public function testAVisibilityOnlyEditOfSomeoneElsesNoteIsNotATextRewrite(): void {
 		$this->admission->assertMayEdit(
-			comment: $this->noteBy('bob'),
-			edit: new NoteEdit(visibility: 'internal'),
-			userId: 'alice',
-			audience: []
+			note: ['comment' => $this->noteBy('bob'), 'audience' => []],
+			editing: ['edit' => new NoteEdit(visibility: 'internal'), 'userId' => 'alice']
 		);
 		$this->addToAssertionCount(1);
 	}

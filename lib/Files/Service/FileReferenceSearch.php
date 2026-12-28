@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Files\Service;
 final class FileReferenceSearch {
 
 	/**
-	 * The table's data columns, once listed.
+	 * The columns to search: the schema's file columns, narrowed to those the table has before the query runs.
 	 *
 	 * @var list<string>
 	 */

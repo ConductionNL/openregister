@@ -33,80 +33,6 @@ use Symfony\Component\Uid\Uuid;
 final class AgentColumns
 {
     /**
-     * Column name => entity type, in declaration order.
-     *
-     * @var array<string, string>
-     */
-    public const TYPES = [
-        'uuid'              => 'string',
-        'name'              => 'string',
-        'description'       => 'string',
-        'type'              => 'string',
-        'provider'          => 'string',
-        'model'             => 'string',
-        'prompt'            => 'string',
-        'temperature'       => 'float',
-        'maxTokens'         => 'integer',
-        'configuration'     => 'json',
-        'organisation'      => 'string',
-        'owner'             => 'string',
-        'active'            => 'boolean',
-        'enableRag'         => 'boolean',
-        'ragSearchMode'     => 'string',
-        'ragNumSources'     => 'integer',
-        'ragIncludeFiles'   => 'boolean',
-        'ragIncludeObjects' => 'boolean',
-        'requestQuota'      => 'integer',
-        'tokenQuota'        => 'integer',
-        'views'             => 'json',
-        'searchFiles'       => 'boolean',
-        'searchObjects'     => 'boolean',
-        'isPrivate'         => 'boolean',
-        'invitedUsers'      => 'json',
-        'groups'            => 'json',
-        'tools'             => 'json',
-        'user'              => 'string',
-        'created'           => 'datetime',
-        'updated'           => 'datetime',
-    ];
-
-    /**
-     * Hydrated column => [snake_case fallback key or null, default], in the
-     * order hydrate() sets them (after the uuid).
-     *
-     * @var array<string, array{0: string|null, 1: mixed}>
-     */
-    private const HYDRATED = [
-        'name'              => [null, null],
-        'description'       => [null, null],
-        'type'              => [null, null],
-        'provider'          => [null, null],
-        'model'             => [null, null],
-        'prompt'            => [null, null],
-        'temperature'       => [null, null],
-        'maxTokens'         => ['max_tokens', null],
-        'configuration'     => [null, null],
-        'organisation'      => [null, null],
-        'owner'             => [null, null],
-        'active'            => [null, true],
-        'enableRag'         => ['enable_rag', false],
-        'ragSearchMode'     => ['rag_search_mode', null],
-        'ragNumSources'     => ['rag_num_sources', null],
-        'ragIncludeFiles'   => ['rag_include_files', false],
-        'ragIncludeObjects' => ['rag_include_objects', false],
-        'requestQuota'      => ['request_quota', null],
-        'tokenQuota'        => ['token_quota', null],
-        'views'             => [null, null],
-        'searchFiles'       => ['search_files', true],
-        'searchObjects'     => ['search_objects', true],
-        'isPrivate'         => ['is_private', true],
-        'invitedUsers'      => ['invited_users', null],
-        'groups'            => [null, null],
-        'tools'             => [null, null],
-        'user'              => [null, null],
-    ];
-
-    /**
      * The value of every hydrated column, read camelCase first, then the
      * snake_case fallback, then the default. A missing or empty uuid gets a
      * fresh v4 uuid.
@@ -123,10 +49,39 @@ final class AgentColumns
         }
 
         $values = ['uuid' => $uuid];
-        foreach (self::HYDRATED as $column => [$fallback, $default]) {
+        foreach (self::tables()['hydrated'] as $column => [$fallback, $default]) {
             $values[$column] = $object[$column] ?? $object[$fallback ?? $column] ?? $default;
         }
 
         return $values;
     }//end hydrationValues()
+
+    /**
+     * Column name => entity type, in declaration order.
+     *
+     * @return array<string, string> The column types
+     */
+    public static function types(): array
+    {
+        return self::tables()['types'];
+    }//end types()
+
+    /**
+     * The column tables, read once per process from agent-columns.json beside this class.
+     *
+     * `types` maps each column to its entity type; `hydrated` maps each column
+     * hydrate() sets (after the uuid), in that order, to [snake_case fallback key
+     * or null, default].
+     *
+     * @return array{types: array<string, string>, hydrated: array<string, array{0: string|null, 1: mixed}>} The tables
+     */
+    private static function tables(): array
+    {
+        static $tables = null;
+        if ($tables === null) {
+            $tables = json_decode((string) file_get_contents(__DIR__.'/agent-columns.json'), true, 4, JSON_THROW_ON_ERROR);
+        }
+
+        return $tables;
+    }//end tables()
 }//end class

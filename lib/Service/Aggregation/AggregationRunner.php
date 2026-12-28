@@ -116,51 +116,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
 
 	/**
-	 * Metrics a `join.select` entry may reduce the joined column with.
-	 * Deliberately the same closed vocabulary the rest of the engine
-	 * accepts — a join is an aggregation over a second schema, not a new
-	 * metric surface. `count_distinct` has no native SQL translation and
-	 * bails the whole join to the PHP fallback (see aggregateJoinedSchema()).
-	 */
-	private const JOIN_SELECT_METRICS = ['count', 'sum', 'avg', 'min', 'max', 'count_distinct'];
-
-	/**
 	 * The operators of an operator-map filter the native SQL renders.
 	 */
 	private const NATIVE_FILTER_OPERATORS = ['in', 'notIn', 'gt', 'gte', 'lt', 'lte', 'ne', NullFilter::ISNULL_OPERATOR];
-
-	/**
-	 * The comparison operators of an operator map and their SQL spelling.
-	 */
-	private const NATIVE_COMPARISONS = ['gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=', 'ne' => '<>'];
-
-	/**
-	 * gmdate() formats of the PHP bucket fallback, per date-bucket gap whose
-	 * start a format can express; `week` and `quarter` are computed.
-	 *
-	 * @var array<string, string>
-	 */
-	private const GMDATE_BUCKET_FORMATS = [
-		'minute' => 'Y-m-d\TH:i:00\Z',
-		'hour'   => 'Y-m-d\TH:00:00\Z',
-		'day'    => 'Y-m-d\T00:00:00\Z',
-		'month'  => 'Y-m-01\T00:00:00\Z',
-		'year'   => 'Y-01-01\T00:00:00\Z',
-	];
-
-	/**
-	 * SQLite strftime() formats of the native bucket expression, per gap;
-	 * `week` and `quarter` have their own expressions.
-	 *
-	 * @var array<string, string>
-	 */
-	private const SQLITE_BUCKET_FORMATS = [
-		'minute' => '%Y-%m-%dT%H:%M:00Z',
-		'hour'   => '%Y-%m-%dT%H:00:00Z',
-		'day'    => '%Y-%m-%dT00:00:00Z',
-		'month'  => '%Y-%m-01T00:00:00Z',
-		'year'   => '%Y-01-01T00:00:00Z',
-	];
 
 	/**
 	 * Magic-table mapper used for the PHP fallback path.
@@ -827,7 +785,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * 1. RBAC gate via mayAggregate() (read, a declared list, or a
 	 *    conditional read rule), then the read rule's row predicate.
-	 * 2. Read-through cache lookup via `AggregationCache::getAdhoc()` —
+	 * 2. Read-through cache lookup via `AggregationCache::get()` on the ad-hoc slot —
 	 *    cache key derives from `sha1(json_encode($query->toArray()))`
 	 *    prefixed with `adhoc:`. 60 s TTL. Invalidated on every
 	 *    object lifecycle event by `AggregationCacheInvalidationListener`.
@@ -1020,11 +978,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function cachedAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$cached = $this->cache->getAdhoc(
-			registerSlug: (string)$run->register->getSlug(),
-			schemaSlug: (string)$run->schema->getSlug(),
-			query: $run->resolvedQuery
-		);
+		$cached = $this->cache->get(slot: $this->adhocSlot(run: $run));
 		if ($cached !== null) {
 			$cached['cached'] = true;
 		}
@@ -1045,14 +999,24 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function storeAdhocEnvelope(AdhocAggregationRun $run, array $envelope): array {
-		$this->cache->setAdhoc(
-			registerSlug: (string)$run->register->getSlug(),
-			schemaSlug: (string)$run->schema->getSlug(),
-			query: $run->resolvedQuery,
-			result: $envelope
-		);
+		$this->cache->set(slot: $this->adhocSlot(run: $run), result: $envelope);
 		return $envelope;
 	}//end storeAdhocEnvelope()
+
+	/**
+	 * The cache slot of an ad-hoc run: its register and schema slugs and a hash of its resolved query.
+	 *
+	 * @param AdhocAggregationRun $run The ad-hoc run.
+	 *
+	 * @return AggregationSlot
+	 */
+	private function adhocSlot(AdhocAggregationRun $run): AggregationSlot {
+		$table = new RegisterSchemaRef(
+			register: (string)$run->register->getSlug(),
+			schema: (string)$run->schema->getSlug()
+		);
+		return AggregationSlot::fromAdhocQuery(table: $table, query: $run->resolvedQuery);
+	}//end adhocSlot()
 
 	/**
 	 * Compute the envelope: DBAL source, then native SQL, then the PHP bucketer.
@@ -1752,7 +1716,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $this->quarterStartLabel(timestamp: $timestamp);
 		}
 
-		return gmdate((self::GMDATE_BUCKET_FORMATS[$gap] ?? self::GMDATE_BUCKET_FORMATS['day']), $timestamp);
+		return gmdate(self::bucketFormat(engine: 'gmdate', gap: $gap), $timestamp);
 	}//end truncateTimestamp()
 
 	/**
@@ -3859,9 +3823,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return void
 	 */
 	private function addComparisonPredicate(NativeFilterColumn $target, NativeOperatorTerm $term): void {
-		if (isset(self::NATIVE_COMPARISONS[$term->operator]) === true) {
+		$comparison = (self::tables()['nativeComparisons'][$term->operator] ?? null);
+		if ($comparison !== null) {
 			$target->query->where(
-				predicate: $target->column.' '.self::NATIVE_COMPARISONS[$term->operator].' ?',
+				predicate: $target->column.' '.$comparison.' ?',
 				bindings: [$this->bindValue(value: $term->operand, query: $target->query)]
 			);
 		}
@@ -4699,7 +4664,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $this->sqliteQuarterExpression(column: $column);
 		}
 
-		$format = (self::SQLITE_BUCKET_FORMATS[$gap] ?? self::SQLITE_BUCKET_FORMATS['day']);
+		$format = self::bucketFormat(engine: 'sqlite', gap: $gap);
 
 		return 'strftime(\'' . $format . '\', ' . $column . ')';
 	}//end sqliteBucketExpression()
@@ -5528,11 +5493,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @return string
 	 *
-	 * @throws RuntimeException When the metric is not one of JOIN_SELECT_METRICS.
+	 * @throws RuntimeException When the metric is not one of the join select metrics.
 	 */
 	private function joinSelectMetric(array $raw): string {
 		$metric = (string)($raw['metric'] ?? 'sum');
-		if (in_array($metric, self::JOIN_SELECT_METRICS, true) === false) {
+		if (in_array($metric, self::tables()['joinSelectMetrics'], true) === false) {
 			throw new RuntimeException(
 				sprintf('Aggregation join.select metric "%s" is not supported.', $metric)
 			);
@@ -6683,4 +6648,37 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		return new AggregateVisibility(rbac: $this->access->propertyRbac, logger: $this->logger, reveal: $this->access->explicitReveal);
 	}//end aggregateVisibility()
 
+	/**
+	 * The fixed tables, read once per process from aggregation-runner-tables.json beside this class.
+	 *
+	 * `joinSelectMetrics` are the metrics a `join.select` entry may reduce the joined column with:
+	 * the engine's own closed vocabulary (`count_distinct` has no native SQL and bails the join to
+	 * the PHP fallback). `nativeComparisons` spells an operator map's comparisons in SQL.
+	 * `bucketFormats` holds, per engine (`gmdate` for the PHP fallback, `sqlite` for strftime()),
+	 * the format of each date-bucket gap whose start a format can express; `week` and `quarter`
+	 * are computed.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `joinSelectMetrics`, `nativeComparisons` and `bucketFormats`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/aggregation-runner-tables.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
+
+	/**
+	 * The format of one date-bucket gap for an engine; an unknown gap buckets by day.
+	 *
+	 * @param string $engine `gmdate` (the PHP fallback) or `sqlite` (strftime()).
+	 * @param string $gap    The date-bucket gap.
+	 *
+	 * @return string The format.
+	 */
+	private static function bucketFormat(string $engine, string $gap): string {
+		$formats = self::tables()['bucketFormats'][$engine];
+		return ($formats[$gap] ?? $formats['day']);
+	}//end bucketFormat()
 }//end class

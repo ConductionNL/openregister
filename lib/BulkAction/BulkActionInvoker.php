@@ -86,7 +86,7 @@ final class BulkActionInvoker {
 		}
 
 		$apply = [$action, 'apply'];
-		if ($this->form->takesObject(implementer: $action, method: 'apply', parameterClass: BulkStep::class) === true) {
+		if ($this->form->takesObject(target: [$action, 'apply'], parameterClass: BulkStep::class) === true) {
 			return $apply($step);
 		}
 

@@ -41,39 +41,6 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	public const TABLE = 'openregister_scheduled_messages';
 
 	/**
-	 * Row field => column, for every field the sweep writes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const COLUMNS = [
-		'state' => 'state',
-		'attempts' => 'attempts',
-		'claimedBy' => 'claimed_by',
-		'claimedAt' => 'claimed_at',
-		'lastError' => 'last_error',
-		'messageId' => 'message_id',
-		'response' => 'response',
-	];
-
-	/**
-	 * Policy field => column, in the order rowOf() returns them.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ROW_COLUMNS = [
-		'id'        => 'id',
-		'state'     => 'state',
-		'attempts'  => 'attempts',
-		'sendAt'    => 'send_at',
-		'claimedAt' => 'claimed_at',
-		'source'    => 'source',
-		'path'      => 'path',
-		'body'      => 'body',
-		'headers'   => 'headers',
-		'messageId' => 'message_id',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database.
@@ -299,7 +266,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	private function setFields(IQueryBuilder $qb, array $fields): void {
 		foreach ($fields as $field => $value) {
-			$column = (self::COLUMNS[$field] ?? null);
+			$column = (self::columnMap(key: 'written')[$field] ?? null);
 			if ($column === null) {
 				continue;
 			}
@@ -326,7 +293,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 		$row = array_filter($row, static fn (mixed $value): bool => $value !== null) + ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0];
 
 		$shaped = [];
-		foreach (self::ROW_COLUMNS as $field => $column) {
+		foreach (self::columnMap(key: 'row') as $field => $column) {
 			$shaped[$field] = (string)($row[$column] ?? '');
 		}
 
@@ -357,4 +324,22 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return $value;
 	}//end decoded()
+
+	/**
+	 * One map of scheduled-message-columns.json beside this class, read once per
+	 * process: written (row field => column, for every field the sweep writes) or
+	 * row (policy field => column, in the order rowOf() returns them).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, string> Field => column.
+	 */
+	private static function columnMap(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-message-columns.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end columnMap()
 }//end class

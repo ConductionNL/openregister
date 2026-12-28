@@ -146,7 +146,6 @@ class ResetSchemaToShippedCommand extends Command {
 		}
 	}//end applyReset()
 
-
 	/**
 	 * Print the outcome of an applied reset and pick the exit code.
 	 *
@@ -173,7 +172,6 @@ class ResetSchemaToShippedCommand extends Command {
 		);
 		return Command::SUCCESS;
 	}//end reportReset()
-
 
 	/**
 	 * Print what the part is and what it would become.
