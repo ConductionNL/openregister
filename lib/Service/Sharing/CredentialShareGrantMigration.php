@@ -49,7 +49,7 @@ use Throwable;
 /**
  * Write the object grants that a credential's share list stands for, or take them back.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
  */
 class CredentialShareGrantMigration {
 	/**
@@ -99,7 +99,7 @@ class CredentialShareGrantMigration {
 	 *
 	 * @return string The refusal, or ''.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function refusal(): string {
 		$signedIn = $this->session->getUser();
@@ -115,7 +115,7 @@ class CredentialShareGrantMigration {
 	 *
 	 * @return ObjectEntity[] The credentials.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function credentials(): array {
 		$rows = $this->objects->searchObjectsBySlug(
@@ -144,7 +144,7 @@ class CredentialShareGrantMigration {
 	 *
 	 * @return array<int, array{principal: string, outcome: string}> One line per entry.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function migrate(ObjectEntity $credential, bool $apply): array {
 		$entries = self::shareEntries(credential: $credential);
@@ -240,7 +240,7 @@ class CredentialShareGrantMigration {
 	 *
 	 * @return array<int, array{principal: string, outcome: string}> One line per grant it made.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function rollBack(ObjectEntity $credential, bool $apply): array {
 		$owner = (string)$credential->getOwner();

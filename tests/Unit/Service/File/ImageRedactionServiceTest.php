@@ -609,10 +609,12 @@ final class ImageRedactionServiceTest extends TestCase {
 			]
 		);
 		$this->entities->method('findOneInOrganisation')->willReturn(null);
+		$entity = null;
 		$this->entities->method('insert')->willReturnCallback(
-			static function (GdprEntity $entity): GdprEntity {
-				$entity->setId(77);
-				return $entity;
+			static function (GdprEntity $inserted) use (&$entity): GdprEntity {
+				$inserted->setId(77);
+				$entity = $inserted;
+				return $inserted;
 			}
 		);
 		$this->relations->method('findByEntityId')->willReturn([]);
@@ -633,6 +635,13 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(1, $detection->regions[0]->page);
 		$this->assertSame(1, $stored->getPage());
 		$this->assertSame(901, $stored->getChunkId(), 'The region is stored on the file\'s first chunk.');
+		$this->assertSame('SIGNATURE', $entity->getType(), 'The stored entity is the SIGNATURE the detector found.');
+		$this->assertSame(77, $stored->getEntityId());
+		$this->assertSame(
+			['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25],
+			$stored->getBox(),
+			'The box is the one the detector returned, relative to the page image.'
+		);
 	}//end testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage()
 
 	public function testItSaysWhetherPdfPageImagesReachTheDetectors(): void {

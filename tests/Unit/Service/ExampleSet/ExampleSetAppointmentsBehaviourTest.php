@@ -237,7 +237,7 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 		$this->assertStringContainsString("DTEND:20260302T093000Z\r\n", $ics);
 		$this->assertStringContainsString("LOCATION:Stadhuis\; zaal 2\r\n", $ics);
 		$this->assertStringContainsString("DESCRIPTION:Regel 1\\nRegel 2\r\n", $ics);
-		$this->assertStringContainsString("ORGANIZER;CN=\"Alice\\, A.\":mailto:alice@example.org\r\n", $ics);
+		$this->assertStringContainsString("ORGANIZER;CN=\"Alice, A.\":mailto:alice@example.org\r\n", $ics);
 		$this->assertStringContainsString('ATTENDEE;CN="Bob";ROLE=REQ-PARTICIPANT;PARTSTAT=TENTATIVE:mailto:bob@example.org', $ics);
 		$this->assertStringContainsString('ATTENDEE;CN="carol@example.org";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:carol@example.org', $ics);
 		$this->assertStringEndsWith("END:VEVENT\r\nEND:VCALENDAR\r\n", $ics);

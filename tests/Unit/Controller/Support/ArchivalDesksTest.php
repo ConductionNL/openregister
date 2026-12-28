@@ -24,7 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalDesks;
+use OCA\OpenRegister\Controller\Support\ArchivalListCreation;
+use OCA\OpenRegister\Controller\Support\ArchivalListViews;
+use OCA\OpenRegister\Controller\Support\ArchivalNominationDesk;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewAssignments;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewDesk;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewQueue;
 use OCP\IUser;
 use ReflectionProperty;
 
@@ -76,4 +83,32 @@ class ArchivalDesksTest extends ArchivalSupportTestCase {
 		$this->assertNotSame($first->access, $second->access);
 		$this->assertNotSame($first->creation, $second->creation);
 	}//end testEachDesksObjectBuildsItsOwnAccess()
+
+	/**
+	 * Every desk the archival controller uses is built.
+	 *
+	 * @return void
+	 */
+	public function testItBuildsEveryDesk(): void {
+		$desks = new ArchivalDesks(services: $this->services());
+
+		$this->assertInstanceOf(ArchivalAccess::class, $desks->access);
+		$this->assertInstanceOf(ArchivalListViews::class, $desks->views);
+		$this->assertInstanceOf(ArchivalListCreation::class, $desks->creation);
+		$this->assertInstanceOf(ArchivalReviewDesk::class, $desks->reviewDesk);
+		$this->assertInstanceOf(ArchivalReviewAssignments::class, $desks->assignments);
+		$this->assertInstanceOf(ArchivalReviewQueue::class, $desks->queue);
+		$this->assertInstanceOf(ArchivalNominationDesk::class, $desks->nominationDesk);
+	}//end testItBuildsEveryDesk()
+
+	/**
+	 * List creation uses the creator the nomination services carry.
+	 *
+	 * @return void
+	 */
+	public function testListCreationUsesTheNominationCreator(): void {
+		$desks = new ArchivalDesks(services: $this->services());
+
+		$this->assertSame($this->creator, (new ReflectionProperty($desks->creation, 'creator'))->getValue($desks->creation));
+	}//end testListCreationUsesTheNominationCreator()
 }//end class

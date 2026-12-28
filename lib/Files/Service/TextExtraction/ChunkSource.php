@@ -45,6 +45,13 @@ final class ChunkSource {
 	public readonly ?string $organisation;
 
 	/**
+	 * The object's uuid, for an object's chunks: the key they are stored, replaced and deleted by.
+	 *
+	 * @var string|null
+	 */
+	private ?string $objectUuid = null;
+
+	/**
 	 * Bundle the source facts.
 	 *
 	 * @param string         $sourceType      Source type identifier (`file` or `object`).
@@ -64,4 +71,30 @@ final class ChunkSource {
 		$this->owner        = $ownership->owner;
 		$this->organisation = $ownership->organisation;
 	}//end __construct()
+
+	/**
+	 * This source as an object's, keyed by the object's uuid (a numeric object id repeats across tables).
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return self A copy that carries the uuid.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function forObject(string $objectUuid): self {
+		$copy             = clone $this;
+		$copy->objectUuid = $objectUuid;
+		return $copy;
+	}//end forObject()
+
+	/**
+	 * The object's uuid, or null for a file source and an object source without one.
+	 *
+	 * @return string|null The uuid.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function objectUuid(): ?string {
+		return $this->objectUuid;
+	}//end objectUuid()
 }//end class

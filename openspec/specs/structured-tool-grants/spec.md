@@ -96,6 +96,7 @@ a constraint widens a grant from one flow to every flow.
 - **WHEN** they are persisted
 - **THEN** the stored value is a list of grant strings
 - **AND** the save succeeds rather than failing OpenRegister validation
+- @e2e exclude storage codec with no screen of its own (the agent save itself is hermiq's); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Capability\ToolGrantSetTest::testEitherShapeIsWrittenAsAListOfGrantStrings (seen red with toGrantStrings() writing the raw entry instead of its grant string)
 
 #### Scenario: two constrained grants for one tool both survive
 

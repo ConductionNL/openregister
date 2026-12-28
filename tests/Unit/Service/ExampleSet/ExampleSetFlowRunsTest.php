@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Db\TaskAudit
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
@@ -43,6 +44,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles

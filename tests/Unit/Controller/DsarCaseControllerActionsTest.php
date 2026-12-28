@@ -351,6 +351,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	/**
 	 * A transition on a case the caller may not act on is refused before the engine runs.
 	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-a-handler-acts-only-on-their-own-cases
+	 *
 	 * @return void
 	 */
 	public function testTransitionIsGuarded(): void {

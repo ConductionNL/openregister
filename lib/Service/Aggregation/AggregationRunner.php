@@ -727,9 +727,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 		$run->truncated = count($objects) >= $this->fallbackRowCap;
-		$rows = [];
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $run->filter);
 		}
 
 		return $this->applyFilter(rows: $rows, filter: $run->filter);
@@ -1478,14 +1479,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
-		$rows = [];
+		// The mapper returns ObjectEntity[]; each row is the object's data plus the
+		// metadata columns (such as a report period's `_created`) the filter names.
+		$filter = $run->resolvedQuery->filter;
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			// The findAllInRegisterSchemaTable mapper returns ObjectEntity[];
-			// getObject() resolves each row to the inner data array.
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $filter);
 		}
 
-		return $this->applyFilter(rows: $rows, filter: $run->resolvedQuery->filter);
+		return $this->applyFilter(rows: $rows, filter: $filter);
 	}//end adhocPhpRows()
 
 	/**

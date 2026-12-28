@@ -532,6 +532,34 @@
             "created": "2026-09-02T09:00:00+02:00"
         }
     ],
+    "testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testAnAbsentTaskSubjectIsLoggedNotFatal ": [
         {
             "timer": 0,

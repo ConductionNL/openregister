@@ -176,6 +176,27 @@ class DraftFinderTest extends TestCase {
 	}//end testNewestPicksTheOwnersNewestMatchingDraft()
 
 	/**
+	 * A tie in change time goes to the first draft listed, and a draft with no timestamp is older than any dated one.
+	 */
+	public function testNewestBreaksATieByListOrderAndRanksAnUndatedDraftLast(): void {
+		$this->store(uuid: 'first', owner: 'portal:subject-1', status: 'draft', data: [], updated: '2026-10-05');
+		$this->store(uuid: 'second', owner: 'portal:subject-1', status: 'draft', data: [], updated: '2026-10-05');
+		$owner = DraftOwner::portalSubject(subjectRef: 'subject-1');
+		$search = new OwnDraftSearch(register: $this->register, schema: $this->schema, owner: $owner);
+
+		$this->assertSame('first', $this->finder->newest(search: $search)?->getUuid());
+
+		$undated = new ObjectEntity();
+		$undated->setUuid('undated');
+		$undated->setOwner('portal:subject-1');
+		$undated->setStatus('draft');
+		$undated->setObject([]);
+		$this->stored = ['undated' => $undated, 'dated' => $this->stored['first']];
+
+		$this->assertSame('first', $this->finder->newest(search: $search)?->getUuid(), 'The dated draft beats the undated one listed before it.');
+	}//end testNewestBreaksATieByListOrderAndRanksAnUndatedDraftLast()
+
+	/**
 	 * A failing or counting search finds nothing rather than failing the caller.
 	 */
 	public function testAFailingOrCountingSearchFindsNothing(): void {

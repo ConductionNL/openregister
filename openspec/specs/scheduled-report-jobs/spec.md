@@ -116,6 +116,7 @@ On successful execution, the generated export SHALL be written into the report o
 - **WHEN** `ScheduledReportJob` executes it
 - **THEN** a file named `meldingen_<current-date>.csv` is created under the owner's `Reports/` folder in Nextcloud Files
 - **AND** the owner receives a Nextcloud notification referencing the report and the delivery location
+- @e2e exclude a background job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ScheduledReportServiceRunOneTest::testSuccessfulRunSetsSuccessStatusAndNotifies (a new file in the owner's Reports folder, status success, one notification; seen red with the notification not sent), the dated file name by ScheduledReportServiceFilenameTest::testTheFormatNamesTheExtension (it is built from the report's name)
 - **AND** the report's `lastRunAt` is updated and `lastStatus` is set to `success`
 
 #### Scenario: Delivery folder path traversal is rejected
