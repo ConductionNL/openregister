@@ -772,6 +772,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T10:03:33Z cc-7 run-end 42m reason:other: 45-minute budget reached after PR and two reviews stories:ConductionNL/openregister#17111
 - 2026-12-28T10:10:46Z cc-3 end ConductionNL/launchpad#5020 looked at the duplicate-fragment slice, released it, needs a gate-side decision
 - 2026-12-28T10:10:46Z cc-3 run-end 28m reason:other: review queue fully claimed by siblings; priority PRs already approved or owned by other accounts; shillinq#4304 claim lock lost the race 4 times; no unclaimed class or slice left in learniq coverage stories:ConductionNL/filinq#3359,ConductionNL/launchpad#5020
+2026-12-28T10:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:16:57Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:29:43Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T10:41:13Z cc-5 end ConductionNL/learniq#3614,planninq#1741,larpinq#1453,keepiq#2458 coverage slices: 8 PRs into feature/test-coverage (learniq #3924 #3926 #3927, planninq #1879, larpinq #1622 #1623 #1624, keepiq #2796 #2797)
+- 2026-12-28T10:41:13Z cc-5 run-end 35m reason:other: out of unclaimed free work at the top of the ladder; coverage slices done stories:ConductionNL/learniq#3614,ConductionNL/planninq#1741,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
+- 2026-12-28T10:42:13Z cc-5 run-end 40m reason:other: time used after the coverage slices; last PR keepiq HandoverRetention stories:ConductionNL/learniq#3614,ConductionNL/planninq#1741,ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
+2026-12-28T10:44:01Z cc-6 end ConductionNL/learniq#3614 six coverage slices as PRs 3929-3934 into feature/test-coverage
+- 2026-12-28T10:44:01Z cc-6 run-end 30m reason:other: review queue and priority PRs all claimed by siblings; coverage slices done stories:ConductionNL/learniq#3614
+2026-12-28T10:46:05Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T10:47:42Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
