@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 
 /**
