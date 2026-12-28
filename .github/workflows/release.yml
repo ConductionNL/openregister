@@ -26,7 +26,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/release.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
     with:
       release-type: unstable
       branch-model: main
@@ -34,11 +34,7 @@ jobs:
       verify-vendor-deps: true
       vendor-check-paths: openai-php/client/src,theodo-group/llphant/src
       extra-rsync-excludes: --exclude='/.mailmap' --exclude='/ARCHITECTURE.md'
-    secrets:
-      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
-      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
-      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
-      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
+    secrets: inherit
 
   release:
     if: github.event_name == 'release'
@@ -46,7 +42,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@3211f2901012f44baf16aebdd61dae64b870139c
+    uses: ConductionNL/.github/.github/workflows/release.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
@@ -57,8 +53,4 @@ jobs:
       verify-vendor-deps: true
       vendor-check-paths: openai-php/client/src,theodo-group/llphant/src
       extra-rsync-excludes: --exclude='/.mailmap' --exclude='/ARCHITECTURE.md'
-    secrets:
-      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
-      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
-      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
-      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
+    secrets: inherit
