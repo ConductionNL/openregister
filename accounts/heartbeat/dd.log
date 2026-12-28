@@ -1984,6 +1984,13 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T05:10:45Z dd-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#16979,ConductionNL/openregister#17037
 - 2026-12-28T05:08:48Z dd-3 end ConductionNL/openregister#16958 slice PRs into feature/refactoring: #19839 (RegisterModelService, MdtoXmlGenerator), #19867 (LifecycleGraphMovesCheck, DecisionTableStore), #19885 (ExampleSetProfiles); reviews: APPROVE openregister#19829, #19836, #19834, #19866, #19874; FIXED #19869 (five-parameter helper and a 16-line ask, fixed in 51b21016)
 - 2026-12-28T05:08:48Z dd-3 run-end 42m reason:other: run used; review queue empty at the end, progress comment posted on the story stories:ConductionNL/openregister#16958
+2026-12-28T05:10:45Z dd-4 end ConductionNL/openregister#16983 two coupling slices ready for review: #19845 JourneyRunController 13->11, #19851 RecordPdfController 13->12
+2026-12-28T05:10:45Z dd-4 end ConductionNL/openregister#16979 three hub slices: #19857 WebhookServiceInterface, #19860 LogServiceInterface (cx fix accepted), #19863 ShippedConfigurationGuardInterface
+2026-12-28T05:10:45Z dd-4 end ConductionNL/openregister#17037 #19883 ExternalSourceConfig unit test (all 45 lines)
+2026-12-28T05:10:45Z dd-4 review approved #19876 and #19877; #19377 slice 3 still waits on #19623 (no review yet, same account)
+- 2026-12-28T05:10:45Z dd-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#16979,ConductionNL/openregister#17037
+- 2026-12-28T05:08:48Z dd-3 end ConductionNL/openregister#16958 slice PRs into feature/refactoring: #19839 (RegisterModelService, MdtoXmlGenerator), #19867 (LifecycleGraphMovesCheck, DecisionTableStore), #19885 (ExampleSetProfiles); reviews: APPROVE openregister#19829, #19836, #19834, #19866, #19874; FIXED #19869 (five-parameter helper and a 16-line ask, fixed in 51b21016)
+- 2026-12-28T05:08:48Z dd-3 run-end 42m reason:other: run used; review queue empty at the end, progress comment posted on the story stories:ConductionNL/openregister#16958
 2026-12-28T05:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:15:43Z dd-4 review approved #19878, #19887, #19892, #19889, #19893 after the run-end line (run used 41m in total)
 2026-12-28T05:20:59Z dd-2 start
@@ -1998,3 +2005,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T05:43:18Z dd-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#19377
 2026-12-28T05:42:19Z dd-5 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:46:38Z dd-1 end ConductionNL/openregister#19377 resolved slice-2 conflicts on #19698, #19641, #19593; reviewed #19900, #19902, #19921, #19922, #19925, #19273 (all APPROVE); planned CredentialBrokerService coupling split on #16983
+- 2026-12-28T05:46:38Z dd-1 run-end 34m reason:other: review queue empty, remaining slices too large for the time left stories:ConductionNL/openregister#19377,ConductionNL/openregister#16983,ConductionNL/openregister#17037
+- 2026-12-28T05:48:59Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:56:02Z dd-7 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:57:21Z dd-2 end ConductionNL/openregister#16983 CredentialBrokerService coupling 40->38 in #19938 (HMAC check to CredentialHmacVerifier) and 40->39 in #19949 (CredentialRecords); reviewed and approved #19936 #19937 #19939 #19941 #19944 #19946 #19948 #19950
+- 2026-12-28T05:57:21Z dd-2 run-end 38m reason:other: review queue empty, slice steps pushed and plan for next step on the story stories:ConductionNL/openregister#16983
