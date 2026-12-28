@@ -34,10 +34,8 @@ class ObjectActionShapeDeclarationRefusalsTest extends TestCase {
 	 */
 	public function testASoundEntryDrawsNone(): void {
 		$refusals = ObjectActionShape::declarationRefusals(
-			key: 'close',
-			definition: ['transition' => 'close'],
-			lifecycle: ['transitions' => ['close' => []]],
-			authorization: null
+			entry: ['key' => 'close', 'definition' => ['transition' => 'close']],
+			rules: ['lifecycle' => ['transitions' => ['close' => []]], 'authorization' => null]
 		);
 
 		$this->assertSame(expected: [], actual: $refusals);
@@ -50,12 +48,13 @@ class ObjectActionShapeDeclarationRefusalsTest extends TestCase {
 	 */
 	public function testTheLifecycleGivenIsChecked(): void {
 		$closeOnly = ObjectActionShape::declarationRefusals(
-			key: 'reopen',
-			definition: ['transition' => 'reopen'],
-			lifecycle: ['transitions' => ['close' => []]],
-			authorization: null
+			entry: ['key' => 'reopen', 'definition' => ['transition' => 'reopen']],
+			rules: ['lifecycle' => ['transitions' => ['close' => []]], 'authorization' => null]
 		);
-		$unchecked = ObjectActionShape::declarationRefusals(key: 'reopen', definition: ['transition' => 'reopen'], lifecycle: [], authorization: null);
+		$unchecked = ObjectActionShape::declarationRefusals(
+			entry: ['key' => 'reopen', 'definition' => ['transition' => 'reopen']],
+			rules: ['lifecycle' => [], 'authorization' => null]
+		);
 
 		$this->assertSame(expected: ['Action "reopen": the lifecycle declares no transition "reopen".'], actual: $closeOnly);
 		$this->assertSame(expected: [], actual: $unchecked);
@@ -70,9 +69,18 @@ class ObjectActionShapeDeclarationRefusalsTest extends TestCase {
 		$entry = ['elevate' => [['register' => 'cases', 'schema' => 'case', 'verbs' => ['update']]]];
 		$grant = 'Action "act": "elevate" needs an authorization rule granting "act"; an elevated action open to everyone is a privilege escalation.';
 
-		$unknown = ObjectActionShape::declarationRefusals(key: 'act', definition: $entry, lifecycle: [], authorization: null);
-		$noRule  = ObjectActionShape::declarationRefusals(key: 'act', definition: $entry, lifecycle: [], authorization: ['other' => ['admin']]);
-		$granted = ObjectActionShape::declarationRefusals(key: 'act', definition: $entry, lifecycle: [], authorization: ['act' => [['group' => 'clerks']]]);
+		$unknown = ObjectActionShape::declarationRefusals(
+			entry: ['key' => 'act', 'definition' => $entry],
+			rules: ['lifecycle' => [], 'authorization' => null]
+		);
+		$noRule  = ObjectActionShape::declarationRefusals(
+			entry: ['key' => 'act', 'definition' => $entry],
+			rules: ['lifecycle' => [], 'authorization' => ['other' => ['admin']]]
+		);
+		$granted = ObjectActionShape::declarationRefusals(
+			entry: ['key' => 'act', 'definition' => $entry],
+			rules: ['lifecycle' => [], 'authorization' => ['act' => [['group' => 'clerks']]]]
+		);
 
 		$this->assertSame(expected: [], actual: $unknown);
 		$this->assertSame(expected: [$grant], actual: $noRule);

@@ -295,7 +295,10 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	public static function parse(array $configuration, array $lifecycle = []): array {
 		$definitions = [];
 		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
-			$refusals = ObjectActionShape::declarationRefusals(key: $key, definition: $definition, lifecycle: $lifecycle, authorization: null);
+			$refusals = ObjectActionShape::declarationRefusals(
+				entry: ['key' => $key, 'definition' => $definition],
+				rules: ['lifecycle' => $lifecycle, 'authorization' => null]
+			);
 			if ($refusals !== []) {
 				continue;
 			}
@@ -326,7 +329,10 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
 			$refusals = array_merge(
 				$refusals,
-				ObjectActionShape::declarationRefusals(key: $key, definition: $definition, lifecycle: $lifecycle, authorization: ($authorization ?? []))
+				ObjectActionShape::declarationRefusals(
+					entry: ['key' => $key, 'definition' => $definition],
+					rules: ['lifecycle' => $lifecycle, 'authorization' => ($authorization ?? [])]
+				)
 			);
 		}
 
