@@ -99,7 +99,7 @@ final class BindingsInOneMapTest extends TestCase {
 		$owner = [];
 		$twice = [];
 		foreach (self::MAPS as $map) {
-			foreach (array_keys(constant($map . '::BINDINGS')) as $contract) {
+			foreach (array_keys(\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($map)) as $contract) {
 				if (isset($owner[$contract]) === true) {
 					$twice[] = $contract . ' in ' . $owner[$contract] . ' and ' . $map;
 					continue;
@@ -132,7 +132,7 @@ final class BindingsInOneMapTest extends TestCase {
 	public function testTheAuditEntryWriterIsBoundByCompliance(): void {
 		$contract = \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class;
 		$this->assertSame(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class, ComplianceServiceBindings::BINDINGS[$contract]);
-		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}//end testTheAuditEntryWriterIsBoundByCompliance()
 
 	/**
@@ -149,7 +149,7 @@ final class BindingsInOneMapTest extends TestCase {
 		];
 		foreach ($moved as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheLinkServicesAreBoundByIntegrations()
 
@@ -167,7 +167,7 @@ final class BindingsInOneMapTest extends TestCase {
 		];
 		foreach ($moved as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheCredentialServicesAreBoundByIntegrations()
 
@@ -186,7 +186,7 @@ final class BindingsInOneMapTest extends TestCase {
 		];
 		foreach ($moved as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheOtherIntegrationServicesAreBoundByIntegrations()
 
@@ -206,7 +206,7 @@ final class BindingsInOneMapTest extends TestCase {
 		];
 		foreach ($moved as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations()
 }//end class

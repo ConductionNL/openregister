@@ -335,8 +335,8 @@ final class FlowWiringTest extends TestCase {
 		self::assertSame(TriggerWebhookNode::class, (FlowWiring::BINDINGS[TriggerWebhookNodeInterface::class] ?? null));
 		self::assertTrue(is_a(TriggerCalendarNode::class, TriggerCalendarNodeInterface::class, true));
 		self::assertTrue(is_a(TriggerWebhookNode::class, TriggerWebhookNodeInterface::class, true));
-		self::assertArrayNotHasKey(TriggerCalendarNodeInterface::class, ContractBindings::BINDINGS);
-		self::assertArrayNotHasKey(TriggerWebhookNodeInterface::class, ContractBindings::BINDINGS);
+		self::assertArrayNotHasKey(TriggerCalendarNodeInterface::class, ContractBindings::bindings());
+		self::assertArrayNotHasKey(TriggerWebhookNodeInterface::class, ContractBindings::bindings());
 	}//end testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea()
 
 	/**
@@ -358,7 +358,7 @@ final class FlowWiringTest extends TestCase {
 	public function testTheSaveWarningsPortIsAnsweredByTheRequestCollector(): void {
 		self::assertSame(SaveWarnings::class, (FlowWiring::BINDINGS[SaveWarningsInterface::class] ?? null));
 		self::assertTrue(is_a(SaveWarnings::class, SaveWarningsInterface::class, true));
-		self::assertArrayNotHasKey(SaveWarningsInterface::class, ContractBindings::BINDINGS);
+		self::assertArrayNotHasKey(SaveWarningsInterface::class, ContractBindings::bindings());
 	}//end testTheSaveWarningsPortIsAnsweredByTheRequestCollector()
 
 	/**

@@ -46,7 +46,7 @@ use ReflectionNamedType;
 final class CapacityPolicyReaderPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[CapacityPolicyReaderInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[CapacityPolicyReaderInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, CapacityPolicyReaderInterface::class));
 	}
 

@@ -508,7 +508,7 @@ class IntegrationWiringTest extends TestCase {
 			] as $contract => $service
 		) {
 			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract] ?? null, $contract);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::BINDINGS, $contract);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::bindings(), $contract);
 		}
 	}//end testTheFormerServiceBindingsEntriesAreIntegrationsOwn()
 }//end class

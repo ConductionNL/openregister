@@ -105,7 +105,7 @@ final class K01InterfaceBindingsTest extends TestCase {
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$this->assertArrayHasKey($contract, IntegrationWiring::BINDINGS);
 		$this->assertSame($class, IntegrationWiring::BINDINGS[$contract]);
-		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**

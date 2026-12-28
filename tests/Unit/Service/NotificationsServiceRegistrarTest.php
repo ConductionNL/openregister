@@ -61,7 +61,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 

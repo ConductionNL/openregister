@@ -81,7 +81,7 @@ class ListenerRegistrarTest extends TestCase {
 	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
-		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS
+		$bindings = ContractBindings::bindings() + PlatformServiceRegistrar::LISTENER_BINDINGS
 			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS;
 
 		$contracts = [];

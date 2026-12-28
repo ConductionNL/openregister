@@ -224,7 +224,7 @@ final class NotificationsRegistrarTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(
 			\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class,
-			\OCA\OpenRegister\Service\ContractBindings::BINDINGS
+			\OCA\OpenRegister\Service\ContractBindings::bindings()
 		);
 	}//end testTheScheduledMessageStoreIsBoundHere()
 }//end class
