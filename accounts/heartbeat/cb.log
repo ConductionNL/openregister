@@ -701,3 +701,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T23:11:26Z cb-2 run-end 42m reason:other: review queue held by siblings; coverage slice done stories:ConductionNL/keepiq#2458,ConductionNL/openregister#20131
 - 2026-12-28T23:17:34Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:20:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
