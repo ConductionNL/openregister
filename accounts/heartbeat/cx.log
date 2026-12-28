@@ -1764,3 +1764,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-28T18:07:26Z cx-8 end ConductionNL/openregister#19396 slice ObjectWritePayload::buildMap to two parameters in PR #20802 (into feature/refactoring); #20614 review lost to another worker; further slice claims failed because the state clone fell behind
 - 2026-12-28T18:07:26Z cx-8 run-end 53m reason:other: time used; one refactoring slice PR opened, state clone stalled on the next claim stories:ConductionNL/openregister#19396
 2026-12-28T18:10:39Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:15:12Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
