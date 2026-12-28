@@ -2085,3 +2085,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T13:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T13:21:28Z dd-5 end ConductionNL/openregister#16984 PRs #20558 (TransparencyComplianceReport) and #20562 (ODataQueryTranslator) under the class-complexity limit; #20568 PaginatedResults test for #17037; reviewed #20514 #20520 #20519 #20550 #20561 #20554 (approve) and #20555 (fixed: native ITable hint broke NC 32-34 install)
 - 2026-12-28T13:21:28Z dd-5 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16984,ConductionNL/openregister#17037
+2026-12-28T13:28:07Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
