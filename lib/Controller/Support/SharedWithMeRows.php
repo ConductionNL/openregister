@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use Throwable;
 
 /**
@@ -42,12 +43,27 @@ final class SharedWithMeRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $objects Object reads across the register tables.
+	 * @param MagicMapperInterface         $objects Object reads across the register tables.
+	 * @param ObjectGrantResolverInterface $grants  The objects a user holds a grant on.
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objects,
+		private readonly ObjectGrantResolverInterface $grants,
 	) {
 	}//end __construct()
+
+	/**
+	 * The objects a user holds a read grant on.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return array<string, int> Object uuid => permission bitmask.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 */
+	public function grantedTo(string $uid): array {
+		return $this->grants->grantedObjectUuidsFor(userId: $uid, action: 'read');
+	}//end grantedTo()
 
 	/**
 	 * One row per granted object the caller can still read, the organisation boundary included.

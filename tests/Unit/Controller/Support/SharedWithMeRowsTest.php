@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use DateTime;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -95,7 +96,7 @@ final class SharedWithMeRowsTest extends TestCase {
 			}
 		);
 
-		return (new SharedWithMeRows(objects: $objects))->readableRows(granted: $granted);
+		return (new SharedWithMeRows(objects: $objects, grants: $this->createMock(ObjectGrantResolverInterface::class)))->readableRows(granted: $granted);
 	}//end rows()
 
 	/**
@@ -177,6 +178,20 @@ final class SharedWithMeRowsTest extends TestCase {
 		$objects->method('findMultipleAcrossAllMagicTables')->willThrowException(new RuntimeException('down'));
 
 		$this->expectException(RuntimeException::class);
-		(new SharedWithMeRows(objects: $objects))->readableRows(granted: ['u-1' => 1]);
+		(new SharedWithMeRows(objects: $objects, grants: $this->createMock(ObjectGrantResolverInterface::class)))->readableRows(granted: ['u-1' => 1]);
 	}//end testAFailedBatchLookupIsThrown()
+
+	/**
+	 * The grants are the caller's read grants, as the grant resolver answers them.
+	 *
+	 * @return void
+	 */
+	public function testTheGrantsAreTheCallersReadGrants(): void {
+		$grants = $this->createMock(ObjectGrantResolverInterface::class);
+		$grants->expects($this->once())->method('grantedObjectUuidsFor')->with('alice', 'read')->willReturn(['u-1' => 1, 'u-2' => 3]);
+
+		$rows = new SharedWithMeRows(objects: $this->createMock(MagicMapperInterface::class), grants: $grants);
+
+		$this->assertSame(['u-1' => 1, 'u-2' => 3], $rows->grantedTo(uid: 'alice'));
+	}//end testTheGrantsAreTheCallersReadGrants()
 }//end class

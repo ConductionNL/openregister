@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -58,14 +57,12 @@ class ObjectsSharedWithMeController extends Controller {
 	 *
 	 * @param IRequest                     $request The request.
 	 * @param IUserSession                 $session The signed-in caller.
-	 * @param ObjectGrantResolverInterface $grants  The object grants the caller holds.
 	 * @param SharedWithMeRows             $rows    The granted objects the caller can still read, as rows.
 	 * @param LoggerInterface              $logger  Logs a failed read without its data.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $session,
-		private readonly ObjectGrantResolverInterface $grants,
 		private readonly SharedWithMeRows $rows,
 		private readonly LoggerInterface $logger,
 	) {
@@ -101,7 +98,7 @@ class ObjectsSharedWithMeController extends Controller {
 	 * @return JSONResponse The rows, or 500 on a failed read.
 	 */
 	private function sharedWith(string $uid): JSONResponse {
-		$granted = $this->grants->grantedObjectUuidsFor(userId: $uid, action: 'read');
+		$granted = $this->rows->grantedTo(uid: $uid);
 		if (empty($granted) === true) {
 			return new JSONResponse(['results' => [], 'total' => 0]);
 		}

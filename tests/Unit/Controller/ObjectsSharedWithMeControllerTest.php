@@ -130,8 +130,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 		return new ObjectsSharedWithMeController(
 			request: $request,
 			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
+			rows: new SharedWithMeRows(objects: $objects, grants: $grants),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
@@ -239,8 +238,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 		$response = (new ObjectsSharedWithMeController(
 			request: $this->createMock(IRequest::class),
 			session: $session,
-			grants: $grants,
-			rows: new SharedWithMeRows(objects: $objects),
+			rows: new SharedWithMeRows(objects: $objects, grants: $grants),
 			logger: $this->createMock(LoggerInterface::class)
 		))->index();
 

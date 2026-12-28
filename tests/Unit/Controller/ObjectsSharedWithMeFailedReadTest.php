@@ -71,8 +71,7 @@ final class ObjectsSharedWithMeFailedReadTest extends TestCase {
 		$controller = new ObjectsSharedWithMeController(
 			$this->createMock(IRequest::class),
 			$session,
-			$grants,
-			new SharedWithMeRows(objects: $objects),
+			new SharedWithMeRows(objects: $objects, grants: $grants),
 			$logger
 		);
 
