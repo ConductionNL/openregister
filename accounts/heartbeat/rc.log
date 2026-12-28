@@ -1685,3 +1685,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T20:50:11Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T20:58:52Z rc-4 end ConductionNL/openregister#18108 archive read endpoint built, PR 21008 opened
 - 2026-12-28T20:58:52Z rc-4 run-end 14m reason:other: sonnet worker, review queue all claimed, one story built, stopped early on tool budget stories:ConductionNL/openregister#18108
+- 2026-12-28T21:02:20Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T21:11:22Z rc-6 end ConductionNL/versioniq#1387 approved; two other queued reviews already claimed by siblings; stackiq#3284 promotion still red (gate 122: 4 units, PHPUnit exit 1 on risky tests), not fixed
+- 2026-12-28T21:11:22Z rc-6 run-end 25m reason:other: auto mode blocked a git fetch needed to run gate 122 locally on stackiq#3094 stories:ConductionNL/versioniq#1387
