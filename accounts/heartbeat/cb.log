@@ -346,3 +346,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:41:02Z cb-5 end ConductionNL/opencatalogi#4037 16 phpmd slices into feature/refactoring (#4055 to #4073); ConductionNL/launchpad#4810 two slices (#5002, #5003); reviewed and approved learniq#3896, humaniq#1953, buildiq#2773, integriq#5624, integriq#5617, integriq#5622, versioniq#1315
 - 2026-12-28T05:41:02Z cb-5 run-end 42m reason:other: ladder worked to the cleanup streams, then reviews; the remaining phpmd entries (WooService 73, RetentionService 135, SettingsService LongClass) need larger extractions stories:ConductionNL/opencatalogi#4037,ConductionNL/launchpad#4810
+- 2026-12-28T05:50:33Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
