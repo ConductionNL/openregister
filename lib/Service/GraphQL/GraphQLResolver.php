@@ -435,22 +435,8 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			$schemaTitle = $schema->getSlug();
 		}
 
-		return self::recordNotFound(type: $schemaTitle, id: $id);
+		return RecordNotFoundError::of(type: $schemaTitle, id: $id);
 	}//end notFoundError()
-
-	/**
-	 * The NOT_FOUND error for a record of a type, as the resolver raises it.
-	 *
-	 * @param string $type The object type.
-	 * @param string $id   The requested id.
-	 *
-	 * @return Error The GraphQL error, with extension code NOT_FOUND.
-	 *
-	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
-	 */
-	public static function recordNotFound(string $type, string $id): Error {
-		return RecordNotFoundError::of(type: $type, id: $id);
-	}//end recordNotFound()
 
 	/**
 	 * One page of a list query, RBAC and multitenancy on.

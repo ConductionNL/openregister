@@ -13,7 +13,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordNotFoundError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -23,7 +22,6 @@ use PHPUnit\Framework\TestCase;
  * The one NOT_FOUND error the resolver raises and the formatter hands out.
  */
 #[CoversClass(RecordNotFoundError::class)]
-#[UsesClass(GraphQLResolver::class)]
 #[UsesClass(GraphQLErrorFormatter::class)]
 final class RecordNotFoundErrorTest extends TestCase {
 
@@ -41,16 +39,16 @@ final class RecordNotFoundErrorTest extends TestCase {
 	}//end testTheErrorNamesTheRecordAndCarriesTheCode()
 
 	/**
-	 * The resolver and the formatter both hand out this same error.
+	 * The formatter hands out this same error, the one the resolver raises.
 	 *
 	 * @return void
 	 */
 	public function testTheResolverAndTheFormatterHandOutTheSameError(): void {
 		$expected = RecordNotFoundError::of(type: 'Zaak', id: '42');
 
-		foreach ([GraphQLResolver::recordNotFound(type: 'Zaak', id: '42'), GraphQLErrorFormatter::notFound('Zaak', '42')] as $error) {
-			$this->assertSame($expected->getMessage(), $error->getMessage());
-			$this->assertSame($expected->getExtensions(), $error->getExtensions());
-		}
+		$error    = GraphQLErrorFormatter::notFound('Zaak', '42');
+
+		$this->assertSame($expected->getMessage(), $error->getMessage());
+		$this->assertSame($expected->getExtensions(), $error->getExtensions());
 	}//end testTheResolverAndTheFormatterHandOutTheSameError()
 }//end class

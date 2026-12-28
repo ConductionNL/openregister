@@ -6,7 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordNotFoundError;
 use PHPUnit\Framework\TestCase;
 
 class GraphQLErrorFormatterTest extends TestCase {
@@ -60,7 +60,7 @@ class GraphQLErrorFormatterTest extends TestCase {
 
 	public function testNotFoundIsTheErrorTheResolverRaises(): void {
 		$formatted = GraphQLErrorFormatter::notFound('Melding', 'melding-1');
-		$raised = GraphQLResolver::recordNotFound(type: 'Melding', id: 'melding-1');
+		$raised = RecordNotFoundError::of(type: 'Melding', id: 'melding-1');
 
 		$this->assertSame("Melding with ID 'melding-1' not found", $raised->getMessage());
 		$this->assertSame(['code' => 'NOT_FOUND'], $raised->getExtensions());

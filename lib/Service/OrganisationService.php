@@ -53,6 +53,9 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Requires multiple Nextcloud services for user and group management
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.TooManyMethods)       Same reason as the class length: it is the multi-tenancy
+ *   entry point, and splitting it further is refactoring work.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Same reason: each public method is a tenancy entry point.
  *
  * @spec openspec/specs/saas-multi-tenant/spec.md
  */

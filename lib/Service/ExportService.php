@@ -85,6 +85,9 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+ * @SuppressWarnings(PHPMD.TooManyMethods)       Every export format goes through this one service;
+ *   the per-format work already lives in the Export\ helpers, and splitting the rest is refactoring work.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Same reason: each public method is an export entry point.
  */
 class ExportService implements ObjectExporterInterface, TablePdfRendererInterface {
 
