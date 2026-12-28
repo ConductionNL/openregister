@@ -206,12 +206,8 @@ class TransferExecutionJob extends QueuedJob {
 
 		$run = new TransferAttemptRun(transferListId: $transferListId, attempt: (int)($argument['attempt'] ?? 1));
 
-		$list = $this->transferList(transferListId: $transferListId);
+		$list = $this->transferableList(transferListId: $transferListId);
 		if ($list === null) {
-			return;
-		}
-
-		if ($this->isTransferable(list: $list, transferListId: $transferListId) === false) {
 			return;
 		}
 
@@ -241,6 +237,24 @@ class TransferExecutionJob extends QueuedJob {
 
 		return $list;
 	}//end transferList()
+
+	/**
+	 * The transfer list when it exists and may be transferred, else null (logged).
+	 *
+	 * @param string $transferListId The transfer list id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function transferableList(string $transferListId): ?array {
+		$list = $this->transferList(transferListId: $transferListId);
+		if ($list === null || $this->isTransferable(list: $list, transferListId: $transferListId) === false) {
+			return null;
+		}
+
+		return $list;
+	}//end transferableList()
 
 	/**
 	 * Whether the list may be transferred: only an approved or an in-progress list is.
