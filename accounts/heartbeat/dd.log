@@ -2289,3 +2289,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T23:01:56Z dd-1 end ConductionNL/openregister#16986 two component-independence slices up for review (#21107 HeldGrantChangeLog via change-log contracts, #21117 ProtectStoredSecrets via StoredSecretSealerInterface); review queue had nothing free for dd-1
 - 2026-12-28T23:01:56Z dd-1 run-end 48m reason:other: ladder worked through, ending at the run time stories:ConductionNL/openregister#16986
 - 2026-12-28T23:14:32Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:22:59Z dd-5 end ConductionNL/openregister#16986 five component-independence slices into feature/refactoring: #21122 #21124 #21126 #21128 #21132; no review free (#21072, #21123 held by others); priority PRs all held by their authors
+- 2026-12-28T23:22:59Z dd-5 run-end 42m reason:other: time used, five slices opened stories:ConductionNL/openregister#16986
+2026-12-28T23:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:29:49Z dd-6 end ConductionNL/openregister#17037 coverage slices #21120 #21127 #21131 #21137; reviewed #21113 #20382 #21125 #21130 (approved)
+- 2026-12-28T23:29:49Z dd-6 run-end 43m reason:other: time used stories:ConductionNL/openregister#17037
+2026-12-28T23:31:25Z dd-4 end ConductionNL/openregister#21008 reviewed: FIXED (NC 32-34 migration, sweep-safe archive bound), follow-up #21109; #21112 APPROVE; #16986 slice PR #21140
+- 2026-12-28T23:31:25Z dd-4 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#21008,ConductionNL/openregister#21112,ConductionNL/openregister#16986,ConductionNL/openregister#21109
+2026-12-28T23:35:12Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
