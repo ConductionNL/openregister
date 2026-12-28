@@ -343,6 +343,27 @@ class FlowTimerFactoryTest extends TestCase {
 		);
 	}//end testTheLifecycleOriginOpensOnlyTransitionsOnExpiryTimers()
 
+	/**
+	 * Only the lifecycle reconciler may mark a timer with the transition it moves its object through.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testOnlyALifecycleActKeepsTheLifecycleTransitionMark(): void {
+		$config = $this->config([
+			'subjectType' => 'object',
+			'purpose' => 'expiry',
+			'legalEffect' => 'wettelijk',
+			'onExpiry' => 'transition:close-booking',
+			'metadata' => ['lifecycleTransition' => 'close-booking', 'basis' => 'Awb 4:13'],
+		]);
+
+		$byPerson = $this->factory->build(config: $config, act: $this->act());
+		$byLifecycle = $this->factory->build(config: $config, act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00')));
+
+		self::assertSame(['basis' => 'Awb 4:13'], $byPerson->getMetadata(), 'the mark is dropped, the rest kept');
+		self::assertSame('close-booking', $byLifecycle->getMetadata()['lifecycleTransition']);
+	}//end testOnlyALifecycleActKeepsTheLifecycleTransitionMark()
+
 	public function testAnAnchorEventAtAnchorsTheTimerInsteadOfTheClock(): void {
 		$timer = $this->factory->build(
 			config: $this->config(['anchorEventAt' => '2026-02-20T10:30:00+01:00', 'anchorEvent' => 'ontvangst']),

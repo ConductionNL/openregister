@@ -53,6 +53,11 @@ final class FlowTimerFactory {
 	private readonly FlowTimerAnchors $anchors;
 
 	/**
+	 * The metadata key a lifecycle timer names its transition under (LifecycleScheduleReconciler::METADATA_TRANSITION).
+	 */
+	private const LIFECYCLE_MARK = 'lifecycleTransition';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowTimerArithmetic $arithmetic The calendar resolution, the business-time arithmetic and the ladder.
@@ -82,6 +87,7 @@ final class FlowTimerFactory {
 		$sla = $this->arithmetic->calculator->validateSla(sla: ($config['sla'] ?? null));
 		$this->applyBudget(timer: $timer, sla: $sla);
 		$this->applyProvenance(timer: $timer, config: $config);
+		$this->dropLifecycleMark(timer: $timer, act: $act);
 		$timer->setEscalationRules($this->arithmetic->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
 		$this->applyStart(timer: $timer, actor: $act->actor);
 
@@ -265,6 +271,29 @@ final class FlowTimerFactory {
 		$timer->setRollToWorkingDay(($sla['rollToWorkingDay'] ?? SlaCalculatorInterface::ROLL_NONE));
 		$timer->setConsumedValue(0.0);
 	}//end applyBudget()
+
+	/**
+	 * Drop the lifecycle-transition mark from a timer that OpenRegister's lifecycle reconciler does not arm.
+	 *
+	 * The mark lets a fired timer move its object on the system path, so a configuration from the API
+	 * or a flow must not be able to set it.
+	 *
+	 * @param FlowTimer    $timer The timer being built, its metadata set.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function dropLifecycleMark(FlowTimer $timer, FlowTimerAct $act): void {
+		$metadata = $timer->getMetadata();
+		if ($act->isLifecycle() === true || is_array($metadata) === false || array_key_exists(self::LIFECYCLE_MARK, $metadata) === false) {
+			return;
+		}
+
+		unset($metadata[self::LIFECYCLE_MARK]);
+		$timer->setMetadata($metadata);
+	}//end dropLifecycleMark()
 
 	/**
 	 * Set where the timer comes from and which calendar and ladder it uses.
