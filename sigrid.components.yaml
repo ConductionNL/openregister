@@ -1426,6 +1426,7 @@ components:
       - ".*/lib/Service/Object/TranslatedNameSource[.]php"
       - ".*/lib/Service/Object/TranslationHandler[.]php"
       - ".*/lib/Service/Object/TranslationHandlerInterface[.]php"
+      - ".*/lib/Service/Object/TranslationSaveField[.]php"
       - ".*/lib/Service/Object/TranslationSaveTarget[.]php"
       - ".*/lib/Service/Object/TranslationScope[.]php"
       - ".*/lib/Service/Object/UniqueFieldScope[.]php"
