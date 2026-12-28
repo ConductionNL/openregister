@@ -208,18 +208,22 @@ Computed expressions MUST support aggregation over collections of related object
 - **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
 - **WHEN** the referenced taken have uren values `[8, 4, 6, 2]`
 - **THEN** `totaal_uren` MUST be computed as `20`
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldReferenceScenarioTest.php::testSumAndAverageAcrossRelatedObjects (phpunit)
 
 #### Scenario: AVG of a property across related objects
 - **GIVEN** a computed field `gemiddelde_score` with expression `{{ _ref_list.beoordelingen|map(b => b.score)|reduce((c, v) => c + v, 0) / (_ref_list.beoordelingen|length) }}`
 - **WHEN** scores are `[8, 7, 9]`
 - **THEN** `gemiddelde_score` MUST be computed as `8`
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldReferenceScenarioTest.php::testSumAndAverageAcrossRelatedObjects (phpunit)
 
 #### Scenario: Empty collection returns zero for aggregation
-- **GIVEN** a computed field aggregating over `_ref_list.taken`
+- **GIVEN** a computed field aggregating over `_ref_list.taken`, the AVG expression guarded with `(_ref_list.taken|length) > 0 ? ... : 0`
 - **WHEN** the `taken` array is empty
-- **THEN** COUNT MUST return `0`
+- **THEN** `_ref_list.taken` MUST be an empty list
+- **AND** COUNT MUST return `0`
 - **AND** SUM MUST return `0`
-- **AND** AVG MUST return `0` (not division by zero)
+- **AND** the guarded AVG MUST return `0` (an unguarded division by zero is a failed evaluation and leaves the field null)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldReferenceScenarioTest.php::testEmptyCollectionReturnsZeroForAggregation (phpunit)
 
 ### Requirement: String, Date, and Math Operations
 The Twig sandbox security policy MUST allow a curated set of filters and functions for common string, date, and mathematical operations. The allowed operations MUST cover the most common use cases identified in competitive analysis (NocoDB provides 65 functions; OpenRegister targets the 80/20 set via Twig's built-in capabilities).

@@ -144,6 +144,58 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testCountOfRelatedObjects()
 
 	/**
+	 * The schema of a project whose regels are references and whose totals read `_ref_list.regels`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function projectTotals(): array {
+		return [
+			'regels'  => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'aantal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|length }}', 'evaluateOn' => 'save']],
+			'totaal'  => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0) }}', 'evaluateOn' => 'save']],
+			'gemiddeld' => ['type' => 'integer', 'computed' => ['expression' => '{{ (_ref_list.regels|length) > 0 ? (_ref_list.regels|map(r => r.bedrag)|reduce((c, v) => c + v, 0)) / (_ref_list.regels|length) : 0 }}', 'evaluateOn' => 'save']],
+		];
+	}//end projectTotals()
+
+	/**
+	 * SUM and AVG of a property across the referenced objects, through `_ref_list`.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-sum-of-a-property-across-related-objects
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-avg-of-a-property-across-related-objects
+	 *
+	 * @return void
+	 */
+	public function testSumAndAverageAcrossRelatedObjects(): void {
+		$looked = [];
+		$stored = $this->pass(
+			properties: self::projectTotals(),
+			data: ['regels' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['bedrag' => 10], 'r-2' => ['bedrag' => 20], 'r-3' => ['bedrag' => 60]],
+			looked: $looked
+		);
+
+		$this->assertSame(['r-1', 'r-2', 'r-3'], array_values(array_unique($looked)));
+		$this->assertSame(3, $stored['aantal']);
+		$this->assertSame(90, $stored['totaal']);
+		$this->assertSame(30, $stored['gemiddeld']);
+	}//end testSumAndAverageAcrossRelatedObjects()
+
+	/**
+	 * An empty collection gives 0 for COUNT, SUM and AVG, without a division by zero.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-empty-collection-returns-zero-for-aggregation
+	 *
+	 * @return void
+	 */
+	public function testEmptyCollectionReturnsZeroForAggregation(): void {
+		$stored = $this->pass(properties: self::projectTotals(), data: ['regels' => []]);
+
+		$this->assertSame(0, $stored['aantal']);
+		$this->assertSame(0, $stored['totaal']);
+		$this->assertSame(0, $stored['gemiddeld']);
+	}//end testEmptyCollectionReturnsZeroForAggregation()
+
+	/**
 	 * A read-time computed field is evaluated for every object of a listing page.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#scenario-read-time-computed-field-in-bulk-listing

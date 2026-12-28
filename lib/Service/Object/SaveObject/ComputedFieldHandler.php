@@ -104,6 +104,8 @@ class ComputedFieldHandler {
 		'zgw_enum',
 		'zgw_enum_reverse',
 		'zgw_extract_uuid',
+		'map',
+		'reduce',
 	];
 
 	/**
@@ -535,6 +537,11 @@ class ComputedFieldHandler {
 			$context['_ref'] = $refs;
 		}
 
+		$lists = $this->resolveReferenceLists(data: $data, schema: $schema);
+		if (empty($lists) === false) {
+			$context['_ref_list'] = $lists;
+		}
+
 		return $context;
 	}//end buildTwigContext()
 
@@ -561,6 +568,41 @@ class ComputedFieldHandler {
 
 		return $refs;
 	}//end resolveReferences()
+
+	/**
+	 * Resolve array properties whose items are references into lists of the referenced objects' data.
+	 *
+	 * The result is available as `_ref_list.<property>`; an empty or missing array gives an empty list,
+	 * so COUNT is 0 and a SUM over it is 0 as well. Unreadable references are left out of the list.
+	 *
+	 * @param array $data The object data containing reference UUIDs.
+	 * @param Schema $schema The schema with property definitions.
+	 *
+	 * @return array<int|string, list<array>> Referenced data lists indexed by property name.
+	 */
+	private function resolveReferenceLists(array $data, Schema $schema): array {
+		$lists = [];
+		foreach ($schema->getProperties() as $propertyName => $property) {
+			if (is_array($property) === false || ($property['type'] ?? '') !== 'array'
+				|| $this->isReferenceProperty(property: ($property['items'] ?? [])) === false
+			) {
+				continue;
+			}
+
+			$list = [];
+			$values = is_array($data[$propertyName] ?? null) === true ? $data[$propertyName] : [];
+			foreach ($values as $refValue) {
+				$found = $this->referencedData(propertyName: $propertyName, refValue: $refValue);
+				if ($found !== []) {
+					$list[] = $found;
+				}
+			}
+
+			$lists[$propertyName] = $list;
+		}
+
+		return $lists;
+	}//end resolveReferenceLists()
 
 	/**
 	 * Whether a property is a reference: it has a `$ref`, or is a string with format 'uuid'.
