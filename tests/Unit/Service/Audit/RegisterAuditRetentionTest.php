@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\RegisterAuditRetention;
 use OCA\OpenRegister\Service\AuditRetentionResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -38,6 +39,9 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(RegisterAuditRetention::class)]
 #[CoversClass(AuditRetentionResolver::class)]
+#[UsesClass(ObjectEntity::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
 final class RegisterAuditRetentionTest extends TestCase {
 
 	/**
