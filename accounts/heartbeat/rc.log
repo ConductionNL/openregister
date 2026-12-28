@@ -1318,3 +1318,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T04:28:06Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:33:00Z rc-1 end ConductionNL/.github#1185 burndown refreshed (16/20 green, 322 open changes); reviewed learniq#3864, #3865
+2026-12-28T04:35:59Z rc-1 end ConductionNL/humaniq#1915 PR 1935 (phpstan baseline slice); versioniq#1327 closed, versioniq#1207 and planninq#1741 verified covered
+- 2026-12-28T04:35:59Z rc-1 run-end 22m reason:other: reviews done, burndown refreshed, one refactor slice built; no further ready item fit in the remaining context stories:ConductionNL/.github#1185,ConductionNL/humaniq#1915,ConductionNL/versioniq#1327
+2026-12-28T04:40:58Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:34:33Z rc-2 start
+2026-12-28T04:38:13Z rc-2 end ConductionNL/integriq#5633 PR #5647 deletes the GitHub App screen, controllers, routes, services
+- 2026-12-28T04:38:13Z rc-2 run-end 15m reason:other: stopped after one story to report; PR #5647 open stories:ConductionNL/integriq#5633
