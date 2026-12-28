@@ -1073,3 +1073,6 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-28T17:56:46Z rn-4 start
 2026-12-28T18:02:03Z rn-5 start
 2026-12-28T18:17:43Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:16:13Z rn-4 end ConductionNL/integriq#5736 PR #5754 open, unit suite green
+- 2026-12-28T18:16:13Z rn-4 run-end 37m reason:other: story done; reviews all held by siblings, openregister#20007 branch under a concurrent rn-4 session stories:ConductionNL/integriq#5736
