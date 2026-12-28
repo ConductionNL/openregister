@@ -82,32 +82,31 @@ class PdfStructureMeter {
 	}//end tagCount()
 
 	/**
-	 * Attest the structure of a document after its text was replaced.
+	 * Measure the structure of a document after its text was replaced.
 	 *
 	 * Re-measures on the SAME in-memory document: `replace_text_in_document`
 	 * mutates content streams only, and the structure-tree objects are not
 	 * content streams, so this reflects what a rebuild serialises. Any loss
 	 * surfaces in the block whatever the caller's option (REQ-ORTPR-002).
 	 *
-	 * @param PDFDoc    $doc             The document after replacement.
-	 * @param bool|null $rawOption       Caller-supplied tri-state preserveStructure option.
-	 * @param int       $tagCountBefore  Element count measured before replacement.
-	 * @param int       $streamsModified Content streams the replacement modified.
+	 * The caller attests the measurement with the number of content streams the
+	 * replacement modified (`StructureMeasurement::attest()`).
 	 *
-	 * @return StructurePreservation The result block.
+	 * @param PDFDoc            $doc    The document after replacement.
+	 * @param StructureBaseline $before The caller's raw option and the element count measured before replacement.
+	 *
+	 * @return StructureMeasurement The counts before and after.
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
-	public function attestReplaced(PDFDoc $doc, ?bool $rawOption, int $tagCountBefore, int $streamsModified): StructurePreservation {
-		$measurement = new StructureMeasurement(
-			rawOption: $rawOption,
-			tagCountBefore: $tagCountBefore,
+	public function measureReplaced(PDFDoc $doc, StructureBaseline $before): StructureMeasurement {
+		return new StructureMeasurement(
+			rawOption: $before->rawOption,
+			tagCountBefore: $before->tagCountBefore,
 			tagCountAfter: $this->structureInspector->countStructElements(doc: $doc),
 			structureIntactAfter: $this->structureInspector->isTagged(doc: $doc)
 		);
-
-		return $measurement->attest(streamsModified: $streamsModified);
-	}//end attestReplaced()
+	}//end measureReplaced()
 
 	/**
 	 * Build the `structurePreservation` block for the empty-substitutions no-op path.
