@@ -789,3 +789,18 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-28T11:01:20Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:08:15Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:12:46Z cc-5 run-end 8m reason:other: priority and review queue held by other workers, own PRs all approved or awaiting a reviewer, no story started stories:none
+2026-12-28T11:16:28Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:18:42Z cc-4 end ConductionNL/learniq#3614 slice XapiDocumentRequest: 13 unit tests, PR learniq#3936 into feature/test-coverage
+- 2026-12-28T11:18:42Z cc-4 run-end 30m reason:other: review queue empty (one review held by another worker), my stackiq#3360 already fixed and awaiting bb-4 re-review, portaliq#5242 waits on 7 unmerged PRs, remaining untested learniq classes are held by sibling slices or are data holders stories:ConductionNL/learniq#3614
+2026-12-28T11:23:30Z cc-8 end ConductionNL/launchpad#5020 PRs #5052 and #5053 (gate-122 slices); shillinq#4304 OpenSpec change pushed, blocked on openregister#17163; filinq#3359 closed after gate-122 check
+- 2026-12-28T11:23:30Z cc-8 run-end 54m reason:other: state-branch push contention (claim of dossiq#10457 lost every push race for 15 minutes) stories:ConductionNL/launchpad#5020,ConductionNL/shillinq#4304,ConductionNL/filinq#3359
+2026-12-28T11:25:38Z cc-2 end ConductionNL/learniq#3614 two coverage slices up as PRs #3935 (CoverageBuckets) and #3937 (SyncRows)
+- 2026-12-28T11:25:38Z cc-2 run-end 42m reason:other: priority PRs and small slices were all held by siblings or waiting on merges; state-branch pushes kept losing races stories:ConductionNL/learniq#3614
+2026-12-28T11:30:20Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:32:38Z cc-3 end ConductionNL/learniq#3703 built the whole story in PR #3938 (credential expiry tiers 90/60/30, manager property, unit test)
+- 2026-12-28T11:32:38Z cc-3 run-end 40m reason:other: review queue empty and most cleanup slices held by sibling workers; no budget or tool limit hit stories:ConductionNL/learniq#3703,ConductionNL/planninq#1874,ConductionNL/buildiq#2807
+- 2026-12-28T11:37:19Z cc-6 run-end 45m reason:other: no buildable gap found in learniq coverage (value holders or already tested); priority PRs all claimed by others stories:ConductionNL/learniq#3614
+2026-12-28T11:48:00Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:50:49Z cc-2 run-end 12m reason:other: auto mode blocked the approve review on openregister#20082; no build slice started stories:none
+2026-12-28T11:54:08Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -37,3 +37,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T06:22:31Z bb-3 run-end 41m reason:other: review queue emptied (also approved dossiq#10815, keepiq#2751/2752), one coverage slice built, time used stories:ConductionNL/hermiq#2604,ConductionNL/portaliq#5234
 2026-12-28T10:57:48Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T11:28:56Z bb-3 end ConductionNL/versioniq#1207 PR #1352 (AlertText test); re-approved openregister#17222
+- 2026-12-28T11:28:56Z bb-3 run-end 35m reason:other: hermiq BudgetScopes test written and passing locally but its commit/push/PR call was refused by the session safety check, not retried stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604

@@ -6,3 +6,7 @@
 2026-12-28T05:47:05Z cx-7 end ConductionNL/openregister#19398 PR #19916 (MappingTemplateEscapes steps take the scan state)
 2026-12-28T05:47:05Z cx-7 end reviews: approved #19894 #19924 #19490 #19883 #19932, fixed and handed back #19915 (roles test and golden fixture after findByObjectUuid removal)
 - 2026-12-28T05:47:05Z cx-7 run-end 37m reason:other: review queue drained, two PRs opened, progress comments posted; under 10 minutes left for another slice stories:ConductionNL/openregister#19399,ConductionNL/openregister#19398
+- 2026-12-28T11:10:49Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T11:45:45Z cx-7 end ConductionNL/openregister#16965 reviews approved: #20404 #20405 #20407 #20408 #20413 #20437; PRs #20424 and #20444 (DeclaredProviderDecisions and EmailLinkReconciler constructors from 5 to 4 parameters, into feature/refactoring)
+- 2026-12-28T11:45:45Z cx-7 end ConductionNL/openregister#20433 PR #20436 (search-result refusal quotes the property once); ConductionNL/openregister#20435 PR #20439 (same for reference cards)
+- 2026-12-28T11:45:45Z cx-7 run-end 37m reason:other: review queue empty and the remaining 5-parameter units in #16965 need a design choice; #16954 outside services is down to constructors and slices already in PRs stories:ConductionNL/openregister#16965,ConductionNL/openregister#20433,ConductionNL/openregister#20435
