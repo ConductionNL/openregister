@@ -25,6 +25,15 @@ The breach of a `wettelijk` timer SHALL be recorded permanently and SHALL
 survive the subject's completion, because the fact that a statutory term was
 exceeded does not stop being true when the work is eventually done.
 
+#### Scenario: Three deadlines on one subject
+
+- **GIVEN** a subject with a planned date, a service standard and a statutory
+  term at three different moments
+- **WHEN** each is reached in turn
+- **THEN** each MUST produce its own outcome independently
+- **AND** none MUST be overwritten or superseded by another
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently (phpunit)
+
 #### Scenario: A service standard cannot enforce
 
 - **GIVEN** a timer with legal effect `servicenorm` configured with an enforcing
@@ -33,6 +42,13 @@ exceeded does not stop being true when the work is eventually done.
 - **THEN** arming MUST be refused with an error naming the legal-effect
   constraint
 - @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testOnlyAWettelijkExpiryTimerMayEnforce (phpunit)
+
+#### Scenario: A statutory breach outlives completion
+
+- **GIVEN** a `wettelijk` timer that fired as breached
+- **WHEN** the subject is later completed
+- **THEN** the breach record MUST remain readable
+- @e2e exclude no screen: completing a task cancels only its open timers inside the timer service; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testAStatutoryBreachOutlivesCompletion
 
 #### Scenario: A lifecycle-declared timer enforces without legal effect
 
