@@ -23,18 +23,19 @@ use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-PUM-001: restoring watches.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportReport
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportTarget
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 final class PersonalStateWatchImportTest extends TestCase {
 
 	/** @var ObjectFollowsInterface&MockObject */

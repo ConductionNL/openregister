@@ -29,13 +29,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\CastTarget;
 use OCA\OpenRegister\Service\Schema\MigrationValueCaster;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\MigrationValueCaster
- * @uses \OCA\OpenRegister\Service\Schema\CastTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\MigrationValueCaster::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\CastTarget::class)]
 class MigrationValueCasterEdgeCasesTest extends TestCase {
 
 	private function refusalOf(mixed $value, string $toType, ?string $format = null): string {

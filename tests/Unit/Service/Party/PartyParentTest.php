@@ -29,15 +29,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PartyParentInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyParent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyParent
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyParent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class PartyParentTest extends TestCase {
 
 	private function schema(mixed $party): Schema {

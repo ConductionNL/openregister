@@ -21,16 +21,17 @@ use OCA\OpenRegister\Service\UserMigration\ImportTarget;
 use OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-PUM-001: restoring notification preferences.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportReport
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportTarget
- * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PreferenceKey::class)]
 final class PersonalStatePreferenceImportTest extends TestCase {
 
 	private ImportReport $report;

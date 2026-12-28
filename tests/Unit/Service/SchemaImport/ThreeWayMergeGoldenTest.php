@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\MergeInstruction;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the full result of ThreeWayMerge::compute(), including the order of
  * every bucket and of the merged map, for every row of the merge table.
- *
- * @covers \OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge
- * @uses \OCA\OpenRegister\Service\SchemaImport\MergeInstruction
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\MergeInstruction::class)]
 class ThreeWayMergeGoldenTest extends TestCase {
 	private const A = ['type' => 'string'];
 	private const L = ['type' => 'string', 'maxLength' => 5];

@@ -30,14 +30,14 @@ use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @uses   \OCA\OpenRegister\Service\Decision\RelationDecisionStores
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 class RelationDecisionCapacityRuleTest extends TestCase
 {
     private function service(?CapacityPolicyReaderInterface $settings = null): RelationDecisionService

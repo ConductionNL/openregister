@@ -23,14 +23,15 @@ use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-PUM-001: what an export carries.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 final class PersonalStateExportTest extends TestCase {
 
 	public function testIdsLeaveAsSlugsAndMomentsAsAtom(): void {

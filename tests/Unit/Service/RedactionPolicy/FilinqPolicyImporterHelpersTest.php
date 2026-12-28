@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter::class)]
 final class FilinqPolicyImporterHelpersTest extends TestCase {
 
 	/**

@@ -28,16 +28,17 @@ use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * ApiCallRecorder::isEnabled() and principal() fail-safes.
- *
- * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCallRecorderFailSafeTest extends TestCase {
 
 	private function recorder(IAppConfig $appConfig, ?IUserSession $session = null): ApiCallRecorder {

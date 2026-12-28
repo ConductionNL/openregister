@@ -32,6 +32,8 @@ use OCP\Federation\ICloudFederationShare;
 use OCP\Federation\ICloudIdManager;
 use OCP\Http\Client\IResponse;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ use RuntimeException;
 
 /**
  * A throwing cloud id manager degrades rather than failing the share.
- *
- * @covers \OCA\OpenRegister\Service\Federation\OcmShareSender
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\OcmShareSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCrosses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class OcmShareSenderCloudIdFailuresTest extends TestCase {
 
 	private ICloudFederationProviderManager&MockObject $providerManager;

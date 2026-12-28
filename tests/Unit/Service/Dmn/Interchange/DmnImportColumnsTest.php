@@ -29,13 +29,13 @@ use DOMElement;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnElements;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns
- * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnElements
- * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport::class)]
 class DmnImportColumnsTest extends TestCase {
 
 	private DmnMappingReport $report;
