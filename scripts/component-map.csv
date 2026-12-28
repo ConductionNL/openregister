@@ -6917,6 +6917,7 @@ Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
 Service/Object/OwnIdProperty.php,,Service,,,,,Core
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
+Service/Flow/Nodes/WorkingOffset.php,67,Service,Flows,Flows/Service/Flow/Nodes/WorkingOffset.php,0,,Processes
 Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Controller/Support/DestructionListReview.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListReview.php,0,,Compliance
