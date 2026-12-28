@@ -85,4 +85,21 @@ class DescriptorFileImportTest extends TestCase {
 		$this->assertSame('0.0.1', $this->fileImport->versionOf(descriptor: ['data' => []]));
 		$this->assertSame('3.0.0', $this->fileImport->versionOf(descriptor: ['data' => ['info' => ['version' => '3.0.0']]]));
 	}
+
+	public function testForcedOrFailureHandsBackTheImportResult(): void {
+		$this->importer->method('importApp')->willReturn(['importJobId' => 'job-3', 'objects' => [1, 2]]);
+
+		$attempt = $this->fileImport->forcedOrFailure(configId: 'larpinq.mock', descriptor: ['file' => 'f.json', 'data' => []]);
+
+		$this->assertSame(['result' => ['importJobId' => 'job-3', 'objects' => [1, 2]]], $attempt);
+	}
+
+	public function testForcedOrFailureReportsAThrownImportAsAFailure(): void {
+		$this->importer->method('importApp')->willThrowException(new RuntimeException('schema clash'));
+		$this->logger->expects($this->once())->method('warning');
+
+		$attempt = $this->fileImport->forcedOrFailure(configId: 'larpinq.mock', descriptor: ['file' => 'f.json', 'data' => []]);
+
+		$this->assertSame(['failure' => ['outcome' => 'failed', 'reason' => 'schema clash']], $attempt);
+	}
 }

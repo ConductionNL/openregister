@@ -7125,3 +7125,4 @@ Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
 Controller/Support/CeilingGrants.php,,Controller,,,,,Core
 Controller/Support/RoleGain.php,,Controller,,,,,Core
+Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration

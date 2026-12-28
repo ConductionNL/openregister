@@ -47,7 +47,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Inventories app-shipped register descriptors and re-imports them on demand.
@@ -63,18 +62,18 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	public const PATH_DESCRIPTOR = 'descriptor';
 
 	/**
-	 * App-relative directory every fleet app keeps its descriptors in.
-	 *
-	 * @var string
-	 */
-	private const DESCRIPTOR_DIR = '/lib/Settings';
-
-	/**
 	 * Runs one descriptor file's forced import and reports it.
 	 *
 	 * @var DescriptorFileImport
 	 */
 	private readonly DescriptorFileImport $fileImport;
+
+	/**
+	 * Reads the register descriptors an app ships.
+	 *
+	 * @var ShippedDescriptorFiles
+	 */
+	private readonly ShippedDescriptorFiles $descriptorFiles;
 
 	/**
 	 * Constructor.
@@ -92,7 +91,8 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		private readonly RegisterImporters $importers,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->fileImport = new DescriptorFileImport(configurationService: $importers->configurationService, logger: $logger);
+		$this->fileImport      = new DescriptorFileImport(configurationService: $importers->configurationService, logger: $logger);
+		$this->descriptorFiles = new ShippedDescriptorFiles(appManager: $appManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -417,19 +417,13 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		// reason: a version gate shared between two descriptors masks one of
 		// them.
 		$run = new MockImportRun(register: $register, descriptor: $descriptor, configId: $appId . '.mock');
-		try {
-			$result = $this->fileImport->forced(configId: $run->configId, descriptor: $descriptor);
-		} catch (Throwable $e) {
-			// 🔴 REPORTED, NOT SWALLOWED. The Repair steps this complements are
-			// documented to never throw — defensible at boot, where the
-			// alternative is an app that will not install. It is not defensible
-			// for an action somebody just took: an operation that reports nothing
-			// is indistinguishable from one that did nothing.
-			$this->logger->warning('[RegisterDescriptorService] re-import failed: ' . $e->getMessage());
-			return ['outcome' => 'failed', 'reason' => $e->getMessage()];
+		// 🔴 REPORTED, NOT SWALLOWED: a failed import comes back as `failed` with its reason (see forcedOrFailure).
+		$attempt = $this->fileImport->forcedOrFailure(configId: $run->configId, descriptor: $descriptor);
+		if (isset($attempt['failure']) === true) {
+			return $attempt['failure'];
 		}
 
-		return $this->mockOutcome(run: $run, result: $result);
+		return $this->mockOutcome(run: $run, result: $attempt['result']);
 	}//end reimportMock()
 
 	/**
@@ -466,58 +460,8 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			] + $job;
 		}
 
-		return $this->mockCounts(descriptor: $run->descriptor, result: $result) + $job;
+		return $run->seedOutcome(result: $result) + $job;
 	}//end mockOutcome()
-
-	/**
-	 * Count what a mock import seeded, failing when it declares objects and seeded none.
-	 *
-	 * 🔴 COUNT WHAT LANDED, and fail when a descriptor that declares objects
-	 * seeded none of them.
-	 *
-	 * The old post-check asked only whether a config version existed for the
-	 * slug. For a mock that is already true — the app's own descriptor
-	 * stamped it at install — so `outcome: imported` was returned over an
-	 * import that created nothing. "Imported" that cannot be told apart from
-	 * "did nothing" is the failure this whole command exists to surface.
-	 *
-	 * @param array{file: string, data: array<string, mixed>, registers: array<string, mixed>} $descriptor The mock descriptor.
-	 * @param array<string, mixed>                                                            $result     The import's result.
-	 *
-	 * @return array{outcome: string, reason: string|null, counts: array<string, int>}
-	 */
-	private function mockCounts(array $descriptor, array $result): array {
-		$declared = count(($descriptor['data']['components']['objects'] ?? []));
-		$imported = count(($result['objects'] ?? []));
-		$skipped  = (int)(($result['skipped']['objects'] ?? 0) + ($result['skipped']['seedObjects'] ?? 0));
-		$counts   = ['declared' => $declared, 'imported' => $imported, 'skipped' => $skipped];
-
-		$outcome = 'imported';
-		$reason  = null;
-		if ($declared > 0 && $imported === 0) {
-			$outcome = 'failed';
-			$reason  = $this->unseededReason(file: $descriptor['file'], counts: $counts);
-		}
-
-		return ['outcome' => $outcome, 'reason' => $reason, 'counts' => $counts];
-	}//end mockCounts()
-
-	/**
-	 * Why a mock that declares objects but seeded none failed.
-	 *
-	 * @param string             $file   The descriptor file name.
-	 * @param array<string, int> $counts declared, imported and skipped object counts.
-	 *
-	 * @return string
-	 */
-	private function unseededReason(string $file, array $counts): string {
-		return sprintf(
-			'%s declares %d demo object(s) but none were imported (%d skipped). The register and its schemas may have landed; the data did not.',
-			$file,
-			$counts['declared'],
-			$counts['skipped']
-		);
-	}//end unseededReason()
 
 	/**
 	 * Whether the instance holds an older version of a register than the
@@ -589,63 +533,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 */
 	private function descriptorsFor(string $appId): array {
 		$found = [];
-		foreach ($this->descriptorFiles(appId: $appId) as $file) {
-			$descriptor = $this->readDescriptor(file: $file);
-			if ($descriptor !== null) {
-				$found[] = $descriptor + ['owner' => $this->ownerOf(appId: $appId, descriptor: $descriptor)];
-			}
+		foreach ($this->descriptorFiles->read(appId: $appId) as $descriptor) {
+			$found[] = $descriptor + ['owner' => $this->ownerOf(appId: $appId, descriptor: $descriptor)];
 		}
 
 		return $found;
 	}//end descriptorsFor()
-
-	/**
-	 * The JSON files in an app's descriptor directory; none when it has no such directory.
-	 *
-	 * @param string $appId The app to scan.
-	 *
-	 * @return array<int, string> Absolute file paths.
-	 */
-	private function descriptorFiles(string $appId): array {
-		try {
-			$dir = $this->appManager->getAppPath($appId) . self::DESCRIPTOR_DIR;
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		if (is_dir($dir) === false) {
-			return [];
-		}
-
-		$files = glob($dir . '/*.json');
-		if ($files === false) {
-			return [];
-		}
-
-		return $files;
-	}//end descriptorFiles()
-
-	/**
-	 * Read one file as a register descriptor, or null when it is not one.
-	 *
-	 * @param string $file The file path.
-	 *
-	 * @return array{file: string, data: array<string, mixed>, registers: array<string, mixed>}|null The descriptor.
-	 */
-	private function readDescriptor(string $file): ?array {
-		$data = json_decode((string)file_get_contents($file), true);
-		if (is_array($data) === false) {
-			$this->logger->debug('[RegisterDescriptorService] not JSON, skipped: ' . $file);
-			return null;
-		}
-
-		$registers = ($data['components']['registers'] ?? null);
-		if (is_array($registers) === false || $registers === []) {
-			return null;
-		}
-
-		return ['file' => basename($file), 'data' => $data, 'registers' => $registers];
-	}//end readDescriptor()
 
 	/**
 	 * The descriptor of the given kind (mock or real) that declares a slug.

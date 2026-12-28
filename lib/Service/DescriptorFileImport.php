@@ -110,6 +110,31 @@ class DescriptorFileImport {
 	}//end forced()
 
 	/**
+	 * The forced import, or the failure it ended in.
+	 *
+	 * 🔴 REPORTED, NOT SWALLOWED. The Repair steps this complements are
+	 * documented to never throw: defensible at boot, where the alternative is an
+	 * app that will not install. It is not defensible for an action somebody
+	 * just took: an operation that reports nothing is indistinguishable from one
+	 * that did nothing.
+	 *
+	 * @param string               $configId   The configuration id to import under.
+	 * @param array<string, mixed> $descriptor The descriptor (file, data, registers).
+	 *
+	 * @return array{result?: array<string, mixed>, failure?: array{outcome: string, reason: string}}
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function forcedOrFailure(string $configId, array $descriptor): array {
+		try {
+			return ['result' => $this->forced(configId: $configId, descriptor: $descriptor)];
+		} catch (Throwable $e) {
+			$this->logger->warning('[RegisterDescriptorService] re-import failed: ' . $e->getMessage());
+			return ['failure' => ['outcome' => 'failed', 'reason' => $e->getMessage()]];
+		}
+	}//end forcedOrFailure()
+
+	/**
 	 * The import job id an import recorded, or null when it recorded none.
 	 *
 	 * @param array<string, mixed> $imported The import's result.
