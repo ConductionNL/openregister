@@ -152,6 +152,22 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	}//end testAtMostTenFilesNameTheClassItself()
 
 	/**
+	 * AuditTrailMapper is named only by the binding that wires it to its interface.
+	 *
+	 * Its callers type against AuditTrailMapperInterface (or a thinner Core audit role), so a
+	 * change to the 4,800-line mapper reaches them only through that contract.
+	 *
+	 * @return void
+	 */
+	public function testAuditTrailMapperIsNamedOnlyByItsBinding(): void {
+		$this->assertSame(
+			expected: ['Db/ComplianceMapperBindings.php'],
+			actual: $this->filesNaming(class: AuditTrailMapper::class),
+			message: 'type the caller against AuditTrailMapperInterface, not the mapper itself'
+		);
+	}//end testAuditTrailMapperIsNamedOnlyByItsBinding()
+
+	/**
 	 * The lib/ files, other than the class and its interface, whose code names the class.
 	 *
 	 * An import, a fully qualified name, or the bare name in the class's own
