@@ -416,7 +416,8 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 		}
 
 		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
-		return new TeamResourceSlice(schemaId: $query->schemaId, rows: $rows, reached: ($offset + count($rows)), total: (int)($page['total'] ?? 0));
+		$found = new TeamResourceFound(rows: $rows, total: (int)($page['total'] ?? 0));
+		return new TeamResourceSlice(start: new TeamResourcePosition(schemaId: $query->schemaId, offset: $offset), found: $found);
 	}//end search()
 
 	/**
