@@ -962,3 +962,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T11:55:45Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:03:23Z rn-4 end ConductionNL/nextcloud-vue#3743 PR 3744 already green and waiting for review; accepted nothing (shillinq#4420 is rn-6's to accept); no free coverage slice found in versioniq or larpinq (all held by siblings)
 - 2026-12-28T12:03:23Z rn-4 run-end 30m reason:other: queue empty for me, slices locked by siblings, state-branch tools slow stories:ConductionNL/nextcloud-vue#3743
+2026-12-28T11:57:42Z rn-8 end extra: reviewed openregister#20450 (approved) after the run-end line above
+- 2026-12-28T11:57:42Z rn-8 run-end 40m reason:other: review queue empty, story waits on #2724 and portaliq#5380, one slice done stories:ConductionNL/keepiq#2456,ConductionNL/keepiq#2458
