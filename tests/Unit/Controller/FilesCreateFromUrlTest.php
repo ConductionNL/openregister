@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\UrlFileIntake;
+use OCA\OpenRegister\Service\File\UrlFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCA\OpenRegister\Service\FileServiceInterface;
@@ -187,12 +189,13 @@ class FilesCreateFromUrlTest extends TestCase {
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-10-05T09:30:00', new DateTimeZone('UTC')));
 
 		$source = new UrlFileSource(
-			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
-			$this->metadataManager,
-			$clock,
+			new UrlFileIntake(
+				new UrlFileFetcher($this->opener),
+				new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
+				$this->uploadCeiling()
+			),
+			new UrlFileProvenance($this->metadataManager, $clock),
 			$this->createMock(LoggerInterface::class),
-			$this->uploadCeiling(),
 		);
 
 		return new FilesController(

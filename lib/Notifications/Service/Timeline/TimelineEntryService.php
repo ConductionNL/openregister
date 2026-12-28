@@ -34,14 +34,13 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
-use OCP\IUserSession;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -62,13 +61,6 @@ class TimelineEntryService {
 	use OptionalPayloadString;
 
 	/**
-	 * The groups an entry is for and the reader's.
-	 *
-	 * @var TimelineAudience
-	 */
-	private readonly TimelineAudience $audience;
-
-	/**
 	 * The audit action of a withdrawal.
 	 */
 	public const WITHDRAW_AUDIT_ACTION = 'timeline.entry.withdrawn';
@@ -76,25 +68,19 @@ class TimelineEntryService {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineEntryRecords      $records     The record store, kind registry and language detector.
-	 * @param TimelineVisibilityService $visibility  Normalises the flag and decides who may set it.
-	 * @param IUserSession              $userSession The caller.
-	 * @param LoggerInterface           $logger      Logger for the fail-open paths.
-	 * @param EntryClosureCheckInterface|null $closures Refuses an entry on an object closed to new entries; none is refused without it.
-	 * @param TimelineAudience|null     $audience    The groups an entry is for and the reader's; without it an entry names no
-	 *                                               groups and no entry that names groups is read.
+	 * @param TimelineEntryRecords      $records    The record store, kind registry and language detector.
+	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag and decides who may set it.
+	 * @param TimelineEntryGuards       $guards     The audience (the caller and the groups) and the closure check.
+	 * @param LoggerInterface           $logger     Logger for the fail-open paths.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TimelineEntryRecords $records,
-		private readonly TimelineVisibilityService $visibility,
-		private readonly IUserSession $userSession,
+		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly TimelineEntryGuards $guards,
 		private readonly LoggerInterface $logger,
-		private readonly ?EntryClosureCheckInterface $closures = null,
-		?TimelineAudience $audience = null,
 	) {
-		$this->audience = ($audience ?? new TimelineAudience(userSession: $userSession, groups: null));
 	}//end __construct()
 
 	/**
@@ -128,7 +114,7 @@ class TimelineEntryService {
 		$entry->setKind($kind);
 		$entry->setFields($accepted);
 		$this->writeText(entry: $entry, data: $data);
-		$this->audience->writeRequested(entry: $entry, data: $data);
+		$this->guards->audience->writeRequested(entry: $entry, data: $data);
 		$this->writeInbound(entry: $entry, data: $data);
 
 		if ($this->records->kinds->carriesFollowUp(kindSlug: $kind) === true) {
@@ -161,7 +147,7 @@ class TimelineEntryService {
 
 		$entry = $byline->stamp(entry: $this->newEntry(objectUuid: $byline->objectUuid, data: $byline->data()));
 		$this->writeText(entry: $entry, data: $byline->data());
-		$this->audience->writeRequested(entry: $entry, data: $byline->data());
+		$this->guards->audience->writeRequested(entry: $entry, data: $byline->data());
 
 		return $this->records->entryMapper->insert($entry);
 	}//end recordByline()
@@ -178,7 +164,7 @@ class TimelineEntryService {
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function assertAcceptsEntries(ObjectEntity $object): void {
-		$this->closures?->assertOpen(objectUuid: (string)$object->getUuid());
+		$this->guards->closures?->assertOpen(objectUuid: (string)$object->getUuid());
 	}//end assertAcceptsEntries()
 
 	/**
@@ -294,7 +280,7 @@ class TimelineEntryService {
 		return $this->records->entryMapper->findForObject(
 			objectUuid: (string)$object->getUuid(),
 			page: $query,
-			readerGroups: $this->audience->readerGroups()
+			readerGroups: $this->guards->audience->readerGroups()
 		);
 	}//end listForObject()
 
@@ -374,9 +360,11 @@ class TimelineEntryService {
 	 */
 	private function auditWithdrawal(ObjectEntity $object, TimelineEntry $entry): void {
 		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::WITHDRAW_AUDIT_ACTION,
-			context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::WITHDRAW_AUDIT_ACTION,
+				context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			)
 		);
 	}//end auditWithdrawal()
 
@@ -401,7 +389,7 @@ class TimelineEntryService {
 		}
 
 		// An entry for named groups does not exist for a reader outside them (404, not 403).
-		if ($this->audience->mayRead(entry: $entry) === false) {
+		if ($this->guards->audience->mayRead(entry: $entry) === false) {
 			return null;
 		}
 
@@ -623,12 +611,7 @@ class TimelineEntryService {
 	 * @return string|null The uid.
 	 */
 	private function callerUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
+		return $this->guards->audience->readerUid();
 	}//end callerUid()
 
 	/**

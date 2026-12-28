@@ -58,18 +58,18 @@ final class MapperTenancy implements MapperTenancyInterface {
 	private string $tableName = '';
 
 	/**
-	 * The bound mapper's app config; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's app config; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var IAppConfig
+	 * @var IAppConfig|null
 	 */
-	protected IAppConfig $appConfig;
+	protected ?IAppConfig $appConfig = null;
 
 	/**
-	 * The bound mapper's logger; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's logger; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var LoggerInterface
+	 * @var LoggerInterface|null
 	 */
-	protected LoggerInterface $logger;
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * Constructor.
@@ -100,12 +100,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 */
 	#[\Override]
 	public function forTable(string $tableName, ?IAppConfig $appConfig = null, ?LoggerInterface $logger = null): MapperTenancyInterface {
-		$bound            = new self(
-			db: $this->db,
-			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			groupManager: $this->groupManager
-		);
+		$bound            = $this->unboundCopy();
 		$bound->tableName = $tableName;
 		if ($appConfig !== null) {
 			$bound->appConfig = $appConfig;
@@ -117,6 +112,20 @@ final class MapperTenancy implements MapperTenancyInterface {
 
 		return $bound;
 	}//end forTable()
+
+	/**
+	 * A copy with the same services and no table, app config or logger bound yet.
+	 *
+	 * @return self The copy.
+	 */
+	private function unboundCopy(): self {
+		return new self(
+			db: $this->db,
+			organisationMapper: $this->organisationMapper,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager
+		);
+	}//end unboundCopy()
 
 	/**
 	 * The bound table, read by the trait's shared master data checks.

@@ -42,11 +42,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use Generator;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -62,26 +63,56 @@ use Psr\Log\LoggerInterface;
  */
 abstract class ActorForwardedJob extends QueuedJob {
 	/**
+	 * Session to impersonate on / restore.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Resolver for the captured user id.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Logs when the active organisation drifted since capture.
+	 *
+	 * @var OrganisationDriftLog
+	 */
+	private readonly OrganisationDriftLog $drift;
+
+	/**
+	 * PSR logger (shared with subclasses).
+	 *
+	 * @var LoggerInterface
+	 */
+	protected readonly LoggerInterface $logger;
+
+	/**
+	 * Store of entries too large for a job's arguments (openregister#4707).
+	 *
+	 * @var DeferredEntryStore|null
+	 */
+	private readonly ?DeferredEntryStore $entryStore;
+
+	/**
 	 * Wire the identity plumbing shared by all actor-forwarded jobs.
 	 *
-	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param IUserSession $userSession Session to impersonate on / restore.
-	 * @param IUserManager $userManager Resolver for the captured user id.
-	 * @param OrganisationServiceInterface $organisation Active-organisation resolver (drift detection).
-	 * @param LoggerInterface $logger PSR logger (shared with subclasses).
-	 * @param DeferredEntryStore|null $entryStore Store of entries too large for a job's arguments (openregister#4707).
+	 * @param ITimeFactory            $time  Time factory for the parent job class.
+	 * @param ActorForwardingServices $actor The session, user manager, organisation resolver,
+	 *                                       logger and entry store the work runs with.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $userManager,
-		private readonly OrganisationServiceInterface $organisation,
-		protected readonly LoggerInterface $logger,
-		private readonly ?DeferredEntryStore $entryStore = null,
-	) {
+	public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
 		parent::__construct(time: $time);
+		$this->userSession  = $actor->userSession;
+		$this->userManager  = $actor->userManager;
+		$this->drift        = new OrganisationDriftLog(organisation: $actor->organisation, logger: $actor->logger);
+		$this->logger       = $actor->logger;
+		$this->entryStore   = $actor->entryStore;
 	}//end __construct()
 
 	/**
@@ -278,7 +309,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		}
 
 		try {
-			$this->logOrganisationDrift(context: $context);
+			$this->drift->check(context: $context, job: $this->jobName());
 			$this->runUnderCause(context: $context);
 		} finally {
 			// ALWAYS restore — also on exceptions — so the cron process
@@ -323,53 +354,4 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @return void
 	 */
 	abstract protected function runDeferred(DeferredListenerContext $context): void;
-
-	/**
-	 * Log when the user's active organisation changed since capture.
-	 *
-	 * The job proceeds under the user's CURRENT authority — captured
-	 * organisation context is observability metadata, never a privilege
-	 * source.
-	 *
-	 * @param DeferredListenerContext $context The captured context.
-	 *
-	 * @return void
-	 */
-	private function logOrganisationDrift(DeferredListenerContext $context): void {
-		$captured = $context->getOrganisationUuid();
-		if ($captured === null || $context->getUserId() === null) {
-			return;
-		}
-
-		try {
-			$current = $this->organisation->getActiveOrganisation()?->getUuid();
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		if ($current !== $captured) {
-			$this->logDrift(captured: $captured, current: $current);
-		}
-	}//end logOrganisationDrift()
-
-	/**
-	 * Log that the active organisation is not the one captured.
-	 *
-	 * @param string      $captured The organisation captured at dispatch.
-	 * @param string|null $current  The user's active organisation now.
-	 *
-	 * @return void
-	 */
-	private function logDrift(string $captured, ?string $current): void {
-		$this->logger->info(
-			message: '[ActorForwardedJob] Active organisation drifted since capture — running under current authority',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'job' => $this->jobName(),
-				'captured' => $captured,
-				'current' => $current,
-			]
-		);
-	}//end logDrift()
 }//end class

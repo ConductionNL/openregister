@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HardeningBarServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
@@ -44,24 +45,45 @@ use OCP\IUserSession;
 class HardeningBarController extends Controller {
 
 	/**
+	 * The bars.
+	 *
+	 * @var PrincipalBars
+	 */
+	private readonly PrincipalBars $bars;
+
+	/**
+	 * Guards the writes with a fresh sign-in.
+	 *
+	 * @var ElevationServiceInterface
+	 */
+	private readonly ElevationServiceInterface $elevation;
+
+	/**
+	 * The administrator.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Checks the account exists.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $users;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The incoming request.
-	 * @param PrincipalBars             $bars        The bars.
-	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
-	 * @param IUserSession              $userSession The administrator.
-	 * @param IUserManager              $users       Checks the account exists.
-	 *
-	 * @return void
+	 * @param IRequest             $request  The HTTP request.
+	 * @param HardeningBarServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly PrincipalBars $bars,
-		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $users,
-	) {
+	public function __construct(IRequest $request, HardeningBarServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->bars        = $services->bars;
+		$this->elevation   = $services->elevation;
+		$this->userSession = $services->userSession;
+		$this->users       = $services->users;
 	}//end __construct()
 
 	/**

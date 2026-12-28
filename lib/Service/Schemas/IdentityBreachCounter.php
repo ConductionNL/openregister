@@ -39,18 +39,18 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 class IdentityBreachCounter {
 
 	/**
-	 * Reads the declared identity and each object's key under it.
-	 *
-	 * @var UniqueConstraintEvaluator
-	 */
-	private readonly UniqueConstraintEvaluator $evaluator;
-
-	/**
 	 * The most objects read to count breaches; a larger schema reports "at least".
 	 *
 	 * @var int
 	 */
 	public const SCAN_CAP = 10000;
+
+	/**
+	 * Reads the declared identity and an object's key under it; stateless.
+	 *
+	 * @var UniqueConstraintEvaluator
+	 */
+	private readonly UniqueConstraintEvaluator $evaluator;
 
 	/**
 	 * Constructor.
@@ -86,13 +86,15 @@ class IdentityBreachCounter {
 			return null;
 		}
 
-		$objects = $this->objectsOf(schema: $schema);
-		$found   = new IdentityBreaches(count: $this->breaches(identity: $identity, objects: $objects), capped: count($objects) >= self::SCAN_CAP);
-		if ($found->count === 0) {
+		$objects  = $this->objectsOf(schema: $schema);
+		$breaches = $this->breaches(identity: $identity, objects: $objects);
+		if ($breaches === 0) {
 			return null;
 		}
 
-		return self::warning(name: $identity['name'], found: $found);
+		return self::withMessage(
+			warning: ['identity' => $identity['name'], 'breaches' => $breaches, 'capped' => count($objects) >= self::SCAN_CAP]
+		);
 	}//end warningFor()
 
 	/**
@@ -124,33 +126,46 @@ class IdentityBreachCounter {
 	}//end objectsOf()
 
 	/**
-	 * The warning for a number of breaches under one identity.
+	 * The warning with its message.
 	 *
-	 * @param string           $name  The identity name.
-	 * @param IdentityBreaches $found The breaches found.
+	 * @param array{identity: string, breaches: int, capped: bool} $warning The identity name, the number of breaches,
+	 *                                                                and whether the scan stopped at SCAN_CAP.
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string} The warning.
 	 */
-	private static function warning(string $name, IdentityBreaches $found): array {
-		return [
-			'identity' => $name,
-			'breaches' => $found->count,
-			'capped' => $found->capped,
-			'message' => sprintf(
-				'%s existing object(s) share a key under the identity "%s". A lookup by such a key answers 409 until the duplicates are made unique.',
-				$found->countText(),
-				$name
-			),
-		];
-	}//end warning()
+	private static function withMessage(array $warning): array {
+		return $warning + ['message' => self::message(warning: $warning)];
+	}//end withMessage()
+
+	/**
+	 * The maintainer-facing message of a warning; a capped scan says "At least".
+	 *
+	 * @param array{identity: string, breaches: int, capped: bool} $warning The identity name, the number of breaches,
+	 *                                                                and whether the scan stopped at SCAN_CAP.
+	 *
+	 * @return string The message.
+	 */
+	private static function message(array $warning): string {
+		$prefix = '';
+		if ($warning['capped'] === true) {
+			$prefix = 'At least ';
+		}
+
+		return sprintf(
+			'%s%d existing object(s) share a key under the identity "%s". A lookup by such a key answers 409 until the duplicates are made unique.',
+			$prefix,
+			$warning['breaches'],
+			$warning['identity']
+		);
+	}//end message()
 
 	/**
 	 * The objects beyond the first per key: two objects with one key are one breach.
 	 *
 	 * An object without every identity value has no key and breaks nothing.
 	 *
-	 * @param array{name:string,properties:array<int,string>,action:string} $identity  The identity.
-	 * @param array<int|string, mixed>                                        $objects   The schema's objects, rendered or as entities.
+	 * @param array{name:string,properties:array<int,string>,action:string} $identity The identity.
+	 * @param array<int|string, mixed>                                        $objects  The schema's objects, rendered or as entities.
 	 *
 	 * @return int The number of breaches.
 	 */

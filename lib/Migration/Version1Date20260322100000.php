@@ -68,8 +68,9 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 		}
 
 		$table   = $schema->getTable($tableName);
-		$changed = $this->addHashColumns(table: $table, tableName: $tableName, output: $output);
-		$changed = $this->addIndexes(table: $table, tableName: $tableName, output: $output) || $changed;
+		$target  = ['table' => $table, 'name' => $tableName];
+		$changed = $this->addHashColumns(output: $output, target: $target);
+		$changed = $this->addIndexes(output: $output, target: $target) || $changed;
 
 		if ($changed === false) {
 			$output->info("All columns and indexes already exist on {$tableName}, skipping");
@@ -82,13 +83,16 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 	/**
 	 * Add the hash and previous_hash columns of the cryptographic chain where missing.
 	 *
-	 * @param ITable|Table $table     The audit trail table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
-	 * @param string       $tableName Its name, for the log.
-	 * @param IOutput      $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The audit trail table (`table`: Doctrine's Table before Nextcloud 35, ITable from
+	 *                                     35 on, so it carries no type hint) and its name, for the log (`name`).
+	 *
+	 * @psalm-param array{table: ITable|Table, name: string} $target
 	 *
 	 * @return bool Whether a column was added.
 	 */
-	private function addHashColumns($table, string $tableName, IOutput $output): bool {
+	private function addHashColumns(IOutput $output, array $target): bool {
+		[$table, $tableName] = [$target['table'], $target['name']];
 		$changed = false;
 		foreach (self::HASH_COLUMNS as $name => $comment) {
 			if ($table->hasColumn($name) === true) {
@@ -107,13 +111,16 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 	 * Add the index on hash for verification queries, and the one on processing_activity_id for verwerkingsregister
 	 * queries when that column exists.
 	 *
-	 * @param ITable|Table $table     The audit trail table (see addHashColumns() for the missing type hint).
-	 * @param string       $tableName Its name, for the log.
-	 * @param IOutput      $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The audit trail table (`table`, see addHashColumns() for the missing type hint)
+	 *                                     and its name, for the log (`name`).
+	 *
+	 * @psalm-param array{table: ITable|Table, name: string} $target
 	 *
 	 * @return bool Whether an index was added.
 	 */
-	private function addIndexes($table, string $tableName, IOutput $output): bool {
+	private function addIndexes(IOutput $output, array $target): bool {
+		[$table, $tableName] = [$target['table'], $target['name']];
 		$changed = false;
 		if ($table->hasIndex('idx_audit_hash') === false) {
 			$table->addIndex(['hash'], 'idx_audit_hash');

@@ -45,15 +45,15 @@ class MagicSchemaColumnsMetadataNamedPropertyTest extends TestCase {
 	}//end plan()
 
 	public function testEveryMetadataColumnSurvivesAPropertyOfTheSameName(): void {
-		$properties = array_fill_keys(array_keys(MagicMetadataColumns::ALL), ['type' => 'string']);
+		$properties = array_fill_keys(array_keys(MagicMetadataColumns::all()), ['type' => 'string']);
 
 		$plan = $this->plan($properties);
 
-		foreach (MagicMetadataColumns::ALL as $name => $definition) {
+		foreach (MagicMetadataColumns::all() as $name => $definition) {
 			$this->assertSame($definition, $plan[$name], $name);
 		}
 
-		$this->assertCount(count(MagicMetadataColumns::ALL), $plan);
+		$this->assertCount(count(MagicMetadataColumns::all()), $plan);
 	}//end testEveryMetadataColumnSurvivesAPropertyOfTheSameName()
 
 	public function testALinkedTypeColumnSurvivesAPropertyOfTheSameName(): void {

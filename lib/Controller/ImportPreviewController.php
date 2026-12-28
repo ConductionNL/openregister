@@ -156,32 +156,12 @@ class ImportPreviewController extends Controller {
 	];
 
 	/**
-	 * The conflict policies this instance understands, as policies() lists them.
+	 * The conflict policies this instance understands, as policies() lists them,
+	 * read once from import-conflict-policies.json beside this controller.
 	 *
-	 * @var list<array{id: string, label: string, description: string}>
+	 * @var list<array{id: string, label: string, description: string}>|null
 	 */
-	private const POLICY_CATALOGUE = [
-		[
-			'id'          => ConflictPolicyNames::CREATE_ONLY,
-			'label'       => 'Create only',
-			'description' => 'Every row creates. A row that matches an existing object is refused.',
-		],
-		[
-			'id'          => ConflictPolicyNames::UPDATE_ONLY,
-			'label'       => 'Update only',
-			'description' => 'Only matched rows are written. A row that matches nothing is skipped.',
-		],
-		[
-			'id'          => ConflictPolicyNames::UPSERT,
-			'label'       => 'Upsert',
-			'description' => 'A matched row updates, an unmatched row creates.',
-		],
-		[
-			'id'          => ConflictPolicyNames::REFUSE_ON_CONFLICT,
-			'label'       => 'Refuse on conflict',
-			'description' => 'A matched row is refused. Unmatched rows create.',
-		],
-	];
+	private static ?array $policyCatalogue = null;
 
 	/**
 	 * Constructor.
@@ -220,12 +200,28 @@ class ImportPreviewController extends Controller {
 
 		return new JSONResponse(
 			data: [
-				'results' => self::POLICY_CATALOGUE,
+				'results' => self::policyCatalogue(),
 				'default' => ConflictPolicyNames::DEFAULT_POLICY,
 				'formats' => SourceRowReaderInterface::FORMATS,
 			]
 		);
 	}//end policies()
+
+	/**
+	 * The conflict policies this instance understands.
+	 *
+	 * @return list<array{id: string, label: string, description: string}>
+	 *
+	 * @spec exclude reader of the policy catalogue moved out of this class, no capability of its own
+	 */
+	private static function policyCatalogue(): array {
+		if (self::$policyCatalogue === null) {
+			$json = (string)file_get_contents(__DIR__ . '/import-conflict-policies.json');
+			self::$policyCatalogue = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['policies'];
+		}
+
+		return self::$policyCatalogue;
+	}//end policyCatalogue()
 
 	/**
 	 * The caller's own previews, newest first.

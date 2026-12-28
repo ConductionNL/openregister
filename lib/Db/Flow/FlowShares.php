@@ -230,22 +230,20 @@ final class FlowShares {
 	 * `read` is granted by any entry naming the caller; `run` only by a `run`
 	 * entry. Entries that are not well-formed grant nothing.
 	 *
-	 * @param array|null         $entries    The stored list.
-	 * @param string             $uid        The caller.
-	 * @param array<int, string> $groupIds   The caller's groups.
-	 * @param string             $permission PERMISSION_READ or PERMISSION_RUN.
+	 * @param array|null                                                           $entries The stored list.
+	 * @param array{uid: string, groupIds: array<int, string>, permission: string} $ask     The caller, their groups, and the permission.
 	 *
 	 * @return bool True when granted.
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
-	public static function grants(?array $entries, string $uid, array $groupIds, string $permission): bool {
-		if ($uid === '' || is_array($entries) === false) {
+	public static function grants(?array $entries, array $ask): bool {
+		if ($ask['uid'] === '' || is_array($entries) === false) {
 			return false;
 		}
 
-		$ask = ['uid' => $uid, 'groups' => self::withEveryone(groupIds: $groupIds), 'permission' => $permission];
-		$granting = array_filter($entries, static fn (mixed $entry): bool => self::entryGrants(entry: $entry, ask: $ask));
+		$caller = ['uid' => $ask['uid'], 'groups' => self::withEveryone(groupIds: $ask['groupIds']), 'permission' => $ask['permission']];
+		$granting = array_filter($entries, static fn (mixed $entry): bool => self::entryGrants(entry: $entry, ask: $caller));
 
 		return $granting !== [];
 	}//end grants()

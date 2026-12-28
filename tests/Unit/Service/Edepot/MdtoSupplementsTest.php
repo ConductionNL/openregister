@@ -26,6 +26,8 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Edepot\MdtoSupplements
  * @uses   \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
+ * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck
+ * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement
  * @uses   \OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */

@@ -94,11 +94,14 @@ class ReportComputedSectionsTest extends TestCase {
 		$source  = self::source(['statusHistory' => 'status']);
 		$period  = new ReportPeriod('2026-01-01', '2026-03-31');
 		$history = $this->createMock(ReportStatusHistory::class);
+		$span    = new ReportSectionSpan(source: $source, period: $period);
 		$history->expects($this->once())->method('groups')
-			->with($source, ['type' => 'grouped'], $period->narrow(filter: $source->filter, field: $source->dateField))
+			->with($span, ['type' => 'grouped'])
 			->willReturn([['key' => 'open → closed', 'value' => 4]]);
 
-		$groups = (new ReportComputedSections(history: $history))->statusHistoryGroups(section: ['type' => 'grouped'], span: new ReportSectionSpan(source: $source, period: $period));
+		$groups = (new ReportComputedSections(history: $history))->statusHistoryGroups(section: ['type' => 'grouped'], span: $span);
+
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $span->narrowedFilter()[$source->dateField]);
 
 		$this->assertSame([['key' => 'open → closed', 'value' => 4]], $groups);
 	}//end testAStatusHistorySectionIsAnsweredByTheReaderOverThePeriodNarrowedFilter()

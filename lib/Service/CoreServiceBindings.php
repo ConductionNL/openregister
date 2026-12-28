@@ -419,11 +419,13 @@ final class CoreServiceBindings {
 	 */
 	public const BINDINGS = [
 		ConditionMatcherInterface::class => ConditionMatcher::class,
+		\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class => ObjectSlugHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface::class => \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class => \OCA\OpenRegister\Service\Deletion\RetentionClockService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface::class => \OCA\OpenRegister\Service\File\ExecutableContentDetector::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
+		\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,

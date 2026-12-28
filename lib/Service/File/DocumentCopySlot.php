@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Where one file's copy is written: a name in a folder on the target.
+ * Where one copied file lands: its folder on the target and its name there.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,61 +28,58 @@ use OCP\Files\Node;
 use RuntimeException;
 
 /**
- * The folder and name a copy is written under, creating the file on the first write.
+ * The folder and name of one copied file, which every write of that copy shares.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-final readonly class DocumentCopySlot {
+final class DocumentCopySlot {
+
 	/**
 	 * Constructor.
 	 *
 	 * @param Folder $parent Where the copy goes.
 	 * @param string $name   Its name.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public Folder $parent,
-		public string $name,
+		public readonly Folder $parent,
+		public readonly string $name,
 	) {
 	}//end __construct()
 
 	/**
-	 * The node of this name an earlier run left in the folder, or null.
+	 * The node of this name an earlier run left in the folder, if any.
 	 *
 	 * @return Node|null
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function leftOver(): ?Node {
+	public function existing(): ?Node {
 		if ($this->parent->nodeExists($this->name) === false) {
 			return null;
 		}
 
 		return $this->parent->get($this->name);
-	}//end leftOver()
+	}//end existing()
 
 	/**
-	 * Write bytes into the copy, creating it on the first write.
+	 * Create the copy with its first bytes.
 	 *
-	 * @param Node|null $copy   The copy so far, or a node of that name an earlier run left.
-	 * @param resource  $stream The bytes.
+	 * @param resource $stream The bytes.
 	 *
 	 * @return File
 	 *
-	 * @throws RuntimeException When the copy cannot be created.
+	 * @throws RuntimeException When the folder does not give back a file.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function write(?Node $copy, $stream): File {
-		if ($copy instanceof File === true) {
-			$copy->putContent($stream);
-			return $copy;
-		}
-
+	public function create($stream): File {
 		$created = $this->parent->newFile($this->name, $stream);
 		if ($created instanceof File === false) {
 			throw new RuntimeException('the copy could not be created');
 		}
 
 		return $created;
-	}//end write()
+	}//end create()
 }//end class

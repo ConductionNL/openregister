@@ -168,8 +168,14 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		}
 
 		$runs = $schema->getTable(self::RUNS);
-		self::addColumnIfMissing(table: $runs, name: 'place_items', type: Types::JSON, options: ['notnull' => false, 'default' => null]);
-		self::addColumnIfMissing(table: $runs, name: 'firings', type: Types::INTEGER, options: ['notnull' => true, 'default' => 0]);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'place_items', 'type' => Types::JSON, 'options' => ['notnull' => false, 'default' => null]]
+		);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'firings', 'type' => Types::INTEGER, 'options' => ['notnull' => true, 'default' => 0]]
+		);
 	}//end addRunColumns()
 
 	/**
@@ -187,8 +193,8 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		$steps = $schema->getTable(self::STEPS);
 		$stream  = ['notnull' => false, 'length' => 64, 'default' => null];
 		$ordinal = ['notnull' => false, 'length' => 255, 'default' => null];
-		self::addColumnIfMissing(table: $steps, name: 'stream_id', type: Types::STRING, options: $stream);
-		self::addColumnIfMissing(table: $steps, name: 'ordinal_path', type: Types::STRING, options: $ordinal);
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'stream_id', 'type' => Types::STRING, 'options' => $stream]);
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'ordinal_path', 'type' => Types::STRING, 'options' => $ordinal]);
 		if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
 			$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
 		}
@@ -197,16 +203,16 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	/**
 	 * Add a column when the table does not have it yet.
 	 *
-	 * @param ITable|Table         $table   The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
-	 * @param string               $name    The column.
-	 * @param string               $type    Its type.
-	 * @param array<string, mixed> $options Its options.
+	 * @param ITable|Table         $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param array<string, mixed> $column The column (`name`), its type (`type`) and its options (`options`).
+	 *
+	 * @psalm-param array{name: string, type: string, options: array<string, mixed>} $column
 	 *
 	 * @return void
 	 */
-	private static function addColumnIfMissing($table, string $name, string $type, array $options): void {
-		if ($table->hasColumn($name) === false) {
-			$table->addColumn($name, $type, $options);
+	private static function addColumnIfMissing($table, array $column): void {
+		if ($table->hasColumn($column['name']) === false) {
+			$table->addColumn($column['name'], $column['type'], $column['options']);
 		}
 	}//end addColumnIfMissing()
 

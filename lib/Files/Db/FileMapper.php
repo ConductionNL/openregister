@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Files\Db;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
+use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -106,28 +107,10 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 
 	/**
 	 * The filecache, mimetype, share and storage columns a file read returns.
+	 *
+	 * The names are in filecache-columns.json, beside this class, read through NameList.
 	 */
-	private const FILECACHE_COLUMNS = [
-		'fc.fileid',
-		'fc.storage',
-		'fc.path',
-		'fc.path_hash',
-		'fc.parent',
-		'fc.name',
-		'mt.mimetype',
-		'mp.mimetype as mimepart',
-		'fc.size',
-		'fc.mtime',
-		'fc.storage_mtime',
-		'fc.encrypted',
-		'fc.unencrypted_size',
-		'fc.etag',
-		'fc.permissions',
-		'fc.checksum',
-		's.token as share_token',
-		's.stime as share_stime',
-		'st.id as storage_id',
-	];
+	private const FILECACHE_COLUMNS_FILE = __DIR__ . '/filecache-columns.json';
 
 	/**
 	 * Builds share and file links for the host the visitor used
@@ -458,7 +441,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @return void
 	 */
 	private function selectFilecacheWithShares(IQueryBuilder $qb): void {
-		$qb->select(...self::FILECACHE_COLUMNS)
+		$qb->select(...NameList::read(file: self::FILECACHE_COLUMNS_FILE))
 			->from('filecache', 'fc')
 			->leftJoin('fc', 'mimetypes', 'mt', $qb->expr()->eq('fc.mimetype', 'mt.id'))
 			->leftJoin('fc', 'mimetypes', 'mp', $qb->expr()->eq('fc.mimepart', 'mp.id'));

@@ -166,7 +166,7 @@ final class MagicSequentialOrder {
 			return $this->propertyFields[$rowKey];
 		}
 
-		if (array_key_exists($rowKey, MagicMetadataColumns::ALL) === true) {
+		if (array_key_exists($rowKey, MagicMetadataColumns::all()) === true) {
 			return '@self.' . substr($rowKey, strlen(self::PREFIX));
 		}
 

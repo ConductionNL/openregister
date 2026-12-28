@@ -71,7 +71,8 @@ final class ObjectWritePayload {
 			return ObjectWriteTypes::cast(payload: $this->wholePayload(path: trim($plan->payloadFrom), json: $json), properties: $properties);
 		}
 
-		return ObjectWriteTypes::cast(payload: $this->buildMap(plan: $plan, fields: $plan->fields, json: $json, prefix: ''), properties: $properties);
+		$payload = $this->buildMap(plan: $plan, level: new ObjectWriteMappingLevel(fields: $plan->fields), json: $json);
+		return ObjectWriteTypes::cast(payload: $payload, properties: $properties);
 	}//end build()
 
 	/**
@@ -104,10 +105,9 @@ final class ObjectWritePayload {
 	 * whose every key is missing is omitted, never written as `{}`. A list is a
 	 * literal and passes through unchanged.
 	 *
-	 * @param ObjectWritePlan     $plan   The step's resolved plan.
-	 * @param array<mixed, mixed> $fields The mapping at this level.
-	 * @param array               $json   The item's record.
-	 * @param string              $prefix The dotted path of this level, for messages.
+	 * @param ObjectWritePlan         $plan  The step's resolved plan.
+	 * @param ObjectWriteMappingLevel $level The mapping at this level, with its dotted path for messages.
+	 * @param array                   $json  The item's record.
 	 *
 	 * @return array The payload at this level.
 	 *
@@ -115,12 +115,12 @@ final class ObjectWritePayload {
 	 *
 	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
 	 */
-	private function buildMap(ObjectWritePlan $plan, array $fields, array $json, string $prefix): array {
+	private function buildMap(ObjectWritePlan $plan, ObjectWriteMappingLevel $level, array $json): array {
 		$payload = [];
-		foreach ($fields as $key => $value) {
-			$path = $prefix.(string)$key;
+		foreach ($level->fields as $key => $value) {
+			$path = $level->pathOf(key: $key);
 			if (self::isNestedMap(value: $value) === true) {
-				$nested = $this->buildMap(plan: $plan, fields: $value, json: $json, prefix: $path.'.');
+				$nested = $this->buildMap(plan: $plan, level: $level->under(key: $key, fields: $value), json: $json);
 				if ($nested !== []) {
 					$payload[(string)$key] = $nested;
 				}

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
+use OCA\OpenRegister\Files\Service\TextExtraction\ChunkDetection;
+use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
@@ -182,11 +184,35 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		$result = $this->call(
 			$this->handler(policy: $policy),
 			'applyPolicy',
-			[['found'], 'text', ['policyContext' => 'request-7']]
+			[new ChunkDetection(detected: ['found'], scan: new ChunkEntityScan(chunk: new Chunk(), text: 'text', method: 'regex', contextWindow: 5)), ['policyContext' => 'request-7']]
 		);
 
 		$this->assertSame(['kept'], $result);
 	}//end testAPolicyContextThatIsNotAMapScopesNoRequest()
+
+	public function testADetectionThatCannotBeStoredIsLoggedWithItsChunkAndAShortValue(): void {
+		$logged = [];
+		$this->logger->expects($this->once())
+			->method('error')
+			->willReturnCallback(
+				static function (string $message, array $context) use (&$logged): void {
+					$logged = $context;
+				}
+			);
+		$chunk = new Chunk();
+		$chunk->setId(42);
+		$found = new ChunkDetection(
+			detected: ['type' => 'PERSON', 'value' => str_repeat('a', 60)],
+			scan: new ChunkEntityScan(chunk: $chunk, text: 'text', method: 'regex', contextWindow: 5)
+		);
+
+		$this->call($this->handler(), 'logStoreFailure', [$found, new \RuntimeException('disk full')]);
+
+		$this->assertSame(42, $logged['chunk_id']);
+		$this->assertSame('PERSON', $logged['type']);
+		$this->assertSame(str_repeat('a', 50), $logged['value']);
+		$this->assertSame('disk full', $logged['error']);
+	}//end testADetectionThatCannotBeStoredIsLoggedWithItsChunkAndAShortValue()
 
 	public function testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength(): void {
 		$source   = new \OCA\OpenRegister\Files\Service\TextExtraction\RelationSource(container: null);

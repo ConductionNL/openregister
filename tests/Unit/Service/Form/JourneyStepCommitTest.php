@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -31,16 +32,14 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(JourneyStepCommit::class)]
 #[UsesClass(FormSubmitter::class)]
+#[UsesClass(JourneyStepInput::class)]
 final class JourneyStepCommitTest extends TestCase {
 	public function testCarriesEveryPart(): void {
 		$submitter = new FormSubmitter(scope: 'journey-1');
 		$commit    = new JourneyStepCommit(
-			journeyId: 'journey-1',
-			stepId: 'step-2',
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'step-2', answers: ['naam' => 'Jan'], reference: 'ref-9'),
 			writes: [['schema' => 'zaak']],
-			answers: ['naam' => 'Jan'],
 			submitter: $submitter,
-			reference: 'ref-9',
 		);
 
 		self::assertSame('journey-1', $commit->journeyId);
@@ -52,7 +51,7 @@ final class JourneyStepCommitTest extends TestCase {
 	}
 
 	public function testReferenceDefaultsToNull(): void {
-		$commit = new JourneyStepCommit('j', 's', [], [], new FormSubmitter());
+		$commit = new JourneyStepCommit(new JourneyStepInput('j', 's', []), [], new FormSubmitter());
 
 		self::assertNull($commit->reference);
 	}

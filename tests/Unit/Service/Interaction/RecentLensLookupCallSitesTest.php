@@ -67,7 +67,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 */
 	private const NOT_OBJECT_SERVICE = [
 		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
-		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
+		'lib/BackgroundJob/Support/SharerViewSource.php' => ['objectOf'],
 		'lib/Controller/Support/BreakGlassTargets.php' => ['find'],
 		// filingFor is create's object read (split out in #15066); $objects is the MagicObjectFinderInterface.
 		'lib/Controller/ContentReportController.php' => ['filingFor'],
@@ -89,7 +89,9 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const WRAPPED_LOOKUPS = [
+		'lib/Controller/ObjectsController.php' => ['readableObject'],
 		'lib/Files/Controller/FilesController.php' => ['lookUpRouted'],
+		'lib/Service/Credential/CredentialLookup.php' => ['find'],
 	];
 
 	/**

@@ -99,7 +99,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 				throw new \RuntimeException('organisation-filter-reached');
 			}
 		);
-		$this->mapper  = new FederatedShareMapper($db, $this->tenancy, $this->createMock(IAppConfig::class));
+		$this->mapper  = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, $this->tenancy), $this->createMock(IAppConfig::class));
 
 	}//end setUp()
 

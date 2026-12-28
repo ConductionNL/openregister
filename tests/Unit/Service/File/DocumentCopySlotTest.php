@@ -1,15 +1,24 @@
 <?php
 
 /**
- * A copy slot writes into the copy so far, or creates the file on the first write.
+ * DocumentCopySlot: the node an earlier run left, and creating the copy.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/file-actions/spec.md
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
@@ -19,40 +28,63 @@ use OCP\Files\Folder;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-final class DocumentCopySlotTest extends TestCase {
+/**
+ * @covers \OCA\OpenRegister\Service\File\DocumentCopySlot
+ */
+class DocumentCopySlotTest extends TestCase {
 
-	public function testAnExistingCopyGetsTheBytes(): void {
+	/**
+	 * A folder without a node of that name has nothing an earlier run left.
+	 *
+	 * @return void
+	 */
+	public function testExistingIsNullWhenTheNameIsFree(): void {
 		$parent = $this->createMock(Folder::class);
-		$parent->expects($this->never())->method('newFile');
-		$copy = $this->createMock(File::class);
-		$copy->expects($this->once())->method('putContent')->with('bytes');
+		$parent->expects($this->once())->method('nodeExists')->with('report.pdf')->willReturn(false);
+		$parent->expects($this->never())->method('get');
 
-		$this->assertSame($copy, (new DocumentCopySlot(parent: $parent, name: 'a.txt'))->write(copy: $copy, stream: 'bytes'));
-	}
+		$this->assertNull((new DocumentCopySlot(parent: $parent, name: 'report.pdf'))->existing());
+	}//end testExistingIsNullWhenTheNameIsFree()
 
-	public function testTheFirstWriteCreatesTheFileUnderItsName(): void {
+	/**
+	 * A node of that name is handed back, whatever kind it is.
+	 *
+	 * @return void
+	 */
+	public function testExistingReturnsTheNodeOfThatName(): void {
+		$left   = $this->createMock(Folder::class);
+		$parent = $this->createMock(Folder::class);
+		$parent->method('nodeExists')->with('report.pdf')->willReturn(true);
+		$parent->expects($this->once())->method('get')->with('report.pdf')->willReturn($left);
+
+		$this->assertSame($left, (new DocumentCopySlot(parent: $parent, name: 'report.pdf'))->existing());
+	}//end testExistingReturnsTheNodeOfThatName()
+
+	/**
+	 * Creating writes the first bytes under the slot's name and returns the new file.
+	 *
+	 * @return void
+	 */
+	public function testCreateMakesTheFileWithItsFirstBytes(): void {
+		$stream  = fopen('php://memory', 'r');
 		$created = $this->createMock(File::class);
 		$parent  = $this->createMock(Folder::class);
-		$parent->expects($this->once())->method('newFile')->with('a.txt', 'bytes')->willReturn($created);
+		$parent->expects($this->once())->method('newFile')->with('report.pdf', $stream)->willReturn($created);
 
-		$this->assertSame($created, (new DocumentCopySlot(parent: $parent, name: 'a.txt'))->write(copy: null, stream: 'bytes'));
-	}
+		$this->assertSame($created, (new DocumentCopySlot(parent: $parent, name: 'report.pdf'))->create(stream: $stream));
+	}//end testCreateMakesTheFileWithItsFirstBytes()
 
-	public function testACreatedNodeThatIsNoFileIsRefused(): void {
+	/**
+	 * A folder that gives back something other than a file stops the copy.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesANodeThatIsNoFile(): void {
 		$parent = $this->createMock(Folder::class);
 		$parent->method('newFile')->willReturn($this->createMock(Folder::class));
 
 		$this->expectException(RuntimeException::class);
-		(new DocumentCopySlot(parent: $parent, name: 'a.txt'))->write(copy: null, stream: 'bytes');
-	}
-
-	public function testLeftOverIsTheNodeOfThatNameOrNull(): void {
-		$left   = $this->createMock(File::class);
-		$parent = $this->createMock(Folder::class);
-		$parent->method('nodeExists')->willReturnMap([['a.txt', true], ['b.txt', false]]);
-		$parent->method('get')->with('a.txt')->willReturn($left);
-
-		$this->assertSame($left, (new DocumentCopySlot(parent: $parent, name: 'a.txt'))->leftOver());
-		$this->assertNull((new DocumentCopySlot(parent: $parent, name: 'b.txt'))->leftOver());
-	}
-}
+		$this->expectExceptionMessage('the copy could not be created');
+		(new DocumentCopySlot(parent: $parent, name: 'report.pdf'))->create(stream: fopen('php://memory', 'r'));
+	}//end testCreateRefusesANodeThatIsNoFile()
+}//end class

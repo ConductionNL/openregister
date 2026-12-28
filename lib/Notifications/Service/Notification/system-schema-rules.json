@@ -1,0 +1,184 @@
+{
+    "openregister_register": {
+        "register-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Register \"{{title}}\" is bijgewerkt",
+                "en": "Register \"{{title}}\" was updated"
+            }
+        }
+    },
+    "openregister_schema": {
+        "schema-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Schema \"{{title}}\" is bijgewerkt",
+                "en": "Schema \"{{title}}\" was updated"
+            }
+        }
+    },
+    "openregister_configuration": {
+        "configuration-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Configuratie \"{{title}}\" is bijgewerkt",
+                "en": "Configuration \"{{title}}\" was updated"
+            }
+        }
+    },
+    "openregister_source": {
+        "source-unhealthy": {
+            "trigger": {
+                "type": "updated",
+                "condition": {
+                    "field": "status",
+                    "operator": "equals",
+                    "value": "error"
+                }
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Bron \"{{title}}\" is niet beschikbaar",
+                "en": "Source \"{{title}}\" is unhealthy"
+            }
+        },
+        "source-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Bron \"{{title}}\" is bijgewerkt",
+                "en": "Source \"{{title}}\" was updated"
+            }
+        }
+    },
+    "openregister_agent": {
+        "agent-unhealthy": {
+            "trigger": {
+                "type": "updated",
+                "condition": {
+                    "field": "status",
+                    "operator": "equals",
+                    "value": "error"
+                }
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Agent \"{{name}}\" is niet beschikbaar",
+                "en": "Agent \"{{name}}\" is unhealthy"
+            }
+        },
+        "agent-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Agent \"{{name}}\" is bijgewerkt",
+                "en": "Agent \"{{name}}\" was updated"
+            }
+        }
+    },
+    "openregister_webhook": {
+        "webhook-changed": {
+            "trigger": {
+                "type": "updated"
+            },
+            "recipients": [
+                {
+                    "kind": "groups",
+                    "groups": [
+                        "admin"
+                    ]
+                }
+            ],
+            "channels": [
+                "nc-notification"
+            ],
+            "subject": {
+                "nl": "Webhook \"{{name}}\" is bijgewerkt",
+                "en": "Webhook \"{{name}}\" was updated"
+            }
+        }
+    }
+}

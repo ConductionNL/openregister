@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -88,7 +89,7 @@ class ObjectTransferController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function preview(string $register, string $schema, string $id): JSONResponse {
-		$root = $this->read(register: $register, schema: $schema, id: $id);
+		$root = $this->read(id: $id, options: self::rootOptions(register: $register, schema: $schema));
 		if ($root === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -117,7 +118,7 @@ class ObjectTransferController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function run(string $register, string $schema, string $id): JSONResponse {
-		$root = $this->read(register: $register, schema: $schema, id: $id);
+		$root = $this->read(id: $id, options: self::rootOptions(register: $register, schema: $schema));
 		if ($root === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -172,24 +173,36 @@ class ObjectTransferController extends Controller {
 	/**
 	 * The root as the caller may read it, or null.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
-	 * @param string $id       The object id or uuid.
+	 * @param string            $id      The object id or uuid.
+	 * @param ObjectFindOptions $options The root's register and schema (see rootOptions()).
 	 *
 	 * @return ObjectEntity|null
 	 */
-	private function read(string $register, string $schema, string $id): ?ObjectEntity {
+	private function read(string $id, ObjectFindOptions $options): ?ObjectEntity {
 		try {
-			return $this->objects->find(
+			// An administrator moving the graph is a lookup, not a person opening the object.
+			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
+				options: $options,
 				_rbac: true,
 				_multitenancy: false
-			);
+			));
 		} catch (Throwable $e) {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * How the root is read: in its register and schema, unrendered and without a read audit row.
+	 *
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 *
+	 * @return ObjectFindOptions
+	 */
+	private static function rootOptions(string $register, string $schema): ObjectFindOptions {
+		return new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false);
+	}//end rootOptions()
 
 	/**
 	 * The transfer the body asks for, of this root.

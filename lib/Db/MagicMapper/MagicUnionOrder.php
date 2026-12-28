@@ -177,7 +177,7 @@ final class MagicUnionOrder {
 			return true;
 		}
 
-		return str_starts_with($field, self::PREFIX) === true && array_key_exists($column, MagicMetadataColumns::ALL) === true;
+		return str_starts_with($field, self::PREFIX) === true && array_key_exists($column, MagicMetadataColumns::all()) === true;
 	}//end isOrderable()
 
 	/**
@@ -295,7 +295,7 @@ final class MagicUnionOrder {
 	 */
 	private function metadataKey(string $field): ?array {
 		$column = self::PREFIX . $this->sanitizeColumnName(name: substr($field, 6));
-		if (array_key_exists($column, MagicMetadataColumns::ALL) === false) {
+		if (array_key_exists($column, MagicMetadataColumns::all()) === false) {
 			return null;
 		}
 

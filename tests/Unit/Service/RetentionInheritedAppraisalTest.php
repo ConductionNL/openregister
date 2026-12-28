@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Archival\RetentionScanStores;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\DisposalSweep;
 use OCA\OpenRegister\Service\RetentionRules;
+use OCA\OpenRegister\Service\RetentionArchivalChecks;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
@@ -138,7 +139,7 @@ class RetentionInheritedAppraisalTest extends TestCase {
 			),
 			$this->createMock(IUserSession::class),
 			$this->logger,
-			$inherited,
+			new RetentionArchivalChecks(inherited: $inherited),
 		);
 	}
 

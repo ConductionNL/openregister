@@ -37,8 +37,6 @@ use Symfony\Component\Uid\Uuid;
  * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
  */
 class MagicBulkRowPreparer {
-	use MagicColumnNameTrait;
-
 	/**
 	 * Decides the version an inserted row starts on.
 	 *
@@ -51,6 +49,13 @@ class MagicBulkRowPreparer {
 	private ObjectVersionHandler $versionHandler;
 
 	/**
+	 * Builds the property columns of each row.
+	 *
+	 * @var MagicBulkPropertyColumns
+	 */
+	private MagicBulkPropertyColumns $propertyColumns;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime values
@@ -58,7 +63,8 @@ class MagicBulkRowPreparer {
 	public function __construct(
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
 	) {
-		$this->versionHandler = new ObjectVersionHandler();
+		$this->versionHandler  = new ObjectVersionHandler();
+		$this->propertyColumns = new MagicBulkPropertyColumns(dateTimeNormalizer: $dateTimeNormalizer);
 	}//end __construct()
 
 	/**
@@ -79,15 +85,17 @@ class MagicBulkRowPreparer {
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
 	public function prepareObjectsForDynamicTable(array $objects, Register $register, Schema $schema): array {
-		$table = new RegisterSchema(register: $register, schema: $schema);
 		// One clock for the whole batch: every row of it carries the same `_updated`.
-		$now = (new DateTime())->format('Y-m-d H:i:s');
+		$batch = new MagicBulkBatch(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			now: (new DateTime())->format('Y-m-d H:i:s')
+		);
 
 		$prepared = [];
 		foreach ($objects as $object) {
-			$preparedObject = $this->metadataColumns(object: $object, table: $table, now: $now);
+			$preparedObject = $this->metadataColumns(object: $object, batch: $batch);
 			// Assigned one by one, not merged: a numeric column name keeps its key.
-			foreach ($this->propertyColumns(object: $object, schema: $schema) as $columnName => $value) {
+			foreach ($this->propertyColumns->of(object: $object, schema: $schema) as $columnName => $value) {
 				$preparedObject[$columnName] = $value;
 			}
 
@@ -104,8 +112,7 @@ class MagicBulkRowPreparer {
 	 * selfData shape from TransformationHandler).
 	 *
 	 * @param array<string, mixed> $object The raw object payload.
-	 * @param RegisterSchema       $table  The register and schema the row belongs to.
-	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 * @param MagicBulkBatch       $batch  The register and schema the row belongs to, and the batch clock.
 	 *
 	 * @return array<string, mixed> The metadata columns.
 	 *
@@ -113,12 +120,12 @@ class MagicBulkRowPreparer {
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
-	private function metadataColumns(array $object, RegisterSchema $table, string $now): array {
+	private function metadataColumns(array $object, MagicBulkBatch $batch): array {
 		$selfData = $object['@self'] ?? $object;
-		$row = $this->withExpiry(prepared: $this->identityColumns(object: $object, table: $table, now: $now), object: $object);
+		$row = $this->withExpiry(prepared: $this->identityColumns(object: $object, batch: $batch), object: $object);
 		$row = array_merge(
 			$row,
-			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $table->schema))
+			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $batch->table->schema))
 		);
 
 		$row['_version'] = $this->versionHandler->initialVersionFor(candidate: ($selfData['version'] ?? $object['version'] ?? null));
@@ -133,12 +140,13 @@ class MagicBulkRowPreparer {
 	 * The identity, ownership and clock columns of one prepared row.
 	 *
 	 * @param array<string, mixed> $object The raw object payload.
-	 * @param RegisterSchema       $table  The register and schema the row belongs to.
-	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 * @param MagicBulkBatch       $batch  The register and schema the row belongs to, and the batch clock.
 	 *
 	 * @return array<string, mixed> The columns `_uuid` to `_updated`.
 	 */
-	private function identityColumns(array $object, RegisterSchema $table, string $now): array {
+	private function identityColumns(array $object, MagicBulkBatch $batch): array {
+		$table = $batch->table;
+		$now = $batch->now;
 		$selfData = $object['@self'] ?? $object;
 
 		// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
@@ -159,62 +167,6 @@ class MagicBulkRowPreparer {
 			'_updated'      => $now,
 		];
 	}//end identityColumns()
-
-	/**
-	 * The property columns of one prepared row: every object property, under its snake_case column.
-	 *
-	 * Properties sit at the top level or under `object` (structured format). A
-	 * declared property that would write a metadata column is skipped with the
-	 * undeclared `_` keys and `@self`: the metadata columns are stamped by
-	 * metadataColumns() and a client value must not replace them.
-	 *
-	 * @param array<string, mixed> $object The raw object payload.
-	 * @param Schema               $schema The schema whose property formats apply.
-	 *
-	 * @return array<string, mixed> The property columns.
-	 *
-	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
-	 */
-	private function propertyColumns(array $object, Schema $schema): array {
-		$columnRoles = new MagicMetadataColumn();
-		$columns = [];
-		foreach (($object['object'] ?? $object) as $propertyName => $value) {
-			if ($columnRoles->skippedOnWrite(key: (string)$propertyName, schemaProperties: $schema->getProperties()) === true) {
-				continue;
-			}
-
-			$format = ($schema->getProperties()[$propertyName]['format'] ?? null);
-			$columns[$this->sanitizeColumnName(name: $propertyName)] = $this->columnValue(value: $value, propertyFormat: $format);
-		}
-
-		return $columns;
-	}//end propertyColumns()
-
-	/**
-	 * A property value as it is stored in its column.
-	 *
-	 * An empty string becomes NULL (PostgreSQL rejects it for JSON columns, the
-	 * column type may differ from the schema, and it means NULL for most uses);
-	 * dates are normalised like the non-bulk path (see normalizeDateProperty());
-	 * an array or object is stored as JSON, unescaped so non-Latin text keeps its
-	 * length (#4164).
-	 *
-	 * @param mixed $value          The property value.
-	 * @param mixed $propertyFormat The schema format of the property, if any.
-	 *
-	 * @return mixed The column value.
-	 *
-	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
-	 */
-	private function columnValue(mixed $value, mixed $propertyFormat): mixed {
-		$value = match ($value) { '' => null, default => $value };
-		$value = $this->normalizeDateProperty(value: $value, propertyFormat: $propertyFormat);
-
-		return match (true) {
-			is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
-			default => $value,
-		};
-	}//end columnValue()
 
 	/**
 	 * A prepared row with its `_relations` column: an array is stored as a JSON list, a non-empty string as is.
@@ -361,45 +313,4 @@ class MagicBulkRowPreparer {
 		$formatted = $this->dateTimeNormalizer->formatForDatabase($value);
 		return $formatted ?? $default;
 	}//end formatDateTimeForDatabase()
-
-	/**
-	 * Normalise a date/date-time property, matching the non-bulk path
-	 * (MagicMapper::prepareObjectDataForTable()). Shares one `datetime` column
-	 * for both formats; see DateTimeNormalizer::formatForDatabase()/
-	 * formatDateForDatabase() for the offset-handling difference. Anything else
-	 * passes through unchanged.
-	 *
-	 * @param mixed $value The raw property value.
-	 * @param mixed $propertyFormat The schema property's `format`, if any; any
-	 *                              non-string (malformed schema) passes through.
-	 *
-	 * @return mixed The normalised value, or $value unchanged when not applicable.
-	 */
-	private function normalizeDateProperty(mixed $value, mixed $propertyFormat): mixed {
-		if (self::isDateValue(value: $value, format: $propertyFormat) === false) {
-			return $value;
-		}
-
-		if ($propertyFormat === 'date') {
-			return $this->dateTimeNormalizer->formatDateForDatabase($value);
-		}
-
-		return $this->dateTimeNormalizer->formatForDatabase($value);
-	}//end normalizeDateProperty()
-
-	/**
-	 * Whether a value of a date or date-time property is a date to normalise (a DateTime or a string).
-	 *
-	 * @param mixed $value  The value.
-	 * @param mixed $format The property's format.
-	 *
-	 * @return bool True when the value should be formatted for the database.
-	 */
-	private static function isDateValue(mixed $value, mixed $format): bool {
-		if (in_array($format, ['date-time', 'date'], true) === false) {
-			return false;
-		}
-
-		return $value instanceof \DateTimeInterface === true || is_string($value) === true;
-	}//end isDateValue()
 }//end class

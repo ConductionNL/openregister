@@ -22,12 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\SeedSlugRoutingInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -51,12 +51,12 @@ final class SeedSlugs
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSlugHandler|null    $slugHandler   The slug handler, or null when slugs are not managed.
-	 * @param MagicMapperInterface|null $routingMapper The object mapper that finds stored seeds, or null when not set.
+	 * @param ObjectSlugSeedInterface|null  $slugHandler   The slug handler, or null when slugs are not managed.
+	 * @param SeedSlugRoutingInterface|null $routingMapper The object mapper that finds stored seeds, or null when not set.
 	 */
 	public function __construct(
-		private readonly ?ObjectSlugHandler $slugHandler,
-		private readonly ?MagicMapperInterface $routingMapper
+		private readonly ?ObjectSlugSeedInterface $slugHandler,
+		private readonly ?SeedSlugRoutingInterface $routingMapper
 	) {
 	}//end __construct()
 

@@ -17,6 +17,7 @@ component is the one the tool assigns. A file the definition test and the tool w
 differently, or that the tool leaves in Remainder, fails here.
 """
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -104,11 +105,35 @@ class MatchingRulesTest(unittest.TestCase):
         self.assertEqual(component("lib/Service/X.php"), "Configuration")
 
 
+_GENERATED = {}
+
+
+def generated_block():
+    """sigrid.components.yaml as scripts/component-patterns.py writes it from the csv now, or None.
+
+    A pull request does not commit the generated file (openregister#20275), so the copy in the
+    tree may lag the csv; the definition test reads the generator's output instead.
+    """
+    if "path" not in _GENERATED:
+        _GENERATED["path"] = None
+        script = os.path.join(APP, "scripts", "component-patterns.py")
+        if os.path.isfile(script):
+            out = tempfile.mkdtemp(prefix="or-components-")
+            result = subprocess.run([sys.executable, script, "--out-dir", out], capture_output=True, text=True, cwd=APP)
+            path = os.path.join(out, "sigrid.components.yaml")
+            if result.returncode == 0 and os.path.isfile(path):
+                _GENERATED["path"] = path
+    return _GENERATED["path"]
+
+
 def repository_block():
     """The block the repository defines, as the definition test reads it."""
     env = os.environ.get("SIG_COMPONENTS_YAML")
     if env:
         return env
+    generated = generated_block()
+    if generated:
+        return generated
     for name in ("sigrid.components.yaml", "sigrid.yaml"):
         path = os.path.join(APP, name)
         if os.path.isfile(path):

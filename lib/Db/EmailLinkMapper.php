@@ -123,36 +123,22 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface, Emai
 	}//end parentOf()
 
 	/**
-	 * Find email links by object UUID.
-	 *
-	 * @param string $objectUuid The object UUID.
-	 * @param int|null $limit Maximum results.
-	 * @param int|null $offset Results offset.
-	 *
-	 * @return EmailLink[] Array of email links.
-	 */
-	#[\Override]
-	public function findByObjectUuid(string $objectUuid, ?int $limit = null, ?int $offset = null): array {
-		return $this->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset));
-	}//end findByObjectUuid()
-
-	/**
 	 * One page of an object's email links, newest mail first.
+	 *
+	 * There is no tableExists() short-circuit: Doctrine's schema cache can lag
+	 * manual CREATE TABLE statements (for example sandboxes that recreated the
+	 * table outside the migration framework). A real "table missing" is caught by
+	 * the try/catch at the call site (the provider).
 	 *
 	 * @param string    $objectUuid The object UUID.
 	 * @param ListQuery $query      The page; unbounded for every link.
 	 *
 	 * @return EmailLink[] Array of email links.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByObjectUuid(), no capability of its own
+	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
 	#[\Override]
 	public function findByObject(string $objectUuid, ListQuery $query): array {
-		// Note: tableExists() short-circuits removed — Doctrine's schema
-		// cache can lag manual CREATE TABLE statements (e.g. sandboxes
-		// that recreated the table outside the migration framework).
-		// The query below catches a real "table missing" via the
-		// try/catch wrapper at the call site (provider).
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())

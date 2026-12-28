@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * Drives the services through the collaborators they build.
@@ -90,7 +92,14 @@ class TimelineEntryGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$records = new TimelineEntryRecords(entryMapper: $mapper, kinds: $kinds, languages: $languages);
-		return new TimelineEntryService($records, $visibility, $session, $this->createMock(LoggerInterface::class));
+		return new TimelineEntryService(
+			records: $records,
+			visibility: $visibility,
+			guards: new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $session, groups: null)
+			),
+			logger: $this->createMock(LoggerInterface::class)
+		);
 	}//end entryService()
 
 	public function testAListPassesTheVisibilityFilterAndThePageToTheRead(): void {
@@ -274,8 +283,8 @@ class TimelineEntryGoldenTest extends TestCase {
 		);
 		$mentions = $this->createMock(EntryMentionService::class);
 		$mentions->method('apply')->willReturnCallback(
-			function (WrittenEntry $written, ?string $register, ?string $schema) use ($failing): array {
-				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $register, $schema]);
+			function (WrittenEntry $written, array $addressed) use ($failing): array {
+				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $addressed['register'], $addressed['schema']]);
 				if ($failing !== null) {
 					$failing();
 				}

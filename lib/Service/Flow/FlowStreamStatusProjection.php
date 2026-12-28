@@ -121,12 +121,27 @@ final class FlowStreamStatusProjection {
 	private function severestTerminal(array $streams): string {
 		$severest = null;
 		foreach ($streams as $stream) {
-			$rank = (self::SEVERITY[(string)$stream->getStatus()] ?? 0);
-			if ($stream->isTerminal() === true && ($severest === null || $rank > (self::SEVERITY[$severest] ?? 0))) {
+			if ($stream->isTerminal() === true && $this->outranks(status: (string)$stream->getStatus(), current: $severest) === true) {
 				$severest = (string)$stream->getStatus();
 			}
 		}
 
 		return $severest ?? FlowRun::STATUS_COMPLETED;
 	}//end severestTerminal()
+
+	/**
+	 * Whether a status is more severe than the current one; any status outranks none.
+	 *
+	 * @param string      $status  The candidate status.
+	 * @param string|null $current The most severe status so far, or null.
+	 *
+	 * @return bool
+	 */
+	private function outranks(string $status, ?string $current): bool {
+		if ($current === null) {
+			return true;
+		}
+
+		return (self::SEVERITY[$status] ?? 0) > (self::SEVERITY[$current] ?? 0);
+	}//end outranks()
 }//end class

@@ -121,7 +121,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function forSchema(Schema $schema): array {
-		$columns = array_merge(MagicMetadataColumns::ALL, $this->linkedTypeColumns(schema: $schema));
+		$columns = array_merge(MagicMetadataColumns::all(), $this->linkedTypeColumns(schema: $schema));
 		$claims = new MagicColumnNameClaims(columns: $columns, logger: $this->logger);
 
 		foreach ($schema->getProperties() as $key => $propertyConfig) {

@@ -44,9 +44,11 @@ final class AdoptionRollback {
 	 * Constructor.
 	 *
 	 * @param OrganisationMapperInterface $organisationMapper The organisations.
+	 * @param bool                        $dryRun             True to report only.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisationMapper,
+		private readonly bool $dryRun=false,
 	) {
 	}//end __construct()
 
@@ -55,20 +57,19 @@ final class AdoptionRollback {
 	 *
 	 * @param list<string>    $uuids  The uuids of the leaf rows (an adopted Organisation carries the same uuid).
 	 * @param OutputInterface $output Where each decision is reported.
-	 * @param bool            $dryRun True to report only.
 	 *
 	 * @return array{removed: int, kept: int, failed: int} What happened, or would happen on a dry run.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	public function run(array $uuids, OutputInterface $output, bool $dryRun): array {
+	public function run(array $uuids, OutputInterface $output): array {
 		$tally  = ['removed' => 0, 'kept' => 0, 'failed' => 0];
 		$merged = $this->mergedFromOutside(inSet: array_fill_keys($uuids, true));
 		foreach ($this->organisationMapper->findMultipleByUuid($uuids) as $organisation) {
 			$reason = self::keepReason(organisation: $organisation, mergedFromOutside: isset($merged[(string) $organisation->getUuid()]));
 			[$kind, $line] = match (true) {
 				$reason !== null => ['kept', sprintf('  <comment>KEEP %s: %s</comment>', $organisation->getUuid(), $reason)],
-				$dryRun === true => ['removed', sprintf('  <comment>WOULD REMOVE %s</comment>', $organisation->getUuid())],
+				$this->dryRun === true => ['removed', sprintf('  <comment>WOULD REMOVE %s</comment>', $organisation->getUuid())],
 				default => $this->remove(organisation: $organisation),
 			};
 			$output->writeln($line);

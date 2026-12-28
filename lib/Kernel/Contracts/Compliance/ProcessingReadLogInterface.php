@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ProcessingRead;
 
 /**
  * Buffers reads of personal data for the AVG processing log and writes them.

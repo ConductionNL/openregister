@@ -10,7 +10,7 @@
  * lifecycle. The two are kept apart by path, not by hope (design — Risks).
  *
  * Structural guarantees, in order of importance:
- * - No verb mutates before {@see TaskAuthorizationService::assertMay()} has
+ * - No verb mutates before {@see TaskAuthorizationServiceInterface::assertMay()} has
  *   passed, and a denial is itself audited (`authorized: false`).
  * - Every mutation and its audit entry commit in ONE transaction: a
  *   completed task without its audit entry is not a reachable state.
@@ -128,7 +128,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskAuthorizationService $authorization The per-verb, fail-closed
+	 * @param TaskAuthorizationServiceInterface $authorization The per-verb, fail-closed
 	 *                                                decisions.
 	 * @param TaskLifecycleServices $services The tables, the commit (transaction,
 	 *                                        logger, after-commit announcer),
@@ -141,7 +141,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                               meaning {@see TaskGuards} documents.
 	 */
 	public function __construct(
-		private readonly TaskAuthorizationService $authorization,
+		private readonly TaskAuthorizationServiceInterface $authorization,
 		private readonly TaskLifecycleServices $services,
 		?TaskGuards $guards=null,
 	) {

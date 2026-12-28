@@ -28,6 +28,7 @@ use DateTime;
 use OCA\OpenRegister\Db\FlowRun\FlowRunConditions;
 use OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts;
 use OCA\OpenRegister\Db\FlowRunViewer;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 
 final class FlowRunFlowCountsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -72,7 +73,7 @@ final class FlowRunFlowCountsTest extends TestCase {
 		$scoped = [];
 		$viewer = new FlowRunViewer(requesterUid: 'alice', ownedFlowIds: []);
 		$counts = $this->counts([[['flow_id' => 'f1', 'total' => '4'], ['flow_id' => 'f2', 'total' => 1]]], $scoped)
-			->countSince(['f1', 'f2', 'f3'], new DateTime('2026-12-01'), $viewer);
+			->countSince(new FlowActivityWindow(flowIds: ['f1', 'f2', 'f3'], since: new DateTime('2026-12-01')), $viewer);
 
 		$this->assertSame(['f1' => 4, 'f2' => 1], $counts);
 		$this->assertSame([$viewer], $scoped);

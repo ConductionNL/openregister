@@ -38,9 +38,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
+use OCA\OpenRegister\Service\Dbal\DbalSourceKeys;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -177,7 +177,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	#[\Override]
 	public function getId(): string {
-		return DatabaseIntrospectionService::PROVIDER_ID;
+		return DbalSourceKeys::PROVIDER_ID;
 	}//end getId()
 
 	/**

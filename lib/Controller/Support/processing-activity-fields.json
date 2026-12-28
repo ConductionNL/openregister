@@ -1,0 +1,24 @@
+{
+    "string": {
+        "code": "setCode",
+        "name": "setName",
+        "description": "setDescription",
+        "purpose": "setPurpose",
+        "legalBasis": "setLegalBasis",
+        "retentionPeriod": "setRetentionPeriod",
+        "technicalMeasures": "setTechnicalMeasures",
+        "organisationalMeasures": "setOrganisationalMeasures",
+        "organisationId": "setOrganisationId",
+        "status": "setStatus",
+        "specialCategoriesBasis": "setSpecialCategoriesBasis",
+        "legitimateInterestAssessment": "setLegitimateInterestAssessment"
+    },
+    "array": {
+        "dataSubjectCategories": "setDataSubjectCategories",
+        "personalDataCategories": "setPersonalDataCategories",
+        "recipients": "setRecipients",
+        "internationalTransfers": "setInternationalTransfers",
+        "controller": "setController",
+        "dpoContactDetails": "setDpoContactDetails"
+    }
+}

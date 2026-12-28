@@ -1,0 +1,213 @@
+{
+    "tables absent": [
+        [
+            "openregister_favourites",
+            "createTable"
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "register",
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "schema",
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_favourites",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_favourites",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_favourites",
+            "addUniqueIndex",
+            [
+                "user_id",
+                "object_uuid"
+            ],
+            "or_fav_user_object"
+        ],
+        [
+            "openregister_favourites",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "or_fav_object"
+        ],
+        [
+            "openregister_favourites",
+            "addIndex",
+            [
+                "user_id",
+                "register",
+                "schema"
+            ],
+            "or_fav_user_scope"
+        ],
+        [
+            "openregister_object_views",
+            "createTable"
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "register",
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "schema",
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "viewed_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_object_views",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_object_views",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_object_views",
+            "addUniqueIndex",
+            [
+                "user_id",
+                "object_uuid"
+            ],
+            "or_objview_user_object"
+        ],
+        [
+            "openregister_object_views",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "or_objview_object"
+        ],
+        [
+            "openregister_object_views",
+            "addIndex",
+            [
+                "user_id",
+                "viewed_at"
+            ],
+            "or_objview_user_time"
+        ]
+    ],
+    "tables present": [
+        [
+            "output",
+            "info",
+            "favourites and recent: both tables already present, nothing to do"
+        ]
+    ]
+}

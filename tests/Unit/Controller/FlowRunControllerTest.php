@@ -513,7 +513,8 @@ class FlowRunControllerTest extends TestCase {
 
 		$this->mapper->expects($this->once())
 			->method('countSinceByFlow')
-			->willReturnCallback(function (array $flowIds, \DateTime $since, FlowRunViewer $viewer): array {
+			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer): array {
+				[$flowIds, $since] = [$window->flowIds, $window->since];
 				$this->assertSame(['flow-a', 'flow-b'], $flowIds);
 				$this->assertSame('alice', $viewer->requesterUid);
 				$this->assertSame(['flow-a'], $viewer->ownedFlowIds);
@@ -543,8 +544,8 @@ class FlowRunControllerTest extends TestCase {
 		$seen = [];
 		$this->mapper->expects($this->exactly(2))
 			->method('countSinceByFlow')
-			->willReturnCallback(function (array $flowIds, \DateTime $since, FlowRunViewer $viewer) use (&$seen): array {
-				$seen[] = [$flowIds, $since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
+			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer) use (&$seen): array {
+				$seen[] = [$window->flowIds, $window->since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
 				return ['A' => 3];
 			});
 		$this->mapper->method('latestRunsByFlow')->willReturn([]);
@@ -745,8 +746,8 @@ class FlowRunControllerTest extends TestCase {
 
 		$this->mapper->expects($this->once())
 			->method('countSinceByFlow')
-			->willReturnCallback(function (array $flowIds, \DateTime $since): array {
-				$this->assertSame('2026-10-19 10:00:00', $since->format('Y-m-d H:i:s'));
+			->willReturnCallback(function (FlowActivityWindow $window): array {
+				$this->assertSame('2026-10-19 10:00:00', $window->since->format('Y-m-d H:i:s'));
 				return [];
 			});
 		$this->controller->summary();

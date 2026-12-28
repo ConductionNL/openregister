@@ -44,38 +44,6 @@ use Throwable;
 final class EmlRedactor {
 
 	/**
-	 * MIME types redacted here as text.
-	 *
-	 * @var list<string>
-	 */
-	private const TEXT_TYPES = ['text/plain', 'text/csv', 'text/html', 'text/markdown'];
-
-	/**
-	 * Extensions redacted here as text when the MIME type is generic.
-	 *
-	 * @var list<string>
-	 */
-	private const TEXT_EXTENSIONS = ['txt', 'csv', 'html', 'htm', 'md'];
-
-	/**
-	 * Extensions the document redactor handles (Word and PDF paths).
-	 *
-	 * @var list<string>
-	 */
-	private const DOCUMENT_EXTENSIONS = ['doc', 'docx', 'pdf'];
-
-	/**
-	 * MIME types the document redactor handles.
-	 *
-	 * @var list<string>
-	 */
-	private const DOCUMENT_TYPES = [
-		'application/pdf',
-		'application/msword',
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param array<string, string>                          $replacements Needle to placeholder, shared by every part.
@@ -127,7 +95,7 @@ final class EmlRedactor {
 		$attachments  = [];
 		$inlineImages = [];
 		foreach (array_values($structure->attachments) as $index => $attachment) {
-			$redacted      = $this->attachment(attachment: $attachment, depth: $depth, index: $index);
+			$redacted      = $this->attachment(attachment: $attachment, where: ['depth' => $depth, 'index' => $index]);
 			$attachments[] = $redacted;
 			if ($attachment->isInline === true && $attachment->contentId !== null && $redacted->redactedContent !== null) {
 				$inlineImages[$attachment->contentId] = $redacted->redactedContent;
@@ -229,20 +197,19 @@ final class EmlRedactor {
 	 * Redact one attachment, or flag it unsupported with no content.
 	 *
 	 * @param EmlAttachment $attachment The attachment.
-	 * @param int           $depth      The depth of the message carrying it.
-	 * @param int           $index      Its position, for the log.
+	 * @param array{depth: int, index: int} $where The depth of the message carrying it, and its position for the log.
 	 *
 	 * @return AnonymisedEmlAttachment
 	 *
 	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
 	 */
-	private function attachment(EmlAttachment $attachment, int $depth, int $index): AnonymisedEmlAttachment {
+	private function attachment(EmlAttachment $attachment, array $where): AnonymisedEmlAttachment {
 		$mimeType = strtolower(trim($attachment->mimeType));
 		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
 
 		if (self::isMessage(mimeType: $mimeType, extension: $extension) === true) {
-			$nested = $this->nestedMessage(attachment: $attachment, depth: $depth);
-			return ($nested ?? $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'nested message beyond the depth cap'));
+			$nested = $this->nestedMessage(attachment: $attachment, depth: $where['depth']);
+			return ($nested ?? $this->unsupported(attachment: $attachment, where: $where + ['reason' => 'nested message beyond the depth cap']));
 		}
 
 		if (self::isText(mimeType: $mimeType, extension: $extension) === true) {
@@ -250,10 +217,10 @@ final class EmlRedactor {
 		}
 
 		if (self::isDocument(mimeType: $mimeType, extension: $extension) === true) {
-			return $this->document(attachment: $attachment, depth: $depth, index: $index);
+			return $this->document(attachment: $attachment, where: $where);
 		}
 
-		return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'no redactor for this format');
+		return $this->unsupported(attachment: $attachment, where: $where + ['reason' => 'no redactor for this format']);
 	}//end attachment()
 
 	/**
@@ -299,8 +266,8 @@ final class EmlRedactor {
 	 * @return bool
 	 */
 	private static function isText(string $mimeType, string $extension): bool {
-		return in_array($mimeType, self::TEXT_TYPES, true) === true
-			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::TEXT_EXTENSIONS, true) === true);
+		return in_array($mimeType, self::kinds()['text']['types'], true) === true
+			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::kinds()['text']['extensions'], true) === true);
 	}//end isText()
 
 	/**
@@ -312,31 +279,31 @@ final class EmlRedactor {
 	 * @return bool
 	 */
 	private static function isDocument(string $mimeType, string $extension): bool {
-		return in_array($mimeType, self::DOCUMENT_TYPES, true) === true || in_array($extension, self::DOCUMENT_EXTENSIONS, true) === true;
+		$document = self::kinds()['document'];
+		return in_array($mimeType, $document['types'], true) === true || in_array($extension, $document['extensions'], true) === true;
 	}//end isDocument()
 
 	/**
 	 * A Word or PDF attachment through the document redactor; unsupported when it fails.
 	 *
 	 * @param EmlAttachment $attachment The attachment.
-	 * @param int           $depth      The depth of the message carrying it.
-	 * @param int           $index      Its position, for the log.
+	 * @param array{depth: int, index: int} $where The depth of the message carrying it, and its position for the log.
 	 *
 	 * @return AnonymisedEmlAttachment
 	 */
-	private function document(EmlAttachment $attachment, int $depth, int $index): AnonymisedEmlAttachment {
+	private function document(EmlAttachment $attachment, array $where): AnonymisedEmlAttachment {
 		try {
-			$content = ($this->documents)($attachment, $index);
+			$content = ($this->documents)($attachment, $where['index']);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[EmlRedactor] An attachment could not be redacted; its content is dropped',
-				context: ['index' => $index, 'mimeType' => $attachment->mimeType, 'depth' => $depth, 'error' => $e::class]
+				context: ['index' => $where['index'], 'mimeType' => $attachment->mimeType, 'depth' => $where['depth'], 'error' => $e::class]
 			);
 			$content = null;
 		}
 
 		if (is_string($content) === false) {
-			return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'the redactor gave no output');
+			return $this->unsupported(attachment: $attachment, where: $where + ['reason' => 'the redactor gave no output']);
 		}
 
 		return $this->supported(attachment: $attachment, content: $content);
@@ -362,19 +329,18 @@ final class EmlRedactor {
 	/**
 	 * An attachment entry without content, flagged unsupported.
 	 *
-	 * @param EmlAttachment $attachment The attachment.
-	 * @param int           $depth      The depth of the message carrying it.
-	 * @param int           $index      Its position, for the log.
-	 * @param string        $reason     Why, for the log.
+	 * @param EmlAttachment                                   $attachment The attachment.
+	 * @param array{depth: int, index: int, reason: string} $where      The depth of the message carrying it, and its
+	 *                                                                  position and why, for the log.
 	 *
 	 * @return AnonymisedEmlAttachment
 	 *
 	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-unsupported-attachment-formats-must-be-flagged-and-their-content-dropped
 	 */
-	private function unsupported(EmlAttachment $attachment, int $depth, int $index, string $reason): AnonymisedEmlAttachment {
+	private function unsupported(EmlAttachment $attachment, array $where): AnonymisedEmlAttachment {
 		$this->logger->info(
 			message: '[EmlRedactor] Attachment flagged unsupported, content dropped',
-			context: ['index' => $index, 'mimeType' => $attachment->mimeType, 'depth' => $depth, 'reason' => $reason]
+			context: ['index' => $where['index'], 'mimeType' => $attachment->mimeType, 'depth' => $where['depth'], 'reason' => $where['reason']]
 		);
 
 		return new AnonymisedEmlAttachment(
@@ -384,4 +350,22 @@ final class EmlRedactor {
 			unsupported: true
 		);
 	}//end unsupported()
+
+	/**
+	 * The attachment kinds, read once per process from eml-redactor-kinds.json beside this class.
+	 *
+	 * `text` holds the MIME types redacted here as text and the extensions that count as text when
+	 * the MIME type is generic; `document` the MIME types and extensions the document redactor
+	 * handles (the Word and PDF paths).
+	 *
+	 * @return array<string, array<string, list<string>>> The kinds, each with its `types` and `extensions`.
+	 */
+	private static function kinds(): array {
+		static $kinds = null;
+		if ($kinds === null) {
+			$kinds = json_decode((string) file_get_contents(__DIR__ . '/eml-redactor-kinds.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $kinds;
+	}//end kinds()
 }//end class

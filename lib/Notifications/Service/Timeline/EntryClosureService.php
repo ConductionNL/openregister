@@ -25,10 +25,11 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IUserSession;
 
 /**
@@ -56,12 +57,12 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 * Constructor.
 	 *
 	 * @param EntryClosureMapper        $closures    The closures.
-	 * @param TimelineVisibilityService $visibility  Who may manage the timeline, and its audit facts.
+	 * @param TimelineVisibilityServiceInterface $visibility  Who may manage the timeline, and its audit facts.
 	 * @param IUserSession              $userSession The caller.
 	 */
 	public function __construct(
 		private readonly EntryClosureMapper $closures,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -121,7 +122,9 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$written = $this->closures->insert(entity: $this->newClosure(object: $object, reason: $reason));
-		$this->visibility->auditTimelineEvent(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure());
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure())
+		);
 
 		return $written->closure();
 	}//end close()
@@ -183,14 +186,30 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$this->closures->deleteForObject(objectUuid: $uuid);
-		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::REOPEN_AUDIT_ACTION,
-			context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
-		);
+		$this->auditReopen(object: $object, removed: $existing);
 
 		return true;
 	}//end reopen()
+
+	/**
+	 * Record on the object's audit trail that its closure was removed.
+	 *
+	 * @param ObjectEntity $object  The object that reopened.
+	 * @param EntryClosure $removed The closure that was removed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function auditReopen(ObjectEntity $object, EntryClosure $removed): void {
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::REOPEN_AUDIT_ACTION,
+				context: ['closed' => $removed->closure(), 'by' => $this->callerUid()]
+			)
+		);
+	}//end auditReopen()
 
 	/**
 	 * Refuse a caller who may not manage the object's timeline.

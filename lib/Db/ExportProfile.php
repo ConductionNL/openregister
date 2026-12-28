@@ -204,7 +204,7 @@ class ExportProfile extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (ExportProfileFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ExportProfileFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
