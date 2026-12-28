@@ -70,18 +70,11 @@ final class D1InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => the outside callers deliberately left naming it, relative to lib/.
 	 *
-	 * The registrar that builds the import handler keeps the concrete
-	 * MappingMapper: the import writes mappings, and the interface with the
-	 * write methods is not a Kernel contract yet, so naming it from
-	 * Configuration would add a Configuration -> Integrations edge.
+	 * Empty: every outside caller types against an interface.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const LEFT = [
-		MappingMapper::class => [
-			'Service/Configuration/ConfigurationServiceFactories.php',
-		],
-	];
+	private const LEFT = [];
 
 	/**
 	 * One row per hidden class.

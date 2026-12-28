@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingWritesInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -31,7 +32,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
  *
  * Bound to MappingMapper in IntegrationsMapperRegistrar.
  */
-interface MappingMapperInterface {
+interface MappingMapperInterface extends MappingWritesInterface {
 
 	/**
 	 * Create a new mapping from array data
@@ -41,6 +42,7 @@ interface MappingMapperInterface {
 	 * @return Mapping
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Mapping;
 
 	/**
@@ -71,6 +73,7 @@ interface MappingMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
+	#[\Override]
 	public function find(int|string $id, bool $includeNullOrg = true): Mapping;
 
 	/**
@@ -108,6 +111,7 @@ interface MappingMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Mapping;
 
 	/**
@@ -121,5 +125,6 @@ interface MappingMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
+	#[\Override]
 	public function getSlugToIdMap(bool $includeNullOrg = true): array;
 }//end interface

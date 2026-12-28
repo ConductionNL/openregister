@@ -43,7 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingWritesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -67,6 +67,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -74,6 +75,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use UnexpectedValueException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
@@ -283,9 +285,9 @@ class ImportHandler {
 	/**
 	 * Mapping mapper instance for handling mapping operations.
 	 *
-	 * @var MappingMapperInterface The mapping mapper instance.
+	 * @var MappingWritesInterface The mapping mapper instance.
 	 */
-	private readonly MappingMapperInterface $mappingMapper;
+	private readonly MappingWritesInterface $mappingMapper;
 
 	/**
 	 * OpenConnector configuration service for optional integration.
@@ -1392,7 +1394,7 @@ class ImportHandler {
 
 		$existingMapping = $this->existingMappingFor(run: $run, slug: $slug);
 		if ($existingMapping === null) {
-			return $this->mappingMapper->createFromArray(data: $data);
+			return self::storedMapping(entity: $this->mappingMapper->createFromArray(data: $data));
 		}
 
 		return $this->updatedMapping(run: $run, existing: $existingMapping, data: $data);
@@ -1415,11 +1417,32 @@ class ImportHandler {
 			return $existing;
 		}
 
-		return $this->mappingMapper->updateFromArray(
-			id: $existing->getId(),
-			data: $data
+		return self::storedMapping(
+			entity: $this->mappingMapper->updateFromArray(
+				id: $existing->getId(),
+				data: $data
+			)
 		);
 	}//end updatedMapping()
+
+	/**
+	 * The stored mapping the mapping store returned, as a Mapping.
+	 *
+	 * @param Entity $entity What the mapping store returned.
+	 *
+	 * @return Mapping The mapping.
+	 *
+	 * @throws UnexpectedValueException When the store returned something else.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function storedMapping(Entity $entity): Mapping {
+		if ($entity instanceof Mapping === false) {
+			throw new UnexpectedValueException('The mapping store returned a ' . $entity::class . ', not a Mapping.');
+		}
+
+		return $entity;
+	}//end storedMapping()
 
 	/**
 	 * The slug an imported mapping is matched on: its slug, else its name. Logs a warning when it has neither.
@@ -1470,7 +1493,7 @@ class ImportHandler {
 		}
 
 		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+			return self::storedMapping(entity: $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true));
 		} catch (Exception $e) {
 			$this->logger->debug(
 				message: '[ImportHandler] Existing mapping lookup failed, will create new',

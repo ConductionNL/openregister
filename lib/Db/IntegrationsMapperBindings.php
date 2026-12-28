@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 
@@ -70,6 +71,7 @@ final class IntegrationsMapperBindings {
 		MapLinkMapperInterface::class         => MapLinkMapper::class,
 		MappingMapperInterface::class         => MappingMapper::class,
 		MappingLookupInterface::class         => MappingMapper::class,
+		MappingWritesInterface::class         => MappingMapper::class,
 		OpenProjectLinkMapperInterface::class => OpenProjectLinkMapper::class,
 		PhotoLinkMapperInterface::class       => PhotoLinkMapper::class,
 		PollLinkMapperInterface::class        => PollLinkMapper::class,
