@@ -10,7 +10,7 @@
 ## 2. Version diff
 
 - [ ] 2.1 A route compares two versions of an object (version numbers or audit trail ids) and returns the changed fields with old and new values; route-table snapshot updated
-- [ ] 2.2 A changed relation is returned with both ids and a `display` name; unit tests for the diff service
+- [x] 2.2 `VersionDiff` answers the changed fields with old and new values (unchanged ones marked `changed: false` on request) and a changed relation with both ids and a `display` name. Verify: `tests/Unit/Service/Object/VersionDiffTest.php`
 - [ ] 2.3 The requirement "The system MUST support version comparison with visual diffs" loses its deferred note and its scenarios link their tests
 
 ## 3. Draft scenarios
