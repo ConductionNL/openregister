@@ -897,3 +897,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T05:47:50Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T05:49:20Z rn-6 end ConductionNL/pipelinq#6321 PR #6368 removes portal cleanup and admin; claim kept for next slice
+- 2026-12-28T05:49:20Z rn-6 run-end 41m reason:other: 11 reviews approved, openregister#19899 built (PR #19908), pipelinq#6321 slice 1 (PR #6368), stackiq#3284 duplicate PR closed stories:ConductionNL/openregister#19899,ConductionNL/pipelinq#6321,ConductionNL/stackiq#3284
