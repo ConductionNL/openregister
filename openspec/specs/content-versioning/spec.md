@@ -362,6 +362,7 @@ By default, search queries MUST return only published versions of objects. Users
 - **GIVEN** object `melding-1` has a published title `Overlast` and a draft with title `Geluidsoverlast centrum`
 - **WHEN** a user searches for `Geluidsoverlast` without any version parameter
 - **THEN** the search MUST NOT return `melding-1` (the published title does not match)
+- @e2e exclude holds by construction, no screen of its own: a named draft is stored in `openregister_draft_versions` as a delta and never written to the object's table, which is the only table search reads, until DraftPromoter promotes it; a list with drafts present returns the same rows, asserted by phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithDraftsCarriesTheKeysAndKeepsItsRows and phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithoutTheParameterIsUntouched
 
 #### Scenario: Search with draft inclusion
 @e2e exclude _includeDrafts is an API query parameter; the search screen has no draft toggle

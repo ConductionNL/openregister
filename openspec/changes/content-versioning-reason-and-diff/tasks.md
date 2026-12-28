@@ -16,5 +16,5 @@
 
 ## 3. Draft scenarios
 
-- [ ] 3.1 Link or write the test for "Default search excludes drafts"
+- [x] 3.1 "Default search excludes drafts" holds by construction (drafts live in their own table); the scenario carries a reasoned `@e2e exclude` naming the list tests
 - [ ] 3.2 Link or write the Drafts-tab promotion test
