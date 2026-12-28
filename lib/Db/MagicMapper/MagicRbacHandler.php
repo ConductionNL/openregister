@@ -78,7 +78,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -2572,7 +2571,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return TokenCeiling The ceiling.
 	 */
 	private function tokenCeiling(): TokenCeiling {
-		return new TokenCeiling(narrower: new TokenGrantNarrower(), compiler: $this->matchSql(), matcher: $this->conditionMatcher);
+		return new TokenCeiling(compiler: $this->matchSql(), matcher: $this->conditionMatcher);
 	}//end tokenCeiling()
 
 	/**

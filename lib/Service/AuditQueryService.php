@@ -71,17 +71,23 @@ class AuditQueryService implements AuditQueryServiceInterface {
 	private const DEFAULT_LIMIT = 50;
 
 	/**
+	 * Filters and sorts the collected rows by creation instant. Stateless, so this class builds it itself.
+	 *
+	 * @var RowCreationWindow
+	 */
+	private readonly RowCreationWindow $creation;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Cross-schema object search (audit entries ARE objects).
 	 * @param RegisterSchemaCatalogInterface    $catalog       Register and schema lookup + register/schema relationship helpers.
-	 * @param RowCreationWindow         $creation      Filters and sorts the collected rows by creation instant.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly RegisterSchemaCatalogInterface $catalog,
-		private readonly RowCreationWindow $creation = new RowCreationWindow(),
 	) {
+		$this->creation = new RowCreationWindow();
 	}//end __construct()
 
 	/**
