@@ -189,6 +189,13 @@ async function copyIdentifier(item) {
 						{{ t('openregister', 'Diagram') }}
 					</NcButton>
 				</div>
+				<NcButton
+					v-if="register && !managingConfiguration"
+					class="importFromProvider"
+					data-testid="register-import-from-provider"
+					@click="importFromProvider()">
+					{{ t('openregister', 'Import from provider') }}
+				</NcButton>
 				<RegisterModelDiagram
 					v-if="register && schemaView === 'diagram'"
 					:registerId="register.id" />
@@ -713,6 +720,17 @@ export default {
 		editSchema(schema) {
 			schemaStore.setSchemaItem(schema)
 			navigationStore.setModal('editSchema')
+		},
+
+		/**
+		 * Open the import wizard with this register preselected and locked.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 * @return {void}
+		 */
+		importFromProvider() {
+			navigationStore.setTransferData({ lockedRegister: this.register.id })
+			navigationStore.setModal('importSchemaWizard')
 		},
 
 		/**
