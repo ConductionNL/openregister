@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Service\Credential\GitHubAppInstallationTokens;
+use OCA\OpenRegister\Service\Credential\GitHubAppJwt;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
@@ -50,6 +51,7 @@ use RuntimeException;
 
 #[CoversClass(GitHubAppInstallationTokens::class)]
 #[CoversClass(CredentialBrokerService::class)]
+#[UsesClass(GitHubAppJwt::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
 #[UsesClass(CredentialTokenSources::class)]
