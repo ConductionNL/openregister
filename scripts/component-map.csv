@@ -6752,7 +6752,7 @@ Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/Tok
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
 Controller/Support/VersionsReadServices.php,,Controller,,,,,Core
-Service/ChangeReason.php,,Service,,,,,Core
+Service/ChangeReason.php,,Service,,,,,Kernel
 Service/Object/VersionComparison.php,,Service,,,,,Core
 Service/Object/VersionDiff.php,,Service,,,,,Core
 Service/Object/VersionPair.php,,Service,,,,,Core
