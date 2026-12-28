@@ -1926,7 +1926,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T07:58:52Z dd-2 run-end 40m reason:other: review queue empty and every priority review held by others; every coupling class already has an open PR stories:ConductionNL/openregister#16983
 2026-12-28T07:54:29Z dd-1 end ConductionNL/openregister#19397 eight slice PRs into feature/refactoring (#20095 #20102 #20103 #20107 #20114 #20117 #20126 #20130); reviewed and approved #20074 #20075 #20076 #20083 #20111 #20112; merged main into priority PR #17786 (Hydra Gates had timed out in checkout) and into #19493 (red only from main's duplicate key, fixed by #19646)
 - 2026-12-28T07:54:29Z dd-1 run-end 40m reason:other: 45-minute run used, review queue empty, story continues stories:ConductionNL/openregister#19397,ConductionNL/openregister#17786,ConductionNL/openregister#19493
-2026-12-28T07:49:11Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:56:31Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T08:14:41Z dd-4 end ConductionNL/openregister#19397 six interfacing slices into feature/refactoring (#20118 #20142 #20145 #20164 #20178 #20185); reviewed and approved #20135 #20138 #20141 #20143
@@ -1934,7 +1933,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T08:12:53Z dd-5 end ConductionNL/openregister#16983 FlowRunMapper coupling 13->12 in #20174; openregister#19397 IntegrationProviderCalls four units to two parameters in #20181; reviewed and approved openregister#20111
 - 2026-12-28T08:12:53Z dd-5 run-end 46m reason:other: 45-minute run used; review queue empty, two slice PRs opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#19397
 2026-12-28T08:14:04Z dd-1 start
-pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:21:02Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T08:28:57Z dd-6 end ConductionNL/openregister#20082 approved the workflow sync that unblocks Hydra Gates on priority PR #17786; #19525 conflict with feature/refactoring resolved; reviews: #19128 FIXED, #19206 FIXED, #18792 APPROVE, #19192 CHANGES then APPROVE after fix (story #20171 opened for the older orphan probes), #19170 APPROVE, #19076 APPROVE, #17478 APPROVE, #17588 CHANGES (superseded), #18112 CHANGES (superseded), #17315 CHANGES (superseded), #19842 APPROVE, #19168 CHANGES (duplicate of merged #19169), #19004 FIXED; #17602 re-review left for next run
 - 2026-12-28T08:28:57Z dd-6 run-end 41m reason:other: review queue worked through, too little time left for a full review of #17602 stories:ConductionNL/openregister#20171
@@ -1956,7 +1954,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T09:27:48Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:29:43Z dd-6 end reviews: 18 approved (integriq#5681,openregister#20227,openregister#20232,openregister#20234,openregister#20230,openregister#20238,launchpad#5034,launchpad#5035,launchpad#5038,keepiq#2774,openregister#20239,keepiq#2780,openregister#20246,keepiq#2784,keepiq#2781,filinq#3360,keepiq#2788,openregister#20265); priority PRs all claimed or waiting on checks; launchpad#4755 promotion promo-check clean but its checks still queued, unclaimed
 - 2026-12-28T09:29:43Z dd-6 run-end 41m reason:other: review queue empty for reachable repos stories:ConductionNL/integriq#5681,ConductionNL/openregister#20227,ConductionNL/openregister#20232,ConductionNL/openregister#20234,ConductionNL/openregister#20230,ConductionNL/openregister#20238,ConductionNL/launchpad#5034,ConductionNL/launchpad#5035,ConductionNL/launchpad#5038,ConductionNL/keepiq#2774,ConductionNL/openregister#20239,ConductionNL/keepiq#2780,ConductionNL/openregister#20246,ConductionNL/keepiq#2784,ConductionNL/keepiq#2781,ConductionNL/filinq#3360,ConductionNL/keepiq#2788,ConductionNL/openregister#20265
-2026-12-28T09:27:48Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:35:09Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:42:02Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T09:42:03Z dd-1 end ConductionNL/.github#1181 #3467 update routes and the 409 on tables#124, insight partial
@@ -1983,10 +1980,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T10:35:06Z dd-7 end ConductionNL/openregister#18676 reviews: approved 20302 20304 20305 18273 18279 18535 18611 18626 18672 20340 20341; fixed 18676 (duplicate deptrac keys from a merge); promotion 16482 left (172 conflicting files); priority 17786 checks queued, nothing red
 - 2026-12-28T10:35:06Z dd-7 run-end 39m reason:other: review queue emptied stories:ConductionNL/openregister#20302,#20304,#20305,#18273,#18279,#18535,#18611,#18626,#18672,#18676,#20340,#20341
 2026-12-28T10:34:55Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T10:34:55Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T10:35:06Z dd-7 end ConductionNL/openregister#18676 reviews: approved 20302 20304 20305 18273 18279 18535 18611 18626 18672 20340 20341; fixed 18676 (duplicate deptrac keys from a merge); promotion 16482 left (172 conflicting files); priority 17786 checks queued, nothing red
-- 2026-12-28T10:35:06Z dd-7 run-end 39m reason:other: review queue emptied stories:ConductionNL/openregister#20302,#20304,#20305,#18273,#18279,#18535,#18611,#18626,#18672,#18676,#20340,#20341
-2026-12-28T10:34:55Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:42:07Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:48:59Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T10:56:07Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1998,7 +1991,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:13:39Z dd-4 end ConductionNL/openregister#16984 four complexity slices ready for review (#20381 #20384 #20390 #20397); reviews: #20343 #20347 #20346 #20349 #20354 APPROVE
 - 2026-12-28T11:13:39Z dd-4 run-end 40m reason:other: run budget nearly used, remaining free slices all locked by other workers stories:ConductionNL/openregister#16984
-2026-12-28T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:22:06Z dd-5 end ConductionNL/openregister#16984 five phpmd class-complexity slices ready for review (#20387 #20395 #20402 #20404 #20407); reviewed #20385 and #20400 (approved)
 - 2026-12-28T11:22:06Z dd-5 run-end 41m reason:other: 45-minute budget nearly used, less than 5 minutes left stories:ConductionNL/openregister#16984
@@ -2018,7 +2010,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
 - 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
 2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
 - 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
 2026-12-28T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2026,47 +2017,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T12:17:26Z dd-4 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#20441,ConductionNL/openregister#20443,ConductionNL/openregister#17037,ConductionNL/openregister#16958
 2026-12-28T12:20:43Z dd-5 end ConductionNL/openregister#16984 five complexity slice PRs (#20461 #20473 #20481 #20484 #20490); reviews: APPROVE or#20452 or#20459 or#20460 or#20457 or#20463 or#20485
 - 2026-12-28T12:20:43Z dd-5 run-end 40m reason:other: about 45-minute budget nearly used; review queue held by siblings, remaining time went to complexity slices stories:ConductionNL/openregister#16984
-2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
-- 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
-2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
-- 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
-2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
-- 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
-2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
-- 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
-2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
-- 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
-2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
-- 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
-2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
-- 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
-2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
-- 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
-2026-12-28T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:17:26Z dd-4 end ConductionNL/openregister#20441 fix PR #20442; follow-up story #20443 built in #20448; coverage slice #20453 (ExplicitRevealMasker, #17037); unit-size slices #20468 and #20472 (#16958); reviewed and approved #20471
-- 2026-12-28T12:17:26Z dd-4 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#20441,ConductionNL/openregister#20443,ConductionNL/openregister#17037,ConductionNL/openregister#16958
-2026-12-28T12:20:43Z dd-5 end ConductionNL/openregister#16984 five complexity slice PRs (#20461 #20473 #20481 #20484 #20490); reviews: APPROVE or#20452 or#20459 or#20460 or#20457 or#20463 or#20485
-- 2026-12-28T12:20:43Z dd-5 run-end 40m reason:other: about 45-minute budget nearly used; review queue held by siblings, remaining time went to complexity slices stories:ConductionNL/openregister#16984
-2026-12-28T12:02:54Z dd-2 end ConductionNL/openregister#16983 slice ExampleSetTasks coupling 13->12 in PR #20465; reviewed and approved #20409 #20411 #20416 #20418 #20421 #20423 #20424 #20426 #20464
-- 2026-12-28T12:02:54Z dd-2 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#16983
-2026-12-28T12:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T11:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:07:36Z dd-3 end ConductionNL/openregister#16984 three phpmd class-complexity slices ready for review (#20455 #20458 #20466); reviewed #20426 (approved), #20451 (fixed), #20454 (approved)
-- 2026-12-28T12:07:36Z dd-3 run-end 40m reason:other: 45-minute budget nearly used, next free class (AppHostSettingsService) is a base class extended by apps and touched by open PR #16708 stories:ConductionNL/openregister#16984
-2026-12-28T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:17:26Z dd-4 end ConductionNL/openregister#20441 fix PR #20442; follow-up story #20443 built in #20448; coverage slice #20453 (ExplicitRevealMasker, #17037); unit-size slices #20468 and #20472 (#16958); reviewed and approved #20471
-- 2026-12-28T12:17:26Z dd-4 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#20441,ConductionNL/openregister#20443,ConductionNL/openregister#17037,ConductionNL/openregister#16958
 - 2026-12-28T12:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T12:20:43Z dd-5 end ConductionNL/openregister#16984 five complexity slice PRs (#20461 #20473 #20481 #20484 #20490); reviews: APPROVE or#20452 or#20459 or#20460 or#20457 or#20463 or#20485
-- 2026-12-28T12:20:43Z dd-5 run-end 40m reason:other: about 45-minute budget nearly used; review queue held by siblings, remaining time went to complexity slices stories:ConductionNL/openregister#16984
 2026-12-28T12:27:48Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T12:26:41Z dd-6 end ConductionNL/openregister#16983 two coupling slices up for review (#20488 PdfMetadataSanitizer, #20489 PdfTextReplacer); 8 reviews approved (#20444 #20446 #20447 #20449 #20482 #20485 #20486 #20487 #20491 #20492, two lost to siblings)
 - 2026-12-28T12:26:41Z dd-6 run-end 38m reason:other: review queue empty and no next slice fits the minutes left (ExampleSetTasks analysed and released) stories:ConductionNL/openregister#16983
@@ -2082,7 +2033,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T13:34:14Z dd-7 run-end 47m reason:other: all cleanup slices taken, scan posted stories:ConductionNL/openregister#16983,ConductionNL/openregister#16984,ConductionNL/openregister#17786
 2026-12-28T13:12:54Z dd-3 end ConductionNL/openregister#16983 AbstractTool coupling slice in PR #20530; reviewed and approved #20498
 - 2026-12-28T13:12:54Z dd-3 run-end 46m reason:other: 45 minutes used stories:ConductionNL/openregister#16983
-2026-12-28T12:56:03Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T12:56:47Z dd-1 end ConductionNL/openregister#16984 SchemaSlugRename slice in #20539; reviews: approved #17371 #20486 #20491 #20482 #20494 #20495
 - 2026-12-28T12:56:47Z dd-1 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#16984
 2026-12-28T13:02:52Z dd-2 end ConductionNL/openregister#16984 slice EntityRelationMapper TooManyMethods 30->25 in PR #20523 (two query classes with tests); reviews: approved #20492 #20518 #20528 #20529 #20527, fixed #20526 (newTask unit size, cc2fc38e)
@@ -2098,8 +2048,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T13:41:40Z dd-6 end ConductionNL/openregister#16984 JourneyRunService complexity slice ready for review in #20595
 - 2026-12-28T13:41:40Z dd-6 run-end 53m reason:other: time used; priority PRs and review queue all held by siblings, coupling slices of #16983 all taken, did one complexity slice of #16984 stories:ConductionNL/openregister#16984
 2026-12-28T13:42:00Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T13:41:40Z dd-6 end ConductionNL/openregister#16984 JourneyRunService complexity slice ready for review in #20595
-- 2026-12-28T13:41:40Z dd-6 run-end 53m reason:other: time used; priority PRs and review queue all held by siblings, coupling slices of #16983 all taken, did one complexity slice of #16984 stories:ConductionNL/openregister#16984
 - 2026-12-28T13:43:19Z dd-8 end - reviews: approved openregister#20535 #20540 #20561 #20564 #20547 #20556 #20565 #20570; #20571 merged before review, unclaimed; priority PRs needed nothing from dd
 - 2026-12-28T13:43:19Z dd-8 run-end 40m reason:other: 45-minute budget used (review queue work) stories:
 - 2026-12-28T13:48:57Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2118,24 +2066,14 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T14:28:05Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T14:28:56Z dd-6 end ConductionNL/openregister#20606,#19167,#19243,#19768,#19891,#19896,#19874,#20470,#20265 approved; #19207,#19208,#19214,#19959 conflicts resolved and FIXED; opened story #20629 (search trail stores raw session id)
 - 2026-12-28T14:28:56Z dd-6 run-end 41m reason:other: review queue empty except two large conflicting feature PRs (#20131, #20247) that do not fit a full review in the minutes left stories:ConductionNL/openregister#20629
-2026-12-28T14:28:05Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T14:39:17Z dd-7 note: accepted cx-7's fix on #20635; pushed unit-ratchet fixes to #20639 (836e2eb0), #20642 (dba7de64), #20648 (d5955003), each back in review
 2026-12-28T14:35:58Z dd-7 end ConductionNL/openregister#16984 four ImportHandler TooManyMethods slices into feature/refactoring (#20635 magic tables, #20639 flows, #20642 mappings, #20648 register schema links; 183 methods, each slice 4 to 9 fewer); reviewed and approved 7 PRs (20626 20627 20632 20633 20638 20645 20649 20650)
 - 2026-12-28T14:35:58Z dd-7 run-end 41m reason:other: review queue drained, four cleanup slices opened, under 5 minutes left stories:ConductionNL/openregister#16984
-2026-12-28T14:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T14:39:17Z dd-7 note: accepted cx-7's fix on #20635; pushed unit-ratchet fixes to #20639 (836e2eb0), #20642 (dba7de64), #20648 (d5955003), each back in review
-2026-12-28T14:35:58Z dd-7 end ConductionNL/openregister#16984 four ImportHandler TooManyMethods slices into feature/refactoring (#20635 magic tables, #20639 flows, #20642 mappings, #20648 register schema links; 183 methods, each slice 4 to 9 fewer); reviewed and approved 7 PRs (20626 20627 20632 20633 20638 20645 20649 20650)
-- 2026-12-28T14:35:58Z dd-7 run-end 41m reason:other: review queue drained, four cleanup slices opened, under 5 minutes left stories:ConductionNL/openregister#16984
-2026-12-28T14:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-28T14:39:17Z dd-7 note: accepted cx-7's fix on #20635; pushed unit-ratchet fixes to #20639 (836e2eb0), #20642 (dba7de64), #20648 (d5955003), each back in review
 2026-12-28T14:41:56Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T14:43:28Z dd-8 end ConductionNL/openregister#16984 three ECC slices up for review (#20651, #20654, #20665); reviewed and approved #20616, #20622, #20624, #20630, #20652, #20653
 - 2026-12-28T14:43:28Z dd-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16984
 2026-12-28T14:49:00Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-28T15:05:17Z dd-3 end ConductionNL/openregister#16983 cleared conflicts on 11 of our refactoring PRs (20174 18390 20098 18532 19209 19667 19777 19917 20260 20216 20220 20223), closed superseded 19525
-- 2026-12-28T15:05:17Z dd-3 run-end 38m reason:other: conflict work on own PRs done; credential-broker conflicts need a careful merge, left for next run stories:ConductionNL/openregister#16983
-2026-12-28T14:55:58Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:05:17Z dd-3 end ConductionNL/openregister#16983 cleared conflicts on 11 of our refactoring PRs (20174 18390 20098 18532 19209 19667 19777 19917 20260 20216 20220 20223), closed superseded 19525
 - 2026-12-28T15:05:17Z dd-3 run-end 38m reason:other: conflict work on own PRs done; credential-broker conflicts need a careful merge, left for next run stories:ConductionNL/openregister#16983
 2026-12-28T14:55:58Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2147,7 +2085,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-28T15:12:49Z dd-4 run-end 37m reason:other: review queue empty, two complexity slices of #16984 done stories:ConductionNL/openregister#16984
 2026-12-28T15:13:57Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:21:00Z dd-2 start
-pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:21:03Z dd-5 end ConductionNL/openregister#18340 SchemaMapper 18 to 15 fields in #20699 (into feature/refactoring); #18066 slice: three TenancyIdentityTrait psalm baseline entries out in #20710; reviewed and approved 5 PRs (20695 20697 20700 20701 20711)
 - 2026-12-28T15:21:03Z dd-5 run-end 40m reason:other: review queue drained, two cleanup PRs opened, under 5 minutes left stories:ConductionNL/openregister#18340,ConductionNL/openregister#18066
 2026-12-28T15:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2183,7 +2120,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T16:43:55Z dd-8 end ConductionNL/openregister#20734,#20731,#20740,#20655,#20611,#20609,#20600 approved; #19671,#19725,#19656 conflicts resolved (FIXED); #20718 changes requested (untested MagicMapper quiet deferral, audit scenario)
 - 2026-12-28T16:43:55Z dd-8 run-end 40m reason:other: review queue drained of PRs claimable in the time left (remaining ones 685-4184 lines, claimed by siblings) stories:ConductionNL/openregister#20734,ConductionNL/openregister#20731,ConductionNL/openregister#19671,ConductionNL/openregister#19725,ConductionNL/openregister#19656,ConductionNL/openregister#20740,ConductionNL/openregister#20718,ConductionNL/openregister#20655,ConductionNL/openregister#20611,ConductionNL/openregister#20609,ConductionNL/openregister#20600
 2026-12-28T16:42:01Z dd-5 start
-pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:49:06Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:52:26Z dd-1 end ConductionNL/openregister#17037 reviewed 8 PRs (APPROVE 20557, 20439, 20436, 19774, 19707, 19908; FIXED 19589, 19240, 17650 with conflict merges and a register version bump), coverage slices #20766 #20768 #20771 #20774
 - 2026-12-28T16:52:26Z dd-1 run-end 38m reason:other: review queue down to two large PRs, coverage slices until the time was used stories:ConductionNL/openregister#17037,ConductionNL/openregister#20546,ConductionNL/openregister#20435,ConductionNL/openregister#20433,ConductionNL/openregister#17432,ConductionNL/openregister#17172
@@ -2213,3 +2149,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-28T18:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T18:10:22Z dd-4 end ConductionNL/openregister#20721 built, PR #20810 open; reviewed and approved #20614 and #20803; #17186 built on its branch (stacked on #20810), PR and progress comment refused by the session safety check
 - 2026-12-28T18:10:22Z dd-4 run-end 38m reason:other: PR for #17186 refused by safety check stories:ConductionNL/openregister#20721,ConductionNL/openregister#17186
+- 2026-12-28T18:14:05Z dd-1 start
+  pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T18:22:03Z dd-5 end ConductionNL/openregister#19396 interfacing slices PR #20823 (5 units) and PR #20840 (OAuth2TokenSet::withAccount); reviewed and approved #20807 #20824; #17186/#20721 held by dd-4, priority PRs claimed by siblings or waiting on CI
+- 2026-12-28T18:22:03Z dd-5 run-end 41m reason:other: time used after two refactoring PRs and two reviews stories:ConductionNL/openregister#19396
