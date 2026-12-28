@@ -35,21 +35,21 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources
- * @covers \OCA\OpenRegister\Repair\Support\DeclaredJobSources
- * @covers \OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore
- * @covers \OCA\OpenRegister\Repair\Support\RepairStore
- * @covers \OCA\OpenRegister\Repair\Support\FlowTimerTables
- * @covers \OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets
- * @covers \OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets
- * @covers \OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore
- * @covers \OCA\OpenRegister\Repair\Support\SpecialRightsStore
- * @covers \OCA\OpenRegister\Repair\Support\ScheduleSources
- */
+#[CoversClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\DeclaredJobSources::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\Support\ScheduleSources::class)]
 final class RepairStepPairsTest extends TestCase {
 
 	/**
@@ -78,10 +78,9 @@ final class RepairStepPairsTest extends TestCase {
 	 * @param class-string                $class The pair class.
 	 * @param array<string, class-string> $props Property name to type.
 	 *
-	 * @dataProvider pairs
-	 *
 	 * @return void
 	 */
+	#[DataProvider('pairs')]
 	public function testAPairCarriesWhatItWasGiven(string $class, array $props): void {
 		$given = [];
 		foreach ($props as $name => $type) {
