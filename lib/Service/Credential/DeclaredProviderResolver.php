@@ -140,12 +140,12 @@ class DeclaredProviderResolver {
 	public function resolve(string $identifier): array {
 		$declaration = $this->declarationOf(identifier: $identifier);
 		if ($declaration === null) {
-			return $this->state(status: self::STATUS_UNKNOWN, origin: '', lane: '', entry: null);
+			return ['status' => self::STATUS_UNKNOWN, 'origin' => '', 'lane' => '', 'entry' => null];
 		}
 
 		$origin = $declaration['app'];
 		if ($declaration['valid'] === false) {
-			return $this->state(status: self::STATUS_INVALID, origin: $origin, lane: '', entry: null);
+			return ['status' => self::STATUS_INVALID, 'origin' => $origin, 'lane' => '', 'entry' => null];
 		}
 
 		return $this->laneState(identifier: $identifier, declaration: $declaration);
@@ -167,7 +167,7 @@ class DeclaredProviderResolver {
 			$entry = $this->providerEntry(declared: $declaration['entry'], origin: $origin);
 		}
 
-		return $this->state(status: $status, origin: $origin, lane: $declaration['lane'], entry: $entry);
+		return ['status' => $status, 'origin' => $origin, 'lane' => $declaration['lane'], 'entry' => $entry];
 	}//end laneState()
 
 	/**
@@ -486,18 +486,4 @@ class DeclaredProviderResolver {
 			'origin'      => $origin,
 		];
 	}//end providerEntry()
-
-	/**
-	 * A resolution result.
-	 *
-	 * @param string                    $status The admission state.
-	 * @param string                    $origin The declaring app, '' when unknown.
-	 * @param string                    $lane   The admission lane, '' when invalid or unknown.
-	 * @param array<string, mixed>|null $entry  The admitted entry.
-	 *
-	 * @return array{status: string, origin: string, lane: string, entry: array<string, mixed>|null}
-	 */
-	private function state(string $status, string $origin, string $lane, ?array $entry): array {
-		return ['status' => $status, 'origin' => $origin, 'lane' => $lane, 'entry' => $entry];
-	}//end state()
 }//end class
