@@ -850,3 +850,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T03:41:47Z rn-5 end ConductionNL/decidiq#3477 two slices, PRs #3483 and #3484 into feature/refactoring
 2026-12-28T03:41:47Z rn-5 reviews approved thematiq#3970 thematiq#3975 humaniq#1927 integriq#5517 decidiq#3269 dossiq#10170
 - 2026-12-28T03:41:47Z rn-5 run-end 40m reason:other: review queue and ladder worked, remaining items claimed by siblings or waiting on checks stories:openregister#19729,decidiq#3368,decidiq#3477,.github#1205
+2026-12-28T03:48:10Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
