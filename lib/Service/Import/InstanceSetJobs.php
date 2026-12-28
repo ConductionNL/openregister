@@ -99,7 +99,10 @@ class InstanceSetJobs {
 	 */
 	public function queueSerialise(string $uid, mixed $encryption=null): array {
 		$selection = ['instance' => true];
-		$entry     = $this->encryptionFor(block: $encryption, jobName: 'instance-serialise-'.bin2hex(random_bytes(8)), uid: $uid, header: null);
+		$entry     = $this->encryptionFor(
+			block: $encryption,
+			job: ['name' => 'instance-serialise-'.bin2hex(random_bytes(8)), 'uid' => $uid, 'header' => null]
+		);
 		if ($entry !== null) {
 			$selection['encryption'] = $entry;
 		}
@@ -135,7 +138,7 @@ class InstanceSetJobs {
 		if ($this->isEncryptedFile(path: $staged) === true) {
 			try {
 				$header = $this->services->encryption->headerOf(path: $staged);
-				$entry  = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $header);
+				$entry  = $this->encryptionFor(block: $encryption, job: ['name' => 'instance-'.$token, 'uid' => $uid, 'header' => $header]);
 			} catch (EncryptedSetException $error) {
 				$entry = null;
 			}
@@ -386,14 +389,13 @@ class InstanceSetJobs {
 	/**
 	 * The job's encryption entry for a request's block, or null when it asks for none.
 	 *
-	 * @param mixed                   $block   The request's block.
-	 * @param string                  $jobName A name for a one-use key.
-	 * @param string                  $uid     The administrator asking.
-	 * @param mixed                   $header  A load's file header (EncryptedSetHeader), or null.
+	 * @param mixed                                           $block The request's block.
+	 * @param array{name: string, uid: string, header: mixed} $job   A name for a one-use key, the administrator asking,
+	 *                                                               and a load's file header (EncryptedSetHeader) or null.
 	 *
 	 * @return array<string, string>|null The entry.
 	 */
-	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
+	private function encryptionFor(mixed $block, array $job): ?array {
 		if (in_array($block, [null, '', []], true) === true) {
 			return null;
 		}
@@ -402,7 +404,7 @@ class InstanceSetJobs {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->services->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
+		return $this->services->encryption->forJob(block: $block, jobName: $job['name'], uid: $job['uid'], fileHeader: $job['header']);
 	}//end encryptionFor()
 
 	/**

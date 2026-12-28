@@ -59,22 +59,36 @@ final class SchemaPropertyDocument {
 	 * @return stdClass
 	 */
 	private static function nestedObject(array $property): stdClass {
+		$entries = self::entries(value: $property['properties']);
 		$nested = new stdClass();
 		$nested->type = 'object';
 		$nested->title = $property['title'];
-		$nested->required = [];
+		$nested->required = self::requiredNames(entries: $entries);
 		$nested->properties = new stdClass();
-
-		foreach (self::entries(value: $property['properties']) as $name => $subProperty) {
-			if (($subProperty['required'] ?? null) === true) {
-				$nested->required[] = $name;
-			}
-
+		foreach ($entries as $name => $subProperty) {
 			$nested->properties->{$name} = self::subProperty(subProperty: $subProperty);
 		}
 
 		return $nested;
 	}//end nestedObject()
+
+	/**
+	 * The names of the nested properties flagged `required: true`, in order.
+	 *
+	 * @param array<int|string, mixed> $entries The nested properties by name.
+	 *
+	 * @return array<int, int|string>
+	 */
+	private static function requiredNames(array $entries): array {
+		$required = [];
+		foreach ($entries as $name => $subProperty) {
+			if (($subProperty['required'] ?? null) === true) {
+				$required[] = $name;
+			}
+		}
+
+		return $required;
+	}//end requiredNames()
 
 	/**
 	 * A nested property: its keys as declared, without an empty `oneOf`.

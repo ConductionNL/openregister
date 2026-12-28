@@ -1532,7 +1532,7 @@ class ImportHandler {
 		}
 
 		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug]);
 		} catch (Exception $e) {
 			$this->logger->debug(
 				message: '[ImportHandler] Existing mapping lookup failed, will create new',
@@ -3367,7 +3367,7 @@ class ImportHandler {
 			return;
 		}
 
-		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap(includeNullOrg: true);
+		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap();
 		$this->logMappingImportStart(run: $run);
 		$this->importEachMapping(run: $run);
 	}//end importMappingComponents()

@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
@@ -130,7 +129,6 @@ final class DbRegistrar {
 		MagicDecimalWideningInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
 		MagicFolderLookupInterface::class => MagicMapper::class,
-		MagicIdentifierLookupInterface::class => MagicMapper::class,
 		MagicMultiTableSearchInterface::class => MagicMapper::class,
 		MagicTrashListingInterface::class => MagicMapper::class,
 		MagicTrashPageInterface::class => MagicMapper::class,
