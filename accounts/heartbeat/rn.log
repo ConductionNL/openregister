@@ -862,3 +862,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T04:02:01Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T04:15:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T04:48:54Z rn-7 end ConductionNL/openregister#16986 slice PR #19840 (three helpers mapped to their caller, exposed 20,680 to 20,165); ConductionNL/portaliq#5084 slice PR #5721 (11 kpi-cards scenarios, 5 new node tests)
+- 2026-12-28T04:48:54Z rn-7 run-end 45m reason:other: run time used after two slices; review queue was empty stories:ConductionNL/openregister#16986,ConductionNL/portaliq#5084
