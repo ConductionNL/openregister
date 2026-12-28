@@ -6366,6 +6366,7 @@ Controller/Support/FlowWebhookTargets.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookRunning.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookControllerServices.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAdmission.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookCall.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookLiveTarget.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookAnswers.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookQueueing.php,,Controller,,,,,Processes
@@ -7031,8 +7032,13 @@ Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
 Db/Tenancy/OrganisationFilterOptions.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicIdentifierFind.php,,Db,,,,,Kernel
+Db/WebhookDeliveryOutcome.php,,Db,,,,,Integrations
+Db/WebhookSecretSeal.php,,Db,,,,,Integrations
 Service/Confidentiality/ReleaseMoment.php,,Service,,,,,Core
 Service/Observability/RequestMetricKeyPart.php,,Service,,,,,Integrations
+Service/UserMigration/ExportValues.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
 Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
@@ -7048,6 +7054,8 @@ Service/File/FilePublicationGuard.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicFacetQueryInterface.php,,Db,,,,,Core
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseOutcomeRecorder.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
@@ -7058,6 +7066,7 @@ Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Service/Credential/CredentialRecords.php,,Service,,,,,Integrations
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Formats/DutchStringFormats.php,,Formats,,,,,Core
 Formats/ExtendedFieldTypeValidatorInterface.php,,Formats,,,,,Core
 Formats/FormatFactory.php,,Formats,,,,,Core
