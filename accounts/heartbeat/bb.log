@@ -1376,3 +1376,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T15:28:56Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:33:29Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:44:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T15:53:44Z bb-6 end openregister#20282 graphql-api spec rewritten (PR 20723); coverage slices of #17037 as PRs 20730-20741 plus recompute-result; priority PR #20270 conflict resolved and handed back
+- 2026-12-28T15:53:44Z bb-6 run-end 37m reason:other: review queue empty after one approval and one conflict fix, no further buildable item found in time stories:ConductionNL/openregister#20282,ConductionNL/openregister#17037
+- 2026-12-28T15:54:25Z bb-6 run-end 40m reason:other: stopped a few minutes short of 45m after the last slice PR; the line above wrongly says no item was found, stories:ConductionNL/openregister#20282,ConductionNL/openregister#17037
