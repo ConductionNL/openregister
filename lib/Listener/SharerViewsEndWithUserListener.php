@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\BeforeUserDeletedEvent;
@@ -44,11 +44,11 @@ class SharerViewsEndWithUserListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param SharerFolderAccess $sharerAccess Ends the views and the grants made through them.
+	 * @param SharerViewsEndingInterface $sharerAccess Ends the views and the grants made through them.
 	 * @param LoggerInterface    $logger       Where a failure is reported.
 	 */
 	public function __construct(
-		private readonly SharerFolderAccess $sharerAccess,
+		private readonly SharerViewsEndingInterface $sharerAccess,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

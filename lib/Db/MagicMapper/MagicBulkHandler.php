@@ -405,7 +405,9 @@ class MagicBulkHandler {
 	 */
 	private function upsertCollectedRows(MagicUpsertChunkRun $run): void {
 		$run->collectColumnsAndUuids();
-		$run->isPostgres = $this->sql->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		$platform        = $this->sql->db->getDatabasePlatform();
+		$run->isPostgres = $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		$run->isSqlite   = stripos($platform::class, 'Sqlite') !== false;
 		$run->fullTableName = $this->getFullTableName(tableName: $run->tableName);
 
 		if (empty($run->uuids) === false) {
