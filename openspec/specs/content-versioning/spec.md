@@ -122,7 +122,7 @@ A draft version MUST be mergeable into the published version, replacing the curr
 
 Users MUST be able to compare any two versions (draft vs published, any two historical versions) with field-level diffs. The diff MUST identify added, removed, and modified fields with their old and new values.
 
-> **Status: deferred** — No diffing service found in codebase as of 2026-04-30 coverage scan. Track separately before implementing.
+Served by `GET /api/objects/{register}/{schema}/{id}/versions/diff?from=<version>&to=<version>` (`VersionsController::diff`). A version is named `main` for the published object, a semantic version or an audit trail id for a state rebuilt from the audit trail, or a draft key.
 
 #### Scenario: Compare draft with published version
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -152,6 +152,8 @@ Users MUST be able to compare any two versions (draft vs published, any two hist
 - **AND** version `1.0.5` has relation `assignee` pointing to `contact-2` (name: `Piet Jansen`)
 - **WHEN** the user requests a diff between `1.0.2` and `1.0.5`
 - **THEN** the diff MUST show the relation change with both the reference IDs and a human-readable summary: `{"assignee": {"old": {"id": "contact-1", "display": "Jan de Vries"}, "new": {"id": "contact-2", "display": "Piet Jansen"}}}`
+- **AND** a referenced object the reader may not read MUST have `display: null`, so the diff never reveals its name
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionDiffTest::testARelationChangeShowsBothIdsAndTheirDisplayNames and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt
 
 ### Requirement: The system MUST support version rollback
 Users MUST be able to revert an object to any previous version from its history. Rollback MUST create a new version (not delete intermediate versions) to preserve the complete audit trail. The existing `RevertHandler` and `AuditTrailMapper.revertObject()` MUST be extended to support rollback by version number in addition to the existing DateTime and audit trail ID modes.

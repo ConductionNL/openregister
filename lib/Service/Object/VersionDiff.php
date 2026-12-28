@@ -138,10 +138,25 @@ final class VersionDiff {
 			$value = ($value['id'] ?? $value['uuid'] ?? null);
 		}
 
-		if ((is_string($value) === true && $value !== '') || is_int($value) === true) {
+		if (is_int($value) === true) {
 			return (string) $value;
 		}
 
-		return null;
+		return self::nonEmptyString(value: $value);
 	}//end idOf()
+
+	/**
+	 * A value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string, or null.
+	 */
+	private static function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 }//end class

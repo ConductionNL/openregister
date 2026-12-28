@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\VersionComparison;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 
 /**
@@ -35,14 +36,16 @@ final class VersionsControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DraftService               $drafts   Owns the drafts and who may touch them.
-	 * @param DraftPromoter              $promoter Makes a draft the published version.
-	 * @param AccessLinkServiceInterface $links    Mints the preview link.
+	 * @param DraftService               $drafts     Owns the drafts and who may touch them.
+	 * @param DraftPromoter              $promoter   Makes a draft the published version.
+	 * @param AccessLinkServiceInterface $links      Mints the preview link.
+	 * @param VersionComparison          $comparison Compares two versions of an object.
 	 */
 	public function __construct(
 		public readonly DraftService $drafts,
 		public readonly DraftPromoter $promoter,
 		public readonly AccessLinkServiceInterface $links,
+		public readonly VersionComparison $comparison,
 	) {
 	}//end __construct()
 }//end class

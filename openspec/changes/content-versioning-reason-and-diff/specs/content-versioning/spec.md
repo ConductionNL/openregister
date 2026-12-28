@@ -20,3 +20,21 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **THEN** only the first write's audit entry has `changed._reason`
 - **AND** a delete, lock or read entry never carries the reason
 - @e2e exclude no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ChangeReasonTest::testAnInnerWriteWithoutAReasonDoesNotInheritTheOuterOne and phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailChangeReasonTest::testADeleteDoesNotTakeTheReason
+
+### Requirement: The system MUST support version comparison with visual diffs
+
+Users MUST be able to compare any two versions (draft vs published, any two historical versions) with field-level diffs. The diff MUST identify added, removed, and modified fields with their old and new values. Served by `GET /api/objects/{register}/{schema}/{id}/versions/diff?from=<version>&to=<version>`; a version is `main`, a semantic version, an audit trail id or a draft key.
+
+#### Scenario: Diff for relation changes
+- **GIVEN** version `1.0.2` has relation `assignee` pointing to `contact-1` (name: `Jan de Vries`)
+- **AND** version `1.0.5` has relation `assignee` pointing to `contact-2` (name: `Piet Jansen`)
+- **WHEN** the user requests a diff between `1.0.2` and `1.0.5`
+- **THEN** the diff MUST show the relation change with both the reference IDs and a human-readable summary: `{"assignee": {"old": {"id": "contact-1", "display": "Jan de Vries"}, "new": {"id": "contact-2", "display": "Piet Jansen"}}}`
+- **AND** a referenced object the reader may not read MUST have `display: null`, so the diff never reveals its name
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\VersionComparisonTest::testARelationChangeIsNamedOnlyWhereTheReaderMayReadIt
+
+#### Scenario: A version the reader does not have
+- **GIVEN** a draft key the reader may not see, or a version the audit trail does not hold
+- **WHEN** the reader requests a diff with it as `from` or `to`
+- **THEN** the response MUST be 404 with no field data
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\VersionsControllerTest::testTheDiffOfAMissingVersionOrUnreadableObjectIs404

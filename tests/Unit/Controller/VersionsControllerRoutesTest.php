@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\VersionComparison;
 use OCA\OpenRegister\Service\Object\NewDraft;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -132,7 +133,8 @@ class VersionsControllerRoutesTest extends TestCase {
 			services: new VersionsControllerServices(
 				drafts: $this->drafts,
 				promoter: $this->createMock(DraftPromoter::class),
-				links: $this->createMock(AccessLinkServiceInterface::class)
+				links: $this->createMock(AccessLinkServiceInterface::class),
+				comparison: $this->createMock(VersionComparison::class)
 			)
 		);
 	}

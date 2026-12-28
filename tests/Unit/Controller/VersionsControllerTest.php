@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Service\Object\VersionComparison;
+use OCA\OpenRegister\Service\Object\VersionPair;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Http\JSONResponse;
@@ -94,6 +96,8 @@ class VersionsControllerTest extends TestCase {
 
 	private AccessLinkServiceInterface&MockObject $links;
 
+	private VersionComparison&MockObject $comparison;
+
 	private ObjectOperationsInterface&MockObject $objects;
 
 	private Schema $schema;
@@ -134,11 +138,12 @@ class VersionsControllerTest extends TestCase {
 		$this->drafts = $this->createMock(DraftService::class);
 		$this->promoter = $this->createMock(DraftPromoter::class);
 		$this->links = $this->createMock(AccessLinkServiceInterface::class);
+		$this->comparison = $this->createMock(VersionComparison::class);
 
 		return new VersionsController(
 			$request,
 			new VersionsObjectLookup(registers: $registers, schemas: $schemas, objects: $objects, userSession: $session),
-			new VersionsControllerServices(drafts: $this->drafts, promoter: $this->promoter, links: $this->links)
+			new VersionsControllerServices(drafts: $this->drafts, promoter: $this->promoter, links: $this->links, comparison: $this->comparison)
 		);
 	}//end controller()
 
@@ -178,6 +183,47 @@ class VersionsControllerTest extends TestCase {
 		$this->assertSame(404, $unreadable->create('r', 's', 'melding-1')->getStatus());
 		$this->assertSame(404, $unreadable->show('r', 's', 'melding-1', 'update-1')->getStatus());
 	}//end testSignInAndReadAccessComeFirst()
+
+	/**
+	 * The diff route compares the two named versions; unchanged fields only when asked for.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-the-system-must-support-version-comparison-with-visual-diffs
+	 *
+	 * @return void
+	 */
+	public function testTheDiffRouteComparesTheTwoNamedVersions(): void {
+		$controller = $this->controller(params: ['from' => 'main', 'to' => 'update-1']);
+		$changes    = ['title' => ['old' => 'Overlast', 'new' => 'Geluidsoverlast centrum']];
+		$this->comparison->expects($this->never())->method('allFields');
+		$this->comparison->expects($this->once())->method('changes')
+			->with($this->anything(), $this->callback(static fn (VersionPair $pair): bool => $pair->from === 'main' && $pair->to === 'update-1'))
+			->willReturn($changes);
+
+		$response = $controller->diff('r', 's', 'melding-1');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($changes, $response->getData());
+
+		$all = $this->controller(params: ['from' => '1.0.1', 'to' => '1.0.4', 'includeUnchanged' => 'true']);
+		$this->comparison->expects($this->never())->method('changes');
+		$this->comparison->expects($this->once())->method('allFields')->willReturn(['x' => ['old' => 1, 'new' => 1, 'changed' => false]]);
+		$this->assertSame(['x' => ['old' => 1, 'new' => 1, 'changed' => false]], $all->diff('r', 's', 'melding-1')->getData());
+	}//end testTheDiffRouteComparesTheTwoNamedVersions()
+
+	/**
+	 * A version the caller does not have is 404, and an unreadable object is 404 before anything is compared.
+	 *
+	 * @return void
+	 */
+	public function testTheDiffOfAMissingVersionOrUnreadableObjectIs404(): void {
+		$controller = $this->controller(params: ['from' => 'main', 'to' => 'someone-elses']);
+		$this->comparison->method('changes')->willReturn(null);
+		$this->assertSame(404, $controller->diff('r', 's', 'melding-1')->getStatus());
+
+		$unreadable = $this->controller(readable: false);
+		$this->comparison->expects($this->never())->method('changes');
+		$this->assertSame(404, $unreadable->diff('r', 's', 'melding-1')->getStatus());
+	}//end testTheDiffOfAMissingVersionOrUnreadableObjectIs404()
 
 	/**
 	 * The list holds the drafts DraftService says the caller may see, with the names of the fields they change but not their values.
