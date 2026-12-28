@@ -379,7 +379,7 @@ final class DestructionListRun {
 		$copy = $this->copy(object: $object);
 
 		self::markDestroyed(object: $object);
-		$this->audit(object: $object, objRef: $objRef, copy: $copy);
+		$this->audit(object: $object, destruction: ['classification' => ($objRef['classification'] ?? null), 'copy' => $copy]);
 		$this->deletePermanently(uuid: (string)$uuid, object: $object);
 		$this->count['destroyed']++;
 	}//end destroyObject()
@@ -434,7 +434,7 @@ final class DestructionListRun {
 	 *
 	 * @throws RuntimeException When the copy cannot be written or must be encrypted without a usable key; the message names why
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function copy(ObjectEntity $object): ?DestructionCopy {
@@ -448,18 +448,20 @@ final class DestructionListRun {
 	/**
 	 * Write the `archival.destroyed` audit trail entry of an object.
 	 *
-	 * @param ObjectEntity         $object Object about to be destroyed
-	 * @param array<string, mixed> $objRef Its list entry
-	 * @param DestructionCopy|null $copy   Its restorable copy, when one was written
+	 * @param ObjectEntity         $object      Object about to be destroyed
+	 * @param array<string, mixed> $destruction Its list entry's `classification`, and its restorable `copy` when one was written
+	 *
+	 * @psalm-param array{classification: mixed, copy: ?DestructionCopy} $destruction
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
-	private function audit(ObjectEntity $object, array $objRef, ?DestructionCopy $copy=null): void {
+	private function audit(ObjectEntity $object, array $destruction): void {
+		$copy    = $destruction['copy'];
 		$context = [
 			'destructionListUuid' => $this->listUuid,
-			'classification' => $objRef['classification'] ?? null,
+			'classification' => $destruction['classification'],
 			'approvedBy' => array_column($this->listData['approvals'] ?? [], 'userId'),
 		];
 		if ($copy !== null) {

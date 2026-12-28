@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ class ForeignIdentifierMapper extends QBMapper {
 	 *
 	 * @return ForeignIdentifier|null The row, or null when nobody carries it.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function findByIssuerAndValue(string $issuer, string $value): ?ForeignIdentifier {
 		$qb = $this->db->getQueryBuilder();
@@ -74,7 +74,7 @@ class ForeignIdentifierMapper extends QBMapper {
 	 *
 	 * @return ForeignIdentifier[] The rows.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function findForObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();

@@ -1,0 +1,145 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "calendar_uri": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "calendar_id": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "event_uid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "event_uri": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "summary": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "dtstart": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "dtend": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "location": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        "linked_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "linked_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "tagged_with_xor": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ]
+    },
+    "indexes": {
+        "idx_cal_link_unique": [
+            [
+                "object_uuid",
+                "calendar_uri",
+                "event_uid"
+            ],
+            true
+        ],
+        "idx_cal_link_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_cal_link_register": [
+            [
+                "register_id"
+            ],
+            false
+        ],
+        "idx_cal_link_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ],
+        "idx_cal_link_event_uid": [
+            [
+                "event_uid"
+            ],
+            false
+        ]
+    }
+}

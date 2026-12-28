@@ -1,0 +1,67 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_notif_dispatch_log": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "notification_slug",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "comment": "Annotation key (per-schema rule identifier)"
+                        }
+                    ],
+                    [
+                        "idempotency_key",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 512,
+                            "comment": "Resolved idempotency key template"
+                        }
+                    ],
+                    [
+                        "dispatched_at",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Wall-clock timestamp of first dispatch for this key"
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_ndl_slug_key": [
+                        [
+                            "notification_slug",
+                            "idempotency_key"
+                        ],
+                        true
+                    ],
+                    "idx_or_ndl_dispatched_at": [
+                        [
+                            "dispatched_at"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

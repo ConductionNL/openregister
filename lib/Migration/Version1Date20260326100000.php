@@ -56,7 +56,7 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['entity_tables'] as $tableName) {
 			if ($schema->hasTable($tableName) === true) {
-				$this->addLinkedColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output);
+				$this->addLinkedColumns(output: $output, target: ['table' => $schema->getTable($tableName), 'name' => $tableName]);
 			}
 		}
 
@@ -66,13 +66,15 @@ class Version1Date20260326100000 extends SimpleMigrationStep {
 	/**
 	 * Add each linked entity type column the table lacks, writing a line for each.
 	 *
-	 * @param mixed   $table     The entity table.
-	 * @param string  $tableName Its name, for the line.
-	 * @param IOutput $output    Migration output.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The entity table (`table`) and its name, for the line (`name`).
+	 *
+	 * @psalm-param array{table: mixed, name: string} $target
 	 *
 	 * @return void
 	 */
-	private function addLinkedColumns(mixed $table, string $tableName, IOutput $output): void {
+	private function addLinkedColumns(IOutput $output, array $target): void {
+		[$table, $tableName] = [$target['table'], $target['name']];
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['linked_columns'] as $columnName) {
 			if ($table->hasColumn($columnName) === true) {
 				continue;

@@ -36,6 +36,8 @@ use OCA\OpenRegister\Db\AccessLinkMapper;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCP\IURLGenerator;
@@ -64,16 +66,14 @@ class AccessLinkServiceBlankAndRepeatTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(
 				recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)),
 				logger: $logger
-			),
-			secrets: new AccessLinkSecrets(
+			)),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(
 				secureRandom: $this->createMock(ISecureRandom::class),
 				hasher: $this->createMock(IHasher::class)
-			),
-			urlGenerator: $this->createMock(IURLGenerator::class)
+			), urlGenerator: $this->createMock(IURLGenerator::class))
 		);
 	}
 

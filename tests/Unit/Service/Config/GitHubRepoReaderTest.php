@@ -162,7 +162,7 @@ final class GitHubRepoReaderTest extends TestCase {
 		}
 
 		$read = GitHubRepoRead::of(repo: ' acme/pack ', ref: '', credentialId: ' ');
-		self::assertSame(['/repos/acme/pack', 'HEAD', null, 'openregister'], [$read->apiPath(), $read->treeRef(), $read->credentialId, $read->identity->appId]);
+		self::assertSame(['/repos/acme/pack', 'HEAD', null, 'openregister'], [$read->apiPath(), $read->treeRef(), $read->access->credentialId, $read->access->identity->appId]);
 	}
 
 	public function testAnArchiveOverTheBoundIsDiscardedWhole(): void {

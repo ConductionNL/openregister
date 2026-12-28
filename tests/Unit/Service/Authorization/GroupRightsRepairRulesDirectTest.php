@@ -17,7 +17,6 @@ use OCA\OpenRegister\Service\Authorization\DeclaredGroupRights;
 use OCA\OpenRegister\Service\Authorization\GroupDeclarationSources;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -45,8 +44,7 @@ class GroupRightsRepairRulesDirectTest extends TestCase {
 			new GroupDeclarationSources($catalog, $config),
 			$rights,
 			$this->createMock(IEventDispatcher::class),
-			new NullLogger(),
-			new RuntimeGroupRights($config, $rights)
+			new NullLogger()
 		);
 	}//end reconciler()
 

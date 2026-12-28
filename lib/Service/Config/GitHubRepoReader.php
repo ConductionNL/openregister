@@ -97,7 +97,7 @@ class GitHubRepoReader {
 	public function files(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
 		$wanted = $this->paths->matcher(paths: $paths);
 
-		$archive = $this->archive(read: $read, wanted: $wanted, maxBytes: $maxBytes);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
@@ -109,8 +109,7 @@ class GitHubRepoReader {
 
 		return $this->filesOneByOne(
 			read: $read,
-			paths: array_values(array_filter($blobs, $wanted)),
-			bounds: ['bytes' => $maxBytes, 'files' => $maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $maxBytes, 'files' => $maxFiles]
 		);
 	}//end files()
 
@@ -166,7 +165,7 @@ class GitHubRepoReader {
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {
 		$fullPath = $read->apiPath() . $path;
-		if ($read->credentialId !== null) {
+		if ($read->access->credentialId !== null) {
 			$brokered = $this->brokeredGet(read: $read, fullPath: $fullPath);
 			if ($brokered !== null) {
 				return $brokered;
@@ -187,14 +186,14 @@ class GitHubRepoReader {
 	private function brokeredGet(GitHubRepoRead $read, string $fullPath): ?array {
 		try {
 			$result = $this->transport->broker->request(
-				credentialId: $read->credentialId,
-				appId: $read->identity->appId,
+				credentialId: $read->access->credentialId,
+				appId: $read->access->identity->appId,
 				method: 'GET',
 				path: $fullPath,
 				headers: ['Accept' => 'application/vnd.github+json'],
-				actingUserId: $read->identity->actingUserId
+				actingUserId: $read->access->identity->actingUserId
 			);
-			return self::answer(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''), brokerUsed: true);
+			return self::answer(response: ['status' => (int)($result['status'] ?? 0), 'body' => (string)($result['body'] ?? '')], brokerUsed: true);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[GitHubRepoReader] broker refused a read, retrying anonymously: ' . $e->getMessage(),
@@ -217,46 +216,48 @@ class GitHubRepoReader {
 				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $fullPath,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
-			return self::answer(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);
+			return self::answer(response: ['status' => $response->getStatusCode(), 'body' => (string)$response->getBody()], brokerUsed: false);
 		} catch (Throwable $e) {
-			return self::answer(status: 0, body: '', brokerUsed: false);
+			return self::answer(response: ['status' => 0, 'body' => ''], brokerUsed: false);
 		}
 	}//end anonymousGet()
 
 	/**
 	 * The wanted files of the repository's tarball, or null when the archive is unavailable.
 	 *
-	 * @param GitHubRepoRead $read     The repository, ref and identity.
-	 * @param callable       $wanted   Whether a path is wanted.
-	 * @param int            $maxBytes The byte bound.
+	 * @param GitHubRepoRead                          $read   The repository, ref and identity.
+	 * @param array{wanted: callable, maxBytes: int} $filter Whether a path is wanted, and the byte bound.
 	 *
 	 * @return array<string, string>|null
 	 */
-	private function archive(GitHubRepoRead $read, callable $wanted, int $maxBytes): ?array {
+	private function archive(GitHubRepoRead $read, array $filter): ?array {
 		$answer = $this->get(read: $read, path: '/tarball/' . rawurlencode($read->treeRef()));
 		if ($answer['ok'] === false) {
 			return null;
 		}
 
-		return $this->extractor->extract(body: $answer['body'], wanted: $wanted, maxBytes: $maxBytes);
+		return $this->extractor->extract(body: $answer['body'], wanted: $filter['wanted'], maxBytes: $filter['maxBytes']);
 	}//end archive()
 
 	/**
 	 * Read the given files one contents call each, stopping at the bounds.
 	 *
-	 * @param GitHubRepoRead                $read   The repository, ref and identity.
-	 * @param array<int, string>            $paths  The wanted file paths.
-	 * @param array{bytes: int, files: int} $bounds The most bytes the files may hold together, and the most files.
+	 * The plan names the wanted file paths, the most bytes the files may hold
+	 * together, and the most files.
+	 *
+	 * @param GitHubRepoRead                                           $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan The paths and the bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
-	private function filesOneByOne(GitHubRepoRead $read, array $paths, array $bounds): array {
+	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
+		$paths = $plan['paths'];
 		sort($paths, SORT_STRING);
 		$files     = [];
 		$bytes     = 0;
 		$truncated = false;
 		foreach ($paths as $path) {
-			if (count($files) >= $bounds['files']) {
+			if (count($files) >= $plan['files']) {
 				$truncated = true;
 				break;
 			}
@@ -266,7 +267,7 @@ class GitHubRepoReader {
 				continue;
 			}
 
-			if ($bytes + strlen($contents) > $bounds['bytes']) {
+			if ($bytes + strlen($contents) > $plan['bytes']) {
 				$truncated = true;
 				break;
 			}
@@ -367,13 +368,14 @@ class GitHubRepoReader {
 	/**
 	 * A read's answer from its status and body.
 	 *
-	 * @param int    $status     The HTTP status, 0 when no answer came.
-	 * @param string $body       The body.
-	 * @param bool   $brokerUsed Whether the broker carried it.
+	 * @param array{status: int, body: string} $response   The HTTP status (0 when no answer came) and the body.
+	 * @param bool                             $brokerUsed Whether the broker carried it.
 	 *
 	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool}
 	 */
-	private static function answer(int $status, string $body, bool $brokerUsed): array {
+	private static function answer(array $response, bool $brokerUsed): array {
+		['status' => $status, 'body' => $body] = $response;
+
 		return ['ok' => ($status >= 200 && $status < 300), 'status' => $status, 'body' => $body, 'brokerUsed' => $brokerUsed];
 	}//end answer()
 }//end class
