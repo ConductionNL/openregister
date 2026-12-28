@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -108,9 +109,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 			'tableExistsMemo' => $known,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

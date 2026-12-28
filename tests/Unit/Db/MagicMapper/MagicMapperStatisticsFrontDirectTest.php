@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -76,7 +77,7 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function set(string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($this->mapper, $value);
+		MagicMapperFields::set($name, $this->mapper, $value);
 	}//end set()
 
 	/**
@@ -87,7 +88,7 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return mixed The value.
 	 */
 	private function get(string $name): mixed {
-		return (new ReflectionProperty(MagicMapper::class, $name))->getValue($this->mapper);
+		return MagicMapperFields::get($name, $this->mapper);
 	}//end get()
 
 	/**

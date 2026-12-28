@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
@@ -143,7 +144,7 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 			'appConfig' => $this->createMock(IAppConfig::class),
 		];
 		foreach ($values as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -258,7 +259,7 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$stub = $this->createMock(MagicMetadataColumnHealer::class);
 		$stub->expects($this->once())->method('inspect')->with('openregister_table_1_2')->willReturn(['_status' => ['name' => '_status']]);
 		$stub->expects($this->once())->method('heal')->with('openregister_table_1_2')->willReturn(['added' => ['_status'], 'failed' => []]);
-		(new ReflectionProperty(MagicMapper::class, 'metadataColumnHealer'))->setValue($mapper, $stub);
+		MagicMapperFields::set('metadataColumnHealer', $mapper, $stub);
 
 		$this->assertSame(['_status' => ['name' => '_status']], $mapper->inspectMetadataColumns('openregister_table_1_2'));
 		$this->assertSame(['added' => ['_status'], 'failed' => []], $mapper->healMetadataColumns('openregister_table_1_2'));
