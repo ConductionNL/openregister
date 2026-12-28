@@ -1660,7 +1660,7 @@
         }
     },
     "authorization unknown action": {
-        "thrown": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'nothing' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants",
+        "thrown": "OCA\\OpenRegister\\Exception\\InvalidAuthorizationRuleException: Invalid authorization action 'nothing' in schema. Must be one of: read, create, update, delete, destroy, list, export, manage, assign, readFiles, addFiles, deleteFiles, readGrants, noteAs",
         "serialised": {
             "id": null,
             "uuid": "schema-uuid",
