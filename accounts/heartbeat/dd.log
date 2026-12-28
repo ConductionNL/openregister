@@ -2144,3 +2144,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T15:21:03Z dd-5 end ConductionNL/openregister#18340 SchemaMapper 18 to 15 fields in #20699 (into feature/refactoring); #18066 slice: three TenancyIdentityTrait psalm baseline entries out in #20710; reviewed and approved 5 PRs (20695 20697 20700 20701 20711)
 - 2026-12-28T15:21:03Z dd-5 run-end 40m reason:other: review queue drained, two cleanup PRs opened, under 5 minutes left stories:ConductionNL/openregister#18340,ConductionNL/openregister#18066
+2026-12-28T15:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
