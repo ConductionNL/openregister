@@ -1,8 +1,7 @@
 <?php
 
 /**
- * The optional services that add to a grouped section's data after it is
- * counted: the vocabulary rows and the multi-value note.
+ * What a grouped report section may add to its groups: its whole vocabulary, and a note on values counted twice.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -24,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 /**
- * Bundles the section enrichers, each optional.
+ * The two optional helpers of a grouped section, held together so the template generator takes them as one.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
-final class ReportSectionEnrichers {
+final class ReportGroupedExtras {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportVocabularyRows|null   $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
 	 */
 	public function __construct(

@@ -27,13 +27,13 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMultiValueGroups;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
-use OCA\OpenRegister\Search\Service\Reporting\ReportSectionEnrichers;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,13 +42,13 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportMultiValueGroups::class)]
 #[CoversClass(ReportTemplateGenerator::class)]
+#[UsesClass(ReportTemplateServices::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(ReportGroupedExtras::class)]
 #[UsesClass(AggregationControllerServices::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionSource::class)]
-#[UsesClass(ReportSectionEnrichers::class)]
-#[UsesClass(ReportTemplateServices::class)]
 final class ReportMultiValueGroupsTest extends TestCase {
 
 	private function runner(): AggregationRunnerInterface {
@@ -84,9 +84,7 @@ final class ReportMultiValueGroupsTest extends TestCase {
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
 			$render,
 			new ReportTemplateServices(),
-			new ReportSectionEnrichers(
-				multiValue: new ReportMultiValueGroups(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))
-			)
+			new ReportGroupedExtras(multiValue: new ReportMultiValueGroups(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))))
 		);
 		$generator->generate(
 			['name' => 'Per theme', 'dataSource' => ['register' => 'publications', 'schema' => 'document'], 'sections' => [$section]],

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\SyncedNoteTimelineInterface;
@@ -30,6 +32,9 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
+use OCA\OpenRegister\Service\Object\ObjectNoteAsRights;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -43,6 +48,7 @@ use UnexpectedValueException;
 /**
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+ * @spec openspec/changes/note-as-another-author-right/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNoteNodeTest extends TestCase {
 
@@ -93,6 +99,25 @@ final class ObjectNoteNodeTest extends TestCase {
 	private bool $mayUpdate = true;
 
 	private bool $isAdmin = false;
+
+	/**
+	 * The object's resolved authorization block, as the rules answer it.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $block = null;
+
+	/**
+	 * Whether the rules grant the asked verb.
+	 */
+	private bool $granted = false;
+
+	/**
+	 * Verb and account of every question asked of the rules.
+	 *
+	 * @var list<array{0: string, 1: string|null}>
+	 */
+	private array $asked = [];
 
 	/**
 	 * The account ids the user manager knows, enabled.
@@ -174,8 +199,26 @@ final class ObjectNoteNodeTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->isAdmin);
 
+		$objects->method('find')->willReturnCallback(static function (string $id): ObjectEntity {
+			$object = new ObjectEntity();
+			$object->setUuid($id);
+			$object->setSchema('7');
+			$object->setOwner('sync-bot');
+			return $object;
+		});
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(new Schema());
+
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->method('resolveAuthorization')->willReturnCallback(fn (): ?array => $this->block);
+		$permissions->method('hasPermission')->willReturnCallback(function (PermissionAsk $ask): bool {
+			$this->asked[] = [$ask->action, $ask->check()->userId];
+			return $this->granted;
+		});
+
 		return new ObjectNoteNode(
-			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $this->createMock(SchemaMapperInterface::class)),
+			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $schemas, new ObjectNoteAsRights($objects, $schemas, $permissions)),
 			new FlowRunActor($users, $groups),
 			new ObjectNoteWriters($notes, $this->timeline),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
@@ -384,6 +427,98 @@ final class ObjectNoteNodeTest extends TestCase {
 		$this->assertSame('failed', $out[0]['_note']['outcome']);
 		$this->assertStringContainsString('administrator', $out[0]['_note']['reason']);
 		$this->assertSame([], $this->posted);
+	}
+
+	public function testAHolderOfNoteAsFilesTheNoteUnderTheAuthor(): void {
+		$this->block   = ['update' => ['integriq-sync'], 'noteAs' => ['integriq-sync']];
+		$this->granted = true;
+
+		$out = $this->note([['case' => 'case-1', 'by' => 'anna']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => '{{by}}']);
+
+		$this->assertSame('created', $out[0]['_note']['outcome']);
+		$this->assertSame('anna', $this->posted[0]['author']->id);
+		$this->assertSame([['noteAs', 'sync-bot']], $this->asked);
+	}
+
+	public function testARunWithoutNoteAsOnADeclaringSchemaIsRefused(): void {
+		$this->block   = ['update' => ['integriq-sync'], 'noteAs' => ['integriq-sync']];
+		$this->granted = false;
+
+		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+
+		$this->assertSame('failed', $out[0]['_note']['outcome']);
+		$this->assertStringContainsString('noteAs', $out[0]['_note']['reason']);
+		$this->assertSame([], $this->posted);
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>|null}>
+	 */
+	public static function blocksWithoutNoteAs(): array {
+		return [
+			'no block'         => [null],
+			'no noteAs key'    => [['update' => ['integriq-sync']]],
+			'an empty noteAs'  => [['update' => ['integriq-sync'], 'noteAs' => []]],
+		];
+	}
+
+	#[DataProvider('blocksWithoutNoteAs')]
+	public function testAnUndeclaredNoteAsStaysWithAdministrators(?array $block): void {
+		$this->block   = $block;
+		$this->granted = true;
+
+		$out = $this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+
+		$this->assertSame('failed', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->asked, 'an undeclared verb is never put to the rules, which treat an absent block as open');
+		$this->assertSame([], $this->posted);
+	}
+
+	public function testAnAdministratorRunNeedsNoNoteAs(): void {
+		$this->isAdmin = true;
+
+		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+
+		$this->assertSame('anna', $this->posted[0]['author']->id);
+		$this->assertSame([], $this->asked);
+	}
+
+	public function testNoteAsDoesNotGrantTheWrite(): void {
+		$this->block     = ['noteAs' => ['integriq-sync']];
+		$this->granted   = true;
+		$this->mayUpdate = false;
+
+		$this->expectException(RuntimeException::class);
+		$this->note([['case' => 'case-1']], ['uuid' => '{{case}}', 'message' => 'Hi', 'author' => 'anna']);
+	}
+
+	public function testARulesFailureIsARefusal(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturn(new ObjectEntity());
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(new Schema());
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->method('resolveAuthorization')->willThrowException(new RuntimeException('down'));
+		$rights = new ObjectStepRights(
+			$objects,
+			$this->createMock(ObjectUpdateRightsInterface::class),
+			$this->createMock(ObjectReadRightsInterface::class),
+			$schemas,
+			new ObjectNoteAsRights($objects, $schemas, $permissions)
+		);
+
+		$this->assertFalse($rights->mayNoteAs(uuid: 'case-1', actor: $this->user('sync-bot')));
+	}
+
+	public function testWithoutTheNoteAsCheckNobodyHoldsIt(): void {
+		$rights = new ObjectStepRights(
+			$this->createMock(ObjectOperationsInterface::class),
+			$this->createMock(ObjectUpdateRightsInterface::class),
+			$this->createMock(ObjectReadRightsInterface::class),
+			$this->createMock(SchemaMapperInterface::class)
+		);
+
+		$this->assertFalse($rights->mayNoteAs(uuid: 'case-1', actor: $this->user('sync-bot')));
 	}
 
 	public function testAnAuthorWhoIsNoAccountFailsOnlyItsItem(): void {
