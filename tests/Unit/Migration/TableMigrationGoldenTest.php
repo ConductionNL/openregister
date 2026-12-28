@@ -12,6 +12,10 @@ use OCA\OpenRegister\Migration\Version1Date20251102160000;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20251116000000;
 use OCA\OpenRegister\Migration\Version1Date20260325000003;
+use OCA\OpenRegister\Migration\Version1Date20260306000000;
+use OCA\OpenRegister\Migration\Version1Date20260430120000;
+use OCA\OpenRegister\Migration\Version1Date20260502130000;
+use OCA\OpenRegister\Migration\Version1Date20260511100000;
 use OCA\OpenRegister\Migration\Version1Date20260430160000;
 use OCA\OpenRegister\Migration\Version1Date20261205140000;
 use OCA\OpenRegister\Migration\Version1Date20261205150000;
@@ -55,6 +59,10 @@ class TableMigrationGoldenTest extends TestCase {
 				Version1Date20260325000003::class,
 				['openregister_approval_chains', 'openregister_approval_steps'],
 			],
+			'workflow engines'                 => [Version1Date20260306000000::class, ['openregister_workflow_engines']],
+			'translations'                     => [Version1Date20260430120000::class, ['openregister_translations']],
+			'files'                            => [Version1Date20260502130000::class, ['openregister_files']],
+			'tenant keys'                      => [Version1Date20260511100000::class, ['openregister_tenant_keys']],
 			'processing activities'            => [Version1Date20260430160000::class, ['openregister_verwerkingsactiviteiten']],
 			'search index'                     => [Version1Date20261205140000::class, ['openregister_search_index']],
 			'object index'                     => [Version1Date20261205150000::class, ['openregister_object_index']],
