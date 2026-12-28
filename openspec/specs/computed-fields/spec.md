@@ -465,13 +465,14 @@ When a computed field's expression is modified on a schema, all existing objects
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testComputedFieldRemovedFromSchema
 
 ### Requirement: Audit Trail for Computed Values
-Changes to computed field values MUST be tracked in the audit trail just like manually-entered values. The audit trail MUST record the previous and new computed values, and MUST indicate that the change was system-generated (by the computed field engine) rather than user-initiated.
+Changes to computed field values MUST be tracked in the audit trail just like manually-entered values. The audit trail MUST record the previous and new computed values, and MUST indicate, by naming the field under `computedFields`, that the change was system-generated (by the computed field engine) rather than user-initiated.
 
 #### Scenario: Computed value change recorded in audit trail
 - **GIVEN** an object with computed `volledigeNaam: "Jan de Vries"`
 - **WHEN** `achternaam` is updated to `van Dijk`, causing `volledigeNaam` to recompute to `"Jan van Dijk"`
 - **THEN** the audit trail entry MUST include the change from `"Jan de Vries"` to `"Jan van Dijk"` for `volledigeNaam`
-- **AND** the change source MUST be marked as `computed` (not `user`)
+- **AND** the entry MUST name `volledigeNaam` under `computedFields`, which marks that change as made by the computed field engine and not typed by a user
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:Db\AuditTrail\ComputedChangeMarkerTest::testARecomputedFieldIsNamedAndAUserFieldIsNot
 
 #### Scenario: Batch recalculation audit trail
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
