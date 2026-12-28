@@ -851,6 +851,7 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T07:58:44Z rn-6 run-end 49m reason:story-done-next-taken stories:ConductionNL/shillinq#4696,ConductionNL/openregister#19135
 2026-12-28T07:33:48Z rn-1 start
 - 2026-12-28T07:40:03Z rn-1 run-end 14m reason:other: pushed slice to pipelinq#6368, no tool failure but stopped to report stories:ConductionNL/pipelinq#6321
+2026-12-28T07:48:35Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T07:54:55Z rn-8 end ConductionNL/openregister#17459 unit-ratchet findings fixed (74186b6e), waits on #17204
 2026-12-28T07:54:55Z rn-8 end ConductionNL/launchpad#5007 opening hours table and calendar seed step pushed (7dd862ba), tiles wait on dossiq#10846
 2026-12-28T07:54:55Z rn-8 end ConductionNL/dossiq#10846 built, PR dossiq#10850
