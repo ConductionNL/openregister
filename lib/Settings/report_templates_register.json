@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "x-openregister": {
     "type": "core",
@@ -322,7 +322,7 @@
         },
         "name": "Audit report",
         "slug": "audit",
-        "description": "Who changed what in the period: the number of audit trail entries, the count per action and the most active objects. Only entries about objects the reader may read are counted.",
+        "description": "Who changed what in the period: the number of audit trail entries, the count per action, the ten most active objects and every entry. Only entries about objects the reader may read are counted.",
         "app": "openregister",
         "dataSource": {
           "type": "auditTrail",
@@ -355,7 +355,21 @@
             "key": "objects",
             "type": "grouped",
             "title": "Most active objects",
-            "groupBy": "object"
+            "groupBy": "objectUuid",
+            "limit": 10
+          },
+          {
+            "key": "log",
+            "type": "entries",
+            "title": "Audit trail",
+            "columns": [
+              "created",
+              "action",
+              "objectUuid",
+              "objectName",
+              "user",
+              "changed"
+            ]
           }
         ],
         "formats": [
