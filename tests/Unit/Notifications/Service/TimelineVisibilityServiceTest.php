@@ -120,7 +120,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	private function allowUpdate(bool $allowed): void {
-		$this->schemaMapper->method('find')->willReturn(new Schema());
+		// The schema is read without RBAC or multitenancy: the permission check itself decides.
+		$this->schemaMapper->method('find')->with($this->anything(), $this->anything(), false, false)->willReturn(new Schema());
 		$this->permissionHandler->method('hasPermission')->willReturn($allowed);
 	}
 
@@ -317,7 +318,8 @@ class TimelineVisibilityServiceTest extends TestCase {
 	public function testALostAuditEntryIsLoggedRatherThanThrown(): void {
 		$this->auditTrailMapper->method('writeObjectEvent')
 			->willThrowException(new \RuntimeException('trail unavailable'));
-		$this->logger->expects($this->once())->method('error');
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('Visibility of note 42 moved from internal to public'));
 
 		$this->assertFalse(
 			$this->service->auditNoteMove(object: $this->object(), move: new NoteVisibilityMove(noteId: 42, from: 'internal', to: 'public'))

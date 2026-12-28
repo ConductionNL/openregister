@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -55,7 +55,7 @@ class BrpMockRegister {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Resolves the object service on first use, so
+	 * @param ContainerInterface $container Resolves the object operations port on first use, so
 	 *                                      constructing the provider never builds it.
 	 */
 	public function __construct(
@@ -204,7 +204,7 @@ class BrpMockRegister {
 			return null;
 		}
 
-		$found = $this->container->get(ObjectService::class)->findAll(
+		$found = $this->container->get(ObjectOperationsInterface::class)->findAll(
 			config: [
 				'filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'burgerservicenummer' => $bsn],
 				'limit' => 1,

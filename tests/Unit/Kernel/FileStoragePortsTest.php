@@ -143,7 +143,7 @@ final class FileStoragePortsTest extends TestCase {
 		$folders->expects($this->once())->method('getObjectFolder')->with($this->identicalTo($object))->willReturn($folder);
 
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('deleteObjectEntity')->willReturn($object);
+		$mapper->method('deleteObjectIn')->willReturn($object);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
 		$logger = $this->createMock(LoggerInterface::class);

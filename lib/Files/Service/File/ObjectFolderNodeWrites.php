@@ -133,6 +133,19 @@ class ObjectFolderNodeWrites {
 			return;
 		}
 
+		$this->assertUnlocked(node: $node);
+	}//end assertNothingLockedBelow()
+
+	/**
+	 * Refuse a folder change when someone else holds a lock on this file.
+	 *
+	 * @param Node $node A file below the folder.
+	 *
+	 * @return void
+	 *
+	 * @throws ObjectFolderConflictException When the file is locked by someone else.
+	 */
+	private function assertUnlocked(Node $node): void {
 		try {
 			$this->fileService->getLockHandler()->assertCanModify((int)$node->getId());
 		} catch (Exception $e) {
@@ -141,5 +154,5 @@ class ObjectFolderNodeWrites {
 				code: ObjectFolderBrowser::LOCKED
 			);
 		}
-	}//end assertNothingLockedBelow()
+	}//end assertUnlocked()
 }//end class

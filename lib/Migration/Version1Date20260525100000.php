@@ -58,6 +58,22 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525100000 extends SimpleMigrationStep {
 	/**
+	 * The table this step creates or extends.
+	 */
+	private const TABLE_NAME = 'openregister_email_links';
+
+	/**
+	 * The Tier-2 email columns added after schema_id and its index, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const EMAIL_COLUMNS = [
+		'register_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'mail_date'   => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'metadata'    => [Types::TEXT, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -73,23 +89,16 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_email_links') === false) {
 			$this->createEmailLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_email_links') === true
-			&& $this->extendEmailLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_email_links') === true) {
+			$this->extendEmailLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -145,7 +154,7 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 * @return bool True when a column or index was added.
 	 */
 	private function extendEmailLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_email_links');
+		$table = $schema->getTable(self::TABLE_NAME);
 		$changed = false;
 
 		if ($table->hasColumn('schema_id') === false) {
@@ -164,25 +173,7 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasColumn('register_id') === false) {
-			$table->addColumn(
-				'register_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$output->info('Added register_id column to openregister_email_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('mail_date') === false) {
-			$table->addColumn('mail_date', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added mail_date column to openregister_email_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('metadata') === false) {
-			$table->addColumn('metadata', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added metadata column to openregister_email_links');
+		if ($this->addMissingColumns(table: $table, output: $output, columns: self::EMAIL_COLUMNS) === true) {
 			$changed = true;
 		}
 
@@ -197,4 +188,31 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 
 		return $changed;
 	}//end extendEmailLinksTable()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
+	 * Table. Both answer hasColumn() and addColumn().
+	 *
+	 * @param object                                                  $table   The table (ITable or Doctrine Table).
+	 * @param IOutput                                                 $output  Migration output.
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, IOutput $output, array $columns): bool {
+		$changed = false;
+		foreach ($columns as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$output->info('Added '.$name.' column to '.self::TABLE_NAME);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

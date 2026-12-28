@@ -60,6 +60,22 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	}//end __construct()
 
 	/**
+	 * The current reader's uid; null without a session (a listener, a job).
+	 *
+	 * @return string|null The uid.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function readerUid(): ?string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		return $user->getUID();
+	}//end readerUid()
+
+	/**
 	 * The current reader's group ids; none without a session.
 	 *
 	 * @return array<int, string> The group ids.
@@ -156,13 +172,26 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 			throw new TimelineValidationException(['audienceGroups' => 'audienceGroups must be a list of group ids']);
 		}
 
+		return self::groupIds(value: $value);
+	}//end fromPayload()
+
+	/**
+	 * The trimmed group ids of a list, without repeats, in order.
+	 *
+	 * @param array<int, mixed> $value The listed groups.
+	 *
+	 * @return array<int, string> The groups.
+	 *
+	 * @throws TimelineValidationException When an entry is not a group id.
+	 */
+	private static function groupIds(array $value): array {
 		$groups = [];
 		foreach ($value as $group) {
 			$groups[] = self::groupIdOf(value: $group);
 		}
 
 		return array_values(array_unique($groups));
-	}//end fromPayload()
+	}//end groupIds()
 
 	/**
 	 * One audience group id, trimmed.

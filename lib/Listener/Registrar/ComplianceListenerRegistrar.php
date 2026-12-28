@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -115,7 +115,7 @@ final class ComplianceListenerRegistrar {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function declarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, ArchivalDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, ArchivalDeclarationChecksListener::class);
 	}//end declarationChecks()
 
 	/**

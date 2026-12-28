@@ -189,12 +189,17 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 	}//end testAPolicyContextThatIsNotAMapScopesNoRequest()
 
 	public function testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength(): void {
-		$chunk = new Chunk();
+		$source   = new \OCA\OpenRegister\Files\Service\TextExtraction\RelationSource(container: null);
+		$chunk    = new Chunk();
+		$relation = new \OCA\OpenRegister\Db\EntityRelation();
+
 		$chunk->setPositionReference(['member' => 'docs/a.txt']);
-		$this->assertSame('docs/a.txt', $this->call($this->handler(), 'memberOf', [$chunk]));
+		$source->mark(relation: $relation, chunk: $chunk);
+		$this->assertSame('docs/a.txt', $relation->getArchiveMember());
 
 		$chunk->setPositionReference(['member' => str_repeat('é', 1030)]);
-		$this->assertSame(str_repeat('é', 1024), $this->call($this->handler(), 'memberOf', [$chunk]));
+		$source->mark(relation: $relation, chunk: $chunk);
+		$this->assertSame(str_repeat('é', 1024), $relation->getArchiveMember());
 	}//end testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength()
 
 	public function testAChunkWithoutAnOrganisationTakesTheResolversAnswer(): void {

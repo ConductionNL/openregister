@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -440,12 +441,10 @@ class ObjectsController extends Controller implements
 	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			return $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
+			return $magicMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
 				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: self::numericRegisterScope(show: $show)
+				_multitenancy: $read->scoped
 			);
 		} catch (\Throwable $e) {
 			return [];
@@ -2713,12 +2712,25 @@ class ObjectsController extends Controller implements
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
+			load: self::lookupLoader(objectService: $objectService, register: $registerEntity, schema: $schemaEntity)
 		);
 	}//end draftKeysAnnotation()
+
+	/**
+	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param mixed                     $register      The listing's register entity, or null.
+	 * @param Schema                    $schema        The listing's schema.
+	 *
+	 * @return \Closure(string): mixed The loader.
+	 */
+	private static function lookupLoader(ObjectOperationsInterface $objectService, mixed $register, Schema $schema): \Closure {
+		return fn (string $uuid): mixed => $objectService->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false)
+		);
+	}//end lookupLoader()
 
 	/**
 	 * Several object list reads in one request: `POST /api/objects/reads`.
@@ -7569,27 +7581,50 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
-		$object = $this->presenceObjectOrRefusal(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->recordBeat(ref: new ObjectRef(register: $register, schema: $schema, id: $id), caller: $caller);
+	}//end presenceBeat()
+
+	/**
+	 * Record a signed-in caller's beat on an object they can read, and answer who else is present.
+	 *
+	 * @param ObjectRef $ref    The object, as the caller addressed it.
+	 * @param string    $caller The caller's user id.
+	 *
+	 * @return JSONResponse Who else is present and the beat interval, or the refusal to read the object.
+	 */
+	private function recordBeat(ObjectRef $ref, string $caller): JSONResponse {
+		$object = $this->presenceObjectOrRefusal(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
 		}
 
 		$service = $this->container->get(ObjectPresenceInterface::class);
-		$arrived = $service->beat(userId: $caller, objectUuid: $id);
-		$present = $service->present(objectUuid: $id, exceptUser: $caller);
-
-		// ONLY on an arrival. A renewal that changed nothing is silent, which
-		// is the whole of D-2 and the reason `beat()` reports which it was
-		// rather than leaving the caller to work it out.
+		$arrived = $service->beat(userId: $caller, objectUuid: $ref->id);
+		$present = $service->present(objectUuid: $ref->id, exceptUser: $caller);
 		if ($arrived === true) {
-			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
-				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
+			$this->pushArrival(object: $object, objectUuid: $ref->id);
 		}
 
-		return new JSONResponse(
-			data: ['present' => $present, 'beatSeconds' => ObjectPresenceInterface::BEAT_SECONDS]
-		);
-	}//end presenceBeat()
+		return new JSONResponse(data: ['present' => $present, 'beatSeconds' => ObjectPresenceInterface::BEAT_SECONDS]);
+	}//end recordBeat()
+
+	/**
+	 * Push who is present on an object after someone arrived on it.
+	 *
+	 * ONLY on an arrival. A renewal that changed nothing is silent, which is
+	 * the whole of D-2 and the reason `beat()` reports which it was rather
+	 * than leaving the caller to work it out.
+	 *
+	 * @param ObjectEntity $object     The object arrived on.
+	 * @param string       $objectUuid The object's identifier as the caller gave it.
+	 *
+	 * @return void
+	 */
+	private function pushArrival(ObjectEntity $object, string $objectUuid): void {
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
+		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+			->pushPresence(object: $object, present: $present);
+	}//end pushArrival()
 
 	/**
 	 * Say that the caller has closed this object.

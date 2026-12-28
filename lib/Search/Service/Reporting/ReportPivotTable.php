@@ -51,22 +51,50 @@ final class ReportPivotTable {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(array $section, array $pivot): array {
-		$columns = array_map(static fn (mixed $column): string => (string)$column, (array)($pivot['columns'] ?? []));
-		$empty = $this->emptyCell(section: $section);
-		$line = static fn (string $label, array $byColumn): array => array_merge(
-			[$label],
-			array_map(static fn (string $column): mixed => ($byColumn[$column] ?? $empty), $columns)
-		);
-		$cells = $this->cellValues(cells: (array)($pivot['cells'] ?? []));
+		$columns = array_map(static fn (mixed $column): string => (string)$column, self::listOf(pivot: $pivot, key: 'columns'));
+		$frame = ['columns' => $columns, 'empty' => $this->emptyCell(section: $section)];
+		$cells = $this->cellValues(cells: self::listOf(pivot: $pivot, key: 'cells'));
 		$rows = [];
-		foreach ($this->groups(groups: (array)($pivot['rowTotals'] ?? [])) as $total) {
-			$rows[] = array_merge($line((string)($total['label'] ?? $total['key']), ($cells[$total['key']] ?? [])), [($total['value'] ?? $empty)]);
+		foreach ($this->groups(groups: self::listOf(pivot: $pivot, key: 'rowTotals')) as $total) {
+			$byColumn = ($cells[$total['key']] ?? []);
+			$label = (string)($total['label'] ?? $total['key']);
+			$rows[] = array_merge([$label], self::cellsOf(byColumn: $byColumn, frame: $frame), [($total['value'] ?? $frame['empty'])]);
 		}
 
-		$rows[] = array_merge($line(self::TOTAL, array_column($this->groups(groups: (array)($pivot['columnTotals'] ?? [])), 'value', 'key')), [null]);
+		$columnTotals = array_column($this->groups(groups: self::listOf(pivot: $pivot, key: 'columnTotals')), 'value', 'key');
+		$rows[] = array_merge([self::TOTAL], self::cellsOf(byColumn: $columnTotals, frame: $frame), [null]);
 
 		return ['columns' => array_merge([(string)($section['groupBy'] ?? '')], $columns, [self::TOTAL]), 'rows' => $rows];
 	}//end table()
+
+	/**
+	 * One of the pivot's lists, or an empty one when it is missing.
+	 *
+	 * @param array<string, mixed> $pivot The pivot.
+	 * @param string               $key   `columns`, `cells`, `rowTotals` or `columnTotals`.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private static function listOf(array $pivot, string $key): array {
+		return (array)($pivot[$key] ?? []);
+	}//end listOf()
+
+	/**
+	 * One line's cells, in column order: each column's value, or the empty cell.
+	 *
+	 * @param array<string, mixed>                          $byColumn The line's values by column key.
+	 * @param array{columns: array<int, string>, empty: mixed} $frame    The column keys, in order, and the value of a column without one.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function cellsOf(array $byColumn, array $frame): array {
+		$cells = [];
+		foreach ($frame['columns'] as $column) {
+			$cells[] = ($byColumn[$column] ?? $frame['empty']);
+		}
+
+		return $cells;
+	}//end cellsOf()
 
 	/**
 	 * The cells by row key and column key.

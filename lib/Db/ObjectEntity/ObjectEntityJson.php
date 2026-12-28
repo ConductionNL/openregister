@@ -60,6 +60,38 @@ final class ObjectEntityJson {
 	];
 
 	/**
+	 * The transient `@self` keys and the entity field each is read from: first what the read
+	 * path rendered onto the object, then what it is for this reader (`favourite` mirrors `watching`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const TRANSIENT_FIELDS = [
+		'relevance'               => 'relevance',
+		'urn'                     => 'urn',
+		'translationCompleteness' => 'translationCompleteness',
+		'_retention'              => 'archivalRetention',
+		'_clocks'                 => 'retentionClocks',
+		'registry'                => 'registryState',
+		'fieldRules'              => 'fieldRules',
+		'key'                     => 'identityKey',
+		'confidentiality'         => 'confidentiality',
+		'matchedFile'             => 'matchedFile',
+		'matchedFileId'           => 'matchedFileId',
+		'matchedMember'           => 'matchedMember',
+		'droppedProperties'       => 'droppedProperties',
+		'watching'                => 'watching',
+		'watcherCount'            => 'watcherCount',
+		'unread'                  => 'unread',
+		'watchNotify'             => 'watchNotify',
+		'favourite'               => 'watching',
+		'viewedAt'                => 'viewedAt',
+		'childCount'              => 'childCount',
+		'parentHidden'            => 'parentHidden',
+		'can'                     => 'can',
+		'readOnlyProperties'      => 'readOnlyProperties',
+	];
+
+	/**
 	 * Fill an entity from an array of field values through its setters (see EmptyJsonHydration).
 	 *
 	 * @param ObjectEntity         $entity The entity to fill.
@@ -108,36 +140,8 @@ final class ObjectEntityJson {
 	 * @spec exclude object plumbing moved out of the entity, not a capability of its own
 	 */
 	public function transient(array $fields): array {
-		$rendered = [
-			'relevance'               => 'relevance',
-			'urn'                     => 'urn',
-			'translationCompleteness' => 'translationCompleteness',
-			'_retention'              => 'archivalRetention',
-			'_clocks'                 => 'retentionClocks',
-			'registry'                => 'registryState',
-			'fieldRules'              => 'fieldRules',
-			'key'                     => 'identityKey',
-			'confidentiality'         => 'confidentiality',
-			'matchedFile'             => 'matchedFile',
-			'matchedFileId'           => 'matchedFileId',
-			'matchedMember'           => 'matchedMember',
-			'droppedProperties'       => 'droppedProperties',
-		];
-		$reader   = [
-			'watching'           => 'watching',
-			'watcherCount'       => 'watcherCount',
-			'unread'             => 'unread',
-			'watchNotify'        => 'watchNotify',
-			'favourite'          => 'watching',
-			'viewedAt'           => 'viewedAt',
-			'childCount'         => 'childCount',
-			'parentHidden'       => 'parentHidden',
-			'can'                => 'can',
-			'readOnlyProperties' => 'readOnlyProperties',
-		];
-
 		$transient = [];
-		foreach (array_merge($rendered, $reader) as $key => $name) {
+		foreach (self::TRANSIENT_FIELDS as $key => $name) {
 			$transient[$key] = ($fields[$name] ?? null);
 		}
 
@@ -169,20 +173,18 @@ final class ObjectEntityJson {
 	 * @return array<string, mixed>
 	 */
 	private function identity(array $fields): array {
-		return [
+		$identity = [
 			'id' => ($fields['uuid'] ?? null),
 			'slug' => ($fields['slug'] ?? null),
 			'name' => ($fields['name'] ?? $fields['uuid'] ?? null),
-			// No fallback: the row id is not a description, and showed as "1" on cards.
-			'description' => ($fields['description'] ?? null),
-			'summary' => ($fields['summary'] ?? null),
-			'image' => ($fields['image'] ?? null),
-			'uri' => ($fields['uri'] ?? null),
-			'version' => ($fields['version'] ?? null),
-			'register' => ($fields['register'] ?? null),
-			'schema' => ($fields['schema'] ?? null),
-			'schemaVersion' => ($fields['schemaVersion'] ?? null),
 		];
+		// No fallback for description: the row id is not a description, and showed as "1" on cards.
+		$names = ['description', 'summary', 'image', 'uri', 'version', 'register', 'schema', 'schemaVersion'];
+		foreach ($names as $name) {
+			$identity[$name] = ($fields[$name] ?? null);
+		}
+
+		return $identity;
 	}//end identity()
 
 	/**

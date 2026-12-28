@@ -696,14 +696,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 		}
 
 		$originalCount = count($this->users);
-		$this->users = array_values(
-			array_filter(
-				$this->users,
-				function ($id) use ($userId) {
-					return $id !== $userId;
-				}
-			)
-		);
+		$this->users = array_values(array_filter($this->users, static fn ($id): bool => $id !== $userId));
 
 		// Only mark as updated if a user was actually removed.
 		if (count($this->users) !== $originalCount) {

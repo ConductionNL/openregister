@@ -63,65 +63,106 @@ class Version1Date20261114130000 extends TargetedMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
 
-		if ($schema->hasTable('openregister_quality_audits') === false) {
-			$table = $schema->createTable('openregister_quality_audits');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('register_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('schema_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('filters', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('tolerance', Types::FLOAT, ['notnull' => true, 'default' => 1]);
-			$table->addColumn('schedule', Types::STRING, ['notnull' => false, 'length' => 16]);
-			$table->addColumn('last_run_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
+		// Evaluated in order, so the tables are created in the order they always were.
+		$created = array_filter(
+			[
+				$this->createAuditsTable(schema: $schema),
+				$this->createRunsTable(schema: $schema),
+				$this->createFailuresTable(schema: $schema),
+			]
+		);
 
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_qaudit_uuid');
-			$table->addIndex(['schedule'], 'idx_or_qaudit_schedule');
-			$changed = true;
-		}
-
-		if ($schema->hasTable('openregister_quality_audit_runs') === false) {
-			$table = $schema->createTable('openregister_quality_audit_runs');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('audit_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			$table->addColumn('started_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('evaluated', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('score', Types::FLOAT, ['notnull' => false]);
-			$table->addColumn('tolerance', Types::FLOAT, ['notnull' => false]);
-			$table->addColumn('verdict', Types::STRING, ['notnull' => false, 'length' => 8]);
-			$table->addColumn('failed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_qarun_uuid');
-			$table->addIndex(['audit_id', 'started_at'], 'idx_or_qarun_audit');
-			$changed = true;
-		}
-
-		if ($schema->hasTable('openregister_quality_audit_failures') === false) {
-			$table = $schema->createTable('openregister_quality_audit_failures');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('run_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			$table->addColumn('record', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['run_id'], 'idx_or_qafail_run');
-			$changed = true;
-		}
-
-		if ($changed === true) {
+		if ($created !== []) {
 			$output->info('Created the quality audit tables');
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Create the audits table: one row per configured quality audit, unless it exists.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 *
+	 * @return boolean Whether the table was created.
+	 */
+	private function createAuditsTable(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable('openregister_quality_audits') === true) {
+			return false;
+		}
+
+		$table = $schema->createTable('openregister_quality_audits');
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
+		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('register_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('schema_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('filters', Types::TEXT, ['notnull' => false]);
+		$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
+		$table->addColumn('tolerance', Types::FLOAT, ['notnull' => true, 'default' => 1]);
+		$table->addColumn('schedule', Types::STRING, ['notnull' => false, 'length' => 16]);
+		$table->addColumn('last_run_at', Types::DATETIME, ['notnull' => false]);
+		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
+		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
+
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['uuid'], 'idx_or_qaudit_uuid');
+		$table->addIndex(['schedule'], 'idx_or_qaudit_schedule');
+		return true;
+	}//end createAuditsTable()
+
+	/**
+	 * Create the runs table: one row per audit run, with its score and verdict, unless it exists.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 *
+	 * @return boolean Whether the table was created.
+	 */
+	private function createRunsTable(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable('openregister_quality_audit_runs') === true) {
+			return false;
+		}
+
+		$table = $schema->createTable('openregister_quality_audit_runs');
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
+		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('audit_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
+		$table->addColumn('started_at', Types::DATETIME, ['notnull' => false]);
+		$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('evaluated', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
+		$table->addColumn('score', Types::FLOAT, ['notnull' => false]);
+		$table->addColumn('tolerance', Types::FLOAT, ['notnull' => false]);
+		$table->addColumn('verdict', Types::STRING, ['notnull' => false, 'length' => 8]);
+		$table->addColumn('failed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
+
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['uuid'], 'idx_or_qarun_uuid');
+		$table->addIndex(['audit_id', 'started_at'], 'idx_or_qarun_audit');
+		return true;
+	}//end createRunsTable()
+
+	/**
+	 * Create the failures table: one row per record that failed a run, unless it exists.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 *
+	 * @return boolean Whether the table was created.
+	 */
+	private function createFailuresTable(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable('openregister_quality_audit_failures') === true) {
+			return false;
+		}
+
+		$table = $schema->createTable('openregister_quality_audit_failures');
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
+		$table->addColumn('run_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
+		$table->addColumn('record', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
+
+		$table->setPrimaryKey(['id']);
+		$table->addIndex(['run_id'], 'idx_or_qafail_run');
+		return true;
+	}//end createFailuresTable()
 }//end class

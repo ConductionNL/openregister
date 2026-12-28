@@ -73,7 +73,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	private const NOT_OFFERED = 'This record is not offered for sharing here';
 
 	/**
-	 * The permission mapping.
+	 * The permission mapping; stateless, so the listener builds it.
 	 *
 	 * @var PlatformSharePermissions
 	 */
@@ -94,11 +94,10 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * gate's graph is ~13 ms of construction, while only a share created
 	 * through OpenRegister's own share API reaches it.
 	 *
-	 * @param IRequest                      $request      The request the share is created in.
-	 * @param PlatformShareObjects          $shareObjects Finds the object a folder belongs to and its schema.
-	 * @param ContainerInterface            $container    Resolves the schema's opt-in.
-	 * @param LoggerInterface               $logger       Where an unreadable folder is reported.
-	 * @param PlatformSharePermissions|null $permissions  The permission mapping; the default one when null.
+	 * @param IRequest             $request      The request the share is created in.
+	 * @param PlatformShareObjects $shareObjects Finds the object a folder belongs to and its schema.
+	 * @param ContainerInterface   $container    Resolves the schema's opt-in.
+	 * @param LoggerInterface      $logger       Where an unreadable folder is reported.
 	 *
 	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
@@ -107,9 +106,8 @@ final class PlatformShareRoutingListener implements IEventListener {
 		private readonly PlatformShareObjects $shareObjects,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		?PlatformSharePermissions $permissions = null,
 	) {
-		$this->permissions = ($permissions ?? new PlatformSharePermissions());
+		$this->permissions = new PlatformSharePermissions();
 	}//end __construct()
 
 	/**

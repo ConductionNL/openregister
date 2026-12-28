@@ -261,18 +261,37 @@ class MagicBulkRowPreparer {
 		$selfData = self::selfDataOf(object: $object);
 
 		$columns = [];
-		$columns['_name'] = MagicRowMetadata::displayName(value: $selfData['name'] ?? $object['name'] ?? null);
-		$columns['_description'] = $selfData['description'] ?? $object['description'] ?? null;
-		$columns['_summary'] = $selfData['summary'] ?? $object['summary'] ?? null;
-		$columns['_image'] = $selfData['image'] ?? $object['image'] ?? null;
+		$columns['_name'] = MagicRowMetadata::displayName(value: self::metadataValue(sources: [$selfData, $object], key: 'name'));
+		foreach (['description', 'summary', 'image'] as $key) {
+			$columns['_'.$key] = self::metadataValue(sources: [$selfData, $object], key: $key);
+		}
+
 		$columns['_slug'] = match ($managedSlug) {
 			true => MagicBulkUpsertSql::managedRowSlug(selfData: $selfData, object: $object),
 			false => MagicBulkUpsertSql::rowSlug(selfData: $selfData, object: $object),
 		};
-		$columns['_uri'] = $selfData['uri'] ?? $object['uri'] ?? null;
+		$columns['_uri'] = self::metadataValue(sources: [$selfData, $object], key: 'uri');
 
 		return $columns;
 	}//end displayColumns()
+
+	/**
+	 * One metadata value: from the metadata block first, the raw payload second.
+	 *
+	 * @param array<int, mixed> $sources The metadata block (`@self`, or the object itself), then the raw payload.
+	 * @param string            $key     The metadata key.
+	 *
+	 * @return mixed The first non-null value, or null when no source has it.
+	 */
+	private static function metadataValue(array $sources, string $key): mixed {
+		foreach ($sources as $source) {
+			if (isset($source[$key]) === true) {
+				return $source[$key];
+			}
+		}
+
+		return null;
+	}//end metadataValue()
 
 	/**
 	 * The metadata block of an object: its non-null `@self`, or the object itself.

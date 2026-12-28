@@ -24,16 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
-use OCP\BackgroundJob\IJobList;
-use OCP\IAppConfig;
 use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
@@ -46,7 +40,7 @@ use Throwable;
  * and again when the run starts, because the objects it matches may have
  * changed in between and the run reindexes what is there now.
  *
- * The selection itself is kept in app config under the run's key rather than
+ * The selection itself is kept, by ReindexRunStore, in app config under the run's key rather than
  * in the job argument: a list of ids does not fit the job list's argument
  * column, and the run removes the key when it ends.
  *
@@ -66,24 +60,20 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const STORE_PREFIX = 'reindex_selection_';
+	public const STORE_PREFIX = ReindexRunStore::STORE_PREFIX;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface      $objects   Resolves and loads the selection, as the administrator who started it.
-	 * @param TextExtractionServiceInterface $extractor Re-extracts an object's and a file's text.
-	 * @param ObjectFileRecordsInterface     $files     The files attached to an object.
-	 * @param IAppConfig                     $config    Holds the selection between start and run.
-	 * @param IJobList                       $jobs      Queues the run.
-	 * @param IUserManager                   $users     Finds the administrator when the run starts.
+	 * @param ObjectOperationsInterface $objects      Resolves and loads the selection, as the administrator who started it.
+	 * @param ReindexRunStore           $runs         Holds the selection between start and run, and queues the run.
+	 * @param ObjectReextraction        $reextraction Re-extracts an object's text and its files' text.
+	 * @param IUserManager              $users        Finds the administrator when the run starts.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly TextExtractionServiceInterface $extractor,
-		private readonly ObjectFileRecordsInterface $files,
-		private readonly IAppConfig $config,
-		private readonly IJobList $jobs,
+		private readonly ReindexRunStore $runs,
+		private readonly ObjectReextraction $reextraction,
 		private readonly IUserManager $users,
 	) {
 	}//end __construct()
@@ -106,9 +96,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		$total = count($this->uuidsOf(selection: $selection));
 		self::refuseSize(total: $total);
 
-		$runKey = bin2hex(random_bytes(8));
-		$this->config->setValueArray(app: AppIdentity::APP_ID, key: self::STORE_PREFIX.$runKey, value: $selection->toArray(), lazy: true);
-		$this->jobs->add(job: JobHandles::REINDEX_SELECTION, argument: ['run' => $runKey, 'actor' => $actor]);
+		$runKey = $this->runs->queue(selection: $selection, actor: $actor);
 
 		return ['run' => $runKey, 'kind' => $selection->kind, 'total' => $total];
 
@@ -151,8 +139,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 */
 	#[\Override]
 	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
-		$key = self::STORE_PREFIX.$runKey;
-		$stored = $this->config->getValueArray(app: AppIdentity::APP_ID, key: $key, default: [], lazy: true);
+		$stored = $this->runs->stored(runKey: $runKey);
 
 		try {
 			if ($stored === []) {
@@ -171,7 +158,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 				fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
 			);
 		} finally {
-			$this->config->deleteKey(app: AppIdentity::APP_ID, key: $key);
+			$this->runs->forget(runKey: $runKey);
 		}
 
 	}//end run()
@@ -218,7 +205,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 			}
 
 			try {
-				$this->reindexObject(object: $object);
+				$this->reextraction->reextract(object: $object);
 				$progress->succeeded();
 			} catch (Throwable $failure) {
 				$progress->failedOn(id: $uuid, reason: substr($failure->getMessage(), 0, 300));
@@ -226,26 +213,6 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		}
 
 	}//end reindexBatch()
-
-	/**
-	 * Re-extract one object's text and the text of every file attached to it.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable Whatever an extraction threw.
-	 */
-	private function reindexObject(ObjectEntity $object): void {
-		$uuid = (string)$object->getUuid();
-		$this->extractor->extractObject(objectId: (int)$object->getId(), forceReExtract: true);
-
-		$fileIds = ($this->files->getFileIdsForObjects(uuids: [$uuid])[$uuid] ?? []);
-		foreach ($fileIds as $fileId) {
-			$this->extractor->reextractFile(fileId: (int)$fileId);
-		}
-
-	}//end reindexObject()
 
 	/**
 	 * The uuids a selection resolves to now, one more than the ceiling at most.

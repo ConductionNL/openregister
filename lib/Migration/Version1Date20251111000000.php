@@ -34,7 +34,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -50,6 +52,33 @@ use OCP\Migration\SimpleMigrationStep;
  * @package  OCA\OpenRegister\Migration
  */
 class Version1Date20251111000000 extends SimpleMigrationStep {
+
+	/**
+	 * The lines written after a change, in order.
+	 *
+	 * @var list<string>
+	 */
+	private const SUMMARY = [
+		'',
+		'🎉 Embedding model tracking added successfully!',
+		'',
+		'📊 Summary:',
+		'   • embedding_model column added to vectors table',
+		'   • Index created for efficient model filtering',
+		'',
+		'✨ Features enabled:',
+		'   • Track which model generated each vector',
+		'   • Detect when embedding model changes',
+		'   • Warn users to regenerate vectors after model change',
+		'   • Selectively delete vectors by model',
+		'',
+		'⚠️  IMPORTANT:',
+		'   • Existing vectors have NULL embedding_model',
+		'   • New vectors will track their model automatically',
+		'   • If you change embedding models, DELETE ALL VECTORS and re-vectorize',
+		'',
+	];
+
 	/**
 	 * Add embedding_model column to vectors table
 	 *
@@ -61,62 +90,18 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
-		$updated = false;
 
 		$output->info(message: '🏗️  Adding embedding model tracking to vectors...');
-
-		// ============================================================.
-		// Add embedding_model to openregister_vectors.
-		// ============================================================.
-		if ($schema->hasTable('openregister_vectors') === true) {
-			$table = $schema->getTable('openregister_vectors');
-
-			if ($table->hasColumn('embedding_model') === false) {
-				$output->info(message: '  📝 Adding vectors.embedding_model column');
-
-				$table->addColumn(
-					'embedding_model',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 255,
-						'default' => null,
-						'comment' => 'Embedding model used to generate this vector',
-					]
-				);
-
-				$output->info(message: '    ✅ vectors.embedding_model column added');
-				$updated = true;
-			}
-
-			if ($table->hasColumn('embedding_model') === true && $updated === false) {
-				$output->info(message: '  ℹ️  vectors.embedding_model column already exists');
-			}
-
-			// Add index for filtering by model.
-			if ($table->hasIndex('embedding_model_idx') === false) {
-				$output->info(message: '  📝 Adding index on embedding_model column');
-
-				$table->addIndex(['embedding_model'], 'embedding_model_idx');
-
-				$output->info(message: '    ✅ Index on embedding_model column added');
-				$updated = true;
-			}
-
-			if ($table->hasIndex('embedding_model_idx') === true) {
-				$output->info(message: '  ℹ️  Index on embedding_model column already exists');
-			}
-		}//end if
 
 		if ($schema->hasTable('openregister_vectors') === false) {
 			$output->warning(message: '  ⚠️  vectors table not found - skipping model tracking migration');
 			return $schema;
-		}//end if
+		}
+
+		$table   = $schema->getTable('openregister_vectors');
+		$updated = $this->addColumn(table: $table, output: $output);
+		$updated = $this->addIndex(table: $table, output: $output) || $updated;
 
 		if ($updated === false) {
 			$output->info(message: '');
@@ -124,27 +109,70 @@ class Version1Date20251111000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$output->info(message: '');
-		$output->info(message: '🎉 Embedding model tracking added successfully!');
-		$output->info(message: '');
-		$output->info('📊 Summary:');
-		$output->info(message: '   • embedding_model column added to vectors table');
-		$output->info(message: '   • Index created for efficient model filtering');
-		$output->info(message: '');
-		$output->info('✨ Features enabled:');
-		$output->info(message: '   • Track which model generated each vector');
-		$output->info(message: '   • Detect when embedding model changes');
-		$output->info(message: '   • Warn users to regenerate vectors after model change');
-		$output->info(message: '   • Selectively delete vectors by model');
-		$output->info(message: '');
-		$output->info('⚠️  IMPORTANT:');
-		$output->info(message: '   • Existing vectors have NULL embedding_model');
-		$output->info(message: '   • New vectors will track their model automatically');
-		$output->info(message: '   • If you change embedding models, DELETE ALL VECTORS and re-vectorize');
-		$output->info(message: '');
+		foreach (self::SUMMARY as $line) {
+			$output->info(message: $line);
+		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the embedding_model column (the model that generated each vector), or report that it exists.
+	 *
+	 * @param ITable|Table $table  The vectors table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput      $output Output interface.
+	 *
+	 * @return bool Whether the column was added.
+	 */
+	private function addColumn($table, IOutput $output): bool {
+		if ($table->hasColumn('embedding_model') === true) {
+			$output->info(message: '  ℹ️  vectors.embedding_model column already exists');
+			return false;
+		}
+
+		$output->info(message: '  📝 Adding vectors.embedding_model column');
+		$table->addColumn(
+			'embedding_model',
+			Types::STRING,
+			[
+				'notnull' => false,
+				'length' => 255,
+				'default' => null,
+				'comment' => 'Embedding model used to generate this vector',
+			]
+		);
+		$output->info(message: '    ✅ vectors.embedding_model column added');
+
+		return true;
+	}//end addColumn()
+
+	/**
+	 * Add the index on embedding_model.
+	 *
+	 * The existence check runs again after the add, as it always has, so a fresh add also reports the index as existing.
+	 *
+	 * @param ITable|Table $table  The vectors table (see addColumn() for the missing type hint).
+	 * @param IOutput      $output Output interface.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addIndex($table, IOutput $output): bool {
+		$added = false;
+		if ($table->hasIndex('embedding_model_idx') === false) {
+			$output->info(message: '  📝 Adding index on embedding_model column');
+
+			$table->addIndex(['embedding_model'], 'embedding_model_idx');
+
+			$output->info(message: '    ✅ Index on embedding_model column added');
+			$added = true;
+		}
+
+		if ($table->hasIndex('embedding_model_idx') === true) {
+			$output->info(message: '  ℹ️  Index on embedding_model column already exists');
+		}
+
+		return $added;
+	}//end addIndex()
 
 	/**
 	 * Post-schema change operations

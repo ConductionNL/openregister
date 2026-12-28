@@ -80,7 +80,7 @@ final class FilePropertyParts {
 	 * @param LoggerInterface      $logger      Logger for logging operations.
 	 * @param ObjectFilesInterface $fileService File service for file operations.
 	 */
-	public function __construct(LoggerInterface $logger, ObjectFilesInterface $fileService) {
+	public function __construct(LoggerInterface $logger, public readonly ObjectFilesInterface $fileService) {
 		$log = new FilePropertyLog(logger: $logger);
 		$this->reader = new FileInputReader(log: $log);
 		$this->guard = new FileUploadGuard(

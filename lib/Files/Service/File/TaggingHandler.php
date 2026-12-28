@@ -328,12 +328,24 @@ class TaggingHandler implements TaggingHandlerInterface {
 				color: $tag->getColor()
 			);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logHideRefused(tag: $tag, error: $e);
 		}
 	}//end hideTag()
+
+	/**
+	 * Log that a tag could not be hidden.
+	 *
+	 * @param ISystemTag $tag   The tag.
+	 * @param Exception  $error Why the tag manager refused.
+	 *
+	 * @return void
+	 */
+	private function logHideRefused(ISystemTag $tag, Exception $error): void {
+		$this->logger->warning(
+			message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logHideRefused()
 
 	/**
 	 * Get tags for a file.

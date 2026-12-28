@@ -95,8 +95,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
 	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
 	 * (#16986: only Core names the listener class; count unchanged).
+	 * Then the schema declaration check listeners register on the Kernel port's name
+	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
+	 * the same listeners, in the same order (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '2c5d96647bea078470ab7d0bdcbe5eaab9ff8942452432ff4e9939cff1dacb3b';
+	private const SEQUENCE_SHA256 = '17d5c1f42df71c61c44ce5bc415f9ea3166eb81e587e45ca441eaec2aa74c0cc';
 
 	/**
 	 * The registration calls, in call order, with every argument.
