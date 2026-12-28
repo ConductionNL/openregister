@@ -90,8 +90,8 @@ class StateFieldRuleResolverMemoTest extends TestCase {
 		$schema   = $this->schema(['open' => ['fields' => 'not-a-list']]);
 
 		$this->assertSame($resolver->resolve($schema, ['status' => 'open']), $resolver->resolve($schema, ['status' => 'open']));
-		$this->assertSame($resolver->resolve($schema, [], 'unknown'), $resolver->resolve($schema, [], 'unknown'));
-		$this->assertNotSame($resolver->resolve($schema, [], 'open'), $resolver->resolve($schema, [], 'unknown'));
+		$this->assertSame($resolver->resolve($schema, ['status' => 'unknown']), $resolver->resolve($schema, ['status' => 'unknown']));
+		$this->assertNotSame($resolver->resolve($schema, ['status' => 'open']), $resolver->resolve($schema, ['status' => 'unknown']));
 
 	}//end testUnconditionalStatesAreMemoised()
 

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
@@ -285,10 +286,9 @@ class StateFieldRuleResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheResultingStateCanBeAskedForExplicitly(): void {
-		$rules = $this->resolverFor([])->resolveFromAnnotation(
+		$rules = $this->resolverFor([])->resolveInState(
 			annotation: $this->annotation(),
-			data: ['status' => 'open'],
-			state: 'closed'
+			object: new ObjectInState(data: ['status' => 'open'], state: 'closed')
 		);
 
 		$this->assertSame('closed', $rules->getState());

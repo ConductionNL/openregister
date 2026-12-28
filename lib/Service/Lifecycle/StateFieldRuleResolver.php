@@ -168,22 +168,21 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * The rules that apply to an object as it stands.
 	 *
-	 * @param Schema $schema The schema the object belongs to.
-	 * @param array<string, mixed> $data The object's data.
-	 * @param string|null $state The state to resolve for; defaults to the object's own.
+	 * @param Schema               $schema The schema the object belongs to.
+	 * @param array<string, mixed> $data   The object's data.
 	 *
 	 * @return StateFieldRules The three lists, already decided.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
-	public function resolve(Schema $schema, array $data, ?string $state = null): StateFieldRules {
+	public function resolve(Schema $schema, array $data): StateFieldRules {
 		$annotation = $this->scopedAnnotationOf(schema: $schema);
 		if ($annotation === null) {
 			return new StateFieldRules();
 		}
 
-		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
+		$state = $this->stateOf(annotation: $annotation, data: $data);
 		if ($state === null) {
 			return new StateFieldRules();
 		}
@@ -195,11 +194,11 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 		// apply to this object as it stands, and a memo across objects would
 		// report the first object's.
 		if ($this->isConditional(annotation: $annotation, state: $state) === true) {
-			return $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
+			return $this->resolveInState(annotation: $annotation, object: new ObjectInState(data: $data, state: $state));
 		}
 
 		$key = implode('|', [(string)$schema->getId(), $state, $this->groupsKey()]);
-		return $this->memo[$key] ??= $this->resolveFromAnnotation(annotation: $annotation, data: $data, state: $state);
+		return $this->memo[$key] ??= $this->resolveInState(annotation: $annotation, object: new ObjectInState(data: $data, state: $state));
 	}//end resolve()
 
 	/**
@@ -306,33 +305,44 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 * mapper in the way of a pure decision.
 	 *
 	 * @param array<string, mixed> $annotation The lifecycle annotation.
-	 * @param array<string, mixed> $data The object's data.
-	 * @param string|null $state The state to resolve for; defaults to the object's own.
+	 * @param array<string, mixed> $data       The object's data, whose own state is the one resolved.
 	 *
 	 * @return StateFieldRules The three lists, already decided.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Each branch is one way the declaration
-	 *   can legitimately say "nothing applies"; see the class docblock.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Same reason.
 	 */
 	#[\Override]
-	public function resolveFromAnnotation(array $annotation, array $data, ?string $state = null): StateFieldRules {
-		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
+	public function resolveFromAnnotation(array $annotation, array $data): StateFieldRules {
+		$state = $this->stateOf(annotation: $annotation, data: $data);
 		if ($state === null) {
 			return new StateFieldRules();
 		}
 
+		return $this->resolveInState(annotation: $annotation, object: new ObjectInState(data: $data, state: $state));
+	}//end resolveFromAnnotation()
+
+	/**
+	 * The rules that apply in a given state, read straight from an annotation.
+	 *
+	 * @param array<string, mixed> $annotation The lifecycle annotation.
+	 * @param ObjectInState        $object     The object's data and the state to resolve for.
+	 *
+	 * @return StateFieldRules The three lists, already decided.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	#[\Override]
+	public function resolveInState(array $annotation, ObjectInState $object): StateFieldRules {
+		$state = $object->state;
 		$block = $this->blockFor(annotation: $annotation, state: $state);
 		if ($block === null) {
 			return new StateFieldRules(state: $state);
 		}
 
-		$document = $this->document(data: $data, state: $state);
+		$document = $this->document(data: $object->data, state: $state);
 
 		return $this->rulesFromBlock(block: $block, evaluation: self::evaluationOf(annotation: $annotation, document: $document));
-	}//end resolveFromAnnotation()
+	}//end resolveInState()
 
 	/**
 	 * The evaluation a state block's conditions run in: the object's condition
