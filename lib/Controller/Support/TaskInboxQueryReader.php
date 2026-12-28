@@ -31,7 +31,8 @@ use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use Throwable;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use Psr\Log\NullLogger;
 
 /**
  * Reads an inbox listing's raw query parameters into the parts of its
@@ -237,11 +238,12 @@ final class TaskInboxQueryReader {
 			return null;
 		}
 
-		try {
-			return new DateTime($raw);
-		} catch (Throwable $e) {
+		$instant = (new DateTimeNormalizer(logger: new NullLogger()))->normalize(value: $raw);
+		if ($instant === null) {
 			return null;
 		}
+
+		return DateTime::createFromImmutable($instant);
 	}//end parseInstant()
 
 	/**
