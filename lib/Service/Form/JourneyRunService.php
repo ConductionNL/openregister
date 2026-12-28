@@ -154,7 +154,8 @@ class JourneyRunService {
 		$journey = $this->resolve(journeyId: $input->journeyId, submitter: $submitter);
 		$this->assertInScope(journey: $journey, input: $input);
 
-		$committed = $this->commitStep(writes: $journey->writesOf(stepId: $input->stepId), input: $input, submitter: $submitter);
+		$step      = new JourneyStepCommit(input: $input, writes: $journey->writesOf(stepId: $input->stepId), submitter: $submitter);
+		$committed = $this->commitStep(step: $step);
 
 		$next = $journey->nextAfter(stepId: $input->stepId, holds: $this->holdsFor(answers: $input->answers));
 		if (($committed['complete'] ?? true) === false) {
@@ -173,46 +174,44 @@ class JourneyRunService {
 	/**
 	 * Commit a step's writes: per list item when a write repeats, else all or none; null when it writes nothing.
 	 *
-	 * @param list<array<string, mixed>> $writes    The step's writes.
-	 * @param JourneyStepInput           $input     The journey, the step, the answers and the Idempotency-Key.
-	 * @param FormSubmitter              $submitter Who runs it.
+	 * @param JourneyStepCommit $step The journey, the step, the answers, the Idempotency-Key, the step's writes and who runs it.
 	 *
 	 * @return array<string, mixed>|null The commit outcome.
 	 *
 	 * @throws FormSubmitRefusedException Any refusal of the submit.
 	 */
-	private function commitStep(array $writes, JourneyStepInput $input, FormSubmitter $submitter): ?array {
-		if ($this->store->anyRepeats(writes: $writes) === true) {
-			return $this->commitRepeating(writes: $writes, input: $input, submitter: $submitter);
+	private function commitStep(JourneyStepCommit $step): ?array {
+		if ($this->store->anyRepeats(writes: $step->writes) === true) {
+			return $this->commitRepeating(step: $step);
 		}
 
-		if ($writes === []) {
+		if ($step->writes === []) {
 			return null;
 		}
 
 		return $this->store->commit(
-			writes: $writes,
-			answers: $input->answers,
-			submitter: $this->scoped(journeyId: $input->journeyId, submitter: $submitter),
-			idempotencyKey: $input->reference
+			writes: $step->writes,
+			answers: $step->answers,
+			submitter: $this->scoped(journeyId: $step->journeyId, submitter: $step->submitter),
+			idempotencyKey: $step->reference
 		);
 	}//end commitStep()
 
 	/**
 	 * Commit a step with a write repeating per list item, through JourneyRepeatingCommit.
 	 *
-	 * @param list<array<string, mixed>> $writes    The step's writes.
-	 * @param JourneyStepInput           $input     The journey, the step, the answers and the Idempotency-Key.
-	 * @param FormSubmitter              $submitter Who runs it; its draft id, when set, is the retry reference.
+	 * @param JourneyStepCommit $step The step and its writes; its submitter's draft id, when set, is the retry reference.
 	 *
 	 * @return array<string, mixed> The bundle's and each item's outcome.
 	 */
-	private function commitRepeating(array $writes, JourneyStepInput $input, FormSubmitter $submitter): array {
+	private function commitRepeating(JourneyStepCommit $step): array {
+		$input = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $step->reference);
+
 		return $this->store->commitRepeating(
 			input: $input,
-			writes: $writes,
-			submitter: $submitter->rescoped(scope: $input->journeyId, draftId: null),
-			reference: $this->presentedToken(token: ($submitter->draftId ?? $input->reference))
+			writes: $step->writes,
+			submitter: $step->submitter->rescoped(scope: $step->journeyId, draftId: null),
+			reference: $this->presentedToken(token: ($step->submitter->draftId ?? $step->reference))
 		);
 	}//end commitRepeating()
 
