@@ -186,9 +186,9 @@ class RegisterCalendar implements ICalendar {
 			return $wrapper->components(results: $this->everyResult(), searchProperties: $searchProperties, pattern: $pattern);
 		}
 
-		return $this->searchOrEmpty(
-			query: new CalendarSearchQuery(pattern: $pattern, options: $options, limit: $limit, offset: $offset)
-		);
+		$page  = new CalendarSearchPage(limit: $limit, offset: $offset);
+		$query = new CalendarSearchQuery(criteria: new CalendarSearchCriteria(pattern: $pattern, options: $options), page: $page);
+		return $this->searchOrEmpty(query: $query);
 	}//end search()
 
 	/**
@@ -199,7 +199,7 @@ class RegisterCalendar implements ICalendar {
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function everyResult(): array {
-		$this->everyResult ??= $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
+		$this->everyResult ??= $this->searchOrEmpty(query: new CalendarSearchQuery());
 		return $this->everyResult;
 	}//end everyResult()
 

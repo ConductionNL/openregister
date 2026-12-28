@@ -149,7 +149,6 @@ class PurgeObjectCommand extends Command {
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$uuids = array_map('strval', (array)$input->getArgument('uuid'));
-		$switches = new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply'));
 		$fromJob = $this->importJobUuids(importJobId: (string)($input->getOption('import-job') ?? ''), output: $output);
 
 		if ($uuids === [] && $fromJob === null) {
@@ -157,17 +156,34 @@ class PurgeObjectCommand extends Command {
 			return 1;
 		}
 
-		$run = new PurgeRun(switches: $switches, output: $output);
-		$failures = $this->purgeEachNamed(run: $run, uuids: $uuids);
+		$run = new PurgeRun(
+			switches: new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply')),
+			output: $output
+		);
 
-		// In job mode a missing object was removed already, so a re-run after
-		// a partial purge reports it rather than failing on it.
+		return $this->purgeAll(run: $run, uuids: $uuids, fromJob: $fromJob);
+	}//end execute()
+
+	/**
+	 * Purge the named objects, then those of the import job, and exit with the result.
+	 *
+	 * In job mode a missing object was removed already, so a re-run after a
+	 * partial purge reports it rather than failing on it.
+	 *
+	 * @param PurgeRun          $run     The run being reported.
+	 * @param array<int,string> $uuids   The objects named on the command line.
+	 * @param array|null        $fromJob The objects of the import job, or null without one.
+	 *
+	 * @return int The command exit code.
+	 */
+	private function purgeAll(PurgeRun $run, array $uuids, ?array $fromJob): int {
+		$failures  = $this->purgeEachNamed(run: $run, uuids: $uuids);
 		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($fromJob ?? []), $uuids));
 
 		self::noteDryRun(run: $run);
 
 		return self::exitCode(failures: $failures);
-	}//end execute()
+	}//end purgeAll()
 
 	/**
 	 * 1 when any named object was refused or failed, 0 otherwise.

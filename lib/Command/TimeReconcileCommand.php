@@ -49,6 +49,17 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class TimeReconcileCommand extends Command {
 	/**
+	 * The command description shown in the command list.
+	 */
+	private const DESCRIPTION = 'Reconcile denormalised time-tracker link metadata (name, duration, billable, started_at) '
+		. 'against the authoritative NC TimeManager source so per-object totals stay correct.';
+
+	/**
+	 * The help text of the --object option.
+	 */
+	private const OBJECT_HELP = 'Optionally restrict the scan to a single object uuid; default is every link row.';
+
+	/**
 	 * Wire the time-tracker link service used by the command.
 	 *
 	 * @param TimeTrackerLinkServiceInterface $service Tier-2 link-service facade.
@@ -71,16 +82,8 @@ class TimeReconcileCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:time:reconcile')
-			->setDescription(
-				'Reconcile denormalised time-tracker link metadata (name, duration, billable, started_at) '
-				. 'against the authoritative NC TimeManager source so per-object totals stay correct.'
-			)
-			->addOption(
-				'object',
-				null,
-				InputOption::VALUE_REQUIRED,
-				'Optionally restrict the scan to a single object uuid; default is every link row.'
-			)
+			->setDescription(self::DESCRIPTION)
+			->addOption('object', null, InputOption::VALUE_REQUIRED, self::OBJECT_HELP)
 			->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report drift without writing the link table.');
 	}//end configure()
 
