@@ -440,26 +440,23 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function admitCandidates(ShareGrantRun $run): void {
 		$this->storedFolderShares ??= new StoredFolderShares(logger: $this->logger, container: $this->container);
 		foreach ($this->storedFolderShares->admitted(candidates: $run->candidates) as [$uuid, $share]) {
-			$this->absorbShare(uuid: $uuid, share: $share, run: $run);
+			// A caller may hold several grants on one object (directly and
+			// through a group). The widest wins, which is how core itself
+			// composes overlapping shares.
+			$run->granted[$uuid] = (($run->granted[$uuid] ?? 0) | $share->getPermissions());
+			$this->absorbShareAttributes(uuid: $uuid, share: $share);
 		}
 	}//end admitCandidates()
 
 	/**
-	 * Add one share to the grant map for the object it was admitted on.
+	 * Record one share's extension verbs and inheritability for the object it was admitted on.
 	 *
-	 * @param string        $uuid  The object the share grants.
-	 * @param IShare        $share The share.
-	 * @param ShareGrantRun $run   The run whose grant map takes the share.
+	 * @param string $uuid  The object the share grants.
+	 * @param IShare $share The share.
 	 *
 	 * @return void
 	 */
-	private function absorbShare(string $uuid, IShare $share, ShareGrantRun $run): void {
-		// A caller may hold several grants on one object (directly and
-		// through a group). The widest wins, which is how core itself
-		// composes overlapping shares.
-		$existing = ($run->granted[$uuid] ?? 0);
-		$run->granted[$uuid] = ($existing | $share->getPermissions());
-
+	private function absorbShareAttributes(string $uuid, IShare $share): void {
 		// Extension verbs ride in IShare's attribute bag (ADR-010), not
 		// in the permission integer, because core's bitmask has no room
 		// for a verb it does not define. Unioned across overlapping
@@ -485,7 +482,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		if ($this->shareAttributes()->inheritableOf(share: $share) === false) {
 			$this->notInheritable[$uuid] = true;
 		}
-	}//end absorbShare()
+	}//end absorbShareAttributes()
 
 	/**
 	 * Whether a grant carries one EXTENSION verb for this caller.
