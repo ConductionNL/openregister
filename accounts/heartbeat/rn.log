@@ -794,3 +794,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T01:33:33Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:40:56Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:48:04Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:56:26Z rn-7 end ConductionNL/dossiq#10374 nine slices opened into feature/refactoring: #10728 #10729 #10730 #10731 #10732 #10733 #10734 #10736 #10737
+2026-12-28T01:56:26Z rn-7 reviews: decidiq#3475 larpinq#1579 openregister#19603 openregister#19626 pipelinq#5905 shillinq#4875 openregister#19637 openregister#19638 openregister#19639 approved; launchpad#4976 fixed (phpcs inline-if), handed back; openregister#19604 unclaimed (approval post refused by the session safety check)
+- 2026-12-28T01:56:26Z rn-7 run-end 41m reason:other: about 4 minutes left after the last slice and the review queue empty stories:ConductionNL/dossiq#10374
+- 2026-12-28T01:54:26Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T01:54:44Z rn-2 end ConductionNL/larpinq#1453 slice user-settings spec aligned, PR 1590; reviewed stackiq#3412, humaniq#1912, dossiq#10735 (approved); closed stackiq#3395
+- 2026-12-28T01:54:44Z rn-2 run-end 40m reason:other: sandbox slow, ladder worked through; stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3395
