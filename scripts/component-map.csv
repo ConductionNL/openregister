@@ -2504,9 +2504,11 @@ Service/CospendLinkService.php,365,Service,Integrations,Integrations/Service/Cos
 Service/CountedRegisterImport.php,120,Service,Configuration,Configuration/Service/CountedRegisterImport.php,0,,Configuration
 Service/Credential/CredentialAccessDeniedException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialAccessDeniedException.php,22,,Integrations
 Service/Credential/CredentialAppTokenService.php,113,Service,Integrations,Integrations/Service/Credential/CredentialAppTokenService.php,2,253,Integrations
+Service/Credential/CredentialAdmission.php,140,Service,Integrations,Integrations/Service/Credential/CredentialAdmission.php,0,,Integrations
 Service/Credential/CredentialAdmissionRequest.php,15,Service,Integrations,Integrations/Service/Credential/CredentialAdmissionRequest.php,0,,Integrations
 Service/Credential/CredentialBrokerService.php,552,Service,Integrations,Integrations/Service/Credential/CredentialBrokerService.php,497,,Integrations
 Service/Credential/CredentialLock.php,58,Service,Integrations,Integrations/Service/Credential/CredentialLock.php,0,,Integrations
+Service/Credential/CredentialLookup.php,35,Service,Integrations,Integrations/Service/Credential/CredentialLookup.php,0,,Integrations
 Service/Credential/CredentialRelinkNotifier.php,51,Service,Integrations,Integrations/Service/Credential/CredentialRelinkNotifier.php,0,,Integrations
 Service/Credential/CredentialRelinkRequiredException.php,5,Service,Integrations,Integrations/Service/Credential/CredentialRelinkRequiredException.php,5,,Integrations
 Service/Credential/CredentialStore.php,8,Service,Integrations,Integrations/Service/Credential/CredentialStore.php,0,,Integrations
