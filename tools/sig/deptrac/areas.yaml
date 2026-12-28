@@ -826,8 +826,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TranslationMappers[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/TrimmedRequestParam[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ValidationWindow[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VersionClaim[.]php$'

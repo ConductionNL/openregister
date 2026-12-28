@@ -35,7 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\CalendarFeedControllerServices;
 use OCA\OpenRegister\Controller\Support\CalendarFeedPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeServiceInterface;

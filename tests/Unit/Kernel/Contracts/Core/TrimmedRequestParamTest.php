@@ -23,16 +23,16 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request parameter read as trimmed, non-empty text.
  *
- * @covers \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam
  */
 class TrimmedRequestParamTest extends TestCase {
 	private function request(array $params): IRequest {
@@ -52,5 +52,12 @@ class TrimmedRequestParamTest extends TestCase {
 		$this->assertNull(TrimmedRequestParam::read($request, 'number'));
 		$this->assertNull(TrimmedRequestParam::read($request, 'list'));
 		$this->assertNull(TrimmedRequestParam::read($request, 'missing'));
+	}
+
+	public function testTheFormerNameStillReads(): void {
+		$former = 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam';
+
+		$this->assertTrue(class_exists($former));
+		$this->assertSame('x', $former::read($this->request(['q' => ' x ']), 'q'));
 	}
 }

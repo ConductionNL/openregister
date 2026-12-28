@@ -280,7 +280,6 @@
   "lib/Controller/CalendarEventsController.php -> lib/Service/CalendarPickerWindow.php",
   "lib/Controller/CalendarEventsController.php -> lib/Service/LinkTarget.php",
   "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/ObjectShareLinkThrottle.php",
-  "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/TrimmedRequestParam.php",
   "lib/Controller/CaseTokenController.php -> lib/Controller/Support/ObjectShareLinkThrottle.php",
   "lib/Controller/ChatController.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/ChatStreamController.php -> lib/Controller/Support/ChatStreamControllerServices.php",

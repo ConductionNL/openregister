@@ -429,7 +429,6 @@ components:
       - ".*/lib/Controller/Support/TmloRecords[.]php"
       - ".*/lib/Controller/Support/TranslationControllerServices[.]php"
       - ".*/lib/Controller/Support/TranslationMappers[.]php"
-      - ".*/lib/Controller/Support/TrimmedRequestParam[.]php"
       - ".*/lib/Controller/Support/ValidationWindow[.]php"
       - ".*/lib/Controller/Support/VersionClaim[.]php"
       - ".*/lib/Controller/Support/VersionMismatch[.]php"

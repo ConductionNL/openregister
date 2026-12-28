@@ -144,6 +144,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\Support\\ViewPatch', 'OCA\\OpenRegister\\Controller\\Support\\ViewPatch');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'OCA\\OpenRegister\\Controller\\TimelineAdminController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
