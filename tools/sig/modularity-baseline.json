@@ -1106,7 +1106,6 @@
   "lib/Service/Delegation/DelegationRefused.php",
   "lib/Service/Delegation/DelegationRequest.php",
   "lib/Service/Delegation/DelegationService.php",
-  "lib/Service/Delegation/DelegationVerdict.php",
   "lib/Service/Deletion/DestructionRefusedException.php",
   "lib/Service/Deletion/RecordDestructionCommand.php",
   "lib/Service/Deletion/RetentionClockService.php",
