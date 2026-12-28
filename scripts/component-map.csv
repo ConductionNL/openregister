@@ -5674,6 +5674,7 @@ Service/Observability/CacheMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/ImportJobMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertEvaluator.php,,Service,,,,,Integrations
 Service/Observability/MonitoringOverview.php,,Service,,,,,Integrations
+Service/Observability/MonitoringTotals.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertMetricsProvider.php,,Service,,,,,Integrations
 BackgroundJob/RequestAlertJob.php,,BackgroundJob,,,,,Integrations
 Notification/ObservabilitySubjectRenderer.php,,Notification,,,,,Notifications
