@@ -342,3 +342,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-28T09:26:03Z cb-3 end ConductionNL/stackiq#3462 slice CmdbWorkbookReader: PR #3471 into feature/refactoring clears all ten gate-122 findings; also approved openregister#20227
 - 2026-12-28T09:28:07Z cb-3 run-end 37m reason:other: review queue and ready stories all claimed by sibling workers; the remaining time was too short for another slice stories:ConductionNL/stackiq#3462
 2026-12-28T09:26:53Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T09:42:09Z cb-5 end ConductionNL/pipelinq#6379 PR #6380 into feature/test-coverage fixes the 45 errors and 2 failures of the promotion's PHPUnit check; reviews posted: integriq#5627 FIXED, keepiq#2785/#2786/#2787, openregister#20253/#20256, buildiq#2814 APPROVE, decidiq#3218 CHANGES
+- 2026-12-28T09:42:09Z cb-5 run-end 37m reason:other: review queue empty and no free story fit the time left stories:ConductionNL/pipelinq#6379
