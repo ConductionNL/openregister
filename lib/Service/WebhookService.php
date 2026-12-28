@@ -151,81 +151,6 @@ class WebhookService {
 	}//end initializeHttpClient()
 
 	/**
-	 * Validate a webhook target URI against the SSRF allowlist.
-	 *
-	 * Webhook URLs are user-controlled, so a tenant could point a webhook at
-	 * an internal service (cloud-metadata endpoints, internal IPs, loopback)
-	 * and use the side effects (TLS handshake, body echo into logs) as an
-	 * exfiltration channel. This guard mirrors the policy that
-	 * ConfigurationController::fetchConfigFromUrl applies to inbound
-	 * configuration URLs.
-	 *
-	 * Rules:
-	 *  - Only http/https schemes are permitted.
-	 *  - The host's resolved IPv4 must not fall in loopback (127.0.0.0/8),
-	 *    RFC-1918 (10/8, 172.16/12, 192.168/16) or link-local (169.254/16,
-	 *    which includes the cloud metadata endpoint 169.254.169.254).
-	 *  - IPv6 literals and AAAA DNS results are checked against loopback
-	 *    (::1/128), unique-local (fc00::/7), link-local (fe80::/10),
-	 *    documentation (2001:db8::/32), unspecified (::/128) and
-	 *    IPv4-mapped (::ffff:0:0/96) ranges; the mapped IPv4 address is
-	 *    additionally re-validated against the IPv4 block list.
-	 *  - Unresolvable hosts are allowed through so that DNS failures surface
-	 *    as the normal Guzzle ConnectException, not a 400 here.
-	 *
-	 * When $allowPrivate is true (an admin-set, per-hook opt-in stored as
-	 * `configuration.allowPrivateTargets`), the IP-range checks are skipped so a
-	 * developer can deliver to a local target such as http://localhost:8000. The
-	 * scheme (http/https only) and parse/host checks are ALWAYS enforced — only
-	 * the loopback/RFC-1918/link-local/IPv6 range checks are bypassed.
-	 *
-	 * @param string $uri Full request URI to validate.
-	 * @param boolean $allowPrivate When true, skip the private/loopback IP-range checks.
-	 *
-	 * @return list<string> The checked addresses the host resolved to; empty when $allowPrivate skipped the check.
-	 *
-	 * @throws \RuntimeException When the URI is blocked.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook
-	 * allowPrivateTargets opt-in; a boolean toggle is the clearest API for a
-	 * binary "bypass the IP-range checks" decision threaded from the caller.
-	 */
-	private function assertSafeWebhookUri(string $uri, bool $allowPrivate = false): array {
-		return $this->urlGuard()->checkedAddresses(uri: $uri, allowPrivate: $allowPrivate);
-	}//end assertSafeWebhookUri()
-
-	/**
-	 * Return the block-list reason for a given IPv6 address, or null if safe.
-	 *
-	 * Checks the following RFC-defined ranges:
-	 *  - ::1/128            IPv6 loopback
-	 *  - ::/128             Unspecified address
-	 *  - fc00::/7           Unique local (includes fd00::/8)
-	 *  - fe80::/10          Link-local unicast
-	 *  - 2001:db8::/32      Documentation / example range (RFC 3849)
-	 *  - ::ffff:0:0/96      IPv4-mapped IPv6 — the embedded IPv4 is further
-	 *                       re-checked against the existing IPv4 block list so
-	 *                       ::ffff:127.0.0.1 is also rejected.
-	 *
-	 * Binary range comparisons use inet_pton() for byte-level accuracy so
-	 * no risk of the ip2long() sign-extension quirks that affect IPv4.
-	 *
-	 * @param string $ip IPv6 address string (no surrounding brackets).
-	 *
-	 * @return string|null Human-readable range label, or null when the address is safe.
-	 *
-	 * The rules live in {@see OutboundUrlGuard}; this keeps the webhook-facing
-	 * entry point the address-label tests exercise.
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $ip is a parameter subclasses and callers pass by name.
-	 */
-	protected function blockedIpv6Reason(string $ip): ?string {
-		return $this->urlGuard()->blockedIpv6Reason(ip: $ip);
-	}//end blockedIpv6Reason()
-
-	/**
 	 * Detect whether a host resolves to an internal/private address.
 	 *
 	 * Used to decide whether the captured response body is safe to echo into
@@ -244,27 +169,18 @@ class WebhookService {
 	}//end isPrivateHost()
 
 	/**
-	 * The shared outbound address guard, created on first use.
-	 *
-	 * @return OutboundAddressesInterface The guard.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl hands out the Kernel address guard, so this class names only its contract.
-	 */
-	private function addressGuard(): OutboundAddressesInterface {
-		$this->addressGuard ??= SafeFetchUrl::addressGuard();
-		return $this->addressGuard;
-	}//end addressGuard()
-
-	/**
 	 * The shared outbound URL guard over the current address guard, labelled for webhooks.
 	 *
 	 * Built per call so a replaced address guard (tests resolve hosts through
 	 * one) is the one the rules consult.
 	 *
 	 * @return OutboundUrlGuard The guard.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl hands out the Kernel address guard, so this class names only its contract.
 	 */
 	private function urlGuard(): OutboundUrlGuard {
-		return new OutboundUrlGuard(addresses: $this->addressGuard(), label: 'Webhook target URL');
+		$this->addressGuard ??= SafeFetchUrl::addressGuard();
+		return new OutboundUrlGuard(addresses: $this->addressGuard, label: 'Webhook target URL');
 	}//end urlGuard()
 
 	/**
@@ -430,7 +346,7 @@ class WebhookService {
 			throw new InvalidArgumentException('dispatchTo() needs a webhook with configuration.perTargetDelivery set.');
 		}
 
-		$this->assertSafeWebhookUri(uri: $url, allowPrivate: $this->allowsPrivateTargets(webhook: $webhook));
+		$this->urlGuard()->checkedAddresses(uri: $url, allowPrivate: $this->allowsPrivateTargets(webhook: $webhook));
 
 		$queue     = $this->deliveryQueue();
 		$arguments = $queue->deliveryJobArguments(webhook: $webhook, event: $event);

@@ -17,5 +17,4 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/TransitionEngine.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Lifecycle/TransitionEngine.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterService.php"/>
-  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/WebhookService.php"/>
 </phpmd-baseline>

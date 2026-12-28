@@ -287,7 +287,8 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName), the interception helpers to WebhookInterception, the filters to WebhookPayloadFilter; the old names still reach them.
+	 * getShortEventName), the interception helpers to WebhookInterception, the filters to WebhookPayloadFilter,
+	 * the URL checks to the service's OutboundUrlGuard and sendRequest to WebhookRequestSender; the old names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -307,6 +308,12 @@ class WebhookServiceTest extends TestCase {
 			'getNestedValue' => ['filter', 'nestedValue'],
 		];
 		$target = $object;
+		$guarded = ['assertSafeWebhookUri' => 'checkedAddresses', 'blockedIpv6Reason' => 'blockedIpv6Reason'];
+		if (isset($guarded[$methodName]) === true) {
+			$guard = (new \ReflectionMethod(objectOrMethod: $object, method: 'urlGuard'))->invoke($object);
+			return (new \ReflectionMethod(objectOrMethod: $guard, method: $guarded[$methodName]))->invokeArgs($guard, $args);
+		}
+
 		if ($methodName === 'sendRequest') {
 			return self::sendThroughSender(service: $object, delivery: $args['delivery'], payload: $args['payload']);
 		}
