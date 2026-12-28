@@ -34,3 +34,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T05:19:11Z bb-1 run-end 36m reason:other: ladder worked to the time limit, review queue empty at the start, story 3032 closed out with a PR and three slices of 16982 opened stories:ConductionNL/stackiq#3032,ConductionNL/openregister#16982
 2026-12-28T12:44:50Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T13:03:15Z bb-1 end ConductionNL/versioniq#1207 slices PR #1355, #1357 opened (unit tests for PolicyChange, PolicyFileContents); priority PRs and review queue had nothing free for bb-1
+- 2026-12-28T13:03:15Z bb-1 run-end 33m reason:other: ladder worked, priority PRs held by siblings, review queue empty, two coverage slices opened stories:ConductionNL/versioniq#1207
