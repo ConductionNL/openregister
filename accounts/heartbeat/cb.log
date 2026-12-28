@@ -504,3 +504,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T14:17:35Z cb-3 run-end 30m reason:other: the ready stories and coverage slices I opened were already built or held by siblings; stack-verified one e2e test, 3 reviews, label fixes stories:ConductionNL/portaliq#5104,ConductionNL/decidiq#3492,ConductionNL/shillinq#4609
 - 2026-12-28T14:19:39Z cb-6 end ConductionNL/versioniq#1207 slice Forge, PR #1371
 - 2026-12-28T14:19:39Z cb-6 run-end 25m reason:other: coverage slice done, run cut short by tool refusals and tool-limit stories:ConductionNL/versioniq#1207
+2026-12-28T14:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
