@@ -31,7 +31,9 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\ScopeCaller;
 use OCA\OpenRegister\Controller\Support\ScopeReport;
+use OCA\OpenRegister\Controller\Support\ScopesControllerParts;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,8 +41,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 
 /**
  * Discovery endpoint for the current user's effective RBAC scopes.
@@ -65,24 +65,38 @@ class ScopesController extends Controller {
 	private readonly ScopeReport $report;
 
 	/**
+	 * Session, group manager and logger.
+	 *
+	 * @var ControllerSession
+	 */
+	private readonly ControllerSession $session;
+
+	/**
+	 * RBAC evaluator that
+	 *
+	 * @var PermissionHandlerInterface
+	 */
+	private readonly PermissionHandlerInterface $permissionHandler;
+
+	/**
+	 * Finds the user a matrix preview is for.
+	 *
+	 * @var IUserManager|null
+	 */
+	private readonly ?IUserManager $userManager;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request Active HTTP request.
-	 * @param ControllerSession $session Session, group manager and logger.
-	 * @param ScopesControllerServices $services Register and schema lookups.
-	 * @param PermissionHandlerInterface $permissionHandler RBAC evaluator that
-	 *                                             owns the rule chain.
-	 * @param IUserManager|null $userManager Finds the user a matrix preview is for.
+	 * @param IRequest              $request  The HTTP request.
+	 * @param ScopesControllerParts $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly ControllerSession $session,
-		ScopesControllerServices $services,
-		private readonly PermissionHandlerInterface $permissionHandler,
-		private readonly ?IUserManager $userManager = null,
-	) {
-		$this->report = $services->scopeReport(permissionHandler: $permissionHandler);
+	public function __construct(IRequest $request, ScopesControllerParts $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->session           = $services->session;
+		$this->permissionHandler = $services->permissionHandler;
+		$this->userManager       = $services->userManager;
+		$this->report = $services->services->scopeReport(permissionHandler: $services->permissionHandler);
 	}//end __construct()
 
 	/**
