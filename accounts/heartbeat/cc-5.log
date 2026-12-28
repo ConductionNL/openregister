@@ -269,3 +269,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-28T15:42:41Z cc-5 end ConductionNL/portaliq#5754 PR #5770
 - 2026-12-28T15:42:41Z cc-5 run-end 35m reason:other: priority PRs and review queue held by sibling workers; five story PRs opened, state-branch lock pushes kept losing races stories:ConductionNL/decidiq#3454,ConductionNL/openregister#20419,ConductionNL/thematiq#4018,ConductionNL/learniq#3971,ConductionNL/portaliq#5754
 - 2026-12-28T19:09:38Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:09:24Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:02:16Z cc-5 end ConductionNL/openregister#17037 slice SqliteCatalogueReader PR #21119; versioniq#1207 slice VersionRanges PR #1401; thematiq#3939 conflict merged and risky test fixed; approved openregister#21098 #21094 decidiq#3514; blocked 21093 and 21109 on open PRs; #20965 waits on #17477
+- 2026-12-28T23:02:16Z cc-5 run-end 54m reason:story-done-next-taken stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207,ConductionNL/thematiq#3742,ConductionNL/openregister#20965

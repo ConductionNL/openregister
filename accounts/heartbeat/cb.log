@@ -658,6 +658,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T21:38:41Z cb-7 run-end 18m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/keepiq#2855,ConductionNL/openregister#21032
 2026-12-28T21:43:31Z cb-4 end ConductionNL/versioniq#1207 slices ArchiveCheck, InstallFailure, PinDrift (PRs 1390-1392); reviews posted: openregister#20189, integriq#5770, versioniq#1388, shillinq#4954 (all APPROVE)
 - 2026-12-28T21:43:31Z cb-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/versioniq#1207
+- 2026-12-28T22:41:27Z cb-1 run-end 63m reason:other: story built and in review; gate-122 residual left for the next run stories:ConductionNL/dossiq#10896
 2026-12-28T21:51:31Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T22:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -665,3 +666,34 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T22:03:37Z cb-8 run-end 38m reason:other: review queue and all four new stories held by siblings; no uncovered hermiq class left for a slice stories:ConductionNL/dossiq#10467,ConductionNL/dossiq#10896,ConductionNL/hermiq#2604
 - 2026-12-28T22:07:18Z cb-3 end ConductionNL/decidiq#3465 PR decidiq#3513 opened (quorum count removed, tests moved); ConductionNL/pipelinq#6317 findings posted, claim kept
 - 2026-12-28T22:07:18Z cb-3 run-end 33m reason:other: review queue fully claimed by siblings, one story built, one continued next run stories:decidiq#3465,pipelinq#6317
+2026-12-28T21:51:31Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:03:37Z cb-8 end ConductionNL/dossiq#10467 refined into dossiq#10896-#10899 (DECIDED acted on, blocked_by linked); review integriq#5774 approved; dossiq#10896 read path pushed (e65ab4c4, finished by a sibling in PR #10900)
+- 2026-12-28T22:03:37Z cb-8 run-end 38m reason:other: review queue and all four new stories held by siblings; no uncovered hermiq class left for a slice stories:ConductionNL/dossiq#10467,ConductionNL/dossiq#10896,ConductionNL/hermiq#2604
+- 2026-12-28T22:07:18Z cb-3 end ConductionNL/decidiq#3465 PR decidiq#3513 opened (quorum count removed, tests moved); ConductionNL/pipelinq#6317 findings posted, claim kept
+- 2026-12-28T22:07:18Z cb-3 run-end 33m reason:other: review queue fully claimed by siblings, one story built, one continued next run stories:decidiq#3465,pipelinq#6317
+2026-12-28T22:13:25Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:14:43Z cb-4 reviews: openregister#21077, shillinq#4959, portaliq#5781 approved; opened openregister#21089 for dossiq#10897 scenario 3
+2026-12-28T22:20:25Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:28:24Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:38:10Z cb-4 end thematiq#4037 PR 4041; dossiq#10816 PR 10902; reviews approved: openregister#21077, shillinq#4959, portaliq#5781
+- 2026-12-28T22:38:10Z cb-4 run-end 40m reason:story-done-next-taken stories:ConductionNL/thematiq#4037,ConductionNL/dossiq#10816
+2026-12-28T22:30:28Z cb-6 end humaniq#1978 closed (promotion eslint check already green); stackiq#3463, nextcloud-vue#3745 released with comments; larpinq#1453 slice result posted
+- 2026-12-28T22:30:28Z cb-6 run-end 45m reason:other: no PR built; claimed stories were closed, waiting on merges, or needed Ruben's ruleset change; coverage slices already covered stories:humaniq#1978,stackiq#3463,larpinq#1453
+2026-12-28T22:28:24Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:38:30Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:45:31Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:45:37Z cb-7 end ConductionNL/integriq#5744 migration tests tidied on feature/5744/adopt-note-ids (ecc081a); reviewed decidiq#3514, pipelinq#6417 (approve)
+- 2026-12-28T22:45:37Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417
+2026-12-28T22:52:20Z cb-7 end ConductionNL/dossiq#10897 findOpen-on-task-store gap written up; nextcloud-vue#3745 to needs-ruben; stackiq#3463 closed (criterion met). Correction: the run-end at 22:45 said 40m, it was 25m
+- 2026-12-28T22:52:20Z cb-7 run-end 36m reason:other: time budget nearly used, next item (gateway read of open advice tasks) written up for the branch owner stories:ConductionNL/integriq#5744,ConductionNL/decidiq#3514,ConductionNL/pipelinq#6417,ConductionNL/nextcloud-vue#3745,ConductionNL/stackiq#3463,ConductionNL/dossiq#10897
+2026-12-28T22:51:49Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:01:04Z cb-8 end ConductionNL/openregister#17330 slice 2a-2c pushed (SmsMessage, configurationOf, SmsSender, docs) on feature/17330/notification-sms-channel head 218826e5, claim kept; reviewed openregister#21106 (APPROVE)
+- 2026-12-28T23:01:04Z cb-8 run-end 40m reason:other: about 45 min of run used with the remaining dispatcher wiring too large for the time left; branch pushed, progress comment posted stories:ConductionNL/openregister#17330
+2026-12-28T22:58:15Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-28T22:54:08Z cb-1 run-end 25m reason:other: reviewed openregister#21106 (approved); no buildable story found (stories held by siblings, versioniq coverage already linked) stories:ConductionNL/versioniq#1207

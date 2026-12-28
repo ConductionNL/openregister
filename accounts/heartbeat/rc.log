@@ -1717,3 +1717,24 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-28T21:58:03Z rc-8 end ConductionNL/openregister#19398 two interfacing slices up (#21044, #21053); 9 reviews approved (keepiq#2853, keepiq#2854, openregister#21027, filinq#3395, decidiq#3512, filinq#3396, versioniq#1391, openregister#21042, openregister#21057)
 - 2026-12-28T21:58:03Z rc-8 run-end 41m reason:other: review queue left only PRs held by other workers or too large for the time left stories:ConductionNL/openregister#19398,ConductionNL/stackiq#3284
 2026-12-28T22:03:19Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:10:48Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:18:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:16:56Z rc-6 end review-only versioniq#1394, decidiq#3513 approved; portaliq#5779 unclaimed (not read in full)
+- 2026-12-28T22:16:56Z rc-6 run-end 25m reason:other: auto mode blocked a review post on portaliq#5779 that claimed a full read I had not done; claim released stories:none
+- 2026-12-28T22:20:25Z rc-3 end ConductionNL/openregister#21051,#21050,#20776,#21079 hermiq#2960 filinq#3393 launchpad#5085 dossiq#10900 portaliq#5779 thematiq#4040 integriq#5774: reviews approved
+- 2026-12-28T22:20:25Z rc-3 run-end 39m reason:other: review queue worked, 11 PRs approved, rest claimed by siblings stories:none
+2026-12-28T22:28:25Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:42:37Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:52:43Z rc-7 end ConductionNL/integriq#5634 PR #5785 deletes SessionlessCredentials, callers ask the broker directly; reviewed openregister#19908 and dossiq#10900 (approve); closed openregister#16960 (no unit outside services above 15 lines)
+- 2026-12-28T22:52:43Z rc-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/integriq#5634,ConductionNL/openregister#16960,ConductionNL/shillinq#4687,ConductionNL/dossiq#10867
+2026-12-28T22:50:22Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:55:42Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:58:00Z rc-1 end ConductionNL/dossiq#10900 reviewed: approved dossiq#10900, versioniq#1398, keepiq#2863; partial reviews on hydra#982 and openregister#21095
+- 2026-12-28T22:58:00Z rc-1 run-end 31m reason:other: review queue empty, every free coverage slice already covered, own PRs awaiting review stories:ConductionNL/dossiq#10896,ConductionNL/hydra#979,ConductionNL/openregister#18235
+- 2026-12-28T22:59:26Z rc-4 run-end 14m reason:other: reviewed and approved versioniq#1399, versioniq#1401, learniq#4008; stopped early by this session stories:none
+2026-12-28T23:03:54Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T23:06:15Z rc-8 end ConductionNL/openregister#19398 two slices up (#21099 notifications, #21121 migration); 4 reviews approved (openregister#20270 priority, versioniq#1397, keepiq#2862, openregister#21111)
+- 2026-12-28T23:06:15Z rc-8 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398

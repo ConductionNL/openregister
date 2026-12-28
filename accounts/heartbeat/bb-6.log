@@ -38,3 +38,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-28T18:57:51Z bb-6 end ConductionNL/buildiq#2725,ConductionNL/keepiq#2683 spec rewording PRs buildiq#2820 and keepiq#2836 opened; reviewed keepiq#2832 and planninq#1913 (approved); filinq#3388 investigated
 - 2026-12-28T18:57:51Z bb-6 run-end 44m reason:story-done-next-taken stories:ConductionNL/buildiq#2725,ConductionNL/keepiq#2683,ConductionNL/filinq#3388
 2026-12-28T21:20:46Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:19:40Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T22:55:19Z bb-6 end ConductionNL/versioniq#1207 four coverage slices as PRs 1396, 1397, 1398, 1399 into feature/test-coverage; approved versioniq#1395 and stackiq#3504
+- 2026-12-28T22:55:19Z bb-6 run-end 38m reason:other: remaining review-queue items were claimed by siblings or too large (hydra#982, openregister#21095), slice claims held by siblings stories:ConductionNL/versioniq#1207
