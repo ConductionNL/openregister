@@ -92,6 +92,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function addProvider(ObjectSourceProviderInterface $provider): bool {
 		// Pending loaders go first, so the order of registration (and with it
 		// first-wins on a duplicate id) is the same as when they ran eagerly.
@@ -180,6 +181,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function addLoader(callable $loader): void {
 		$this->loaders[] = $loader;
 	}//end addLoader()
