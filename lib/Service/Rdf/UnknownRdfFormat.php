@@ -29,7 +29,7 @@ use InvalidArgumentException;
 /**
  * An unknown `_format` key, carrying the keys that are known.
  *
- * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+ * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
  */
 class UnknownRdfFormat extends InvalidArgumentException {
 
@@ -48,7 +48,7 @@ class UnknownRdfFormat extends InvalidArgumentException {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function key(): string {
 		return $this->key;
@@ -59,7 +59,7 @@ class UnknownRdfFormat extends InvalidArgumentException {
 	 *
 	 * @return array<int, string> The known keys.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function known(): array {
 		return $this->known;

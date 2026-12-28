@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Rdf;
 /**
  * The lookups over the six RDF formats that negotiation needs.
  *
- * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+ * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
  */
 class RdfFormatRegistry {
 
@@ -36,7 +36,7 @@ class RdfFormatRegistry {
 	 *
 	 * @return array<int, RdfFormat> The formats.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function all(): array {
 		return RdfFormat::cases();
@@ -49,7 +49,7 @@ class RdfFormatRegistry {
 	 *
 	 * @return RdfFormat|null The format, or null for an unknown key.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function byKey(string $key): ?RdfFormat {
 		$key = strtolower(trim($key));
@@ -69,7 +69,7 @@ class RdfFormatRegistry {
 	 *
 	 * @return RdfFormat|null The format, or null when no RDF format has that type.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function byMediaType(string $mediaType): ?RdfFormat {
 		$mediaType = strtolower(trim($mediaType));
@@ -87,7 +87,7 @@ class RdfFormatRegistry {
 	 *
 	 * @return array<int, string> The keys, in table order.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function keys(): array {
 		$keys = [];

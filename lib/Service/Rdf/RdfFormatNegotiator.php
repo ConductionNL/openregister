@@ -35,7 +35,7 @@ use OCP\IRequest;
  * weight and specificity the table order decides. When the best range is not an RDF type (`application/json`,
  * `*\/*`, `text/csv`) or there is no `Accept` header, the answer is null: the plain JSON of today.
  *
- * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+ * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
  */
 class RdfFormatNegotiator {
 
@@ -56,7 +56,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @throws UnknownRdfFormat When `_format` names no format.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function negotiate(IRequest $request): ?RdfFormat {
 		$key = $request->getParam('_format');
@@ -74,7 +74,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @return RdfFormat|null The format.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function fromAccept(string $accept): ?RdfFormat {
 		$ranges = $this->ranges(accept: $accept);
@@ -99,7 +99,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @throws UnknownRdfFormat When the key names no format.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function byKey(string $key): RdfFormat {
 		$format = $this->registry->byKey(key: $key);
@@ -117,7 +117,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @return RdfFormat The format.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function firstInTableOrder(array $ranges): RdfFormat {
 		$best = $ranges[0];
@@ -137,7 +137,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @return array<int, array{format: RdfFormat|null, q: float, rank: int, order: int}> The ranges.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function ranges(string $accept): array {
 		$ranges = [];
@@ -164,7 +164,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @return int The rank.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function specificity(string $type): int {
 		if ($type === '*/*') {
@@ -185,7 +185,7 @@ class RdfFormatNegotiator {
 	 *
 	 * @return float The weight.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	private function quality(array $segments): float {
 		$quality = 1.0;

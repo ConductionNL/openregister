@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Rdf;
 /**
  * The six RDF syntaxes of design section 4.2, in table order (the order breaks ties in negotiation).
  *
- * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+ * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
  */
 enum RdfFormat: string {
 	case JsonLd   = 'jsonld';
@@ -42,7 +42,7 @@ enum RdfFormat: string {
 	 *
 	 * @return string The media type.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function mediaType(): string {
 		return match ($this) {
@@ -60,7 +60,7 @@ enum RdfFormat: string {
 	 *
 	 * @return array<int, string> The aliases.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function aliases(): array {
 		return match ($this) {
@@ -77,7 +77,7 @@ enum RdfFormat: string {
 	 *
 	 * @return bool True for Turtle, N-Triples, N-Quads and TriG.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function streams(): bool {
 		return $this !== self::JsonLd && $this !== self::RdfXml;
@@ -88,7 +88,7 @@ enum RdfFormat: string {
 	 *
 	 * @return bool True for N-Quads and TriG.
 	 *
-	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	public function hasNamedGraph(): bool {
 		return $this === self::NQuads || $this === self::TriG;
