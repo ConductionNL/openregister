@@ -518,9 +518,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function publishFiles(RepoFilesPublish $request): array {
 		$destination = $request->destination();
 		$this->prepareRepository(request: $request, destination: $destination);
-		$this->repoSetup->setTopics(destination: $destination, topics: $request->topics);
+		$this->repoSetup->setTopics(destination: $destination, topics: $request->topics());
 
-		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->files, message: $request->message);
+		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->commit->files, message: $request->commit->message);
 
 		return [
 			'published' => true,

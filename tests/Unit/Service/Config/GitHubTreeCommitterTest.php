@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
 use OCA\OpenRegister\Service\Config\GitHubTreeCommitter;
+use OCA\OpenRegister\Service\Config\RepoCommitFiles;
 use OCA\OpenRegister\Service\Config\RepoFilesPublish;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(GitHubTreeCommitter::class)]
 #[CoversClass(RepoFilesPublish::class)]
+#[CoversClass(RepoCommitFiles::class)]
 #[CoversClass(FederatedConfigService::class)]
 #[CoversClass(BrokeredPublishTarget::class)]
 #[CoversClass(ConfigPublishTarget::class)]
@@ -262,14 +264,16 @@ final class GitHubTreeCommitterTest extends TestCase {
 	 * @return RepoFilesPublish
 	 */
 	private function request(?ConfigPublishTarget $target = null, array $topics = []): RepoFilesPublish {
-		return new RepoFilesPublish(
+		$destination = new BrokeredPublishTarget(
 			target: ($target ?? new ConfigPublishTarget(repo: 'acme/pack', path: '')),
-			files: ['hermiq-skill.md' => '# S'],
-			message: 'chore: publish',
 			credentialId: 'cred-1',
-			identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice'),
-			topics: $topics
+			identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice')
 		);
+
+		return (new RepoFilesPublish(
+			destination: $destination,
+			commit: new RepoCommitFiles(files: ['hermiq-skill.md' => '# S'], message: 'chore: publish')
+		))->withTopics(topics: $topics);
 	}
 
 	private function destination(): BrokeredPublishTarget {

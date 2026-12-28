@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Config;
 
 /**
- * The files of one commit, the target and the broker credential, for
+ * The files of one commit and the brokered target they are written to, for
  * {@see FederatedConfigService::publishFiles()}.
  *
  * The target's path is not used: every file carries its own path. A request
@@ -42,22 +42,21 @@ final class RepoFilesPublish {
 	private bool $newRepositoryOnly = false;
 
 	/**
+	 * Topics to add to the repository, keeping its own.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $topics = [];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ConfigPublishTarget   $target       The repository, branch, visibility and description of a created repo.
-	 * @param array<string, string> $files        Repository path => file contents.
-	 * @param string                $message      The commit message.
-	 * @param string                $credentialId The broker credential custodying the GitHub token.
-	 * @param BrokerIdentity|null   $identity     The app and acting user the calls name; OpenRegister when null.
-	 * @param array<int, string>    $topics       Topics to add to the repository, keeping its own.
+	 * @param BrokeredPublishTarget $destination The target, the broker credential and the identity the calls name.
+	 * @param RepoCommitFiles       $commit      The files and the message of the commit.
 	 */
 	public function __construct(
-		public readonly ConfigPublishTarget $target,
-		public readonly array $files,
-		public readonly string $message,
-		public readonly string $credentialId,
-		public readonly ?BrokerIdentity $identity = null,
-		public readonly array $topics = [],
+		public readonly BrokeredPublishTarget $destination,
+		public readonly RepoCommitFiles $commit,
 	) {
 	}//end __construct()
 
@@ -76,6 +75,22 @@ final class RepoFilesPublish {
 	}//end onlyIntoANewRepository()
 
 	/**
+	 * This request, adding topics to the repository.
+	 *
+	 * @param array<int, string> $topics Topics to add, keeping the repository's own.
+	 *
+	 * @return self A copy that adds the topics.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	public function withTopics(array $topics): self {
+		$copy = clone $this;
+		$copy->topics = $topics;
+
+		return $copy;
+	}//end withTopics()
+
+	/**
 	 * Whether an existing repository is refused.
 	 *
 	 * @return bool
@@ -87,6 +102,17 @@ final class RepoFilesPublish {
 	}//end requiresNewRepository()
 
 	/**
+	 * The topics to add to the repository.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	public function topics(): array {
+		return $this->topics;
+	}//end topics()
+
+	/**
 	 * The brokered target the calls are made against.
 	 *
 	 * @return BrokeredPublishTarget
@@ -94,6 +120,6 @@ final class RepoFilesPublish {
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function destination(): BrokeredPublishTarget {
-		return new BrokeredPublishTarget(target: $this->target, credentialId: $this->credentialId, identity: $this->identity);
+		return $this->destination;
 	}//end destination()
 }//end class

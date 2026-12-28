@@ -24,7 +24,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Files\Service\File\OfficeSession;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionToken;
+use OCA\OpenRegister\Service\Config\BrokeredPublishTarget;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
+use OCA\OpenRegister\Service\Config\RepoCommitFiles;
 use OCA\OpenRegister\Service\Config\RepoFilesPublish;
 use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Object\GetObjectSources;
@@ -90,13 +92,21 @@ final class SessionPublishEdgesAndHaltObjectsTest extends TestCase {
 
 	public function testRepoFilesPublishNewRepositoryCopyAndDestination(): void {
 		$target  = new ConfigPublishTarget(repo: 'acme/config', path: 'register.json');
-		$publish = new RepoFilesPublish(target: $target, files: ['a.json' => '{}'], message: 'Publish', credentialId: 'cred-1');
+		$publish = new RepoFilesPublish(
+			destination: new BrokeredPublishTarget(target: $target, credentialId: 'cred-1'),
+			commit: new RepoCommitFiles(files: ['a.json' => '{}'], message: 'Publish')
+		);
 
-		$only = $publish->onlyIntoANewRepository();
+		$only   = $publish->onlyIntoANewRepository();
+		$topics = $only->withTopics(topics: ['hermiq-skill-bundle']);
 
 		$this->assertFalse($publish->requiresNewRepository());
 		$this->assertTrue($only->requiresNewRepository());
-		$this->assertSame(['a.json' => '{}'], $only->files);
+		$this->assertTrue($topics->requiresNewRepository());
+		$this->assertSame(['a.json' => '{}'], $only->commit->files);
+		$this->assertSame('Publish', $only->commit->message);
+		$this->assertSame([], $only->topics());
+		$this->assertSame(['hermiq-skill-bundle'], $topics->topics());
 
 		$destination = $only->destination();
 		$this->assertSame($target, $destination->target);
