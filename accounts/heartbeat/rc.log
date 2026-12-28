@@ -1765,3 +1765,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T23:50:49Z rc-2 run-end 36m reason:other: review and slice claims contended by siblings; ended after the slice PR stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3505
 2026-12-28T23:51:26Z rc-7 end ConductionNL/openregister#19398 PR #21141 (3 units to 2 params); keepiq#2459 PRs #2870 #2871; reviews: openregister#21126 #21125 #21132 #20879 stackiq#3519 approved; opened dossiq#10904
 - 2026-12-28T23:51:26Z rc-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398,ConductionNL/keepiq#2459
+2026-12-28T23:59:10Z rc-8 end ConductionNL/openregister#19398 slice PR #21142 (DirectServiceAliases two parameters); reviewed openregister#21139 #21138 #21153, versioniq#1408, stackiq#3518, thematiq#4046 (all approved)
+- 2026-12-28T23:59:10Z rc-8 run-end 42m reason:other: time used, review queue held by siblings stories:ConductionNL/openregister#19398
