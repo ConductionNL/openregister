@@ -38,12 +38,12 @@ final class ExportServiceAccess {
 	 *
 	 * @param IGroupManager           $groupManager        The group manager.
 	 * @param PropertyAccessInterface $propertyRbacHandler The property read rules.
-	 * @param RevealInterface|null    $reveal              The explicit-reveal rules; null masks nothing.
+	 * @param RevealInterface         $reveal              The explicit-reveal rules: which values an export masks.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
 		public readonly PropertyAccessInterface $propertyRbacHandler,
-		public readonly ?RevealInterface $reveal = null,
+		public readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 }//end class
