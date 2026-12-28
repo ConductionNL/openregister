@@ -1148,6 +1148,7 @@ Event/RegistrySubscriptionRequestedEvent.php,39,Event,Event,Event/RegistrySubscr
 Event/SchemaCreatedEvent.php,14,Event,Event,Event/SchemaCreatedEvent.php,3,,Kernel
 Event/SchemaDeletedEvent.php,14,Event,Event,Event/SchemaDeletedEvent.php,3,,Kernel
 Event/SchemaUpdatedEvent.php,19,Event,Event,Event/SchemaUpdatedEvent.php,17,,Kernel
+Event/SoftDeleteAnnouncements.php,130,Event,Event,Event/SoftDeleteAnnouncements.php,0,,Kernel
 Event/SourceCreatedEvent.php,14,Event,Event,Event/SourceCreatedEvent.php,0,,Kernel
 Event/SourceDeletedEvent.php,14,Event,Event,Event/SourceDeletedEvent.php,0,,Kernel
 Event/SourceUpdatedEvent.php,22,Event,Event,Event/SourceUpdatedEvent.php,0,,Kernel
@@ -6175,6 +6176,7 @@ Service/OperationsRuns.php,,Service,,,,,Processes
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Kernel/Contracts/ObjectNamesByUuidInterface.php,,Kernel,,,,,Kernel
 Service/Object/ObjectNamesByUuid.php,,Service,,,,,Core
+Service/Object/ObjectNoteAsRights.php,,Service,,,,,Core
 Files/Service/File/ManagedFiles.php,,Files,,,,,Files
 Files/Service/FileSettingRules.php,,Files,,,,,Files
 Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
@@ -6756,6 +6758,7 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Service/Sparql/,,Service,,,,,Core
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
 Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
@@ -6766,3 +6769,5 @@ Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.p
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Event/QuietAwareEvent.php,,Event,,,,,Kernel
+Event/QuietEventTrait.php,,Event,,,,,Kernel
