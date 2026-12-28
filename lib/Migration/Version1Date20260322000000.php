@@ -33,6 +33,35 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260322000000 extends SimpleMigrationStep {
+
+	/**
+	 * The lifecycle and environment columns of organisations, in order: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ORGANISATION_COLUMNS = [
+		'status'           => [
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length'  => 20,
+				'default' => 'active',
+				'comment' => 'Tenant lifecycle status: provisioning, active, suspended, deprovisioning, archived',
+			],
+		],
+		'environment'      => [
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length'  => 20,
+				'default' => 'production',
+				'comment' => 'OTAP environment: development, test, acceptance, production',
+			],
+		],
+		'provisioned_at'   => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was provisioned']],
+		'suspended_at'     => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation was suspended']],
+		'deprovisioned_at' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when organisation deprovisioning started']],
+	];
 	/**
 	 * Change the database schema.
 	 *
@@ -76,75 +105,13 @@ class Version1Date20260322000000 extends SimpleMigrationStep {
 		$table = $schema->getTable($tableName);
 		$changed = false;
 
-		if ($table->hasColumn('status') === false) {
-			$table->addColumn(
-				'status',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 20,
-					'default' => 'active',
-					'comment' => 'Tenant lifecycle status: provisioning, active, suspended, deprovisioning, archived',
-				]
-			);
-			$output->info("Added 'status' column to {$tableName}");
-			$changed = true;
-		}
+		foreach (self::ORGANISATION_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('environment') === false) {
-			$table->addColumn(
-				'environment',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 20,
-					'default' => 'production',
-					'comment' => 'OTAP environment: development, test, acceptance, production',
-				]
-			);
-			$output->info("Added 'environment' column to {$tableName}");
-			$changed = true;
-		}
-
-		if ($table->hasColumn('provisioned_at') === false) {
-			$table->addColumn(
-				'provisioned_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when organisation was provisioned',
-				]
-			);
-			$output->info("Added 'provisioned_at' column to {$tableName}");
-			$changed = true;
-		}
-
-		if ($table->hasColumn('suspended_at') === false) {
-			$table->addColumn(
-				'suspended_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when organisation was suspended',
-				]
-			);
-			$output->info("Added 'suspended_at' column to {$tableName}");
-			$changed = true;
-		}
-
-		if ($table->hasColumn('deprovisioned_at') === false) {
-			$table->addColumn(
-				'deprovisioned_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when organisation deprovisioning started',
-				]
-			);
-			$output->info("Added 'deprovisioned_at' column to {$tableName}");
+			$table->addColumn($column, $type, $columnOptions);
+			$output->info("Added '{$column}' column to {$tableName}");
 			$changed = true;
 		}
 

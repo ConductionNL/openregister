@@ -136,25 +136,35 @@ class DescriptorParts {
 		$descriptor = [];
 		foreach ($parts as $path => $value) {
 			$segments = explode(self::SEPARATOR, (string)$path);
-			$cursor = &$descriptor;
-			foreach ($segments as $index => $segment) {
-				if ($index === (count($segments) - 1)) {
-					$cursor[$segment] = $value;
-					continue;
-				}
-
-				if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
-					$cursor[$segment] = [];
-				}
-
-				$cursor = &$cursor[$segment];
-			}
-
-			unset($cursor);
+			$last     = array_pop($segments);
+			$parent   = &self::parentAt(descriptor: $descriptor, segments: $segments);
+			$parent[$last] = $value;
+			unset($parent);
 		}
 
 		return $descriptor;
 	}//end unflatten()
+
+	/**
+	 * The array at a path of keys, made on the way where it is missing or a scalar is in the way.
+	 *
+	 * @param array             $descriptor The descriptor being built, changed in place.
+	 * @param array<int,string> $segments   The keys of the path, outermost first.
+	 *
+	 * @return array A reference to the array at the path.
+	 */
+	private static function &parentAt(array &$descriptor, array $segments): array {
+		$cursor = &$descriptor;
+		foreach ($segments as $segment) {
+			if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
+				$cursor[$segment] = [];
+			}
+
+			$cursor = &$cursor[$segment];
+		}
+
+		return $cursor;
+	}//end parentAt()
 
 	/**
 	 * A value in the shape two of them are compared in.

@@ -34,15 +34,13 @@ final class GrantServices {
 	 * @param ObjectOwnershipServiceInterface $ownership        Claims and reassigns ownership.
 	 * @param ObjectSharingServiceInterface   $sharing          Grants, lists and revokes shares.
 	 * @param ObjectGrantResolverInterface    $grants           Decides whether a grant covers an action.
-	 * @param DefinitionWriteRightsInterface  $definitionRights Decides who may manage a definition.
-	 * @param PermissionCatalogueInterface    $catalogue        The permission verbs.
+	 * @param GrantRightsServices             $rights           Who may manage a definition, and the permission verbs.
 	 */
 	public function __construct(
 		public readonly ObjectOwnershipServiceInterface $ownership,
 		public readonly ObjectSharingServiceInterface $sharing,
 		public readonly ObjectGrantResolverInterface $grants,
-		public readonly DefinitionWriteRightsInterface $definitionRights,
-		public readonly PermissionCatalogueInterface $catalogue,
+		public readonly GrantRightsServices $rights,
 	) {
 	}//end __construct()
 }//end class

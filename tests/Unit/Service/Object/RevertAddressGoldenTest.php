@@ -62,7 +62,7 @@ class RevertAddressGoldenTest extends TestCase {
 		$object->setSchema('7');
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(['object' => $object, 'register' => $found[0], 'schema' => $found[1]]);
+		$magic->method('findAcross')->willReturn(['object' => $object, 'register' => $found[0], 'schema' => $found[1]]);
 		$magic->expects($this->never())->method('update');
 
 		$permissions = $this->createMock(PermissionHandler::class);

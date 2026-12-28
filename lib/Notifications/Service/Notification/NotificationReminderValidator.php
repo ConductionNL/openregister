@@ -82,12 +82,12 @@ final class NotificationReminderValidator {
 
 		$reminder = $rule->spec['reminder'];
 		if (is_array($reminder) === false || $reminder === [] || array_is_list($reminder) === true) {
-			return [$this->error(rule: $rule, field: 'reminder', value: $reminder, message: 'reminder must be an object')];
+			return [$this->error(rule: $rule, refused: ['reminder', $reminder], message: 'reminder must be an object')];
 		}
 
 		return array_merge(
 			$this->anchorErrors(rule: $rule, anchor: ($reminder['anchor'] ?? null)),
-			$this->amountErrors(rule: $rule, field: 'reminder.offset', amount: ($reminder['offset'] ?? null), positive: false),
+			$this->amountErrors(rule: $rule, refused: ['reminder.offset', ($reminder['offset'] ?? null)], positive: false),
 			$this->repeatErrors(rule: $rule, reminder: $reminder),
 			$this->stopErrors(rule: $rule, reminder: $reminder)
 		);
@@ -103,7 +103,7 @@ final class NotificationReminderValidator {
 	 */
 	private function anchorErrors(NotificationRuleContext $rule, mixed $anchor): array {
 		if (is_string($anchor) === false || $anchor === '') {
-			return [$this->error(rule: $rule, field: 'reminder.anchor', value: $anchor, message: 'reminder.anchor must name a date property')];
+			return [$this->error(rule: $rule, refused: ['reminder.anchor', $anchor], message: 'reminder.anchor must name a date property')];
 		}
 
 		$problem = self::anchorProblem(rule: $rule, anchor: $anchor);
@@ -111,7 +111,7 @@ final class NotificationReminderValidator {
 			return [];
 		}
 
-		return [$this->error(rule: $rule, field: 'reminder.anchor', value: $anchor, message: sprintf($problem, $anchor))];
+		return [$this->error(rule: $rule, refused: ['reminder.anchor', $anchor], message: sprintf($problem, $anchor))];
 	}//end anchorErrors()
 
 	/**
@@ -137,21 +137,21 @@ final class NotificationReminderValidator {
 	/**
 	 * An amount must be `{value, unit}` with a number and a timer unit; an interval must also be positive.
 	 *
-	 * @param NotificationRuleContext $rule     The rule.
-	 * @param string                  $field    The field path, for the error.
-	 * @param mixed                   $amount   The declared amount.
-	 * @param bool                    $positive Whether the value must be above zero.
+	 * @param NotificationRuleContext    $rule     The rule.
+	 * @param array{0: string, 1: mixed} $refused  The field path, for the error, and the declared amount.
+	 * @param bool                       $positive Whether the value must be above zero.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function amountErrors(NotificationRuleContext $rule, string $field, mixed $amount, bool $positive): array {
+	private function amountErrors(NotificationRuleContext $rule, array $refused, bool $positive): array {
+		[$field, $amount] = $refused;
 		[$value, $unit] = self::amountParts(amount: $amount);
 		$problem        = (self::valueProblem(field: $field, value: $value, positive: $positive) ?? self::unitProblem(field: $field, unit: $unit));
 		if ($problem === null) {
 			return [];
 		}
 
-		return [$this->error(rule: $rule, field: $field, value: $amount, message: $problem)];
+		return [$this->error(rule: $rule, refused: $refused, message: $problem)];
 	}//end amountErrors()
 
 	/**
@@ -234,22 +234,34 @@ final class NotificationReminderValidator {
 
 		$repeat = $reminder['repeat'];
 		if (is_array($repeat) === false) {
-			return [$this->error(rule: $rule, field: 'reminder.repeat', value: $repeat, message: 'reminder.repeat must be an object with interval and max')];
+			return [$this->error(rule: $rule, refused: ['reminder.repeat', $repeat], message: 'reminder.repeat must be an object with interval and max')];
 		}
 
-		$errors = $this->amountErrors(rule: $rule, field: 'reminder.repeat.interval', amount: ($repeat['interval'] ?? null), positive: true);
-		$max    = ($repeat['max'] ?? null);
-		if (is_int($max) === false || $max < 1) {
-			$errors[] = $this->error(
-				rule: $rule,
-				field: 'reminder.repeat.max',
-				value: $max,
-				message: 'reminder.repeat needs a max of at least 1: a repeating reminder must be able to end'
-			);
-		}
-
-		return $errors;
+		$errors = $this->amountErrors(rule: $rule, refused: ['reminder.repeat.interval', ($repeat['interval'] ?? null)], positive: true);
+		return array_merge($errors, $this->repeatMaxErrors(rule: $rule, max: ($repeat['max'] ?? null)));
 	}//end repeatErrors()
+
+	/**
+	 * A repeat's maximum is a whole number of at least one, so a repeating reminder can end.
+	 *
+	 * @param NotificationRuleContext $rule The rule.
+	 * @param mixed                   $max  The declared maximum.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function repeatMaxErrors(NotificationRuleContext $rule, mixed $max): array {
+		if (is_int($max) === true && $max >= 1) {
+			return [];
+		}
+
+		return [
+			$this->error(
+				rule: $rule,
+				refused: ['reminder.repeat.max', $max],
+				message: 'reminder.repeat needs a max of at least 1: a repeating reminder must be able to end'
+			),
+		];
+	}//end repeatMaxErrors()
 
 	/**
 	 * A stop condition is a filter in the scheduled trigger's grammar.
@@ -266,7 +278,7 @@ final class NotificationReminderValidator {
 
 		$stopWhen = $reminder['stopWhen'];
 		if (is_array($stopWhen) === false || $stopWhen === []) {
-			return [$this->error(rule: $rule, field: 'reminder.stopWhen', value: $stopWhen, message: 'reminder.stopWhen must be a non-empty filter')];
+			return [$this->error(rule: $rule, refused: ['reminder.stopWhen', $stopWhen], message: 'reminder.stopWhen must be a non-empty filter')];
 		}
 
 		// The parser names the paths of a trigger filter; these are the stop
@@ -316,14 +328,15 @@ final class NotificationReminderValidator {
 	/**
 	 * One error in the shape the annotation validator answers.
 	 *
-	 * @param NotificationRuleContext $rule    The rule.
-	 * @param string                  $field   The field path.
-	 * @param mixed                   $value   The refused value.
-	 * @param string                  $message What is wrong, without the rule name.
+	 * @param NotificationRuleContext    $rule    The rule.
+	 * @param array{0: string, 1: mixed} $refused The field path and the refused value.
+	 * @param string                     $message What is wrong, without the rule name.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function error(NotificationRuleContext $rule, string $field, mixed $value, string $message): array {
+	private function error(NotificationRuleContext $rule, array $refused, string $message): array {
+		[$field, $value] = $refused;
+
 		return [
 			'code' => 'notification-reminder-invalid',
 			'ruleKey' => $rule->name,

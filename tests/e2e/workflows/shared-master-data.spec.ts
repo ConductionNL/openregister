@@ -22,7 +22,7 @@ import type { APIRequestContext } from '@playwright/test'
  * WHY THE UNIT TESTS DO NOT COVER THIS. `SharedMasterDataServiceTest` drives
  * the resolver over a fake connection, so it can prove which ids the rule
  * admits and nothing at all about whether the rule is REACHED. The widening
- * happens inside `MultiTenancyTrait::applyOrganisationFilter()` and the refusal
+ * happens inside `MultiTenancyTrait::applyOrganisationScope()` and the refusal
  * inside `verifyOrganisationAccess()`, both several layers below the
  * controller, and a wiring mistake at any of those layers is invisible to a
  * test that calls the resolver directly.

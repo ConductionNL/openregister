@@ -62,7 +62,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses   \OCA\OpenRegister\Support\NullFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NullFilter
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
@@ -187,6 +187,23 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->assertSame(8, $this->call('registerIdFromQuery', ['register' => '8']));
 		$this->assertNull($this->call('registerIdFromQuery', ['register' => 'eight']));
 	}//end testTheRegisterIdIsReadFromAnIntOrADigitString()
+
+	public function testATableWithoutARegisterTakesTheQueryRegister(): void {
+		$schema = $this->schema();
+
+		$filled = $this->call('withQueryRegister', new MagicReadTable(schema: $schema, tableName: 'openregister_table_1_2'), ['register' => '7']);
+
+		$this->assertSame(7, $filled->registerId);
+		$this->assertSame($schema, $filled->schema);
+		$this->assertSame('openregister_table_1_2', $filled->tableName);
+	}//end testATableWithoutARegisterTakesTheQueryRegister()
+
+	public function testATableRegisterWinsOverTheQueryRegister(): void {
+		$table = new MagicReadTable(schema: $this->schema(), registerId: 2, tableName: 'openregister_table_2_3');
+
+		$this->assertSame(2, $this->call('withQueryRegister', $table, ['register' => '7'])->registerId);
+		$this->assertNull($this->call('withQueryRegister', new MagicReadTable(schema: $this->schema()), [])->registerId);
+	}//end testATableRegisterWinsOverTheQueryRegister()
 
 	public function testNoRecentViewsLeavesTheObjectsUntouched(): void {
 		$object = new ObjectEntity();

@@ -293,10 +293,15 @@ final class BuiltinIntegrationServices {
 		// @spec openspec/specs/integration-talk/spec.md
 		\OCA\OpenRegister\Service\TalkLinkService::class => [
 			'talkLinkMapper' => \OCA\OpenRegister\Db\TalkLinkMapperInterface::class,
-			'container'      => self::CONTAINER,
+			'talk'           => [
+				\OCA\OpenRegister\Service\TalkLink\TalkGateway::class,
+				[
+					'container' => self::CONTAINER,
+					'runtime'   => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
+				],
+			],
 			'l10n'           => \OCP\IL10N::class,
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'runtime'        => \OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class,
 		],
 		// @spec openspec/specs/integration-polls/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\PollsProvider::class => [
