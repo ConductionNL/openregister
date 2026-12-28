@@ -118,6 +118,8 @@ use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
+use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
@@ -196,6 +198,7 @@ final class ContractBindings {
 		ExportGateInterface::class => ExportGate::class,
 		ExportGuardInterface::class => ExportGate::class,
 		ExportProfileServiceInterface::class => ExportProfileService::class,
+		QualityAuditServiceInterface::class => QualityAuditService::class,
 		ExportProfileWriterInterface::class => ExportProfileWriter::class,
 		FederatedConfigServiceInterface::class => FederatedConfigService::class,
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
