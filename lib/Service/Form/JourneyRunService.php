@@ -156,7 +156,7 @@ class JourneyRunService {
 
 		$committed = $this->commitStep(writes: $journey->writesOf(stepId: $input->stepId), input: $input, submitter: $submitter);
 
-		$next = $journey->nextAfter(stepId: $input->stepId, answers: $input->answers, conditions: $this->conditions);
+		$next = $journey->nextAfter(stepId: $input->stepId, holds: $this->holdsFor(answers: $input->answers));
 		if (($committed['complete'] ?? true) === false) {
 			// A refused item keeps the run at this step, to be corrected and resubmitted.
 			$next = $input->stepId;
@@ -518,7 +518,7 @@ class JourneyRunService {
 		$visited = [];
 		while (isset($visited[$current]) === false && array_diff($journey->fieldsOf(stepId: $current), $given) === []) {
 			$visited[$current] = true;
-			$next = $journey->nextAfter(stepId: $current, answers: $answers, conditions: $this->conditions);
+			$next = $journey->nextAfter(stepId: $current, holds: $this->holdsFor(answers: $answers));
 			if ($next === null) {
 				return $current;
 			}
@@ -528,6 +528,17 @@ class JourneyRunService {
 
 		return $current;
 	}//end reachedStep()
+
+	/**
+	 * Whether a `next` rule's `when` holds for these answers.
+	 *
+	 * @param array<string, mixed> $answers The answers so far.
+	 *
+	 * @return callable(array<mixed>): bool
+	 */
+	private function holdsFor(array $answers): callable {
+		return fn (array $when): bool => $this->conditions->holds(condition: $when, values: $answers);
+	}//end holdsFor()
 
 	/**
 	 * The owner's draft: the one named, else the newest; any miss is the one 404.

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
-use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
 
 /**
  * An ordered list of steps, each `{ id, type, fields?, next?, writes? }`, and the journey's access.
@@ -335,16 +334,14 @@ final class JourneyDefinition {
 	/**
 	 * The step after this one for these answers, or null at the end.
 	 *
-	 * @param string                  $stepId     The current step id.
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param ConditionHoldsInterface $conditions Evaluates a rule's `when`.
+	 * @param string                       $stepId The current step id.
+	 * @param callable(array<mixed>): bool $holds  Whether a rule's `when` holds for the answers so far.
 	 *
 	 * @return string|null The next step id; null when this is the last.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
-	public function nextAfter(string $stepId, array $answers, ConditionHoldsInterface $conditions): ?string {
-		$holds = static fn (array $when): bool => $conditions->holds(condition: $when, values: $answers);
+	public function nextAfter(string $stepId, callable $holds): ?string {
 		foreach ((array)($this->step(stepId: $stepId)['next'] ?? []) as $rule) {
 			$target = $this->ruleTarget(rule: $rule);
 			if ($target !== null && $this->ruleHolds(rule: $rule, holds: $holds) === true) {
