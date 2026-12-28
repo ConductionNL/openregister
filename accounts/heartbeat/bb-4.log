@@ -21,3 +21,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T00:47:31Z bb-4 run-end 42m reason:other: review queue empty; a third phpmd slice was discarded after a bad cut and released on the story stories:ConductionNL/openregister#16982,ConductionNL/portaliq#5269
 2026-12-28T00:51:22Z bb-4 end ConductionNL/openregister#16982 two phpmd slices (FlowRunWorker #19546, ExampleSetInstallCommand #19548); portaliq#5269 conflict on #5676 resolved; 4 reviews approved (openregister#19503, #19509, #19510, #19511)
 - 2026-12-28T00:51:22Z bb-4 run-end 37m reason:other: review queue empty and no buildable slice fit the last minutes (a third slice was discarded after a bad cut) stories:ConductionNL/openregister#16982,ConductionNL/portaliq#5269
+2026-12-28T13:04:40Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
