@@ -1163,3 +1163,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T23:30:44Z bb-3 end ConductionNL/larpinq#1453 slices: skill-requirement and event-registration exclusions (PRs larpinq#1564, #1566); keepiq#2458 slices (PRs keepiq#2710, #2712)
 2026-12-27T23:30:44Z bb-3 run-end 38m reason:other: ladder worked, review queue empty, three cleanup slices opened stories:ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
 - 2026-12-27T23:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:47:38Z bb-6 end ConductionNL/shillinq#4345 PR #4853 opened (example-set customers carry their pipelinq client); ConductionNL/dossiq#10667 backend + rename pushed, UI widget next; reviewed learniq#3807, learniq#3808, humaniq#1830, learniq#3813 (all approved)
+- 2026-12-27T23:47:38Z bb-6 run-end 42m reason:other: stopped near 45 minutes, story pushed with progress comment stories:ConductionNL/shillinq#4345,ConductionNL/dossiq#10667
+2026-12-27T23:48:29Z bb-5 end ConductionNL/shillinq#4847 PR #4848 (book value as relatedObject @ref) plus 22 stale-exclusion slices on thematiq, humaniq, decidiq, dossiq, portaliq, integriq, pipelinq, shillinq, launchpad, openregister; reviews: planninq#1855, stackiq#3388, shillinq#4845 approved, pipelinq#6290 fixed, learniq#3815 approved
+- 2026-12-27T23:48:29Z bb-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4847,ConductionNL/thematiq#3757,ConductionNL/humaniq#1748,ConductionNL/decidiq#3237,ConductionNL/dossiq#10353,ConductionNL/portaliq#5083,ConductionNL/integriq#5160,ConductionNL/pipelinq#5603,ConductionNL/openregister#17037
+- 2026-12-27T23:50:53Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:59:09Z bb-2 end ConductionNL/launchpad#4672 two table-builder test slices (#4967, #4968); also approved decidiq#3269 promotion; keepiq#2716 key-generator links
+- 2026-12-27T23:59:09Z bb-2 run-end 15m reason:other: nothing more picked; clock shows 15m of 45 stories:ConductionNL/launchpad#4672,ConductionNL/keepiq#2458
