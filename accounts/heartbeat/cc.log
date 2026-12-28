@@ -1621,3 +1621,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T00:53:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-28T01:00:45Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-28T01:30:23Z cc-3 end ConductionNL/filinq#3278 slice 2 PR #3336 open; bump branch feature/3278/phpunit-13-bump pushed, suite green on 13.5; 14 reviews posted (design-system 1611/1607, hermiq 2866/2867, dossiq 10704, decidiq 3463, nextcloud-vue 3732/3728/3730/3733, filinq 3327/3323/3326)
+- 2026-12-28T01:30:23Z cc-3 run-end 38m reason:context-full stories:ConductionNL/filinq#3278
