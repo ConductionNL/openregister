@@ -139,4 +139,93 @@ class Version1Date20260525000000Test extends TestCase {
 	public function testTheSameSchemaIsReturned(): void {
 		$this->assertInstanceOf(ISchemaWrapper::class, $this->runOnExistingTable([]));
 	}//end testTheSameSchemaIsReturned()
+
+	/**
+	 * A missing table is created with every column, its primary key and its indexes, and reported once.
+	 *
+	 * @return void
+	 */
+	public function testAMissingTableIsCreatedInFull(): void {
+		$columns = [];
+		$indexes = [];
+		$primary = null;
+		$created = false;
+		$table   = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(static function (string $name) use (&$columns): bool {
+			return array_key_exists($name, $columns);
+		});
+		$table->method('addColumn')->willReturnCallback(
+			function (string $name, string $type, array $options = []) use (&$columns) {
+				$columns[$name] = [$type, $options];
+				return $this->createColumnMock();
+			}
+		);
+		$table->method('setPrimaryKey')->willReturnCallback(
+			static function (array $cols) use (&$primary, $table) {
+				$primary = $cols;
+				return $table;
+			}
+		);
+		$table->method('addUniqueIndex')->willReturnCallback(
+			static function (array $cols, ?string $name = null) use (&$indexes, $table) {
+				$indexes[(string) $name] = ['unique', $cols];
+				return $table;
+			}
+		);
+		$table->method('addIndex')->willReturnCallback(
+			static function (array $cols, ?string $name = null) use (&$indexes, $table) {
+				$indexes[(string) $name] = ['index', $cols];
+				return $table;
+			}
+		);
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_deck_links')->willReturnCallback(static function () use (&$created): bool {
+			return $created;
+		});
+		$schema->expects($this->once())->method('createTable')->with('openregister_deck_links')->willReturnCallback(
+			static function () use (&$created, $table) {
+				$created = true;
+				return $table;
+			}
+		);
+		$schema->method('getTable')->with('openregister_deck_links')->willReturn($table);
+
+		$messages = [];
+		$output   = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
+
+		$this->assertSame($schema, (new Version1Date20260525000000())->changeSchema($output, static fn () => $schema, []));
+		$this->assertSame(
+			[
+				'id'          => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+				'register_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'schema_id'   => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+				'board_id'    => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'stack_id'    => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'card_id'     => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'card_title'  => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+				'due_date'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+				'labels'      => [Types::TEXT, ['notnull' => false, 'default' => null]],
+				'assignees'   => [Types::TEXT, ['notnull' => false, 'default' => null]],
+				'linked_by'   => [Types::STRING, ['notnull' => true, 'length' => 64]],
+				'linked_at'   => [Types::DATETIME, ['notnull' => true]],
+			],
+			$columns
+		);
+		$this->assertSame(['id'], $primary);
+		$this->assertSame(
+			[
+				'idx_deck_object_card' => ['unique', ['object_uuid', 'card_id']],
+				'idx_deck_object' => ['index', ['object_uuid']],
+				'idx_deck_board' => ['index', ['board_id']],
+				'idx_deck_schema' => ['index', ['schema_id']],
+			],
+			$indexes
+		);
+		$this->assertSame(['Created openregister_deck_links table (Tier-2 schema)'], $messages);
+	}//end testAMissingTableIsCreatedInFull()
 }//end class

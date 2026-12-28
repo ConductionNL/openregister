@@ -1406,6 +1406,7 @@ Files/Service/File/OfficeDocumentSanitizer.php,121,Files,Files,Files/Service/Fil
 Files/Service/File/OfficeSession.php,32,Files,Files,Files/Service/File/OfficeSession.php,0,,Files
 Files/Service/File/OfficeSessionService.php,112,Files,Files,Files/Service/File/OfficeSessionService.php,0,,Files
 Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,8,Files,Files,Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,0,,Files
+Files/Service/File/Pdf/PdfMetadataObjects.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
 Files/Service/File/Pdf/PdfNameTreeNode.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
@@ -3326,6 +3327,7 @@ Service/Oas/OasETagComputer.php,50,Service,Service,Service/Oas/OasETagComputer.p
 Service/Oas/OasIssueLog.php,170,Service,Service,Service/Oas/OasIssueLog.php,0,,Core
 Service/Oas/OasMetaSchemaCheck.php,187,Service,Service,Service/Oas/OasMetaSchemaCheck.php,0,,Core
 Service/Oas/OasExtendedTypes.php,60,Service,Service,Service/Oas/OasExtendedTypes.php,0,,Core
+Service/Oas/OasDocumentReferenceWalk.php,,Service,,,,,Core
 Service/Oas/OasRbacAnnotator.php,118,Service,Service,Service/Oas/OasRbacAnnotator.php,0,,Core
 Service/Oas/OasRequestValidator.php,110,Service,Service,Service/Oas/OasRequestValidator.php,0,255,Core
 Service/Oas/OasValidationReport.php,81,Service,Service,Service/Oas/OasValidationReport.php,0,327,Core
@@ -5176,6 +5178,8 @@ Service/Form/JourneyAuthoringValidator.php,275,Service,Work,Work/Service/Form/Jo
 Service/Form/JourneyNextRuleCheck.php,60,Service,Work,Work/Service/Form/JourneyNextRuleCheck.php,0,,Processes
 Service/Form/JourneyWriteDestinationCheck.php,55,Service,Work,Work/Service/Form/JourneyWriteDestinationCheck.php,0,,Processes
 Service/Form/JourneyRepeatingWriteCheck.php,360,Service,Work,Work/Service/Form/JourneyRepeatingWriteCheck.php,0,,Processes
+Service/Form/JourneyRepeatItemTarget.php,,Service,,,,,Processes
+Service/Form/JourneyItemStamps.php,,Service,,,,,Processes
 Service/Form/JourneyPaymentStepCheck.php,165,Service,Work,Work/Service/Form/JourneyPaymentStepCheck.php,0,,Processes
 Service/Form/JourneyListField.php,116,Service,Work,Work/Service/Form/JourneyListField.php,0,,Processes
 Listener/JourneyValidationListener.php,166,Listener,Work,Work/Listener/JourneyValidationListener.php,0,,Processes
@@ -6223,6 +6227,7 @@ Migration/Version1Date20261125013000.php,,Migration,,,,,Platform
 Migration/Version1Date20261126090000.php,,Migration,,,,,Platform
 Collaboration/ObjectMembership.php,,Collaboration,,,,,Platform
 Controller/ObjectTransferController.php,,Controller,,,,,Core
+Controller/Support/ObjectTransferInput.php,,Controller,,,,,Core
 Service/Organisation/ObjectGraphTransfer.php,,Service,,,,,Core
 Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferJournal.php,,Service,,,,,Core

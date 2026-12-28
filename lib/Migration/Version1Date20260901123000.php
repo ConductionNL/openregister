@@ -61,6 +61,13 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 	private const SUBJECT_RUNS_INDEX = 'or_flowrun_org_subject_idx';
 
 	/**
+	 * What the step reports once it added the index.
+	 */
+	private const ADDED_MESSAGE = 'Added ' . self::SUBJECT_RUNS_INDEX . ' on openregister_flow_runs(organisation, subject_uuid, status, id): '
+		. 'the subject-scoped live and completed reads are a range scan on one case '
+		. 'rather than a walk over every run of the tenant.';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -73,10 +80,6 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_flow_runs') === false) {
@@ -91,11 +94,7 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 		}
 
 		$table->addIndex(['organisation', 'subject_uuid', 'status', 'id'], self::SUBJECT_RUNS_INDEX);
-		$output->info(
-			'Added ' . self::SUBJECT_RUNS_INDEX . ' on openregister_flow_runs(organisation, subject_uuid, status, id): '
-			. 'the subject-scoped live and completed reads are a range scan on one case '
-			. 'rather than a walk over every run of the tenant.'
-		);
+		$output->info(self::ADDED_MESSAGE);
 
 		return $schema;
 	}//end changeSchema()
