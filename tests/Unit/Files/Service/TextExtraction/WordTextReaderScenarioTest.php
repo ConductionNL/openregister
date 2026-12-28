@@ -18,6 +18,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,9 +27,9 @@ use PHPUnit\Framework\TestCase;
  * text-extraction-word scenario names, and reads it the way extractWord()
  * reads a Word2007 document.
  *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class WordTextReaderScenarioTest extends TestCase {
 
 	private const NS_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

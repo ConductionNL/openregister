@@ -33,16 +33,16 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ManagedFiles
- * @uses   \OCA\OpenRegister\Service\File\DocumentStore
- * @uses   \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ManagedFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ManagedFilesTest extends TestCase
 {
 

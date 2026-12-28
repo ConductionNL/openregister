@@ -30,6 +30,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -37,8 +38,8 @@ use RuntimeException;
 /**
  * ConversionWorkFolder.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\Office\ConversionWorkFolder
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Office\ConversionWorkFolder::class)]
 class ConversionWorkFolderTest extends TestCase {
 
 	/** @var Folder&MockObject */
